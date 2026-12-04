@@ -62,7 +62,8 @@ Lue reopens them:
   "325M members" figure is letter text only).
 - **More companies** after the NFLX merge, plus the manual path for non-SEC names
   (TCEHY, CNSWF).
-- **Hosting** for a `--no-prices` public site: not chosen.
+- **Hosting** for a `--no-prices` public site: not chosen. The daily `terminal update`
+  (about 3:00 PM Pacific, weekdays) should run on the host; until then Lue runs it by hand.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)
 

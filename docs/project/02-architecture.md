@@ -100,8 +100,9 @@ Key columns:
 ## The site (`terminal site` → `data/site/`)
 
 Static files, opened from disk or any static host. URL hash keeps company, tab, range,
-view, basis and convention. Global controls: range (1D…All), Quarterly/TTM/Annual, As
-reported/Clean, per-share convention a/b. Tabs:
+view and basis. Global controls: range (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All),
+Quarterly/TTM/Annual, As reported/Clean (Clean = minus the one-time items in
+adjustments.yaml). Per-share values use convention (a) only (decision 54). Tabs:
 
 | Tab | Phase | Content |
 |---|---|---|

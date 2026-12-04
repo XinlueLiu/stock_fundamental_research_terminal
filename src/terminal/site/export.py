@@ -106,8 +106,6 @@ def company_data(ctx: pipeline.Context) -> dict:
         for basis, clean in (("reported", False), ("clean", True)):
             for v in VIEW_KEYS:
                 series[m][f"{basis}.{v}"] = _series(store, held, m, v, clean, "a")
-            if m in PER_SHARE:
-                series[m][f"{basis}.ttm_b"] = _series(store, held, m, "ttm", clean, "b")
     adj = adjusted(conn, t)
     bars = {b.date: b for b in load_bars(conn, t)}
     prices = []

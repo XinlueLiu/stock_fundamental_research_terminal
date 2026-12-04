@@ -232,3 +232,12 @@ Each entry: the decision, why, and what would change it.
     exclusion that matches nothing is flagged. First use: NFLX 2017 Q4 income tax.
 53. **Passed-ideas log = the decision log** with `--decision pass --buy-zone --wrong-if`;
     every decision shows the move since (outcome only, process judged on the reason).
+54. **The site shows one per-share convention, (a)** (Lue, Dec 4): the a / b switch is
+    gone from the site. Convention (b) stays in the engine, the CLI (`show --convention b`)
+    and the site's Qualtrim reconciliation card, which compares both on purpose. The As
+    reported / Clean switch stays. Technicals ranges gain 2Y and 3Y (swing points 7 / 8
+    sessions each side), and the global range bar gains 2Y and 3Y.
+55. **No Windows scheduled task for the daily update** (Lue, Dec 4): `terminal update` is
+    run by hand until the site is hosted; the daily job will be set up on the host then.
+    Tiingo had the day's close at 2:36 PM Pacific on 2026-12-04, so the job should run
+    about 3:00 PM Pacific, not 1:05 PM (the market closes at 1:00).

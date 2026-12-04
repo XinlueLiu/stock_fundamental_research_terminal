@@ -65,14 +65,22 @@ uv run terminal verify NFLX
 uv run terminal site
 ```
 
-## Daily update (1:05 PM Pacific, weekdays)
+## Daily update (by hand for now)
+
+Run `uv run terminal update` after the close. Tiingo had the day's close by 2:36 PM
+Pacific on 2026-12-04, so run it at about 3:00 PM Pacific or later; earlier, the latest bar
+is the previous day's. It refreshes prices, DGS10 (one day behind, FRED posts the next
+day) and the EDGAR index, then rebuilds checks, the technical map and the site.
+
+No scheduled task is installed (Lue, Dec 4, decision 55): the daily job will run on the
+host once the site is hosted. If a local task is ever wanted, the old recipe was:
 
 ```powershell
-schtasks /Create /TN "ResearchTerminalUpdate" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 13:05 `
+schtasks /Create /TN "ResearchTerminalUpdate" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 15:00 `
   /TR "powershell -NoProfile -Command \"cd '$PWD'; uv run terminal update\""
 ```
 
-Needs both env vars set with `setx`. A missed day is harmless.
+It needs both env vars set with `setx`. A missed day is harmless.
 
 ## Tests and lint
 

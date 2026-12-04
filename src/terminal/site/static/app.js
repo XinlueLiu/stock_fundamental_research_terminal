@@ -19,7 +19,7 @@ const FIN = [
   ["total_costs", "Total costs and expenses", "grey"],
 ];
 
-const state = { t: null, tab: "overview", r: "5Y", v: "ttm", b: "reported", c: "a", tr: "1Y", sens: "irr" };
+const state = { t: null, tab: "overview", r: "5Y", v: "ttm", b: "reported", tr: "1Y", sens: "irr" };
 let D = null; // current company data
 
 // ---- utilities -------------------------------------------------------------------
@@ -96,8 +96,7 @@ const fundYears = (rng) => (rng === "All" ? null : RANGE_YEARS[rng] || 1);
 function series(metric, view = state.v, basis = state.b) {
   const s = D.series[metric];
   if (!s) return [];
-  const key = view === "ttm" && state.c === "b" && D.per_share.includes(metric) ? `${basis}.ttm_b` : `${basis}.${view}`;
-  let rows = s[key] || [];
+  let rows = s[`${basis}.${view}`] || [];
   const y = fundYears(state.r);
   if (y !== null) rows = rows.slice(-y * (view === "annual" ? 1 : 4));
   return rows;
@@ -164,7 +163,6 @@ function renderControls() {
   seg($("#range"), Object.fromEntries(RANGES.map((r) => [r, r])), "r");
   seg($("#view"), VIEWS, "v");
   seg($("#basis"), { reported: "As reported", clean: "Clean" }, "b");
-  seg($("#conv"), { a: "a", b: "b" }, "c", "Per share");
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
     role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); render(); },
   }, t)));
@@ -311,7 +309,7 @@ function multiCard(title, metrics, kind, pctOf) {
 }
 function renderFinancials() {
   const root = $("#tab-financials");
-  root.replaceChildren(h("p", { class: "note" }, `${VIEWS[state.v]}, ${state.b === "clean" ? "clean" : "as reported"}, per-share convention ${state.c}. `
+  root.replaceChildren(h("p", { class: "note" }, `${VIEWS[state.v]}, ${state.b === "clean" ? "clean" : "as reported"}. Per-share TTM = sum of the four quarterly per-share values (each on that quarter's diluted shares). `
     + "Ranges under a year show the last year of filings. Bars: value; line: YoY growth; red ×: held back by a failing check. Click a chart for its values and provenance."),
   h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),

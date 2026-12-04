@@ -27,7 +27,9 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert d["checks"]["status"] == "PASS"
     q3 = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["clean.ttm"] if r["p"] == "2026Q3")
     assert abs(q3["v"] - 1.8861) < 5e-5
-    assert {"reported.ttm_b", "clean.ttm_b"} <= set(d["series"]["fcf_ex_sbc_per_share"])
+    # per-share series use convention (a) only; (b) survives in the Qualtrim reconciliation
+    assert not any(k.endswith("ttm_b") for k in d["series"]["fcf_ex_sbc_per_share"])
+    assert {r["conv"] for r in d["reconciliation"]} == {"a", "b"}
     assert d["prices"] and d["valuation"]["clean"]["date"]
     assert d["framework"]["trend"]["status"] == "met"
     T = d["technicals"]

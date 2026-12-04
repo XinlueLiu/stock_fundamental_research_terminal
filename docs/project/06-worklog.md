@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: site cleanup, per-share switch removed (`v0.2`)
+
+- Explained the toggles to Lue: As reported / Clean (one-time items in adjustments.yaml;
+  only the $2.8B WBD fee, which today changes FCF and the FCF yields only) and per-share a / b.
+- Asked: keep As reported / Clean, remove the per-share box. Done: switch removed from
+  `index.html` / `app.js`; the export no longer writes the `ttm_b` series (the Qualtrim
+  reconciliation card still shows both conventions; CLI `--convention b` unchanged).
+  Financials note states the convention. Decision 54.
+- Price freshness: the daily task was never installed, so prices were a day old; Lue ran
+  `terminal update` (close 2026-12-04 $57.98). Lue: no Windows task, the job goes on the
+  host later (decision 55; 04 "Daily update" now says by hand, about 3:00 PM Pacific).
+- Tests: 161 pass, ruff clean.
+
 ## 2026-12-04: 2Y and 3Y ranges (`v0.2`)
 
 - Asked: add 2Y and 3Y to the Technicals ranges and to the global range bar.
