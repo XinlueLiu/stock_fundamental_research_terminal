@@ -3,6 +3,27 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Reset zoom code cleaned up to the guidelines; rules for every model (`v0.2`)
+
+- Asked: clean up the Reset zoom code, and make every model follow the code guidelines.
+- Code (`app.js` `plot()`, `styles.css`): the opening view now comes from the layout we
+  pass (fixed range or autorange), not Plotly's private `_fullLayout`; per-chart state
+  lives in a `WeakMap`, not on the chart div; "zoomed" is computed from the current
+  `el.layout` after every relayout, not set and cleared by event order;
+  `doubleClick: "reset"` makes double-click match the button; the button sits in its own
+  24 px strip above the plot (no longer covers line peaks or the Valuation clip note);
+  promise errors are logged; the double wrap call is gone (one stated precondition, warns
+  if broken).
+- Verified in the browser: an idle click does nothing; zoom then reset and zoom then
+  double-click both restore the range; the RSI chart (fixed 0-100) keeps 0-100 under both;
+  chart click still opens provenance, button click does not; re-rendering while zoomed
+  starts unzoomed; 38 charts, 38 buttons across the tabs; no console errors or warnings;
+  screenshots in dark and light themes.
+- Rules: `AGENTS.md` and `CLAUDE.md` were out of sync (CLAUDE.md, read by Claude Code,
+  lacked rule 5). Both now say the rules apply to every model and tool, and rule 5 requires
+  the ticked 07 checklist in the final message. New `tests/test_agent_rules.py` fails if
+  the two files differ or stop pointing to 07.
+
 ## 2026-12-04: code review of the Reset zoom feature; code guidelines added (`v0.2`)
 
 - Asked: review the Reset zoom code (bd016f8, 67c53fd) and add guidelines if quality is

@@ -56,10 +56,6 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **Refactor the Reset zoom code** to `07-code-guidelines.md` (review of 2026-12-04, see
-  06): public Plotly API instead of `_fullLayout`, a `WeakMap` instead of DOM expandos,
-  "zoomed" derived from the range, the button out of the plot area, double-click
-  consistent with the button. Waiting for Lue's go-ahead.
 
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).
   (The price cross-check against MarketWatch is done; see 06.)

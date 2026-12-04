@@ -1,7 +1,10 @@
 # Code guidelines
 
-Rules for anyone (person or model) changing code here. They come from real reviews; the
-example after each rule is what went wrong. Read this before touching `src/`.
+Rules for anyone (person or model, whatever the tool) changing code here. Most of the code
+was written to this bar; match it. The rules come from real reviews, and the "Seen" example
+after a rule is what went wrong. The examples are from the first Reset zoom version
+(bd016f8, 67c53fd), all fixed since; `plot()` in `app.js` is now the worked example. Read
+this before touching `src/`.
 
 ## Before you write code
 

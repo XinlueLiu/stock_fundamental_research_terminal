@@ -217,50 +217,57 @@ function layout(extra = {}) {
     showlegend: false, hovermode: "x unified",
   }, extra);
 }
-// showTips: false turns off Plotly's "Double-click to zoom back out" tip; each chart gets a
-// visible Reset zoom button in its top-right corner instead (always shown; a no-op until zoomed).
-const CONFIG = { displayModeBar: false, responsive: true, showTips: false };
+// Zoom: drag to zoom any chart; a "Reset zoom" button sits just above its top-right corner,
+// outside the plot area so it never covers data or annotations. It and double-click both
+// return to the view the chart opened with: autorange, or the range set in the layout (a
+// clipped valuation axis stays clipped). showTips: false drops Plotly's double-click tip.
+const CONFIG = { displayModeBar: false, responsive: true, showTips: false, doubleClick: "reset" };
 // Category axis for fiscal periods: horizontal labels, thinned so they never overlap.
 const CAT = () => ({ type: "category", tickangle: 0, nticks: 8, automargin: true, linecolor: css("line") });
-function setZoomed(el, on) { if (el._plotwrap) el._plotwrap.classList.toggle("zoomed", on); }
+// Per chart div: { wrap, base: { axis name: range fixed in the layout, or null = autorange } }.
+// Kept here, not on the div: Plotly already keeps its own state on the div.
+const zoomInfo = new WeakMap();
+const AXIS = /^[xy]axis\d*$/;
+const sameRange = (a, b) => Array.isArray(a) && String(a) === String(b);
+function isZoomed(el, base) {
+  // el.layout is the layout we passed in; Plotly writes the user's zoom back into it.
+  return Object.entries(base).some(([ax, fixed]) => {
+    const now = el.layout[ax] || {};
+    return fixed ? !sameRange(now.range, fixed) : now.autorange === false;
+  });
+}
+function markZoom(el) {
+  const z = zoomInfo.get(el);
+  if (z.wrap) z.wrap.classList.toggle("zoomed", isZoomed(el, z.base));
+}
 function resetZoom(el) {
   const upd = {};
-  for (const b of el._baseAxes || []) {
-    if (b.autorange) upd[`${b.axis}.autorange`] = true;
-    else if (b.range) upd[`${b.axis}.range`] = b.range;
+  for (const [ax, fixed] of Object.entries(zoomInfo.get(el).base)) {
+    if (fixed) upd[`${ax}.range`] = fixed.slice();
+    else upd[`${ax}.autorange`] = true;
   }
-  if (!Object.keys(upd).length) return;
-  Plotly.relayout(el, upd).then(() => setZoomed(el, false));
+  Plotly.relayout(el, upd).catch((e) => console.error("Reset zoom failed", e));
 }
-function hookChart(el) {
-  if (el._plotwrap || !el.parentNode) return;
+function wrapChart(el) {
+  // Callers append the chart div to its card before plotting; warn rather than fail if not.
+  if (!el.parentNode) { console.warn("plot(): chart not in a card yet, so no Reset zoom button", el); return null; }
   const wrap = h("div", { class: "plotwrap" });
-  el.parentNode.insertBefore(wrap, el);
-  wrap.append(el, h("button", { class: "zoomback", type: "button", title: "Zoom back out",
-    onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset zoom"));
-  el._plotwrap = wrap;
-}
-function listenChart(el) {
-  // Plotly attaches its event emitter on the first plot, so hook after Plotly.react.
-  if (el._hooked || typeof el.on !== "function") return;
-  el._hooked = true;
-  el.on("plotly_relayout", (ev) => {
-    const keys = Object.keys(ev || {});
-    if (keys.some((k) => /^[xy]axis\d*\.autorange$/.test(k) && ev[k] === true)) setZoomed(el, false);
-    else if (keys.some((k) => /^[xy]axis\d*\.range/.test(k))) setZoomed(el, true);
-  });
-  el.on("plotly_doubleclick", () => setZoomed(el, false));
+  el.replaceWith(wrap);
+  wrap.append(h("button", { class: "zoomback", type: "button",
+    onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset zoom"), el); // not the card's click
+  return wrap;
 }
 function plot(el, traces, lay) {
-  hookChart(el);
-  Plotly.react(el, traces, layout(lay), CONFIG).then(() => {
-    if (!el._plotwrap) hookChart(el);
-    listenChart(el);
-    // Remember the view the chart opens with (a clipped axis keeps its clip on reset).
-    const fl = el._fullLayout || {};
-    el._baseAxes = Object.keys(fl).filter((k) => /^[xy]axis\d*$/.test(k))
-      .map((a) => ({ axis: a, autorange: !!fl[a].autorange, range: fl[a].range ? fl[a].range.slice() : null }));
-  });
+  const full = layout(lay);
+  if (!zoomInfo.has(el)) zoomInfo.set(el, { wrap: wrapChart(el), base: {}, listening: false });
+  const z = zoomInfo.get(el);
+  z.base = Object.fromEntries(Object.keys(full).filter((k) => AXIS.test(k))
+    .map((ax) => [ax, Array.isArray(full[ax].range) ? full[ax].range.slice() : null]));
+  Plotly.react(el, traces, full, CONFIG).then(() => {
+    // el.on exists only once Plotly has drawn the chart (Plotly docs: events).
+    if (!z.listening) { el.on("plotly_relayout", () => markZoom(el)); z.listening = true; }
+    markZoom(el);
+  }).catch((e) => console.error("Chart failed to draw", e));
 }
 
 function barWithGrowth(el, rows, metric, color) {
