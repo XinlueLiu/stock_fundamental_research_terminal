@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: source filings audit; decision layer deferred (`v0.2`)
+
+- Lue pushed the branch layout and deleted the leftover `claude/framework-gaps` on GitHub.
+- Asked: are the original SEC filings kept, or only Claude-made .md files? Found: the
+  originals are kept. `data/cache/sec/archives/1065280/` holds 42 10-K / 10-K/A / 10-Q
+  filings (2017-01 to 2026-10) and 42 8-Ks, each with SEC's primary .htm (inline XBRL),
+  the XBRL instance .xml, FilingSummary and R pages, byte for byte as SEC served them
+  (`sec/client.py` writes the response body; each file has a `.meta.json` with URL, fetch
+  time and size; all 1,185 sizes match). SEC filings are HTML, not PDF. The only .md files
+  in `data/` are our own check reports and exports. No filing is rewritten by an AI.
+- The debt ladder is not blocked: the archived 10-K tags per-note principal and rate
+  (05 C item 9).
+- Lue: the focus is the data visualization site; the decision inputs move to 05 A
+  "Deferred: the decision layer".
+
 ## 2026-12-04: framework file git-ignored (`v0.2`)
 
 - Asked: add `intevestment_framework.md` to `.gitignore` (personal framework).

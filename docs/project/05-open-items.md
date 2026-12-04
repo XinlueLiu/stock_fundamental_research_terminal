@@ -35,30 +35,24 @@ Phase 6 (verification):
 - Review PR #7 and the Operations / Verify tabs; run `terminal archive NFLX` and
   `terminal verify NFLX` on the PC.
 
-Framework gaps (`claude/framework-gaps`):
-- Review the Scenarios (expected return, gate, sensitivity), Financials (toggle cards) and
-  Framework (owner EPS after SBC, return on capital, liquidity) changes.
-- Scenarios are on the pre-SBC owner EPS basis (FY26 3.07, FY31 5.57 / 7.13 / 8.35 from the
-  Nov 10 report). To run the IRR band and gate on the Nov 14 (after-SBC) basis, restate
-  them; the terminal will not mix the two bases.
-- Trim / sell-most lines: floating with DGS10 (8.07% / 5.07% today) or fixed 8% / 4.5%
-  (framework 14.2 open item).
-- NFLX tripwires: framework Part 10 lists four (FX-neutral revenue growth below ~10%; Q1
-  2027 engagement hours flat or down; 2027 ad revenue guide not growing; operating margin
-  expansion stalling). thesis.yaml is empty; say if they should be entered (and how to
-  measure the ones that are not in the filings).
+Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
+changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):
+settle with a third source if they matter.
 
-Technicals (`claude/technicals`):
-- Review the Technicals tab and `data/reports/NFLX-Technical-Map-Dec04-2026.md`.
-- Timing rules inside the zone (framework 7.3: what counts as confirmation; how to treat an
-  earnings gap into the zone; what does not trigger an add). None are applied until written.
-- Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES): settle with a
-  third source if they matter (they are before every range except 5Y's start).
+### Deferred: the decision layer (Lue, 2026-12-04)
 
-Overall:
-- Push the new branch layout (commands in 06, 2026-12-04 "branch cleanup"): `main`, `v0.1`,
-  `v0.2`; delete the old `claude/*` branches on GitHub (PRs #1-#7 then close; #1 shows as
-  merged once `main` is pushed).
+Lue's direction: **the current focus is the data visualization site**; investment decisions
+get added later, as their own layer. Do not ask for these inputs or build on them until
+Lue reopens them:
+- After-SBC scenario numbers. Partly derivable: FY0 owner EPS after SBC comes straight from
+  the filings (FY2025 2.457); the FY+5 targets are forecasts, so they need an SBC
+  assumption from Lue.
+- Fixed vs floating trim / sell-most lines (framework 14.2).
+- NFLX tripwires from framework Part 10 into thesis.yaml.
+- Timing rules inside the buy zone (framework 7.3).
+- The Phase 3 to 5 decision inputs above (thesis, positions, tier caps, probabilities) also
+  belong to this layer.
+
 
 ## B. Next work, not started
 
@@ -75,8 +69,11 @@ Overall:
 **Status after `claude/framework-gaps` (2026-12-04)**: done: 1 (exit multiples set by
 hand per scenario instead, Lue's choice), 2, 3, 4, 7 (SBC part only; no acquired-intangible
 amortization line yet, NFLX has none material), 12, 13, 20, 21. Not done from Lue's
-approved list: 9 (debt maturity ladder: companyfacts tags maturities only to 2020, so it
-needs the 10-K debt note from the archive). Items 5, 6, 8, 10, 11, 14-19, 22-25 remain.
+approved list: 9 (debt maturity ladder). Not blocked: companyfacts tags maturities only to
+2020 because it drops dimensional facts, but the archived 10-K itself (inline XBRL, in
+`data/cache/sec/archives/`) tags each note's principal and rate (`DebtInstrumentFaceAmount`,
+`DebtInstrumentInterestRateStatedPercentage` per note), and the maturity month sits in the
+same table row. Items 5, 6, 8, 10, 11, 14-19, 22-25 remain.
 
 Checked by searching the code: none of these exist yet. "Now" = buildable from data the
 terminal already has; "Lue" = needs a decision or input first. Ordered by value within
