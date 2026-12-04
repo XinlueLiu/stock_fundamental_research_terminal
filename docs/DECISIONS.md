@@ -255,3 +255,9 @@ Each entry: the decision, why, and what would change it.
     Framework / Scenarios tabs (the decision layer). Owner EPS removes one-offs in every
     view by definition, so it does not move with the switch. A recurring-line kind (e.g.
     investment gains every quarter) comes with the first company that needs it.
+57. **The WBD fee is also excluded from net income and diluted EPS** (Lue, Dec 4), so P/E,
+    net margin and earnings growth move with the switch like P/FCF does (P/S never: the fee
+    is not revenue). EPS loses the after-tax amount per diluted share of that quarter
+    (`eps_diluted` in `exclude_from`; the engine adjusts the filed EPS, since it is not
+    derived from net income). Owner EPS still starts from net income and EPS as filed, so
+    the fee is removed once; with the fee excluded, TTM EPS equals TTM owner EPS (2.933).

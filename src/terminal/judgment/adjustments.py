@@ -72,6 +72,16 @@ class Adjustment(BaseModel):
             return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
         return self.amount_pretax_musd * 1e6
 
+    def eps_effect_usd(self) -> float | None:
+        """After-tax effect on net income, to take off diluted EPS (divided by diluted
+        shares by the caller). Applies when the item is listed for eps_diluted and sits in
+        net income; raises when it applies but has no tax rate."""
+        if "eps_diluted" not in self.exclude_from or "net_income" not in self.in_line_items:
+            return None
+        if self.tax_rate is None:
+            raise ValueError(f"adjustment {self.id} needs a tax_rate for EPS")
+        return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
+
     def owner_effect_usd(self) -> float | None:
         """After-tax effect on net income, for owner EPS. Applies when the item is listed
         for owner_eps and sits in net income. None when it does not apply; raises when it

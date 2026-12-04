@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: WBD fee excluded from net income and EPS too (`v0.2`)
+
+- Asked: P/E did not move with the switch. Cause: the item's `exclude_from` did not list
+  net income or EPS. Lue approved adding them (adjustments.yaml).
+- Done: `net_income`, `eps_diluted` in `exclude_from`; engine adjusts filed EPS by the
+  after-tax amount per diluted share (`_apply_eps`); owner EPS now starts from the as-filed
+  net income / EPS so the fee is not removed twice. Decision 57.
+- Results at $57.98, TTM to 2026Q3, fee excluded: EPS $3.46 -> $2.93 (= owner EPS), P/E
+  16.8x -> 19.8x, net margin 29.7% -> 25.1%, net income $14.77B -> $12.50B; P/S 4.8x and
+  owner EPS unchanged. `terminal check NFLX`: 1047 pass, 0 fail, 99 flags, the report
+  identical to the run before the change except the run id. Framework / Scenarios use
+  clean FCF and owner EPS only, so they do not change.
+- Tests: 164 pass; `test_adjustments` updated for the new setting (it pinned "net income
+  not excluded"), new assertions in `test_adjustment_switches` (no double removal).
+
 ## 2026-12-04: Exclude switch on the Overview tab too (`v0.2`)
 
 - Asked: show the switch on Overview (the first tab), not only from Financials on. Done:

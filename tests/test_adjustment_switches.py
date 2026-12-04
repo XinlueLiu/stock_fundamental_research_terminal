@@ -62,3 +62,11 @@ def test_build_stores_one_view_per_item(market_home):  # noqa: F811
     assert val("reported", "fcf", "2026Q1") - val("clean", "fcf", "2026Q1") == 2.8e9
     owner = {val(v, "owner_eps", "2026Q1") for v in views}
     assert len(owner) == 1
+    # net income and EPS lose the fee after tax; owner EPS is not reduced a second time
+    fee_at = 2.8e9 * (1 - 0.19)
+    ni_r, ni_c = val("reported", "net_income", "2026Q1"), val("clean", "net_income", "2026Q1")
+    assert abs((ni_r - ni_c) - fee_at) < 1
+    sh = val("reported", "diluted_shares", "2026Q1")
+    eps_r, eps_c = val("reported", "eps_diluted", "2026Q1"), val("clean", "eps_diluted", "2026Q1")
+    assert abs((eps_r - eps_c) - fee_at / sh) < 1e-9
+    assert abs(owner.pop() - eps_c) < 1e-9  # owner EPS = EPS without the fee, once

@@ -485,10 +485,56 @@ def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, 
             "diluted_shares",
         )
         if eps.value is not None:
-            out["eps_diluted"] = eps
-    _owner(out, adjs)
+            out["eps_diluted"] = eps  # from the (already adjusted) net income
+    elif view != "reported":
+        out["eps_diluted"] = _apply_eps(out["eps_diluted"], out["diluted_shares"], adjs, view)
+    # Owner EPS removes one-offs from the figures as filed, in every view (its definition);
+    # starting from the adjusted net income / EPS would remove them twice.
+    _owner(out, adjs, _as_filed(filed, out))
     _owner_sbc(out, filed)
     return out
+
+
+def _as_filed(filed: dict[str, V], out: dict[str, V]) -> dict[str, V]:
+    """Net income and diluted EPS before any adjustment (EPS falls back to net income /
+    diluted shares when no EPS is tagged, as in derive)."""
+    ni, eps, sh = filed["net_income"], filed["eps_diluted"], out["diluted_shares"]
+    if eps.value is None:
+        eps = _op(
+            ni,
+            sh,
+            lambda x, y: x / y,
+            "net_income / diluted_shares (no tagged EPS)",
+            "net_income",
+            "diluted_shares",
+        )
+    return {"net_income": ni, "eps_diluted": eps}
+
+
+def _apply_eps(eps: V, shares: V, adjs: list[Adjustment], view: str) -> V:
+    """Diluted EPS minus the after-tax one-offs listed for eps_diluted, per diluted share."""
+    if eps.value is None:
+        return eps
+    total, ids = 0.0, []
+    for a in (a for a in adjs if in_view(a, view)):
+        try:
+            e = a.eps_effect_usd()
+        except ValueError as err:
+            return V.null(str(err))
+        if e is not None:
+            total += e
+            ids.append(a.id)
+    if not ids:
+        return eps
+    if not shares.value:
+        return V.null("input missing: diluted_shares (to adjust EPS)")
+    return V(
+        eps.value - total / shares.value,
+        "derived",
+        eps.concept,
+        f"reported - adj[{', '.join(ids)}] after tax ({total / 1e6:,.3f}M) / diluted_shares",
+        eps.refs + shares.refs + [f"adj:{i}" for i in ids],
+    )
 
 
 def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
@@ -560,10 +606,10 @@ def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
     )
 
 
-def _owner(out: dict[str, V], adjs: list[Adjustment]) -> None:
+def _owner(out: dict[str, V], adjs: list[Adjustment], filed: dict[str, V]) -> None:
     """Owner net income and owner EPS: the filed values minus the after-tax one-offs that
-    adjustments.yaml lists for owner_eps. The same in both views (owner EPS is clean by
-    definition)."""
+    adjustments.yaml lists for owner_eps. The same in every view (owner EPS is clean by
+    definition), so it starts from `filed` (net income and EPS before any adjustment)."""
     total, ids = 0.0, []
     for a in adjs:
         try:
@@ -575,7 +621,7 @@ def _owner(out: dict[str, V], adjs: list[Adjustment]) -> None:
         if e is not None:
             total += e
             ids.append(a.id)
-    ni, eps, sh = out["net_income"], out["eps_diluted"], out["diluted_shares"]
+    ni, eps, sh = filed["net_income"], filed["eps_diluted"], out["diluted_shares"]
     tag = f"adj[{', '.join(ids)}] after tax ({total / 1e6:,.3f}M)" if ids else "no one-offs"
     refs = [f"adj:{i}" for i in ids]
     if ni.value is None:

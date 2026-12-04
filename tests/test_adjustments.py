@@ -27,7 +27,10 @@ def test_effect_lands_once():
         assert a.effect_usd(m) is None
     # not excluded
     assert a.effect_usd("operating_cash_flow") is None
-    assert a.effect_usd("net_income") is None
+    # net income and EPS excluded since 2026-12-04 (Lue): after tax; EPS per share later
+    assert a.effect_usd("net_income") == 2800e6 * (1 - 0.19)
+    assert a.eps_effect_usd() == 2800e6 * (1 - 0.19)
+    assert a.effect_usd("eps_diluted") is None  # EPS is per share: handled by _apply_eps
 
 
 def test_after_tax_for_net_income():

@@ -125,7 +125,7 @@ function adjRows(metric, view) {
     }
     if (!used.length) return { ...r };
     any = true;
-    return { ...r, v, f: `${r.f} − excluded: ${used.join(", ")}` };
+    return { ...r, v, f: `${r.f || "as filed"} − excluded: ${used.join(", ")}` };
   });
   const lag = view === "annual" ? 1 : 4; // YoY as in metrics/growth.py
   if (any) out.forEach((r, i) => { r.yoy = i >= lag ? growth(out[i - lag].v, r.v) : null; });
