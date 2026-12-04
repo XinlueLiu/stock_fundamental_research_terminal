@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime
 
 from terminal.company import Company, Split
 from terminal.judgment.adjustments import Adjustment
-from terminal.normalize.concepts import FILED_METRICS, UNITS, MetricDef, candidates_for
+from terminal.normalize.concepts import FILED_METRICS, PER_SHARE, UNITS, MetricDef, candidates_for
 from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
 from terminal.normalize.shares import q4_from_fy_and_9m, split_factor
 
@@ -65,7 +65,11 @@ def _d(s: str | None) -> date | None:
 
 
 class FactIndex:
-    def __init__(self, conn: sqlite3.Connection, ticker: str):
+    def __init__(self, conn: sqlite3.Connection, ticker: str, exclusions: list | None = None):
+        # company.yaml fact_exclusions: proven mis-tags, matched on concept, period and the
+        # exact filed value. `excluded` records which matched (for the check report).
+        excl = {(e.concept, e.start, e.end): e for e in (exclusions or [])}
+        self.excluded: list[tuple] = []
         rows = conn.execute(
             """SELECT l.concept, l.unit, l.start, l."end", l.value, l.accession, l.filed,
                       l.form, o.value AS ov, o.accession AS oa, o.filed AS of
@@ -99,6 +103,10 @@ class FactIndex:
                 r["oa"],
                 _d(r["of"]),
             )
+            e = excl.get((f.concept, f.start, f.end))
+            if e is not None and e.value in (f.value, f.original_value):
+                self.excluded.append((e, f))
+                continue
             self._by_key[(f.concept, f.unit, f.start, f.end)] = f
             self._by_concept.setdefault(f.concept, []).append(f)
 
@@ -291,7 +299,17 @@ class Builder:
                         for m, d in FILED_METRICS.items()
                     }
                     out = derive(filed_fy, self._adjs_fy(fy.label), view)
-                    for m in ("fcf_per_share", "fcf_ex_sbc_per_share", "owner_eps"):
+                    # per-share values (convention a) and the after-SBC amounts, whose
+                    # tax rate is each quarter's own, are the sum of the four quarters
+                    for m in (
+                        "fcf_per_share",
+                        "fcf_ex_sbc_per_share",
+                        "owner_eps",
+                        "sbc_after_tax",
+                        "sbc_after_tax_per_share",
+                        "owner_net_income_sbc",
+                        "owner_eps_sbc",
+                    ):
                         out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
                     for m, v in out.items():
                         values[(view, fp, m)] = v
@@ -451,7 +469,77 @@ def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, 
         if eps.value is not None:
             out["eps_diluted"] = eps
     _owner(out, adjs)
+    _owner_sbc(out, filed)
     return out
+
+
+def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
+    """Owner EPS after SBC (framework Nov 14 definition, SBC part): owner EPS minus SBC
+    after tax per diluted share. The tax rate is the period's own effective rate as
+    reported: provision for income taxes / income before income taxes, from the filing
+    (the same in both views; a one-off's tax effect stays in the rate)."""
+    tax, pre = filed["income_tax"], filed["pretax_income"]
+    if tax.value is None or pre.value is None:
+        out["tax_rate"] = V.null(
+            "input missing: "
+            + ", ".join(
+                n for n, v in (("income_tax", tax), ("pretax_income", pre)) if v.value is None
+            )
+        )
+    elif pre.value <= 0:
+        out["tax_rate"] = V.null("pre-tax income is zero or negative: no meaningful rate")
+    else:
+        out["tax_rate"] = V(
+            tax.value / pre.value,
+            "derived",
+            None,
+            "income_tax / pretax_income (as reported)",
+            tax.refs + pre.refs,
+        )
+    rate = out["tax_rate"]
+    if rate.value is None or out["sbc"].value is None:
+        why = rate.null_reason if rate.value is None else "input missing: sbc"
+        for m in (
+            "sbc_after_tax",
+            "sbc_after_tax_per_share",
+            "owner_net_income_sbc",
+            "owner_eps_sbc",
+        ):
+            out[m] = V.null(why)
+        return
+    sbc = out["sbc"]
+    out["sbc_after_tax"] = V(
+        sbc.value * (1 - rate.value),
+        "derived",
+        None,
+        "sbc x (1 - tax_rate)",
+        sbc.refs + rate.refs,
+    )
+    sat = out["sbc_after_tax"]
+    out["sbc_after_tax_per_share"] = _op(
+        sat,
+        out["diluted_shares"],
+        lambda x, y: x / y,
+        "sbc_after_tax / diluted_shares",
+        "sbc_after_tax",
+        "diluted_shares",
+    )
+    out["owner_net_income_sbc"] = _op(
+        out["owner_net_income"],
+        sat,
+        lambda x, y: x - y,
+        "owner_net_income - sbc_after_tax",
+        "owner_net_income",
+        "sbc_after_tax",
+    )
+    out["owner_eps_sbc"] = _op(
+        out["owner_eps"],
+        out["sbc_after_tax_per_share"],
+        lambda x, y: x - y,
+        "owner_eps - sbc_after_tax_per_share",
+        "owner_eps",
+        "sbc_after_tax_per_share",
+    )
 
 
 def _owner(out: dict[str, V], adjs: list[Adjustment]) -> None:
@@ -499,7 +587,9 @@ def sum_quarters(vals: list[V], metric: str) -> V:
         sum(v.value for v in vals),
         "derived",
         None,
-        "sum of quarterly per-share values (convention a)",
+        "sum of quarterly per-share values (convention a)"
+        if metric in PER_SHARE
+        else "sum of the four quarters",
         [r for v in vals for r in v.refs],
     )
 

@@ -163,6 +163,146 @@ def project(drv: Drivers, base_rev: float, base_shares: float, entry: float, n: 
     return out
 
 
+# ---- at today's price: expected return (sell side) and the gate ------------------------
+def expected_return(price, eps0, eps_n, multiple, n, dividend_yield=0.0) -> dict | None:
+    """5-year expected return at `price` (framework 4.4.2): owner-EPS growth + dividend
+    yield + the yearly effect of the multiple moving from today's (price / FY0 owner EPS)
+    to the exit multiple. The total is exact: (1+g)(1+m) - 1 + dividend yield, with g
+    and m compounded yearly; the parts are shown separately."""
+    if not (price and eps0 and eps_n and multiple) or price <= 0 or eps0 <= 0 or eps_n <= 0:
+        return None
+    g = (eps_n / eps0) ** (1 / n) - 1
+    cur = price / eps0
+    m = (multiple / cur) ** (1 / n) - 1
+    return {
+        "total": (1 + g) * (1 + m) - 1 + dividend_yield,
+        "eps_growth": g,
+        "dividend_yield": dividend_yield,
+        "multiple_effect": m,
+        "current_multiple": cur,
+        "exit_multiple": multiple,
+    }
+
+
+def gate(price, eps0, growth_pct, cfg: dict) -> dict:
+    """Gate screen (framework 4.2.5), veto only. Owner P/E = price / FY0 owner EPS; PEG =
+    owner P/E / min(growth %, cap). 25-30x passes only with growth >= high_growth_min."""
+    if not cfg:
+        return {"status": "n/a", "detail": "no valuation_gate in config/framework.yaml"}
+    if not (price and eps0) or eps0 <= 0:
+        return {"status": "n/a", "detail": "needs a price and a positive FY0 owner EPS"}
+    pe = price / eps0
+    rows = []
+    std, hard, hg = cfg["owner_pe_max"], cfg["owner_pe_abs_max"], cfg["high_growth_min"]
+    if pe <= std:
+        pe_ok, why = True, f"{pe:.1f}x <= {std:g}x"
+    elif pe <= hard:
+        pe_ok = growth_pct is not None and growth_pct >= hg
+        why = f"{pe:.1f}x is between {std:g}x and {hard:g}x: passes only with growth >= {hg:g}%"
+    else:
+        pe_ok, why = False, f"{pe:.1f}x > {hard:g}x absolute cap"
+    rows.append({"id": "owner_pe", "label": "Owner P/E", "value": pe, "ok": pe_ok, "detail": why})
+    peg = None
+    if growth_pct is not None and growth_pct > 0:
+        peg = pe / min(growth_pct, cfg["peg_growth_cap"])
+        rows.append(
+            {
+                "id": "peg",
+                "label": "PEG",
+                "value": peg,
+                "ok": peg <= cfg["peg_max"],
+                "detail": f"{pe:.1f}x / min({growth_pct:.1f}, {cfg['peg_growth_cap']:g}) = "
+                f"{peg:.2f} vs {cfg['peg_max']:g}",
+            }
+        )
+    else:
+        rows.append(
+            {
+                "id": "peg",
+                "label": "PEG",
+                "value": None,
+                "ok": False,
+                "detail": "owner-EPS growth not positive: PEG undefined, the gate vetoes",
+            }
+        )
+    return {
+        "status": "pass" if all(r["ok"] for r in rows) else "fail",
+        "owner_pe": pe,
+        "growth_pct": growth_pct,
+        "peg": peg,
+        "rows": rows,
+        "detail": "veto only: a pass authorizes nothing",
+    }
+
+
+def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
+    px = adjusted(conn, ticker)
+    if not px:
+        return None
+    d, price = px[-1]
+    n = sf.horizon_years
+    tre = load_treasury(conn)
+    tsy = tre[-1] if tre else None
+    # trailing dividend yield: TTM dividends paid / (price x diluted shares) [derived]
+    divs = [p for p in ttm(store, "dividends") if p.value is not None]
+    sh = [p for p in store.series("diluted_shares") if p.value]
+    if divs and sh and price:
+        dy = divs[-1].value / (price * sh[-1].value)
+        dy_note = f"TTM dividends to {divs[-1].fiscal_period} / (price x diluted shares)"
+    else:
+        dy, dy_note = 0.0, "no dividends paid in the filings (TTM): yield 0"
+    base = next((s for s in scen if s["id"] == "base"), None)
+    rows = []
+    for s in scen:
+        er = expected_return(price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy)
+        rows.append({"id": s["id"], "label": s["label"], **(er or {"total": None})})
+    cfg = rules_fw.get("expected_return") or {}
+    spread = cfg.get("trim_spread", sf.rules.trim_spread)
+    lines = None
+    status = "n/a"
+    b = next((r for r in rows if r["id"] == "base"), None)
+    if tsy:
+        lines = {"trim": tsy[1] / 100 + spread, "sell_most": tsy[1] / 100, "treasury_date": tsy[0]}
+        if b and b["total"] is not None:
+            status = (
+                "sell most"
+                if b["total"] < lines["sell_most"]
+                else "trim"
+                if b["total"] < lines["trim"]
+                else "hold"
+            )
+    growth_pct = base["eps_cagr"] * 100 if base and base.get("eps_cagr") is not None else None
+    return {
+        "date": d,
+        "price": price,
+        "dividend_yield": dy,
+        "dividend_note": dy_note,
+        "scenarios": rows,
+        "lines": lines,
+        "status": status,
+        "status_detail": "base case vs the lines (framework 4.4.2); a holder's test, it "
+        "starts a written review, never a trade",
+        "gate": gate(price, eps0, growth_pct, rules_fw.get("valuation_gate") or {}),
+    }
+
+
+def sensitivity(eps0, entry, n, target, cfg: dict) -> dict | None:
+    """IRR and the target-return entry price for owner-EPS growth x exit multiple, from FY0
+    owner EPS (framework 4.2.9): exit = multiple x EPS0 x (1 + g)^n."""
+    gs, ms = cfg.get("growth"), cfg.get("multiples")
+    if not (gs and ms and eps0 and entry) or eps0 <= 0:
+        return None
+    return {
+        "growth": gs,
+        "multiples": ms,
+        "irr": [[irr(entry, m * eps0 * (1 + g) ** n, n) for m in ms] for g in gs],
+        "entry": [[price_for_return(m * eps0 * (1 + g) ** n, target, n) for m in ms] for g in gs],
+        "eps0": eps0,
+        "entry_price": entry,
+        "target": target,
+    }
+
+
 # ---- the engine --------------------------------------------------------------------------
 def _asof(rows, d):
     best = None
@@ -329,7 +469,11 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 },
             }
         )
+    today = today_view(conn, t, store, eps0, scen, sf, rules_fw)
+    sens = sensitivity(eps0, entry, n, sf.rules.target_return, rules_fw.get("sensitivity") or {})
     return {
+        "today": today,
+        "sensitivity": sens,
         "as_of": sf.as_of,
         "base_year": sf.base_year,
         "end_year": sf.base_year + n,

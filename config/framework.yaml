@@ -4,9 +4,39 @@
 quality_gates:
   sbc_pct_fcf_max: 0.15            # SBC under 15% of FCF (TTM, clean FCF)
   fcf_to_net_income_min: 1.0       # FCF at or above net income (TTM, clean FCF / owner NI)
-  pe_to_forward_growth_max: 2.5    # P/E (TTM owner EPS) at most 2.5x forward EPS growth (%)
+  # The brief's "P/E at most 2.5x forward growth" gate was replaced by the Nov 14 gate
+  # below (`valuation_gate`), confirmed by Lue on 2026-12-04.
   net_debt_to_operating_income_max: null   # report only until you set a limit
   buybacks_pct_fcf_max: null               # report only until you set a limit
+  return_on_capital_min: null              # report only (framework: evidence for the moat)
+  liquidity_min_usd: 20000000              # framework Phase 1: $20M average daily value traded
+  liquidity_sessions: 63                   # about three months of sessions
+
+# Gate screen (framework 4.2.5, thresholds confirmed Nov 14, 2026; adopted here 2026-12-04).
+# Veto only: a pass authorizes nothing. Computed on the same base year and growth rate as
+# the IRR band (scenarios.yaml base owner EPS and the base case's owner-EPS CAGR), at the
+# latest close. Working interpretation (framework 14.2): 25x is the standard limit; 25-30x
+# passes only with owner-EPS growth of at least `high_growth_min` %; nothing above 30x.
+valuation_gate:
+  owner_pe_max: 25
+  owner_pe_abs_max: 30
+  high_growth_min: 20
+  peg_max: 2.0
+  peg_growth_cap: 20             # growth denominator capped at 20 (%)
+
+# Sell side (framework 4.4.2): expected 5-year return at today's price, using the
+# conservative exit multiple (the base case's applied multiple). Lines float with the
+# 10-year Treasury, as the engine's trim / sell-most price lines do: trim below Treasury +
+# `trim_spread` (about 8% with the Treasury near 5%), sell most below the Treasury (about
+# 4.5%). Fixed 8% / 4.5% vs floating is still open in framework 14.2.
+expected_return:
+  trim_spread: 0.03
+
+# Sensitivity grid (framework 4.2.9): owner-EPS growth x exit multiple, IRR and the 15%
+# entry price, from the base year owner EPS and the scenarios' entry price.
+sensitivity:
+  growth: [0.0, 0.05, 0.08, 0.10, 0.12, 0.15, 0.18, 0.20]
+  multiples: [16, 18, 20, 22, 25]
 
 # Spread rule: real FCF yield (TTM clean FCF minus SBC, over market cap) minus the 10-year
 # Treasury, in percentage points. Entry and add lines by tier. Only tier 2 is set so far

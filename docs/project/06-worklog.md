@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: framework gaps (branch `claude/framework-gaps`, local)
+
+- Asked: exit multiples by hand (bear 18 / base 20 / bull 22); where the 8% comes from;
+  adopt the Nov 14 gate; owner EPS with and without SBC side by side using the filed tax
+  rate; sensitivity grid; quick wins.
+- Done: see 03 "Framework gaps". Along the way the new tax concepts exposed a mis-tag in
+  Netflix's 2017 10-K (Q4 income tax tagged as the $79.1M Tax Act charge); two checks
+  failed, raw facts and the 10-K text were shown to Lue, who chose a company.yaml
+  exclusion (decision 52). The test fixture gained four tax concepts, copied unchanged
+  from the same SEC response (fixture README).
+- Tests: 161 pass, ruff clean. `terminal check NFLX`: 1047 pass, 0 fail, 99 flags.
+- Left: Lue's review and the inputs in 05 A (after-SBC scenario basis, fixed vs floating
+  lines, NFLX tripwires); debt maturity ladder.
+
 ## 2026-12-04: auto-build site and map; Qualtrim browser test (branch `claude/technicals`)
 
 - Asked: open Qualtrim NFLX Insights in the in-app browser (Lue logged in) and expand the

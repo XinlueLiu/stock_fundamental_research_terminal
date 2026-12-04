@@ -19,6 +19,7 @@ end. Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 | 6 | `claude/phase-6-verification` | phase-5 | #7 | open; 0 fails, waiting for Lue's review |
 | docs | `claude/project-handoff-docs` | phase-6 | none yet | this handoff folder; committed locally, Lue pushes |
 | tech | `claude/technicals` | project-handoff-docs | none yet | Technicals tab + MarketWatch price cross-check; committed locally, waiting for Lue's review |
+| gaps | `claude/framework-gaps` | technicals | none yet | framework gap items Lue approved (Dec 4); committed locally, waiting for Lue's review |
 
 To start new work: branch from the newest branch in this table (local first, see 01).
 
@@ -139,6 +140,30 @@ To start new work: branch from the newest branch in this table (local first, see
   20x; $63.81 at 18x).
 - **Not done**: timing rules inside the zone (Lue's to write); the earnings-reaction table
   covers only releases in the stored filing index (13, back to 2024-01).
+
+## Framework gaps (branch `claude/framework-gaps`)
+
+- **Asked by Lue (Dec 4)**, from the gap list: (1) exit multiples set by hand, bear 18x /
+  base 20x / bull 22x; (2) where 8% comes from (answer: it is the trim line, Treasury + 3;
+  the 12 / 18 / 22 are the scenario returns); (3) adopt the Nov 14 gate; (4) owner EPS
+  with and without SBC side by side, tax rate from the filings; (5) sensitivity grid;
+  (6) quick wins.
+- **What**: scenarios.yaml multiples; income tax and pre-tax income as filed metrics, the
+  effective tax rate [derived] tied to the filed rate (check `tax_rate_tieout`); after-tax
+  SBC, owner EPS after SBC (quarters, FY = sum); Financials toggle cards (FCF & SBC, owner
+  EPS & SBC); owner EPS table with tax rate and after-SBC column; expected return at
+  today's price decomposed, vs floating trim / sell-most lines; Nov 14 gate (config
+  `valuation_gate`; old gate removed); sensitivity grid; return on capital and liquidity
+  rows; passed-ideas log via `terminal decide --decision pass`; `terminal tripwires`
+  newsletter export; company.yaml `fact_exclusions` (first use: NFLX 2017 Q4 income tax
+  mis-tag, Lue's decision).
+- **Results (2026-12-04)**: 161 tests pass; `terminal check NFLX` 1047 pass, 0 fail, 99
+  flags. NFLX at $59.78: expected return bear 10.9% / base 19.0% / bull 22.8% (bull capped
+  to 20x by the dead-anchor rule); base "hold" (trim below 8.07%, sell most below 5.07%);
+  gate pass (owner P/E 19.5x, PEG 1.06); return on capital 35.8%; liquidity $2.6B/day;
+  FY2025 owner EPS 2.530, after SBC 2.457.
+- **Not done**: debt maturity ladder (companyfacts has maturities only to 2020; needs the
+  10-K debt note from the archive); scenarios on the after-SBC basis (Lue's numbers).
 
 ## Handoff docs (this folder)
 

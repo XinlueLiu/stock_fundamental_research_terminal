@@ -103,6 +103,9 @@ def append_decision(company_dir: Path, d: Decision) -> Path:
         "price": d.price,
         "reason": d.reason,
     }
+    for k in ("buy_zone", "wrong_if"):
+        if getattr(d, k):
+            entry[k] = getattr(d, k)
     text = (
         path.read_text(encoding="utf-8")
         if path.is_file()
@@ -118,6 +121,33 @@ def append_decision(company_dir: Path, d: Decision) -> Path:
     return path
 
 
+# ---- tripwire export for the daily newsletter prompt (framework 7.7) ---------------------
+ESCALATION = (
+    'Escalation: one breach is "noted; one quarter is noise". The same tripwire breached '
+    'in two consecutive quarters, or two different tripwires in one quarter, is "thesis '
+    'review required". A single-event tripwire (marked single-event) triggers a review at '
+    'once. Never say "sell"; focus on business developments, not price moves.'
+)
+
+
+def newsletter_block(company: Company, readings: list[TripwireReading]) -> str:
+    """Tripwires and their latest baselines, labelled by fiscal period, no calendar dates
+    (they go stale in a standing prompt)."""
+    c = company.config
+    lines = [f"{c.name} ({c.ticker}), tier {c.tier}:"]
+    if not readings:
+        lines.append("  no tripwires written yet (companies/<T>/thesis.yaml `tripwires`)")
+    for r in readings:
+        single = " [single-event]" if "single-event" in (r.text or "").lower() else ""
+        base = (
+            f"latest {r.reading:,.2f} ({r.period})" if r.reading is not None else "no reading yet"
+        )
+        lines.append(
+            f"  - {r.text}{single}: breach when {r.metric} {r.comparison} {r.threshold:g}; {base}"
+        )
+    return "\n".join(lines)
+
+
 # ---- not-verified list -----------------------------------------------------------------
 def _tagged(text: str | None, tags: list[str], tag: str) -> bool:
     return tag in tags or f"{tag}]" in (text or "") or f"[{tag}" in (text or "")
@@ -127,6 +157,16 @@ def not_verified(conn: sqlite3.Connection, company: Company) -> list[dict]:
     """Every input that is an estimate or carried forward, with how to settle it."""
     t = company.config.ticker
     out = []
+    for e in company.config.fact_exclusions:
+        out.append(
+            {
+                "kind": "exclusion",
+                "item": f"{e.concept} {e.start or ''}..{e.end}",
+                "where": "company.yaml: fact_exclusions",
+                "value": f"filed {e.value:,.0f} left out ({', '.join(e.accessions) or 'filings'})",
+                "settle": "re-check if a later filing restates the period",
+            }
+        )
     for a in company.adjustments:
         kinds = [k for k in ("est", "cf") if _tagged(a.provenance, a.tags, k)]
         if kinds:

@@ -41,6 +41,44 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
     return out
 
 
+TAX_RATE_TOL = 0.005 + 1e-9  # filings show the rate to the whole percent (10-Q) or 0.1%
+
+
+def tax_rate_tieout(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    """Our effective tax rate (income tax / pre-tax income) against the rate the company
+    states in the same filing (EffectiveIncomeTaxRateContinuingOperations) for the same
+    period. It feeds after-tax SBC, so a mismatch fails."""
+    store = Store(conn, ticker)
+    filed = {
+        (r["start"], r["end"]): r["value"]
+        for r in conn.execute(
+            """SELECT start, "end", value FROM facts WHERE ticker=? AND is_latest=1 AND
+               concept='EffectiveIncomeTaxRateContinuingOperations' AND start IS NOT NULL""",
+            (ticker,),
+        )
+    }
+    out = []
+    for pt in ("Q", "FY"):
+        for p in store.series("tax_rate", "reported", pt):
+            f = filed.get((p.start.isoformat(), p.end.isoformat()))
+            if p.value is None or f is None:
+                continue
+            ok = abs(p.value - f) <= TAX_RATE_TOL
+            out.append(
+                CheckResult(
+                    "tax_rate_tieout",
+                    "tax_rate",
+                    p.fiscal_period,
+                    f,
+                    p.value,
+                    "pass" if ok else "fail",
+                    "income tax / pre-tax income vs the effective rate stated in the filing "
+                    "(within its rounding, 0.5 points)",
+                )
+            )
+    return out
+
+
 def buyback_price_range(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
     """Average buyback price (cash paid / shares repurchased) should sit inside the quarter's
     split-adjusted closing range. Cash timing can push it a little outside: flag only."""

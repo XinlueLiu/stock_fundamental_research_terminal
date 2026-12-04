@@ -27,6 +27,21 @@ concept_overrides:
   short_term_debt: [ShortTermBorrowings]
   long_term_debt: [LongTermDebtNoncurrent]
 
+# Filed XBRL facts proven mis-tagged, left out of the build (the build then uses the next
+# path, e.g. fiscal year minus nine months). Each quotes the filing text that proves it.
+fact_exclusions:
+  - concept: IncomeTaxExpenseBenefit
+    start: 2017-10-01
+    end: 2017-12-31
+    value: 79100000
+    accessions: ["0001065280-18-000069 (10-K)", "0001628280-18-000941 (10-K/A)"]
+    reason: >-
+      The 10-K tags its Tax Act charge as total Q4 income tax (context FD2017Q4QTD, rounded
+      to $0.1M). Its text: "recorded $79.1 million as additional income tax expense in the
+      fourth quarter of 2017". The total is FY (73,608) minus 9M (19,421) = (54,187)
+      thousand, from the same 10-K and the Q3 10-Q.
+    decided: "Lue, 2026-12-04"
+
 # Company-specific KPIs (Phase 2+). Source "manual" means manual_kpis.yaml.
 kpis:
   - id: company_reported_fcf

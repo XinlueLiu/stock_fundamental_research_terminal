@@ -47,6 +47,9 @@ Otherwise it fails.
 
 | verify_prices_marketwatch | Tiingo daily OHLCV (split-adjusted with company.yaml) vs the MarketWatch CSVs in `data/technical/<t>/`: one row for dates (holiday placeholder rows listed, not compared) and one per field. Prices within half a cent (MarketWatch shows cents; differences under a cent from Tiingo's sub-cent prints are counted separately in the detail); volume within `verification.tolerance` (0.5%) | flag only (a [news]-class source); skipped when the folder is empty |
 
+| tax_rate_tieout | Our effective tax rate (income tax / pre-tax income) vs the rate the filing states for the same period (EffectiveIncomeTaxRateContinuingOperations), within 0.5 points (10-Qs state whole percents) | fail (feeds after-tax SBC) |
+| verify_fact_exclusion | Each company.yaml fact exclusion matches a filed fact (and so was left out of the build), with its quoted reason | pass when matched; flag when it matches nothing |
+
 Not built yet: balance sheet identity; Treasury.gov for DGS10 (blocked from the cloud
 environment; to run on your machine).
 

@@ -40,6 +40,21 @@ class Overlap(BaseModel):
     note: str | None = None
 
 
+class FactExclusion(BaseModel):
+    """A filed XBRL fact proven to be mis-tagged, left out of the build. Every filing that
+    reports `value` for `concept` over start..end is excluded (a 10-K/A repeats its 10-K);
+    the build then falls back to the next path (e.g. FY minus nine months). `reason` quotes
+    the filing text that proves it. Shown in the check report and the not-verified list."""
+
+    concept: str
+    start: date | None = None
+    end: date
+    value: float
+    accessions: list[str] = Field(default_factory=list)  # informational: where it was filed
+    reason: str
+    decided: str | None = None  # who decided and when, e.g. "Lue, 2026-12-04"
+
+
 class CompanyConfig(BaseModel):
     ticker: str
     name: str
@@ -53,6 +68,7 @@ class CompanyConfig(BaseModel):
     history_start: int | None = None  # first fiscal year built; default: coverage year
     splits: list[Split] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
+    fact_exclusions: list[FactExclusion] = Field(default_factory=list)
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}
@@ -95,6 +111,10 @@ class Decision(BaseModel):
     decision: str
     price: float | None = None
     reason: str
+    # passed-ideas log (framework Phase 4): the buy zone at the time, and what future
+    # outcome would show the caution was wrong
+    buy_zone: str | None = None
+    wrong_if: str | None = None
 
 
 class Debate(BaseModel):

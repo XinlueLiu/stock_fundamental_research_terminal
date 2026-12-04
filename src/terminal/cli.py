@@ -365,6 +365,8 @@ def framework(ticker: str):
     echo("\nQuality gates")
     for g in f["gates"]:
         val = "—" if g.value is None else f"{g.value:,.3f}"
+        if g.id == "liquidity" and g.value is not None:
+            val = f"${g.value / 1e6:,.0f}M"
         thr = "" if g.threshold is None else f" (limit {g.comparison} {g.threshold:g})"
         echo(
             f"  {g.status.upper():6} {g.label}: {val}{thr}; {g.basis}"
@@ -411,9 +413,12 @@ def framework(ticker: str):
         echo("\nDecisions")
         for d in f["decisions"]:
             echo(
-                f"  {d.date} {d.decision}"
-                + (f" at {d.price:,.2f}" if d.price else "")
-                + f": {d.reason}"
+                f"  {d['date']} {d['decision']}"
+                + (f" at {d['price']:,.2f}" if d["price"] else "")
+                + (f" ({_pct(d['since'])} since)" if d["since"] is not None else "")
+                + f": {d['reason']}"
+                + (f" | zone {d['buy_zone']}" if d["buy_zone"] else "")
+                + (f" | wrong if {d['wrong_if']}" if d["wrong_if"] else "")
             )
 
 
@@ -477,6 +482,33 @@ def value(ticker: str):
     echo("\nStress cases")
     for s in v["stress"]:
         echo(f"  {s['label']}: " + ", ".join(f"{m}x {_pct(i)}" for m, i in s["irr"].items()))
+    td = v.get("today")
+    if td:
+        echo(f"\nAt today's price ${td['price']:,.2f} ({td['date']}): expected 5-year return")
+        for r in td["scenarios"]:
+            if r["total"] is None:
+                continue
+            echo(
+                f"  {r['label']:5} {_pct(r['total'])} = EPS growth {_pct(r['eps_growth'])}, "
+                f"multiple {r['current_multiple']:.1f}x -> {r['exit_multiple']:g}x "
+                f"{_pct(r['multiple_effect'])}, dividend {_pct(r['dividend_yield'])}"
+            )
+        if td["lines"]:
+            ln = td["lines"]
+            echo(
+                f"  base case: {td['status']} (trim below {ln['trim']:.2%}, sell most below "
+                f"{ln['sell_most']:.2%}; DGS10 {ln['treasury_date']})"
+            )
+        g = td["gate"]
+        echo(f"  gate (veto only): {g['status']}")
+        for r in g.get("rows", []):
+            echo(f"    {'ok ' if r['ok'] else 'NO '} {r['label']}: {r['detail']}")
+    sg = v.get("sensitivity")
+    if sg:
+        echo(f"\nSensitivity: IRR from ${sg['entry_price']:,.2f} (growth x exit multiple)")
+        echo("  growth" + "".join(f"{str(m) + 'x':>8}" for m in sg["multiples"]))
+        for g, row in zip(sg["growth"], sg["irr"], strict=True):
+            echo(f"  {g:>5.0%} " + "".join(f"{_pct(x).lstrip('+'):>8}" for x in row))
     for note in v["notes"]:
         echo(f"  note: {note}")
 
@@ -488,8 +520,12 @@ def decide(
     reason: str = typer.Option(...),
     price: float = typer.Option(None),
     on: str = typer.Option(None, help="YYYY-MM-DD; default today"),
+    buy_zone: str = typer.Option(None, help="For a pass: the buy zone then, e.g. '<= $64'"),
+    wrong_if: str = typer.Option(None, help="For a pass: what would show the caution wrong"),
 ):
-    """Append a dated decision to companies/TICKER/decisions.yaml (the decision log)."""
+    """Append a dated decision to companies/TICKER/decisions.yaml (the decision log). Use
+    --decision pass with --buy-zone and --wrong-if for the passed-ideas log; every entry is
+    graded later against the price (Framework tab)."""
     from datetime import date
 
     from terminal.company import Decision
@@ -501,6 +537,8 @@ def decide(
         decision=decision,
         price=price,
         reason=reason,
+        buy_zone=buy_zone,
+        wrong_if=wrong_if,
     )
     path = append_decision(p.company_dir(ticker.upper()), d)
     ctx = _ctx(ticker)
@@ -834,6 +872,32 @@ def report_cmd(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     typer.echo(f"Report written to {out}")
+
+
+@app.command()
+def tripwires(
+    out: Path = typer.Option(
+        None, help="Output file; default data/exports/newsletter-tripwires.md"
+    ),
+):
+    """Export every company's tripwires and baselines for the daily newsletter prompt
+    (framework 7.7): labelled by fiscal period, no calendar dates, with the escalation rule."""
+    from terminal.judgment import thesis as th
+
+    p = paths()
+    blocks = []
+    for d in sorted(x for x in p.companies.iterdir() if (x / "company.yaml").is_file()):
+        ctx = _ctx(d.name)
+        blocks.append(th.newsletter_block(ctx.company, th.tripwires(ctx.conn, ctx.company)))
+    text = (
+        "Tripwires for the daily newsletter (paste into its prompt; update when tripwires "
+        "change)\n\n" + "\n\n".join(blocks) + "\n\n" + th.ESCALATION + "\n"
+    )
+    out = out or p.data / "exports" / "newsletter-tripwires.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    typer.echo(text)
+    typer.echo(f"Written to {out}")
 
 
 @app.command()

@@ -41,8 +41,9 @@ Other environment variables:
 | `uv run terminal prices NFLX [--refresh]` | Tiingo daily prices |
 | `uv run terminal treasury` | FRED DGS10 |
 | `uv run terminal framework NFLX` | Phase 3 numbers |
-| `uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."` | append to the decision log |
-| `uv run terminal value NFLX` | Phase 4 valuation |
+| `uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."` | append to the decision log; for the passed-ideas log use `--decision pass --buy-zone "<= $64" --wrong-if "..."` |
+| `uv run terminal tripwires` | tripwires and baselines of every company for the daily newsletter prompt (fiscal periods, no dates, escalation wording) → `data/exports/newsletter-tripwires.md` |
+| `uv run terminal value NFLX` | Phase 4 valuation, plus expected return and the gate at today's price, and the sensitivity grid |
 | `uv run terminal filings NFLX` | EDGAR index, Form 4s, headcount (also run by `run`) |
 | `uv run terminal company NFLX` | profile, Piotroski, beta, revisions, insiders, news |
 | `uv run terminal position NFLX` | position card, tranches, debates, calendar, lots, wash sales |
@@ -76,7 +77,7 @@ Needs both env vars set with `setx`. A missed day is harmless.
 ## Tests and lint
 
 ```powershell
-uv run pytest -q        # 143 tests, all offline (frozen SEC fixtures, synthetic prices)
+uv run pytest -q        # 161 tests, all offline (frozen SEC fixtures, synthetic prices)
 uv run ruff check .
 uv run ruff format --check .
 ```

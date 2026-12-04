@@ -44,7 +44,8 @@ def build(ctx: Context) -> dict:
 
     n_manual = load_manual_inputs(ctx.conn, ctx.company)
     n_manual += load_into_manual_inputs(ctx.conn, ctx.ticker, ctx.company.estimates)
-    result = Builder(FactIndex(ctx.conn, ctx.ticker), ctx.company).build()
+    idx = FactIndex(ctx.conn, ctx.ticker, ctx.company.config.fact_exclusions)
+    result = Builder(idx, ctx.company).build()
     n = write(ctx.conn, ctx.ticker, result)
     from terminal.judgment.thesis import load_decisions
 
@@ -80,6 +81,8 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     )
     results += framework_checks.owner_eps_rebuild(ctx.conn, ctx.ticker)
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
+    results += framework_checks.tax_rate_tieout(ctx.conn, ctx.ticker)
+    results += exclusion_results(ctx)
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))
     results += framework_checks.golden_phase4(gold, valuation_view(ctx))
     results += breadth_check_results(ctx, gold)
@@ -89,6 +92,35 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     text = report.render(ctx.ticker, run_id, results)
     path = report.write_report(ctx.paths.reports, ctx.ticker, run_id, text)
     return run_id, results, path
+
+
+def exclusion_results(ctx: Context) -> list[rules.CheckResult]:
+    """One row per company.yaml fact exclusion: pass when it matches a filed fact (so the
+    build left that fact out), flag when nothing matches any more (stale or mistyped)."""
+    ex = ctx.company.config.fact_exclusions
+    if not ex:
+        return []
+    hit = {id(e) for e, _ in FactIndex(ctx.conn, ctx.ticker, ex).excluded}
+    out = []
+    for e in ex:
+        period = f"{e.start}..{e.end}" if e.start else str(e.end)
+        out.append(
+            rules.CheckResult(
+                "verify_fact_exclusion",
+                e.concept,
+                None,
+                e.value,
+                None,
+                "pass" if id(e) in hit else "flag",
+                (
+                    f"{e.concept} {period} = {e.value:,.0f} excluded from the build "
+                    f"(company.yaml, {e.decided or 'undated'}): {e.reason}"
+                )
+                if id(e) in hit
+                else f"exclusion matches no filed fact ({e.concept} {period} = {e.value:,.0f})",
+            )
+        )
+    return out
 
 
 def prices(ctx: Context, refresh: bool = False, provider=None) -> dict:
@@ -149,7 +181,15 @@ def framework_view(ctx: Context) -> dict:
         "trend": fw.trend_tripwire(ctx.conn, ctx.ticker, rules_),
         "tripwires": readings,
         "premises": th.premises(ctx.company, readings),
-        "decisions": ctx.company.decisions,
+        # graded against the latest close: process and outcome are logged separately, so
+        # passes can be graded for over-caution as well as buys for mistakes
+        "decisions": [
+            {
+                **d.model_dump(),
+                "since": price / d.price - 1 if price and d.price else None,
+            }
+            for d in ctx.company.decisions
+        ],
         "not_verified": th.not_verified(ctx.conn, ctx.company),
         "manual_kpis": ctx.company.manual_kpis,
     }

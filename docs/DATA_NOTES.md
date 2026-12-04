@@ -125,6 +125,20 @@ section.
   301.63M for 2025 Q1 to Q3 and shows the rounded 325M for Q4 2025; "Cash" is cash and
   cash equivalents plus short-term investments (2025Q3 is still about 0.05B above that).
 
+## Income tax and the effective tax rate
+
+- `IncomeTaxExpenseBenefit` (all years) and pre-tax income: `IncomeLossFromContinuing
+  OperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest` from 2019, the
+  `...MinorityInterestAndIncomeLossFromEquityMethodInvestments` concept before.
+- NFLX states its effective rate in every filing (`EffectiveIncomeTaxRateContinuingOperations`,
+  whole percents in 10-Qs, 0.1% in 10-Ks); ours ties to it in all 47 periods.
+- **2017 Q4 mis-tag**: the 2017 10-K (and the 10-K/A) tag 79,100,000 as Q4 income tax
+  (context FD2017Q4QTD, decimals -5). It is the Tax Act charge from the text ("recorded
+  $79.1 million as additional income tax expense in the fourth quarter of 2017"), not the
+  quarter's total. Excluded in company.yaml; Q4 = FY (73,608) - 9M (19,421) = (54,187)
+  thousand. That quarter's effective rate is then -41% (a benefit quarter), so its
+  after-tax SBC is larger than SBC; no recent quarter is affected.
+
 ## Daily prices: Tiingo vs MarketWatch (NFLX, 2019-01-02 to 2026-12-03, checked 2026-12-04)
 
 - **Tiingo** raw bars carry high, low and volume (the cache had them all along; the

@@ -35,6 +35,19 @@ Phase 6 (verification):
 - Review PR #7 and the Operations / Verify tabs; run `terminal archive NFLX` and
   `terminal verify NFLX` on the PC.
 
+Framework gaps (`claude/framework-gaps`):
+- Review the Scenarios (expected return, gate, sensitivity), Financials (toggle cards) and
+  Framework (owner EPS after SBC, return on capital, liquidity) changes.
+- Scenarios are on the pre-SBC owner EPS basis (FY26 3.07, FY31 5.57 / 7.13 / 8.35 from the
+  Nov 10 report). To run the IRR band and gate on the Nov 14 (after-SBC) basis, restate
+  them; the terminal will not mix the two bases.
+- Trim / sell-most lines: floating with DGS10 (8.07% / 5.07% today) or fixed 8% / 4.5%
+  (framework 14.2 open item).
+- NFLX tripwires: framework Part 10 lists four (FX-neutral revenue growth below ~10%; Q1
+  2027 engagement hours flat or down; 2027 ad revenue guide not growing; operating margin
+  expansion stalling). thesis.yaml is empty; say if they should be entered (and how to
+  measure the ones that are not in the filings).
+
 Technicals (`claude/technicals`):
 - Review the Technicals tab and `data/reports/NFLX-Technical-Map-Dec04-2026.md`.
 - Timing rules inside the zone (framework 7.3: what counts as confirmation; how to treat an
@@ -56,6 +69,12 @@ Overall:
 - **Hosting** for a `--no-prices` public site: not chosen.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)
+
+**Status after `claude/framework-gaps` (2026-12-04)**: done: 1 (exit multiples set by
+hand per scenario instead, Lue's choice), 2, 3, 4, 7 (SBC part only; no acquired-intangible
+amortization line yet, NFLX has none material), 12, 13, 20, 21. Not done from Lue's
+approved list: 9 (debt maturity ladder: companyfacts tags maturities only to 2020, so it
+needs the 10-K debt note from the archive). Items 5, 6, 8, 10, 11, 14-19, 22-25 remain.
 
 Checked by searching the code: none of these exist yet. "Now" = buildable from data the
 terminal already has; "Lue" = needs a decision or input first. Ordered by value within

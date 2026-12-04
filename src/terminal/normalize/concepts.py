@@ -42,6 +42,25 @@ FILED_METRICS: dict[str, MetricDef] = {
         ),
         MetricDef("net_income", "Net income", "duration", "USD", "income", ("NetIncomeLoss",)),
         MetricDef(
+            "pretax_income",
+            "Income before income taxes",
+            "duration",
+            "USD",
+            "income",
+            (
+                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+            ),
+        ),
+        MetricDef(
+            "income_tax",
+            "Provision for income taxes",
+            "duration",
+            "USD",
+            "income",
+            ("IncomeTaxExpenseBenefit",),
+        ),
+        MetricDef(
             "eps_diluted",
             "Diluted EPS",
             "duration",
@@ -226,6 +245,11 @@ DERIVED_LABELS = {
     "fcf_ex_sbc_per_share": "FCF ex-SBC per diluted share",
     "owner_eps": "Owner EPS (diluted EPS minus after-tax one-offs)",
     "owner_net_income": "Owner net income (net income minus after-tax one-offs)",
+    "tax_rate": "Effective tax rate (income tax / pre-tax income, as reported)",
+    "sbc_after_tax": "SBC after tax (SBC x (1 - effective tax rate))",
+    "sbc_after_tax_per_share": "After-tax SBC per diluted share",
+    "owner_eps_sbc": "Owner EPS after SBC (owner EPS minus after-tax SBC per share)",
+    "owner_net_income_sbc": "Owner net income after SBC (owner net income minus after-tax SBC)",
 }
 
 UNITS = {
@@ -241,6 +265,11 @@ UNITS = {
     "net_cash": "USD",
     "owner_eps": "USD/shares",
     "owner_net_income": "USD",
+    "tax_rate": "pure",
+    "sbc_after_tax": "USD",
+    "sbc_after_tax_per_share": "USD/shares",
+    "owner_eps_sbc": "USD/shares",
+    "owner_net_income_sbc": "USD",
 }
 
 ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.additive} | {
@@ -250,8 +279,17 @@ ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.ad
     "gross_profit",
     "total_costs",
     "owner_net_income",
+    "sbc_after_tax",
+    "owner_net_income_sbc",
 }
-PER_SHARE = {"eps_diluted", "fcf_per_share", "fcf_ex_sbc_per_share", "owner_eps"}
+PER_SHARE = {
+    "eps_diluted",
+    "fcf_per_share",
+    "fcf_ex_sbc_per_share",
+    "owner_eps",
+    "sbc_after_tax_per_share",
+    "owner_eps_sbc",
+}
 INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt", "net_cash"}
 
 

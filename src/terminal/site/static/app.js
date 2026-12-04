@@ -13,15 +13,13 @@ const TECH_RANGES = ["1M", "6M", "1Y", "5Y"];
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
-  ["eps_diluted", "Diluted EPS", "green"], ["owner_eps", "Owner EPS (ex after-tax one-offs)", "green"],
-  ["fcf", "Free cash flow", "green"], ["fcf_ex_sbc", "FCF ex-SBC", "green"],
-  ["fcf_ex_sbc_per_share", "FCF ex-SBC per share", "green"], ["sbc", "Stock-based compensation", "orange"],
+  ["eps_diluted", "Diluted EPS", "green"], ["@owner"], ["@fcf"], ["sbc", "Stock-based compensation", "orange"],
   ["buybacks", "Buybacks", "orange"], ["dividends", "Dividends", "orange"],
   ["diluted_shares", "Diluted weighted-average shares", "grey"], ["shares_outstanding", "Shares outstanding (cover page)", "grey"],
   ["total_costs", "Total costs and expenses", "grey"],
 ];
 
-const state = { t: null, tab: "overview", r: "5Y", v: "ttm", b: "reported", c: "a", tr: "1Y" };
+const state = { t: null, tab: "overview", r: "5Y", v: "ttm", b: "reported", c: "a", tr: "1Y", sens: "irr" };
 let D = null; // current company data
 
 // ---- utilities -------------------------------------------------------------------
@@ -263,6 +261,37 @@ function finCard(metric, title, color) {
   queueMicrotask(() => (rows.length ? barWithGrowth(el, rows, metric, color) : (el.replaceWith(h("div", { class: "empty" }, "Not reported")))));
   return card;
 }
+// Toggle cards (like Qualtrim's FCF chart): one card, several views; "& SBC" puts SBC
+// bars right next to the metric. The choice is kept for the session, not in the URL.
+const TOGGLES = {
+  "@fcf": { title: "Free cash flow", modes: [
+    ["fcf", "FCF", ["fcf"]], ["fcf_ps", "FCF per share", ["fcf_per_share"]], ["fcf_sbc", "FCF & SBC", ["fcf", "sbc"]],
+    ["adj", "SBC adj. FCF", ["fcf_ex_sbc"]], ["adj_ps", "SBC adj. FCF per share", ["fcf_ex_sbc_per_share"]]] },
+  "@owner": { title: "Owner EPS", modes: [
+    ["owner", "Owner EPS", ["owner_eps"]], ["owner_sbc", "Owner EPS & SBC", ["owner_eps", "sbc_after_tax_per_share"]],
+    ["adj", "SBC adj. owner EPS", ["owner_eps_sbc"]]],
+    note: "Owner EPS = diluted EPS minus after-tax one-offs. SBC adj. = minus SBC after tax at the quarter's own effective tax rate as filed (framework Nov 14 definition, SBC part)." },
+};
+const toggleMode = { "@fcf": "fcf_sbc", "@owner": "owner_sbc" };
+function toggleCard(key) {
+  const T = TOGGLES[key], mode = T.modes.find((m) => m[0] === toggleMode[key]) || T.modes[0];
+  const el = h("div", { class: "chart" }), segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
+  segEl.replaceChildren(...T.modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
+    onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; render(); } }, label)));
+  const metrics = mode[2], rows0 = series(metrics[0]);
+  const card = h("div", { class: "card click", title: "Click the chart for values and provenance" },
+    h("h3", {}, T.title), segEl, h("p", { class: "sub" }, rangeGrowth(rows0, state.v).text), el, T.note ? h("p", { class: "note" }, T.note) : "");
+  el.onclick = () => provenance(metrics[metrics.length - 1], `${T.title}: ${mode[1]}`);
+  queueMicrotask(() => {
+    if (!rows0.length) { el.replaceWith(h("div", { class: "empty" }, "Not reported")); return; }
+    if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green"); return; }
+    const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
+    plot(el, metrics.map((m, i) => { const rs = series(m); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
+      marker: { color: css(i ? "accent" : "orange") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
+    { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+  });
+  return card;
+}
 function multiCard(title, metrics, kind, pctOf) {
   const el = h("div", { class: "chart" }), palette = ["accent", "orange", "green", "grey", "red"];
   const card = h("div", { class: "card" }, h("h3", {}, title), el);
@@ -284,7 +313,7 @@ function renderFinancials() {
   const root = $("#tab-financials");
   root.replaceChildren(h("p", { class: "note" }, `${VIEWS[state.v]}, ${state.b === "clean" ? "clean" : "as reported"}, per-share convention ${state.c}. `
     + "Ranges under a year show the last year of filings. Bars: value; line: YoY growth; red ×: held back by a failing check. Click a chart for its values and provenance."),
-  h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => finCard(m, t, c)),
+  h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
     multiCard("Costs by type ($M)", { cost_of_revenue: "Cost of revenue", marketing: "Marketing", tech_dev: "Technology & development", g_and_a: "General & administrative" }, "stack"),
     multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue")));
@@ -337,15 +366,20 @@ function renderFramework() {
   const top = h("div", { class: "grid", style: "margin-top:12px" }); root.append(top);
   const oeRows = [];
   for (const y of F.owner_years) {
-    for (const q of y.quarters) oeRows.push([q.fiscal_period, fmtN(q.eps, 3), q.one_offs ? (q.one_offs > 0 ? "−" : "+") + fmtN(Math.abs(q.one_offs), 3) : "", h("b", {}, fmtN(q.owner_eps, 3)), pill(q.status), q.status === "est" ? q.source : ""]);
-    oeRows.push([h("b", {}, `FY${y.year}`), fmtN(y.reported_eps, 3), "", h("b", {}, fmtN(y.owner_eps, 3)),
+    for (const q of y.quarters) oeRows.push([q.fiscal_period, fmtN(q.eps, 3), q.one_offs ? (q.one_offs > 0 ? "−" : "+") + fmtN(Math.abs(q.one_offs), 3) : "", h("b", {}, fmtN(q.owner_eps, 3)),
+      isNum(q.tax_rate) ? fmtPct(q.tax_rate, 1, false) : "—", isNum(q.sbc_after_tax_ps) ? `−${fmtN(q.sbc_after_tax_ps, 3)}` : "—", h("b", {}, isNum(q.owner_eps_sbc) ? fmtN(q.owner_eps_sbc, 3) : "—"),
+      pill(q.status), q.status === "est" ? q.source : ""]);
+    oeRows.push([h("b", {}, `FY${y.year}`), fmtN(y.reported_eps, 3), "", h("b", {}, fmtN(y.owner_eps, 3)), "", "", h("b", {}, isNum(y.owner_eps_sbc) ? fmtN(y.owner_eps_sbc, 3) : "—"),
       y.missing.length ? pill(`open: needs consensus EPS for ${y.missing.join(", ")}`) : y.quarters.some((q) => q.status === "est") ? pill("est") : "", ""]);
   }
-  top.append(h("div", { class: "card" }, h("h3", {}, "Owner EPS"), h("p", { class: "sub" }, "Diluted EPS minus after-tax one-offs; fiscal year = sum of quarters."),
-    table(["Period", "EPS", "One-offs", "Owner EPS", "Status", "Source"], oeRows, [1, 2, 3])));
+  top.append(h("div", { class: "card" }, h("h3", {}, "Owner EPS"), h("p", { class: "sub" }, "Diluted EPS minus after-tax one-offs; then minus SBC after tax at the quarter's effective tax rate as filed (income tax / pre-tax income; checked against the rate the filing states). Fiscal year = sum of quarters. Estimated quarters have no SBC estimate, so their year stays open after SBC."),
+    h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "Owner EPS after SBC", "Status", "Source"], oeRows, [1, 2, 3, 4, 5, 6]))));
   top.append(h("div", { class: "card" }, h("h3", {}, "Quality gates"),
-    table(["", "Gate", "Value", "Limit", "Basis"], F.gates.map((g) => [pill(g.status), g.label, isNum(g.value) ? fmtN(g.value, 2) : "—",
-      isNum(g.threshold) ? `${g.comparison} ${g.threshold}` : "", g.basis + (g.detail ? `; ${g.detail}` : "")]), [2])));
+    table(["", "Gate", "Value", "Limit", "Basis"], F.gates.map((g) => {
+      const f = g.id === "liquidity" ? fmtMoney : g.id === "return_on_capital" || g.id.includes("pct") ? (x) => fmtPct(x, 1, false) : (x) => fmtN(x, 2);
+      return [pill(g.status), g.label, isNum(g.value) ? f(g.value) : "—", isNum(g.threshold) ? `${g.comparison} ${f(g.threshold)}` : "", g.basis + (g.detail ? `; ${g.detail}` : "")];
+    }), [2]),
+    h("p", { class: "note" }, "The valuation gate (owner P/E, PEG, 30x cap) is on the Scenarios tab: it uses the same base year and growth as the IRR band.")));
   const sp = F.spread, spCard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Spread rule: real FCF yield − 10-year Treasury"));
   top.append(spCard);
   if (!isNum(sp.current)) spCard.append(h("div", { class: "empty" }, "Needs prices and Treasury data."));
@@ -384,8 +418,11 @@ function renderFramework() {
   top.append(h("div", { class: "card" }, h("h3", {}, `Not verified (${F.not_verified.length})`),
     h("div", { class: "scroll" }, table(["Kind", "Item", "Value", "How to settle"], F.not_verified.map((n) => [pill(n.kind), n.item, n.value, n.settle])))));
   top.append(h("div", { class: "card" }, h("h3", {}, "Decision log"),
-    F.decisions.length ? table(["Date", "Decision", "Price", "Reason"], F.decisions.map((d) => [d.date, d.decision, isNum(d.price) ? `$${fmtN(d.price)}` : "—", d.reason]), [2])
-      : h("p", { class: "note" }, `None yet: uv run terminal decide ${D.ticker} --decision hold --price 63.95 --reason "..."`)));
+    F.decisions.length ? table(["Date", "Decision", "Price", "Since", "Reason"], F.decisions.map((d) => [d.date, d.decision, isNum(d.price) ? `$${fmtN(d.price)}` : "—",
+      h("span", { class: cls(d.since) }, fmtPct(d.since)),
+      [d.reason, d.buy_zone ? h("div", { class: "note" }, `Buy zone then: ${d.buy_zone}`) : "", d.wrong_if ? h("div", { class: "note" }, `Caution wrong if: ${d.wrong_if}`) : ""]]), [2, 3])
+      : h("p", { class: "note" }, `None yet: uv run terminal decide ${D.ticker} --decision hold --price 63.95 --reason "..."; for a pass add --buy-zone and --wrong-if (passed-ideas log).`),
+    h("p", { class: "note" }, "Since = latest close vs the decision price (outcome only; the process is judged on the reason).")));
   top.append(h("div", { class: "card" }, h("h3", {}, "Manual KPIs"),
     h("div", { class: "scroll" }, table(["Metric", "Period", "Value", "Unit", "Status", "Source", "Date"], F.manual_kpis.map((k) => [k.metric, k.period, fmtN(k.value, 2), k.unit, pill(k.status), `[${k.source_class}] ${k.source}`, k.source_date]), [2]))));
 }
@@ -422,6 +459,33 @@ function renderScenarios() {
 
   const grid = h("div", { class: "grid", style: "margin-top:16px" });
   root.append(grid);
+  const TD = V.today;
+  if (TD) {
+    const L = TD.lines, st = TD.status;
+    grid.append(h("div", { class: "card" }, h("h3", {}, `Expected 5-year return at today's price ($${fmtN(TD.price)}, ${TD.date})`),
+      h("p", { class: "sub" }, "Owner-EPS growth + dividend yield + the yearly effect of the multiple moving from today's to the exit multiple (framework 4.4.2). Total = (1 + growth)(1 + multiple effect) − 1 + yield."),
+      table(["Scenario", "EPS growth / yr", "Multiple", "Multiple effect / yr", "Dividend yield", "Expected return"], TD.scenarios.map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
+        isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5]),
+      L ? h("p", { class: "sub" }, "Base case vs the lines: ", pill(st === "hold" ? "pass" : st === "trim" ? "flag" : "fail"), ` ${st}. Trim below ${fmtPct(L.trim, 2, false)} (10-year Treasury + ${fmtPct(L.trim - L.sell_most, 0, false)}), sell most below ${fmtPct(L.sell_most, 2, false)} (the Treasury, ${L.treasury_date}).`) : "",
+      h("p", { class: "note" }, `${TD.status_detail}. ${TD.dividend_note}. The 8% / 4.5% in the framework are these lines with the Treasury near 5%; they float with it here (fixed vs floating is open in framework 14.2).`)));
+    const G = TD.gate;
+    grid.append(h("div", { class: "card" }, h("h3", {}, "Gate screen (veto only)"),
+      h("p", { class: "sub" }, pill(G.status), ` at $${fmtN(TD.price)} on FY${V.base_year} owner EPS $${fmtN(V.eps0)} and the base case's owner-EPS growth ${isNum(G.growth_pct) ? G.growth_pct.toFixed(1) + "%" : "—"} (same basis as the IRR band). ${G.detail}.`),
+      G.rows ? table(["", "Test", "Value", "Rule"], G.rows.map((r) => [pill(r.ok ? "pass" : "fail"), r.label, isNum(r.value) ? (r.id === "peg" ? fmtN(r.value, 2) : fmtX(r.value)) : "—", r.detail]), [2]) : "",
+      h("p", { class: "note" }, "Rules in config/framework.yaml valuation_gate: owner P/E ≤ 25x; 25-30x only with owner-EPS growth ≥ 20%; never above 30x; PEG ≤ 2.0 with growth capped at 20.")));
+  }
+  const SG = V.sensitivity;
+  if (SG) {
+    const sel = state.sens === "entry" ? "entry" : "irr", sEl = h("div", { class: "chart" }), sSeg = h("div", { class: "seg small" });
+    sSeg.replaceChildren(...[["irr", "IRR"], ["entry", `${(SG.target * 100).toFixed(0)}% entry price`]].map(([k, t]) => h("button", { "aria-pressed": sel === k ? "true" : "false", onclick: () => { state.sens = k; render(); } }, t)));
+    grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Sensitivity: owner-EPS growth × exit multiple"),
+      h("p", { class: "sub" }, `From FY${V.base_year} owner EPS $${fmtN(SG.eps0)}; exit = multiple × EPS × (1 + growth)^${n}. IRR from the entry price $${fmtN(SG.entry_price)}; the entry price is what earns ${(SG.target * 100).toFixed(0)}% a year. Grid in config/framework.yaml sensitivity.`), sSeg, sEl));
+    const z = (sel === "irr" ? SG.irr : SG.entry).map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? v * 100 : v) : null)));
+    queueMicrotask(() => plot(sEl, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
+      colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: sel === "irr" ? SG.target * 100 : SG.entry_price, showscale: false,
+      text: z.map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? `${v.toFixed(1)}%` : `$${v.toFixed(2)}`) : "—"))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
+    { margin: { l: 80, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } }));
+  }
   const el = h("div", { class: "chart" });
   grid.append(h("div", { class: "card", style: "grid-column:1/-1" },
     h("h3", {}, `${n}-year IRR by exit multiple (FY${V.end_year} owner EPS × multiple, from $${fmtN(entry)})`), el));

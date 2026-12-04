@@ -206,3 +206,29 @@ Each entry: the decision, why, and what would change it.
     (its terms do not allow automated downloads; brief rule 5). Tiingo stays the daily
     source. The CSVs in `data/technical/<t>/` are compared with Tiingo in `terminal check`
     (flags only, as for any [news]-class source).
+48. **Exit multiples are set by hand per scenario** (Lue, Dec 4: about 20 companies, so no
+    automatic 10-year-median rule): NFLX bear 18x / base 20x / bull 22x in scenarios.yaml.
+    The caps still apply on top (own-history 25x; dead-anchor 20x while trend tripwire A
+    is met, so the bull applies 20x today).
+49. **Owner EPS after SBC** (framework Nov 14 definition, SBC part) = owner EPS minus SBC x
+    (1 - effective tax rate) / diluted shares, with the quarter's own effective rate as
+    reported (income tax / pre-tax income), tied to the rate the filing states. Shown next
+    to owner EPS (toggle cards like Qualtrim's); fiscal year = sum of quarters. The IRR band
+    and the gate still use scenarios.yaml's FY0 / FY+5 owner EPS (Nov 10 report, pre-SBC
+    basis) until Lue restates them on the after-SBC basis: one basis per calculation.
+50. **The Nov 14 gate replaces the brief's P/E-to-growth gate** (Lue, Dec 4): owner P/E at
+    most 25x, 25-30x only with owner-EPS growth of at least 20%, never above 30x, PEG at
+    most 2.0 with growth capped at 20. On the IRR band's basis (FY0 owner EPS, base-case
+    owner-EPS CAGR) at the latest close. Veto only.
+51. **Expected-return test at today's price** (framework 4.4.2): per scenario, owner-EPS
+    growth + dividend yield + the multiple moving from today's to the applied exit multiple,
+    against trim (Treasury + 3) and sell-most (Treasury) lines that float with DGS10, like
+    the existing price lines. Bear / base / bull returns (Lue's "12 / 18 / 22") are the
+    expected returns; 8% / 4.5% are the lines.
+52. **Fact exclusions** (company.yaml `fact_exclusions`, Lue's choice Dec 4): a filed fact
+    proven mis-tagged, with the filing text quoted, is left out of the build so the next
+    path applies (e.g. FY minus nine months). Matched on concept, period and exact value
+    (covers a 10-K/A repeating its 10-K); each is a check row and a not-verified entry; an
+    exclusion that matches nothing is flagged. First use: NFLX 2017 Q4 income tax.
+53. **Passed-ideas log = the decision log** with `--decision pass --buy-zone --wrong-if`;
+    every decision shows the move since (outcome only, process judged on the reason).

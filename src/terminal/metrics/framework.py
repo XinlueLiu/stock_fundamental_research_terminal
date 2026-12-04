@@ -43,6 +43,11 @@ class OwnerQuarter:
     status: str  # filed | est
     source: str
     note: str = ""
+    # Nov 14 definition, SBC part: after-tax SBC per share at the quarter's own effective
+    # tax rate; None for estimated quarters (no SBC estimate is made)
+    tax_rate: float | None = None
+    sbc_after_tax_ps: float | None = None
+    owner_eps_sbc: float | None = None
 
 
 @dataclass
@@ -52,6 +57,7 @@ class OwnerYear:
     reported_eps: float | None
     owner_eps: float | None
     missing: list[str] = field(default_factory=list)
+    owner_eps_sbc: float | None = None  # sum of quarters; None while a quarter has no SBC
 
     @property
     def estimated(self) -> bool:
@@ -76,6 +82,9 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
     store = Store(conn, t)
     eps = {p.fiscal_period: p for p in store.series("eps_diluted")}
     own = {p.fiscal_period: p for p in store.series("owner_eps")}
+    sbc_ps = {p.fiscal_period: p.value for p in store.series("sbc_after_tax_per_share")}
+    rate = {p.fiscal_period: p.value for p in store.series("tax_rate")}
+    own_sbc = {p.fiscal_period: p.value for p in store.series("owner_eps_sbc")}
     shares = _latest(store.series("diluted_shares"))
     qs: list[OwnerQuarter] = []
     missing = []
@@ -85,7 +94,15 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
             e = eps[fp].value
             qs.append(
                 OwnerQuarter(
-                    fp, e, e - own[fp].value, own[fp].value, "filed", own[fp].formula or ""
+                    fp,
+                    e,
+                    e - own[fp].value,
+                    own[fp].value,
+                    "filed",
+                    own[fp].formula or "",
+                    tax_rate=rate.get(fp),
+                    sbc_after_tax_ps=sbc_ps.get(fp),
+                    owner_eps_sbc=own_sbc.get(fp),
                 )
             )
             continue
@@ -122,6 +139,9 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
         qs,
         sum(q.eps for q in qs),
         sum(q.owner_eps for q in qs),
+        owner_eps_sbc=sum(q.owner_eps_sbc for q in qs)
+        if all(q.owner_eps_sbc is not None for q in qs)
+        else None,
     )
 
 
@@ -195,6 +215,48 @@ def quality_gates(
             + (f"{v(fcf_rep) / v(ni):.2f}x" if v(fcf_rep) is not None and v(ni) else "—"),
         ),
     ]
+    # Return on capital (framework Phase 1, moat evidence), report only: TTM operating
+    # income after tax at the TTM effective rate, over debt + equity - cash at quarter end.
+    tax = ttm_at(store, "income_tax", "reported", fp)
+    pre = ttm_at(store, "pretax_income", "reported", fp)
+    eq = next((p for p in store.series("stockholders_equity") if p.fiscal_period == fp), None)
+    td = next((p for p in store.series("total_debt") if p.fiscal_period == fp), None)
+    cash = next((p for p in store.series("cash") if p.fiscal_period == fp), None)
+    roc, rdetail = None, "needs TTM operating income, tax, equity, debt and cash"
+    if None not in (v(oi), v(tax), v(pre), v(eq), v(td), v(cash)) and v(pre) > 0:
+        rate = v(tax) / v(pre)
+        cap = v(td) + v(eq) - v(cash)
+        if cap > 0:
+            roc = v(oi) * (1 - rate) / cap
+            rdetail = (
+                f"{v(oi) / 1e9:.2f}B x (1 - {rate:.1%}) / ({v(td) / 1e9:.2f}B debt + "
+                f"{v(eq) / 1e9:.2f}B equity - {v(cash) / 1e9:.2f}B cash) [derived]"
+            )
+    out.append(
+        _gate(
+            "return_on_capital",
+            "Return on capital",
+            roc,
+            g.get("return_on_capital_min"),
+            ">=",
+            basis + ", operating income after tax / invested capital",
+            rdetail,
+        )
+    )
+    # Liquidity screen (framework Phase 1): average daily value traded on the listing.
+    liq = liquidity(conn, t, g.get("liquidity_sessions", 63))
+    out.append(
+        _gate(
+            "liquidity",
+            "Average daily value traded",
+            liq["value"],
+            g.get("liquidity_min_usd"),
+            ">=",
+            liq["basis"],
+        )
+    )
+    if "pe_to_forward_growth_max" not in g:  # replaced by the Nov 14 gate (valuation)
+        return out + _tail_gates(g, store, fp, basis, nc, oi, bb, fcf, v)
     # P/E at most N x forward growth: P/E on TTM owner EPS; growth = consensus next FY EPS
     # over the current FY owner EPS, in percent.
     pe = _div(price, v(owner_eps)) if price and (v(owner_eps) or 0) > 0 else None
@@ -229,6 +291,26 @@ def quality_gates(
             gdetail,
         )
     )
+    return out + _tail_gates(g, store, fp, basis, nc, oi, bb, fcf, v)
+
+
+def liquidity(conn: sqlite3.Connection, ticker: str, sessions: int = 63) -> dict:
+    """Average daily value traded over the last `sessions` sessions: mean of close x volume.
+    Raw close x raw volume equals the split-adjusted product, so no adjustment is needed."""
+    from terminal.prices.store import load_bars
+
+    bars = [b for b in load_bars(conn, ticker) if b.volume][-sessions:]
+    if not bars:
+        return {"value": None, "basis": "needs daily volume: run terminal prices"}
+    val = sum(b.close * b.volume for b in bars) / len(bars)
+    return {
+        "value": val,
+        "basis": f"mean of close x volume, {len(bars)} sessions to {bars[-1].date} (Tiingo)",
+    }
+
+
+def _tail_gates(g, store, fp, basis, nc, oi, bb, fcf, v) -> list[Gate]:
+    out = []
     out.append(
         _gate(
             "net_debt_to_operating_income",

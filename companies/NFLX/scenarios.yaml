@@ -33,19 +33,20 @@ scenarios:
   - id: bear
     label: Bear
     probability: null
-    exit_multiple: 20
+    exit_multiple: 18             # [mine] Lue, 2026-12-04: bear 18x / base 20x / bull 22x
     fy_end_owner_eps: 5.57
     source: "[L] Nov 10 report, bear FY31 owner EPS (drivers to enter)"
   - id: base
     label: Base
     probability: null
-    exit_multiple: 20
+    exit_multiple: 20             # [mine] Lue, 2026-12-04
     fy_end_owner_eps: 7.13
     source: "[L] Nov 10 report, base FY31 owner EPS (drivers to enter)"
   - id: bull
     label: Bull
     probability: null
-    exit_multiple: 20
+    exit_multiple: 22             # [mine] Lue, 2026-12-04; the dead-anchor cap (20x while
+                                  # trend tripwire A is met) still applies on top
     fy_end_owner_eps: 8.35
     source: "[L] Nov 10 report, bull FY31 owner EPS (drivers to enter)"
 stress:

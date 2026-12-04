@@ -31,7 +31,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 
 | Path | What |
 |---|---|
-| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, coverage/history start, KPI list |
+| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, fact exclusions (proven mis-tags, quoted), coverage/history start, KPI list |
 | `companies/<T>/adjustments.yaml` | one-time items → the clean view (e.g. NFLX 2026Q1 WBD $2.8B fee) |
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
@@ -65,12 +65,12 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `judgment/` | adjustments (clean view), manual KPIs, estimates, news, thesis (tripwires, premises, not-verified list), position (card, tranches, debates, calendar) |
 | `metrics/series.py`, `growth.py` | quarterly/TTM/annual views, per-share conventions (a)/(b), growth and ranges |
 | `metrics/valuation.py` | point-in-time multiples and the valuation snapshot |
-| `metrics/framework.py` | Phase 3: owner EPS, quality gates, spread rule, buybacks, trend tripwire |
+| `metrics/framework.py` | Phase 3: owner EPS (and after SBC), quality gates (incl. return on capital, liquidity), spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
 | `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL |
 | `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
 | `prices/marketwatch.py` | reads Lue's hand-downloaded MarketWatch CSVs (never fetches) |
-| `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress |
+| `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress; at today's price: expected return (decomposed) vs trim / sell-most lines, the Nov 14 gate; sensitivity grid |
 | `prices/` | provider interface, Tiingo, FRED DGS10, price store |
 | `portfolio/` | private holdings models, tax lots and wash-sale windows, portfolio view |
 | `checks/` | rules (Phase 1), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
@@ -106,9 +106,9 @@ reported/Clean, per-share convention a/b. Tabs:
 | Tab | Phase | Content |
 |---|---|---|
 | Overview | 2 | price, Treasury, metrics panel, Qualtrim reconciliation |
-| Financials | 2 | statements charts with growth; held-back values marked |
+| Financials | 2 | statements charts with growth; held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.) |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
-| Scenarios | 4 | IRR heatmap, applied multiples, entry/trim/sell lines, reverse DCF, stress; in-browser what-ifs (never saved) |
+| Scenarios | 4 | expected return at today's price (decomposed) vs the lines, gate screen, sensitivity grid (IRR / 15% entry), IRR heatmap, applied multiples, entry/trim/sell lines, reverse DCF, stress; in-browser what-ifs (never saved) |
 | Framework | 3 | owner EPS, quality gates, spread rule history, buybacks, tripwires, premises, not-verified list, decisions |
 | Technicals | tech | own range 1M / 6M / 1Y / 5Y: candles + 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price; RSI, MACD, ATR; trend state; levels table with evidence and "in zone"; zone reach; earnings reactions; drawdowns; gaps. Dropped by `--no-prices` |
 | Company | 5 | profile, beta, Piotroski, consensus revisions, insiders over price, news |

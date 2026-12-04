@@ -6,6 +6,13 @@ stay frozen; refresh it only on purpose, when a new quarter's golden values are 
 The fixture also carries the Assets, AssetsCurrent and LiabilitiesCurrent concepts (added
 for the Phase 5 Piotroski F-score), copied unchanged from the same response.
 
+Added 2026-12-04 (owner EPS after SBC, effective tax rate), copied unchanged from the same
+response (checked: every concept already in the fixture is identical to the cached copy):
+IncomeTaxExpenseBenefit, the two pre-tax income concepts
+(IncomeLossFromContinuingOperationsBeforeIncomeTaxes...NoncontrollingInterest and
+...MinorityInterestAndIncomeLossFromEquityMethodInvestments), and
+EffectiveIncomeTaxRateContinuingOperations (for the tax-rate tie-out check).
+
 Phase 5 fixtures (fetched 2026-12-04, values untouched):
 
 - `submissions/CIK0001065280.json`: the EDGAR submissions document trimmed to nine filings
