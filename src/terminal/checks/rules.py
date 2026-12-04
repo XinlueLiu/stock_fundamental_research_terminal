@@ -1,0 +1,371 @@
+"""Checkers. Each returns CheckResult rows; `fail` holds the value (and everything built
+from it) back from reports, `flag` goes to the review list without holding anything.
+
+Tolerances follow docs/CHECKS.md.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from terminal.judgment.adjustments import DEPENDS_ON
+from terminal.metrics.series import Store, ttm
+from terminal.normalize.concepts import FILED_METRICS
+
+USD_1M = 1_000_000.0
+EPS_TOL = 0.01
+
+
+@dataclass
+class CheckResult:
+    check: str
+    metric: str | None
+    period: str | None
+    expected: float | None
+    actual: float | None
+    status: str  # pass | fail | flag
+    detail: str = ""
+    view: str = "reported"
+
+
+def _q(conn, ticker, view="reported", ptype=None):
+    sql = """SELECT metric, fiscal_period, period_type, value, status, alt_value, start,
+                    "end" FROM quarters WHERE ticker=? AND view=?"""
+    args = [ticker, view]
+    if ptype:
+        sql += " AND period_type=?"
+        args.append(ptype)
+    return {(r["fiscal_period"], r["metric"]): r for r in conn.execute(sql, args)}
+
+
+def quarter_sum(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    rows = _q(conn, ticker)
+    fys = sorted({fp for fp, _ in rows if fp.endswith("FY")})
+    out = []
+    metrics = [m for m, d in FILED_METRICS.items() if d.kind == "duration" and d.additive]
+    for fy in fys:
+        y = fy[:4]
+        for m in metrics + ["fcf", "fcf_ex_sbc"]:
+            total = rows.get((fy, m))
+            qs = [rows.get((f"{y}Q{i}", m)) for i in range(1, 5)]
+            if (
+                total is None
+                or total["value"] is None
+                or any(q is None or q["value"] is None for q in qs)
+            ):
+                out.append(
+                    CheckResult(
+                        "quarter_sum",
+                        m,
+                        fy,
+                        None,
+                        None,
+                        "flag",
+                        "FY or a quarter missing; not checked",
+                    )
+                )
+                continue
+            s = sum(q["value"] for q in qs)
+            ok = abs(s - total["value"]) <= USD_1M
+            out.append(
+                CheckResult(
+                    "quarter_sum",
+                    m,
+                    fy,
+                    total["value"],
+                    s,
+                    "pass" if ok else "fail",
+                    "Q1+Q2+Q3+Q4 vs fiscal-year value, tolerance $1M",
+                )
+            )
+    return out
+
+
+def decumulation(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    out = []
+    for (fp, m), r in sorted(_q(conn, ticker, ptype="Q").items()):
+        if r["alt_value"] is None or r["value"] is None:
+            continue
+        ok = abs(r["alt_value"] - r["value"]) < 0.5  # exact, in whole dollars
+        out.append(
+            CheckResult(
+                "decumulation",
+                m,
+                fp,
+                r["value"],
+                r["alt_value"],
+                "pass" if ok else "fail",
+                "YTD-derived quarter vs tagged 3-month value, exact",
+            )
+        )
+    return out
+
+
+def company_reported(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    rows = _q(conn, ticker, ptype="Q")
+    out = []
+    for r in conn.execute(
+        """SELECT fiscal_period, value, source FROM manual_inputs
+               WHERE ticker=? AND metric='company_reported_fcf'""",
+        (ticker,),
+    ):
+        mine = rows.get((r["fiscal_period"], "fcf"))
+        if mine is None or mine["value"] is None:
+            out.append(
+                CheckResult(
+                    "company_reported_fcf",
+                    "fcf",
+                    r["fiscal_period"],
+                    r["value"],
+                    None,
+                    "fail",
+                    "no computed FCF to compare",
+                )
+            )
+            continue
+        ok = abs(mine["value"] - r["value"]) <= USD_1M
+        out.append(
+            CheckResult(
+                "company_reported_fcf",
+                "fcf",
+                r["fiscal_period"],
+                r["value"],
+                mine["value"],
+                "pass" if ok else "fail",
+                f"computed FCF vs {r['source']}, tolerance $1M",
+            )
+        )
+    return out
+
+
+def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    rows = _q(conn, ticker)
+    out = []
+    for (fp, m), r in sorted(rows.items()):
+        if m != "eps_diluted" or r["status"] != "filed" or r["value"] is None:
+            continue
+        ni, sh = rows.get((fp, "net_income")), rows.get((fp, "diluted_shares"))
+        if not ni or not sh or ni["value"] is None or not sh["value"]:
+            continue
+        rebuilt = ni["value"] / sh["value"]
+        ok = abs(rebuilt - r["value"]) <= EPS_TOL
+        out.append(
+            CheckResult(
+                "eps_rebuild",
+                "eps_diluted",
+                fp,
+                r["value"],
+                rebuilt,
+                "pass" if ok else "fail",
+                "net income / diluted shares vs reported diluted EPS, $0.01",
+            )
+        )
+    return out
+
+
+def split_continuity(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    out = []
+    store = Store(conn, ticker)
+    for m in ("diluted_shares", "shares_outstanding"):
+        pts = [p for p in store.series(m) if p.value]
+        for a, b in zip(pts, pts[1:], strict=False):
+            ratio = b.value / a.value
+            ok = 0.8 <= ratio <= 1.25
+            out.append(
+                CheckResult(
+                    "split_continuity",
+                    m,
+                    b.fiscal_period,
+                    a.value,
+                    b.value,
+                    "pass" if ok else "fail",
+                    f"quarter-on-quarter ratio {ratio:.4f}; a split step would be near 10x",
+                )
+            )
+    for r in conn.execute(
+        """SELECT * FROM restatements WHERE ticker=? AND kind='split'""", (ticker,)
+    ):
+        out.append(
+            CheckResult(
+                "split_continuity",
+                r["concept"],
+                f"{r['start'] or ''}..{r['end']}",
+                r["original_value"],
+                r["latest_value"],
+                "pass",
+                f"restated {r['latest_accn']} = original {r['original_accn']} x split ratio "
+                "(0.1%; per-share re-rounded to cents)",
+            )
+        )
+    return out
+
+
+def restatements(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    return [
+        CheckResult(
+            "restatement",
+            r["concept"],
+            f"{r['start'] or ''}..{r['end']}",
+            r["original_value"],
+            r["latest_value"],
+            "flag",
+            f"{r['original_accn']} -> {r['latest_accn']}; latest is used",
+        )
+        for r in conn.execute(
+            """SELECT * FROM restatements WHERE ticker=?
+                                     AND kind='restatement'""",
+            (ticker,),
+        )
+    ]
+
+
+def load_golden(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def golden(conn: sqlite3.Connection, ticker: str, gold: dict) -> list[CheckResult]:
+    tol = gold["tolerance"]
+    rep, cln = _q(conn, ticker), _q(conn, ticker, "clean")
+    store = Store(conn, ticker)
+    ttm_rep = {p.fiscal_period: p.value for p in ttm(store, "fcf_ex_sbc_per_share")}
+    ttm_cln = {p.fiscal_period: p.value for p in ttm(store, "fcf_ex_sbc_per_share", "clean")}
+    filings = {
+        r["fiscal_period"]: r["filing_accn"]
+        for r in conn.execute(
+            "SELECT fiscal_period, filing_accn FROM periods WHERE ticker=?", (ticker,)
+        )
+    }
+    out = []
+
+    def cmp(metric, fp, expected, actual, scale, t, view="reported"):
+        if actual is None:
+            out.append(
+                CheckResult("golden", metric, fp, expected, None, "fail", "value missing", view)
+            )
+            return
+        a = actual / scale
+        ok = abs(a - expected) <= t + 1e-9
+        out.append(
+            CheckResult(
+                "golden", metric, fp, expected, a, "pass" if ok else "fail", f"tolerance {t}", view
+            )
+        )
+
+    def val(rows, fp, m):
+        r = rows.get((fp, m))
+        return None if r is None else r["value"]
+
+    for fp, g in gold.get("quarters", {}).items():
+        for m in ("operating_cash_flow", "capex", "fcf", "sbc", "fcf_ex_sbc"):
+            if m in g:
+                cmp(m, fp, g[m], val(rep, fp, m), 1e6, tol["money_musd"])
+        if "diluted_shares" in g:
+            cmp(
+                "diluted_shares",
+                fp,
+                g["diluted_shares"],
+                val(rep, fp, "diluted_shares"),
+                1e6,
+                tol["shares_m"],
+            )
+        if "fcf_ex_sbc_per_share" in g:
+            cmp(
+                "fcf_ex_sbc_per_share",
+                fp,
+                g["fcf_ex_sbc_per_share"],
+                val(rep, fp, "fcf_ex_sbc_per_share"),
+                1,
+                tol["per_share"],
+            )
+        if "fcf_ex_sbc_per_share_clean" in g:
+            cmp(
+                "fcf_ex_sbc_per_share",
+                fp,
+                g["fcf_ex_sbc_per_share_clean"],
+                val(cln, fp, "fcf_ex_sbc_per_share"),
+                1,
+                tol["per_share"],
+                "clean",
+            )
+        if "ttm_fcf_ex_sbc_per_share" in g:
+            cmp(
+                "ttm_fcf_ex_sbc_per_share",
+                fp,
+                g["ttm_fcf_ex_sbc_per_share"],
+                ttm_rep.get(fp),
+                1,
+                tol["per_share"],
+            )
+        if "ttm_fcf_ex_sbc_per_share_clean" in g:
+            cmp(
+                "ttm_fcf_ex_sbc_per_share",
+                fp,
+                g["ttm_fcf_ex_sbc_per_share_clean"],
+                ttm_cln.get(fp),
+                1,
+                tol["per_share"],
+                "clean",
+            )
+        if "filing" in g:
+            got = filings.get(fp)
+            out.append(
+                CheckResult(
+                    "golden",
+                    "filing",
+                    fp,
+                    None,
+                    None,
+                    "pass" if got == g["filing"] else "fail",
+                    f"expected {g['filing']}, built from {got}",
+                )
+            )
+    for fp, g in gold.get("annual", {}).items():
+        for m, v in g.items():
+            cmp(m, fp, v, val(rep, fp, m), 1e6, tol["money_musd"])
+    return out
+
+
+def run_all(conn: sqlite3.Connection, ticker: str, gold: dict | None) -> list[CheckResult]:
+    results = (
+        quarter_sum(conn, ticker)
+        + decumulation(conn, ticker)
+        + company_reported(conn, ticker)
+        + eps_rebuild(conn, ticker)
+        + split_continuity(conn, ticker)
+        + restatements(conn, ticker)
+    )
+    if gold:
+        results += golden(conn, ticker, gold)
+    return results
+
+
+# ---- the gate --------------------------------------------------------------------------
+def dependents(metric: str) -> set[str]:
+    out = {metric}
+    changed = True
+    while changed:
+        changed = False
+        for child, parents in DEPENDS_ON.items():
+            if child not in out and out & set(parents):
+                out.add(child)
+                changed = True
+    return out
+
+
+def held(results: Iterable[CheckResult]) -> dict[tuple[str, str], str]:
+    """(fiscal_period, metric) -> reason, for every failed value and its dependents."""
+    out: dict[tuple[str, str], str] = {}
+    for r in results:
+        if r.status != "fail" or not r.metric or not r.period:
+            continue
+        base = r.metric.removeprefix("ttm_")
+        for m in dependents(base):
+            out.setdefault((r.period, m), f"{r.check} failed on {r.metric} {r.period}")
+    return out
