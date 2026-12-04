@@ -46,3 +46,14 @@ estimates:
 position:
   tier_caps: {1: null, 2: null, 3: null}
   wait_hours: 48         # the 48-hour rule: an add/trim/sell decision executes no sooner
+
+# ---- Phase 6 ------------------------------------------------------------------------------
+# Local filing archive: every 10-K, 10-Q and earnings 8-K (Item 2.02) of the last `years`
+# years is downloaded once and kept; later runs fetch only new filings.
+archive:
+  years: 10
+
+# Cross-checks against other sources. A value is confirmed when the two differ by at most
+# `tolerance` (relative) or by the rounding of the source's display (`display_decimals`).
+verification:
+  tolerance: 0.005

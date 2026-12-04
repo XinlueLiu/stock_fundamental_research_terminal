@@ -112,3 +112,4 @@ footer { color: var(--muted); font-size: 12px; padding: 0 24px 24px; max-width: 
   .top, .controls, .tabs, main, footer { padding-left: 16px; padding-right: 16px; }
   .badge { margin-left: 0; }
 }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }

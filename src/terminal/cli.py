@@ -311,6 +311,7 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
     for t in tickers:
         prices(t, refresh=True)
         filings(t, False)  # new Form 4s and 8-Ks (one index call; filed documents are cached)
+        archive(t, False)  # new 10-Q / 10-K / earnings 8-K only
         try:
             check(t)
         except typer.Exit as e:
@@ -515,6 +516,50 @@ def filings(
         f"({r['insider_lines']} lines), headcount {r['headcount'] or '—'}. "
         f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
     )
+
+
+@app.command()
+def archive(
+    ticker: str,
+    offline: bool = typer.Option(False, help="Use the cached filing index; no network."),
+):
+    """Phase 6: download every 10-K, 10-Q and earnings 8-K of the last `archive.years`
+    years that the local archive does not hold yet, and read the operating KPIs from them."""
+    ctx = _ctx(ticker)
+    try:
+        r = pipeline.archive(ctx, refresh_index=not offline)
+    except SecAccessError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(2) from e
+    typer.echo(
+        f"{ctx.ticker}: {r['new_filings']} new filings ({r['new_documents']} documents); "
+        f"archive holds {r['filings']} filings, {r['documents']} documents, "
+        f"{r['megabytes']} MB. KPI rows: {r['kpis']}. "
+        f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
+    )
+
+
+@app.command()
+def verify(ticker: str):
+    """Phase 6: compare our numbers with the filings, identities and third-party
+    cross-checks; writes the dated discrepancy report."""
+    from terminal.checks import verify as vf
+
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    v = pipeline.verification(ctx)
+    today = pipeline._today().isoformat()
+    text = vf.render_report(ctx.ticker, today, v)
+    out = ctx.paths.reports / f"{ctx.ticker}-verification-{today}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text)
+    n = {s: sum(r.status == s for r in v["results"]) for s in ("pass", "flag", "fail")}
+    typer.echo(
+        f"{ctx.ticker} verification: {n['pass']} pass, {n['flag']} flag, {n['fail']} fail. "
+        f"Report: {out}"
+    )
+    if n["fail"]:
+        raise typer.Exit(1)
 
 
 _MET = {True: "met", False: "not met", None: "n/a"}
@@ -839,6 +884,7 @@ def run(ticker: str, refresh: bool = typer.Option(False)):
     fetch(ticker, refresh)
     build(ticker)
     filings(ticker, False)
+    archive(ticker, False)
     treasury(refresh)
     if api_key():
         prices(ticker, refresh)

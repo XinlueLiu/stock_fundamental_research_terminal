@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Excerpt of the FilingSummary.xml of NFLX 10-Q 0001065280-26-000291 (three reports). -->
+<FilingSummary>
+  <MyReports>
+    <Report instance="nflx-20260930.htm">
+      <IsDefault>false</IsDefault>
+      <HtmlFileName>R1.htm</HtmlFileName>
+      <ShortName>Cover Page</ShortName>
+      <MenuCategory>Cover</MenuCategory>
+    </Report>
+    <Report instance="nflx-20260930.htm">
+      <HtmlFileName>R2.htm</HtmlFileName>
+      <ShortName>Consolidated Statements of Operations</ShortName>
+      <MenuCategory>Statements</MenuCategory>
+    </Report>
+    <Report instance="nflx-20260930.htm">
+      <HtmlFileName>R4.htm</HtmlFileName>
+      <ShortName>Consolidated Balance Sheets</ShortName>
+      <MenuCategory>Statements</MenuCategory>
+    </Report>
+  </MyReports>
+</FilingSummary>

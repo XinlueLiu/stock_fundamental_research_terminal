@@ -64,14 +64,24 @@ def open_lots(lf: LotsFile, ticker: str, splits: list[tuple[date, float]]) -> tu
         if need > 1e-6:
             raise ValueError(f"sale {s.id}: sells {need:.4f} more shares than the lots hold")
         proceeds = s.shares * s.price - s.fees
-        realized.append({
-            "id": s.id, "account": s.account, "date": s.date.isoformat(),
-            "shares": s.shares * k, "price": s.price / k, "proceeds": proceeds,
-            "basis": basis, "gain": proceeds - basis, "lots": used,
-        })
+        realized.append(
+            {
+                "id": s.id,
+                "account": s.account,
+                "date": s.date.isoformat(),
+                "shares": s.shares * k,
+                "price": s.price / k,
+                "proceeds": proceeds,
+                "basis": basis,
+                "gain": proceeds - basis,
+                "lots": used,
+            }
+        )
     rows = [
         {
-            "id": x.id, "account": x.account, "date": x.date.isoformat(),
+            "id": x.id,
+            "account": x.account,
+            "date": x.date.isoformat(),
             "shares": remaining[x.id],
             "cost_per_share": (x.cost_per_share + x.fees / x.shares) / _k(splits, x.date),
         }
@@ -81,8 +91,9 @@ def open_lots(lf: LotsFile, ticker: str, splits: list[tuple[date, float]]) -> tu
     return rows, realized
 
 
-def position(lf: LotsFile, accounts: list[Account], ticker: str, splits, price: float | None,
-             today: date) -> dict:
+def position(
+    lf: LotsFile, accounts: list[Account], ticker: str, splits, price: float | None, today: date
+) -> dict:
     acct = {a.id: a for a in accounts}
     rows, realized = open_lots(lf, ticker, splits)
     for r in rows:
@@ -114,8 +125,14 @@ def position(lf: LotsFile, accounts: list[Account], ticker: str, splits, price: 
     }
 
 
-def wash_sale(lf: LotsFile, accounts: list[Account], ticker: str, splits,
-              planned_buys: list[date], today: date) -> dict:
+def wash_sale(
+    lf: LotsFile,
+    accounts: list[Account],
+    ticker: str,
+    splits,
+    planned_buys: list[date],
+    today: date,
+) -> dict:
     """The window in which a loss sale is clean, and past loss sales that were not."""
     acct = {a.id: a for a in accounts}
     buys = sorted(x.date for x in lf.lots if x.ticker == ticker)
@@ -131,31 +148,44 @@ def wash_sale(lf: LotsFile, accounts: list[Account], ticker: str, splits,
     _, realized = open_lots(lf, ticker, splits)
     flagged = []
     for s in realized:
-        if s["gain"] >= 0 or acct.get(s["account"], Account(id="?", type="taxable")).type != "taxable":
+        if (
+            s["gain"] >= 0
+            or acct.get(s["account"], Account(id="?", type="taxable")).type != "taxable"
+        ):
             continue
         d = date.fromisoformat(s["date"])
         sold_lots = {u["lot"] for u in s["lots"]}
         hits = [
-            x for x in lf.lots
-            if x.ticker == ticker and x.id not in sold_lots
-            and abs((x.date - d).days) <= WINDOW
+            x
+            for x in lf.lots
+            if x.ticker == ticker and x.id not in sold_lots and abs((x.date - d).days) <= WINDOW
         ]
         if hits:
-            flagged.append({
-                "sale": s["id"], "date": s["date"], "loss": s["gain"],
-                "replacements": [
-                    {"lot": x.id, "date": x.date.isoformat(), "account": x.account,
-                     "permanent": acct.get(x.account) is not None and not acct[x.account].taxable}
-                    for x in hits
-                ],
-            })
+            flagged.append(
+                {
+                    "sale": s["id"],
+                    "date": s["date"],
+                    "loss": s["gain"],
+                    "replacements": [
+                        {
+                            "lot": x.id,
+                            "date": x.date.isoformat(),
+                            "account": x.account,
+                            "permanent": acct.get(x.account) is not None
+                            and not acct[x.account].taxable,
+                        }
+                        for x in hits
+                    ],
+                }
+            )
     return {
         "last_buy": last_buy.isoformat() if last_buy else None,
         "next_planned_buy": next_buy.isoformat() if next_buy else None,
         "earliest_clean_sale": earliest.isoformat() if earliest else None,
         "last_clean_sale": latest.isoformat() if latest else None,
         "harvest_by": harvest_by.isoformat(),
-        "clean_today": (earliest is None or today >= earliest) and (latest is None or today <= latest),
+        "clean_today": (earliest is None or today >= earliest)
+        and (latest is None or today <= latest),
         "window_open": start <= harvest_by,
         "window": [start.isoformat(), harvest_by.isoformat()] if start <= harvest_by else None,
         "wash_sales": flagged,

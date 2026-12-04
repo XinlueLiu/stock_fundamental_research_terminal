@@ -8,7 +8,7 @@ const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "5Y", "10Y", "All"];
 const RANGE_YEARS = { "1Y": 1, "5Y": 5, "10Y": 10 };
 const VIEWS = { quarterly: "Quarterly", ttm: "TTM", annual: "Annual" };
 const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
-const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", company: "Company", position: "Position", checks: "Checks" };
+const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", company: "Company", operations: "Operations", position: "Position", verify: "Verify", checks: "Checks" };
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
@@ -547,6 +547,92 @@ function renderCompany() {
       n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title])))));
 }
 
+// ---- operations (Phase 6): KPIs read from the archived 10-Q / 10-K XBRL ------------------
+const REGIONS = [["revenue_ucan", "UCAN", "accent"], ["revenue_emea", "EMEA", "orange"], ["revenue_latam", "LATAM", "green"], ["revenue_apac", "APAC", "grey"]];
+function kpiRows(m) {
+  const rows = (D.kpis || {})[m] || [];
+  const yrs = RANGE_YEARS[state.r];
+  if (!yrs || !rows.length) return rows;
+  const last = parseD(rows[rows.length - 1].end);
+  const from = new Date(Date.UTC(last.getUTCFullYear() - yrs, last.getUTCMonth(), last.getUTCDate()));
+  return rows.filter((r) => parseD(r.end) > from);
+}
+function renderOperations() {
+  const root = $("#tab-operations"); root.replaceChildren();
+  const K = D.kpis || {};
+  if (!Object.keys(K).length) { root.append(h("div", { class: "empty" }, `No operating KPIs yet: run terminal archive ${D.ticker} to download the filings they come from.`)); return; }
+  root.append(h("p", { class: "note" }, "Read from each 10-Q and 10-K's own XBRL (archived locally), not from companyfacts or any aggregator. Hover a bar for the filing it came from. Range follows the range buttons (5Y, 10Y, All)."));
+  const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
+  const B = (v) => (isNum(v) ? v / 1e9 : null);
+  const hover = (r) => `${r.fiscal_period}: $%{y:.3f}B<br>${r.basis === "ytd_diff" ? "year-to-date difference" : r.basis}, ${r.accession}${isNum(r.first_value) ? `<br>first reported ${fmtMoney(r.first_value)}` : ""}<extra></extra>`;
+  const bars = (m, name, color) => {
+    const rs = kpiRows(m);
+    return { type: "bar", name, x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), marker: { color: css(color) }, hovertemplate: rs.map(hover) };
+  };
+  const card = (title, sub, traces, lay = {}) => {
+    const el = h("div", { class: "chart" });
+    grid.append(h("div", { class: "card" }, h("h3", {}, title), h("p", { class: "sub" }, sub), el));
+    queueMicrotask(() => plot(el, traces, { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", ticksuffix: "B", gridcolor: css("line") }, ...lay }));
+  };
+  if (K.revenue_ucan) card("Revenue by region", "Streaming revenue by region, quarterly (stacked).", REGIONS.map(([m, n, c]) => bars(m, n, c)), { barmode: "stack" });
+  if (K.revenue_ucan) {
+    const tot = {}; for (const [m] of REGIONS) for (const r of kpiRows(m)) tot[r.fiscal_period] = (tot[r.fiscal_period] || 0) + r.value;
+    const yoy = REGIONS.map(([m, n, c]) => {
+      const all = (K[m] || []), idx = Object.fromEntries(all.map((r) => [r.fiscal_period, r.value]));
+      const rs = kpiRows(m).filter((r) => isNum(idx[`${+r.fiscal_period.slice(0, 4) - 1}${r.fiscal_period.slice(4)}`]));
+      return { type: "scatter", mode: "lines+markers", name: n, x: rs.map((r) => r.fiscal_period), y: rs.map((r) => (r.value / idx[`${+r.fiscal_period.slice(0, 4) - 1}${r.fiscal_period.slice(4)}`] - 1) * 100), line: { color: css(c) }, hovertemplate: `${n} %{x}: %{y:.1f}%<extra></extra>` };
+    });
+    card("Region growth, year over year", "Each quarter against the same quarter a year earlier.", yoy, { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
+  }
+  if (K.content_additions) card("Content: spend vs amortization", "Additions to content assets (Netflix's content budget), cash paid for content (additions minus the change in content liabilities, [derived]) and content amortization (the expense).",
+    [bars("content_additions", "Additions", "orange"), bars("content_payments", "Cash paid", "accent"),
+      (() => { const rs = kpiRows("content_amortization"); return { type: "scatter", mode: "lines+markers", name: "Amortization", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "group" });
+  if (K.content_additions && K.content_amortization) {
+    const am = Object.fromEntries(K.content_amortization.map((r) => [r.fiscal_period, r.value]));
+    const rs = kpiRows("content_payments").filter((r) => am[r.fiscal_period]);
+    card("Cash content spend / amortization", "Above 1.0: paying cash for content faster than it is expensed (earnings run ahead of cash).",
+      [{ type: "scatter", mode: "lines+markers", name: "ratio", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / am[r.fiscal_period]), line: { color: css("accent") }, hovertemplate: "%{x}: %{y:.2f}x<extra></extra>" }],
+      { showlegend: false, yaxis: { ticksuffix: "x", gridcolor: css("line") } });
+  }
+  if (K.content_obligations) card("Content obligations", "Total content obligations at quarter end: content liabilities on the balance sheet (current, non-current) plus obligations not yet on it.",
+    [bars("content_liabilities_current", "Current liabilities", "orange"), bars("content_liabilities_noncurrent", "Non-current liabilities", "green"), bars("content_obligations_off_bs", "Not on balance sheet", "grey"),
+      (() => { const rs = kpiRows("content_obligations"); return { type: "scatter", mode: "lines+markers", name: "Total", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "stack" });
+  if (K.paid_memberships) {
+    const rs = kpiRows("paid_memberships");
+    card("Paid memberships", "At quarter end, as tagged in the filings. Netflix stopped reporting this each quarter after 2024.",
+      [{ type: "bar", name: "Memberships", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / 1e6), marker: { color: css("green") }, hovertemplate: rs.map((r) => `${r.fiscal_period}: %{y:.2f}M<br>${r.accession}<extra></extra>`) }],
+      { showlegend: false, yaxis: { ticksuffix: "M", gridcolor: css("line") } });
+  }
+}
+
+// ---- verify (Phase 6): archive, tie-out to filings, cross-checks ---------------------------
+function renderVerify() {
+  const root = $("#tab-verify"), V = D.verification; root.replaceChildren();
+  if (!V) { root.append(h("div", { class: "empty" }, "Re-export with this version to see the verify tab.")); return; }
+  const A = V.archive, grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
+  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Filing archive"),
+    h("p", { class: "sub" }, A.filings ? `${A.filings} filings (10-K, 10-Q, earnings 8-K) archived locally, ${A.first} to ${A.last}. Downloaded once, hashed, never re-fetched; new filings are added as they appear.` : `Nothing archived yet: run terminal archive ${D.ticker}.`)));
+  const vr = D.checks.results.filter((r) => r.check.startsWith("verify_") && !r.period);
+  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Results"),
+    vr.length ? table(["", "Check", "Series", "Detail"], vr.map((r) => [pill(r.status), r.check.replace("verify_", ""), r.metric || "", r.detail])) : h("div", { class: "empty" }, "Run terminal check to evaluate.")));
+  const rows = V.crosscheck || [];
+  const xc = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Third-party cross-checks"));
+  grid.append(xc);
+  if (!rows.length) { xc.append(h("div", { class: "empty" }, V.crosscheck_hidden ? "Third-party values are left out of a publishable export." : `No cross-check files yet (companies/${D.ticker}/crosscheck/).`)); return; }
+  const sel = h("select", {}, h("option", { value: "" }, "All series"), ...[...new Set(rows.map((r) => r.series))].map((s) => h("option", { value: s }, s)));
+  const only = h("label", { class: "note" }, h("input", { type: "checkbox" }), " differences only");
+  const body = h("div", { class: "scroll" });
+  const draw = () => {
+    const off = only.querySelector("input").checked;
+    const rs = rows.filter((r) => (!sel.value || r.series === sel.value) && (!off || r.status !== "match"));
+    body.replaceChildren(table(["Series", "Period", "Theirs", "Ours", "", "Note"], rs.map((r) => [r.series, r.period, fmtN(r.theirs, 2), isNum(r.ours) ? fmtN(r.ours, 3) : "—", pill(r.status === "match" ? "pass" : r.status === "no_data" ? "n/a" : "flag"), r.status === "definition" ? r.definition : (r.note || "")]), [2, 3]));
+  };
+  sel.onchange = draw; only.querySelector("input").onchange = draw;
+  const src = [...new Set(rows.map((r) => `${r.source}, read ${r.read_on}`))].join("; ");
+  xc.append(h("p", { class: "sub" }, `${rows.filter((r) => r.status === "match").length} of ${rows.length} values match. Source: ${src}. Cross-check only: no number in the terminal comes from these.`), h("div", { class: "row" }, sel, only), body);
+  draw();
+}
+
 // ---- position (Phase 5): card, tranches, debates, calendar, tax, portfolio ---------------
 function renderPosition() {
   const root = $("#tab-position"), V = D.position; root.replaceChildren();
@@ -648,7 +734,7 @@ function loadCompany(t) {
 async function render() {
   if (!D || D.ticker !== state.t) D = await loadCompany(state.t);
   renderControls(); renderHeader();
-  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, company: renderCompany, position: renderPosition, checks: renderChecks })[state.tab]();
+  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, company: renderCompany, operations: renderOperations, position: renderPosition, verify: renderVerify, checks: renderChecks })[state.tab]();
   const M = window.TERMINAL_MANIFEST;
   $("#footer").textContent = `Data exported ${M.generated} by terminal site. Filings: SEC XBRL. Treasury: FRED DGS10.`
     + (D.price_source ? ` Prices: ${D.price_source}.` : " No prices in this export.");

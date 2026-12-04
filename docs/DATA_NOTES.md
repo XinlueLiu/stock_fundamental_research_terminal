@@ -91,3 +91,36 @@ section.
 - **SIC 7841** "Services-Video Tape Rental" is EDGAR's industry code for Netflix, unchanged
   since the DVD era. Shown as filed.
 - **CEO**: Netflix has co-CEOs; both file Form 4s as "Co-CEO".
+
+## Phase 6: filing archive and operating KPIs
+
+- **Submissions pages.** The submissions API's `recent` block holds about 1,000 filings; for
+  NFLX that reaches back only to mid-2023 because of Form 4 volume. Older filings are in
+  `CIK..-submissions-00N.json` pages listed under `filings.files`; they cover closed date
+  ranges and are cached forever.
+- **Instance documents.** Inline XBRL filings (mid-2019 on) have `<name>_htm.xml`; older
+  ones `nflx-YYYYMMDD.xml`. Contexts in newer files use the default namespace; the reader is
+  namespace-aware and maps any `fasb.org/us-gaap/<year>` to `us-gaap` (same for srt, dei).
+- **Typed dimensions.** Netflix tags the split of content obligations with a typed member
+  (`StatementOfFinancialPositionLocationBalanceAxis` = `nflx:ContentLiabilitiesCurrent`);
+  the reader keeps typed members as dimensions, so the total (no dimension) is not confused
+  with its parts.
+- **Rounded repeats.** The same fact can appear twice, once rounded (decimals -8, e.g. 25.2B
+  in the narrative) and once exact (decimals -3, 25,222.8M in the table); the most precise
+  is used.
+- **Region revenue** is `us-gaap:Revenues` with `srt:StatementGeographicalAxis` (UCAN
+  `nflx:UnitedStatesAndCanadaMember`, EMEA `us-gaap:EMEAMember` or the srt member in other
+  years, `srt:LatinAmericaMember`, `srt:AsiaPacificMember`), alongside
+  `srt:ProductOrServiceAxis = nflx:StreamingMember`. Before 2020 Netflix reported Domestic
+  and International streaming segments instead, so regions start with the 2019 10-K.
+- **Content cash flows** (additions, change in liabilities) are reported year-to-date in
+  10-Qs and for the full year in the 10-K, so quarters are YTD differences (basis
+  `ytd_diff`); the fourth quarter is the year minus nine months.
+- **Paid memberships** are `nflx:NumberOfPaidMemberships` by region (unit `membership`),
+  2019 10-K through the 2024 10-K. Netflix stopped reporting them each quarter in 2025.
+- **Qualtrim definitions** (cross-check of 2026-12-04): its "Netflix Content Budget" is
+  additions to content assets; "EBITDA" adds back content amortization and keeps
+  non-operating items; "Debt" is long-term debt only; "Shares Outstanding" is diluted
+  weighted average, with the full-year average shown for Q4; "Total Subscribers" repeats
+  301.63M for 2025 Q1 to Q3 and shows the rounded 325M for Q4 2025; "Cash" is cash and
+  cash equivalents plus short-term investments (2025Q3 is still about 0.05B above that).

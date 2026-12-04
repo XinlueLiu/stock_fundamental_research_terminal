@@ -180,13 +180,54 @@ CREATE TABLE IF NOT EXISTS filing_text_facts (
     filed     TEXT NOT NULL,
     PRIMARY KEY (ticker, key, accession)
 );
+-- Local filing archive: one row per downloaded document, with its SHA-256. Never dropped:
+-- a filed document does not change, so it is downloaded once.
+CREATE TABLE IF NOT EXISTS archive (
+    ticker      TEXT NOT NULL,
+    accession   TEXT NOT NULL,
+    form        TEXT NOT NULL,
+    filed       TEXT NOT NULL,
+    report_date TEXT,
+    doc         TEXT NOT NULL,
+    kind        TEXT NOT NULL,     -- primary | xbrl | summary | statement | exhibit99
+    sha256      TEXT NOT NULL,
+    bytes       INTEGER NOT NULL,
+    archived_at TEXT NOT NULL,
+    complete    INTEGER NOT NULL,  -- 1 once every document of the filing is in
+    PRIMARY KEY (ticker, accession, doc)
+);
+-- Operating KPIs read from the archived XBRL instances (region revenue, content spend...).
+CREATE TABLE IF NOT EXISTS filing_kpis (
+    ticker        TEXT NOT NULL,
+    metric        TEXT NOT NULL,
+    fiscal_period TEXT NOT NULL,
+    start         TEXT,
+    "end"         TEXT NOT NULL,
+    value         REAL NOT NULL,
+    unit          TEXT NOT NULL,
+    concept       TEXT NOT NULL,
+    basis         TEXT NOT NULL,   -- quarter | ytd_diff | instant
+    accession     TEXT NOT NULL,   -- the latest filing that reported it
+    filed         TEXT NOT NULL,
+    first_value   REAL,            -- as first reported, when a later filing changed it
+    rounding      REAL NOT NULL,   -- possible error from inputs tagged rounded (0 = exact)
+    PRIMARY KEY (ticker, metric, fiscal_period)
+);
 """
 
 
 # Tables rebuilt from other data (`build`, `prices`, `treasury`, `filings`). When their
 # columns change between versions they are dropped and recreated; `facts`, `restatements`,
 # `checks_log` and the logs are never dropped.
-REBUILDABLE = ("quarters", "periods", "prices", "treasury", "insider_trades", "filings")
+REBUILDABLE = (
+    "quarters",
+    "periods",
+    "prices",
+    "treasury",
+    "insider_trades",
+    "filings",
+    "filing_kpis",
+)
 
 
 def _columns(conn: sqlite3.Connection, table: str) -> list[str]:

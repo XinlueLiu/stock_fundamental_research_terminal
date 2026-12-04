@@ -1,0 +1,329 @@
+"""Phase 6: filing archive, XBRL instance reader, operating KPIs, verification."""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import date
+from pathlib import Path
+
+import httpx
+import pytest
+
+from terminal.checks import verify
+from terminal.metrics import kpis
+from terminal.sec import archive as ar
+from terminal.sec.client import SecClient
+from terminal.sec.xbrl import Fact, instance_name, parse_instance
+from terminal.store import connect
+
+FIX = Path(__file__).parent / "fixtures" / "sec" / "archive_10q"
+CIK = "1065280"
+TENQ = {
+    "accession": "0001065280-26-000291",
+    "form": "10-Q",
+    "filed": "2026-10-21",
+    "report_date": "2026-09-30",
+    "items": "",
+    "primary_doc": "nflx-20260930.htm",
+    "description": "10-Q",
+}
+EIGHTK = {
+    "accession": "0001065280-26-000290",
+    "form": "8-K",
+    "filed": "2026-10-20",
+    "report_date": "2026-10-20",
+    "items": "2.02,9.01",
+    "primary_doc": "nflx-20261020.htm",
+    "description": "8-K",
+}
+OTHER_8K = EIGHTK | {"accession": "0001065280-26-000214", "items": "5.02", "filed": "2026-07-30"}
+OLD_10Q = TENQ | {"accession": "0001065280-15-000001", "filed": "2015-04-20"}
+
+
+def _served() -> dict[str, bytes]:
+    a10 = "/Archives/edgar/data/1065280/000106528026000291/"
+    a8 = "/Archives/edgar/data/1065280/000106528026000290/"
+    files = {
+        a10 + "index.json": "index_10q.json",
+        a10 + "nflx-20260930.htm": "nflx-20260930.htm",
+        a10 + "nflx-20260930_htm.xml": "nflx-20260930_htm.xml",
+        a10 + "FilingSummary.xml": "FilingSummary.xml",
+        a10 + "R2.htm": "R2.htm",
+        a10 + "R4.htm": "R4.htm",
+        a8 + "index.json": "index_8k.json",
+        a8 + "nflx-20261020.htm": "nflx-20261020.htm",
+        a8 + "ex991_q326.htm": "ex991_q326.htm",
+    }
+    return {k: (FIX / v).read_bytes() for k, v in files.items()}
+
+
+@pytest.fixture
+def client(tmp_path):
+    served, calls = _served(), []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(req.url.path)
+        body = served.get(req.url.path)
+        return httpx.Response(200, content=body) if body else httpx.Response(404)
+
+    c = SecClient(tmp_path / "sec", "Test test@example.com", transport=httpx.MockTransport(handler))
+    c.calls = calls
+    return c
+
+
+@pytest.fixture
+def conn(tmp_path):
+    return connect(tmp_path / "t.db")
+
+
+# ---- XBRL instance ------------------------------------------------------------------------
+def test_parse_instance_dimensions_and_typed_members():
+    facts = parse_instance((FIX / "nflx-20260930_htm.xml").read_bytes())
+    q3 = (date(2026, 7, 1), date(2026, 9, 30))
+    ucan = [
+        f
+        for f in facts
+        if f.concept == "us-gaap:Revenues"
+        and (f.start, f.end) == q3
+        and f.dim("srt:StatementGeographicalAxis") == "nflx:UnitedStatesAndCanadaMember"
+    ]
+    assert ucan and ucan[0].value == 5_628_215_000
+    po = [
+        f for f in facts if f.concept == "us-gaap:PurchaseObligation" and f.end == date(2026, 9, 30)
+    ]
+    typed = {f.dim("us-gaap:StatementOfFinancialPositionLocationBalanceAxis") for f in po}
+    assert "nflx:ContentLiabilitiesCurrent" in typed  # typedMember is read
+    assert max(f.value for f in po if not f.dims) == 25_222_800_000
+
+
+def test_instance_name():
+    assert instance_name(["a.htm", "nflx-20260930_htm.xml", "nflx-20260930_cal.xml"]) == (
+        "nflx-20260930_htm.xml"
+    )
+    assert instance_name(["nflx-20171231.xml", "nflx-20171231_lab.xml", "FilingSummary.xml"]) == (
+        "nflx-20171231.xml"
+    )
+    assert instance_name(["FilingSummary.xml"]) is None
+
+
+# ---- archive ------------------------------------------------------------------------------
+def test_plan_keeps_periodic_and_earnings_8k_since_start():
+    rows = [TENQ, EIGHTK, OTHER_8K, OLD_10Q, TENQ | {"form": "4", "accession": "x"}]
+    got = ar.plan(rows, date(2016, 12, 4))
+    assert [f["accession"] for f in got] == [EIGHTK["accession"], TENQ["accession"]]
+
+
+def test_statement_reports_and_letters():
+    assert ar.statement_reports((FIX / "FilingSummary.xml").read_bytes()) == ["R2.htm", "R4.htm"]
+    names = ["nflx-20261020.htm", "ex991_q326.htm", "a-ex99_2.htm", "nflx.xsd", "exhibit10.htm"]
+    assert ar.letter_docs(names, "nflx-20261020.htm") == ["ex991_q326.htm", "a-ex99_2.htm"]
+
+
+def test_archive_downloads_once_and_verifies(client, conn, tmp_path):
+    since = date(2016, 12, 4)
+    r1 = ar.update(client, conn, "NFLX", CIK, [TENQ, EIGHTK, OTHER_8K], since)
+    assert r1["new_filings"] == 2
+    kinds = {
+        (r["accession"][-6:], r["doc"]): r["kind"]
+        for r in conn.execute("SELECT accession, doc, kind FROM archive")
+    }
+    assert kinds == {
+        ("000291", "nflx-20260930.htm"): "primary",
+        ("000291", "nflx-20260930_htm.xml"): "xbrl",
+        ("000291", "FilingSummary.xml"): "summary",
+        ("000291", "R2.htm"): "statement",
+        ("000291", "R4.htm"): "statement",
+        ("000290", "nflx-20261020.htm"): "primary",
+        ("000290", "ex991_q326.htm"): "exhibit99",
+    }
+    sha = conn.execute("SELECT sha256 FROM archive WHERE doc='nflx-20260930_htm.xml'").fetchone()[0]
+    assert sha == hashlib.sha256((FIX / "nflx-20260930_htm.xml").read_bytes()).hexdigest()
+    n_calls = len(client.calls)
+    r2 = ar.update(client, conn, "NFLX", CIK, [TENQ, EIGHTK, OTHER_8K], since)
+    assert r2["new_filings"] == 0 and len(client.calls) == n_calls  # what's filed is filed
+    assert ar.verify(conn, tmp_path / "sec", "NFLX", CIK) == []
+    p = ar.path_of(tmp_path / "sec", CIK, TENQ["accession"], "R2.htm")
+    p.write_text("tampered")
+    bad = ar.verify(conn, tmp_path / "sec", "NFLX", CIK)
+    assert bad == [{"accession": TENQ["accession"], "doc": "R2.htm", "problem": "changed"}]
+
+
+# ---- KPIs ---------------------------------------------------------------------------------
+Q = [
+    ("2025Q4", date(2025, 10, 1), date(2025, 12, 31)),
+    ("2026Q1", date(2026, 1, 1), date(2026, 3, 31)),
+    ("2026Q2", date(2026, 4, 1), date(2026, 6, 30)),
+    ("2026Q3", date(2026, 7, 1), date(2026, 9, 30)),
+]
+
+
+def _f(concept, v, s, e, dims=(), dec="-3"):
+    return Fact(concept, v, "USD", s, e, dims, dec)
+
+
+def test_kpis_from_real_instance(conn):
+    facts = parse_instance((FIX / "nflx-20260930_htm.xml").read_bytes())
+    rows = kpis.derive(kpis.collect([(TENQ["accession"], TENQ["filed"], facts)]), Q)
+    got = {(r["metric"], r["fiscal_period"]): r for r in rows}
+    # cross-checked against the Qualtrim readings of 2026-12-04 (Phase 6)
+    assert round(got[("revenue_ucan", "2026Q3")]["value"] / 1e9, 2) == 5.63
+    assert round(got[("revenue_emea", "2026Q3")]["value"] / 1e9, 2) == 4.11
+    assert round(got[("content_additions", "2026Q3")]["value"] / 1e9, 2) == 5.16
+    assert got[("content_additions", "2026Q3")]["basis"] == "quarter"
+    assert round(got[("content_amortization", "2026Q3")]["value"] / 1e9, 2) == 4.24
+    assert got[("content_obligations", "2026Q3")]["value"] == 25_222_800_000  # precise one
+    pay = got[("content_payments", "2026Q3")]
+    assert pay["value"] == pytest.approx(5_159_790_000 - 93_508_000, abs=1e3)
+    assert pay["basis"] == "derived"
+
+
+def test_ytd_difference_and_q4_from_full_year():
+    add = "nflx:AdditionsToStreamingContentAssets"
+    y25, y26 = date(2025, 1, 1), date(2026, 1, 1)
+    docs = [
+        ("a-9m25", "2025-10-21", [_f(add, 12.0, y25, date(2025, 9, 30))]),
+        ("a-fy25", "2026-01-23", [_f(add, 17.0, y25, date(2025, 12, 31))]),
+        ("a-q1", "2026-04-17", [_f(add, 4.0, y26, date(2026, 3, 31))]),
+        ("a-q2", "2026-07-17", [_f(add, 9.5, y26, date(2026, 6, 30))]),
+    ]
+    rows = kpis.derive(kpis.collect(docs), Q)
+    got = {r["fiscal_period"]: r for r in rows if r["metric"] == "content_additions"}
+    assert got["2025Q4"]["value"] == 5.0 and got["2025Q4"]["basis"] == "ytd_diff"
+    assert got["2026Q1"]["value"] == 4.0
+    assert got["2026Q2"]["value"] == 5.5 and got["2026Q2"]["accession"] == "a-q2"
+    assert "2026Q3" not in got
+
+
+def test_restated_value_keeps_first_reported():
+    am = "nflx:CostOfServicesAmortizationOfStreamingContentAssets"
+    s, e = date(2026, 1, 1), date(2026, 3, 31)
+    docs = [("q1", "2026-04-17", [_f(am, 100.0, s, e)]), ("q2", "2026-07-17", [_f(am, 90.0, s, e)])]
+    r = next(r for r in kpis.derive(kpis.collect(docs), Q) if r["fiscal_period"] == "2026Q1")
+    assert (r["value"], r["first_value"], r["accession"]) == (90.0, 100.0, "q2")
+
+
+def test_region_member_aliases_and_memberships():
+    geo = "srt:StatementGeographicalAxis"
+    e = date(2026, 9, 30)
+    docs = [
+        (
+            "x",
+            "2026-10-21",
+            [
+                Fact(
+                    "nflx:NumberOfPaidMemberships",
+                    10.0,
+                    "membership",
+                    None,
+                    e,
+                    ((geo, "nflx:UnitedStatesAndCanadaMember"),),
+                ),
+                Fact(
+                    "nflx:NumberOfPaidMemberships",
+                    20.0,
+                    "membership",
+                    None,
+                    e,
+                    ((geo, "srt:EuropeMiddleEastAndAfricaMember"),),
+                ),
+                Fact(
+                    "nflx:NumberOfPaidMemberships",
+                    5.0,
+                    "membership",
+                    None,
+                    e,
+                    ((geo, "srt:LatinAmericaMember"),),
+                ),
+                Fact(
+                    "nflx:NumberOfPaidMemberships",
+                    7.0,
+                    "membership",
+                    None,
+                    e,
+                    ((geo, "srt:AsiaPacificMember"),),
+                ),
+            ],
+        )
+    ]
+    got = {r["metric"]: r["value"] for r in kpis.derive(kpis.collect(docs), Q)}
+    assert got["paid_memberships_emea"] == 20.0  # srt alias maps to us-gaap:EMEAMember
+    assert got["paid_memberships"] == 42.0
+
+
+# ---- verification -------------------------------------------------------------------------
+def _kpi(conn, metric, fp, v):
+    conn.execute(
+        """INSERT INTO filing_kpis (ticker, metric, fiscal_period, start, "end", value, unit,
+           concept, basis, accession, filed, rounding) VALUES ('NFLX',?,?,NULL,'2026-09-30',?,'USD',
+           'c','quarter','a','2026-10-21',0)""",
+        (metric, fp, v),
+    )
+
+
+def test_crosscheck_compare_match_definition_and_no_data(conn):
+    _kpi(conn, "content_additions", "2026Q3", 5_159_790_000)
+    _kpi(conn, "content_amortization", "2026Q3", 4_235_454_000)
+    doc = {
+        "file": "x.yaml",
+        "source": "S",
+        "read_on": "2026-12-04",
+        "display_decimals": 2,
+        "series": {
+            "content_additions": {
+                "ours": "filing_kpis.content_additions",
+                "scale": "1e9",
+                "values": {"2026Q3": 5.16, "2026Q2": 4.93},
+            },
+            "amort": {
+                "ours": "filing_kpis.content_amortization",
+                "scale": "1e9",
+                "definition": "they add something",
+                "values": {"2026Q3": 4.50},
+            },
+            "both": {
+                "ours": "filing_kpis.content_additions+filing_kpis.content_amortization",
+                "scale": "1e9",
+                "values": {"2026Q3": 9.40},
+            },
+        },
+    }
+    rows = {(r["series"], r["period"]): r["status"] for r in verify.compare(doc, conn, "NFLX")}
+    assert rows == {
+        ("content_additions", "2026Q3"): "match",
+        ("content_additions", "2026Q2"): "no_data",
+        ("amort", "2026Q3"): "definition",
+        ("both", "2026Q3"): "match",
+    }
+    res = verify.crosscheck_results(verify.compare(doc, conn, "NFLX"))
+    assert {r.status for r in res} == {"flag", "pass"}
+    assert not any(r.status == "fail" for r in res)  # aggregators never fail the gate
+
+
+def test_identities_regions_and_obligations(conn):
+    for m, v in (
+        ("content_obligations", 25.2e9),
+        ("content_liabilities_current", 3.9e9),
+        ("content_liabilities_noncurrent", 1.7e9),
+        ("content_obligations_off_bs", 19.6e9),
+    ):
+        _kpi(conn, m, "2026Q3", v)
+    res = verify.identities(conn, "NFLX")
+    assert [r.status for r in res] == ["pass"]
+
+
+def test_repo_crosscheck_file_loads():
+    root = Path(__file__).resolve().parent.parent / "companies" / "NFLX"
+    docs = verify.load_crosschecks(root)
+    assert docs and docs[0]["read_on"] == date(2026, 12, 4)
+    s = docs[0]["series"]
+    assert s["revenue"]["values"]["2026Q3"] == 12.87
+    assert "definition" in s["ebitda"]
+
+
+def test_nflx_session_runs_verification(nflx):
+    """With no archive in the test home, the tie-out reports nothing archived and
+    nothing fails; cross-checks of KPI series have no data (flags, not failures)."""
+    res = [r for r in nflx["results"] if r.check.startswith("verify_")]
+    assert res and not any(r.status == "fail" for r in res)
+    rev = [r for r in res if r.check == "verify_crosscheck" and r.metric == "revenue"]
+    assert rev and rev[-1].period is None

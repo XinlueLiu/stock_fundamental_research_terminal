@@ -174,6 +174,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         "framework": _plain(pipeline.framework_view(ctx)),
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
+        **_phase6(ctx),
     }
 
 
@@ -208,6 +209,25 @@ def _breadth(ctx: pipeline.Context) -> dict:
     return {"company": _plain(comp), "position": _plain(pos)}
 
 
+def _phase6(ctx: pipeline.Context) -> dict:
+    """Operating KPIs from the archived filings, and the verification view."""
+    from terminal.metrics import kpis
+
+    keep = ("fiscal_period", "end", "value", "basis", "accession", "first_value")
+    ks = {
+        m: [{k: (_r(r[k]) if k in ("value", "first_value") else r[k]) for k in keep} for r in rs]
+        for m, rs in kpis.series(ctx.conn, ctx.ticker).items()
+    }
+    v = pipeline.verification(ctx)
+    return {
+        "kpis": ks,
+        "verification": {
+            "archive": v["archive"],
+            "crosscheck": [_plain(r) for r in v["crosscheck"]],
+        },
+    }
+
+
 def _js(var: str, payload) -> str:
     return f"{var} = {json.dumps(payload, separators=(',', ':'), allow_nan=False)};\n"
 
@@ -238,6 +258,9 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
             payload["snapshot"] = {"reported": None, "clean": None}
             # personal data never leaves your machine in a publishable export
             payload["position"] = None
+            # third-party values (aggregator charts) are for your own cross-checking only
+            payload["verification"]["crosscheck"] = []
+            payload["verification"]["crosscheck_hidden"] = True
         path = data_dir / f"{t}.js"
         path.write_text(
             "window.TERMINAL_DATA = window.TERMINAL_DATA || {};\n"

@@ -77,6 +77,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))
     results += framework_checks.golden_phase4(gold, valuation_view(ctx))
     results += breadth_check_results(ctx, gold)
+    results += verification(ctx)["results"]
     run_id = report.new_run_id()
     report.log(ctx.conn, run_id, ctx.ticker, results)
     text = report.render(ctx.ticker, run_id, results)
@@ -207,6 +208,59 @@ def filings(
         "headcount": hc[0] if hc else None,
         "network_calls": client.network_calls,
         "cache_hits": client.cache_hits,
+    }
+
+
+def archive(
+    ctx: Context,
+    client: SecClient | None = None,
+    since: date | None = None,
+    refresh_index: bool = True,
+) -> dict:
+    """Phase 6: download every 10-K, 10-Q and earnings 8-K since `since` (default:
+    `archive.years` in framework.yaml) that the archive does not hold yet, then read the
+    operating KPIs from the archived XBRL instances."""
+    from datetime import timedelta
+
+    from terminal.metrics import kpis
+    from terminal.sec import archive as ar
+    from terminal.sec import filings as fl
+
+    client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
+    cik = ctx.company.config.cik
+    payload = fl.fetch_submissions(client, cik, refresh=refresh_index)
+    rows = ar.all_filing_rows(client, payload)
+    years = (framework(ctx).get("archive") or {}).get("years", 10)
+    since = since or (_today() - timedelta(days=round(365.25 * years)))
+    counts = ar.update(client, ctx.conn, ctx.ticker, cik, rows, since)
+    counts["kpis"] = kpis.build(ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik)
+    counts["network_calls"] = client.network_calls
+    counts["cache_hits"] = client.cache_hits
+    return counts
+
+
+def verification(ctx: Context) -> dict:
+    """Phase 6: filing tie-out, identities and third-party cross-checks."""
+    from terminal.checks import verify
+    from terminal.normalize.shares import split_factor
+
+    cik = ctx.company.config.cik
+    splits = ctx.company.config.splits
+    tie = verify.filing_tieout(
+        ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik, lambda d: split_factor(d, splits)
+    )
+    ident = verify.identities(ctx.conn, ctx.ticker)
+    rows = []
+    for doc in verify.load_crosschecks(ctx.paths.company_dir(ctx.ticker)):
+        rows += verify.compare(doc, ctx.conn, ctx.ticker)
+    archive_n = ctx.conn.execute(
+        "SELECT COUNT(DISTINCT accession), MIN(filed), MAX(filed) FROM archive WHERE ticker=?",
+        (ctx.ticker,),
+    ).fetchone()
+    return {
+        "results": tie + ident + verify.crosscheck_results(rows),
+        "crosscheck": rows,
+        "archive": {"filings": archive_n[0], "first": archive_n[1], "last": archive_n[2]},
     }
 
 

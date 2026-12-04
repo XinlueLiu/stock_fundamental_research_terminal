@@ -25,8 +25,13 @@ def last_close(conn: sqlite3.Connection, ticker: str) -> tuple[float | None, str
     return (px[-1][1], px[-1][0].isoformat()) if px else (None, None)
 
 
-def portfolio(conn: sqlite3.Connection, companies: dict[str, Company], pf: PortfolioFile | None,
-              lf: LotsFile | None, today: date) -> dict | None:
+def portfolio(
+    conn: sqlite3.Connection,
+    companies: dict[str, Company],
+    pf: PortfolioFile | None,
+    lf: LotsFile | None,
+    today: date,
+) -> dict | None:
     if pf is None and lf is None:
         return None
     pf = pf or PortfolioFile()
@@ -41,19 +46,35 @@ def portfolio(conn: sqlite3.Connection, companies: dict[str, Company], pf: Portf
             continue
         if price is None:
             notes.append(f"{t}: no price, value unknown")
-        holdings.append({
-            "ticker": t, "kind": "stock", "value": pos["value"], "price_date": px_date,
-            "shares": pos["shares"], "cost": pos["cost"], "pl_pct": pos["pl_pct"],
-            "tier": c.config.tier if c else None,
-            "correlation_group": c.config.correlation_group if c else None,
-            "covered": c is not None,
-        })
+        holdings.append(
+            {
+                "ticker": t,
+                "kind": "stock",
+                "value": pos["value"],
+                "price_date": px_date,
+                "shares": pos["shares"],
+                "cost": pos["cost"],
+                "pl_pct": pos["pl_pct"],
+                "tier": c.config.tier if c else None,
+                "correlation_group": c.config.correlation_group if c else None,
+                "covered": c is not None,
+            }
+        )
     for o in pf.other_holdings:
-        holdings.append({
-            "ticker": o.ticker, "kind": o.kind, "value": o.value_usd, "price_date": o.as_of.isoformat(),
-            "shares": None, "cost": None, "pl_pct": None, "tier": o.tier,
-            "correlation_group": o.correlation_group, "covered": False,
-        })
+        holdings.append(
+            {
+                "ticker": o.ticker,
+                "kind": o.kind,
+                "value": o.value_usd,
+                "price_date": o.as_of.isoformat(),
+                "shares": None,
+                "cost": None,
+                "pl_pct": None,
+                "tier": o.tier,
+                "correlation_group": o.correlation_group,
+                "covered": False,
+            }
+        )
     total = sum(h["value"] or 0 for h in holdings)
     for h in holdings:
         h["weight"] = (h["value"] or 0) / total if total else None
@@ -74,8 +95,12 @@ def portfolio(conn: sqlite3.Connection, companies: dict[str, Company], pf: Portf
             exposure[t]["via"][lt.fund] = w * f
     look = sorted(
         (
-            {"ticker": t, "direct": e["direct"], "via": e["via"],
-             "total": e["direct"] + sum(e["via"].values())}
+            {
+                "ticker": t,
+                "direct": e["direct"],
+                "via": e["via"],
+                "total": e["direct"] + sum(e["via"].values()),
+            }
             for t, e in exposure.items()
         ),
         key=lambda x: -x["total"],

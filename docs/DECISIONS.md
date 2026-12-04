@@ -158,3 +158,31 @@ Each entry: the decision, why, and what would change it.
     shows when a logged buy/add/trim/sell decision may execute.
 39. **TERMINAL_TODAY** pins "today" for date windows, so a past run can be reproduced and
     tests stay deterministic.
+
+## Phase 6: verification
+
+40. **What's filed is filed.** `terminal archive` keeps a local copy of every 10-K, 10-Q
+    (and amendments) and every earnings 8-K (Item 2.02) of the last `archive.years` (10)
+    years: the primary document, the XBRL instance, FilingSummary.xml and the statement
+    pages (R files); for an 8-K the Exhibit 99 documents (the shareholder letter). Each file
+    is recorded with its SHA-256 in the `archive` table, never fetched again, and `verify`
+    re-hashes them. Later runs (`run`, `update`) fetch only filings that are new. A filing is
+    marked complete only once all of its documents are in, so an interrupted run resumes.
+41. **Operating KPIs come from the filings' own XBRL**, not from companyfacts (which drops
+    company concepts and dimensions) and never from an aggregator: revenue by region,
+    content additions ("content budget"), cash paid for content ([derived]: additions minus
+    the change in content liabilities), content amortization, content obligations and their
+    split, content assets, and paid memberships by region (2019 to 2024, while Netflix
+    reported them). The latest filing wins when a period is re-reported; the first value is
+    kept. Concepts changed names over the years (e.g. `AdditionstoStreamingContentAssets`
+    before 2020), so each metric lists its concepts in order (metrics/kpis.py).
+42. **Three kinds of verification**, all ordinary checks: (1) every quarterly value we build
+    from companyfacts is compared with the filing that first reported it (fail on mismatch);
+    (2) identities: regions sum to revenue (fail), content obligations = current + non-current
+    liabilities + off-balance-sheet (flag; the split is disclosed rounded to $0.1B);
+    (3) third-party cross-checks from dated files in `companies/<T>/crosscheck/`. A
+    cross-check mismatch is a flag that shows both numbers, never a failure: aggregators are
+    not inputs. Known definition differences are written in the file and shown with the flag.
+43. **Aggregator values are read by you (or Claude in your browser) and stored dated**, with
+    the source and the reading date. They stay in your own exports; `terminal site
+    --no-prices` leaves them out.

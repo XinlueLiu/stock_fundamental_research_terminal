@@ -34,6 +34,9 @@ Market data (Phase 2):
 | staleness | An [est] manual input for a period that is now filed | flag |
 | golden (phase 5) | Next print about 2027-01-19 (as of 2026-11-22), NFLX correlation group; doubt-mode cap, position loss, last clean trim, FY27 revenue revision and debates are `pending` your inputs | per-value tolerance |
 | golden (phase 4) | Spec Nov 10 values: base IRR at 20x, re-rating IRR at 18x, 15% entry prices, trim and sell-most lines, reverse DCF at 10%, EPS-flat stress, base FY31 owner EPS. Lines need DGS10 on the as-of date (or within 10 days before); without it they report as flags. `pending` entries are flags until Lue's inputs arrive | per-value tolerance in the golden file |
+| verify_filing | Every quarterly value built from companyfacts equals the same concept in the archived XBRL instance of the filing that first reported it (EPS on today's share basis) | fail (0.05%, EPS $0.006) |
+| verify_identity | Region revenue sums to total revenue (fail); content obligations = current + non-current content liabilities + off-balance-sheet obligations (flag, $0.15B for rounding) | fail / flag |
+| verify_crosscheck | Values in `companies/<T>/crosscheck/*.yaml` (dated third-party readings) match ours within the source's display rounding or 0.5%. A mismatch shows both numbers and any known definition difference | flag only |
 
 De-cumulation across filing vintages: when the YTD difference disagrees with the tagged
 3-month value, the check looks at the as-originally-filed values. If the identity holds
@@ -42,8 +45,8 @@ it holds in neither but one of the inputs was restated by a later filing, it is 
 (the restatement is logged, and quarter_sum still verifies the quarters against the year).
 Otherwise it fails.
 
-Not built yet (later phases, per the spec): segment sum, balance sheet identity, independent
-source cross-check, staleness of inputs.
+Not built yet: balance sheet identity; a second price source and Treasury.gov for DGS10
+(both blocked from the cloud environment; to run on your machine).
 
 The golden tests also run in pytest (`tests/test_golden.py`) against a frozen copy of the
 SEC response in `tests/fixtures/sec/`, so they are hermetic and run on every change.
