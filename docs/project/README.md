@@ -22,7 +22,7 @@ Deeper reference, kept alongside the code (read when you touch that area):
 - `docs/CHECKS.md`: every check, its tolerance and what a fail or flag means.
 - `README.md` (repo root): commands and the dashboard tour.
 - Lue's investment framework: `intevestment_framework.md` in the repo folder on Lue's PC
-  (untracked on purpose: it holds personal portfolio details). It is the method the
+  (git-ignored on purpose: it holds personal portfolio details). It is the method the
   terminal implements; Part 6 (phased research) and Part 7 (companion workflows) are the
   feature source.
 

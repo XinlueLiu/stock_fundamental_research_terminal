@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: framework file git-ignored (`v0.2`)
+
+- Asked: add `intevestment_framework.md` to `.gitignore` (personal framework).
+- Done: `/intevestment_framework.md` in `.gitignore`; it was never committed on any branch,
+  so no history to clean. Docs 01 and README say "git-ignored". Committed on `v0.2` only
+  (`main` / `v0.1` get it at the next release).
+
 ## 2026-12-04: branch cleanup to versions (`main`, `v0.1`, `v0.2`)
 
 - Asked: keep only `main` and `v0.1`, both holding everything; then branch `v0.2` from
