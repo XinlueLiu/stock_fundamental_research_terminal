@@ -19,7 +19,7 @@ const FIN = [
   ["total_costs", "Total costs and expenses", "grey"],
 ];
 
-const state = { t: null, tab: "overview", r: "5Y", v: "ttm", b: "reported", tr: "1Y", sens: "irr" };
+const state = { t: null, tab: "overview", r: "5Y", v: "ttm", x: "", tr: "1Y", sens: "irr" };
 let D = null; // current company data
 
 // ---- utilities -------------------------------------------------------------------
@@ -92,11 +92,98 @@ function rangeChange(pts, rng) {
 }
 const fundYears = (rng) => (rng === "All" ? null : RANGE_YEARS[rng] || 1);
 
+// ---- adjustments: Exclude switches (adjustments.yaml; all off = as reported) ---------
+// Each item ships as its effect (reported minus the view with only that item applied);
+// effects add, so the items that are on are subtracted. Multiples are recomputed from the
+// adjusted valuation bases with the engine's formulas (metrics/valuation.py multiples).
+const adjOn = () => (state.x ? state.x.split(",").filter((id) => (D.adjustments || []).some((a) => a.id === id)) : []);
+const adjItems = () => (D.adjustments || []).filter((a) => adjOn().includes(a.id));
+function toggleAdj(id) {
+  const on = new Set(adjOn());
+  if (on.has(id)) on.delete(id); else on.add(id);
+  state.x = [...on].join(","); save(); render();
+}
+function adjNote() {
+  const items = adjItems();
+  return items.length ? `excluding ${items.map((a) => a.label).join(", ")}` : "as reported";
+}
+function adjPanel() {
+  const items = D.adjustments || [], on = adjOn();
+  if (!items.length) return null;
+  return h("div", { class: "card adj" }, ...items.map((a) => h("label", { class: `chip${on.includes(a.id) ? " on" : ""}`, title: `${a.item} (${a.period})` },
+    h("b", {}, a.label), h("input", { type: "checkbox", checked: on.includes(a.id), onchange: () => toggleAdj(a.id) }), "exclude")));
+}
+function adjRows(metric, view) {
+  const rows = (D.series[metric] || {})[`reported.${view}`] || [], items = adjItems();
+  if (!items.length) return rows;
+  let any = false;
+  const out = rows.map((r) => {
+    let v = r.v; const used = [];
+    for (const a of items) {
+      const e = a.effects[metric]?.[view]?.[r.p];
+      if (isNum(e) && isNum(v)) { v -= e; used.push(a.label); }
+    }
+    if (!used.length) return { ...r };
+    any = true;
+    return { ...r, v, f: `${r.f} − excluded: ${used.join(", ")}` };
+  });
+  const lag = view === "annual" ? 1 : 4; // YoY as in metrics/growth.py
+  if (any) out.forEach((r, i) => { r.yoy = i >= lag ? growth(out[i - lag].v, r.v) : null; });
+  return out;
+}
+const div = (a, b) => (isNum(a) && isNum(b) && b !== 0 ? a / b : null);
+function multiples(price, b, tsy) { // mirrors metrics/valuation.py multiples()
+  const sh = b.shares_outstanding, mcap = sh ? price * sh : null, debt = b.total_debt, cash = b.cash, pos = (x) => isNum(x) && x > 0;
+  const ev = mcap === null || !isNum(debt) || !isNum(cash) ? null : mcap + debt - cash;
+  const o = { price, market_cap: mcap, enterprise_value: ev,
+    pe_ttm: pos(b.ttm_eps_diluted) ? price / b.ttm_eps_diluted : null, ps_ttm: div(mcap, b.ttm_revenue),
+    ev_ebitda_ttm: pos(b.ttm_ebitda) ? div(ev, b.ttm_ebitda) : null, pb: div(mcap, b.stockholders_equity),
+    p_fcf_ttm: pos(b.ttm_fcf) ? div(mcap, b.ttm_fcf) : null, fcf_yield: div(b.ttm_fcf, mcap),
+    sbc_adj_fcf_yield: div(b.ttm_fcf_ex_sbc, mcap), sbc_pct_fcf: div(b.ttm_sbc, b.ttm_fcf),
+    net_margin: div(b.ttm_net_income, b.ttm_revenue), operating_margin: div(b.ttm_operating_income, b.ttm_revenue),
+    revenue_yoy_q: b.revenue_yoy_q ?? null, earnings_yoy_q: b.net_income_yoy_q ?? null,
+    cash: cash ?? null, total_debt: debt ?? null, net_cash: b.net_cash ?? null, treasury_10y: tsy };
+  o.sbc_adj_fcf_yield_minus_10y = isNum(o.sbc_adj_fcf_yield) && isNum(tsy) ? o.sbc_adj_fcf_yield - tsy : null;
+  return o;
+}
+function adjBases(items = adjItems()) { // fiscal period -> adjusted basis values
+  const out = {};
+  for (const [fp, vals] of Object.entries(D.valuation_bases || {})) {
+    const v = { ...vals };
+    for (const a of items) for (const [k, e] of Object.entries(a.bases[fp] || {})) if (isNum(v[k])) v[k] -= e;
+    out[fp] = v;
+  }
+  for (const [fp, v] of Object.entries(out)) { // quarterly YoY, as in quarter_bases()
+    const prev = out[`${+fp.slice(0, 4) - 1}${fp.slice(4)}`];
+    for (const m of ["revenue", "net_income"]) v[`${m}_yoy_q`] = prev && isNum(prev[m]) && prev[m] > 0 && isNum(v[m]) ? v[m] / prev[m] - 1 : null;
+  }
+  return out;
+}
+const VFIELDS = ["price", "market_cap", "enterprise_value", "pe_ttm", "p_fcf_ttm", "ps_ttm", "ev_ebitda_ttm", "pb", "fcf_yield", "sbc_adj_fcf_yield", "treasury_10y", "sbc_adj_fcf_yield_minus_10y"];
+let vhCache = { key: null, v: null };
+function recomputeHistory(R, items) {
+  const B = adjBases(items), out = { date: R.date, basis: R.basis };
+  VFIELDS.forEach((f) => (out[f] = []));
+  R.date.forEach((_, i) => { const m = multiples(R.price[i], B[R.basis[i]] || {}, R.treasury_10y[i]); VFIELDS.forEach((f) => out[f].push(m[f])); });
+  return out;
+}
+function valuationHistory() {
+  const R = D.valuation.reported;
+  if (!adjItems().length || !R || !R.date.length) return R;
+  const key = `${D.ticker}|${state.x}`;
+  if (vhCache.key !== key) vhCache = { key, v: recomputeHistory(R, adjItems()) };
+  return vhCache.v;
+}
+function snapshotNow() {
+  const s = D.snapshot.reported;
+  if (!s || !adjItems().length) return s;
+  return { ...s, ...multiples(s.price, adjBases()[s.basis_quarter] || {}, s.treasury_10y) };
+}
+
 // ---- data access ------------------------------------------------------------------
-function series(metric, view = state.v, basis = state.b) {
-  const s = D.series[metric];
-  if (!s) return [];
-  let rows = s[`${basis}.${view}`] || [];
+function series(metric, view = state.v) {
+  if (!D.series[metric]) return [];
+  let rows = adjRows(metric, view);
   const y = fundYears(state.r);
   if (y !== null) rows = rows.slice(-y * (view === "annual" ? 1 : 4));
   return rows;
@@ -162,7 +249,6 @@ function seg(el, options, key, labelText) {
 function renderControls() {
   seg($("#range"), Object.fromEntries(RANGES.map((r) => [r, r])), "r");
   seg($("#view"), VIEWS, "v");
-  seg($("#basis"), { reported: "As reported", clean: "Clean" }, "b");
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
     role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); render(); },
   }, t)));
@@ -215,7 +301,7 @@ function renderOverview() {
       hovertemplate: "%{y:.2f}%<extra></extra>" }], { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
   } else left.append(h("div", { class: "empty", style: "margin-top:16px" }, "No 10-year Treasury data yet: uv run terminal treasury"));
 
-  const s = D.snapshot[state.b];
+  const s = snapshotNow();
   if (!s) right.append(h("div", { class: "empty" }, "Valuation metrics need prices."));
   else {
     const rows = [
@@ -228,7 +314,7 @@ function renderOverview() {
       ["Net cash (debt)", fmtMoney(s.net_cash)], ["10-year Treasury", fmtPct(s.treasury_10y, 2, false)],
       ["SBC-adj. FCF yield − 10Y", fmtPct(s.sbc_adj_fcf_yield_minus_10y, 2)],
     ];
-    right.append(h("div", { class: "card" }, h("h3", {}, `Metrics${state.b === "clean" ? " (clean)" : ""}`),
+    right.append(h("div", { class: "card" }, h("h3", {}, `Metrics${adjItems().length ? ` (${adjNote()})` : ""}`),
       h("p", { class: "sub" }, `As of ${s.date}; fundamentals from ${s.basis_quarter} (filed ${s.basis_filed}).`),
       h("table", {}, h("tbody", {}, rows.map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", { class: "n" }, v)))))));
   }
@@ -236,15 +322,15 @@ function renderOverview() {
   right.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Qualtrim reconciliation"),
     h("p", { class: "sub" }, "TTM FCF ex-SBC per share at the latest quarter, both conventions."),
     h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "View"), h("th", {}, "Convention"), h("th", {}, "Quarter"), h("th", { class: "n" }, "$/share"))),
-      h("tbody", {}, rec.map((r) => h("tr", {}, h("td", {}, r.view === "clean" ? "Clean" : "As reported"),
+      h("tbody", {}, rec.map((r) => h("tr", {}, h("td", {}, r.view === "clean" ? "All exclusions on" : "As reported"),
         h("td", {}, r.conv === "a" ? "a: sum of quarterly (diluted)" : "b: TTM / cover-page shares"), h("td", {}, r.period), h("td", { class: "n" }, fmtN(r.value, 4))))))));
 }
 
 // ---- financials ------------------------------------------------------------------------
 function provenance(metric, title) {
   const [k, unit] = scale(metric);
-  const rows = (D.series[metric] || {})[`${state.b}.${state.v}`] || [];
-  $("#detail-body").replaceChildren(h("h3", {}, `${title}: ${VIEWS[state.v]}, ${state.b === "clean" ? "clean" : "as reported"}`),
+  const rows = adjRows(metric, state.v);
+  $("#detail-body").replaceChildren(h("h3", {}, `${title}: ${VIEWS[state.v]}, ${adjNote()}`),
     h("p", { class: "note" }, "Every value with its provenance. Held values failed a check and are excluded everywhere."),
     h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Period", "End", unit, "YoY", "Status", "Formula / source", "Held or null reason"].map((x, i) => h("th", { class: i === 2 || i === 3 ? "n" : "" }, x)))),
       h("tbody", {}, rows.slice().reverse().map((r) => h("tr", { class: r.held ? "held" : "" }, h("td", { class: "n" }, r.p), h("td", { class: "n" }, r.end),
@@ -309,7 +395,7 @@ function multiCard(title, metrics, kind, pctOf) {
 }
 function renderFinancials() {
   const root = $("#tab-financials");
-  root.replaceChildren(h("p", { class: "note" }, `${VIEWS[state.v]}, ${state.b === "clean" ? "clean" : "as reported"}. Per-share TTM = sum of the four quarterly per-share values (each on that quarter's diluted shares). `
+  root.replaceChildren(adjPanel() || "", h("p", { class: "note" }, `${VIEWS[state.v]}, ${adjNote()}. Per-share TTM = sum of the four quarterly per-share values (each on that quarter's diluted shares). `
     + "Ranges under a year show the last year of filings. Bars: value; line: YoY growth; red ×: held back by a failing check. Click a chart for its values and provenance."),
   h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
@@ -320,13 +406,15 @@ function renderFinancials() {
 // ---- valuation -------------------------------------------------------------------------
 function renderValuation() {
   const root = $("#tab-valuation"); root.replaceChildren();
-  const vh = D.valuation[state.b];
+  const panel = adjPanel();
+  if (panel) root.append(panel);
+  const vh = valuationHistory();
   if (!vh || !vh.date.length) { root.append(h("div", { class: "empty" }, "Historical multiples need prices.")); return; }
   const dates = vh.date.map(parseD), last = dates[dates.length - 1];
   const rng = state.r === "1D" ? "1M" : state.r;
   const start = rangeStart(last, rng, dates);
   const idx = dates.map((d, i) => i).filter((i) => dates[i] >= start);
-  root.append(h("p", { class: "note" }, "Point in time: each day uses the latest quarter already filed that day. A multiple is blank where its denominator is zero or negative."));
+  root.append(h("p", { class: "note" }, `Point in time, ${adjNote()}: each day uses the latest quarter already filed that day. A multiple is blank where its denominator is zero or negative.`));
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   root.append(grid);
   for (const [k, title] of [["pe_ttm", "P/E (TTM)"], ["p_fcf_ttm", "P/FCF (TTM)"], ["ps_ttm", "P/S (TTM)"], ["ev_ebitda_ttm", "EV/EBITDA (TTM)"]]) {

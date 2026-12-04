@@ -241,3 +241,16 @@ Each entry: the decision, why, and what would change it.
     run by hand until the site is hosted; the daily job will be set up on the host then.
     Tiingo had the day's close at 2:36 PM Pacific on 2026-12-04, so the job should run
     about 3:00 PM Pacific, not 1:05 PM (the market closes at 1:00).
+56. **Exclude switches replace the global As reported / Clean toggle** (Lue, Dec 4): what
+    "clean" means differs per company (NFLX a one-time fee; GOOGL investment gains; CNSWF
+    accounting noise), so each adjustments.yaml item is its own switch, "<label> [ ]
+    exclude", at the top of the Financials and Valuation tabs. All start off (= as
+    reported); the choice is in the URL, never saved. The build stores one view per item,
+    `x:<id>` (only that item applied); the export ships as-reported values plus each item's
+    effect (reported - x:<id>) per metric and view and on the valuation bases; the browser
+    subtracts the effects of the items that are on and recomputes YoY and the multiples
+    with the engine's formulas (checked to reproduce the engine's history). The engine's
+    `clean` view (all items) is unchanged and still feeds the checks, golden values and the
+    Framework / Scenarios tabs (the decision layer). Owner EPS removes one-offs in every
+    view by definition, so it does not move with the switch. A recurring-line kind (e.g.
+    investment gains every quarter) comes with the first company that needs it.

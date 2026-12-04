@@ -25,12 +25,24 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert sizes["NFLX"] < 5_000_000
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
     assert d["checks"]["status"] == "PASS"
-    q3 = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["clean.ttm"] if r["p"] == "2026Q3")
-    assert abs(q3["v"] - 1.8861) < 5e-5
+    # the site ships as-reported values plus one effect per adjustments.yaml item; turning
+    # the WBD fee off must give the golden clean value
+    rep = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["reported.ttm"] if r["p"] == "2026Q3")
+    assert not any(k.startswith("clean.") for k in d["series"]["fcf_ex_sbc_per_share"])
+    (wbd,) = d["adjustments"]
+    assert wbd["id"] == "nflx-2026q1-wbd-fee" and wbd["label"] == "WBD termination fee"
+    eff = wbd["effects"]["fcf_ex_sbc_per_share"]["ttm"]["2026Q3"]
+    assert abs(rep["v"] - eff - 1.8861) < 5e-5
+    assert wbd["effects"]["fcf"]["quarterly"] == {"2026Q1": 2.8e9}  # one quarter only
+    assert "owner_eps" not in wbd["effects"]  # owner EPS excludes one-offs by definition
+    assert wbd["bases"]["2026Q3"]["ttm_fcf"] == 2.8e9  # feeds the multiples
+    assert d["valuation_bases"]["2026Q3"]["ttm_fcf"] > 0
     # per-share series use convention (a) only; (b) survives in the Qualtrim reconciliation
     assert not any(k.endswith("ttm_b") for k in d["series"]["fcf_ex_sbc_per_share"])
     assert {r["conv"] for r in d["reconciliation"]} == {"a", "b"}
-    assert d["prices"] and d["valuation"]["clean"]["date"]
+    assert (
+        d["prices"] and d["valuation"]["reported"]["date"] and set(d["valuation"]) == {"reported"}
+    )
     assert d["framework"]["trend"]["status"] == "met"
     T = d["technicals"]
     assert set(T["ranges"]) == {"1M", "6M", "1Y", "2Y", "3Y", "5Y"} and T["series"]["date"]
@@ -45,7 +57,7 @@ def test_no_prices_mode_strips_licensed_data(market_home, tmp_path):
     export_site(paths, ["NFLX"], out, prices=False)
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
     assert d["prices"] == [] and d["price_source"] is None
-    assert d["snapshot"] == {"reported": None, "clean": None}
+    assert d["snapshot"] == {"reported": None}
     assert all(v == {"date": []} for v in d["valuation"].values())
     assert d["position"] is None  # lots, weights and the position card stay private
     assert d["technicals"] is None  # built from Tiingo bars

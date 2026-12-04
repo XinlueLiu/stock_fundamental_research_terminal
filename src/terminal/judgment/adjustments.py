@@ -41,6 +41,7 @@ class Adjustment(BaseModel):
     id: str
     period: str  # fiscal quarter, e.g. 2026Q1
     item: str
+    label: str | None = None  # short name for the site's Exclude switches (default: item)
     amount_pretax_musd: float
     tax_rate: float | None = None
     in_line_items: list[str]

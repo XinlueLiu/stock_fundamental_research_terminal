@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Exclude switches replace As reported / Clean (`v0.2`)
+
+- Asked: "clean" differs per company, so the global toggle is confusing. Mockups of a
+  panel in the tabs (A) and a top-bar dropdown (B) shown; Lue chose A, simplified to
+  "WBD termination fee [ ] exclude", all off by default.
+- Done: build stores a view per adjustment (`x:<id>`); export ships as-reported series and
+  multiples plus each item's effect (series and valuation bases); `clean.*` series and
+  the clean history/snapshot are no longer exported (site data 3.2 -> 2.3 MB). Site: the
+  As reported / Clean toggle is gone; switches on Financials and Valuation; Overview
+  metrics follow the switches; YoY and multiples recomputed in the browser. adjustments.yaml
+  gained a `label` (display name only). Decision 56.
+- Verified: with nothing excluded the browser's multiples reproduce the engine's daily
+  history (30,221 values; largest gap is the export's 6-decimal rounding of a near-zero
+  FCF yield) and the snapshot exactly. With the fee excluded: TTM FCF $11.38B -> $8.58B,
+  P/FCF 20.9x -> 27.8x at $57.98, 2026Q1 FCF $2.29B; net income unchanged (the item does
+  not list net income in `exclude_from`).
+- Caught on the way: owner EPS lost its one-off removal in the reported view after the
+  first build change; two Phase 3 tests failed; fixed (every view gets every adjustment;
+  the view decides which apply to excluded lines).
+- Tests: 164 pass (new tests/test_adjustment_switches.py), ruff clean. `terminal check
+  NFLX`: 1047 pass, 0 fail, 99 flags.
+
 ## 2026-12-04: site cleanup, per-share switch removed (`v0.2`)
 
 - Explained the toggles to Lue: As reported / Clean (one-time items in adjustments.yaml;

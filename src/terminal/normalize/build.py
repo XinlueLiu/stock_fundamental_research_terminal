@@ -283,7 +283,7 @@ class Builder:
                 reported_q[q.label] = filed
                 periods[q.label] = ("Q", q.start, q.end, accn, self.filed_on(accn))
                 quarters.append(q)
-            for view in ("reported", "clean"):
+            for view in self.views():
                 per_q = {}
                 for q in qs:
                     out = derive(reported_q[q.label], self._adjs(q.label), view)
@@ -314,6 +314,12 @@ class Builder:
                     for m, v in out.items():
                         values[(view, fp, m)] = v
         return BuildResult(years, quarters, values, periods, self.restatements(years))
+
+    def views(self) -> list[str]:
+        """reported; clean (every adjustment); and one view per adjustment, `x:<id>`, with
+        only that adjustment applied. Adjustments are additive, so the site turns items on
+        and off by subtracting each one's effect (reported - x:<id>)."""
+        return ["reported", "clean"] + [item_view(a.id) for a in self.company.adjustments]
 
     def _adjs(self, fiscal_period: str) -> list[Adjustment]:
         return [a for a in self.company.adjustments if a.period == fiscal_period]
@@ -366,12 +372,24 @@ def _op(a: V, b: V, fn, formula: str, name_a: str, name_b: str) -> V:
     return V(fn(a.value, b.value), "derived", None, formula, a.refs + b.refs)
 
 
+def item_view(adjustment_id: str) -> str:
+    """The stored view with only this adjustment applied."""
+    return f"x:{adjustment_id}"
+
+
+def in_view(a: Adjustment, view: str) -> bool:
+    """Whether a view removes this adjustment from the lines it is excluded from: clean
+    removes all, `x:<id>` only that one, reported none. (Owner EPS removes one-offs in
+    every view: that is its definition, see _owner.)"""
+    return view == "clean" or view == item_view(a.id)
+
+
 def _apply(v: V, metric: str, adjs: list[Adjustment], view: str) -> V:
-    if view != "clean" or v.value is None:
+    if view == "reported" or v.value is None:
         return v
     total = 0.0
     ids = []
-    for a in adjs:
+    for a in (a for a in adjs if in_view(a, view)):
         e = a.effect_usd(metric)
         if e is not None:
             total += e

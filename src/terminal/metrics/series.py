@@ -173,9 +173,10 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
 
 
 def view_series(
-    store: Store, metric: str, view_kind: str, clean: bool, convention: str = "a"
+    store: Store, metric: str, view_kind: str, clean: bool | str, convention: str = "a"
 ) -> list[Point]:
-    view = "clean" if clean else "reported"
+    """`clean` is True/False (clean / reported), or a stored view name such as `x:<id>`."""
+    view = clean if isinstance(clean, str) else ("clean" if clean else "reported")
     if view_kind == "quarterly":
         return store.series(metric, view, "Q")
     if view_kind == "annual":

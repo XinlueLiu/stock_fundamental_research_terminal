@@ -102,10 +102,7 @@ def company_data(ctx: pipeline.Context) -> dict:
     metrics = sorted(m for m in store.metrics() if m in UNITS)
     series: dict = {}
     for m in metrics:
-        series[m] = {}
-        for basis, clean in (("reported", False), ("clean", True)):
-            for v in VIEW_KEYS:
-                series[m][f"{basis}.{v}"] = _series(store, held, m, v, clean, "a")
+        series[m] = {f"reported.{v}": _series(store, held, m, v, False, "a") for v in VIEW_KEYS}
     adj = adjusted(conn, t)
     bars = {b.date: b for b in load_bars(conn, t)}
     prices = []
@@ -117,16 +114,15 @@ def company_data(ctx: pipeline.Context) -> dict:
     if adj:
         since = adj[0][0] - timedelta(days=400)
         tre = [(d, v) for d, v in tre if d >= since]
-    hist = {}
-    snap = {}
-    for basis, clean in (("reported", False), ("clean", True)):
-        h = valuation.history(conn, t, clean) if adj else []
-        hist[basis] = {
+    h = valuation.history(conn, t) if adj else []
+    hist = {
+        "reported": {
             "date": [x["date"].isoformat() for x in h],
             "basis": [x["basis_quarter"] for x in h],
             **{f: [_r(x.get(f)) for x in h] for f in VALUATION_FIELDS},
         }
-        snap[basis] = _plain(valuation.snapshot(conn, t, clean)) if adj else None
+    }
+    snap = {"reported": _plain(valuation.snapshot(conn, t)) if adj else None}
     recon = [
         {"view": view, "conv": conv, "period": fp, "value": _r(v)}
         for (view, conv), (fp, v) in valuation.qualtrim_reconciliation(conn, t).items()
@@ -149,6 +145,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         "treasury": [[d.isoformat(), _r(v, 3)] for d, v in tre],
         "valuation": hist,
         "snapshot": snap,
+        **_adjustments(ctx, store, metrics),
         "reconciliation": recon,
         "checks": {
             "run_id": run_id,
@@ -174,6 +171,63 @@ def company_data(ctx: pipeline.Context) -> dict:
         **_breadth(ctx),
         **_phase6(ctx),
         "technicals": _technicals(ctx),
+    }
+
+
+def _diff(rep: dict, alt: dict) -> dict:
+    """reported - alternative, where both are numbers and they differ."""
+    out = {}
+    for k, r in rep.items():
+        a = alt.get(k)
+        if r is not None and a is not None and abs(r - a) > 1e-9 * max(1.0, abs(r)):
+            out[k] = _r(r - a)
+    return out
+
+
+def _adjustments(ctx: pipeline.Context, store: Store, metrics: list[str]) -> dict:
+    """The site's Exclude switches (all off by default = as reported). Adjustments are
+    additive, so each item ships as its effect: reported minus the stored view with only
+    that item applied (`x:<id>`), per metric and view, and on the valuation bases (the
+    TTM and quarter values the multiples are built from). The browser subtracts the
+    effects of the items that are on; multiples are recomputed from the adjusted bases."""
+    from terminal.normalize.build import item_view
+
+    conn, t = ctx.conn, ctx.ticker
+    rep_bases = {b.fiscal_period: b for b in valuation.quarter_bases(conn, t)}
+    items = []
+    for a in ctx.company.adjustments:
+        xv = item_view(a.id)
+        effects: dict = {}
+        for m in metrics:
+            for v in VIEW_KEYS:
+                rep = {p.fiscal_period: p.value for p in view_series(store, m, v, False)}
+                alt = {p.fiscal_period: p.value for p in view_series(store, m, v, xv)}
+                d = _diff(rep, alt)
+                if d:
+                    effects.setdefault(m, {})[v] = d
+        bases = {}
+        for b in valuation.quarter_bases(conn, t, xv):
+            r = rep_bases.get(b.fiscal_period)
+            linear = {k: x for k, x in b.values.items() if not k.endswith("_yoy_q")}
+            d = _diff({k: r.values.get(k) for k in linear}, linear) if r else {}
+            if d:
+                bases[b.fiscal_period] = d
+        items.append(
+            {
+                "id": a.id,
+                "label": a.label or a.item,
+                "item": a.item,
+                "period": a.period,
+                "effects": effects,
+                "bases": bases,
+            }
+        )
+    return {
+        "adjustments": items,
+        "valuation_bases": {
+            fp: {k: _r(v) for k, v in b.values.items() if not k.endswith("_yoy_q")}
+            for fp, b in rep_bases.items()
+        },
     }
 
 
@@ -266,7 +320,7 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
         if not prices:  # for anything public: Tiingo's free terms forbid redistribution
             payload["prices"], payload["price_source"] = [], None
             payload["valuation"] = {k: {"date": []} for k in payload["valuation"]}
-            payload["snapshot"] = {"reported": None, "clean": None}
+            payload["snapshot"] = {"reported": None}
             payload["technicals"] = None  # every value derives from Tiingo bars
             # personal data never leaves your machine in a publishable export
             payload["position"] = None

@@ -3,6 +3,7 @@
 - id: nflx-2026q1-wbd-fee
   period: 2026Q1
   item: Warner Bros. termination fee received
+  label: WBD termination fee   # name on the site's Exclude switch
   amount_pretax_musd: 2800
   tax_rate: 0.19          # [C, est] settle from the 10-K tax note
   in_line_items: [net_income, operating_cash_flow]

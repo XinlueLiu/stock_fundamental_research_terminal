@@ -37,8 +37,11 @@ class QuarterBasis:
     values: dict[str, float | None] = field(default_factory=dict)
 
 
-def quarter_bases(conn: sqlite3.Connection, ticker: str, clean: bool = False) -> list[QuarterBasis]:
-    view = "clean" if clean else "reported"
+def quarter_bases(
+    conn: sqlite3.Connection, ticker: str, clean: bool | str = False
+) -> list[QuarterBasis]:
+    """`clean` is True/False (clean / reported), or a stored view name such as `x:<id>`."""
+    view = clean if isinstance(clean, str) else ("clean" if clean else "reported")
     store = Store(conn, ticker)
     filed = {
         r["fiscal_period"]: date.fromisoformat(r["filed"])
