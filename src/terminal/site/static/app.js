@@ -310,7 +310,7 @@ function renderHeader() {
     parts.push(h("span", { class: "px num" }, `$${fmtN(last[1])}`),
       h("span", { class: `num ${cls(rc.change)}` }, `${fmtPct(rc.change, 2)} ${state.r}`),
       isNum(rc.cagr) ? h("span", { class: "num" }, `CAGR ${fmtPct(rc.cagr)}`) : null,
-      h("span", { class: "note" }, `close ${iso(last[0])}`));
+      h("span", { class: "note" }, `updated on ${iso(last[0])}`));
   } else parts.push(h("span", { class: "note" }, "no prices loaded"));
   q.replaceChildren(...parts.filter(Boolean));
   const c = D.checks, b = $("#badge");

@@ -3,6 +3,11 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: header says "updated on <date>" (`v0.2`)
+
+- Asked: replace "close 2026-12-04" in the header with "updated on 2026-12-04". Done in
+  `renderHeader`; the date is still the latest close's date.
+
 ## 2026-12-04: Financials tab: Exclude switch aligned with the other tabs (`v0.2`)
 
 - Asked: the WBD switch sits lower on Financials than on Overview. Cause: `.adj` had
