@@ -124,3 +124,21 @@ section.
   weighted average, with the full-year average shown for Q4; "Total Subscribers" repeats
   301.63M for 2025 Q1 to Q3 and shows the rounded 325M for Q4 2025; "Cash" is cash and
   cash equivalents plus short-term investments (2025Q3 is still about 0.05B above that).
+
+## Daily prices: Tiingo vs MarketWatch (NFLX, 2019-01-02 to 2026-12-03, checked 2026-12-04)
+
+- **Tiingo** raw bars carry high, low and volume (the cache had them all along; the
+  `prices` table now stores them). Raw prices keep sub-cent prints (e.g. high 1229.9499 on
+  2025-09-19).
+- **MarketWatch "Download Data" CSVs** are split-adjusted to today's basis (prices and
+  volume), shown to the cent. It rounds the raw print to the cent before adjusting, so
+  Tiingo 1229.9499 / 10 = 122.995 shows as 123.00 (0.00501 off): 1 open and 4 highs differ
+  by under a cent for this reason.
+- MarketWatch writes a **placeholder row on 2024-01-01** (market closed): volume 0, all four
+  prices = the prior close. Listed by the check, not compared.
+- **Real disagreements** (unresolved; need a third source): low on 2019-07-10 (MarketWatch
+  37.74 vs Tiingo 36.268), low on 2019-10-11 (27.59 vs 28.234), close on 2019-05-28 (35.48 vs
+  35.506).
+- **Volume**: 1934 of 1992 sessions agree within 0.5%; the rest differ by up to ~13%
+  (e.g. 2020-01-21: 143.5M vs 127.1M). Vendors count consolidated volume differently;
+  report only.

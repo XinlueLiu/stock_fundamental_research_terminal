@@ -45,8 +45,10 @@ it holds in neither but one of the inputs was restated by a later filing, it is 
 (the restatement is logged, and quarter_sum still verifies the quarters against the year).
 Otherwise it fails.
 
-Not built yet: balance sheet identity; a second price source and Treasury.gov for DGS10
-(both blocked from the cloud environment; to run on your machine).
+| verify_prices_marketwatch | Tiingo daily OHLCV (split-adjusted with company.yaml) vs the MarketWatch CSVs in `data/technical/<t>/`: one row for dates (holiday placeholder rows listed, not compared) and one per field. Prices within half a cent (MarketWatch shows cents; differences under a cent from Tiingo's sub-cent prints are counted separately in the detail); volume within `verification.tolerance` (0.5%) | flag only (a [news]-class source); skipped when the folder is empty |
+
+Not built yet: balance sheet identity; Treasury.gov for DGS10 (blocked from the cloud
+environment; to run on your machine).
 
 The golden tests also run in pytest (`tests/test_golden.py`) against a frozen copy of the
 SEC response in `tests/fixtures/sec/`, so they are hermetic and run on every change.

@@ -186,3 +186,23 @@ Each entry: the decision, why, and what would change it.
 43. **Aggregator values are read by you (or Claude in your browser) and stored dated**, with
     the source and the reading date. They stay in your own exports; `terminal site
     --no-prices` leaves them out.
+44. **Technicals are computed by the engine, not the browser** (`metrics/technicals.py`),
+    from Tiingo's daily OHLCV, split-adjusted with company.yaml (prices divided, volume
+    multiplied). Standard textbook definitions (simple moving averages 20/50/100/200,
+    Wilder RSI 14 and ATR 14, MACD 12/26/9), all settings in `config/framework.yaml`
+    `technicals`. Ranges are 1M / 6M / 1Y / 5Y only (Lue, Dec 4: shorter or longer stops
+    mattering for timing adds).
+45. **The buy zone on the Technicals tab comes only from fundamentals**: the base case's 15%
+    entry prices at the line multiples (Phase 4 engine) and buy-tranche price gates in
+    thesis.yaml. Levels are marked "in zone" against it; nothing technical moves it. The zone
+    is shown as expired once an earnings 8-K is filed after the scenarios' as-of date
+    (dead-anchor rule). Timing rules (confirmation, earnings gap into the zone) are Lue's to
+    write; none are applied.
+46. **Support and resistance are clustered swing points**, with evidence: a swing point is
+    the extreme of k sessions each side (k = 2 / 3 / 5 / 10 for 1M / 6M / 1Y / 5Y); points
+    within 0.5 x ATR form one level; touches = points in the cluster; the level notes when it
+    sits in the range's volume point of control or 70% value area.
+47. **MarketWatch is a hand-downloaded second price source, never fetched by the terminal**
+    (its terms do not allow automated downloads; brief rule 5). Tiingo stays the daily
+    source. The CSVs in `data/technical/<t>/` are compared with Tiingo in `terminal check`
+    (flags only, as for any [news]-class source).

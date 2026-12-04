@@ -59,6 +59,7 @@ uv run terminal portfolio             # weights by tier and correlation group, f
 uv run terminal report NFLX           # Markdown report: numbers filled in, judgment left to write
 uv run terminal archive NFLX          # Phase 6: 10 years of 10-K/10-Q/earnings 8-K, kept locally; then only new ones
 uv run terminal verify NFLX           # Phase 6: tie-out to the filings, identities, cross-checks; dated report
+uv run terminal technicals NFLX       # technical map (framework 7.3): writes NFLX-Technical-Map-MonDD-YYYY.md
 ```
 
 ## Dashboard
@@ -157,6 +158,8 @@ uv run ruff check .
 - `src/terminal/reportgen.py` – the research report generator
 - `src/terminal/sec/archive.py`, `xbrl.py` – the local filing archive and the XBRL instance reader
 - `src/terminal/metrics/kpis.py` – operating KPIs from the archived filings (Operations tab)
+- `src/terminal/metrics/technicals.py` – technical map inside the buy zone (Technicals tab)
+- `src/terminal/prices/marketwatch.py` – reads hand-downloaded MarketWatch CSVs (price cross-check)
 - `src/terminal/checks/verify.py` – Phase 6 verification and the dated discrepancy report
 - `companies/<T>/crosscheck/` – dated third-party readings (cross-check only)
 - `src/terminal/site/` – site export and the static HTML/CSS/JS in `static/`

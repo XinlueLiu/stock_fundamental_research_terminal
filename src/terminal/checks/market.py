@@ -135,6 +135,116 @@ def price_checks(
     return out
 
 
+MW_PRICE_TOL = 0.005 + 1e-9  # MarketWatch shows prices to the cent: half a cent of rounding
+
+
+def marketwatch_checks(
+    conn: sqlite3.Connection, company: Company, data_dir, volume_tol: float = 0.005
+) -> list[CheckResult]:
+    """Tiingo's daily bars (split-adjusted with company.yaml) against the MarketWatch CSVs
+    Lue downloaded into data/technical/<ticker>/. Prices must agree within MarketWatch's
+    display rounding (half a cent); volume within `volume_tol` (relative; venues report
+    consolidated volume slightly differently). Disagreements are flags: MarketWatch is a
+    [news]-class source, so one disagreement is a lead to check, not a verdict."""
+    from terminal.metrics.technicals import adjusted_ohlcv
+    from terminal.prices import marketwatch as mw
+
+    t = company.config.ticker
+    path = mw.folder(data_dir, t)
+    rows, problems = mw.load(path)
+    if not rows:
+        return []
+    check = "verify_prices_marketwatch"
+    out: list[CheckResult] = []
+    for p in problems[:20]:
+        out.append(CheckResult(check, "file", None, None, None, "flag", f"duplicate date: {p}"))
+    bars = load_bars(conn, t)
+    if not bars:
+        return [CheckResult(check, "close", None, None, None, "flag", "no Tiingo prices loaded")]
+    ours = {
+        r.date: r
+        for r in adjusted_ohlcv(bars, [(x.effective, x.ratio) for x in company.config.splits])
+    }
+    # MarketWatch writes a placeholder row on some market holidays (e.g. 2024-01-01): volume
+    # 0 and open = high = low = close = the prior close. Listed, not compared.
+    placeholders = sorted(
+        d
+        for d, r in rows.items()
+        if d not in ours and not r.volume and r.open == r.high == r.low == r.close
+    )
+    lo, hi = min(rows), max(rows)
+    both = sorted(set(rows) & set(ours))
+    only_mw = sorted(
+        d for d in rows if d not in ours and d not in placeholders and min(ours) <= d <= max(ours)
+    )
+    only_ti = sorted(d for d in ours if d not in rows and lo <= d <= hi)
+    cover = not only_mw and not only_ti
+    out.append(
+        CheckResult(
+            check,
+            "dates",
+            None,
+            len(rows),
+            len(both),
+            "pass" if cover else "flag",
+            f"{len(rows)} MarketWatch rows {lo} to {hi}, {len(both)} sessions also in Tiingo"
+            + (
+                f"; {len(placeholders)} MarketWatch holiday placeholder rows (volume 0, flat "
+                f"price) not compared: {', '.join(map(str, placeholders[:5]))}"
+                if placeholders
+                else ""
+            )
+            + (
+                ""
+                if cover
+                else f"; only in MarketWatch: {len(only_mw)} {[str(d) for d in only_mw[:5]]}"
+                f"; only in Tiingo: {len(only_ti)} {[str(d) for d in only_ti[:5]]}"
+            ),
+        )
+    )
+    for field in ("open", "high", "low", "close", "volume"):
+        diffs = []
+        for d in both:
+            a, b = getattr(rows[d], field), getattr(ours[d], field)
+            if a is None or b is None:
+                continue
+            if field == "volume":
+                off = abs(b / a - 1) if a else (0.0 if not b else 1.0)
+                bad = off > volume_tol
+            else:
+                off = abs(a - b)
+                bad = off > MW_PRICE_TOL
+            if bad:
+                diffs.append((off, d, a, b))
+        diffs.sort(reverse=True)
+        tol = f"{volume_tol:.1%} relative" if field == "volume" else "half a cent"
+        worst = "; ".join(
+            f"{d} MarketWatch {a:,.2f} vs Tiingo {b:,.4f}" for _, d, a, b in diffs[:3]
+        )
+        # Tiingo keeps sub-cent prints (1229.9499); MarketWatch rounds them to the cent
+        # before showing them, so a difference just over half a cent is that rounding.
+        subcent = sum(off < 0.01 for off, *_ in diffs) if field != "volume" else 0
+        out.append(
+            CheckResult(
+                check,
+                field,
+                None,
+                0,
+                len(diffs),
+                "pass" if not diffs else "flag",
+                f"{field}: {len(both) - len(diffs)} of {len(both)} sessions agree within {tol}"
+                + (
+                    f"; {subcent} of the {len(diffs)} differ by under a cent (Tiingo sub-cent "
+                    "prints that MarketWatch rounds)"
+                    if subcent
+                    else ""
+                )
+                + (f"; largest differences: {worst}" if diffs else ""),
+            )
+        )
+    return out
+
+
 def treasury_checks(conn: sqlite3.Connection, today: date | None = None) -> list[CheckResult]:
     rows = load_treasury(conn)
     if not rows:

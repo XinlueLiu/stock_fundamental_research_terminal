@@ -94,5 +94,5 @@ def test_qualtrim_convention_b(nflx):
 
 
 def test_report_written(nflx):
-    text = nflx["report"].read_text()
+    text = nflx["report"].read_text(encoding="utf-8")
     assert "Verdict: **PASS**" in text

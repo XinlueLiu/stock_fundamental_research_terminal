@@ -175,7 +175,20 @@ def company_data(ctx: pipeline.Context) -> dict:
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
         **_phase6(ctx),
+        "technicals": _technicals(ctx),
     }
+
+
+def _technicals(ctx: pipeline.Context) -> dict | None:
+    """Technical map (framework 7.3). Built from Tiingo bars, so dropped by --no-prices."""
+    t = pipeline.technicals_view(ctx)
+    if t is None:
+        return None
+    t["series"] = {
+        k: [_r(x, 4) if k != "date" else x for x in v] if k not in ("volume",) else v
+        for k, v in t["series"].items()
+    }
+    return _plain(t)
 
 
 INSIDER_FIELDS = (
@@ -256,6 +269,7 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
             payload["prices"], payload["price_source"] = [], None
             payload["valuation"] = {k: {"date": []} for k in payload["valuation"]}
             payload["snapshot"] = {"reported": None, "clean": None}
+            payload["technicals"] = None  # every value derives from Tiingo bars
             # personal data never leaves your machine in a publishable export
             payload["position"] = None
             # third-party values (aggregator charts) are for your own cross-checking only

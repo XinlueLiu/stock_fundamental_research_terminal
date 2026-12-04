@@ -57,3 +57,22 @@ archive:
 # `tolerance` (relative) or by the rounding of the source's display (`display_decimals`).
 verification:
   tolerance: 0.005
+
+# ---- Technical map (framework 7.3) ---------------------------------------------------------
+# A supplement only: times adds inside the buy zone (15% entry prices from scenarios.yaml
+# and buy-tranche price gates), never triggers a sale, never moves the zone. Standard
+# textbook settings; change them here, not in code.
+technicals:
+  moving_averages: [20, 50, 100, 200]   # simple, daily closes
+  rsi: 14                                # Wilder
+  macd: [12, 26, 9]                      # fast EMA, slow EMA, signal EMA
+  atr: 14                                # Wilder average true range
+  gap_min: 0.02                          # gaps of at least 2% of the prior close are listed
+  pivot_bars: {1M: 2, 6M: 3, 1Y: 5, 5Y: 10}   # swing point = extreme of this many sessions each side
+  level_tolerance_atr: 0.5               # swing points within 0.5 x ATR form one level
+  levels_each_side: 4                    # support and resistance levels shown per range
+  profile_bins: 24                       # volume-by-price buckets per range
+  zone_lookback_days: 365                # "how often price reached the zone"
+  drawdowns: 5                           # deepest drawdowns listed
+  earnings_follow_sessions: 20           # change after the earnings reaction
+  earnings_recovery_sessions: 60         # did a drop get back above the pre-release close

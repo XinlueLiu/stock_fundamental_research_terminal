@@ -50,6 +50,7 @@ Other environment variables:
 | `uv run terminal report NFLX` | Markdown research report |
 | `uv run terminal archive NFLX [--offline]` | Phase 6 filing archive, then operating KPIs |
 | `uv run terminal verify NFLX` | Phase 6 verification report (exit code 1 on a fail) |
+| `uv run terminal technicals NFLX` | technical map: prints trend, momentum, zone and 1Y levels; writes `data/reports/NFLX-Technical-Map-MonDD-YYYY.md` |
 | `uv run terminal site [--no-prices]` | export + write `data/site/`; `--no-prices` for anything others can see |
 | `uv run terminal dashboard` | `site`, then open it in the browser |
 
@@ -75,13 +76,20 @@ Needs both env vars set with `setx`. A missed day is harmless.
 ## Tests and lint
 
 ```powershell
-uv run pytest -q        # 130 tests, all offline (frozen SEC fixtures)
+uv run pytest -q        # 143 tests, all offline (frozen SEC fixtures, synthetic prices)
 uv run ruff check .
 uv run ruff format --check .
 ```
 
 Run them before every commit. If a golden value fails: stop, show the raw facts, never
 tune (01-goal-and-rules.md).
+
+Windows note: this PC's default text encoding is GBK, so any file read must pass
+`encoding="utf-8"` (two tests that did not were fixed on `claude/technicals`).
+
+After switching to `claude/technicals` (or newer) on a machine with an older database, run
+`uv run terminal prices NFLX` once: the `prices` table gains high/low/volume columns, so it
+is rebuilt (from the Tiingo cache, no download).
 
 ## Git workflow (local first)
 
@@ -101,8 +109,10 @@ PR bodies start with Lue's attribution lines when Claude opens them; do not merg
 - `portfolio/lots.yaml`, `portfolio/portfolio.yaml`: private (templates in
   `docs/examples/portfolio/`).
 - `data/technical/<ticker>/`: MarketWatch "Download Data" CSVs (NFLX 2019-2026 are there;
-  split-adjusted, volume adjusted too). Not read by the code yet; meant as a backfill and
-  cross-check for daily OHLCV (see 05).
+  split-adjusted, volume adjusted too). Read by `terminal check` as the second price
+  source (check `verify_prices_marketwatch`). Download by hand only (its terms forbid
+  automated downloads); overlapping files are fine (a date two files report differently
+  is flagged).
 - `companies/<T>/crosscheck/<source>-<date>.yaml`: third-party readings, dated.
 
 ## Publishing

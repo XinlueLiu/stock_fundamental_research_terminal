@@ -11,10 +11,22 @@ from terminal.prices.provider import Bar, adjusted_closes
 def save_prices(conn: sqlite3.Connection, ticker: str, bars: list[Bar], source: str) -> int:
     conn.execute("DELETE FROM prices WHERE ticker=?", (ticker,))
     conn.executemany(
-        """INSERT INTO prices (ticker, date, open, close, split_factor, div_cash, source)
-           VALUES (?,?,?,?,?,?,?)""",
+        """INSERT INTO prices (ticker, date, open, high, low, close, volume, split_factor,
+                                 div_cash, source)
+           VALUES (?,?,?,?,?,?,?,?,?,?)""",
         [
-            (ticker, b.date.isoformat(), b.open, b.close, b.split_factor, b.div_cash, source)
+            (
+                ticker,
+                b.date.isoformat(),
+                b.open,
+                b.high,
+                b.low,
+                b.close,
+                b.volume,
+                b.split_factor,
+                b.div_cash,
+                source,
+            )
             for b in bars
         ],
     )
@@ -24,7 +36,16 @@ def save_prices(conn: sqlite3.Connection, ticker: str, bars: list[Bar], source: 
 
 def load_bars(conn: sqlite3.Connection, ticker: str) -> list[Bar]:
     return [
-        Bar(date.fromisoformat(r["date"]), r["open"], r["close"], r["split_factor"], r["div_cash"])
+        Bar(
+            date.fromisoformat(r["date"]),
+            r["open"],
+            r["close"],
+            r["split_factor"],
+            r["div_cash"],
+            r["high"],
+            r["low"],
+            r["volume"],
+        )
         for r in conn.execute("SELECT * FROM prices WHERE ticker=? ORDER BY date", (ticker,))
     ]
 

@@ -828,6 +828,48 @@ def report_cmd(
 
 
 @app.command()
+def technicals(
+    ticker: str,
+    out: Path = typer.Option(
+        None, help="Output file; default data/reports/<T>-Technical-Map-<MonDD-YYYY>.md"
+    ),
+):
+    """Technical map (framework 7.3): trend, momentum, levels, buy zone, drawdowns, earnings
+    reactions; writes the map file. A supplement only: it never triggers a sale."""
+    from terminal.checks import market
+    from terminal.metrics import technicals as tech
+
+    ctx = _ctx(ticker)
+    today = pipeline._today()
+    t = pipeline.technicals_view(ctx, today)
+    if t is None:
+        typer.echo(f"{ctx.ticker}: no prices loaded; run terminal prices {ctx.ticker}", err=True)
+        raise typer.Exit(2)
+    echo = typer.echo
+    echo(f"{ctx.ticker} technical map, bars to {t['as_of']}, close ${t['close']:.2f}")
+    for x in t["trend"]:
+        echo(f"  {x['horizon']:6} {x['ma']:>3}-day {x['state'] or 'n/a'}")
+    echo(f"  RSI {t['rsi']:.1f}  MACD hist {t['macd']['hist']:+.2f}  ATR ${t['atr']:.2f}")
+    z = t["zone"]
+    if z["top"] is not None:
+        echo(
+            f"  Buy zone top ${z['top']:.2f}"
+            + (f" (EXPIRED: release {z['expired']})" if z["expired"] else "")
+        )
+    for x in t["ranges"]["1Y"]["levels"]:
+        echo(
+            f"  1Y {x['kind']:10} ${x['price']:.2f} x{x['touches']} "
+            + ("in zone" if x["in_zone"] else "")
+        )
+    mw = market.marketwatch_checks(ctx.conn, ctx.company, ctx.paths.data)
+    text = tech.render_map(ctx.ticker, ctx.company.config.name, t, today, mw)
+    out = out or ctx.paths.reports / tech.map_filename(ctx.ticker, today)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    echo(f"Technical map written to {out}")
+
+
+@app.command()
 def site(
     ticker: str = typer.Argument(None, help="One company; default: all built companies."),
     out: Path = typer.Option(None, help="Output folder; default data/site."),

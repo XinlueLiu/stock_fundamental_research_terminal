@@ -9,7 +9,9 @@ company.yaml (splits, concept overrides) ──build──> periods, quarters (q
 adjustments.yaml (one-offs → clean view)                   as reported + clean, provenance)
 manual_kpis.yaml (company-reported FCF etc.)               │
                                                           ▼
-Tiingo (daily OHLC + splits) ──prices──> prices    FRED DGS10 ──treasury──> treasury
+Tiingo (daily OHLCV + splits) ──prices──> prices   FRED DGS10 ──treasury──> treasury
+MarketWatch CSVs (by hand, data/technical/) ──check──> price cross-check (flags)
+prices + scenarios (buy zone) ──technicals──> technical map (site tab + Markdown file)
 EDGAR submissions + Form 4 XML ──filings──> filings, insider_trades, filing_text_facts
 EDGAR archive (10-K/10-Q/8-K docs) ──archive──> data/cache/sec/archives/ + archive table
                                      └─ XBRL instances ──> filing_kpis (region revenue, content…)
@@ -66,6 +68,8 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `metrics/framework.py` | Phase 3: owner EPS, quality gates, spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
 | `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL |
+| `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
+| `prices/marketwatch.py` | reads Lue's hand-downloaded MarketWatch CSVs (never fetches) |
 | `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress |
 | `prices/` | provider interface, Tiingo, FRED DGS10, price store |
 | `portfolio/` | private holdings models, tax lots and wash-sale windows, portfolio view |
@@ -86,8 +90,8 @@ Key columns:
 
 - `facts`: ticker, concept, unit, start, end, value, form, accession, filed, is_original, is_latest
 - `quarters`: ticker, metric, fiscal_period, start, end, value, provenance, formula, input_refs
-- `prices`: ticker, date, open, close (raw), split_factor, div_cash, source (high, low and
-  volume are not stored yet; Tiingo's cached JSON has them)
+- `prices`: ticker, date, open, high, low, close, volume (all raw, as traded), split_factor,
+  div_cash, source
 - `archive`: ticker, accession, form, filed, report_date, doc, kind (primary / xbrl /
   summary / statement / exhibit99), sha256, bytes, archived_at, complete
 - `filing_kpis`: ticker, metric, fiscal_period, start, end, value, unit, concept, basis
@@ -106,6 +110,7 @@ reported/Clean, per-share convention a/b. Tabs:
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | IRR heatmap, applied multiples, entry/trim/sell lines, reverse DCF, stress; in-browser what-ifs (never saved) |
 | Framework | 3 | owner EPS, quality gates, spread rule history, buybacks, tripwires, premises, not-verified list, decisions |
+| Technicals | tech | own range 1M / 6M / 1Y / 5Y: candles + 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price; RSI, MACD, ATR; trend state; levels table with evidence and "in zone"; zone reach; earnings reactions; drawdowns; gaps. Dropped by `--no-prices` |
 | Company | 5 | profile, beta, Piotroski, consensus revisions, insiders over price, news |
 | Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |

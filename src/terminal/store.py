@@ -117,13 +117,17 @@ CREATE TABLE IF NOT EXISTS checks_log (
 );
 CREATE INDEX IF NOT EXISTS checks_run ON checks_log (ticker, run_id);
 
--- Daily prices exactly as the provider reports them: raw (unadjusted) open and close,
--- plus the split factor and dividend on the ex-date. Split adjustment is ours.
+-- Daily prices exactly as the provider reports them: raw (unadjusted) open, high, low,
+-- close and volume, plus the split factor and dividend on the ex-date. Split adjustment
+-- is ours.
 CREATE TABLE IF NOT EXISTS prices (
     ticker       TEXT NOT NULL,
     date         TEXT NOT NULL,
     open         REAL,
+    high         REAL,
+    low          REAL,
     close        REAL NOT NULL,
+    volume       REAL,
     split_factor REAL NOT NULL DEFAULT 1.0,
     div_cash     REAL NOT NULL DEFAULT 0.0,
     source       TEXT NOT NULL,

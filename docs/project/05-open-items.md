@@ -1,6 +1,7 @@
 # 05. Open items
 
-What is left, as of 2026-12-04. Move an item to `06-worklog.md` when it is done.
+What is left, as of 2026-12-04 (after the Technicals work). Move an item to
+`06-worklog.md` when it is done.
 
 ## A. Waiting on Lue (inputs; never back-solved, reported as flags until they arrive)
 
@@ -34,41 +35,98 @@ Phase 6 (verification):
 - Review PR #7 and the Operations / Verify tabs; run `terminal archive NFLX` and
   `terminal verify NFLX` on the PC.
 
+Technicals (`claude/technicals`):
+- Review the Technicals tab and `data/reports/NFLX-Technical-Map-Dec04-2026.md`.
+- Timing rules inside the zone (framework 7.3: what counts as confirmation; how to treat an
+  earnings gap into the zone; what does not trigger an add). None are applied until written.
+- Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES): settle with a
+  third source if they matter (they are before every range except 5Y's start).
+
 Overall:
 - Confirm everything for NFLX, then merge PRs #1 to #7 in order.
 
 ## B. Next work, not started
 
-- **Price and Treasury cross-checks on Lue's PC**: prices against a second source, DGS10
-  against Treasury.gov (both blocked in the cloud). The MarketWatch CSVs in
-  `data/technical/nflx/` (2019-2026) can be the second price source.
+- **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).
+  (The price cross-check against MarketWatch is done; see 06.)
 - **Shareholder letters**: Ex.99 documents are archived but not parsed (e.g. the 2025Q4
   "325M members" figure is letter text only).
 - **More companies** after the NFLX merge, plus the manual path for non-SEC names
   (TCEHY, CNSWF).
 - **Hosting** for a `--no-prices` public site: not chosen.
 
-## C. Paused by Lue (2026-12-04: "just focus on handoff documents for now")
+## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)
 
-- **Technicals tab** (Lue's idea): ranges 1M / 6M / 1Y / 5Y, built per framework 7.3
-  (technical map): moving averages 20/50/100/200, RSI, MACD, ATR, gaps and whether they
-  filled, volume profile, support/resistance levels with evidence and whether each sits
-  in a buy zone, how often price reached the zones in the last year, largest drawdowns,
-  earnings reactions, and the standing statement (technicals time adds inside the zone,
-  never trigger a sale or move the zone). Notes gathered so far:
-  - The `prices` table stores raw open and close only; high, low and volume need new
-    columns (Tiingo's cached JSON already has them, so no new download).
-  - Tiingo is the daily OHLCV source (already in the 1:05 PM update). MarketWatch CSVs
-    (Date m/d/Y; quoted numbers with thousands separators; split-adjusted prices and
-    volume) are a one-time backfill / cross-check. Automated daily downloads from
-    MarketWatch are out (brief rule 5: no scraping where terms forbid it).
-- **Gap review of the site against the framework** (Lue's question 2). Initial notes, not
-  a finished list: ROIC / return on capital, price-gouging screen, liquidity screen
-  ($20M average daily value traded), peer row and competitor comparison, owner EPS bridge
-  from non-GAAP with after-tax SBC (Nov 14 definition), 10-year median owner multiple for
-  the exit-multiple rule, the Nov 14 gate (owner P/E 25x, PEG 2.0, 30x cap) vs the
-  brief's gate in `config/framework.yaml`, expected-return test at 8% / 4.5%, sensitivity
-  grid, sources-and-uses schedule, debt maturities / fixed vs floating, management-target
-  haircuts, look-through and correlation-group caps in sizing, Gate Zero and admiration
-  flag, passed-ideas log, post-earnings scorecard, watchlist compile, tripwire export for
-  the daily newsletter prompt, file naming per framework 11.3.
+Checked by searching the code: none of these exist yet. "Now" = buildable from data the
+terminal already has; "Lue" = needs a decision or input first. Ordered by value within
+each group.
+
+Valuation (Phase 3), the core of the method:
+1. **Exit-multiple rule from history** (4.2.4) [now]: 10-year median owner P/E from the
+   point-in-time history, then lowest of median / 25x / current, 20x while decelerating.
+   Today `own_history_cap: 25` is typed into scenarios.yaml.
+2. **Expected-return test** (4.4.2) [now]: the 5-year return at today's price, decomposed
+   (owner-EPS growth + dividend yield + multiple change to the exit multiple), against 8%
+   and 4.5%. Today only the trim / sell-most price lines exist.
+3. **Nov 14 gate** (4.2.5) [Lue]: owner P/E at most 25x, PEG at most 2.0 (growth capped at
+   20), 30x absolute; `config/framework.yaml` still has the brief's gate (P/E at most 2.5x
+   forward growth). Also confirm the 25x/30x interaction (framework 14.2).
+4. **Sensitivity grid** (4.2.9) [now]: owner-EPS growth x exit multiple, showing IRR and the
+   15% entry price.
+5. **Stress cases, finish to the framework's shape** [now]: scenarios.yaml already has EPS
+   flat and EPS -15% at 18x / 20x (IRR only). Missing: the three named cases (EPS flat +
+   multiple a step down; EPS down, multiple flat; both) each with its implied year-5 price.
+6. **"Where it trades" row** [now]: owner-earnings yield, owner P/E base and next year,
+   plus a one-line "do the methods agree" (IRR band vs gate vs spread).
+
+Earnings reconstruction (Phase 2):
+7. **Owner EPS bridge, Nov 14 definition** (4.2.2) [Lue]: GAAP EPS -> non-GAAP -> minus
+   after-tax SBC -> plus after-tax acquired-intangible amortization, line by line. The
+   code uses the brief's simpler definition (DECISIONS 22). Needs: switch or show both,
+   and the tax rate for SBC.
+8. **Owner earnings vs cash cross-check** (4.2.2) [now]: owner earnings vs FCF minus SBC for
+   each full year; flag a gap over ~10%.
+9. **Financing and dilution line** [now, from 10-K XBRL]: debt by instrument, rate,
+   maturity ladder, fixed vs floating, interest burden; share count trend already exists.
+10. **Sources-and-uses schedule in scenarios** (4.2.8) [Lue: driver paths]: yearly FCF and
+    where each dollar goes (buybacks, debt, dividends); share count path with SBC issuance.
+11. **Management targets with the haircut** (4.2.8) [Lue: targets]: two-thirds of promised
+    margin expansion, 90% of promised revenue CAGR.
+
+Business (Phase 1):
+12. **Liquidity screen** [now, cheap]: average daily dollar volume vs $20M, now that volume
+    is stored.
+13. **Return on capital with the formula shown** [now]: e.g. after-tax operating income /
+    (debt + equity - cash), yearly.
+14. **Price-gouging screen** [partly Lue]: price vs volume (for NFLX: revenue per member vs
+    members). Members stopped being reported in 2025, so the screen must say "not
+    observable" from then; Lue decides what replaces it.
+15. **Geographic concentration** [now]: region shares of revenue (regions already in
+    Operations).
+16. **Admiration flag and Gate Zero** [Lue]: fields in thesis.yaml (NFLX is an
+    admiration-lesson name per framework Part 10), shown on the position card and capping
+    the size at half the tier cap.
+
+Sizing and portfolio (Layer 3, Phase 3.5):
+17. **Size = minimum of tier cap, look-through cap, correlation-group cap, drawdown
+    tolerance** [Lue: caps]: the pieces exist; the minimum and the 50%-fall test do not.
+18. **Cash range 5-10%, blended across accounts** [Lue: portfolio files].
+
+Workflows (Part 7) and records:
+19. **Post-earnings scorecard** (7.1) [now, once checkpoints exist]: each checkpoint with
+    expected, actual, read; tripwires scored; "changed because of business or price".
+20. **Passed-ideas log** (Phase 4) [now]: date, price, reason, buy zone, what would prove the
+    caution wrong; graded later against price.
+21. **Tripwire export for the daily newsletter prompt** (7.7) [now]: tripwires and baselines
+    by fiscal period, no calendar dates, with the escalation wording.
+22. **Owner labels** (Part 5) [now]: [mine] / [cons] / [mgmt] / [news] next to the existing
+    [filed] / [derived] / [est].
+23. **Report header and file naming** (Part 6 header, 11.3) [now]: days since the last
+    earnings report, Treasury source, "supersedes" line; `TICKER-Phases-1-4-MonDD-YYYY.md`.
+24. **Peer row / competitor comparison** (7.4) and **watchlist compile** (7.5): after a
+    second company is in.
+25. **Annual XIRR vs a shadow S&P 500 portfolio** (Part 6, annual) [Lue: all cash flows in
+    lots, sells included].
+
+Deliberately not built: Layer 7 (drafted, not adopted); consensus P/E bands; technical
+stop-losses (framework "deliberately not adopted").

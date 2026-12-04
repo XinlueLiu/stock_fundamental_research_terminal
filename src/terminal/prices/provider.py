@@ -17,6 +17,9 @@ class Bar:
     close: float  # raw, as traded that day
     split_factor: float = 1.0  # >1 on a split's ex-date (10.0 for 10-for-1)
     div_cash: float = 0.0
+    high: float | None = None  # raw, as traded that day
+    low: float | None = None
+    volume: float | None = None  # raw shares traded that day (old share basis before a split)
 
 
 class PriceProvider(Protocol):

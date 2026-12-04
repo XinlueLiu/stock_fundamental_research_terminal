@@ -79,6 +79,9 @@ def parse(rows: list[dict]) -> list[Bar]:
             close=float(r["close"]),
             split_factor=float(r.get("splitFactor") or 1.0),
             div_cash=float(r.get("divCash") or 0.0),
+            high=r.get("high"),
+            low=r.get("low"),
+            volume=r.get("volume"),
         )
         for r in rows
     ]

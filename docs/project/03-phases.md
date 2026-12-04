@@ -18,6 +18,7 @@ end. Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 | 5 | `claude/phase-5-breadth` | phase-4 | #6 | open; Lue's private inputs pending |
 | 6 | `claude/phase-6-verification` | phase-5 | #7 | open; 0 fails, waiting for Lue's review |
 | docs | `claude/project-handoff-docs` | phase-6 | none yet | this handoff folder; committed locally, Lue pushes |
+| tech | `claude/technicals` | project-handoff-docs | none yet | Technicals tab + MarketWatch price cross-check; committed locally, waiting for Lue's review |
 
 To start new work: branch from the newest branch in this table (local first, see 01).
 
@@ -118,6 +119,26 @@ To start new work: branch from the newest branch in this table (local first, see
   memberships carried forward / rounded 325M).
 - **Not done**: second price source and Treasury.gov DGS10 check (both blocked from the
   cloud environment; run them on Lue's PC); Ex.99 letters archived but not parsed.
+
+## Technicals (branch `claude/technicals`)
+
+- **Asked by Lue (Dec 4)**: a Technicals tab with 1M / 6M / 1Y / 5Y charts, per framework
+  7.3; use the MarketWatch CSVs in `data/technical/`; can new daily data come from
+  MarketWatch agentically.
+- **What**: `prices` table now stores high, low and volume (from the existing Tiingo cache,
+  no new download); `metrics/technicals.py` (decisions 44-46); `terminal technicals NFLX`
+  writes `data/reports/NFLX-Technical-Map-MonDD-YYYY.md` (framework 11.3 naming);
+  Technicals tab; MarketWatch CSV cross-check in `terminal check` (decision 47).
+- **Daily data**: Tiingo stays the daily OHLCV source (already in the 1:05 PM update).
+  MarketWatch is not fetched automatically, by the terminal or by an agent in the browser:
+  its terms do not allow automated downloads (brief rule 5). Lue's by-hand CSVs remain the
+  second source; drop a new year file into `data/technical/nflx/` whenever you like.
+- **Results (2026-12-04)**: 143 tests pass; `terminal check NFLX` 930 pass, 0 fail, 99 flags
+  (94 before + 5 new MarketWatch flags; details in DATA_NOTES). Map: all three trends down,
+  RSI 41, death cross 2025-12-05, last close $59.78 inside the zone (top $70.90 = 15% at
+  20x; $63.81 at 18x).
+- **Not done**: timing rules inside the zone (Lue's to write); the earnings-reaction table
+  covers only releases in the stored filing index (13, back to 2024-01).
 
 ## Handoff docs (this folder)
 

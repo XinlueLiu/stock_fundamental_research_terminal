@@ -3,6 +3,32 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Technicals tab and framework gap review (branch `claude/technicals`, local)
+
+- Asked: (1) a Technicals tab with 1M / 6M / 1Y / 5Y charts per framework 7.3, from the
+  MarketWatch CSVs in `data/technical/`, and whether new daily bars can be pulled from
+  MarketWatch agentically; (2) what else the site is missing against the framework.
+- Done:
+  - `prices` stores high / low / volume (rebuilt from the Tiingo cache, 0 network calls).
+  - `metrics/technicals.py`: moving averages 20/50/100/200, Wilder RSI 14 and ATR 14, MACD
+    12/26/9, trend state, 50/200 cross, gaps and fills, swing-point support/resistance with
+    evidence, volume by price, buy zone from the Phase 4 engine (+ tranche gates) with
+    expiry at the next earnings release, zone reach over a year, largest drawdowns,
+    earnings reactions. Settings in `config/framework.yaml` `technicals`.
+  - Technicals tab (own range control) and `terminal technicals NFLX`, which writes
+    `data/reports/NFLX-Technical-Map-Dec04-2026.md`.
+  - `prices/marketwatch.py` + check `verify_prices_marketwatch`: Tiingo vs MarketWatch over
+    1992 sessions: prices agree except 5 sub-cent rounding cases and 3 real 2019
+    disagreements; one holiday placeholder row; volume within 0.5% on 1934 sessions.
+  - Daily data: Tiingo stays the source. MarketWatch is not fetched automatically (terms;
+    brief rule 5), not by the terminal and not by an agent in the browser.
+  - Gap review: 25 items in 05 section C, each marked "buildable now" or "needs Lue".
+  - Two existing tests read files without `encoding="utf-8"` and failed on this PC (GBK
+    locale) before any change; fixed.
+- Tests: 143 pass, ruff clean. `terminal check NFLX`: 930 pass, 0 fail, 99 flags (94 before
+  + 5 new MarketWatch flags).
+- Left: Lue's review; timing rules inside the zone; which gap items to build next.
+
 ## 2026-12-04: handoff docs (branch `claude/project-handoff-docs`, local)
 
 - Asked: a complete, detailed document set so a fresh model can pick up the work from it

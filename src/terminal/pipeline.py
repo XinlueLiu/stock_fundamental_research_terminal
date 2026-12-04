@@ -72,6 +72,12 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     results = rules.run_all(ctx.conn, ctx.ticker, gold)
     results += market.price_checks(ctx.conn, ctx.company)
     results += market.treasury_checks(ctx.conn)
+    results += market.marketwatch_checks(
+        ctx.conn,
+        ctx.company,
+        ctx.paths.data,
+        (framework(ctx).get("verification") or {}).get("tolerance", 0.005),
+    )
     results += framework_checks.owner_eps_rebuild(ctx.conn, ctx.ticker)
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))
@@ -157,6 +163,26 @@ def valuation_view(ctx: Context) -> dict | None:
     if sf is None:
         return None
     return run(ctx.conn, ctx.company, sf, framework(ctx))
+
+
+def technicals_view(ctx: Context, today: date | None = None) -> dict | None:
+    """Technical map (framework 7.3) from the stored daily bars; None without prices."""
+    from terminal.judgment.position import releases
+    from terminal.metrics import technicals
+    from terminal.prices.store import load_bars
+
+    bars = load_bars(ctx.conn, ctx.ticker)
+    if not bars:
+        return None
+    return technicals.compute(
+        bars,
+        [(s.effective, s.ratio) for s in ctx.company.config.splits],
+        framework(ctx).get("technicals"),
+        valuation_view(ctx),
+        ctx.company.thesis.tranches,
+        releases(ctx.conn, ctx.ticker),
+        today or _today(),
+    )
 
 
 def filings(
