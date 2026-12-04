@@ -436,10 +436,9 @@ function multiCard(title, metrics, kind, pctOf) {
   return card;
 }
 function renderFinancials() {
-  const root = $("#tab-financials");
-  root.replaceChildren(adjPanel() || "", h("p", { class: "note" }, `${VIEWS[state.v]}, ${adjNote()}. Per-share TTM = sum of the four quarterly per-share values (each on that quarter's diluted shares). `
-    + "Ranges under a year show the last year of filings. Bars: value; line: YoY growth; red ×: held back by a failing check. Click a chart for its values and provenance."),
-  h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
+  const root = $("#tab-financials"), panel = adjPanel();
+  root.replaceChildren(...(panel ? [panel] : []),
+    h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
     multiCard("Costs by type ($M)", { cost_of_revenue: "Cost of revenue", marketing: "Marketing", tech_dev: "Technology & development", g_and_a: "General & administrative" }, "stack"),
     multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue")));

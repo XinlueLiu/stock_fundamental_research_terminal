@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Financials tab: explanatory paragraph removed (`v0.2`)
+
+- Asked (first of a list of Financials fixes): the note "TTM, as reported. Per-share TTM =
+  sum of … Click a chart for its values and provenance" is too much text; delete it.
+  Done: `renderFinancials` no longer renders the paragraph (the view and exclusion state
+  are still visible in the global controls and the Exclude switch). No other change.
+
 ## 2026-12-04: Reset zoom code cleaned up to the guidelines; rules for every model (`v0.2`)
 
 - Asked: clean up the Reset zoom code, and make every model follow the code guidelines.
