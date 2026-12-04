@@ -1,0 +1,8 @@
+# Values not in XBRL, each with source and date. status: filed | derived | est | cf;
+# source_class: M (management) | C (consensus / third party) | L (mine).
+# The shareholder letter is furnished to the SEC as Exhibit 99.1 of the earnings 8-K.
+- {metric: company_reported_fcf, period: 2025Q1, value: 2661, unit: USD_millions, status: filed, source_class: M, source: "Netflix Q1 2026 shareholder letter, 8-K 0001065280-26-000137 Ex. 99.1", source_date: 2026-04-16}
+- {metric: company_reported_fcf, period: 2025Q2, value: 2267, unit: USD_millions, status: filed, source_class: M, source: "Netflix Q1 2026 shareholder letter, 8-K 0001065280-26-000137 Ex. 99.1", source_date: 2026-04-16}
+- {metric: company_reported_fcf, period: 2025Q3, value: 2660, unit: USD_millions, status: filed, source_class: M, source: "Netflix Q1 2026 shareholder letter, 8-K 0001065280-26-000137 Ex. 99.1", source_date: 2026-04-16}
+- {metric: company_reported_fcf, period: 2025Q4, value: 1872, unit: USD_millions, status: filed, source_class: M, source: "Netflix Q1 2026 shareholder letter, 8-K 0001065280-26-000137 Ex. 99.1", source_date: 2026-04-16}
+- {metric: company_reported_fcf, period: 2026Q1, value: 5094, unit: USD_millions, status: filed, source_class: M, source: "Netflix Q1 2026 shareholder letter, 8-K 0001065280-26-000137 Ex. 99.1", source_date: 2026-04-16}

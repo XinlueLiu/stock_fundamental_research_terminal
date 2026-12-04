@@ -1,0 +1,30 @@
+# Identity and per-company configuration. Written once at setup; edited by hand.
+ticker: NFLX
+name: Netflix, Inc.
+cik: "0001065280"
+fiscal_year_end: "12-31"
+currency: USD
+taxonomy: us-gaap
+tier: 2
+correlation_group: standalone
+coverage_start: 2021Q4
+
+splits:
+  - ratio: 10
+    # Charter amendment filed with Delaware on 2025-11-14; split-adjusted trading began
+    # 2025-11-17. Filings filed before 2025-11-14 report pre-split share counts.
+    effective: 2025-11-14
+    source: "[filed] 8-K 0001065280-25-000450 (filed 2025-11-14, Item 5.03); announced in 8-K 0001065280-25-000407 (2025-10-30)"
+
+# Metric -> ordered candidate XBRL concepts. Replaces the default list for this company.
+concept_overrides:
+  capex: [PaymentsToAcquirePropertyPlantAndEquipment]
+  short_term_debt: [ShortTermBorrowings]
+  long_term_debt: [LongTermDebtNoncurrent]
+
+# Company-specific KPIs (Phase 2+). Source "manual" means manual_kpis.yaml.
+kpis:
+  - id: company_reported_fcf
+    label: Free cash flow as reported by Netflix
+    unit: USD
+    source: manual

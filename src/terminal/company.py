@@ -1,0 +1,90 @@
+"""Per-company configuration (company.yaml) and the loader for all four company files."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field, field_validator
+
+from terminal.judgment.adjustments import Adjustment
+from terminal.judgment.kpis import ManualKpi
+
+
+class Split(BaseModel):
+    ratio: float
+    effective: date  # the legal effective date; filings filed on/after it are post-split
+    source: str
+
+    @field_validator("ratio")
+    @classmethod
+    def _positive(cls, v: float) -> float:
+        if v <= 0:
+            raise ValueError("split ratio must be positive")
+        return v
+
+
+class KpiDefinition(BaseModel):
+    id: str
+    label: str
+    unit: str
+    source: str  # where it comes from: xbrl:<concept>, manual, ...
+
+
+class CompanyConfig(BaseModel):
+    ticker: str
+    name: str
+    cik: str
+    fiscal_year_end: str  # MM-DD, informational; periods are keyed by dates in the facts
+    currency: str = "USD"
+    taxonomy: str = "us-gaap"
+    tier: int | None = None
+    correlation_group: str | None = None
+    coverage_start: str  # first fiscal quarter shown, e.g. 2021Q4
+    splits: list[Split] = Field(default_factory=list)
+    concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
+    kpis: list[KpiDefinition] = Field(default_factory=list)
+
+    @property
+    def coverage_start_year(self) -> int:
+        return int(self.coverage_start[:4])
+
+
+class ThesisFile(BaseModel):
+    """Schema only in Phase 1; filled at each review (Phase 3)."""
+
+    premises: list[dict] = Field(default_factory=list)
+    debates: list[dict] = Field(default_factory=list)
+    tripwires: list[dict] = Field(default_factory=list)
+    position: dict | None = None
+    tranches: list[dict] = Field(default_factory=list)
+    checkpoints: list[dict] = Field(default_factory=list)
+
+
+class Company(BaseModel):
+    config: CompanyConfig
+    adjustments: list[Adjustment]
+    manual_kpis: list[ManualKpi]
+    thesis: ThesisFile
+
+
+def _read_yaml(path: Path):
+    if not path.is_file():
+        return None
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def load_company(company_dir: Path) -> Company:
+    cfg = _read_yaml(company_dir / "company.yaml")
+    if cfg is None:
+        raise FileNotFoundError(f"{company_dir / 'company.yaml'} not found")
+    adj = _read_yaml(company_dir / "adjustments.yaml") or []
+    kpis = _read_yaml(company_dir / "manual_kpis.yaml") or []
+    thesis = _read_yaml(company_dir / "thesis.yaml") or {}
+    return Company(
+        config=CompanyConfig.model_validate(cfg),
+        adjustments=[Adjustment.model_validate(a) for a in adj],
+        manual_kpis=[ManualKpi.model_validate(k) for k in kpis],
+        thesis=ThesisFile.model_validate(thesis),
+    )

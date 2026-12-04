@@ -1,0 +1,7 @@
+# Thesis file: schema only in Phase 1. Filled at each review (Phase 3).
+premises: []      # - {id, text, status, evidence, last_reviewed}
+debates: []       # - {id, question, resolvable, settling_evidence, by}
+tripwires: []     # - {id, metric, threshold, comparison, next_read}
+position: null    # {tier_cap, weight, target_size, mode}
+tranches: []      # - {price, evidence_gate, size}
+checkpoints: []   # - {date, event}

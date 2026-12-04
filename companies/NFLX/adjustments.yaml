@@ -1,0 +1,12 @@
+# One-time items excluded from the clean view. Sign: amount is the item's effect on the
+# line items it sits in (positive = raised them). Clean = reported - effect.
+- id: nflx-2026q1-wbd-fee
+  period: 2026Q1
+  item: Warner Bros. termination fee received
+  amount_pretax_musd: 2800
+  tax_rate: 0.19          # [C, est] settle from the 10-K tax note
+  in_line_items: [net_income, operating_cash_flow]
+  exclude_from: [owner_eps, fcf, fcf_yield, sbc_adj_fcf_yield, ttm]
+  provenance: "[filed] Q1 2026 10-Q; tax rate [C, est]"
+  decided: 2026-06-11
+  tags: [filed, C, est]
