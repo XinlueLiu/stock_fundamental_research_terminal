@@ -1,0 +1,513 @@
+"""Build normalized quarterly and annual series from the fact store.
+
+Input: latest-filed facts (with their original-filed values), company.yaml,
+adjustments.yaml. Output: rows in `quarters` for both views (reported, clean), and rows in
+`restatements`. Nothing is interpolated: a value that cannot be built is NULL with a reason.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+
+from terminal.company import Company, Split
+from terminal.judgment.adjustments import Adjustment
+from terminal.normalize.concepts import FILED_METRICS, UNITS, MetricDef, candidates_for
+from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
+from terminal.normalize.shares import q4_from_fy_and_9m, split_factor
+
+ANCHORS = ("revenue", "operating_cash_flow")
+
+
+@dataclass(frozen=True)
+class Fact:
+    concept: str
+    unit: str
+    start: date | None
+    end: date
+    value: float
+    accession: str
+    filed: date
+    form: str | None
+    original_value: float
+    original_accession: str
+    original_filed: date
+
+    def ref(self) -> str:
+        span = f"{self.start}..{self.end}" if self.start else f"@{self.end}"
+        return f"{self.concept}[{span}]#{self.accession}"
+
+
+@dataclass
+class V:
+    value: float | None
+    status: str | None = None
+    concept: str | None = None
+    formula: str | None = None
+    refs: list[str] = field(default_factory=list)
+    null_reason: str | None = None
+    alt: float | None = None  # independent derivation of the same quarter, for checks
+
+    @staticmethod
+    def null(reason: str) -> V:
+        return V(None, null_reason=reason)
+
+
+def _d(s: str | None) -> date | None:
+    return date.fromisoformat(s) if s else None
+
+
+class FactIndex:
+    def __init__(self, conn: sqlite3.Connection, ticker: str):
+        rows = conn.execute(
+            """SELECT l.concept, l.unit, l.start, l."end", l.value, l.accession, l.filed,
+                      l.form, o.value AS ov, o.accession AS oa, o.filed AS of
+               FROM facts l JOIN facts o
+                 ON o.ticker = l.ticker AND o.concept = l.concept AND o.unit = l.unit
+                AND IFNULL(o.start,'') = IFNULL(l.start,'') AND o."end" = l."end"
+                AND o.is_original = 1
+               WHERE l.ticker = ? AND l.is_latest = 1""",
+            (ticker,),
+        ).fetchall()
+        self._by_key: dict[tuple, Fact] = {}
+        self._by_concept: dict[str, list[Fact]] = {}
+        for r in rows:
+            f = Fact(
+                r["concept"],
+                r["unit"],
+                _d(r["start"]),
+                _d(r["end"]),
+                r["value"],
+                r["accession"],
+                _d(r["filed"]),
+                r["form"],
+                r["ov"],
+                r["oa"],
+                _d(r["of"]),
+            )
+            self._by_key[(f.concept, f.unit, f.start, f.end)] = f
+            self._by_concept.setdefault(f.concept, []).append(f)
+
+    def get(self, concept: str, unit: str, start: date | None, end: date) -> Fact | None:
+        return self._by_key.get((concept, unit, start, end))
+
+    def of_concept(self, concept: str) -> list[Fact]:
+        return self._by_concept.get(concept, [])
+
+
+@dataclass
+class BuildResult:
+    years: list[FiscalYear]
+    quarters: list[Quarter]
+    values: dict[tuple[str, str, str], V]  # (view, fiscal_period, metric) -> V
+    periods: dict[str, tuple[str, date, date, str | None]]  # fp -> (type, start, end, accn)
+    restatements: list[dict]
+
+
+class Builder:
+    def __init__(self, idx: FactIndex, company: Company):
+        self.idx = idx
+        self.company = company
+        self.cfg = company.config
+        self.splits: list[Split] = self.cfg.splits
+
+    # ---- helpers -------------------------------------------------------------------
+    def _adjusted(self, mdef: MetricDef, f: Fact) -> tuple[float, str | None]:
+        k = split_factor(f.filed, self.splits)
+        if k == 1.0 or not (mdef.share_count or mdef.per_share):
+            return f.value, None
+        if mdef.share_count:
+            return f.value * k, f"x{k:g} (filed {f.filed} before split)"
+        return f.value / k, f"/{k:g} (filed {f.filed} before split)"
+
+    def _filed(self, mdef: MetricDef, f: Fact) -> V:
+        val, note = self._adjusted(mdef, f)
+        return V(val, "filed", f.concept, note, [f.ref()])
+
+    def calendar(self) -> list[FiscalYear]:
+        durations = []
+        for m in ANCHORS:
+            for c in candidates_for(m, self.cfg.concept_overrides):
+                durations += [
+                    (f.start, f.end, f.form) for f in self.idx.of_concept(c) if f.start is not None
+                ]
+        return build_calendar(durations)
+
+    # ---- filed metrics per quarter -------------------------------------------------
+    def quarter_value(
+        self,
+        mdef: MetricDef,
+        fy: FiscalYear,
+        q: Quarter,
+        prev_end: date | None,
+        filing_accn: str | None,
+    ) -> V:
+        cands = candidates_for(mdef.name, self.cfg.concept_overrides)
+        unit = mdef.unit
+        if mdef.statement == "cover":
+            return self._cover(mdef, cands, filing_accn)
+        if mdef.kind == "instant":
+            for c in cands:
+                f = self.idx.get(c, unit, None, q.end)
+                if f:
+                    return self._filed(mdef, f)
+            return V.null(f"no instant value at {q.end} for {', '.join(cands)}")
+
+        reasons = []
+        for c in cands:
+            tagged = self.idx.get(c, unit, q.start, q.end)
+            if mdef.additive:
+                ytd = self.idx.get(c, unit, fy.start, q.end)
+                prev = self.idx.get(c, unit, fy.start, prev_end) if prev_end else None
+                derived: V | None = None
+                if q.q > 1 and ytd and prev:
+                    derived = V(
+                        ytd.value - prev.value,
+                        "derived",
+                        c,
+                        f"YTD({fy.start}..{q.end}) - YTD({fy.start}..{prev_end})",
+                        [ytd.ref(), prev.ref()],
+                    )
+                if tagged:
+                    v = self._filed(mdef, tagged)
+                    v.alt = derived.value if derived else None
+                    return v
+                if derived:
+                    return derived
+                reasons.append(f"{c}: no 3-month value and YTD pair incomplete")
+            else:
+                if tagged:
+                    return self._filed(mdef, tagged)
+                if mdef.share_count and q.q == 4 and fy.end is not None and prev_end:
+                    fyf = self.idx.get(c, unit, fy.start, fy.end)
+                    nine = self.idx.get(c, unit, fy.start, prev_end)
+                    if fyf and nine:
+                        a, na = self._adjusted(mdef, fyf)
+                        b, nb = self._adjusted(mdef, nine)
+                        notes = "; ".join(n for n in (na, nb) if n)
+                        formula = "4 x FY - 3 x 9M" + (f" [{notes}]" if notes else "")
+                        return V(
+                            q4_from_fy_and_9m(a, b), "derived", c, formula, [fyf.ref(), nine.ref()]
+                        )
+                reasons.append(f"{c}: no 3-month value")
+        return V.null("; ".join(reasons) or "no candidate concept")
+
+    def _cover(self, mdef: MetricDef, cands: tuple[str, ...], accn: str | None) -> V:
+        if not accn:
+            return V.null("filing for this period not identified")
+        for c in cands:
+            hits = [
+                f
+                for f in self.idx.of_concept(c)
+                if f.accession == accn or f.original_accession == accn
+            ]
+            if len(hits) == 1:
+                return self._filed(mdef, hits[0])
+            if len(hits) > 1:
+                return V.null(f"{len(hits)} cover-page values in {accn} (share classes?)")
+        return V.null(f"no cover-page shares in filing {accn}")
+
+    def filing_for(self, fy: FiscalYear, q: Quarter) -> str | None:
+        """Accession of the 10-Q/10-K that first reported the period ending q.end."""
+        for c in candidates_for("operating_cash_flow", self.cfg.concept_overrides):
+            f = self.idx.get(c, "USD", fy.start, q.end)
+            if f:
+                return f.original_accession
+        return None
+
+    def fy_value(self, mdef: MetricDef, fy: FiscalYear, last_q_value: V | None) -> V:
+        cands = candidates_for(mdef.name, self.cfg.concept_overrides)
+        if mdef.kind == "instant":
+            return last_q_value or V.null("no Q4 value")
+        for c in cands:
+            f = self.idx.get(c, mdef.unit, fy.start, fy.end)
+            if f:
+                return self._filed(mdef, f)
+        return V.null(f"no 12-month value for {', '.join(cands)}")
+
+    # ---- build ---------------------------------------------------------------------
+    def build(self) -> BuildResult:
+        years = [fy for fy in self.calendar() if fy.label >= self.cfg.coverage_start_year]
+        values: dict[tuple[str, str, str], V] = {}
+        periods: dict[str, tuple[str, date, date, str | None]] = {}
+        quarters: list[Quarter] = []
+        for fy in years:
+            qs = fy.quarters()
+            reported_q: dict[str, dict[str, V]] = {}
+            for i, q in enumerate(qs):
+                prev_end = qs[i - 1].end if i else None
+                accn = self.filing_for(fy, q)
+                filed = {
+                    m: self.quarter_value(d, fy, q, prev_end, accn)
+                    for m, d in FILED_METRICS.items()
+                }
+                reported_q[q.label] = filed
+                periods[q.label] = ("Q", q.start, q.end, accn)
+                quarters.append(q)
+            for view in ("reported", "clean"):
+                per_q = {}
+                for q in qs:
+                    out = derive(reported_q[q.label], self._adjs(q.label), view)
+                    per_q[q.label] = out
+                    for m, v in out.items():
+                        values[(view, q.label, m)] = v
+                if fy.end is not None and len(qs) == 4:
+                    fp = fy.fiscal_period
+                    periods[fp] = ("FY", fy.start, fy.end, self.filing_for(fy, qs[-1]))
+                    filed_fy = {
+                        m: self.fy_value(d, fy, reported_q[qs[-1].label][m])
+                        for m, d in FILED_METRICS.items()
+                    }
+                    out = derive(filed_fy, self._adjs_fy(fy.label), view)
+                    for m in ("fcf_per_share", "fcf_ex_sbc_per_share"):
+                        out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
+                    for m, v in out.items():
+                        values[(view, fp, m)] = v
+        return BuildResult(years, quarters, values, periods, self.restatements(years))
+
+    def _adjs(self, fiscal_period: str) -> list[Adjustment]:
+        return [a for a in self.company.adjustments if a.period == fiscal_period]
+
+    def _adjs_fy(self, fy_label: int) -> list[Adjustment]:
+        return [a for a in self.company.adjustments if a.period.startswith(f"{fy_label}Q")]
+
+    def restatements(self, years: list[FiscalYear]) -> list[dict]:
+        if not years:
+            return []
+        first = years[0].start
+        out = []
+        for m, d in FILED_METRICS.items():
+            for c in candidates_for(m, self.cfg.concept_overrides):
+                for f in self.idx.of_concept(c):
+                    if f.unit != d.unit or f.end < first or f.value == f.original_value:
+                        continue
+                    kind = "restatement"
+                    if (d.share_count or d.per_share) and f.original_value:
+                        k = split_factor(f.original_filed, self.splits) / split_factor(
+                            f.filed, self.splits
+                        )
+                        expect = f.original_value * k if d.share_count else f.original_value / k
+                        # Per-share values are re-rounded to cents after a split.
+                        tol = abs(expect) * 0.001 + (0.005 if d.per_share else 0.0)
+                        if k != 1.0 and abs(f.value - expect) <= tol:
+                            kind = "split"
+                    out.append(
+                        {
+                            "concept": c,
+                            "unit": f.unit,
+                            "start": f.start.isoformat() if f.start else None,
+                            "end": f.end.isoformat(),
+                            "original_value": f.original_value,
+                            "original_accn": f.original_accession,
+                            "latest_value": f.value,
+                            "latest_accn": f.accession,
+                            "kind": kind,
+                            "metric": m,
+                        }
+                    )
+        return out
+
+
+# ---- derived metrics and the clean view ----------------------------------------------
+def _op(a: V, b: V, fn, formula: str, name_a: str, name_b: str) -> V:
+    if a.value is None or b.value is None:
+        missing = [n for n, v in ((name_a, a), (name_b, b)) if v.value is None]
+        return V.null(f"input missing: {', '.join(missing)}")
+    return V(fn(a.value, b.value), "derived", None, formula, a.refs + b.refs)
+
+
+def _apply(v: V, metric: str, adjs: list[Adjustment], view: str) -> V:
+    if view != "clean" or v.value is None:
+        return v
+    total = 0.0
+    ids = []
+    for a in adjs:
+        e = a.effect_usd(metric)
+        if e is not None:
+            total += e
+            ids.append(a.id)
+    if not ids:
+        return v
+    return V(
+        v.value - total,
+        "derived",
+        v.concept,
+        f"reported - adj[{', '.join(ids)}] ({total / 1e6:,.3f}M)",
+        v.refs + [f"adj:{i}" for i in ids],
+    )
+
+
+def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, V]:
+    out = {m: _apply(v, m, adjs, view) for m, v in filed.items()}
+    sub = lambda x, y: x - y  # noqa: E731
+    add = lambda x, y: x + y  # noqa: E731
+    div = lambda x, y: x / y  # noqa: E731
+    out["fcf"] = _apply(
+        _op(
+            out["operating_cash_flow"],
+            out["capex"],
+            sub,
+            "operating_cash_flow - capex",
+            "operating_cash_flow",
+            "capex",
+        ),
+        "fcf",
+        adjs,
+        view,
+    )
+    out["fcf_ex_sbc"] = _apply(
+        _op(out["fcf"], out["sbc"], sub, "fcf - sbc", "fcf", "sbc"), "fcf_ex_sbc", adjs, view
+    )
+    out["total_debt"] = _op(
+        out["long_term_debt"],
+        out["short_term_debt"],
+        add,
+        "long_term_debt + short_term_debt",
+        "long_term_debt",
+        "short_term_debt",
+    )
+    for m, base in (("fcf_per_share", "fcf"), ("fcf_ex_sbc_per_share", "fcf_ex_sbc")):
+        out[m] = _apply(
+            _op(
+                out[base],
+                out["diluted_shares"],
+                div,
+                f"{base} / diluted_shares",
+                base,
+                "diluted_shares",
+            ),
+            m,
+            adjs,
+            view,
+        )
+    if out["eps_diluted"].value is None:
+        eps = _op(
+            out["net_income"],
+            out["diluted_shares"],
+            div,
+            "net_income / diluted_shares (no tagged EPS)",
+            "net_income",
+            "diluted_shares",
+        )
+        if eps.value is not None:
+            out["eps_diluted"] = eps
+    return out
+
+
+def sum_quarters(vals: list[V], metric: str) -> V:
+    if any(v.value is None for v in vals):
+        return V.null(f"a quarter of {metric} is missing")
+    return V(
+        sum(v.value for v in vals),
+        "derived",
+        None,
+        "sum of quarterly per-share values (convention a)",
+        [r for v in vals for r in v.refs],
+    )
+
+
+# ---- persistence ---------------------------------------------------------------------
+def _source_class(v: V) -> str | None:
+    """M for numbers that come from the company's filings; L once my own adjustment is
+    applied."""
+    if v.status is None:
+        return None
+    return "L" if any(r.startswith("adj:") for r in v.refs) else "M"
+
+
+def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
+    conn.execute("DELETE FROM quarters WHERE ticker=?", (ticker,))
+    conn.execute("DELETE FROM periods WHERE ticker=?", (ticker,))
+    conn.executemany(
+        """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", filing_accn)
+           VALUES (?,?,?,?,?,?)""",
+        [
+            (ticker, fp, t, s.isoformat(), e.isoformat(), a)
+            for fp, (t, s, e, a) in result.periods.items()
+        ],
+    )
+    rows = []
+    for (view, fp, metric), v in result.values.items():
+        ptype, start, end, _ = result.periods[fp]
+        rows.append(
+            (
+                ticker,
+                metric,
+                view,
+                ptype,
+                fp,
+                start.isoformat(),
+                end.isoformat(),
+                v.value,
+                UNITS[metric],
+                v.status,
+                _source_class(v),
+                v.concept,
+                v.formula,
+                json.dumps(v.refs),
+                v.null_reason,
+                v.alt,
+            )
+        )
+    conn.executemany(
+        """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
+           "end", value, unit, status, source_class, concept, formula, input_refs,
+           null_reason, alt_value) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        rows,
+    )
+    now = datetime.now(UTC).isoformat(timespec="seconds")
+    conn.executemany(
+        """INSERT OR IGNORE INTO restatements (ticker, concept, unit, start, "end",
+           original_value, original_accn, latest_value, latest_accn, kind, logged_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+        [
+            (
+                ticker,
+                r["concept"],
+                r["unit"],
+                r["start"],
+                r["end"],
+                r["original_value"],
+                r["original_accn"],
+                r["latest_value"],
+                r["latest_accn"],
+                r["kind"],
+                now,
+            )
+            for r in result.restatements
+        ],
+    )
+    conn.commit()
+    return len(rows)
+
+
+def load_manual_inputs(conn: sqlite3.Connection, company: Company) -> int:
+    t = company.config.ticker
+    conn.execute("DELETE FROM manual_inputs WHERE ticker=?", (t,))
+    conn.executemany(
+        """INSERT INTO manual_inputs (ticker, metric, fiscal_period, value, unit, status,
+           source_class, source, source_date) VALUES (?,?,?,?,?,?,?,?,?)""",
+        [
+            (
+                t,
+                k.metric,
+                k.period,
+                k.value_in_base_units(),
+                "USD" if k.unit == "USD_millions" else k.unit,
+                k.status,
+                k.source_class,
+                k.source,
+                k.source_date.isoformat(),
+            )
+            for k in company.manual_kpis
+        ],
+    )
+    conn.execute("DELETE FROM splits WHERE ticker=?", (t,))
+    conn.executemany(
+        "INSERT INTO splits (ticker, effective, ratio, source) VALUES (?,?,?,?)",
+        [(t, s.effective.isoformat(), s.ratio, s.source) for s in company.config.splits],
+    )
+    conn.commit()
+    return len(company.manual_kpis)

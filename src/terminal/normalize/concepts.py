@@ -1,0 +1,169 @@
+"""Metric definitions: each standard metric maps to an ordered list of candidate XBRL
+concepts. The first candidate with a value for a period wins, so tag changes across years
+are handled. company.yaml `concept_overrides` replaces the list for one company."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class MetricDef:
+    name: str
+    label: str
+    kind: str  # duration | instant
+    unit: str  # USD | USD/shares | shares
+    statement: str  # income | cashflow | balance | cover | shares
+    candidates: tuple[str, ...]
+    taxonomy: str = "us-gaap"
+    additive: bool = True  # quarters add up to the fiscal year
+    share_count: bool = False  # multiply by split ratio for pre-split filings
+    per_share: bool = False  # divide by split ratio for pre-split filings
+
+
+FILED_METRICS: dict[str, MetricDef] = {
+    m.name: m
+    for m in [
+        MetricDef(
+            "revenue",
+            "Revenue",
+            "duration",
+            "USD",
+            "income",
+            ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"),
+        ),
+        MetricDef(
+            "operating_income",
+            "Operating income",
+            "duration",
+            "USD",
+            "income",
+            ("OperatingIncomeLoss",),
+        ),
+        MetricDef("net_income", "Net income", "duration", "USD", "income", ("NetIncomeLoss",)),
+        MetricDef(
+            "eps_diluted",
+            "Diluted EPS",
+            "duration",
+            "USD/shares",
+            "income",
+            ("EarningsPerShareDiluted",),
+            additive=False,
+            per_share=True,
+        ),
+        MetricDef(
+            "operating_cash_flow",
+            "Operating cash flow",
+            "duration",
+            "USD",
+            "cashflow",
+            ("NetCashProvidedByUsedInOperatingActivities",),
+        ),
+        MetricDef(
+            "capex",
+            "Capex",
+            "duration",
+            "USD",
+            "cashflow",
+            ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
+        ),
+        MetricDef(
+            "sbc",
+            "Stock-based compensation",
+            "duration",
+            "USD",
+            "cashflow",
+            ("ShareBasedCompensation",),
+        ),
+        MetricDef(
+            "buybacks",
+            "Buybacks",
+            "duration",
+            "USD",
+            "cashflow",
+            ("PaymentsForRepurchaseOfCommonStock",),
+        ),
+        MetricDef(
+            "diluted_shares",
+            "Diluted weighted-average shares",
+            "duration",
+            "shares",
+            "shares",
+            ("WeightedAverageNumberOfDilutedSharesOutstanding",),
+            additive=False,
+            share_count=True,
+        ),
+        MetricDef(
+            "cash",
+            "Cash and equivalents",
+            "instant",
+            "USD",
+            "balance",
+            ("CashAndCashEquivalentsAtCarryingValue",),
+        ),
+        MetricDef(
+            "long_term_debt",
+            "Long-term debt",
+            "instant",
+            "USD",
+            "balance",
+            ("LongTermDebtNoncurrent", "LongTermDebt"),
+        ),
+        MetricDef(
+            "short_term_debt",
+            "Short-term debt",
+            "instant",
+            "USD",
+            "balance",
+            ("ShortTermBorrowings", "LongTermDebtCurrent", "DebtCurrent"),
+        ),
+        MetricDef(
+            "shares_outstanding",
+            "Shares outstanding (cover page)",
+            "instant",
+            "shares",
+            "cover",
+            ("EntityCommonStockSharesOutstanding",),
+            taxonomy="dei",
+            additive=False,
+            share_count=True,
+        ),
+    ]
+}
+
+# Metrics computed from filed metrics in Phase 1.
+DERIVED_LABELS = {
+    "fcf": "Free cash flow",
+    "fcf_ex_sbc": "FCF ex-SBC",
+    "total_debt": "Total debt",
+    "fcf_per_share": "FCF per diluted share",
+    "fcf_ex_sbc_per_share": "FCF ex-SBC per diluted share",
+}
+
+UNITS = {
+    **{k: v.unit for k, v in FILED_METRICS.items()},
+    "fcf": "USD",
+    "fcf_ex_sbc": "USD",
+    "total_debt": "USD",
+    "fcf_per_share": "USD/shares",
+    "fcf_ex_sbc_per_share": "USD/shares",
+}
+
+ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.additive} | {
+    "fcf",
+    "fcf_ex_sbc",
+}
+PER_SHARE = {"eps_diluted", "fcf_per_share", "fcf_ex_sbc_per_share"}
+INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt"}
+
+
+def candidates_for(metric: str, overrides: dict[str, list[str]]) -> tuple[str, ...]:
+    if metric in overrides:
+        return tuple(overrides[metric])
+    return FILED_METRICS[metric].candidates
+
+
+def label(metric: str) -> str:
+    if metric in FILED_METRICS:
+        return FILED_METRICS[metric].label
+    return DERIVED_LABELS.get(metric, metric)

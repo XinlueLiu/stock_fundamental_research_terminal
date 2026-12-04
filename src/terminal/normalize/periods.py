@@ -1,0 +1,87 @@
+"""Fiscal calendar and de-cumulation.
+
+Periods are identified by start and end dates, never by the fy / fp fields (those describe
+the filing). A fiscal year is any 12-month duration reported in a 10-K for an anchor
+concept; the open year starts the day after the last fiscal year end. Year-to-date facts
+share the fiscal year's start date; their end dates are the quarter ends.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+BUCKETS = {3: (80, 100), 6: (172, 192), 9: (263, 284), 12: (350, 380)}
+
+
+def months(start: date, end: date) -> int | None:
+    days = (end - start).days + 1
+    for m, (lo, hi) in BUCKETS.items():
+        if lo <= days <= hi:
+            return m
+    return None
+
+
+@dataclass(frozen=True)
+class Quarter:
+    fy: int
+    q: int
+    start: date
+    end: date
+
+    @property
+    def label(self) -> str:
+        return f"{self.fy}Q{self.q}"
+
+    @property
+    def display(self) -> str:
+        return f"Q{self.q} {self.fy}"
+
+
+@dataclass
+class FiscalYear:
+    label: int
+    start: date
+    end: date | None  # None while the year is open
+    ytd_ends: list[date] = field(default_factory=list)  # 3M, 6M, 9M ends seen
+
+    @property
+    def complete(self) -> bool:
+        return self.end is not None
+
+    def quarters(self) -> list[Quarter]:
+        ends = sorted(self.ytd_ends)
+        if self.end is not None:
+            ends = [e for e in ends if e < self.end] + [self.end]
+        out: list[Quarter] = []
+        prev = self.start - timedelta(days=1)
+        for i, e in enumerate(ends, start=1):
+            out.append(Quarter(self.label, i, prev + timedelta(days=1), e))
+            prev = e
+        return out
+
+    @property
+    def fiscal_period(self) -> str:
+        return f"{self.label}FY"
+
+
+def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
+    """`durations` holds (start, end, form) of anchor-concept duration facts."""
+    fys: dict[date, FiscalYear] = {}
+    for start, end, form in durations:
+        if months(start, end) == 12 and (form or "").startswith("10-K"):
+            fys.setdefault(start, FiscalYear(label=end.year, start=start, end=end))
+    if fys:
+        last = max(fys.values(), key=lambda f: f.end)
+        open_start = last.end + timedelta(days=1)
+        if open_start not in fys and any(s == open_start for s, _, _ in durations):
+            fys[open_start] = FiscalYear(
+                label=(open_start + timedelta(days=364)).year, start=open_start, end=None
+            )
+    for start, end, _ in durations:
+        fy = fys.get(start)
+        if fy is not None and months(start, end) in (3, 6, 9) and end not in fy.ytd_ends:
+            fy.ytd_ends.append(end)
+    for fy in fys.values():
+        fy.ytd_ends.sort()
+    return sorted(fys.values(), key=lambda f: f.start)
