@@ -4,9 +4,9 @@ A personal equity research terminal: SEC XBRL facts in, verified quarterly serie
 with provenance on every number. Built like a verification project: golden values,
 checkers, regression tests, and nothing fails silently. See `docs/BRIEF.md` for the brief.
 
-Status: **Phases 0-2 done for NFLX**: fact store, normalization, checks, CLI, and the
-local dashboard with prices, the 10-year Treasury and valuation multiples. The judgment
-layer and valuation engine are Phases 3 and 4.
+Status: **Phases 0 to 6 built for NFLX** (stacked PRs #1 to #7, none merged yet). Start
+with `docs/project/README.md`: the handoff folder with the goal, rules, phases, commands
+and open items, kept current after every piece of work.
 
 ## Setup
 

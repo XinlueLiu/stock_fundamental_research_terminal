@@ -1,0 +1,10 @@
+# Instructions for AI assistants working on this repo
+
+1. Read `docs/project/README.md` first, then 01 to 05 in that folder. They hold the goal,
+   the rules, every phase, the commands and what is left.
+2. Work in Lue's local repo and commit there; Lue pushes. Stack new work on the newest
+   phase branch (`docs/project/03-phases.md`). Never merge.
+3. Never tune code to hit a golden value; flag pending inputs, never back-solve. Ask
+   before adding a dependency. Never handle secrets.
+4. After every piece of work, update `docs/project/` (at least `06-worklog.md`, plus 03 and
+   05 when they change), run `uv run pytest -q` and `uv run ruff check .`, then commit.

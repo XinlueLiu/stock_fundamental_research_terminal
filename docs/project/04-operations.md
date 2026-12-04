@@ -1,0 +1,112 @@
+# 04. Operations
+
+## Where things run
+
+- **Lue's PC (primary, local first)**: Windows, PowerShell, uv. Repo at
+  `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`.
+  `data/terminal.db` there holds the real Tiingo prices and the real archive.
+- **An assistant working on the repo** should work in that local folder (Claude: through
+  the desktop app's folder access) and commit there; Lue pushes. A cloud container clone
+  is fine for experiments, but its `data/` is temporary and lost when the session ends,
+  and anything committed only there has to be pushed and then fetched by Lue.
+- **Cloud environment limits** seen so far: data.sec.gov, www.sec.gov,
+  fred.stlouisfed.org and api.tiingo.com allowed; Stooq and Treasury.gov blocked; the
+  Tiingo key is not visible there.
+
+## Setup (once)
+
+```powershell
+uv sync
+$env:SEC_USER_AGENT = "Xinlue Liu xinlueliu@gmail.com"   # SEC requests only
+setx SEC_USER_AGENT "Xinlue Liu xinlueliu@gmail.com"      # permanent, new shells
+setx TIINGO_API_KEY "<your key>"                           # never paste it into chat or git
+```
+
+Other environment variables:
+
+- `TERMINAL_HOME`: use another folder as the project root (tests and previews use it).
+- `TERMINAL_TODAY=YYYY-MM-DD`: pin "today" for date windows (reproducible runs, tests).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, quarterly table |
+| `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
+| `uv run terminal fetch NFLX [--refresh]` | SEC companyfacts → cache + facts |
+| `uv run terminal build NFLX` | normalize to quarters / FY, reported and clean |
+| `uv run terminal check NFLX` | all checks + golden values; writes `data/reports/` |
+| `uv run terminal show NFLX [--metric m --view quarterly/ttm/annual --clean --convention a/b --provenance]` | tables in the terminal |
+| `uv run terminal export NFLX --csv` | `data/exports/NFLX.csv` with provenance |
+| `uv run terminal prices NFLX [--refresh]` | Tiingo daily prices |
+| `uv run terminal treasury` | FRED DGS10 |
+| `uv run terminal framework NFLX` | Phase 3 numbers |
+| `uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."` | append to the decision log |
+| `uv run terminal value NFLX` | Phase 4 valuation |
+| `uv run terminal filings NFLX` | EDGAR index, Form 4s, headcount (also run by `run`) |
+| `uv run terminal company NFLX` | profile, Piotroski, beta, revisions, insiders, news |
+| `uv run terminal position NFLX` | position card, tranches, debates, calendar, lots, wash sales |
+| `uv run terminal portfolio` | weights by tier and correlation group, fund look-through |
+| `uv run terminal report NFLX` | Markdown research report |
+| `uv run terminal archive NFLX [--offline]` | Phase 6 filing archive, then operating KPIs |
+| `uv run terminal verify NFLX` | Phase 6 verification report (exit code 1 on a fail) |
+| `uv run terminal site [--no-prices]` | export + write `data/site/`; `--no-prices` for anything others can see |
+| `uv run terminal dashboard` | `site`, then open it in the browser |
+
+Fresh-machine sequence for the current branch:
+
+```powershell
+git fetch origin; git checkout <newest branch>; git pull
+uv sync
+uv run terminal run NFLX
+uv run terminal verify NFLX
+uv run terminal site
+```
+
+## Daily update (1:05 PM Pacific, weekdays)
+
+```powershell
+schtasks /Create /TN "ResearchTerminalUpdate" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 13:05 `
+  /TR "powershell -NoProfile -Command \"cd '$PWD'; uv run terminal update\""
+```
+
+Needs both env vars set with `setx`. A missed day is harmless.
+
+## Tests and lint
+
+```powershell
+uv run pytest -q        # 130 tests, all offline (frozen SEC fixtures)
+uv run ruff check .
+uv run ruff format --check .
+```
+
+Run them before every commit. If a golden value fails: stop, show the raw facts, never
+tune (01-goal-and-rules.md).
+
+## Git workflow (local first)
+
+```powershell
+git checkout <newest phase branch>
+git checkout -b claude/<topic>          # stacked on it
+# ... work, tests ...
+git add -A; git commit -m "..."
+# Lue: git push -u origin claude/<topic>, then open a PR with the previous branch as base
+```
+
+PR bodies start with Lue's attribution lines when Claude opens them; do not merge.
+
+## Data you add by hand
+
+- `companies/<T>/*.yaml`: judgment (see 02 for each file).
+- `portfolio/lots.yaml`, `portfolio/portfolio.yaml`: private (templates in
+  `docs/examples/portfolio/`).
+- `data/technical/<ticker>/`: MarketWatch "Download Data" CSVs (NFLX 2019-2026 are there;
+  split-adjusted, volume adjusted too). Not read by the code yet; meant as a backfill and
+  cross-check for daily OHLCV (see 05).
+- `companies/<T>/crosscheck/<source>-<date>.yaml`: third-party readings, dated.
+
+## Publishing
+
+Tiingo's free plan forbids redistribution. Anything another person can open must be built
+with `terminal site --no-prices` (drops prices, the Position tab and third-party
+cross-check values). Hosting is not chosen yet.

@@ -1,0 +1,113 @@
+# 02. Architecture
+
+## Data flow
+
+```
+SEC companyfacts (JSON) ──fetch──> data/cache/sec/ ──> facts table (insert-only, original + latest)
+                                                          │
+company.yaml (splits, concept overrides) ──build──> periods, quarters (quarterly/TTM/annual,
+adjustments.yaml (one-offs → clean view)                   as reported + clean, provenance)
+manual_kpis.yaml (company-reported FCF etc.)               │
+                                                          ▼
+Tiingo (daily OHLC + splits) ──prices──> prices    FRED DGS10 ──treasury──> treasury
+EDGAR submissions + Form 4 XML ──filings──> filings, insider_trades, filing_text_facts
+EDGAR archive (10-K/10-Q/8-K docs) ──archive──> data/cache/sec/archives/ + archive table
+                                     └─ XBRL instances ──> filing_kpis (region revenue, content…)
+                                                          │
+checks (rules, market, framework, breadth, verify) ──check──> checks_log + data/reports/*.md
+                                                          │  (a failing value is held back)
+judgment YAML (thesis, scenarios, estimates, decisions) + portfolio/ (private)
+                                                          ▼
+                     terminal site ──> data/site/ (index.html, app.js, data/<T>.js)
+```
+
+Everything is offline after the first download: the SEC cache, the Tiingo JSON cache and
+the filing archive are reused; `--refresh` re-downloads (keeping the old copy under
+`history/`).
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, coverage/history start, KPI list |
+| `companies/<T>/adjustments.yaml` | one-time items → the clean view (e.g. NFLX 2026Q1 WBD $2.8B fee) |
+| `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
+| `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
+| `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
+| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS) |
+| `companies/<T>/estimates.yaml` | dated consensus snapshots (NFLX: waiting on Lue) |
+| `companies/<T>/news.yaml` | optional manual news |
+| `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |
+| `config/framework.yaml` | shared framework rules: quality gates, spread lines, trend tripwire, insiders, benchmark, estimates, position caps, archive years, verification tolerance |
+| `portfolio/` | **private, git-ignored**: `lots.yaml`, `portfolio.yaml` (templates in `docs/examples/portfolio/`) |
+| `data/` | **git-ignored**: `cache/sec/` (SEC JSON + `archives/<cik>/<accession>/`), `cache/prices/` (Tiingo JSON), `terminal.db`, `reports/`, `site/`, `exports/`, `technical/` (Lue's MarketWatch CSVs) |
+| `tests/` | pytest suite, `golden/nflx.yaml` (golden values, incl. `pending` rows), `fixtures/sec/` (frozen SEC responses and a trimmed real 10-Q archive) |
+| `docs/` | BRIEF, DECISIONS, DATA_NOTES, CHECKS, `examples/`, and this `project/` handoff folder |
+
+### Source modules (`src/terminal/`)
+
+| Module | Role |
+|---|---|
+| `config.py` | paths (project root or `TERMINAL_HOME`), settings, `TERMINAL_TODAY` date pin |
+| `company.py` | loads company.yaml and the judgment files |
+| `store.py` | SQLite schema, migrations (rebuildable tables are dropped when columns change) |
+| `pipeline.py` | the steps the CLI runs (fetch, build, prices, treasury, filings, archive, verification, check) |
+| `cli.py` | Typer CLI (`terminal ...`), see 04-operations.md |
+| `sec/client.py` | EDGAR client: User-Agent, 10 req/s, disk cache |
+| `sec/facts.py` | companyfacts → facts table |
+| `sec/filings.py` | submissions index, archive keys, document fetch |
+| `sec/form4.py` | Form 4 XML → insider trades |
+| `sec/archive.py` | Phase 6 local filing archive (download once, SHA-256, verify) |
+| `sec/xbrl.py` | XBRL instance parser (dimensions, typed members, precision) |
+| `normalize/periods.py`, `shares.py`, `concepts.py`, `build.py` | fiscal calendar, de-cumulation, split basis, Q4 share derivation, metric→concept map, build quarters |
+| `judgment/` | adjustments (clean view), manual KPIs, estimates, news, thesis (tripwires, premises, not-verified list), position (card, tranches, debates, calendar) |
+| `metrics/series.py`, `growth.py` | quarterly/TTM/annual views, per-share conventions (a)/(b), growth and ranges |
+| `metrics/valuation.py` | point-in-time multiples and the valuation snapshot |
+| `metrics/framework.py` | Phase 3: owner EPS, quality gates, spread rule, buybacks, trend tripwire |
+| `metrics/profile.py` | profile, beta, Piotroski |
+| `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL |
+| `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress |
+| `prices/` | provider interface, Tiingo, FRED DGS10, price store |
+| `portfolio/` | private holdings models, tax lots and wash-sale windows, portfolio view |
+| `checks/` | rules (Phase 1), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
+| `reportgen.py` | Markdown research report with computed numbers filled in, judgment left to write |
+| `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js`; the static site (index.html, app.js, styles.css) |
+
+(`src/terminal/dashboard/` only holds stale `__pycache__` from the removed Streamlit app.)
+
+## Database tables (`data/terminal.db`)
+
+Never dropped: `facts`, `manual_inputs`, `restatements`, `checks_log`, `decisions_log`,
+`archive` (the filing archive's record). Rebuildable (dropped and rebuilt when columns
+change): `quarters`, `periods`, `prices`, `treasury`, `insider_trades`, `filings`,
+`filing_kpis`. Also `splits`, `filing_text_facts`.
+
+Key columns:
+
+- `facts`: ticker, concept, unit, start, end, value, form, accession, filed, is_original, is_latest
+- `quarters`: ticker, metric, fiscal_period, start, end, value, provenance, formula, input_refs
+- `prices`: ticker, date, open, close (raw), split_factor, div_cash, source (high, low and
+  volume are not stored yet; Tiingo's cached JSON has them)
+- `archive`: ticker, accession, form, filed, report_date, doc, kind (primary / xbrl /
+  summary / statement / exhibit99), sha256, bytes, archived_at, complete
+- `filing_kpis`: ticker, metric, fiscal_period, start, end, value, unit, concept, basis
+  (quarter / ytd_diff / instant / derived), accession, filed, first_value, rounding
+
+## The site (`terminal site` → `data/site/`)
+
+Static files, opened from disk or any static host. URL hash keeps company, tab, range,
+view, basis and convention. Global controls: range (1D…All), Quarterly/TTM/Annual, As
+reported/Clean, per-share convention a/b. Tabs:
+
+| Tab | Phase | Content |
+|---|---|---|
+| Overview | 2 | price, Treasury, metrics panel, Qualtrim reconciliation |
+| Financials | 2 | statements charts with growth; held-back values marked |
+| Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
+| Scenarios | 4 | IRR heatmap, applied multiples, entry/trim/sell lines, reverse DCF, stress; in-browser what-ifs (never saved) |
+| Framework | 3 | owner EPS, quality gates, spread rule history, buybacks, tripwires, premises, not-verified list, decisions |
+| Company | 5 | profile, beta, Piotroski, consensus revisions, insiders over price, news |
+| Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
+| Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |
+| Verify | 6 | archive summary, verification results, third-party cross-check table (cross-check values dropped by `--no-prices`) |
+| Checks | 1+ | latest check report |

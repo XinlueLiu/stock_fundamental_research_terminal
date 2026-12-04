@@ -1,0 +1,125 @@
+# 03. Phases
+
+Status as of 2026-12-04. All work so far is for NFLX.
+
+## Branch stack
+
+Each phase is a branch stacked on the previous one, with its own PR into that previous
+branch. **None are merged**; Lue merges them all, in order, once NFLX is confirmed end to
+end. Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
+
+| # | Branch | Base | PR | Status |
+|---|---|---|---|---|
+| 0-1 | `claude/phase-0-1-nflx` | `main` | #1 | open; 431 checks pass, 20 golden quarters match |
+| 2 | `claude/phase-2-dashboard` | phase-0-1 | #2 | open; approved by Lue after a live run (0 fails) |
+| 3 | `claude/phase-3-judgment` | phase-2 | #3 | open; gate partly pending Lue's inputs |
+| site | `claude/static-site` | phase-3 | #4 | open; Lue signed off (static site only) |
+| 4 | `claude/phase-4-valuation` | static-site | #5 | open; some golden rows pending Lue's inputs |
+| 5 | `claude/phase-5-breadth` | phase-4 | #6 | open; Lue's private inputs pending |
+| 6 | `claude/phase-6-verification` | phase-5 | #7 | open; 0 fails, waiting for Lue's review |
+| docs | `claude/project-handoff-docs` | phase-6 | none yet | this handoff folder; committed locally, Lue pushes |
+
+To start new work: branch from the newest branch in this table (local first, see 01).
+
+## Phase 0 and 1: SEC fact store, normalization, checks (PR #1)
+
+- **What**: uv project; SQLite fact store; SEC client (User-Agent, 10 req/s, disk cache);
+  companyfacts loader (original and latest value per fact, restatement log); fiscal
+  calendar by dates, de-cumulation of YTD values, Q4 diluted shares = 4×FY − 3×9M; split
+  basis by filing date (NFLX 7:1 in 2015, 10:1 effective 2025-11-14); metric → ordered
+  concept candidates (company overrides); clean view from `adjustments.yaml`; per-share
+  conventions (a) and (b); CLI `fetch`, `build`, `check`, `show`, `export`.
+- **Checks**: quarter sum = FY ($1M), derived quarter = tagged 3-month value, FCF =
+  company-reported FCF ($1M), NI / diluted shares = EPS ($0.01), split continuity,
+  restatement log, golden tests; a check report every run.
+- **Gate**: all golden values in `tests/golden/nflx.yaml` (seven quarters from the brief,
+  FY FCF 2023-2025, TTM FCF ex-SBC per share 2.538 reported / 1.886 clean). Met: 431
+  checks pass, 20 golden quarters match. History later extended to FY2015.
+
+## Phase 2: prices, Treasury, dashboard (PR #2)
+
+- **What**: Tiingo daily prices (Lue chose the free plan; personal use only), our own
+  split adjustment from company.yaml with the feed's split events cross-checked; FRED
+  DGS10; ranges 1D…10Y with change and CAGR; Quarterly/TTM/Annual with growth;
+  point-in-time valuation multiples (each day uses the latest filing public that day);
+  `terminal update` as the daily job at 1:05 PM Pacific.
+- **Gate**: met; Lue ran it live on the PC (0 fails after a split-ratio tolerance fix,
+  relative 1e-4). The original Streamlit dashboard was replaced in the static-site
+  branch.
+
+## Phase 3: judgment layer (PR #3)
+
+- **What**: owner EPS (diluted EPS minus after-tax one-offs; open years use consensus
+  snapshots), quality gates, spread rule with history and tier lines, buyback analytics
+  (dollars, average price, % of FCF, share count change), trend tripwire A (3
+  decelerating quarters totalling 5+ points; met for NFLX: 17.6 → 16.2 → 13.4 → 11.8),
+  company tripwires and premises from thesis.yaml, the decision log
+  (`terminal decide`), the not-verified list. Rules in `config/framework.yaml`.
+- **Gate**: buybacks and trend tripwire rows match the spec (Lue's Nov 10 / Nov 22 NFLX
+  reports). Pending: FY2026 owner EPS 3.07 (needs the Q4 2026 consensus snapshot and the
+  layoff tax rate) and the FCF / net income 0.75-0.79x basis. See 05.
+
+## Static site (PR #4)
+
+- **What**: Lue decided (Dec 4) to replace Streamlit with a static HTML/CSS/JS site using
+  Plotly, for full design control and richer interaction. `terminal site` exports
+  check-gated data as `.js` files (so `file://` works). Lue signed off; Streamlit removed.
+  Public hosting only with `--no-prices`; hosting itself deferred.
+
+## Phase 4: valuation engine (PR #5)
+
+- **What**: `scenarios.yaml` with bear / base / bull / structural-stress scenarios (driver
+  paths or a direct FY+5 owner EPS), 5-year IRR grid by exit multiple, history cap and
+  dead-anchor cap applied, re-rating test (one tier lower), probability-weighted IRR (only
+  when probabilities sum to 1), 15% entry price, trim line (Treasury + 3) and sell-most
+  line (Treasury), reverse DCF, stress cases; `terminal value`; Scenarios tab with
+  in-browser what-ifs.
+- **Gate**: matches the spec on base IRR at 20x (17.4%), re-rating IRR at 18x (14.9%), 15%
+  entry ($64 / $71), trim line ($87 / $97), reverse DCF (11%). Pending (flags, not
+  tuned): sell-most line ($100.65 / $111.84 vs spec $100 / $111), EPS-flat stress
+  (-2.88% vs -2.8%), base FY31 owner EPS 7.13 from drivers (entered directly for now).
+
+## Phase 5: breadth (PR #6)
+
+- **What**: EDGAR filing index; Form 4 insider trades (filed XML); 10-K headcount; profile
+  (CEO, SIC), beta vs SPY, Piotroski; 8-K news by item plus `news.yaml`; consensus
+  snapshots in `estimates.yaml` with revisions, cut-chain and staleness warnings; position
+  card (mode caps, tranches, 48-hour rule), debates, checkpoint calendar; private
+  `portfolio/` with tax lots and wash-sale windows; portfolio view by tier, correlation
+  group and fund look-through; `terminal report` (Markdown report); Company and Position
+  tabs.
+- **Gate**: next print date (about 2027-01-19) and correlation group match. Pending Lue's
+  private inputs: thesis position (doubt mode, 4% cap), lots, estimates snapshots,
+  debates. See 05.
+
+## Phase 6: verification and the local filing archive (PR #7)
+
+- **Asked by Lue**: a phase purely for verification (agentically check Qualtrim Insights,
+  and other sources); then "what's filed is filed": keep 10 years of 10-K/10-Q/earnings
+  reports locally; then build Qualtrim's operating numbers ourselves from the filings.
+- **What**:
+  - `terminal archive`: every 10-K, 10-Q (+ amendments) and earnings 8-K (Item 2.02) of
+    the last 10 years, downloaded once (primary document, XBRL instance, FilingSummary,
+    statement R files; Ex.99 shareholder letter/press release for 8-Ks), SHA-256 in the
+    `archive` table, never re-fetched; `verify` re-hashes. NFLX: 84 filings, 462
+    documents, ~160 MB, about 7 minutes the first time.
+  - Operating KPIs from each filing's own XBRL (`metrics/kpis.py`): revenue by region
+    (UCAN, EMEA, LATAM, APAC) + DVD, content additions, cash paid for content [derived],
+    content amortization, content obligations (current, non-current, off-balance-sheet),
+    content assets, paid memberships by region (2017Q4-2024Q4).
+  - `terminal verify`: tie-out of companyfacts quarters to the filings, identities, and
+    dated third-party cross-checks; writes `data/reports/<T>-verification-<date>.md`.
+  - Operations and Verify tabs.
+- **Results (2026-12-04)**: tie-out 369 values (348 match the first filing, 21 match a
+  later restatement, 0 fail); regions + DVD = revenue in 31/31 quarters (4 within DVD
+  rounding); content obligations add up 41/41; Qualtrim cross-check 182/205 match, the
+  rest are definition differences (EBITDA adds back content amortization; cash includes
+  short-term investments, 2025Q3 still ~0.05B off; Q4 shares are the FY average; 2025
+  memberships carried forward / rounded 325M).
+- **Not done**: second price source and Treasury.gov DGS10 check (both blocked from the
+  cloud environment; run them on Lue's PC); Ex.99 letters archived but not parsed.
+
+## Handoff docs (this folder)
+
+- Asked by Lue (Dec 4): a complete document set so any model can pick up the work from
+  it alone, updated after every piece of work; done locally first.
