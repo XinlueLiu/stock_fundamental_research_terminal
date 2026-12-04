@@ -285,3 +285,15 @@ phase4:
   reverse_dcf_10pct_20x: {value: 0.11, tol: 0.005}
   stress_eps_flat_18x: {value: -0.028, tol: 0.0005, pending: "spec says -2.8% a year; FY26 owner EPS $3.07 from $63.95 gives -2.88%. Which FY26 EPS did the stress case use?"}
   base_fy31_owner_eps: {value: 7.13, tol: 0.005, pending: "the Nov 10 base-case drivers; scenarios.yaml carries $7.13 as a direct input until then"}
+
+# Phase 5 (spec Module B examples, Nov 10 / Nov 22). Dates have a tolerance in days.
+# `pending` rows wait for your private or judgment inputs and report as flags.
+phase5:
+  next_print: {value: 2027-01-19, tol: 3, as_of: 2026-11-22}   # "Q4 print about Jan 19, 2027"
+  correlation_group: {value: standalone}
+  doubt_mode_cap: {value: 0.04, tol: 0.0, pending: "thesis.yaml position: doubt mode, max 4%, deadline Q1 2027 print"}
+  position_pl_pct: {value: -0.31, tol: 0.01, pending: "portfolio/lots.yaml (your NFLX lots)"}
+  last_clean_trim: {value: 2026-12-19, tol: 2, pending: "lots.yaml plus the next planned buy (tranche not_before)"}
+  fy27_revenue_first: {value: 57.0, tol: 0.05, pending: "estimates.yaml snapshots (FY27 revenue $57.0B, then $56.6B)"}
+  fy27_revenue_latest: {value: 56.6, tol: 0.05, pending: "see fy27_revenue_first"}
+  resolvable_debates: {value: 4, tol: 0, pending: "thesis.yaml debates (4, all resolvable by Q1 2027)"}

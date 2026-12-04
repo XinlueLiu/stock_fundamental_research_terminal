@@ -69,3 +69,25 @@ section.
   not added back, which is the usual convention for this company.
 - **Company-reported FCF** (Q1 2025 to Q1 2026 shareholder letter, 8-K
   0001065280-26-000137 Ex. 99.1) equals OCF - capex to the million.
+
+## Phase 5: EDGAR filings
+
+- **Submissions API** (`data.sec.gov/submissions/CIK##########.json`): the `recent` block
+  holds about the last 1,000 filings (NFLX: back to August 2023), enough for three years of
+  Form 4s. Older filings are in paged files listed under `filings.files`; not read.
+- **Form 4 primary documents** are listed with their XSL rendering path
+  (`xslF345X06/wk-form4_...xml`). The filed XML is the same file name at the filing root.
+- **Form 4 share basis**: shares and prices are as of the trade date. NFLX trades before the
+  2025-11-14 split are on the old basis ($1,088.22 a share on 2025-11-04); the terminal
+  applies the company.yaml split on read (trade date on or before the effective date).
+- **10b5-1**: newer Form 4s (schema X0609) carry `aff10b5One`; older ones say so in a
+  footnote. Both are read.
+- **One filing, many lines**: a sale under a plan usually comes with option exercises (M)
+  and tax withholding (F) in the same filing; only P and S count as open-market trades.
+- **Agents**: some NFLX Form 4s are filed by agents (accession prefixes 0001104659,
+  0001583109, 0001193119), not the company. They are in the issuer's index all the same.
+- **Headcount** is not tagged in XBRL; it is the sentence "As of December 31, 2025, we had
+  approximately 16,000 full-time employees." in the 10-K (Item 1, human capital).
+- **SIC 7841** "Services-Video Tape Rental" is EDGAR's industry code for Netflix, unchanged
+  since the DVD era. Shown as filed.
+- **CEO**: Netflix has co-CEOs; both file Form 4s as "Co-CEO".

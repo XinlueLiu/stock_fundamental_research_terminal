@@ -24,6 +24,25 @@ def test_end_to_end_offline(tmp_path, monkeypatch):
     assert res.exit_code == 0 and (tmp_path / "data" / "exports" / "NFLX.csv").is_file()
 
 
+def test_phase5_commands_offline(tmp_path, monkeypatch):
+    make_home(tmp_path)
+    monkeypatch.setenv("TERMINAL_HOME", str(tmp_path))
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)  # cached documents only
+    r = CliRunner()
+    for cmd in (["fetch", "NFLX"], ["build", "NFLX"], ["filings", "NFLX", "--offline"]):
+        res = r.invoke(app, cmd)
+        assert res.exit_code == 0, res.output
+    assert "3 Form 4s" in res.output and "Network calls: 0" in res.output
+    res = r.invoke(app, ["company", "NFLX"])
+    assert res.exit_code == 0 and "Co-CEO" in res.output and "16,000" in res.output
+    res = r.invoke(app, ["position", "NFLX"])
+    assert res.exit_code == 0 and "2027-01-19" in res.output and "No portfolio/" in res.output
+    res = r.invoke(app, ["portfolio"])
+    assert res.exit_code == 1 and "No portfolio/ files" in res.output
+    res = r.invoke(app, ["report", "NFLX"])
+    assert res.exit_code == 0 and list((tmp_path / "data" / "reports").glob("NFLX-report-*.md"))
+
+
 def test_fetch_without_user_agent_or_cache(tmp_path, monkeypatch):
     make_home(tmp_path)
     (tmp_path / "data" / "cache" / "sec" / "companyfacts" / "CIK0001065280.json").unlink()

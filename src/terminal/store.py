@@ -136,17 +136,57 @@ CREATE TABLE IF NOT EXISTS treasury (
 CREATE TABLE IF NOT EXISTS decisions_log (
     ticker TEXT NOT NULL, date TEXT NOT NULL, decision TEXT NOT NULL, price REAL, reason TEXT
 );
+-- Form 4 transactions exactly as filed (shares and price on the basis of the trade date;
+-- split adjustment happens on read). One row per transaction line.
 CREATE TABLE IF NOT EXISTS insider_trades (
-    ticker TEXT NOT NULL, accession TEXT NOT NULL, date TEXT NOT NULL, insider TEXT,
-    action TEXT, shares REAL, price REAL
+    ticker       TEXT NOT NULL,
+    accession    TEXT NOT NULL,
+    line         INTEGER NOT NULL,     -- position in the filing
+    filed        TEXT NOT NULL,
+    date         TEXT NOT NULL,        -- transaction date
+    insider      TEXT NOT NULL,
+    insider_cik  TEXT,
+    role         TEXT,                 -- "Director", "Co-CEO", "10% owner", ...
+    code         TEXT NOT NULL,        -- P buy, S sale, A award, M exercise, F tax, G gift ...
+    acq_disp     TEXT,                 -- A acquired | D disposed
+    shares       REAL,
+    price        REAL,
+    owned_after  REAL,
+    direct       TEXT,                 -- D direct | I indirect
+    derivative   INTEGER NOT NULL,     -- 1 for options/RSUs (derivative table)
+    security     TEXT,
+    plan_10b5_1  INTEGER,              -- 1 when the filing marks a Rule 10b5-1 plan
+    PRIMARY KEY (ticker, accession, line)
+);
+-- The company's EDGAR filing index (submissions API), for news, print dates and Form 4s.
+CREATE TABLE IF NOT EXISTS filings (
+    ticker      TEXT NOT NULL,
+    accession   TEXT NOT NULL,
+    form        TEXT NOT NULL,
+    filed       TEXT NOT NULL,
+    report_date TEXT,
+    items       TEXT,
+    primary_doc TEXT,
+    description TEXT,
+    PRIMARY KEY (ticker, accession)
+);
+-- Values read from filing text (not XBRL), e.g. headcount from the 10-K, with the sentence.
+CREATE TABLE IF NOT EXISTS filing_text_facts (
+    ticker    TEXT NOT NULL,
+    key       TEXT NOT NULL,
+    value     REAL,
+    text      TEXT,
+    accession TEXT NOT NULL,
+    filed     TEXT NOT NULL,
+    PRIMARY KEY (ticker, key, accession)
 );
 """
 
 
-# Tables rebuilt from other data (`build`, `prices`, `treasury`). When their columns change
-# between versions they are dropped and recreated; `facts`, `restatements`, `checks_log`
-# and the logs are never dropped.
-REBUILDABLE = ("quarters", "periods", "prices", "treasury")
+# Tables rebuilt from other data (`build`, `prices`, `treasury`, `filings`). When their
+# columns change between versions they are dropped and recreated; `facts`, `restatements`,
+# `checks_log` and the logs are never dropped.
+REBUILDABLE = ("quarters", "periods", "prices", "treasury", "insider_trades", "filings")
 
 
 def _columns(conn: sqlite3.Connection, table: str) -> list[str]:

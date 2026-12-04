@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from terminal.checks import framework_checks, market, report, rules
+from terminal.checks import breadth_checks, framework_checks, market, report, rules
 from terminal.company import Company, load_company
 from terminal.config import Paths, sec_user_agent
 from terminal.normalize.build import Builder, FactIndex, load_manual_inputs, write
@@ -40,7 +40,10 @@ def fetch(ctx: Context, refresh: bool = False, client: SecClient | None = None) 
 
 
 def build(ctx: Context) -> dict:
+    from terminal.judgment.estimates import load_into_manual_inputs
+
     n_manual = load_manual_inputs(ctx.conn, ctx.company)
+    n_manual += load_into_manual_inputs(ctx.conn, ctx.ticker, ctx.company.estimates)
     result = Builder(FactIndex(ctx.conn, ctx.ticker), ctx.company).build()
     n = write(ctx.conn, ctx.ticker, result)
     from terminal.judgment.thesis import load_decisions
@@ -73,6 +76,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))
     results += framework_checks.golden_phase4(gold, valuation_view(ctx))
+    results += breadth_check_results(ctx, gold)
     run_id = report.new_run_id()
     report.log(ctx.conn, run_id, ctx.ticker, results)
     text = report.render(ctx.ticker, run_id, results)
@@ -88,6 +92,9 @@ def prices(ctx: Context, refresh: bool = False, provider=None) -> dict:
     start = date(ctx.company.config.history_start_year, 1, 1)
     bars = provider.daily(ctx.ticker, start, refresh=refresh)
     n = save_prices(ctx.conn, ctx.ticker, bars, provider.name)
+    bench = (framework(ctx).get("benchmark") or {}).get("ticker")
+    if bench and bench != ctx.ticker:  # for beta
+        save_prices(ctx.conn, bench, provider.daily(bench, start, refresh=refresh), provider.name)
     return {
         "bars": n,
         "first": bars[0].date if bars else None,
@@ -149,3 +156,180 @@ def valuation_view(ctx: Context) -> dict | None:
     if sf is None:
         return None
     return run(ctx.conn, ctx.company, sf, framework(ctx))
+
+
+def filings(
+    ctx: Context,
+    refresh_index: bool = True,
+    client: SecClient | None = None,
+    since: date | None = None,
+) -> dict:
+    """Phase 5 filings pass: the EDGAR filing index (re-fetched: it grows with each filing),
+    every Form 4 since `since` (default: `insiders.years` in framework.yaml), and the
+    headcount sentence from the latest 10-K. Filed documents are cached forever."""
+    from datetime import timedelta
+
+    from terminal.sec import filings as fl
+    from terminal.sec import form4
+
+    client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
+    cik = ctx.company.config.cik
+    payload = fl.fetch_submissions(client, cik, refresh=refresh_index)
+    rows = fl.filing_rows(payload)
+    fl.store_filings(ctx.conn, ctx.ticker, rows)
+    years = (framework(ctx).get("insiders") or {}).get("years", 3)
+    since = since or (_today() - timedelta(days=round(365.25 * years)))
+    ctx.conn.execute("DELETE FROM insider_trades WHERE ticker=?", (ctx.ticker,))
+    n_docs = n_lines = 0
+    for f in rows:
+        if f["form"] not in ("4", "4/A") or date.fromisoformat(f["filed"]) < since:
+            continue
+        body = fl.fetch_doc(client, cik, f["accession"], f["primary_doc"])
+        trades = form4.parse(body, f["accession"], f["filed"], issuer_cik=cik)
+        n_lines += form4.store(ctx.conn, ctx.ticker, trades)
+        n_docs += 1
+    tenk = next((f for f in rows if f["form"] == "10-K"), None)
+    hc = None
+    if tenk:
+        body = fl.fetch_doc(client, cik, tenk["accession"], tenk["primary_doc"])
+        hc = fl.headcount(body)
+        ctx.conn.execute(
+            "DELETE FROM filing_text_facts WHERE ticker=? AND key='headcount'", (ctx.ticker,)
+        )
+        if hc:
+            fl.store_text_fact(
+                ctx.conn, ctx.ticker, "headcount", hc[0], hc[1], tenk["accession"], tenk["filed"]
+            )
+    return {
+        "filings": len(rows),
+        "form4_docs": n_docs,
+        "insider_lines": n_lines,
+        "headcount": hc[0] if hc else None,
+        "network_calls": client.network_calls,
+        "cache_hits": client.cache_hits,
+    }
+
+
+def _today() -> date:
+    """Today, or TERMINAL_TODAY (YYYY-MM-DD) to reproduce a past run or pin tests."""
+    import os
+
+    env = os.environ.get("TERMINAL_TODAY")
+    return date.fromisoformat(env) if env else date.today()
+
+
+def company_view(ctx: Context, today: date | None = None) -> dict:
+    """Phase 5, public part: profile, estimates, insiders, news. Nothing private."""
+    from datetime import timedelta
+
+    from terminal.judgment import estimates as est
+    from terminal.judgment import news
+    from terminal.metrics import profile
+    from terminal.prices.store import adjusted
+    from terminal.sec import form4
+
+    today = today or _today()
+    rules_ = framework(ctx)
+    px = adjusted(ctx.conn, ctx.ticker)
+    price = px[-1][1] if px else None
+    ins_cfg = rules_.get("insiders") or {}
+    rows = form4.trades(ctx.conn, ctx.ticker)
+    as_of = date.fromisoformat(rows[0]["filed"]) if rows else today
+    return {
+        "profile": profile.view(ctx.conn, ctx.company, ctx.paths.sec_cache, rules_),
+        "estimates": est.view(ctx.conn, ctx.ticker, ctx.company.estimates, rules_, price, today),
+        "insiders": {
+            "summary": form4.summary(rows, max(as_of, today), ins_cfg.get("summary_days", 365)),
+            "trades": [
+                r for r in rows if date.fromisoformat(r["date"]) >= today - timedelta(days=3 * 366)
+            ],
+            "codes": form4.CODES,
+        },
+        "news": news.headlines(
+            ctx.conn,
+            ctx.ticker,
+            ctx.company.config.cik,
+            news.load_manual(ctx.paths.company_dir(ctx.ticker)),
+        ),
+    }
+
+
+def _companies(paths: Paths) -> dict:
+    out = {}
+    for d in sorted(paths.companies.iterdir()):
+        if (d / "company.yaml").is_file():
+            out[d.name] = load_company(d)
+    return out
+
+
+def portfolio_view(ctx: Context, today: date | None = None) -> dict | None:
+    from terminal.portfolio import models
+    from terminal.portfolio.view import portfolio
+
+    pf, lf = models.load(ctx.paths.portfolio)
+    return portfolio(ctx.conn, _companies(ctx.paths), pf, lf, today or _today())
+
+
+def position_view(ctx: Context, today: date | None = None, company_v: dict | None = None) -> dict:
+    """Phase 5, private part: position card, tranches, debates, calendar, tax layer and
+    the portfolio. Reads portfolio/ (git-ignored)."""
+    from terminal.judgment import position as pos
+    from terminal.portfolio import models, tax
+    from terminal.portfolio.view import last_close, splits_of
+
+    today = today or _today()
+    rules_ = framework(ctx)
+    t = ctx.ticker
+    price, _ = last_close(ctx.conn, t)
+    pf, lf = models.load(ctx.paths.portfolio)
+    port = portfolio_view(ctx, today)
+    weight = next(
+        (h["weight"] for h in (port or {}).get("holdings", []) if h["ticker"] == t),
+        0.0 if port else None,
+    )
+    taxv = wash = None
+    if lf is not None and any(x.ticker == t for x in lf.lots):
+        accts = pf.accounts if pf else []
+        taxv = tax.position(lf, accts, t, splits_of(ctx.conn, t), price, today)
+        planned = [
+            tr.not_before
+            for tr in ctx.company.thesis.tranches
+            if tr.action == "buy" and tr.status == "planned" and tr.not_before
+        ]
+        wash = tax.wash_sale(lf, accts, t, splits_of(ctx.conn, t), planned, today)
+    est_v = (company_v or {}).get("estimates")
+    return {
+        "today": today.isoformat(),
+        "price": price,
+        "card": pos.card(ctx.company, rules_, price, weight, today),
+        "debates": pos.debates(ctx.company, today),
+        "calendar": pos.calendar(ctx.conn, ctx.company, rules_, today, est_v, wash),
+        "next_print": pos.next_print(ctx.conn, t, today),
+        "tax": taxv,
+        "wash_sale": wash,
+        "portfolio": port,
+        "has_private_files": pf is not None or lf is not None,
+    }
+
+
+def breadth_check_results(ctx: Context, gold: dict | None, today: date | None = None) -> list:
+    from terminal.portfolio import models
+    from terminal.portfolio.view import splits_of
+    from terminal.sec import form4
+
+    today = today or _today()
+    comp = company_view(ctx, today)
+    pos = position_view(ctx, today, comp)
+    pf, lf = models.load(ctx.paths.portfolio)
+    out = breadth_checks.insider_checks(ctx.conn, ctx.ticker, form4.trades(ctx.conn, ctx.ticker))
+    out += breadth_checks.estimate_checks(ctx.company, comp["estimates"])
+    out += breadth_checks.lot_checks(lf, pf, [ctx.ticker], lambda t: splits_of(ctx.conn, t), today)
+    out += breadth_checks.staleness(ctx.conn, ctx.company)
+    g5 = (gold or {}).get("phase5") or {}
+    if "next_print" in g5 and g5["next_print"].get("as_of"):
+        from terminal.judgment.position import next_print
+
+        # the golden print date is a snapshot: evaluate it as of the spec's date
+        pos = pos | {"next_print": next_print(ctx.conn, ctx.ticker, g5["next_print"]["as_of"])}
+    out += breadth_checks.golden_phase5(gold, ctx.company, comp, pos)
+    return out

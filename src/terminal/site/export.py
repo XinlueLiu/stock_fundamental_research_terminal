@@ -173,7 +173,39 @@ def company_data(ctx: pipeline.Context) -> dict:
         },
         "framework": _plain(pipeline.framework_view(ctx)),
         "scenarios": _plain(pipeline.valuation_view(ctx)),
+        **_breadth(ctx),
     }
+
+
+INSIDER_FIELDS = (
+    "date",
+    "insider",
+    "role",
+    "code",
+    "acq_disp",
+    "shares_adj",
+    "price_adj",
+    "value",
+    "plan_10b5_1",
+    "accession",
+    "owned_after",
+    "split_factor",
+)
+
+
+def _breadth(ctx: pipeline.Context) -> dict:
+    """Phase 5. `company` is public (filings, your snapshots); `position` holds private
+    data (lots, weights) and is removed by export_site when publishing."""
+    comp = pipeline.company_view(ctx)
+    ins = comp["insiders"]
+    ins["trades"] = [
+        {k: t[k] for k in INSIDER_FIELDS}
+        | {"owned_after": _r((t["owned_after"] or 0) * t["split_factor"])}
+        for t in ins["trades"]
+        if not t["derivative"]
+    ]
+    pos = pipeline.position_view(ctx, company_v=comp)
+    return {"company": _plain(comp), "position": _plain(pos)}
 
 
 def _js(var: str, payload) -> str:
@@ -204,6 +236,8 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
             payload["prices"], payload["price_source"] = [], None
             payload["valuation"] = {k: {"date": []} for k in payload["valuation"]}
             payload["snapshot"] = {"reported": None, "clean": None}
+            # personal data never leaves your machine in a publishable export
+            payload["position"] = None
         path = data_dir / f"{t}.js"
         path.write_text(
             "window.TERMINAL_DATA = window.TERMINAL_DATA || {};\n"

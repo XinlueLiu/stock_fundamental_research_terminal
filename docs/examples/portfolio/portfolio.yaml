@@ -1,0 +1,15 @@
+# Copy to portfolio/portfolio.yaml (git-ignored). Example values only.
+accounts:
+  - {id: brokerage, type: taxable, name: "Brokerage"}
+  - {id: roth, type: roth, name: "Roth IRA"}       # buys here count for wash sales too
+  - {id: k401, type: 401k}
+# Holdings the terminal does not cover (funds, cash), valued by hand with a date.
+other_holdings:
+  - {ticker: VOO, value_usd: 100000, as_of: 2026-11-28, kind: fund, tier: null, correlation_group: index}
+  - {ticker: CASH, value_usd: 20000, as_of: 2026-11-28, kind: cash}
+# Fund look-through: the fund's weight in each name, from its published holdings file.
+lookthrough:
+  - fund: VOO
+    as_of: 2026-10-31
+    source: "Vanguard VOO holdings file, 2026-10-31"
+    weights: {NFLX: 0.004, META: 0.025}

@@ -51,6 +51,11 @@ class Paths:
     def framework(self) -> Path:
         return self.root / "config" / "framework.yaml"
 
+    @property
+    def portfolio(self) -> Path:
+        """Private holdings: lots.yaml and portfolio.yaml (git-ignored)."""
+        return self.root / "portfolio"
+
     def company_dir(self, ticker: str) -> Path:
         return self.companies / ticker.upper()
 

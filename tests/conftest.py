@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,19 @@ def make_home(tmp: Path) -> Paths:
     cache = tmp / "data" / "cache" / "sec" / "companyfacts"
     cache.mkdir(parents=True)
     shutil.copy(FIXTURE, cache / "CIK0001065280.json")
+    sec = ROOT / "tests" / "fixtures" / "sec"
+    shutil.copytree(sec / "submissions", tmp / "data" / "cache" / "sec" / "submissions")
+    shutil.copytree(sec / "archives", tmp / "data" / "cache" / "sec" / "archives")
     return Paths(tmp)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _pinned_today():
+    """Phase 5 views depend on today's date (windows, calendar): pin it."""
+    mp = pytest.MonkeyPatch()
+    mp.setenv("TERMINAL_TODAY", "2026-12-04")
+    yield
+    mp.undo()
 
 
 @pytest.fixture(scope="session")
@@ -34,9 +47,16 @@ def nflx(tmp_path_factory):
     ctx = pipeline.open_context(paths, "NFLX")
     fetched = pipeline.fetch(ctx)
     pipeline.build(ctx)
+    filings = pipeline.filings(ctx, refresh_index=False, since=date(2025, 1, 1))
     load_treasury_fixture(ctx)
     run_id, results, report = pipeline.check(ctx)
-    return {"ctx": ctx, "fetched": fetched, "results": results, "report": report}
+    return {
+        "ctx": ctx,
+        "fetched": fetched,
+        "filings": filings,
+        "results": results,
+        "report": report,
+    }
 
 
 def load_treasury_fixture(ctx) -> None:

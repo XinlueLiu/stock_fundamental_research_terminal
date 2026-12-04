@@ -1,0 +1,14 @@
+# Consensus estimate snapshots: what you saw, when, and where. Consensus is licensed data,
+# so the terminal never fetches it; it tracks revisions between your snapshots.
+# Every value is [C, est]. EPS means (metric eps_diluted) also feed owner EPS for quarters
+# not yet filed. Units: USD_millions for revenue, operating_income, net_income, fcf;
+# USD/shares for eps_diluted. high, low and analysts are optional.
+#
+# snapshots:
+#   - date: 2026-11-10
+#     source: "<where you read it>"
+#     values:
+#       - {metric: revenue, period: 2027FY, mean: 57000, low: 55800, high: 58400, analysts: 40, unit: USD_millions}
+#       - {metric: eps_diluted, period: 2026Q4, mean: 0.00, unit: USD/shares}
+#       - {metric: eps_diluted, period: 2027FY, mean: 0.00, unit: USD/shares}
+snapshots: []

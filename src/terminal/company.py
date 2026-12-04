@@ -10,6 +10,7 @@ import yaml
 from pydantic import BaseModel, Field, field_validator
 
 from terminal.judgment.adjustments import Adjustment
+from terminal.judgment.estimates import EstimateSnapshot
 from terminal.judgment.kpis import ManualKpi
 
 
@@ -33,6 +34,12 @@ class KpiDefinition(BaseModel):
     source: str  # where it comes from: xbrl:<concept>, manual, ...
 
 
+class Overlap(BaseModel):
+    ticker: str
+    degree: str = "partial"  # partial | high
+    note: str | None = None
+
+
 class CompanyConfig(BaseModel):
     ticker: str
     name: str
@@ -47,6 +54,9 @@ class CompanyConfig(BaseModel):
     splits: list[Split] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
     kpis: list[KpiDefinition] = Field(default_factory=list)
+    # Profile facts not in any filing, each [L] with where you got it.
+    profile: dict = Field(default_factory=dict)  # {website, ir_website, description}
+    overlaps: list[Overlap] = Field(default_factory=list)  # correlation with other holdings
 
     @property
     def coverage_start_year(self) -> int:
@@ -87,16 +97,56 @@ class Decision(BaseModel):
     reason: str
 
 
+class Debate(BaseModel):
+    id: str
+    question: str
+    resolvable: bool = True
+    settling_evidence: str | None = None
+    by: str | None = None  # "Q1 2027 print"
+    by_date: date | None = None  # when the evidence should be in
+    status: str = "open"  # open | resolved
+    resolution: str | None = None
+
+
+class Position(BaseModel):
+    """The position card's judgment part; weights come from the portfolio files."""
+
+    mode: str = "normal"  # normal | doubt
+    max_weight: float | None = None  # hard cap while in this mode (fraction, 0.04 = 4%)
+    target_weight: float | None = None
+    deadline: str | None = None  # "Q1 2027 print": doubt mode must resolve by then
+    deadline_date: date | None = None
+    entered: date | None = None
+    notes: str | None = None
+
+
+class Tranche(BaseModel):
+    id: str
+    action: str = "buy"  # buy | trim | sell
+    size: float | None = None  # portfolio weight points, 0.01 = 1%
+    price_gate: float | None = None  # buy at or below / trim or sell at or above
+    evidence_gate: str | None = None
+    evidence_met: bool | None = None  # your call; null = not judged yet
+    not_before: date | None = None  # earliest date (e.g. after a print)
+    status: str = "planned"  # planned | done | cancelled
+
+
+class Checkpoint(BaseModel):
+    date: dt.date
+    event: str
+    kind: str = "event"  # print | event | review | input
+
+
 class ThesisFile(BaseModel):
     """Filled at each review. Tripwires and premises are evaluated in Phase 3; debates,
-    position, tranches and checkpoints are stored for Phase 5."""
+    the position card, tranches and checkpoints in Phase 5."""
 
     premises: list[Premise] = Field(default_factory=list)
-    debates: list[dict] = Field(default_factory=list)
+    debates: list[Debate] = Field(default_factory=list)
     tripwires: list[Tripwire] = Field(default_factory=list)
-    position: dict | None = None
-    tranches: list[dict] = Field(default_factory=list)
-    checkpoints: list[dict] = Field(default_factory=list)
+    position: Position | None = None
+    tranches: list[Tranche] = Field(default_factory=list)
+    checkpoints: list[Checkpoint] = Field(default_factory=list)
 
 
 class Company(BaseModel):
@@ -105,6 +155,7 @@ class Company(BaseModel):
     manual_kpis: list[ManualKpi]
     thesis: ThesisFile
     decisions: list[Decision] = Field(default_factory=list)
+    estimates: list[EstimateSnapshot] = Field(default_factory=list)
 
 
 def _read_yaml(path: Path):
@@ -121,7 +172,9 @@ def load_company(company_dir: Path) -> Company:
     kpis = _read_yaml(company_dir / "manual_kpis.yaml") or []
     thesis = _read_yaml(company_dir / "thesis.yaml") or {}
     decisions = _read_yaml(company_dir / "decisions.yaml") or []
+    est = (_read_yaml(company_dir / "estimates.yaml") or {}).get("snapshots") or []
     return Company(
+        estimates=[EstimateSnapshot.model_validate(e) for e in est],
         decisions=[Decision.model_validate(d) for d in decisions],
         config=CompanyConfig.model_validate(cfg),
         adjustments=[Adjustment.model_validate(a) for a in adj],

@@ -18,7 +18,9 @@ def test_second_fetch_uses_cache_only(nflx):
 
 
 def test_every_golden_value_checked(nflx):
-    golden = [r for r in nflx["results"] if r.check == "golden" and r.period != "phase4"]
+    golden = [
+        r for r in nflx["results"] if r.check == "golden" and r.period not in ("phase4", "phase5")
+    ]
     expected = sum(
         sum(1 for k in g if k != "filing") + ("filing" in g) for g in GOLD["quarters"].values()
     ) + sum(len(g) for g in GOLD["annual"].values())
@@ -41,7 +43,9 @@ def test_phase3_golden(nflx):
     pending = [
         r
         for r in nflx["results"]
-        if r.check == "golden" and "awaiting input" in r.detail and r.period != "phase4"
+        if r.check == "golden"
+        and "awaiting input" in r.detail
+        and r.period not in ("phase4", "phase5")
     ]
     assert {r.metric for r in pending} == {"owner_eps", "fcf_to_net_income"}
     assert all(r.status == "flag" for r in pending)

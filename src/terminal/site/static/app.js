@@ -8,7 +8,7 @@ const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "5Y", "10Y", "All"];
 const RANGE_YEARS = { "1Y": 1, "5Y": 5, "10Y": 10 };
 const VIEWS = { quarterly: "Quarterly", ttm: "TTM", annual: "Annual" };
 const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
-const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", checks: "Checks" };
+const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", company: "Company", position: "Position", checks: "Checks" };
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
@@ -475,6 +475,134 @@ function renderScenarios() {
   if (V.notes.length) root.append(h("p", { class: "note" }, "Notes: " + V.notes.join("; ")));
 }
 
+// ---- company (Phase 5): profile, estimates, insiders, news --------------------------------
+function renderCompany() {
+  const root = $("#tab-company"), C = D.company; root.replaceChildren();
+  if (!C) { root.append(h("div", { class: "empty" }, "Re-export with this version to see the company tab.")); return; }
+  const P = C.profile, grid = h("div", { class: "grid" }); root.append(grid);
+  const man = P.manual || {}, hc = P.headcount, b = P.beta, pio = P.piotroski;
+  const kv = (k, v, src) => h("tr", {}, h("th", {}, k), h("td", {}, v ?? "—", src ? h("span", { class: "note" }, `  ${src}`) : ""));
+  grid.append(h("div", { class: "card" }, h("h3", {}, "Profile"),
+    h("table", {}, h("tbody", {},
+      kv("CEO", P.ceo.length ? P.ceo.map((c) => `${c.insider} (${c.role})`).join("; ") : null, "Form 4 titles"),
+      kv("Industry", P.industry ? `${P.industry} (SIC ${P.sic})` : null, "EDGAR"),
+      kv("Exchange", (P.exchanges || []).join(", ") || null),
+      kv("Headcount", hc ? `${fmtN(hc.value, 0)} (${hc.text.match(/^As of ([^,]+, \d{4})/)?.[1] || hc.filed})` : null, hc ? hc.source : "run terminal filings"),
+      kv("Beta", isNum(b.value) ? `${b.value.toFixed(2)} vs ${b.benchmark}, ${b.months} months` : `— (${b.reason})`),
+      kv("Piotroski", isNum(pio.score) ? `${pio.score} / 9 (FY${pio.year})` : `— (${pio.reason || "no data"})`),
+      kv("Website", man.website ? h("a", { href: man.website, target: "_blank", rel: "noopener" }, man.website) : null, man.website ? "[L]" : "company.yaml profile"),
+      kv("HQ", P.address || null), kv("Incorporated", P.state_of_incorporation || null), kv("Filer", P.filer_category || null))),
+    ...(man.description ? [h("p", { class: "sub" }, man.description)] : [])));
+  grid.append(h("div", { class: "card" }, h("h3", {}, `Piotroski F-score, FY${pio.year ?? "—"}`),
+    h("p", { class: "sub" }, "Nine tests on the last two fiscal years (Piotroski 2000); reported basis."),
+    table(["", "Test", "Detail"], (pio.tests || []).map((t) => [pill(t.pass === null ? "n/a" : t.pass ? "pass" : "fail"), t.test, t.detail]))));
+
+  // estimates
+  const E = C.estimates, ecard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Consensus estimates"));
+  grid.append(ecard);
+  if (!E.rows.length) ecard.append(h("div", { class: "empty" }, `No snapshots yet. Add dated snapshots to companies/${D.ticker}/estimates.yaml (source and date; consensus is licensed, so the terminal never fetches it).`));
+  else {
+    ecard.append(h("p", { class: "sub" }, `Latest snapshot ${E.latest_snapshot} (${E.age_days} days old${E.stale ? ", stale" : ""}). `,
+      E.forward_pe.map((f) => `Forward P/E ${f.period}: ${fmtX(f.pe)}`).join(" · "),
+      E.cut_chains.length ? h("span", { class: "warn" }, ` ⚠ cut chain: ${E.cut_chains.join(", ")} (dead-anchor warning)`) : ""));
+    const fmtE = (r, v) => (r.metric === "eps_diluted" ? (isNum(v) ? `$${fmtN(v)}` : "—") : fmtMoney(v));
+    ecard.append(h("div", { class: "scroll" }, table(["Metric", "Period", "Mean", "Low", "High", "Analysts", "YoY", "Revision", "Trail"],
+      E.rows.map((r) => [r.metric === "eps_diluted" ? "EPS" : r.metric.replace(/_/g, " "), r.period, h("b", {}, fmtE(r, r.mean)), fmtE(r, r.low), fmtE(r, r.high), r.analysts ?? "—",
+        fmtPct(r.yoy), r.trail.length > 1 ? h("span", { class: r.cut_chain ? "warn" : "" }, fmtPct(r.revision)) : "—",
+        r.trail.map((t) => `${t.date.slice(5)} ${fmtE(r, t.mean)}`).join(" → ")]), [2, 3, 4, 5, 6, 7])));
+  }
+
+  // insiders over price
+  const I = C.insiders, S = I.summary, icard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Insider trades (Form 4)"));
+  grid.append(icard);
+  icard.append(h("p", { class: "sub" },
+    `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`,
+    isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "", `). Plus ${S.other_lines} award, exercise, tax and gift lines.`));
+  const om = I.trades.filter((t) => t.code === "P" || t.code === "S");
+  const pts = prices(), win = windowPts(pts.map((p) => [p[0], p[1]]), state.r === "1D" || state.r === "1W" || state.r === "1M" ? "1Y" : state.r);
+  const from = win.length ? win[0][0] : null;
+  const shown = om.filter((t) => !from || parseD(t.date) >= from);
+  const el = h("div", { class: "chart" }); icard.append(el);
+  const sz = (v) => Math.max(6, Math.min(28, Math.sqrt(Math.abs(v || 0) / 1e5)));
+  const mk = (code, name, color) => {
+    const xs = shown.filter((t) => t.code === code);
+    return { type: "scatter", mode: "markers", name, x: xs.map((t) => t.date), y: xs.map((t) => t.price_adj),
+      marker: { color: css(color), size: xs.map((t) => sz(t.value)), opacity: 0.75, line: { width: 0 } },
+      text: xs.map((t) => `${t.insider} (${t.role})<br>${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)} = ${fmtMoney(t.value)}${t.plan_10b5_1 ? "<br>10b5-1 plan" : ""}`),
+      hovertemplate: "%{x}<br>%{text}<extra></extra>" };
+  };
+  const traces = [];
+  if (win.length) traces.push({ type: "scatter", mode: "lines", name: "Close", x: win.map((p) => iso(p[0])), y: win.map((p) => p[1]), line: { color: css("grey"), width: 1.5 }, hoverinfo: "skip" });
+  traces.push(mk("S", "Sales", "red"), mk("P", "Buys", "green"));
+  queueMicrotask(() => plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { tickprefix: "$", gridcolor: css("line") } }));
+  icard.append(h("p", { class: "note" }, (win.length ? "" : "No prices in this export, so trades are shown without the price line. ") +
+    "Prices and shares are on today's share basis (split-adjusted). Marker size scales with dollar value. Range follows the range buttons (1Y minimum)."));
+  icard.append(h("div", { class: "scroll" }, table(["Insider", "Role", "Sold", "Bought", "Last"],
+    S.by_insider.map((b) => [b.insider, b.role, fmtMoney(b.sold_usd), fmtMoney(b.bought_usd), b.last]), [2, 3])));
+
+  // news
+  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "News"),
+    h("p", { class: "sub" }, `The company's own 8-Ks (by item) and anything you add to companies/${D.ticker}/news.yaml. Headlines and links only.`),
+    h("div", { class: "scroll" }, table(["Date", "Publisher", "Headline"], C.news.map((n) => [n.date, n.publisher,
+      n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title])))));
+}
+
+// ---- position (Phase 5): card, tranches, debates, calendar, tax, portfolio ---------------
+function renderPosition() {
+  const root = $("#tab-position"), V = D.position; root.replaceChildren();
+  if (!V) { root.append(h("div", { class: "empty" }, "Position data is private and is left out of a publishable export (--no-prices).")); return; }
+  const grid = h("div", { class: "grid" }); root.append(grid);
+  const c = V.card;
+  const card = h("div", { class: "card" }, h("h3", {}, "Position card"));
+  grid.append(card);
+  if (!c) card.append(h("div", { class: "empty" }, `No position yet: add position and tranches to companies/${D.ticker}/thesis.yaml.`));
+  else {
+    const pct = (v, d = 1) => fmtPct(v, d, false);
+    card.append(h("p", { class: "sub" }, pill(c.mode === "doubt" ? "flag" : "ok"), ` ${c.mode} mode`, c.deadline ? ` · deadline ${c.deadline}${c.deadline_date ? ` (${c.deadline_date}, ${c.days_left} days)` : ""}` : ""),
+      table(["", "Value"], [["Weight", h("b", { class: c.over_cap ? "warn" : "" }, pct(c.weight, 2))], ["Cap in force", pct(c.cap)],
+        ["Tier " + (c.tier ?? "—") + " cap", isNum(c.tier_cap) ? pct(c.tier_cap) : "not set (config/framework.yaml)"], ["Mode cap", pct(c.mode_cap)],
+        ["Headroom", pct(c.headroom, 2)], ["Target", pct(c.target_weight)]], [1]),
+      ...(c.notes ? [h("p", { class: "note" }, c.notes)] : []));
+    if (c.tranches.length) card.append(h("h4", {}, "Tranches"), table(["", "Tranche", "Size", "Price gate", "Evidence gate", "Not before"],
+      c.tranches.map((t) => [pill(t.status === "planned" ? (t.ready ? "pass" : "flag") : t.status), `${t.id} (${t.action})`, pct(t.size),
+        isNum(t.price_gate) ? `${t.action === "buy" ? "≤" : "≥"} $${fmtN(t.price_gate)} ${t.price_ok === null ? "" : t.price_ok ? "✓" : "✗"}` : "—",
+        `${t.evidence_gate || "—"} ${t.evidence_met === null ? "(not judged)" : t.evidence_met ? "✓" : "✗"}`, t.not_before || "—"]), [2]));
+    const waiting = c.rule_48h.filter((d) => d.waiting);
+    if (waiting.length) card.append(h("p", { class: "warn" }, `${c.wait_hours}-hour rule: ` + waiting.map((d) => `${d.decision} (${d.date}) executes from ${d.earliest_execution}`).join("; ")));
+  }
+  grid.append(h("div", { class: "card" }, h("h3", {}, "Checkpoint calendar"),
+    V.calendar.length ? table(["Date", "Event", "Source"], V.calendar.map((e) => [h("b", { style: "white-space:nowrap" }, e.date), [e.event, e.status ? " " : "", e.status ? pill(e.status) : ""], h("span", { class: "note" }, e.source)]))
+      : h("div", { class: "empty" }, "Nothing scheduled.")));
+  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Key debates"),
+    V.debates.length ? table(["", "Debate", "Resolvable", "Settling evidence", "By"], V.debates.map((d) => [pill(d.past_due ? "fail" : d.status === "resolved" ? "pass" : "flag"),
+      [h("b", {}, d.id), `: ${d.question}`, d.resolution ? h("div", { class: "note" }, d.resolution) : ""], d.resolvable ? "yes" : "no", d.settling_evidence || "—", d.by || d.by_date || "—"]))
+      : h("div", { class: "empty" }, `No debates yet: add them to companies/${D.ticker}/thesis.yaml.`)));
+  const T = V.tax, W = V.wash_sale, tcard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Tax lots and wash-sale window"));
+  grid.append(tcard);
+  if (!T) tcard.append(h("div", { class: "empty" }, V.has_private_files ? `No ${D.ticker} lots in portfolio/lots.yaml.` : "No portfolio/lots.yaml yet (private, git-ignored). See docs/examples/portfolio/."));
+  else {
+    tcard.append(h("p", { class: "sub" }, `${fmtN(T.shares, 2)} shares, cost ${fmtMoney(T.cost)}, value ${fmtMoney(T.value)}: `, h("b", { class: cls(T.pl) }, `${fmtMoney(T.pl)} (${fmtPct(T.pl_pct)})`),
+      isNum(T.harvestable_loss) && T.harvestable_loss < 0 ? ` · harvestable loss in taxable accounts ${fmtMoney(T.harvestable_loss)}` : ""));
+    tcard.append(h("div", { class: "scroll" }, table(["Lot", "Account", "Bought", "Shares", "Cost / sh", "Value", "P/L", "Term"],
+      T.lots.map((r) => [r.id, `${r.account} (${r.account_type})`, r.date, fmtN(r.shares, 2), `$${fmtN(r.cost_per_share)}`, fmtMoney(r.value), h("span", { class: cls(r.pl) }, fmtPct(r.pl_pct)), r.term === "short" ? `short (long on ${r.long_term_on})` : "long"]), [3, 4, 5, 6])));
+    tcard.append(h("p", { class: W.window ? "" : "warn" }, h("b", {}, "Clean loss sale: "),
+      W.window ? `${W.window[0]} to ${W.window[1]}` : "no clean window left this year",
+      ` (last buy ${W.last_buy || "—"}; next planned buy ${W.next_planned_buy || "none"}; harvest by ${W.harvest_by}). `, h("span", { class: "note" }, W.note)));
+    for (const x of W.wash_sales) tcard.append(h("p", { class: "warn" }, `Wash sale: ${x.sale} on ${x.date} (loss ${fmtMoney(x.loss)}) replaced by ${x.replacements.map((r) => `${r.lot} in ${r.account}${r.permanent ? " (loss lost for good)" : ""}`).join(", ")}.`));
+  }
+  const PF = V.portfolio, pcard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Portfolio"));
+  grid.append(pcard);
+  if (!PF) { pcard.append(h("div", { class: "empty" }, "No portfolio/ files yet.")); return; }
+  const pel = h("div", { class: "chart" });
+  pcard.append(h("p", { class: "sub" }, `${fmtMoney(PF.total)} on ${PF.as_of}. By tier: ${Object.entries(PF.by_tier).map(([k, w]) => `${k} ${fmtPct(w, 1, false)}`).join(", ")}. By correlation group: ${Object.entries(PF.by_group).map(([k, w]) => `${k} ${fmtPct(w, 1, false)}`).join(", ")}.`), pel,
+    h("div", { class: "scroll" }, table(["Holding", "Kind", "Value", "Weight", "Tier", "Group", "P/L"], PF.holdings.map((x) => [h("b", {}, x.ticker), x.kind, fmtMoney(x.value), fmtPct(x.weight, 2, false), x.tier ?? "—", x.correlation_group || "—", fmtPct(x.pl_pct)]), [2, 3, 6])));
+  queueMicrotask(() => plot(pel, [{ type: "bar", orientation: "h", y: PF.lookthrough.slice(0, 12).map((x) => x.ticker).reverse(), x: PF.lookthrough.slice(0, 12).map((x) => x.direct * 100).reverse(), name: "Direct", marker: { color: css("accent") } },
+    ...[...new Set(PF.lookthrough.flatMap((x) => Object.keys(x.via)))].map((f, i) => ({ type: "bar", orientation: "h", name: `via ${f}`, y: PF.lookthrough.slice(0, 12).map((x) => x.ticker).reverse(), x: PF.lookthrough.slice(0, 12).map((x) => (x.via[f] || 0) * 100).reverse(), marker: { color: css(["orange", "green", "grey"][i % 3]) } }))],
+  { barmode: "stack", showlegend: true, hovermode: "y unified", xaxis: { ticksuffix: "%", gridcolor: css("line") }, yaxis: { automargin: true } }));
+  if (PF.lookthrough_sources.length) pcard.append(h("p", { class: "note" }, "Look-through: " + PF.lookthrough_sources.map((s) => `${s.fund} from ${s.source} (${s.as_of})`).join("; ")));
+  if (PF.overlaps.length) pcard.append(h("p", { class: "note" }, "Overlaps: " + PF.overlaps.map((o) => `${o.ticker} ~ ${o.with} (${o.degree})${o.note ? ": " + o.note : ""}`).join("; ")));
+}
+
 // ---- checks ---------------------------------------------------------------------------
 function renderChecks() {
   const root = $("#tab-checks"), C = D.checks; root.replaceChildren();
@@ -520,7 +648,7 @@ function loadCompany(t) {
 async function render() {
   if (!D || D.ticker !== state.t) D = await loadCompany(state.t);
   renderControls(); renderHeader();
-  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, checks: renderChecks })[state.tab]();
+  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, company: renderCompany, position: renderPosition, checks: renderChecks })[state.tab]();
   const M = window.TERMINAL_MANIFEST;
   $("#footer").textContent = `Data exported ${M.generated} by terminal site. Filings: SEC XBRL. Treasury: FRED DGS10.`
     + (D.price_source ? ` Prices: ${D.price_source}.` : " No prices in this export.");

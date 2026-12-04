@@ -28,6 +28,11 @@ Market data (Phase 2):
 | owner_eps_rebuild | Where a one-off is removed, owner net income / diluted shares equals owner EPS (two independent paths) | fail ($0.01) |
 | buyback_price | Average buyback price (cash paid / shares repurchased) within the quarter's split-adjusted closing range, 10% margin (cash timing) | flag |
 | golden (phase 3) | Spec values: Q3 2026 buybacks, average price, % of FCF, diluted share change; trend tripwire readings and status. Entries marked `pending` in the golden file wait for an input from Lue and report as flags; they are never back-solved | per-value tolerance in the golden file |
+| insider_values / insider_price | Form 4 shares and prices are non-negative (fail); open-market prices within 10% of the day's split-adjusted close (flag) | fail / flag |
+| estimate_values / estimate_staleness / estimate_cut_chain | Low <= mean <= high and analysts >= 1 (fail); latest snapshot older than 45 days, or a cut chain (flag) | fail / flag |
+| lots | Lots have valid dates, shares and costs, every sale is covered by its lots (fail); unknown account (flag) | fail / flag |
+| staleness | An [est] manual input for a period that is now filed | flag |
+| golden (phase 5) | Next print about 2027-01-19 (as of 2026-11-22), NFLX correlation group; doubt-mode cap, position loss, last clean trim, FY27 revenue revision and debates are `pending` your inputs | per-value tolerance |
 | golden (phase 4) | Spec Nov 10 values: base IRR at 20x, re-rating IRR at 18x, 15% entry prices, trim and sell-most lines, reverse DCF at 10%, EPS-flat stress, base FY31 owner EPS. Lines need DGS10 on the as-of date (or within 10 days before); without it they report as flags. `pending` entries are flags until Lue's inputs arrive | per-value tolerance in the golden file |
 
 De-cumulation across filing vintages: when the YTD difference disagrees with the tagged

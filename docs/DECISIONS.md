@@ -129,3 +129,32 @@ Each entry: the decision, why, and what would change it.
     pending until Lue confirms the Treasury and rounding used, with no tolerance loosened.
     The site's Scenarios tab allows what-if edits that recompute in the browser and are
     never saved.
+33. **Phase 5 data comes from EDGAR or from you, never from a feed.** Insider trades are read
+    from each Form 4's filed XML; news is the company's own 8-Ks labelled by item number
+    (headlines and links only) plus `news.yaml`; the next print is 52 weeks after the same
+    quarter's 8-K Item 2.02 ([est]). Consensus is licensed, so `estimates.yaml` holds your
+    dated snapshots, and EPS means there also feed owner EPS for open quarters (no need to
+    repeat them in manual_kpis.yaml).
+34. **Cut chain** = `cut_chain_min` (2) consecutive lower means for the same metric and
+    period, ending at the latest snapshot; it raises the dead-anchor warning. A snapshot
+    older than `max_age_days` (45) is flagged stale.
+35. **Beta** is on monthly price returns (no dividends) against SPY over up to 60 months,
+    with at least 24; the benchmark's closes come from the same price provider. **Piotroski**
+    uses the reported basis, opening-year total assets as the denominator (as in the paper),
+    long-term debt over average assets for leverage, and diluted weighted-average shares
+    (split-adjusted) for dilution.
+36. **Private data stays out of git and out of anything publishable.** Lots and the
+    portfolio live in `portfolio/` (git-ignored; templates in docs/examples/portfolio/).
+    `terminal site --no-prices` drops the whole Position tab. The repo stays private
+    either way.
+37. **Wash-sale window**: buys in every account count, Roth included; a loss sale is clean
+    from 31 days after the last buy to 31 days before the next planned buy (a buy tranche's
+    `not_before`), and harvesting for the year ends Dec 31. A past loss sale with a buy
+    within 30 days is flagged; a Roth replacement makes the loss permanent (Rev. Rul.
+    2008-5). Options and a spouse's accounts are not tracked.
+38. **Position caps**: the cap in force is the lower of the tier cap (framework.yaml, not set
+    yet) and the mode cap (thesis.yaml, e.g. doubt mode 4%). A buy tranche is ready when its
+    price gate, your evidence call and its `not_before` date are all met; the 48-hour rule
+    shows when a logged buy/add/trim/sell decision may execute.
+39. **TERMINAL_TODAY** pins "today" for date windows, so a past run can be reproduced and
+    tests stay deterministic.

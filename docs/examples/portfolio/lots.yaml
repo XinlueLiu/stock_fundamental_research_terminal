@@ -1,0 +1,8 @@
+# Copy to portfolio/lots.yaml (git-ignored). Example values only.
+# Shares and prices as traded (pre-split trades on the old basis; splits are applied on read).
+lots:
+  - {id: nflx-1, ticker: NFLX, account: brokerage, date: 2025-06-02, shares: 10, cost_per_share: 1200.00}
+  - {id: nflx-2, ticker: NFLX, account: roth, date: 2026-02-03, shares: 50, cost_per_share: 85.00}
+sales: []
+#  - {id: s1, ticker: NFLX, account: brokerage, date: 2026-12-10, shares: 20, price: 64.00,
+#     lots: [{lot: nflx-1, shares: 2}]}   # lots: optional, default FIFO in the account

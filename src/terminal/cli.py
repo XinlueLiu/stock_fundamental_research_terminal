@@ -298,7 +298,8 @@ def treasury(refresh: bool = typer.Option(False, help="Re-download from FRED."))
 @app.command()
 def update(ticker: str = typer.Argument(None, help="One company; default: all.")):
     """The once-a-day job, scheduled for 1:05 PM Pacific (after the 4:00 PM ET close):
-    refresh the latest closes and the Treasury yield, then re-run the checks. SEC filings
+    refresh the latest closes, the Treasury yield and the EDGAR filing index (new Form 4s
+    and 8-Ks), then re-run the checks. SEC filings
     are refreshed with `fetch --refresh` after a new 10-Q or 10-K."""
     tickers = (
         [ticker.upper()]
@@ -309,6 +310,7 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
     failed = False
     for t in tickers:
         prices(t, refresh=True)
+        filings(t, False)  # new Form 4s and 8-Ks (one index call; filed documents are cached)
         try:
             check(t)
         except typer.Exit as e:
@@ -497,6 +499,290 @@ def decide(
 
 
 @app.command()
+def filings(
+    ticker: str,
+    offline: bool = typer.Option(False, help="Use the cached filing index; no network."),
+):
+    """Phase 5: EDGAR filing index, Form 4 insider trades and the 10-K headcount."""
+    ctx = _ctx(ticker)
+    try:
+        r = pipeline.filings(ctx, refresh_index=not offline)
+    except SecAccessError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(2) from e
+    typer.echo(
+        f"{ctx.ticker}: {r['filings']} filings indexed, {r['form4_docs']} Form 4s "
+        f"({r['insider_lines']} lines), headcount {r['headcount'] or '—'}. "
+        f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
+    )
+
+
+_MET = {True: "met", False: "not met", None: "n/a"}
+_JUDGED = {True: "met", False: "not met", None: "not judged"}
+
+
+def _money(v, d=0):
+    return "—" if v is None else f"${v:,.{d}f}"
+
+
+@app.command()
+def company(ticker: str):
+    """Phase 5: profile, consensus estimates and revisions, insider trades, news."""
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    c = pipeline.company_view(ctx)
+    echo = typer.echo
+    p = c["profile"]
+    echo(f"{p['name']} ({ctx.ticker}), CIK {p['cik']}")
+    echo(
+        f"  Industry (SIC {p.get('sic') or '—'}): {p.get('industry') or '—'}; "
+        f"{', '.join(p.get('exchanges') or []) or '—'}; {p.get('filer_category') or ''}"
+    )
+    echo(
+        "  CEO: "
+        + (
+            ", ".join(f"{o['insider']} ({o['role']})" for o in p["ceo"])
+            or "—" + " (run `terminal filings` for Form 4 roles)"
+        )
+    )
+    hc = p["headcount"]
+    echo(
+        f'  Headcount: {hc["value"]:,.0f} ({hc["source"]}: "{hc["text"]}")'
+        if hc
+        else "  Headcount: — (run `terminal filings`)"
+    )
+    for k in ("website", "ir_website"):
+        if p["manual"].get(k):
+            echo(f"  {k}: {p['manual'][k]} [L]")
+    b = p["beta"]
+    echo(
+        f"  Beta vs {b['benchmark']}: {b['value']:.2f} over {b['months']} months"
+        if b["value"] is not None
+        else f"  Beta: — ({b['reason']})"
+    )
+    pio = p["piotroski"]
+    echo(
+        f"  Piotroski F-score FY{pio['year']}: "
+        + (f"{pio['score']}/9" if pio["score"] is not None else f"— ({pio['reason']})")
+    )
+    for t in pio["tests"]:
+        mark = {True: "pass", False: "fail", None: "n/a"}[t["pass"]]
+        echo(f"    {mark:4}  {t['test']}: {t['detail']}")
+    e = c["estimates"]
+    echo(
+        f"\nConsensus snapshots: {e['snapshots']}"
+        + (
+            f", latest {e['latest_snapshot']} ({e['age_days']} days"
+            + (", STALE" if e["stale"] else "")
+            + ")"
+            if e["latest_snapshot"]
+            else " (add companies/" + ctx.ticker + "/estimates.yaml)"
+        )
+    )
+    for r in e["rows"]:
+        echo(
+            f"  {r['metric']} {r['period']}: mean {r['mean']:,.2f}"
+            + (
+                f" (range {r['low']:,.2f} to {r['high']:,.2f})"
+                if r["low"] is not None and r["high"] is not None
+                else ""
+            )
+            + (f", {r['analysts']} analysts" if r["analysts"] else "")
+            + (f", YoY {_pct(r['yoy'])}" if r["yoy"] is not None else "")
+            + (
+                f", revised {_pct(r['revision'])} since {r['first_date']}"
+                if len(r["trail"]) > 1
+                else ""
+            )
+            + (" [CUT CHAIN: dead-anchor warning]" if r["cut_chain"] else "")
+        )
+    for f in e["forward_pe"]:
+        echo(f"  Forward P/E {f['period']}: " + (f"{f['pe']:.1f}x" if f["pe"] else "—"))
+    s = c["insiders"]["summary"]
+    echo(f"\nInsiders, open market, {s['since']} to {s['as_of']}:")
+    for k in ("buys", "sells"):
+        x = s[k]
+        echo(
+            f"  {k}: {x['transactions']} lines by {x['insiders']} insiders, "
+            f"{x['shares']:,.0f} shares, {_money(x['value_usd'])}"
+            + (
+                f", {x['plan_10b5_1_share']:.0%} under 10b5-1 plans"
+                if x["plan_10b5_1_share"] is not None
+                else ""
+            )
+        )
+    for b in s["by_insider"][:8]:
+        echo(
+            f"    {b['insider']} ({b['role']}): sold {_money(b['sold_usd'])}, "
+            f"bought {_money(b['bought_usd'])}, last {b['last']}"
+        )
+    echo(f"  plus {s['other_lines']} award, exercise, tax and gift lines")
+    echo("\nNews (latest 10):")
+    for n in c["news"][:10]:
+        echo(f"  {n['date']}  {n['publisher']}: {n['title']}  {n['url'] or ''}")
+
+
+@app.command()
+def position(ticker: str):
+    """Phase 5: position card, tranches, debates, checkpoint calendar, tax lots."""
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    v = pipeline.position_view(ctx, company_v=pipeline.company_view(ctx))
+    echo = typer.echo
+    c = v["card"]
+    if c:
+        echo(
+            f"{ctx.ticker} position: {c['mode']} mode; tier {c['tier']}; cap "
+            + (f"{c['cap']:.1%}" if c["cap"] is not None else "— (no tier cap set)")
+            + "; weight "
+            + (f"{c['weight']:.2%}" if c["weight"] is not None else "— (no portfolio files)")
+            + (f"; headroom {c['headroom']:.2%}" if c["headroom"] is not None else "")
+            + (" OVER CAP" if c["over_cap"] else "")
+        )
+        if c["deadline"]:
+            echo(
+                f"  Deadline: {c['deadline']}"
+                + (f" ({c['deadline_date']}, {c['days_left']} days)" if c["deadline_date"] else "")
+            )
+        for t in c["tranches"]:
+            echo(
+                f"  Tranche {t['id']} {t['action']} {t['size'] or ''}: price gate "
+                f"{t['price_gate'] or '—'} ({_MET[t['price_ok']]}), "
+                f"evidence: {t['evidence_gate'] or '—'} ({_JUDGED[t['evidence_met']]})"
+                + (f", not before {t['not_before']}" if t["not_before"] else "")
+                + (" -> READY" if t["ready"] else "")
+                + (" (would exceed cap)" if t["over_cap"] else "")
+            )
+        for d in c["rule_48h"]:
+            if d["waiting"]:
+                echo(
+                    f"  48-hour rule: {d['decision']} on {d['date']} executes from "
+                    f"{d['earliest_execution']}"
+                )
+    else:
+        echo(f"{ctx.ticker}: no position card yet (thesis.yaml `position` and `tranches`).")
+    for d in v["debates"]:
+        echo(
+            f"  Debate {d['id']}: {d['question']} [{d['status']}"
+            + (", resolvable" if d["resolvable"] else ", not resolvable")
+            + (f", by {d['by']}" if d["by"] else "")
+            + (", OVERDUE" if d["past_due"] else "")
+            + "]"
+        )
+    t = v["tax"]
+    if t:
+        echo(
+            f"\nLots: {t['shares']:,.2f} shares, cost {_money(t['cost'])}, "
+            f"value {_money(t['value'])}"
+            f", P/L {_pct(t['pl_pct'])}"
+        )
+        for r in t["lots"]:
+            echo(
+                f"  {r['id']} {r['account']} ({r['account_type']}) {r['date']}: "
+                f"{r['shares']:,.2f} @ "
+                f"{r['cost_per_share']:,.2f} -> {_pct(r['pl_pct'])} ({r['term']} term)"
+            )
+        w = v["wash_sale"]
+        echo(
+            f"  Wash-sale: last buy {w['last_buy'] or '—'}, "
+            f"next planned buy {w['next_planned_buy'] or '—'}; "
+            + (
+                f"clean loss sale window {w['window'][0]} to {w['window'][1]}"
+                if w["window"]
+                else "no clean window this year"
+            )
+        )
+        for x in w["wash_sales"]:
+            echo(
+                f"  WASH SALE: {x['sale']} on {x['date']}, loss {_money(x['loss'])}, replaced by "
+                + ", ".join(
+                    f"{r['lot']} ({r['account']}{', permanent' if r['permanent'] else ''})"
+                    for r in x["replacements"]
+                )
+            )
+    elif not v["has_private_files"]:
+        echo("\nNo portfolio/ files (lots.yaml, portfolio.yaml): tax layer and weights are off.")
+    echo("\nCalendar:")
+    for e in v["calendar"]:
+        echo(
+            f"  {e['date']}  {e['event']}"
+            + (f" [{e['status']}]" if e["status"] else "")
+            + f"  ({e['source']})"
+        )
+
+
+@app.command()
+def portfolio():
+    """Phase 5: weights by tier and correlation group, fund look-through."""
+    ctx = _ctx(_any_ticker())
+    v = pipeline.portfolio_view(ctx)
+    echo = typer.echo
+    if v is None:
+        echo("No portfolio/ files yet (portfolio.yaml, lots.yaml). See docs/examples/portfolio/.")
+        raise typer.Exit(1)
+    echo(f"Portfolio {v['as_of']}: {_money(v['total'])}")
+    for h in v["holdings"]:
+        echo(
+            f"  {h['ticker']:6} {h['kind']:5} {_money(h['value']):>14} {h['weight'] or 0:7.2%}"
+            f"  tier {h['tier'] or '—'}  {h['correlation_group'] or '—'}"
+        )
+    echo("By tier: " + ", ".join(f"{k} {w:.1%}" for k, w in v["by_tier"].items()))
+    echo("By correlation group: " + ", ".join(f"{k} {w:.1%}" for k, w in v["by_group"].items()))
+    if v["lookthrough"]:
+        echo("Look-through (direct + via funds):")
+        for x in v["lookthrough"][:15]:
+            echo(
+                f"  {x['ticker']:6} {x['total']:.2%} (direct {x['direct']:.2%}"
+                + "".join(f", via {f} {w:.2%}" for f, w in x["via"].items())
+                + ")"
+            )
+    for o in v["overlaps"]:
+        echo(f"  Overlap: {o['ticker']} ~ {o['with']} ({o['degree']}) {o['note'] or ''}")
+    for n in v["notes"]:
+        echo(f"  note: {n}")
+
+
+@app.command("report")
+def report_cmd(
+    ticker: str,
+    out: Path = typer.Option(None, help="Output file; default data/reports/<T>-report-<date>.md"),
+):
+    """Phase 5: write the research report skeleton with every computed number filled in."""
+    from datetime import date
+
+    from terminal import reportgen
+    from terminal.site.export import _plain
+
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    comp = pipeline.company_view(ctx)
+    run = report.latest_run(ctx.conn, ctx.ticker) or []
+    fails = sum(r.status == "fail" for r in run)
+    checks = {
+        "status": "not run" if not run else ("PASS" if not fails else "FAIL"),
+        "run_id": ctx.conn.execute(
+            "SELECT MAX(run_id) FROM checks_log WHERE ticker=?", (ctx.ticker,)
+        ).fetchone()[0],
+        "fails": fails,
+        "flags": sum(r.status == "flag" for r in run),
+    }
+    text = reportgen.render(
+        ctx.ticker,
+        ctx.company.config.name,
+        _plain(pipeline.framework_view(ctx)),
+        _plain(pipeline.valuation_view(ctx)),
+        _plain(comp),
+        _plain(pipeline.position_view(ctx, company_v=comp)),
+        checks,
+        date.today(),
+    )
+    out = out or ctx.paths.reports / f"{ctx.ticker}-report-{date.today().isoformat()}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    typer.echo(f"Report written to {out}")
+
+
+@app.command()
 def site(
     ticker: str = typer.Argument(None, help="One company; default: all built companies."),
     out: Path = typer.Option(None, help="Output folder; default data/site."),
@@ -552,6 +838,7 @@ def run(ticker: str, refresh: bool = typer.Option(False)):
 
     fetch(ticker, refresh)
     build(ticker)
+    filings(ticker, False)
     treasury(refresh)
     if api_key():
         prices(ticker, refresh)

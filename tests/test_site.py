@@ -42,6 +42,8 @@ def test_no_prices_mode_strips_licensed_data(market_home, tmp_path):
     assert d["prices"] == [] and d["price_source"] is None
     assert d["snapshot"] == {"reported": None, "clean": None}
     assert all(v == {"date": []} for v in d["valuation"].values())
+    assert d["position"] is None  # lots, weights and the position card stay private
+    assert d["company"]["profile"]["name"] == "Netflix, Inc."  # filings-based data stays
 
 
 def test_held_values_export_as_null(market_home, tmp_path):

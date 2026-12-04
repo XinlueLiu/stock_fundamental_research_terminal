@@ -174,6 +174,23 @@ FILED_METRICS: dict[str, MetricDef] = {
             "cashflow",
             ("PaymentsOfDividends", "PaymentsOfDividendsCommonStock"),
         ),
+        MetricDef("total_assets", "Total assets", "instant", "USD", "balance", ("Assets",)),
+        MetricDef(
+            "current_assets",
+            "Current assets",
+            "instant",
+            "USD",
+            "balance",
+            ("AssetsCurrent",),
+        ),
+        MetricDef(
+            "current_liabilities",
+            "Current liabilities",
+            "instant",
+            "USD",
+            "balance",
+            ("LiabilitiesCurrent",),
+        ),
         MetricDef(
             "stockholders_equity",
             "Stockholders' equity",

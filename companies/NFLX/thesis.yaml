@@ -1,5 +1,6 @@
 # Thesis file: filled at each review. Tripwires and premises are evaluated by
-# `terminal framework` and the dashboard's Framework tab.
+# `terminal framework`; the position card, tranches, debates and checkpoints by
+# `terminal position` and the site's Position tab.
 #
 # tripwires:   fire when the latest reading of `metric` satisfies `comparison threshold`.
 #   metric is a stored metric (revenue, operating_income, fcf, sbc, owner_eps, ...),
@@ -9,9 +10,19 @@
 # premises:    contradicted_by lists tripwire ids; a fired tripwire flags a contradiction.
 #   - {id: pricing-power, text: "...", status: holding, evidence: "...",
 #      contradicted_by: [rev-growth-floor], last_reviewed: 2026-11-22}
+# debates:     - {id: ads-scale, question: "...", resolvable: true,
+#                 settling_evidence: "...", by: "Q1 2027 print", by_date: 2027-04-16,
+#                 status: open}
+# position:    {mode: doubt, max_weight: 0.04, target_weight: null,
+#               deadline: "Q1 2027 print", deadline_date: 2027-04-16, entered: 2026-11-22}
+#   max_weight is a fraction (0.04 = 4%). Tier caps live in config/framework.yaml.
+# tranches:    - {id: t1, action: buy, size: 0.01, price_gate: 55.0,
+#                 evidence_gate: "...", evidence_met: null, not_before: 2027-01-20}
+#   A buy tranche's not_before also sets the wash-sale "last clean trim" date.
+# checkpoints: - {date: 2027-01-19, event: "Q4 2026 print", kind: print}
 premises: []
-debates: []       # - {id, question, resolvable, settling_evidence, by}   (Phase 5)
+debates: []
 tripwires: []
-position: null    # {tier_cap, weight, target_size, mode}                (Phase 5)
-tranches: []      # - {price, evidence_gate, size}                       (Phase 5)
-checkpoints: []   # - {date, event}                                      (Phase 5)
+position: null
+tranches: []
+checkpoints: []

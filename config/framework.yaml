@@ -21,3 +21,28 @@ trend_tripwire:
   metric: revenue
   quarters: 3
   min_total_points: 5.0
+
+# ---- Phase 5 ------------------------------------------------------------------------------
+# Insider trades: Form 4 filings from the last `years` years are read.
+insiders:
+  years: 3
+  summary_days: 365
+
+# Benchmark for beta (daily closes from the same price provider). Beta is computed on
+# monthly price returns (no dividends) over `beta_months` months, at least 24 needed.
+benchmark:
+  ticker: SPY
+  beta_months: 60
+
+# Estimate snapshots (companies/<T>/estimates.yaml): a cut chain is `cut_chain_min`
+# consecutive lower means for the same metric and period (dead-anchor warning). A snapshot
+# older than `max_age_days` is stale.
+estimates:
+  cut_chain_min: 2
+  max_age_days: 45
+
+# Position rules. Tier caps are the most a position may weigh (fraction of the portfolio);
+# null means "not set yet". Doubt mode and its cap live in each thesis.yaml `position`.
+position:
+  tier_caps: {1: null, 2: null, 3: null}
+  wait_hours: 48         # the 48-hour rule: an add/trim/sell decision executes no sooner

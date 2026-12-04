@@ -52,6 +52,11 @@ uv run terminal dashboard             # same, then open data/site/index.html in 
 uv run terminal framework NFLX        # Phase 3: owner EPS, gates, spread, buybacks, tripwires
 uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."   # decision log
 uv run terminal value NFLX            # Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress
+uv run terminal filings NFLX          # Phase 5: EDGAR index, Form 4 insider trades, 10-K headcount
+uv run terminal company NFLX          # profile, Piotroski, beta, consensus revisions, insiders, news
+uv run terminal position NFLX         # position card, tranches, debates, calendar, tax lots, wash sales
+uv run terminal portfolio             # weights by tier and correlation group, fund look-through
+uv run terminal report NFLX           # Markdown report: numbers filled in, judgment left to write
 ```
 
 ## Dashboard
@@ -94,6 +99,12 @@ The site has:
   test, probability-weighted IRR, the 15% entry / trim / sell-most price lines, reverse DCF
   and stress cases. Edit entry, Treasury or a scenario's EPS for a quick what-if; it
   recomputes in the browser, is labelled as a what-if, and is never saved.
+- **Company** (Phase 5): profile from filings (CEO from Form 4 titles, 10-K headcount, SIC),
+  beta, Piotroski F-score, consensus snapshots with revisions and cut-chain warnings,
+  insider buys and sells over the price chart, and news (8-Ks plus `news.yaml`).
+- **Position** (Phase 5, private): position card (mode, caps, weight, tranches, 48-hour
+  rule), key debates, the checkpoint calendar, tax lots with the wash-sale window, and the
+  portfolio by tier, correlation group and fund look-through. Left out of `--no-prices`.
 - **Checks**: the latest check report.
 
 ## Daily update at 1:05 PM Pacific
@@ -126,7 +137,10 @@ uv run ruff check .
 ## Layout
 
 - `companies/<TICKER>/` – your judgment: `company.yaml`, `adjustments.yaml`,
-  `manual_kpis.yaml`, `thesis.yaml`, `decisions.yaml`, `scenarios.yaml`
+  `manual_kpis.yaml`, `thesis.yaml`, `decisions.yaml`, `scenarios.yaml`, `estimates.yaml`,
+  optional `news.yaml`
+- `portfolio/` – private, git-ignored: `lots.yaml` and `portfolio.yaml` (templates in
+  `docs/examples/portfolio/`)
 - `src/terminal/sec/` – SEC client (User-Agent, 10 req/s, disk cache) and fact loader
 - `src/terminal/normalize/` – fiscal calendar, de-cumulation, splits, metric-to-tag map
 - `src/terminal/judgment/` – adjustments (clean view) and manual KPIs
@@ -136,6 +150,9 @@ uv run ruff check .
 - `src/terminal/metrics/` also holds `growth.py` (YoY, CAGR, ranges) and `valuation.py`
   (point-in-time multiples)
 - `src/terminal/valuation/` – Phase 4 scenario engine (IRR, caps, lines, reverse DCF, stress)
+- `src/terminal/sec/filings.py`, `form4.py` – EDGAR index, archive documents, Form 4 parser
+- `src/terminal/portfolio/` – lots, tax layer (wash sales), portfolio view
+- `src/terminal/reportgen.py` – the research report generator
 - `src/terminal/site/` – site export and the static HTML/CSS/JS in `static/`
 - `tests/golden/nflx.yaml` – frozen golden values
 - `docs/` – `DATA_NOTES.md` (quirks), `DECISIONS.md` (choices), `CHECKS.md` (checks)
