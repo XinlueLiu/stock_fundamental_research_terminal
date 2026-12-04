@@ -217,10 +217,51 @@ function layout(extra = {}) {
     showlegend: false, hovermode: "x unified",
   }, extra);
 }
-const CONFIG = { displayModeBar: false, responsive: true };
+// showTips: false turns off Plotly's "Double-click to zoom back out" tip; each chart gets a
+// visible Reset zoom button in its top-right corner instead (only shown while zoomed).
+const CONFIG = { displayModeBar: false, responsive: true, showTips: false };
 // Category axis for fiscal periods: horizontal labels, thinned so they never overlap.
 const CAT = () => ({ type: "category", tickangle: 0, nticks: 8, automargin: true, linecolor: css("line") });
-function plot(el, traces, lay) { Plotly.react(el, traces, layout(lay), CONFIG); }
+function setZoomed(el, on) { if (el._plotwrap) el._plotwrap.classList.toggle("zoomed", on); }
+function resetZoom(el) {
+  const upd = {};
+  for (const b of el._baseAxes || []) {
+    if (b.autorange) upd[`${b.axis}.autorange`] = true;
+    else if (b.range) upd[`${b.axis}.range`] = b.range;
+  }
+  if (!Object.keys(upd).length) return;
+  Plotly.relayout(el, upd).then(() => setZoomed(el, false));
+}
+function hookChart(el) {
+  if (el._plotwrap || !el.parentNode) return;
+  const wrap = h("div", { class: "plotwrap" });
+  el.parentNode.insertBefore(wrap, el);
+  wrap.append(el, h("button", { class: "zoomback", type: "button", title: "Zoom back out",
+    onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset zoom"));
+  el._plotwrap = wrap;
+}
+function listenChart(el) {
+  // Plotly attaches its event emitter on the first plot, so hook after Plotly.react.
+  if (el._hooked || typeof el.on !== "function") return;
+  el._hooked = true;
+  el.on("plotly_relayout", (ev) => {
+    const keys = Object.keys(ev || {});
+    if (keys.some((k) => /^[xy]axis\d*\.autorange$/.test(k) && ev[k] === true)) setZoomed(el, false);
+    else if (keys.some((k) => /^[xy]axis\d*\.range/.test(k))) setZoomed(el, true);
+  });
+  el.on("plotly_doubleclick", () => setZoomed(el, false));
+}
+function plot(el, traces, lay) {
+  hookChart(el);
+  Plotly.react(el, traces, layout(lay), CONFIG).then(() => {
+    if (!el._plotwrap) hookChart(el);
+    listenChart(el);
+    // Remember the view the chart opens with (a clipped axis keeps its clip on reset).
+    const fl = el._fullLayout || {};
+    el._baseAxes = Object.keys(fl).filter((k) => /^[xy]axis\d*$/.test(k))
+      .map((a) => ({ axis: a, autorange: !!fl[a].autorange, range: fl[a].range ? fl[a].range.slice() : null }));
+  });
+}
 
 function barWithGrowth(el, rows, metric, color) {
   const [k, unit] = scale(metric);

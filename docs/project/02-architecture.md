@@ -103,7 +103,9 @@ Static files, opened from disk or any static host. URL hash keeps company, tab, 
 view and the excluded items (`x=`). Global controls: range (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y
 10Y All), Quarterly/TTM/Annual. Overview, Financials and Valuation start with the Exclude switches,
 one per adjustments.yaml item ("WBD termination fee [ ] exclude"), all off = as reported
-(decision 56). Per-share values use convention (a) only (decision 54). Tabs:
+(decision 56). Per-share values use convention (a) only (decision 54). Every chart can be
+zoomed by dragging; while zoomed a "Reset zoom" button sits in its top-right corner
+(Plotly's "double-click to zoom back out" tip is off). Tabs:
 
 | Tab | Phase | Content |
 |---|---|---|
