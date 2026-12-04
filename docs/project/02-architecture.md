@@ -123,5 +123,5 @@ axis stays clipped. Plotly's double-click tip is off. All in `plot()` in `app.js
 
 Checks, verification and the Qualtrim reconciliation are internal (decision 58): they run
 in `terminal check` / `terminal verify` and write `data/reports/`, but are not on the site
-(removed: the Verify and Checks tabs, the reconciliation card). The site keeps the verdict
-badge in the header and blanks held-back values on the charts.
+(removed: the Verify and Checks tabs, the reconciliation card). The site blanks held-back
+values on the charts; the check verdict is not shown anywhere on the site.

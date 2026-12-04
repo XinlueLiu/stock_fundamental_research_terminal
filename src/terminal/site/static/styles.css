@@ -45,11 +45,7 @@ select, button { font: inherit; color: inherit; }
 .quote .name { font-weight: 600; }
 .quote .px { font-size: 20px; font-weight: 650; }
 .up { color: var(--green); } .down { color: var(--red); }
-.badge { margin-left: auto; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; }
-.badge.pass { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--green); }
-.badge.fail { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
-.badge.none { background: var(--chip); color: var(--muted); }
-.theme { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 16px; line-height: 1; }
+.theme { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 16px; line-height: 1; }
 
 .controls {
   display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap;
@@ -124,6 +120,5 @@ dialog .close { float: right; background: none; border: 0; font-size: 18px; curs
 footer { color: var(--muted); font-size: 12px; padding: 0 24px 24px; max-width: 1500px; margin: 0 auto; }
 @media (max-width: 600px) {
   .top, .controls, .tabs, main, footer { padding-left: 16px; padding-right: 16px; }
-  .badge { margin-left: 0; }
 }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }

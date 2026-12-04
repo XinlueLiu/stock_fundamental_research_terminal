@@ -304,7 +304,7 @@ function renderControls() {
 }
 function renderHeader() {
   const px = prices(), q = $("#quote");
-  const parts = [h("span", { class: "name" }, `${D.name} (${D.ticker})`)];
+  const parts = [h("span", { class: "name" }, D.name)];
   if (px.length) {
     const rc = rangeChange(px.map((p) => [p[0], p[1]]), state.r), last = px[px.length - 1];
     parts.push(h("span", { class: "px num" }, `$${fmtN(last[1])}`),
@@ -313,11 +313,6 @@ function renderHeader() {
       h("span", { class: "note" }, `updated on ${iso(last[0])}`));
   } else parts.push(h("span", { class: "note" }, "no prices loaded"));
   q.replaceChildren(...parts.filter(Boolean));
-  const c = D.checks, b = $("#badge");
-  b.className = `badge ${c.status === "PASS" ? "pass" : c.status === "FAIL" ? "fail" : "none"}`;
-  b.textContent = c.status === "PASS" ? `✓ Checks pass · ${c.flags} flags` : c.status === "FAIL"
-    ? `⛔ ${c.fails} fail · ${c.held.length} held` : "Checks not run";
-  b.title = `Last check run ${c.run_id || "—"}. Details stay local: uv run terminal check ${D.ticker} (report in data/reports/).`;
 }
 
 // ---- overview ------------------------------------------------------------------------

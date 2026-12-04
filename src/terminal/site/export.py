@@ -123,9 +123,6 @@ def company_data(ctx: pipeline.Context) -> dict:
         }
     }
     snap = {"reported": _plain(valuation.snapshot(conn, t)) if adj else None}
-    fails = sum(r.status == "fail" for r in run)
-    flags = sum(r.status == "flag" for r in run)
-    run_id = conn.execute("SELECT MAX(run_id) FROM checks_log WHERE ticker=?", (t,)).fetchone()[0]
     cfg = ctx.company.config
     return {
         "ticker": t,
@@ -142,15 +139,8 @@ def company_data(ctx: pipeline.Context) -> dict:
         "valuation": hist,
         "snapshot": snap,
         **_adjustments(ctx, store, metrics),
-        # Checks and verification stay local (terminal check / verify, data/reports/): the
-        # site gets only the verdict for the header badge and the held-back values.
-        "checks": {
-            "run_id": run_id,
-            "status": "not run" if not run else ("PASS" if not fails else "FAIL"),
-            "fails": fails,
-            "flags": flags,
-            "held": [{"period": p, "metric": m, "reason": r} for (p, m), r in held.items()],
-        },
+        # Checks stay local (terminal check, data/reports/): the site ships only the
+        # held-back values (blanked in the series), no verdict.
         "framework": _plain(pipeline.framework_view(ctx)),
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),

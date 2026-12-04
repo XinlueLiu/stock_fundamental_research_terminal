@@ -109,9 +109,9 @@ The site has:
 - **Position** (Phase 5, private): position card (mode, caps, weight, tranches, 48-hour
   rule), key debates, the checkpoint calendar, tax lots with the wash-sale window, and the
   portfolio by tier, correlation group and fund look-through. Left out of `--no-prices`.
-- The header badge shows the check verdict. Check rows, verification and the Qualtrim
-  reconciliation stay internal: `terminal check` / `terminal verify`, reports in
-  `data/reports/`.
+- Check rows, verification and the Qualtrim reconciliation stay internal: `terminal
+  check` / `terminal verify`, reports in `data/reports/`. Failing values are still left
+  blank on the charts; the verdict is not shown on the site.
 
 ## Daily update
 

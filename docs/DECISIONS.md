@@ -272,5 +272,8 @@ Each entry: the decision, why, and what would change it.
     `data/reports/`, the check gate still holds failing values back), but the Verify and
     Checks tabs and the Overview reconciliation card are removed, and the export no longer
     carries check rows, verification data or the reconciliation. The site keeps the
-    verdict badge (not clickable) and the held-back markers on charts. Supersedes the
-    reconciliation-card part of decision 54.
+    held-back markers on charts. Supersedes the reconciliation-card part of decision 54.
+59. **The check verdict is not shown either** (Lue, Dec 4): the "✓ Checks pass · 99 flags"
+    badge is gone from the header, so the site shows no check information at all. The
+    checks still run and still blank a failing value on the charts; run `terminal check`
+    for the verdict and details. Supersedes the badge part of decision 58.

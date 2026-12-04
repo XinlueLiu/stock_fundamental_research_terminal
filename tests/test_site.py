@@ -24,7 +24,7 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert "http" not in html  # no CDN or remote asset: works offline and from disk
     assert sizes["NFLX"] < 5_000_000
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
-    assert d["checks"]["status"] == "PASS"
+    assert "checks" not in d  # the check verdict stays local
     # the site ships as-reported values plus one effect per adjustments.yaml item; turning
     # the WBD fee off must give the golden clean value
     rep = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["reported.ttm"] if r["p"] == "2026Q3")
@@ -40,9 +40,8 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     # per-share series use convention (a) only
     assert not any(k.endswith("ttm_b") for k in d["series"]["fcf_ex_sbc_per_share"])
     # internal: the Qualtrim reconciliation, verification and check rows stay local; the
-    # site gets the verdict (header badge) and the held-back values only
-    assert not {"reconciliation", "verification"} & set(d)
-    assert set(d["checks"]) == {"run_id", "status", "fails", "flags", "held"}
+    # site ships the held-back values only, no verdict
+    assert not {"reconciliation", "verification", "checks"} & set(d)
     assert (
         d["prices"] and d["valuation"]["reported"]["date"] and set(d["valuation"]) == {"reported"}
     )
@@ -83,7 +82,7 @@ def test_held_values_export_as_null(market_home, tmp_path):
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
     fcf = next(r for r in d["series"]["fcf"]["reported.quarterly"] if r["p"] == "2026Q3")
     assert fcf["v"] is None and "golden failed on capex" in fcf["held"]
-    assert d["checks"]["status"] == "FAIL"
+    assert "checks" not in d
     # put the passing run back for the other tests sharing this fixture
     from terminal import pipeline
 

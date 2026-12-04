@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: header: no check badge, company name without the ticker (`v0.2`)
+
+- Asked: move "✓ Checks pass · 99 flags" to internal data (not shown); show "Netflix, Inc."
+  without "(NFLX)" because the company picker already shows NFLX.
+- Done: badge element and render code removed; `checks` (run id, status, fails, flags,
+  held) removed from the site export — the checks still run and still blank a failing
+  value on the charts, and the held reason stays on the value; theme button keeps its
+  right edge via `margin-left: auto`. Header name is `D.name` only. Decision 59.
+
 ## 2026-12-04: header says "updated on <date>" (`v0.2`)
 
 - Asked: replace "close 2026-12-04" in the header with "updated on 2026-12-04". Done in
