@@ -261,6 +261,12 @@ Each entry: the decision, why, and what would change it.
     (`eps_diluted` in `exclude_from`; the engine adjusts the filed EPS, since it is not
     derived from net income). Owner EPS still starts from net income and EPS as filed, so
     the fee is removed once; with the fee excluded, TTM EPS equals TTM owner EPS (2.933).
+    The fee sits in "Interest and other income (expense)", below operating income (Q1 2026
+    10-Q, Note 6), so revenue, operating income, operating margin, EBITDA and EV/EBITDA do
+    not move with the switch, and neither does P/S. The fee did raise cash and operating
+    cash flow, so FCF and P/FCF do move. The switch adjusts flows only: cash and debt stay
+    as filed, so enterprise value (and therefore EV/EBITDA) is not restated; removing the
+    fee from cash too would be a separate pro-forma choice.
 58. **Checks, verification and the Qualtrim reconciliation are internal, not on the site**
     (Lue, Dec 4): they keep running (`terminal check`, `terminal verify`, reports in
     `data/reports/`, the check gate still holds failing values back), but the Verify and
