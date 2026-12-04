@@ -276,7 +276,8 @@ function renderHeader() {
 // ---- overview ------------------------------------------------------------------------
 function renderOverview() {
   const root = $("#tab-overview"); root.replaceChildren();
-  const left = h("div"), right = h("div");
+  const left = h("div"), right = h("div"), panel = adjPanel();
+  if (panel) { panel.style.margin = "0 0 16px"; root.append(panel); }
   root.append(h("div", { class: "cols" }, left, right));
   const px = prices();
   if (px.length) {

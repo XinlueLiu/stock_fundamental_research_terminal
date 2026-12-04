@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Exclude switch on the Overview tab too (`v0.2`)
+
+- Asked: show the switch on Overview (the first tab), not only from Financials on. Done:
+  the same panel tops Overview; one shared setting, so the Metrics card, Financials and
+  Valuation all follow it. Checked in the browser (FCF yield 4.78% -> 3.60% at $57.98).
+
 ## 2026-12-04: Exclude switches replace As reported / Clean (`v0.2`)
 
 - Asked: "clean" differs per company, so the global toggle is confusing. Mockups of a
