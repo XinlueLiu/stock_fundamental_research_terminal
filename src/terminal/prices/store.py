@@ -30,7 +30,11 @@ def load_bars(conn: sqlite3.Connection, ticker: str) -> list[Bar]:
 
 
 def adjusted(conn: sqlite3.Connection, ticker: str) -> list[tuple[date, float]]:
-    return adjusted_closes(load_bars(conn, ticker))
+    """Split-adjusted closes, using the company.yaml splits that `build` stored. Before the
+    first build there are none stored, and the feed's own split events are used."""
+    rows = conn.execute("SELECT effective, ratio FROM splits WHERE ticker=?", (ticker,)).fetchall()
+    splits = [(date.fromisoformat(r["effective"]), r["ratio"]) for r in rows] or None
+    return adjusted_closes(load_bars(conn, ticker), splits)
 
 
 def save_treasury(

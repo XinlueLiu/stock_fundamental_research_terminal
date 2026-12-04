@@ -11,7 +11,8 @@ from terminal.checks.rules import CheckResult, held
 
 
 def new_run_id() -> str:
-    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    # Microseconds, so two runs in the same second don't share an id (and double-count).
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
 
 
 def log(conn: sqlite3.Connection, run_id: str, ticker: str, results: list[CheckResult]) -> None:

@@ -63,6 +63,8 @@ def bar_with_growth(df: pd.DataFrame, metric: str, title: str, color: str = BLUE
 
 
 def growth_caption(g: dict, view: str) -> str:
+    if g and g.get("reason"):
+        return g["reason"]
     if not g or g.get("change") is None:
         return "Not enough periods in range for growth."
     parts = [f"{g['from']} → {g['to']}: {D.fmt_pct(g['change'])}"]
@@ -199,6 +201,14 @@ with tab_over:
                 margin={"l": 10, "r": 10, "t": 30, "b": 10},
                 title=f"Price, {rng} ({D.fmt_pct(pchg.get('change'), 2)})",
             )
+            if rng in ("1D", "1W"):
+                # A few daily closes: one tick per trading day, no intraday hours.
+                fig.update_traces(mode="lines+markers")
+                fig.update_xaxes(
+                    type="category",
+                    tickvals=list(px["date"]),
+                    ticktext=[f"{x:%b %d}" for x in px["date"]],
+                )
             st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         else:
             st.info("Price chart appears once prices are loaded.")
@@ -220,6 +230,11 @@ with tab_over:
                 f"over {rng}",
             )
             st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        else:
+            st.info(
+                "No 10-year Treasury data loaded yet. In the project folder run "
+                "`uv run terminal treasury` (no key needed), then reload this page."
+            )
     with right:
         snap = D.snapshot(d, clean)
         st.markdown("**Metrics**" + (" (clean)" if clean else ""))
@@ -340,10 +355,11 @@ with tab_fin:
         df = D.series(d, m, view, clean, rng, conv)
         k, unit = D.scale(m)
         show = df.assign(value=df["value"] / k, yoy=df["yoy"].astype(float) * 100)
+        cols = ["period", "end", "value", "yoy", "status", "formula", "held", "null_reason"]
+        tbl = show[cols].rename(columns={"value": unit, "yoy": "YoY %"})
+        tbl["end"] = pd.to_datetime(tbl["end"]).dt.strftime("%Y-%m-%d")
         st.dataframe(
-            show[
-                ["period", "end", "value", "yoy", "status", "formula", "held", "null_reason"]
-            ].rename(columns={"value": unit, "yoy": "YoY %"}),
+            tbl.style.format(na_rep="—").format({unit: "{:,.2f}", "YoY %": "{:+.1f}"}, na_rep="—"),
             hide_index=True,
             width="stretch",
         )
@@ -382,6 +398,23 @@ with tab_val:
                         annotation_text=f"median {med:.1f}x",
                     )
                 now = f"{cur.iloc[0]:.1f}x" if len(cur) else "—"
+                vals = ser.dropna()
+                if len(vals) > 20:
+                    lo, hi = vals.quantile(0.02), vals.quantile(0.98)
+                    if vals.max() > 1.5 * hi:
+                        # A near-zero denominator (2022 FCF) gives multiples in the
+                        # thousands; clip the axis so the rest of the history stays readable.
+                        fig.update_yaxes(range=[min(0.0, lo), hi * 1.15])
+                        fig.add_annotation(
+                            text=f"axis clipped; peak {vals.max():,.0f}x (hover for values)",
+                            xref="paper",
+                            yref="paper",
+                            x=1,
+                            y=1,
+                            showarrow=False,
+                            font={"size": 10, "color": GREY},
+                            xanchor="right",
+                        )
                 fig.update_layout(
                     title=f"{title}: {now}", height=280, margin={"l": 10, "r": 10, "t": 40, "b": 10}
                 )

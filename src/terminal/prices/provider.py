@@ -1,5 +1,7 @@
-"""Price providers. A provider returns raw daily bars plus split and dividend events;
-split adjustment is done here, from those events, so it stays testable."""
+"""Price providers. A provider returns raw daily bars plus split and dividend events.
+Split adjustment is done here. It uses the splits in company.yaml (sourced from 8-Ks) when
+given, and the feed's own split events only as a fallback; the price_splits check compares
+the two."""
 
 from __future__ import annotations
 
@@ -23,9 +25,22 @@ class PriceProvider(Protocol):
     def daily(self, ticker: str, start: date, refresh: bool = False) -> list[Bar]: ...
 
 
-def adjusted_closes(bars: list[Bar]) -> list[tuple[date, float]]:
+def adjusted_closes(
+    bars: list[Bar], splits: list[tuple[date, float]] | None = None
+) -> list[tuple[date, float]]:
     """Split-adjusted closes on the current share basis: each close is divided by the
     product of split factors on later ex-dates. Dividends are not adjusted for."""
+    if splits is not None:
+        # (effective date, ratio): a close on or before the effective date is on the old
+        # basis. The split trades on the new basis from the next session (the ex-date).
+        out = []
+        for b in bars:
+            factor = 1.0
+            for eff, ratio in splits:
+                if b.date <= eff:
+                    factor *= ratio
+            out.append((b.date, b.close / factor))
+        return sorted(out)
     out = []
     factor = 1.0
     for b in sorted(bars, key=lambda b: b.date, reverse=True):

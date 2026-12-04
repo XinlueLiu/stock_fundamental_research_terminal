@@ -64,3 +64,9 @@ Each entry: the decision, why, and what would change it.
     treasury). Facts, restatements and the check log are never dropped.
 20. **Dashboard stays local** (Streamlit). The Tiingo terms forbid showing the data to
     anyone else, so it is not published anywhere.
+21. **Prices are split-adjusted from company.yaml**, not from the feed's split events. A
+    close on or before a split's effective date is on the old basis. The feed's events are
+    only cross-checked (`price_splits`): the split must appear on the first session after
+    the effective date with the same ratio (pass). Extra events near it are flagged, since
+    they change no value. A split missing from the feed, or a feed split not in
+    company.yaml, fails.

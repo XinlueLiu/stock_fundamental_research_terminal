@@ -273,3 +273,67 @@ def test_unbuilt_database_fails_clearly(tmp_path, monkeypatch):
     ).run()
     assert not at.exception
     assert "terminal run NFLX" in at.warning[0].value
+
+
+def _split_rows(tmp_path, bars):
+    from tests.test_normalize import company
+
+    conn = connect(tmp_path / "s.db")
+    save_prices(conn, "TST", bars, "t")
+    c = company()  # 2-for-1 effective 2024-08-01 (a Thursday); ex-date is Friday 2024-08-02
+    res = market.price_checks(conn, c, today=bars[-1].date)
+    return [r for r in res if r.check == "price_splits"]
+
+
+def _days(start, n, events):
+    return [
+        Bar(start + timedelta(days=i), 10, 10, events.get(start + timedelta(days=i), 1.0))
+        for i in range(n)
+    ]
+
+
+def test_split_on_ex_date_passes(tmp_path):
+    rows = _split_rows(tmp_path, _days(date(2024, 7, 29), 10, {date(2024, 8, 2): 2.0}))
+    assert [(r.period, r.status) for r in rows] == [("2024-08-01", "pass")]
+
+
+def test_duplicate_feed_split_is_flagged_not_failed(tmp_path):
+    ev = {date(2024, 8, 2): 2.0, date(2024, 8, 5): 2.0}
+    rows = _split_rows(tmp_path, _days(date(2024, 7, 29), 10, ev))
+    assert [(r.period, r.status) for r in rows] == [("2024-08-01", "flag")]
+    assert "2024-08-05 x2" in rows[0].detail
+
+
+def test_feed_split_on_wrong_day_fails_with_dates(tmp_path):
+    rows = _split_rows(tmp_path, _days(date(2024, 7, 29), 10, {date(2024, 8, 5): 2.0}))
+    assert [(r.period, r.status) for r in rows] == [("2024-08-01", "fail")]
+    assert "2024-08-05 x2" in rows[0].detail and "2024-08-02" in rows[0].detail
+
+
+def test_adjustment_uses_company_splits_not_feed():
+    bars = [
+        Bar(date(2025, 11, 14), 1010, 1010),
+        Bar(date(2025, 11, 17), 101, 102, split_factor=10.0),
+        Bar(date(2025, 11, 18), 103, 103, split_factor=10.0),  # bogus repeat in the feed
+    ]
+    adj = dict(adjusted_closes(bars, [(date(2025, 11, 14), 10.0)]))
+    assert adj[date(2025, 11, 14)] == 101
+    assert adj[date(2025, 11, 17)] == 102
+
+
+def test_formatting_negatives_and_negative_base():
+    import pandas as pd
+
+    from terminal.dashboard import data as D
+
+    assert D.fmt_money(-6.94e9) == "-$6.94B"
+    df = pd.DataFrame(
+        {
+            "period": ["2022Q1", "2023Q1"],
+            "end": pd.to_datetime(["2022-03-31", "2023-03-31"]),
+            "value": [-100e6, 200e6],
+            "yoy": [None, None],
+        }
+    )
+    g = D.range_growth(df, "quarterly")
+    assert g["change"] is None and "negative or zero base" in g["reason"]

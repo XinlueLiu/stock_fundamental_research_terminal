@@ -90,7 +90,14 @@ def range_growth(df: pd.DataFrame, view: str) -> dict:
     first, last = vals.iloc[0], vals.iloc[-1]
     yrs = (last["end"] - first["end"]).days / 365.25
     latest_yoy = df["yoy"].iloc[-1] if len(df) else None
+    reason = None
+    if first["value"] <= 0:
+        reason = (
+            f"Growth not meaningful: {first['period']} starts from a negative or zero base "
+            f"({first['value']:,.0f})."
+        )
     return {
+        "reason": reason,
         "change": growth.growth(first["value"], last["value"]),
         "cagr": growth.cagr(first["value"], last["value"], yrs) if yrs >= 1 else None,
         "latest_yoy": None if pd.isna(latest_yoy) else latest_yoy,
@@ -195,14 +202,14 @@ def report_text(d: Data) -> str | None:
 def fmt_money(v: float | None) -> str:
     if v is None or pd.isna(v):
         return "—"
-    a = abs(v)
+    a, sign = abs(v), "-" if v < 0 else ""
     if a >= 1e12:
-        return f"${v / 1e12:,.2f}T"
+        return f"{sign}${a / 1e12:,.2f}T"
     if a >= 1e9:
-        return f"${v / 1e9:,.2f}B"
+        return f"{sign}${a / 1e9:,.2f}B"
     if a >= 1e6:
-        return f"${v / 1e6:,.0f}M"
-    return f"${v:,.2f}"
+        return f"{sign}${a / 1e6:,.0f}M"
+    return f"{sign}${a:,.2f}"
 
 
 def fmt_pct(v: float | None, digits: int = 1) -> str:

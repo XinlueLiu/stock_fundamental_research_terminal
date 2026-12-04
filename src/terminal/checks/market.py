@@ -7,7 +7,8 @@ from datetime import date, timedelta
 
 from terminal.checks.rules import CheckResult
 from terminal.company import Company
-from terminal.prices.store import adjusted, load_bars, load_treasury
+from terminal.prices.provider import adjusted_closes
+from terminal.prices.store import load_bars, load_treasury
 
 MAX_DAILY_MOVE = 0.40
 
@@ -22,32 +23,47 @@ def price_checks(
     today = today or date.today()
     out: list[CheckResult] = []
     first, last = bars[0].date, bars[-1].date
-    # Split events in the price feed must match company.yaml, both ways.
+    # Split events in the price feed must match company.yaml, both ways. Prices are adjusted
+    # from company.yaml, so the feed is a cross-check here, not the source.
     events = [(b.date, b.split_factor) for b in bars if b.split_factor != 1.0]
+    claimed: set[date] = set()
     for s in company.config.splits:
         if s.effective < first:
             continue
-        hit = [e for e in events if 0 <= (e[0] - s.effective).days <= 7]
-        ok = len(hit) == 1 and abs(hit[0][1] - s.ratio) < 1e-9
+        after = [b.date for b in bars if b.date > s.effective]
+        ex = after[0] if after else None  # first session on the new basis
+        near = [e for e in events if 0 <= (e[0] - s.effective).days <= 7]
+        claimed |= {d for d, _ in near}
+        shown = ", ".join(f"{d} x{f:g}" for d, f in near) or "none"
+        match = [e for e in near if e[0] == ex and abs(e[1] - s.ratio) < 1e-9]
+        extra = [e for e in near if e not in match]
+        if match and not extra:
+            status, why = "pass", f"feed split on the ex-date {ex}"
+        elif match:
+            status = "flag"
+            why = (
+                f"feed has the split on the ex-date {ex} but also other split events nearby "
+                f"({shown}); prices use company.yaml, so the extras change nothing"
+            )
+        else:
+            status = "fail"
+            why = (
+                f"no feed split of x{s.ratio:g} on the ex-date {ex}; feed events within 7 days: "
+                f"{shown}"
+            )
         out.append(
             CheckResult(
                 "price_splits",
                 "split_factor",
                 s.effective.isoformat(),
                 s.ratio,
-                hit[0][1] if hit else None,
-                "pass" if ok else "fail",
-                "company.yaml split vs price-feed split event (ex-date within "
-                "7 days of the effective date)",
+                match[0][1] if match else (near[0][1] if near else None),
+                status,
+                f"company.yaml split vs price feed: {why}",
             )
         )
-    known = {
-        (e.isoformat())
-        for e, _ in events
-        if any(0 <= (e - s.effective).days <= 7 for s in company.config.splits)
-    }
     for e, f in events:
-        if e.isoformat() not in known:
+        if e not in claimed:
             out.append(
                 CheckResult(
                     "price_splits",
@@ -71,7 +87,7 @@ def price_checks(
             "every close is positive",
         )
     )
-    adj = adjusted(conn, t)
+    adj = adjusted_closes(bars, [(x.effective, x.ratio) for x in company.config.splits])
     jumps = [
         (d1, v1 / v0 - 1)
         for (d0, v0), (d1, v1) in zip(adj, adj[1:], strict=False)
