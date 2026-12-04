@@ -32,8 +32,8 @@ Phase 5 (breadth, private):
 - Quality-gate limits left null: net debt / operating income, buybacks % of FCF.
 
 Phase 6 (verification):
-- Review PR #7 and the Operations / Verify tabs; run `terminal archive NFLX` and
-  `terminal verify NFLX` on the PC.
+- Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
+  internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
 changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):

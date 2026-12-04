@@ -8,7 +8,7 @@ const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "A
 const RANGE_YEARS = { "1Y": 1, "2Y": 2, "3Y": 3, "5Y": 5, "10Y": 10 };
 const VIEWS = { quarterly: "Quarterly", ttm: "TTM", annual: "Annual" };
 const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
-const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", technicals: "Technicals", company: "Company", operations: "Operations", position: "Position", verify: "Verify", checks: "Checks" };
+const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", technicals: "Technicals", company: "Company", operations: "Operations", position: "Position" };
 const TECH_RANGES = ["1M", "6M", "1Y", "2Y", "3Y", "5Y"];
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
@@ -269,8 +269,7 @@ function renderHeader() {
   b.className = `badge ${c.status === "PASS" ? "pass" : c.status === "FAIL" ? "fail" : "none"}`;
   b.textContent = c.status === "PASS" ? `✓ Checks pass · ${c.flags} flags` : c.status === "FAIL"
     ? `⛔ ${c.fails} fail · ${c.held.length} held` : "Checks not run";
-  b.title = `Last check run ${c.run_id || "—"}`;
-  b.onclick = () => { state.tab = "checks"; save(); render(); };
+  b.title = `Last check run ${c.run_id || "—"}. Details stay local: uv run terminal check ${D.ticker} (report in data/reports/).`;
 }
 
 // ---- overview ------------------------------------------------------------------------
@@ -319,12 +318,6 @@ function renderOverview() {
       h("p", { class: "sub" }, `As of ${s.date}; fundamentals from ${s.basis_quarter} (filed ${s.basis_filed}).`),
       h("table", {}, h("tbody", {}, rows.map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", { class: "n" }, v)))))));
   }
-  const rec = D.reconciliation;
-  right.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Qualtrim reconciliation"),
-    h("p", { class: "sub" }, "TTM FCF ex-SBC per share at the latest quarter, both conventions."),
-    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "View"), h("th", {}, "Convention"), h("th", {}, "Quarter"), h("th", { class: "n" }, "$/share"))),
-      h("tbody", {}, rec.map((r) => h("tr", {}, h("td", {}, r.view === "clean" ? "All exclusions on" : "As reported"),
-        h("td", {}, r.conv === "a" ? "a: sum of quarterly (diluted)" : "b: TTM / cover-page shares"), h("td", {}, r.period), h("td", { class: "n" }, fmtN(r.value, 4))))))));
 }
 
 // ---- financials ------------------------------------------------------------------------
@@ -852,34 +845,6 @@ function renderOperations() {
   }
 }
 
-// ---- verify (Phase 6): archive, tie-out to filings, cross-checks ---------------------------
-function renderVerify() {
-  const root = $("#tab-verify"), V = D.verification; root.replaceChildren();
-  if (!V) { root.append(h("div", { class: "empty" }, "Re-export with this version to see the verify tab.")); return; }
-  const A = V.archive, grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Filing archive"),
-    h("p", { class: "sub" }, A.filings ? `${A.filings} filings (10-K, 10-Q, earnings 8-K) archived locally, ${A.first} to ${A.last}. Downloaded once, hashed, never re-fetched; new filings are added as they appear.` : `Nothing archived yet: run terminal archive ${D.ticker}.`)));
-  const vr = D.checks.results.filter((r) => r.check.startsWith("verify_") && !r.period);
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Results"),
-    vr.length ? table(["", "Check", "Series", "Detail"], vr.map((r) => [pill(r.status), r.check.replace("verify_", ""), r.metric || "", r.detail])) : h("div", { class: "empty" }, "Run terminal check to evaluate.")));
-  const rows = V.crosscheck || [];
-  const xc = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Third-party cross-checks"));
-  grid.append(xc);
-  if (!rows.length) { xc.append(h("div", { class: "empty" }, V.crosscheck_hidden ? "Third-party values are left out of a publishable export." : `No cross-check files yet (companies/${D.ticker}/crosscheck/).`)); return; }
-  const sel = h("select", {}, h("option", { value: "" }, "All series"), ...[...new Set(rows.map((r) => r.series))].map((s) => h("option", { value: s }, s)));
-  const only = h("label", { class: "note" }, h("input", { type: "checkbox" }), " differences only");
-  const body = h("div", { class: "scroll" });
-  const draw = () => {
-    const off = only.querySelector("input").checked;
-    const rs = rows.filter((r) => (!sel.value || r.series === sel.value) && (!off || r.status !== "match"));
-    body.replaceChildren(table(["Series", "Period", "Theirs", "Ours", "", "Note"], rs.map((r) => [r.series, r.period, fmtN(r.theirs, 2), isNum(r.ours) ? fmtN(r.ours, 3) : "—", pill(r.status === "match" ? "pass" : r.status === "no_data" ? "n/a" : "flag"), r.status === "definition" ? r.definition : (r.note || "")]), [2, 3]));
-  };
-  sel.onchange = draw; only.querySelector("input").onchange = draw;
-  const src = [...new Set(rows.map((r) => `${r.source}, read ${r.read_on}`))].join("; ");
-  xc.append(h("p", { class: "sub" }, `${rows.filter((r) => r.status === "match").length} of ${rows.length} values match. Source: ${src}. Cross-check only: no number in the terminal comes from these.`), h("div", { class: "row" }, sel, only), body);
-  draw();
-}
-
 // ---- position (Phase 5): card, tranches, debates, calendar, tax, portfolio ---------------
 function renderPosition() {
   const root = $("#tab-position"), V = D.position; root.replaceChildren();
@@ -936,30 +901,6 @@ function renderPosition() {
   if (PF.overlaps.length) pcard.append(h("p", { class: "note" }, "Overlaps: " + PF.overlaps.map((o) => `${o.ticker} ~ ${o.with} (${o.degree})${o.note ? ": " + o.note : ""}`).join("; ")));
 }
 
-// ---- checks ---------------------------------------------------------------------------
-function renderChecks() {
-  const root = $("#tab-checks"), C = D.checks; root.replaceChildren();
-  const by = {};
-  for (const r of C.results) (by[r.check] ||= { pass: 0, fail: 0, flag: 0 })[r.status]++;
-  root.append(h("p", { class: "note" }, `Run ${C.run_id || "—"}. Verdict: `, h("b", {}, C.status === "FAIL" ? `FAIL (${C.fails} failing)` : C.status), "."));
-  const search = h("input", { class: "search", placeholder: "Filter rows (check, metric, period, text)…", type: "search" });
-  const body = h("div");
-  const draw = () => {
-    const q = search.value.toLowerCase(), m = (r) => !q || JSON.stringify(r).toLowerCase().includes(q);
-    const fails = C.results.filter((r) => r.status === "fail" && m(r)), flags = C.results.filter((r) => r.status === "flag" && m(r));
-    body.replaceChildren(
-      h("h2", {}, `Failures (held back from output): ${fails.length}`),
-      fails.length ? h("div", { class: "card scroll" }, table(["Check", "Metric", "Period", "Expected", "Actual", "Detail"], fails.map((r) => [r.check, r.metric || "", r.period || "", fmtN(r.expected, 4), fmtN(r.actual, 4), r.detail]), [3, 4])) : h("p", { class: "note" }, "None."),
-      h("h2", {}, `Flags (review, not held): ${flags.length}`),
-      flags.length ? h("div", { class: "card scroll" }, table(["Check", "Metric", "Period", "Detail"], flags.map((r) => [r.check, r.metric || "", r.period || "", r.detail]))) : h("p", { class: "note" }, "None."));
-  };
-  search.addEventListener("input", draw);
-  root.append(h("div", { class: "grid", style: "margin-top:12px" }, h("div", { class: "card" }, h("h3", {}, "By check"),
-    table(["Check", "Pass", "Fail", "Flag"], Object.entries(by).map(([k, n]) => [k, n.pass, n.fail ? h("b", { class: "down" }, n.fail) : 0, n.flag]), [1, 2, 3]))),
-  h("h2", {}, "Rows"), search, body);
-  draw();
-}
-
 // ---- boot ---------------------------------------------------------------------------
 function save() {
   location.hash = new URLSearchParams(state).toString();
@@ -980,8 +921,9 @@ function loadCompany(t) {
 }
 async function render() {
   if (!D || D.ticker !== state.t) D = await loadCompany(state.t);
+  if (!TABS[state.tab]) state.tab = "overview"; // e.g. an old link to a removed tab
   renderControls(); renderHeader();
-  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition, verify: renderVerify, checks: renderChecks })[state.tab]();
+  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
   const M = window.TERMINAL_MANIFEST;
   $("#footer").textContent = `Data exported ${M.generated} by terminal site. Filings: SEC XBRL. Treasury: FRED DGS10.`
     + (D.price_source ? ` Prices: ${D.price_source}.` : " No prices in this export.");

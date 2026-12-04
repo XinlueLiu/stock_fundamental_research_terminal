@@ -107,14 +107,17 @@ one per adjustments.yaml item ("WBD termination fee [ ] exclude"), all off = as 
 
 | Tab | Phase | Content |
 |---|---|---|
-| Overview | 2 | price, Treasury, metrics panel, Qualtrim reconciliation |
+| Overview | 2 | Exclude switches, price, Treasury, metrics panel |
 | Financials | 2 | statements charts with growth; held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.) |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | expected return at today's price (decomposed) vs the lines, gate screen, sensitivity grid (IRR / 15% entry), IRR heatmap, applied multiples, entry/trim/sell lines, reverse DCF, stress; in-browser what-ifs (never saved) |
 | Framework | 3 | owner EPS, quality gates, spread rule history, buybacks, tripwires, premises, not-verified list, decisions |
-| Technicals | tech | own range 1M / 6M / 1Y / 5Y: candles + 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price; RSI, MACD, ATR; trend state; levels table with evidence and "in zone"; zone reach; earnings reactions; drawdowns; gaps. Dropped by `--no-prices` |
+| Technicals | tech | own range 1M / 6M / 1Y / 2Y / 3Y / 5Y: candles + 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price; RSI, MACD, ATR; trend state; levels table with evidence and "in zone"; zone reach; earnings reactions; drawdowns; gaps. Dropped by `--no-prices` |
 | Company | 5 | profile, beta, Piotroski, consensus revisions, insiders over price, news |
 | Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |
-| Verify | 6 | archive summary, verification results, third-party cross-check table (cross-check values dropped by `--no-prices`) |
-| Checks | 1+ | latest check report |
+
+Checks, verification and the Qualtrim reconciliation are internal (decision 58): they run
+in `terminal check` / `terminal verify` and write `data/reports/`, but are not on the site
+(removed: the Verify and Checks tabs, the reconciliation card). The site keeps the verdict
+badge in the header and blanks held-back values on the charts.

@@ -123,10 +123,6 @@ def company_data(ctx: pipeline.Context) -> dict:
         }
     }
     snap = {"reported": _plain(valuation.snapshot(conn, t)) if adj else None}
-    recon = [
-        {"view": view, "conv": conv, "period": fp, "value": _r(v)}
-        for (view, conv), (fp, v) in valuation.qualtrim_reconciliation(conn, t).items()
-    ]
     fails = sum(r.status == "fail" for r in run)
     flags = sum(r.status == "flag" for r in run)
     run_id = conn.execute("SELECT MAX(run_id) FROM checks_log WHERE ticker=?", (t,)).fetchone()[0]
@@ -146,25 +142,14 @@ def company_data(ctx: pipeline.Context) -> dict:
         "valuation": hist,
         "snapshot": snap,
         **_adjustments(ctx, store, metrics),
-        "reconciliation": recon,
+        # Checks and verification stay local (terminal check / verify, data/reports/): the
+        # site gets only the verdict for the header badge and the held-back values.
         "checks": {
             "run_id": run_id,
             "status": "not run" if not run else ("PASS" if not fails else "FAIL"),
             "fails": fails,
             "flags": flags,
             "held": [{"period": p, "metric": m, "reason": r} for (p, m), r in held.items()],
-            "results": [
-                {
-                    "check": r.check,
-                    "metric": r.metric,
-                    "period": r.period,
-                    "expected": _r(r.expected),
-                    "actual": _r(r.actual),
-                    "status": r.status,
-                    "detail": r.detail,
-                }
-                for r in run
-            ],
         },
         "framework": _plain(pipeline.framework_view(ctx)),
         "scenarios": _plain(pipeline.valuation_view(ctx)),
@@ -275,7 +260,7 @@ def _breadth(ctx: pipeline.Context) -> dict:
 
 
 def _phase6(ctx: pipeline.Context) -> dict:
-    """Operating KPIs from the archived filings, and the verification view."""
+    """Operating KPIs from the archived filings. (The verification view stays local.)"""
     from terminal.metrics import kpis
 
     keep = ("fiscal_period", "end", "value", "basis", "accession", "first_value")
@@ -283,14 +268,7 @@ def _phase6(ctx: pipeline.Context) -> dict:
         m: [{k: (_r(r[k]) if k in ("value", "first_value") else r[k]) for k in keep} for r in rs]
         for m, rs in kpis.series(ctx.conn, ctx.ticker).items()
     }
-    v = pipeline.verification(ctx)
-    return {
-        "kpis": ks,
-        "verification": {
-            "archive": v["archive"],
-            "crosscheck": [_plain(r) for r in v["crosscheck"]],
-        },
-    }
+    return {"kpis": ks}
 
 
 def _js(var: str, payload) -> str:
@@ -324,9 +302,6 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
             payload["technicals"] = None  # every value derives from Tiingo bars
             # personal data never leaves your machine in a publishable export
             payload["position"] = None
-            # third-party values (aggregator charts) are for your own cross-checking only
-            payload["verification"]["crosscheck"] = []
-            payload["verification"]["crosscheck_hidden"] = True
         path = data_dir / f"{t}.js"
         path.write_text(
             "window.TERMINAL_DATA = window.TERMINAL_DATA || {};\n"

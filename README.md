@@ -81,13 +81,13 @@ The site has:
 - **Range** 1D, 1W, 1M, 6M, YTD, 1Y, 5Y, 10Y, All. Price change over the range, and CAGR for
   ranges of a year or more. Prices are daily closes, so 1D is the last close against the one
   before it. Fundamentals charts show at least the last year of filings.
-- **Fundamentals view** Quarterly / TTM / Annual, and **basis** As reported / Clean
-  (applies `adjustments.yaml`). Every chart shows YoY growth (a quarter against the same
+- **Fundamentals view** Quarterly / TTM / Annual, and **Exclude switches** on Overview,
+  Financials and Valuation: one per `adjustments.yaml` item, all off = as reported. Every chart shows YoY growth (a quarter against the same
   quarter a year earlier, TTM against TTM four quarters back, a year against the prior
   year) and the change and CAGR across the range.
 - **Overview**: price, 10-year Treasury, the metrics panel (market cap, EV, P/E, P/S,
   EV/EBITDA, P/B, FCF yield, SBC-adjusted FCF yield, SBC as % of FCF, margins, YoY growth,
-  cash, debt, net cash, yield minus Treasury) and the Qualtrim reconciliation.
+  cash, debt, net cash, yield minus Treasury).
 - **Financials**: revenue, EBITDA, operating income, net income, EPS, FCF, FCF ex-SBC
   (total and per share), SBC, buybacks, dividends, share counts, costs, cash vs debt,
   operating-expense mix, margins. A red × marks a value held back by a failing check.
@@ -109,21 +109,18 @@ The site has:
 - **Position** (Phase 5, private): position card (mode, caps, weight, tranches, 48-hour
   rule), key debates, the checkpoint calendar, tax lots with the wash-sale window, and the
   portfolio by tier, correlation group and fund look-through. Left out of `--no-prices`.
-- **Checks**: the latest check report.
+- The header badge shows the check verdict. Check rows, verification and the Qualtrim
+  reconciliation stay internal: `terminal check` / `terminal verify`, reports in
+  `data/reports/`.
 
-## Daily update at 1:05 PM Pacific
+## Daily update
 
-One price a day is enough for this tool. Schedule `terminal update` for 1:05 PM Pacific
-(4:05 PM ET, after the close). On Windows, with the PC clock on Pacific time, in PowerShell
-from the repo folder:
-
-```powershell
-schtasks /Create /TN "ResearchTerminalUpdate" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 13:05 `
-  /TR "powershell -NoProfile -Command \"cd '$PWD'; uv run terminal update\""
-```
-
-It needs `SEC_USER_AGENT` and `TIINGO_API_KEY` set with `setx` so the task can see them. A
-missed day is harmless: the next run fetches the full series again (one call).
+One price a day is enough for this tool. Run `uv run terminal update` after the close, at
+about 3:00 PM Pacific or later (Tiingo had the day's close by 2:36 PM Pacific on
+2026-12-04). No scheduled task for now: the daily job will run on the host once the site is
+hosted (docs/project/04-operations.md has a local `schtasks` recipe if ever wanted). It
+needs `SEC_USER_AGENT` and `TIINGO_API_KEY` set. A missed day is harmless: the next run
+fetches the full series again (one call).
 
 `fetch` reads the disk cache when it has one and makes no network call; pass `--refresh`
 after a new 10-Q or 10-K. Views: `quarterly`, `ttm`, `annual`. Metrics: revenue,

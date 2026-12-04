@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: checks, verification and reconciliation made internal (`v0.2`)
+
+- Asked: do not display the Qualtrim reconciliation, nor the Checks and Verify tabs; they
+  stay local and are still run. Done: card and both tabs removed; the export drops check
+  rows, verification data and the reconciliation (keeps the verdict and held values; site
+  data 2.3 -> 2.0 MB); header badge kept, not clickable (tooltip points to `terminal
+  check`); an old link to a removed tab opens Overview. Engine, `terminal check` /
+  `verify` and reports unchanged. Root README updated (also its stale 1:05 PM schedule).
+  Decision 58.
+- Tests: 164 pass (test_site now asserts the internal data is not exported).
+
 ## 2026-12-04: WBD fee excluded from net income and EPS too (`v0.2`)
 
 - Asked: P/E did not move with the switch. Cause: the item's `exclude_from` did not list

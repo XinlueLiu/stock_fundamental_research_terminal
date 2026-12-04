@@ -37,9 +37,12 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert "owner_eps" not in wbd["effects"]  # owner EPS excludes one-offs by definition
     assert wbd["bases"]["2026Q3"]["ttm_fcf"] == 2.8e9  # feeds the multiples
     assert d["valuation_bases"]["2026Q3"]["ttm_fcf"] > 0
-    # per-share series use convention (a) only; (b) survives in the Qualtrim reconciliation
+    # per-share series use convention (a) only
     assert not any(k.endswith("ttm_b") for k in d["series"]["fcf_ex_sbc_per_share"])
-    assert {r["conv"] for r in d["reconciliation"]} == {"a", "b"}
+    # internal: the Qualtrim reconciliation, verification and check rows stay local; the
+    # site gets the verdict (header badge) and the held-back values only
+    assert not {"reconciliation", "verification"} & set(d)
+    assert set(d["checks"]) == {"run_id", "status", "fails", "flags", "held"}
     assert (
         d["prices"] and d["valuation"]["reported"]["date"] and set(d["valuation"]) == {"reported"}
     )

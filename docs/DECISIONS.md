@@ -261,3 +261,10 @@ Each entry: the decision, why, and what would change it.
     (`eps_diluted` in `exclude_from`; the engine adjusts the filed EPS, since it is not
     derived from net income). Owner EPS still starts from net income and EPS as filed, so
     the fee is removed once; with the fee excluded, TTM EPS equals TTM owner EPS (2.933).
+58. **Checks, verification and the Qualtrim reconciliation are internal, not on the site**
+    (Lue, Dec 4): they keep running (`terminal check`, `terminal verify`, reports in
+    `data/reports/`, the check gate still holds failing values back), but the Verify and
+    Checks tabs and the Overview reconciliation card are removed, and the export no longer
+    carries check rows, verification data or the reconciliation. The site keeps the
+    verdict badge (not clickable) and the held-back markers on charts. Supersedes the
+    reconciliation-card part of decision 54.
