@@ -118,6 +118,62 @@ FILED_METRICS: dict[str, MetricDef] = {
             ("ShortTermBorrowings", "LongTermDebtCurrent", "DebtCurrent"),
         ),
         MetricDef(
+            "cost_of_revenue",
+            "Cost of revenue",
+            "duration",
+            "USD",
+            "income",
+            ("CostOfRevenue", "CostOfGoodsAndServicesSold"),
+        ),
+        MetricDef(
+            "marketing",
+            "Marketing",
+            "duration",
+            "USD",
+            "income",
+            ("SellingAndMarketingExpense", "MarketingExpense"),
+        ),
+        MetricDef(
+            "tech_dev",
+            "Technology and development",
+            "duration",
+            "USD",
+            "income",
+            ("ResearchAndDevelopmentExpense",),
+        ),
+        MetricDef(
+            "g_and_a",
+            "General and administrative",
+            "duration",
+            "USD",
+            "income",
+            ("GeneralAndAdministrativeExpense",),
+        ),
+        MetricDef(
+            "depreciation_amortization",
+            "Depreciation and amortization",
+            "duration",
+            "USD",
+            "cashflow",
+            ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization"),
+        ),
+        MetricDef(
+            "dividends",
+            "Dividends paid",
+            "duration",
+            "USD",
+            "cashflow",
+            ("PaymentsOfDividends", "PaymentsOfDividendsCommonStock"),
+        ),
+        MetricDef(
+            "stockholders_equity",
+            "Stockholders' equity",
+            "instant",
+            "USD",
+            "balance",
+            ("StockholdersEquity",),
+        ),
+        MetricDef(
             "shares_outstanding",
             "Shares outstanding (cover page)",
             "instant",
@@ -131,8 +187,12 @@ FILED_METRICS: dict[str, MetricDef] = {
     ]
 }
 
-# Metrics computed from filed metrics in Phase 1.
+# Metrics computed from filed metrics.
 DERIVED_LABELS = {
+    "ebitda": "EBITDA (operating income + D&A)",
+    "gross_profit": "Gross profit",
+    "total_costs": "Total costs and expenses (revenue - operating income)",
+    "net_cash": "Net cash (cash - total debt)",
     "fcf": "Free cash flow",
     "fcf_ex_sbc": "FCF ex-SBC",
     "total_debt": "Total debt",
@@ -147,14 +207,21 @@ UNITS = {
     "total_debt": "USD",
     "fcf_per_share": "USD/shares",
     "fcf_ex_sbc_per_share": "USD/shares",
+    "ebitda": "USD",
+    "gross_profit": "USD",
+    "total_costs": "USD",
+    "net_cash": "USD",
 }
 
 ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.additive} | {
     "fcf",
     "fcf_ex_sbc",
+    "ebitda",
+    "gross_profit",
+    "total_costs",
 }
 PER_SHARE = {"eps_diluted", "fcf_per_share", "fcf_ex_sbc_per_share"}
-INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt"}
+INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt", "net_cash"}
 
 
 def candidates_for(metric: str, overrides: dict[str, list[str]]) -> tuple[str, ...]:

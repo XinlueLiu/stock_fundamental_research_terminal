@@ -7,9 +7,14 @@ currency: USD
 taxonomy: us-gaap
 tier: 2
 correlation_group: standalone
-coverage_start: 2021Q4
+coverage_start: 2021Q4     # golden-verified window starts here
+history_start: 2015        # fiscal years built for the dashboard (10-year charts need 2015+)
 
 splits:
+  - ratio: 7
+    # Seven-for-one, paid as a stock dividend on 2015-07-14 to holders of record 2015-07-02.
+    effective: 2015-07-14
+    source: "[filed] 8-K 0001065280-15-000027 (filed 2015-06-23, Item 8.01)"
   - ratio: 10
     # Charter amendment filed with Delaware on 2025-11-14; split-adjusted trading began
     # 2025-11-17. Filings filed before 2025-11-14 report pre-split share counts.

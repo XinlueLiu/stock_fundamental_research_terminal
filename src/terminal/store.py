@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS quarters (
     input_refs    TEXT,              -- JSON list
     null_reason   TEXT,
     alt_value     REAL,              -- independent derivation (YTD difference), for checks
+    alt_original_ok INTEGER,         -- 1 holds among original values; 2 input restated; 0 no
     PRIMARY KEY (ticker, metric, view, fiscal_period)
 );
 
@@ -63,6 +64,7 @@ CREATE TABLE IF NOT EXISTS periods (
     start         TEXT NOT NULL,
     "end"         TEXT NOT NULL,
     filing_accn   TEXT,              -- the 10-Q / 10-K that first reported the period
+    filed         TEXT,              -- its filing date: when the numbers became public
     PRIMARY KEY (ticker, fiscal_period)
 );
 
@@ -115,13 +117,20 @@ CREATE TABLE IF NOT EXISTS checks_log (
 );
 CREATE INDEX IF NOT EXISTS checks_run ON checks_log (ticker, run_id);
 
--- Phase 2+ tables, created now so the schema is stable.
+-- Daily prices exactly as the provider reports them: raw (unadjusted) open and close,
+-- plus the split factor and dividend on the ex-date. Split adjustment is ours.
 CREATE TABLE IF NOT EXISTS prices (
-    ticker TEXT NOT NULL, date TEXT NOT NULL, close REAL NOT NULL, source TEXT NOT NULL,
+    ticker       TEXT NOT NULL,
+    date         TEXT NOT NULL,
+    open         REAL,
+    close        REAL NOT NULL,
+    split_factor REAL NOT NULL DEFAULT 1.0,
+    div_cash     REAL NOT NULL DEFAULT 0.0,
+    source       TEXT NOT NULL,
     PRIMARY KEY (ticker, date)
 );
 CREATE TABLE IF NOT EXISTS treasury (
-    series TEXT NOT NULL, date TEXT NOT NULL, value REAL NOT NULL,
+    series TEXT NOT NULL, date TEXT NOT NULL, value REAL NOT NULL, source TEXT NOT NULL,
     PRIMARY KEY (series, date)
 );
 CREATE TABLE IF NOT EXISTS decisions_log (
@@ -134,10 +143,33 @@ CREATE TABLE IF NOT EXISTS insider_trades (
 """
 
 
+# Tables rebuilt from other data (`build`, `prices`, `treasury`). When their columns change
+# between versions they are dropped and recreated; `facts`, `restatements`, `checks_log`
+# and the logs are never dropped.
+REBUILDABLE = ("quarters", "periods", "prices", "treasury")
+
+
+def _columns(conn: sqlite3.Connection, table: str) -> list[str]:
+    return [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
+
+
+def _migrate(conn: sqlite3.Connection) -> list[str]:
+    ref = sqlite3.connect(":memory:")
+    ref.executescript(SCHEMA)
+    dropped = []
+    for t in REBUILDABLE:
+        have = _columns(conn, t)
+        if have and have != _columns(ref, t):
+            conn.execute(f"DROP TABLE {t}")
+            dropped.append(t)
+    return dropped
+
+
 def connect(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    _migrate(conn)
     conn.executescript(SCHEMA)
     return conn

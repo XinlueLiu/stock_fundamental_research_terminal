@@ -41,7 +41,8 @@ class CompanyConfig(BaseModel):
     taxonomy: str = "us-gaap"
     tier: int | None = None
     correlation_group: str | None = None
-    coverage_start: str  # first fiscal quarter shown, e.g. 2021Q4
+    coverage_start: str  # first fiscal quarter of the verified (golden) window, e.g. 2021Q4
+    history_start: int | None = None  # first fiscal year built; default: coverage year
     splits: list[Split] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
     kpis: list[KpiDefinition] = Field(default_factory=list)
@@ -49,6 +50,10 @@ class CompanyConfig(BaseModel):
     @property
     def coverage_start_year(self) -> int:
         return int(self.coverage_start[:4])
+
+    @property
+    def history_start_year(self) -> int:
+        return self.history_start or self.coverage_start_year
 
 
 class ThesisFile(BaseModel):

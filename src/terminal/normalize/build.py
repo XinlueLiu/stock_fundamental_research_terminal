@@ -49,6 +49,11 @@ class V:
     refs: list[str] = field(default_factory=list)
     null_reason: str | None = None
     alt: float | None = None  # independent derivation of the same quarter, for checks
+    # Does the same identity hold among the as-originally-filed values? Lets the check tell
+    # a later reclassification (each vintage consistent) from a real de-cumulation error.
+    # 1 = holds among original values; 2 = an input was restated by a later filing;
+    # 0 = neither (a real de-cumulation error).
+    alt_original_ok: int | None = None
 
     @staticmethod
     def null(reason: str) -> V:
@@ -73,6 +78,13 @@ class FactIndex:
         ).fetchall()
         self._by_key: dict[tuple, Fact] = {}
         self._by_concept: dict[str, list[Fact]] = {}
+        self.filed_dates: dict[str, date] = {
+            r[0]: date.fromisoformat(r[1])
+            for r in conn.execute(
+                "SELECT accession, MIN(filed) FROM facts WHERE ticker=? GROUP BY accession",
+                (ticker,),
+            )
+        }
         for r in rows:
             f = Fact(
                 r["concept"],
@@ -102,7 +114,8 @@ class BuildResult:
     years: list[FiscalYear]
     quarters: list[Quarter]
     values: dict[tuple[str, str, str], V]  # (view, fiscal_period, metric) -> V
-    periods: dict[str, tuple[str, date, date, str | None]]  # fp -> (type, start, end, accn)
+    # fp -> (type, start, end, filing accession, filing date)
+    periods: dict[str, tuple[str, date, date, str | None, date | None]]
     restatements: list[dict]
 
 
@@ -173,6 +186,13 @@ class Builder:
                 if tagged:
                     v = self._filed(mdef, tagged)
                     v.alt = derived.value if derived else None
+                    if derived:
+                        orig_ok = (
+                            abs(tagged.original_value - (ytd.original_value - prev.original_value))
+                            < 0.5
+                        )
+                        restated = any(f.value != f.original_value for f in (tagged, ytd, prev))
+                        v.alt_original_ok = 1 if orig_ok else (2 if restated else 0)
                     return v
                 if derived:
                     return derived
@@ -217,6 +237,9 @@ class Builder:
                 return f.original_accession
         return None
 
+    def filed_on(self, accn: str | None) -> date | None:
+        return self.idx.filed_dates.get(accn) if accn else None
+
     def fy_value(self, mdef: MetricDef, fy: FiscalYear, last_q_value: V | None) -> V:
         cands = candidates_for(mdef.name, self.cfg.concept_overrides)
         if mdef.kind == "instant":
@@ -229,9 +252,9 @@ class Builder:
 
     # ---- build ---------------------------------------------------------------------
     def build(self) -> BuildResult:
-        years = [fy for fy in self.calendar() if fy.label >= self.cfg.coverage_start_year]
+        years = [fy for fy in self.calendar() if fy.label >= self.cfg.history_start_year]
         values: dict[tuple[str, str, str], V] = {}
-        periods: dict[str, tuple[str, date, date, str | None]] = {}
+        periods: dict[str, tuple[str, date, date, str | None, date | None]] = {}
         quarters: list[Quarter] = []
         for fy in years:
             qs = fy.quarters()
@@ -244,7 +267,7 @@ class Builder:
                     for m, d in FILED_METRICS.items()
                 }
                 reported_q[q.label] = filed
-                periods[q.label] = ("Q", q.start, q.end, accn)
+                periods[q.label] = ("Q", q.start, q.end, accn, self.filed_on(accn))
                 quarters.append(q)
             for view in ("reported", "clean"):
                 per_q = {}
@@ -255,7 +278,8 @@ class Builder:
                         values[(view, q.label, m)] = v
                 if fy.end is not None and len(qs) == 4:
                     fp = fy.fiscal_period
-                    periods[fp] = ("FY", fy.start, fy.end, self.filing_for(fy, qs[-1]))
+                    a = self.filing_for(fy, qs[-1])
+                    periods[fp] = ("FY", fy.start, fy.end, a, self.filed_on(a))
                     filed_fy = {
                         m: self.fy_value(d, fy, reported_q[qs[-1].label][m])
                         for m, d in FILED_METRICS.items()
@@ -382,6 +406,33 @@ def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, 
             adjs,
             view,
         )
+    out["ebitda"] = _op(
+        out["operating_income"],
+        out["depreciation_amortization"],
+        add,
+        "operating_income + depreciation_amortization",
+        "operating_income",
+        "depreciation_amortization",
+    )
+    out["gross_profit"] = _op(
+        out["revenue"],
+        out["cost_of_revenue"],
+        sub,
+        "revenue - cost_of_revenue",
+        "revenue",
+        "cost_of_revenue",
+    )
+    out["total_costs"] = _op(
+        out["revenue"],
+        out["operating_income"],
+        sub,
+        "revenue - operating_income",
+        "revenue",
+        "operating_income",
+    )
+    out["net_cash"] = _op(
+        out["cash"], out["total_debt"], sub, "cash - total_debt", "cash", "total_debt"
+    )
     if out["eps_diluted"].value is None:
         eps = _op(
             out["net_income"],
@@ -421,16 +472,16 @@ def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
     conn.execute("DELETE FROM quarters WHERE ticker=?", (ticker,))
     conn.execute("DELETE FROM periods WHERE ticker=?", (ticker,))
     conn.executemany(
-        """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", filing_accn)
-           VALUES (?,?,?,?,?,?)""",
+        """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", filing_accn,
+           filed) VALUES (?,?,?,?,?,?,?)""",
         [
-            (ticker, fp, t, s.isoformat(), e.isoformat(), a)
-            for fp, (t, s, e, a) in result.periods.items()
+            (ticker, fp, t, s.isoformat(), e.isoformat(), a, f.isoformat() if f else None)
+            for fp, (t, s, e, a, f) in result.periods.items()
         ],
     )
     rows = []
     for (view, fp, metric), v in result.values.items():
-        ptype, start, end, _ = result.periods[fp]
+        ptype, start, end, _, _ = result.periods[fp]
         rows.append(
             (
                 ticker,
@@ -449,12 +500,14 @@ def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
                 json.dumps(v.refs),
                 v.null_reason,
                 v.alt,
+                v.alt_original_ok,
             )
         )
     conn.executemany(
         """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
            "end", value, unit, status, source_class, concept, formula, input_refs,
-           null_reason, alt_value) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           null_reason, alt_value, alt_original_ok)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         rows,
     )
     now = datetime.now(UTC).isoformat(timespec="seconds")

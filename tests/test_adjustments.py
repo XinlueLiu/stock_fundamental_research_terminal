@@ -15,7 +15,7 @@ def wbd():
 def test_nflx_files_load():
     c = load_company(ROOT / "companies" / "NFLX")
     assert c.config.cik == "0001065280"
-    assert c.config.splits[0].ratio == 10
+    assert [s.ratio for s in c.config.splits] == [7, 10]
     assert len(c.manual_kpis) == 5
 
 
