@@ -9,3 +9,5 @@
    before adding a dependency. Never handle secrets.
 4. After every piece of work, update `docs/project/` (at least `06-worklog.md`, plus 03 and
    05 when they change), run `uv run pytest -q` and `uv run ruff check .`, then commit.
+5. Before writing code, read `docs/project/07-code-guidelines.md` and end your work with
+   its review checklist.

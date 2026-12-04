@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: code review of the Reset zoom feature; code guidelines added (`v0.2`)
+
+- Asked: review the Reset zoom code (bd016f8, 67c53fd) and add guidelines if quality is
+  lacking. Verdict: works and sits in the right place (one change in `plot()`), but it
+  reads Plotly private state (`_fullLayout`), hangs expando properties on chart divs,
+  sets its "zoomed" flag by event order, draws the pill over the plot area (covers line
+  peaks; would cover the Valuation "axis clipped" note), double-click and the button
+  reset to different views on a clipped axis, and the first version guessed at the
+  Plotly 3 event API. No code changed yet.
+- Done: `docs/project/07-code-guidelines.md` (rules, each with the case that prompted
+  it, and a review checklist); linked from the README table and AGENTS.md rule 5.
+- Left: refactor the Reset zoom code to the guidelines if Lue wants (see 05).
+
 ## 2026-12-04: a Reset zoom button on every chart (`v0.2`)
 
 - Asked: Plotly's "Double-click to zoom back out" tip is easy to miss. Done: the tip is off
