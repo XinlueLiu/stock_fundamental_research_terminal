@@ -157,7 +157,7 @@ def test_compute_end_to_end_and_map():
             i += 1
         d += timedelta(days=1)
     t = tech.compute(bars, [], None, _valuation(), [], [date(2026, 10, 20)], date(2026, 12, 4))
-    assert set(t["ranges"]) == {"1M", "6M", "1Y", "5Y"}
+    assert set(t["ranges"]) == {"1M", "6M", "1Y", "2Y", "3Y", "5Y"}
     assert len(t["series"]["date"]) == len(t["series"]["ma200"])
     assert t["series"]["ma200"][0] is not None  # warm-up included before the 5Y window
     assert t["zone"]["top"] is not None and t["statement"] == tech.STATEMENT

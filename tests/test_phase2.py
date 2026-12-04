@@ -49,6 +49,8 @@ def test_range_starts():
     assert growth.range_start(last, "6M") == date(2026, 6, 3)
     assert growth.range_start(last, "YTD") == date(2025, 12, 31)
     assert growth.range_start(last, "1Y") == date(2025, 12, 3)
+    assert growth.range_start(last, "2Y") == date(2024, 12, 3)
+    assert growth.range_start(last, "3Y") == date(2023, 12, 3)
     assert growth.range_start(last, "10Y") == date(2016, 12, 3)
     assert growth.range_start(date(2024, 3, 31), "1M") == date(2024, 2, 29)
 

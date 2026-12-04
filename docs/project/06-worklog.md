@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: 2Y and 3Y ranges (`v0.2`)
+
+- Asked: add 2Y and 3Y to the Technicals ranges and to the global range bar.
+- Done: global bar is now 1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All (`metrics/growth.py`,
+  `app.js`); Technicals 1M 6M 1Y 2Y 3Y 5Y (`metrics/technicals.py`). Swing-point width
+  (`pivot_bars`, config/framework.yaml) 2Y 7 and 3Y 8 sessions each side, chosen between
+  1Y's 5 and 5Y's 10; change in config if wanted. 3Y draws a close line like 5Y (about
+  750 candles is too dense). A config `pivot_bars` that omits a range now keeps the
+  default for it. Checked both tabs in the browser, no console errors.
+- Tests: 161 pass, ruff clean.
+
 ## 2026-12-04: source filings audit; decision layer deferred (`v0.2`)
 
 - Lue pushed the branch layout and deleted the leftover `claude/framework-gaps` on GitHub.

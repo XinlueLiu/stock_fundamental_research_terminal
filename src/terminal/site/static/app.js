@@ -4,12 +4,12 @@
    computes range change / CAGR the same way the Python engine does (metrics/growth.py). */
 "use strict";
 
-const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "5Y", "10Y", "All"];
-const RANGE_YEARS = { "1Y": 1, "5Y": 5, "10Y": 10 };
+const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "All"];
+const RANGE_YEARS = { "1Y": 1, "2Y": 2, "3Y": 3, "5Y": 5, "10Y": 10 };
 const VIEWS = { quarterly: "Quarterly", ttm: "TTM", annual: "Annual" };
 const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
 const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", technicals: "Technicals", company: "Company", operations: "Operations", position: "Position", verify: "Verify", checks: "Checks" };
-const TECH_RANGES = ["1M", "6M", "1Y", "5Y"];
+const TECH_RANGES = ["1M", "6M", "1Y", "2Y", "3Y", "5Y"];
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
@@ -571,12 +571,12 @@ function renderTechnicals() {
     table(["Line", "Price", "vs last close"], [...Z.entries.map((e) => [e.label, fmt$(e.price), fmtPct(e.price / lastClose - 1)]), ...Z.tranches.map((t) => [`Tranche ${t.id} price gate`, fmt$(t.price), fmtPct(t.price / lastClose - 1)])], [1, 2]),
     zr ? h("p", { class: "note" }, `Last ${T.config.zone_lookback_days} days: the low reached the zone top on ${zr.hits} of ${zr.sessions} sessions${zr.hits ? ` (first ${zr.first}, last ${zr.last})` : ""}; lowest low ${fmt$(zr.low)}.`) : ""));
 
-  // price chart: candles (line for 5Y), averages, zone band, levels, volume, volume profile
+  // price chart: candles (line for 3Y and 5Y, too many sessions for candles), averages, zone band, levels, volume, volume profile
   const el = h("div", { class: "chart", style: "height:560px" });
   grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, `Price, ${rng}: ${fmtPct(R.change)} · range ${fmt$(R.low)} to ${fmt$(R.high)}`),
     h("p", { class: "sub" }, "Green band: buy zone (15% entry prices). Solid lines: support (green) and resistance (red) from clustered swing points; thicker = more touches. Right: volume by price. Click a legend item to hide it."), el));
   const traces = [];
-  traces.push(rng === "5Y"
+  traces.push(rng === "5Y" || rng === "3Y"
     ? { type: "scatter", mode: "lines", name: "Close", x, y: col("close"), line: { color: css("ink"), width: 1.4 }, hovertemplate: "$%{y:.2f}<extra>close</extra>" }
     : { type: "candlestick", name: "OHLC", x, open: col("open"), high: col("high"), low: col("low"), close: col("close"),
       increasing: { line: { color: css("green") } }, decreasing: { line: { color: css("red") } } });

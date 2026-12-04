@@ -13,8 +13,8 @@ from datetime import date, timedelta
 
 YOY_LAG = {"quarterly": 4, "ttm": 4, "annual": 1}
 
-RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "5Y", "10Y", "All"]
-RANGE_YEARS = {"1Y": 1, "5Y": 5, "10Y": 10}
+RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "All"]
+RANGE_YEARS = {"1Y": 1, "2Y": 2, "3Y": 3, "5Y": 5, "10Y": 10}
 
 
 def growth(base: float | None, value: float | None) -> float | None:

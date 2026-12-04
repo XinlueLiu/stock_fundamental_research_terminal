@@ -15,8 +15,8 @@ from datetime import date, timedelta
 
 from terminal.prices.provider import Bar
 
-RANGES = ("1M", "6M", "1Y", "5Y")
-RANGE_MONTHS = {"1M": 1, "6M": 6, "1Y": 12, "5Y": 60}
+RANGES = ("1M", "6M", "1Y", "2Y", "3Y", "5Y")
+RANGE_MONTHS = {"1M": 1, "6M": 6, "1Y": 12, "2Y": 24, "3Y": 36, "5Y": 60}
 
 STATEMENT = (
     "Technicals are a supplement only (framework 7.3). Fundamentals set the buy zone; "
@@ -30,7 +30,7 @@ DEFAULTS = {
     "macd": [12, 26, 9],
     "atr": 14,
     "gap_min": 0.02,
-    "pivot_bars": {"1M": 2, "6M": 3, "1Y": 5, "5Y": 10},
+    "pivot_bars": {"1M": 2, "6M": 3, "1Y": 5, "2Y": 7, "3Y": 8, "5Y": 10},
     "level_tolerance_atr": 0.5,
     "levels_each_side": 4,
     "profile_bins": 24,
@@ -651,6 +651,8 @@ def compute(
     today: date,
 ) -> dict | None:
     c = {**DEFAULTS, **(cfg or {})}
+    # a config that names only some ranges keeps the defaults for the others
+    c["pivot_bars"] = {**DEFAULTS["pivot_bars"], **(c.get("pivot_bars") or {})}
     rows = adjusted_ohlcv(bars, splits)
     if len(rows) < 2:
         return None

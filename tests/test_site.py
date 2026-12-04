@@ -31,7 +31,7 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert d["prices"] and d["valuation"]["clean"]["date"]
     assert d["framework"]["trend"]["status"] == "met"
     T = d["technicals"]
-    assert set(T["ranges"]) == {"1M", "6M", "1Y", "5Y"} and T["series"]["date"]
+    assert set(T["ranges"]) == {"1M", "6M", "1Y", "2Y", "3Y", "5Y"} and T["series"]["date"]
     assert T["statement"].startswith("Technicals are a supplement only")
     m = _load(out / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
     assert m["tickers"] == ["NFLX"] and m["prices"] is True
