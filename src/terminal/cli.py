@@ -123,11 +123,13 @@ def check(ticker: str):
         f"{ctx.ticker} run {run_id}: {len(results) - len(fails) - len(flags)} pass, "
         f"{len(fails)} fail, {len(flags)} flag. Report: {path}"
     )
-    for r in fails:
+    for r in fails[:25]:
         typer.echo(
             f"  FAIL {r.check} {r.metric} {r.period}: expected {r.expected}, "
             f"got {r.actual} ({r.detail})"
         )
+    if len(fails) > 25:
+        typer.echo(f"  ... and {len(fails) - 25} more in the report")
     if fails:
         raise typer.Exit(1)
 
@@ -253,6 +255,84 @@ def export(
                 vals[cols.index("value")] = None
             w.writerow([*vals, h or ""])
     typer.echo(f"wrote {len(rows)} rows to {out}")
+
+
+@app.command()
+def prices(ticker: str, refresh: bool = typer.Option(False, help="Re-download from Tiingo.")):
+    """Load daily closes (Tiingo, disk-cached) from the first history year on."""
+    from terminal.prices.tiingo import PriceAccessError
+
+    ctx = _ctx(ticker)
+    try:
+        r = pipeline.prices(ctx, refresh=refresh)
+    except PriceAccessError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(2) from e
+    typer.echo(
+        f"{ctx.ticker}: {r['bars']} daily bars, {r['first']} to {r['last']}. "
+        f"Network calls: {r['network_calls']}."
+    )
+
+
+@app.command()
+def treasury(refresh: bool = typer.Option(False, help="Re-download from FRED.")):
+    """Load the 10-year Treasury yield (FRED DGS10)."""
+    ctx = _ctx(_any_ticker())
+    r = pipeline.treasury(ctx, refresh=refresh)
+    d, v = r["last"]
+    typer.echo(f"DGS10: {r['rows']} observations, latest {v:.2f}% on {d}.")
+
+
+@app.command()
+def update(ticker: str = typer.Argument(None, help="One company; default: all.")):
+    """The once-a-day job, scheduled for 1:05 PM Pacific (after the 4:00 PM ET close):
+    refresh the latest closes and the Treasury yield, then re-run the checks. SEC filings
+    are refreshed with `fetch --refresh` after a new 10-Q or 10-K."""
+    tickers = (
+        [ticker.upper()]
+        if ticker
+        else sorted(p.name for p in paths().companies.iterdir() if (p / "company.yaml").is_file())
+    )
+    treasury(refresh=True)
+    failed = False
+    for t in tickers:
+        prices(t, refresh=True)
+        try:
+            check(t)
+        except typer.Exit as e:
+            failed = failed or e.exit_code != 0
+    if failed:
+        raise typer.Exit(1)
+
+
+@app.command()
+def dashboard(port: int = typer.Option(8501), headless: bool = typer.Option(False)):
+    """Open the local dashboard (Streamlit)."""
+    import subprocess
+
+    app_path = Path(__file__).parent / "dashboard" / "app.py"
+    cmd = [
+        sys.executable,
+        "-m",
+        "streamlit",
+        "run",
+        str(app_path),
+        "--server.port",
+        str(port),
+        "--browser.gatherUsageStats",
+        "false",
+    ]
+    if headless:
+        cmd += ["--server.headless", "true"]
+    raise typer.Exit(subprocess.call(cmd))
+
+
+def _any_ticker() -> str:
+    found = sorted(p.name for p in paths().companies.iterdir() if p.is_dir())
+    if not found:
+        typer.echo("error: no company folders under companies/", err=True)
+        raise typer.Exit(2)
+    return found[0]
 
 
 @app.command()
