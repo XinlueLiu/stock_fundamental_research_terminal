@@ -1,0 +1,213 @@
+"""Normalization on a synthetic company with a June fiscal year and a 2-for-1 split."""
+
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+
+from terminal.checks import rules
+from terminal.company import Company, CompanyConfig, ThesisFile
+from terminal.judgment.adjustments import Adjustment
+from terminal.normalize.build import Builder, FactIndex, write
+from terminal.normalize.periods import build_calendar, months
+from terminal.normalize.shares import q4_from_fy_and_9m, split_factor
+from terminal.sec.facts import store_facts
+from terminal.store import connect
+from tests.conftest import payload
+
+PRE, POST = "2024-05-01", "2024-08-20"  # filing dates around the split (2024-08-01)
+
+
+def row(start, end, val, accn, filed, form="10-Q"):
+    r = {"end": end, "val": val, "accn": accn, "filed": filed, "form": form}
+    if start:
+        r["start"] = start
+    return r
+
+
+def company(adjustments=()):
+    cfg = CompanyConfig(
+        ticker="TST",
+        name="Test",
+        cik="1",
+        fiscal_year_end="06-30",
+        coverage_start="2024Q1",
+        splits=[{"ratio": 2, "effective": "2024-08-01", "source": "test"}],
+    )
+    return Company(config=cfg, adjustments=list(adjustments), manual_kpis=[], thesis=ThesisFile())
+
+
+FY = ("2023-07-01", "2024-06-30")
+Q_ENDS = ["2023-09-30", "2023-12-31", "2024-03-31"]
+Q_STARTS = ["2023-07-01", "2023-10-01", "2024-01-01", "2024-04-01"]
+
+
+def facts():
+    a = ["a1", "a2", "a3"]
+    filed = ["2023-10-20", "2024-01-20", "2024-04-20"]
+    ocf = [
+        row(FY[0], e, v, a[i], filed[i])
+        for i, (e, v) in enumerate(zip(Q_ENDS, [10, 25, 45], strict=True))
+    ]
+    ocf.append(row(*FY, 70, "k1", POST, "10-K"))
+    ocf.append(row("2024-07-01", "2024-09-30", 12, "a4", "2024-10-20"))  # open FY2025
+    capex = [
+        row(FY[0], e, v, a[i], filed[i])
+        for i, (e, v) in enumerate(zip(Q_ENDS, [1, 2, 3], strict=True))
+    ]
+    capex.append(row(*FY, 4, "k1", POST, "10-K"))
+    rev = []
+    for i, e in enumerate(Q_ENDS):
+        rev.append(row(Q_STARTS[i], e, 100, a[i], filed[i]))  # tagged 3-month
+        rev.append(row(FY[0], e, 100 * (i + 1), a[i], filed[i]))
+    rev.append(row(*FY, 400, "k1", POST, "10-K"))
+    shares = [row(Q_STARTS[i], e, 100, a[i], filed[i]) for i, e in enumerate(Q_ENDS)]
+    shares.append(row(FY[0], Q_ENDS[2], 100, "a3", "2024-04-20"))  # 9M, pre-split
+    shares.append(row(*FY, 202, "k1", POST, "10-K"))  # FY, post-split
+    return payload(
+        {
+            "NetCashProvidedByUsedInOperatingActivities": ocf,
+            "PaymentsToAcquirePropertyPlantAndEquipment": capex,
+            "Revenues": rev,
+            "WeightedAverageNumberOfDilutedSharesOutstanding": shares,
+        },
+        unit_map={"WeightedAverageNumberOfDilutedSharesOutstanding": "shares"},
+    )
+
+
+@pytest.fixture
+def built(tmp_path):
+    def _run(doc=None, adjustments=()):
+        conn = connect(tmp_path / "t.db")
+        store_facts(conn, "TST", doc or facts())
+        c = company(adjustments)
+        res = Builder(FactIndex(conn, "TST"), c).build()
+        write(conn, "TST", res)
+        return conn, res
+
+    return _run
+
+
+def v(res, fp, m, view="reported"):
+    return res.values[(view, fp, m)]
+
+
+def test_months_buckets():
+    assert months(date(2024, 1, 1), date(2024, 3, 31)) == 3
+    assert months(date(2023, 7, 1), date(2024, 6, 30)) == 12
+    assert months(date(2024, 1, 1), date(2024, 2, 15)) is None
+
+
+def test_calendar_june_year_and_open_year(built):
+    _, res = built()
+    labels = [(fy.label, fy.complete) for fy in res.years]
+    assert labels == [(2024, True), (2025, False)]
+    assert [q.label for q in res.quarters] == ["2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1"]
+
+
+def test_52_53_week_calendar():
+    # Fiscal year ending on the last Saturday of September.
+    d = [
+        (date(2023, 10, 1), date(2024, 9, 28), "10-K"),
+        (date(2023, 10, 1), date(2023, 12, 30), "10-Q"),
+        (date(2024, 9, 29), date(2024, 12, 28), "10-Q"),
+    ]
+    fys = build_calendar(d)
+    assert [(f.label, f.end) for f in fys] == [(2024, date(2024, 9, 28)), (2025, None)]
+
+
+def test_decumulation(built):
+    _, res = built()
+    assert [v(res, f"2024Q{i}", "operating_cash_flow").value for i in range(1, 5)] == [
+        10,
+        15,
+        20,
+        25,
+    ]
+    q4 = v(res, "2024Q4", "operating_cash_flow")
+    assert q4.status == "derived" and "YTD" in q4.formula
+    assert v(res, "2024Q1", "operating_cash_flow").status == "filed"
+
+
+def test_tagged_three_month_preferred_and_checked(built):
+    _, res = built()
+    r = v(res, "2024Q2", "revenue")
+    assert r.status == "filed" and r.value == 100 and r.alt == 100
+
+
+def test_q4_diluted_shares_split_adjusted(built):
+    _, res = built()
+    assert v(res, "2024Q1", "diluted_shares").value == 200  # 100 x 2, pre-split filing
+    q4 = v(res, "2024Q4", "diluted_shares")
+    assert q4.status == "derived"
+    assert q4.value == q4_from_fy_and_9m(202, 200) == 208
+
+
+def test_split_factor():
+    from terminal.company import Split
+
+    s = [Split(ratio=10, effective=date(2025, 11, 14), source="x")]
+    assert split_factor(date(2025, 10, 22), s) == 10
+    assert split_factor(date(2025, 11, 14), s) == 1
+
+
+def test_fy_and_derived(built):
+    _, res = built()
+    assert v(res, "2024FY", "fcf").value == 66
+    assert v(res, "2024Q4", "fcf").formula == "operating_cash_flow - capex"
+
+
+def test_missing_value_is_null_with_reason(built):
+    _, res = built()
+    sbc = v(res, "2024Q1", "sbc")
+    assert sbc.value is None and "ShareBasedCompensation" in sbc.null_reason
+    assert v(res, "2024Q1", "fcf_ex_sbc").null_reason == "input missing: sbc"
+
+
+def test_clean_view(built):
+    adj = Adjustment(
+        id="fee",
+        period="2024Q2",
+        item="fee",
+        amount_pretax_musd=5e-6,
+        in_line_items=["operating_cash_flow"],
+        exclude_from=["fcf"],
+        provenance="test",
+    )
+    _, res = built(adjustments=[adj])
+    assert v(res, "2024Q2", "fcf", "clean").value == pytest.approx(
+        v(res, "2024Q2", "fcf").value - 5
+    )
+    assert v(res, "2024Q2", "operating_cash_flow", "clean").value == 15  # not excluded
+    assert v(res, "2024FY", "fcf", "clean").value == pytest.approx(61)
+    assert v(res, "2024Q3", "fcf", "clean").value == v(res, "2024Q3", "fcf").value
+
+
+def test_decumulation_check_catches_mismatch(built):
+    doc = facts()
+    rev = doc["facts"]["us-gaap"]["Revenues"]["units"]["USD"]
+    for r in rev:  # tagged Q2 3-month value disagrees with YTD difference
+        if r.get("start") == "2023-10-01":
+            r["val"] = 101
+    conn, _ = built(doc)
+    res = rules.decumulation(conn, "TST")
+    bad = [r for r in res if r.status == "fail"]
+    assert [(r.metric, r.period) for r in bad] == [("revenue", "2024Q2")]
+
+
+def test_quarter_sum_fails_and_holds(built):
+    conn, _ = built()
+    conn.execute("""UPDATE quarters SET value = value + 5e6 WHERE metric='capex'
+                    AND fiscal_period='2024Q1' AND view='reported'""")
+    res = rules.quarter_sum(conn, "TST")
+    bad = [r for r in res if r.status == "fail"]
+    assert {(r.metric, r.period) for r in bad} == {("capex", "2024FY")}
+    held = rules.held(bad)
+    assert {m for (_, m) in held} == {
+        "capex",
+        "fcf",
+        "fcf_ex_sbc",
+        "fcf_per_share",
+        "fcf_ex_sbc_per_share",
+    }

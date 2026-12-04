@@ -1,0 +1,252 @@
+# Golden reference values for NFLX. Frozen; a mismatch stops the line (see docs/CHECKS.md).
+# Source: as-filed SEC XBRL (companyconcept API), verified by hand against the Netflix
+# shareholder letter (Q1 2025-Q1 2026 FCF) and Stock Analysis (all 20 quarters), Dec 4, 2026.
+# Units: money in USD millions (3 decimals = exact thousands as filed); shares in millions,
+# post-split basis; per-share in post-split USD, rounded to 4 decimals.
+# Q4 diluted shares are [derived] = 4 x FY - 3 x 9M; all other share counts are [filed].
+# "clean" removes the $2.8B Warner Bros. fee from Q1 2026 (adjustments.yaml).
+ticker: NFLX
+tolerance:
+  money_musd: 0.0005
+  shares_m: 0.0005
+  per_share: 0.00005
+quarters:
+  2021Q4:
+    filing: "0001065280-22-000036"
+    operating_cash_flow: -403.274
+    capex: 165.979
+    fcf: -569.253
+    sbc: 99.329
+    fcf_ex_sbc: -668.582
+    diluted_shares: 4557.980   # derived
+    fcf_ex_sbc_per_share: -0.1467
+    fcf_ex_sbc_per_share_clean: -0.1467
+  2022Q1:
+    filing: "0001065280-22-000145"
+    operating_cash_flow: 922.839
+    capex: 121.158
+    fcf: 801.681
+    sbc: 119.209
+    fcf_ex_sbc: 682.472
+    diluted_shares: 4529.840
+    fcf_ex_sbc_per_share: 0.1507
+    fcf_ex_sbc_per_share_clean: 0.1507
+  2022Q2:
+    filing: "0001065280-22-000257"
+    operating_cash_flow: 102.750
+    capex: 90.018
+    fcf: 12.732
+    sbc: 150.392
+    fcf_ex_sbc: -137.660
+    diluted_shares: 4501.690
+    fcf_ex_sbc_per_share: -0.0306
+    fcf_ex_sbc_per_share_clean: -0.0306
+  2022Q3:
+    filing: "0001065280-22-000368"
+    operating_cash_flow: 556.810
+    capex: 84.960
+    fcf: 471.850
+    sbc: 152.062
+    fcf_ex_sbc: 319.788
+    diluted_shares: 4503.440
+    fcf_ex_sbc_per_share: 0.0710
+    fcf_ex_sbc_per_share_clean: 0.0710
+    ttm_fcf_ex_sbc_per_share: 0.0444
+    ttm_fcf_ex_sbc_per_share_clean: 0.0444
+  2022Q4:
+    filing: "0001065280-23-000035"
+    operating_cash_flow: 443.858
+    capex: 111.593
+    fcf: 332.265
+    sbc: 153.789
+    fcf_ex_sbc: 178.476
+    diluted_shares: 4516.560   # derived
+    fcf_ex_sbc_per_share: 0.0395
+    fcf_ex_sbc_per_share_clean: 0.0395
+    ttm_fcf_ex_sbc_per_share: 0.2306
+    ttm_fcf_ex_sbc_per_share_clean: 0.2306
+  2023Q1:
+    filing: "0001065280-23-000120"
+    operating_cash_flow: 2178.740
+    capex: 62.019
+    fcf: 2116.721
+    sbc: 99.099
+    fcf_ex_sbc: 2017.622
+    diluted_shares: 4524.170
+    fcf_ex_sbc_per_share: 0.4460
+    fcf_ex_sbc_per_share_clean: 0.4460
+    ttm_fcf_ex_sbc_per_share: 0.5259
+    ttm_fcf_ex_sbc_per_share_clean: 0.5259
+  2023Q2:
+    filing: "0001065280-23-000198"
+    operating_cash_flow: 1440.232
+    capex: 100.972
+    fcf: 1339.260
+    sbc: 78.030
+    fcf_ex_sbc: 1261.230
+    diluted_shares: 4515.720
+    fcf_ex_sbc_per_share: 0.2793
+    fcf_ex_sbc_per_share_clean: 0.2793
+    ttm_fcf_ex_sbc_per_share: 0.8358
+    ttm_fcf_ex_sbc_per_share_clean: 0.8358
+  2023Q3:
+    filing: "0001065280-23-000273"
+    operating_cash_flow: 1992.315
+    capex: 103.929
+    fcf: 1888.386
+    sbc: 79.720
+    fcf_ex_sbc: 1808.666
+    diluted_shares: 4500.110
+    fcf_ex_sbc_per_share: 0.4019
+    fcf_ex_sbc_per_share_clean: 0.4019
+    ttm_fcf_ex_sbc_per_share: 1.1667
+    ttm_fcf_ex_sbc_per_share_clean: 1.1667
+  2023Q4:
+    filing: "0001065280-24-000030"
+    operating_cash_flow: 1663.014
+    capex: 81.632
+    fcf: 1581.382
+    sbc: 82.519
+    fcf_ex_sbc: 1498.863
+    diluted_shares: 4440.294   # derived
+    fcf_ex_sbc_per_share: 0.3376
+    fcf_ex_sbc_per_share_clean: 0.3376
+    ttm_fcf_ex_sbc_per_share: 1.4647
+    ttm_fcf_ex_sbc_per_share_clean: 1.4647
+  2024Q1:
+    filing: "0001065280-24-000128"
+    operating_cash_flow: 2212.522
+    capex: 75.714
+    fcf: 2136.808
+    sbc: 76.345
+    fcf_ex_sbc: 2060.463
+    diluted_shares: 4416.540
+    fcf_ex_sbc_per_share: 0.4665
+    fcf_ex_sbc_per_share_clean: 0.4665
+    ttm_fcf_ex_sbc_per_share: 1.4853
+    ttm_fcf_ex_sbc_per_share_clean: 1.4853
+  2024Q2:
+    filing: "0001065280-24-000200"
+    operating_cash_flow: 1290.847
+    capex: 78.287
+    fcf: 1212.560
+    sbc: 68.766
+    fcf_ex_sbc: 1143.794
+    diluted_shares: 4397.390
+    fcf_ex_sbc_per_share: 0.2601
+    fcf_ex_sbc_per_share_clean: 0.2601
+    ttm_fcf_ex_sbc_per_share: 1.4661
+    ttm_fcf_ex_sbc_per_share_clean: 1.4661
+  2024Q3:
+    filing: "0001065280-24-000287"
+    operating_cash_flow: 2321.101
+    capex: 126.863
+    fcf: 2194.238
+    sbc: 65.650
+    fcf_ex_sbc: 2128.588
+    diluted_shares: 4378.980
+    fcf_ex_sbc_per_share: 0.4861
+    fcf_ex_sbc_per_share_clean: 0.4861
+    ttm_fcf_ex_sbc_per_share: 1.5503
+    ttm_fcf_ex_sbc_per_share_clean: 1.5503
+  2024Q4:
+    filing: "0001065280-25-000044"
+    operating_cash_flow: 1536.894
+    capex: 158.674
+    fcf: 1378.220
+    sbc: 61.827
+    fcf_ex_sbc: 1316.393
+    diluted_shares: 4377.722   # derived
+    fcf_ex_sbc_per_share: 0.3007
+    fcf_ex_sbc_per_share_clean: 0.3007
+    ttm_fcf_ex_sbc_per_share: 1.5134
+    ttm_fcf_ex_sbc_per_share_clean: 1.5134
+  2025Q1:
+    filing: "0001065280-25-000176"
+    operating_cash_flow: 2789.199
+    capex: 128.277
+    fcf: 2660.922
+    sbc: 71.977
+    fcf_ex_sbc: 2588.945
+    diluted_shares: 4369.623
+    fcf_ex_sbc_per_share: 0.5925
+    fcf_ex_sbc_per_share_clean: 0.5925
+    ttm_fcf_ex_sbc_per_share: 1.6394
+    ttm_fcf_ex_sbc_per_share_clean: 1.6394
+  2025Q2:
+    filing: "0001065280-25-000323"
+    operating_cash_flow: 2423.258
+    capex: 155.889
+    fcf: 2267.369
+    sbc: 80.862
+    fcf_ex_sbc: 2186.507
+    diluted_shares: 4348.825
+    fcf_ex_sbc_per_share: 0.5028
+    fcf_ex_sbc_per_share_clean: 0.5028
+    ttm_fcf_ex_sbc_per_share: 1.8821
+    ttm_fcf_ex_sbc_per_share_clean: 1.8821
+  2025Q3:
+    filing: "0001065280-25-000406"
+    operating_cash_flow: 2825.174
+    capex: 164.719
+    fcf: 2660.455
+    sbc: 80.986
+    fcf_ex_sbc: 2579.469
+    diluted_shares: 4340.392
+    fcf_ex_sbc_per_share: 0.5943
+    fcf_ex_sbc_per_share_clean: 0.5943
+    ttm_fcf_ex_sbc_per_share: 1.9903
+    ttm_fcf_ex_sbc_per_share_clean: 1.9903
+  2025Q4:
+    filing: "0001065280-26-000034"
+    operating_cash_flow: 2111.642
+    capex: 239.335
+    fcf: 1872.307
+    sbc: 134.624
+    fcf_ex_sbc: 1737.683
+    diluted_shares: 4316.920   # derived
+    fcf_ex_sbc_per_share: 0.4025
+    fcf_ex_sbc_per_share_clean: 0.4025
+    ttm_fcf_ex_sbc_per_share: 2.0921
+    ttm_fcf_ex_sbc_per_share_clean: 2.0921
+  2026Q1:
+    filing: "0001065280-26-000138"
+    operating_cash_flow: 5290.205
+    capex: 196.130
+    fcf: 5094.075
+    sbc: 140.405
+    fcf_ex_sbc: 4953.670
+    diluted_shares: 4298.437
+    fcf_ex_sbc_per_share: 1.1524
+    fcf_ex_sbc_per_share_clean: 0.5010
+    ttm_fcf_ex_sbc_per_share: 2.6520
+    ttm_fcf_ex_sbc_per_share_clean: 2.0006
+  2026Q2:
+    filing: "0001065280-26-000212"
+    operating_cash_flow: 1743.812
+    capex: 218.644
+    fcf: 1525.168
+    sbc: 131.312
+    fcf_ex_sbc: 1393.856
+    diluted_shares: 4261.300
+    fcf_ex_sbc_per_share: 0.3271
+    fcf_ex_sbc_per_share_clean: 0.3271
+    ttm_fcf_ex_sbc_per_share: 2.4764
+    ttm_fcf_ex_sbc_per_share_clean: 1.8250
+  2026Q3:
+    filing: "0001065280-26-000291"
+    operating_cash_flow: 3162.279
+    capex: 278.766
+    fcf: 2883.513
+    sbc: 133.723
+    fcf_ex_sbc: 2749.790
+    diluted_shares: 4195.127
+    fcf_ex_sbc_per_share: 0.6555
+    fcf_ex_sbc_per_share_clean: 0.6555
+    ttm_fcf_ex_sbc_per_share: 2.5375
+    ttm_fcf_ex_sbc_per_share_clean: 1.8861
+annual:
+  2022FY: {fcf: 1618.528}
+  2023FY: {fcf: 6925.749}
+  2024FY: {fcf: 6921.826}
+  2025FY: {fcf: 9461.053}
