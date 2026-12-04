@@ -77,9 +77,15 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
 
 ## Working rules (how Lue wants the work run)
 
-- **One stacked branch and PR per phase.** Each phase branches from the previous one.
-  **Nothing is merged** until Lue has confirmed everything for NFLX end to end; then all
-  PRs are merged in order and the project moves on to other companies.
+- **Version branches (from 2026-12-04).** Three branches only:
+  - `main`: the latest release (what Lue wants to ship);
+  - `v0.N` (e.g. `v0.1`): the current release, identical to `main` when cut;
+  - `v0.N+1` (e.g. `v0.2`): the development branch; all new work goes here.
+  To release: fast-forward `main` to the development branch, keep it as the released
+  `v0.N+1`, delete the older version branch, and branch `v0.N+2` from `main`. Assistants
+  work only on the development branch and never move `main` without Lue asking.
+  (Before Dec 4 the work was one stacked branch per phase, PRs #1 to #7; all of it is in
+  `main` and `v0.1`.)
 - **Local first (Dec 4, 2026).** Work happens in Lue's local repo:
   `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`
   (Windows, PowerShell, uv). Commit locally; **Lue pushes** when ready. Don't leave work

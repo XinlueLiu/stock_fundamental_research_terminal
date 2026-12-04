@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: branch cleanup to versions (`main`, `v0.1`, `v0.2`)
+
+- Asked: keep only `main` and `v0.1`, both holding everything; then branch `v0.2` from
+  `main` for development; repeat later for v0.3, v0.4...
+- Done locally: checked every local and remote branch is an ancestor of
+  `claude/framework-gaps` (all were: the phases were stacked in one line); fast-forwarded
+  `main` to it (no merge commit); created `v0.1` at the same commit; deleted the local
+  `claude/*` branches; created `v0.2` from `main`. Rules updated: AGENTS.md, CLAUDE.md,
+  01 (working rules), 03 (branches), 04 (git workflow, release steps).
+- For Lue to run (pushing is Lue's):
+  `git push origin main v0.1 v0.2`, then
+  `git push origin --delete claude/phase-0-1-nflx claude/phase-2-dashboard claude/phase-3-judgment claude/static-site claude/phase-4-valuation claude/phase-5-breadth claude/phase-6-verification`
+  (the docs, technicals and framework-gaps branches were never pushed).
+
 ## 2026-12-04: framework gaps (branch `claude/framework-gaps`, local)
 
 - Asked: exit multiples by hand (bear 18 / base 20 / bull 22); where the 8% comes from;

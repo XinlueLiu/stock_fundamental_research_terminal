@@ -2,11 +2,23 @@
 
 Status as of 2026-12-04. All work so far is for NFLX.
 
-## Branch stack
+## Branches (version scheme from 2026-12-04)
 
-Each phase is a branch stacked on the previous one, with its own PR into that previous
-branch. **None are merged**; Lue merges them all, in order, once NFLX is confirmed end to
-end. Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
+Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
+
+| Branch | Role | State |
+|---|---|---|
+| `main` | latest release | = `v0.1` (everything through the framework gaps, commit below) |
+| `v0.1` | current release | = `main` |
+| `v0.2` | development: **all new work goes here** | branched from `main` on 2026-12-04 |
+
+Release step (Lue decides when): fast-forward `main` to `v0.2`; `v0.2` becomes the current
+release; delete `v0.1`; branch `v0.3` from `main`. Repeat for later versions.
+
+### History: the phase branches (merged into `main` / `v0.1` on 2026-12-04, then deleted)
+
+All were stacked in one line, so `main` was fast-forwarded to the newest (no merge
+commits). PRs #1 to #7 on GitHub belonged to these branches.
 
 | # | Branch | Base | PR | Status |
 |---|---|---|---|---|
@@ -21,7 +33,7 @@ end. Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 | tech | `claude/technicals` | project-handoff-docs | none yet | Technicals tab + MarketWatch price cross-check; committed locally, waiting for Lue's review |
 | gaps | `claude/framework-gaps` | technicals | none yet | framework gap items Lue approved (Dec 4); committed locally, waiting for Lue's review |
 
-To start new work: branch from the newest branch in this table (local first, see 01).
+To start new work: check out the development branch (`v0.2` now) and commit there.
 
 ## Phase 0 and 1: SEC fact store, normalization, checks (PR #1)
 

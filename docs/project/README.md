@@ -30,8 +30,8 @@ Deeper reference, kept alongside the code (read when you touch that area):
 
 1. Read 01 to 05 here. Check `05-open-items.md` for what Lue is waiting on and what is
    next.
-2. Work in Lue's local repo on the latest phase branch (see 03, "Branch stack"); do not
-   merge anything (see 01, "Working rules").
+2. Work in Lue's local repo on the development branch (`v0.2` now; see 03, "Branches");
+   do not move `main` or the release branch unless Lue asks (see 01, "Working rules").
 3. Before you end any piece of work: update this folder (at least `06-worklog.md`, plus
    whichever of 03 and 05 changed), run the tests, and commit locally.
 

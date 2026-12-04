@@ -56,7 +56,9 @@ Technicals (`claude/technicals`):
   third source if they matter (they are before every range except 5Y's start).
 
 Overall:
-- Confirm everything for NFLX, then merge PRs #1 to #7 in order.
+- Push the new branch layout (commands in 06, 2026-12-04 "branch cleanup"): `main`, `v0.1`,
+  `v0.2`; delete the old `claude/*` branches on GitHub (PRs #1-#7 then close; #1 shows as
+  merged once `main` is pushed).
 
 ## B. Next work, not started
 

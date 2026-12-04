@@ -58,7 +58,7 @@ Other environment variables:
 Fresh-machine sequence for the current branch:
 
 ```powershell
-git fetch origin; git checkout <newest branch>; git pull
+git fetch origin; git checkout v0.2; git pull     # or main for the latest release
 uv sync
 uv run terminal run NFLX
 uv run terminal verify NFLX
@@ -88,21 +88,30 @@ tune (01-goal-and-rules.md).
 Windows note: this PC's default text encoding is GBK, so any file read must pass
 `encoding="utf-8"` (two tests that did not were fixed on `claude/technicals`).
 
-After switching to `claude/technicals` (or newer) on a machine with an older database, run
+On a machine whose database predates the Technicals work (now in every branch), run
 `uv run terminal prices NFLX` once: the `prices` table gains high/low/volume columns, so it
 is rebuilt (from the Tiingo cache, no download).
 
 ## Git workflow (local first)
 
+Three branches: `main` (latest release), `v0.1` (current release, = `main`), `v0.2`
+(development). See 03 "Branches".
+
 ```powershell
-git checkout <newest phase branch>
-git checkout -b claude/<topic>          # stacked on it
+git checkout v0.2                       # the development branch
 # ... work, tests ...
 git add -A; git commit -m "..."
-# Lue: git push -u origin claude/<topic>, then open a PR with the previous branch as base
+# Lue: git push origin v0.2
 ```
 
-PR bodies start with Lue's attribution lines when Claude opens them; do not merge.
+Release (only when Lue asks), e.g. v0.2 -> release, start v0.3:
+
+```powershell
+git checkout main; git merge --ff-only v0.2     # main = v0.2 (fails if not a fast-forward)
+git branch -D v0.1                              # the older release goes
+git checkout -b v0.3 main                       # new development branch
+# Lue: git push origin main v0.2 v0.3; git push origin --delete v0.1
+```
 
 ## Data you add by hand
 
