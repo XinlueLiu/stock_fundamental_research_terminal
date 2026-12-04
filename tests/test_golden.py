@@ -22,7 +22,25 @@ def test_every_golden_value_checked(nflx):
     expected = sum(
         sum(1 for k in g if k != "filing") + ("filing" in g) for g in GOLD["quarters"].values()
     ) + sum(len(g) for g in GOLD["annual"].values())
+    p3 = GOLD["phase3"]
+    expected += (
+        sum(len(g) for g in p3["buybacks"].values())
+        + len(p3["trend_tripwire"]["readings"])
+        + 1  # trend tripwire status
+        + len(p3["owner_eps_fy"])
+        + 1  # FCF / net income
+    )
     assert len(golden) == expected
+
+
+def test_phase3_golden(nflx):
+    """Phase 3 values from the spec pass; entries awaiting Lue's input are flags, never
+    fails and never back-solved."""
+    p3 = [r for r in nflx["results"] if r.check == "golden" and "phase 3" in r.detail]
+    assert p3 and all(r.status == "pass" for r in p3)
+    pending = [r for r in nflx["results"] if r.check == "golden" and "awaiting input" in r.detail]
+    assert {r.metric for r in pending} == {"owner_eps", "fcf_to_net_income"}
+    assert all(r.status == "flag" for r in pending)
 
 
 @pytest.mark.parametrize("period", sorted(GOLD["quarters"]))
@@ -41,7 +59,7 @@ def test_golden_annual(nflx):
     bad = [
         r
         for r in nflx["results"]
-        if r.check == "golden" and r.period.endswith("FY") and r.status != "pass"
+        if r.check == "golden" and r.period in GOLD["annual"] and r.status != "pass"
     ]
     assert not bad
 

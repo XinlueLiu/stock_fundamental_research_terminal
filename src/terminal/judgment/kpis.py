@@ -19,6 +19,8 @@ class ManualKpi(BaseModel):
     source_class: str
     source: str
     source_date: date
+    settle: str | None = None  # for est / cf values: how to confirm it (not-verified list)
+    notes: str | None = None
 
     @field_validator("status")
     @classmethod

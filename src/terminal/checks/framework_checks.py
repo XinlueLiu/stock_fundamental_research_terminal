@@ -1,0 +1,185 @@
+"""Phase 3 checks: owner EPS consistency, buyback average price against the traded range,
+and the Phase 3 golden values."""
+
+from __future__ import annotations
+
+import sqlite3
+
+from terminal.checks.rules import EPS_TOL, CheckResult
+from terminal.company import Company
+from terminal.metrics import framework as fw
+from terminal.metrics.series import Store
+from terminal.prices.store import adjusted
+
+
+def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    """Where a one-off is removed, owner net income / diluted shares must equal owner EPS
+    (the two are computed along different paths: per-share subtraction vs dollars)."""
+    store = Store(conn, ticker)
+    oni = {p.fiscal_period: p for p in store.series("owner_net_income")}
+    sh = {p.fiscal_period: p.value for p in store.series("diluted_shares")}
+    out = []
+    for p in store.series("owner_eps"):
+        if p.value is None or not any(r.startswith("adj:") for r in p.refs):
+            continue
+        n, s = oni.get(p.fiscal_period), sh.get(p.fiscal_period)
+        if n is None or n.value is None or not s:
+            continue
+        rebuilt = n.value / s
+        ok = abs(rebuilt - p.value) <= EPS_TOL
+        out.append(
+            CheckResult(
+                "owner_eps_rebuild",
+                "owner_eps",
+                p.fiscal_period,
+                p.value,
+                rebuilt,
+                "pass" if ok else "fail",
+                "owner net income / diluted shares vs owner EPS, $0.01 (EPS is rounded)",
+            )
+        )
+    return out
+
+
+def buyback_price_range(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+    """Average buyback price (cash paid / shares repurchased) should sit inside the quarter's
+    split-adjusted closing range. Cash timing can push it a little outside: flag only."""
+    px = adjusted(conn, ticker)
+    if not px:
+        return []
+    periods = {
+        r["fiscal_period"]: (r["start"], r["end"])
+        for r in conn.execute(
+            """SELECT fiscal_period, start, "end" FROM periods WHERE ticker=? AND
+               period_type='Q'""",
+            (ticker,),
+        )
+    }
+    out = []
+    for b in fw.buybacks(conn, ticker):
+        if b["avg_price"] is None or b["period"] not in periods:
+            continue
+        s, e = periods[b["period"]]
+        closes = [v for d, v in px if s <= d.isoformat() <= e]
+        if len(closes) < 20:
+            continue
+        lo, hi = min(closes), max(closes)
+        ok = lo * 0.9 <= b["avg_price"] <= hi * 1.1
+        out.append(
+            CheckResult(
+                "buyback_price",
+                "buyback_shares",
+                b["period"],
+                None,
+                b["avg_price"],
+                "pass" if ok else "flag",
+                f"average buyback price vs closes {lo:,.2f} to {hi:,.2f} (10% margin)",
+            )
+        )
+    return out
+
+
+def golden_phase3(
+    conn: sqlite3.Connection, company: Company, gold: dict, rules: dict
+) -> list[CheckResult]:
+    g = (gold or {}).get("phase3")
+    if not g:
+        return []
+    t = company.config.ticker
+    out: list[CheckResult] = []
+
+    def cmp(metric, period, spec, actual, scale=1.0):
+        if actual is None:
+            out.append(
+                CheckResult("golden", metric, period, spec["value"], None, "fail", "value missing")
+            )
+            return
+        a = actual / scale
+        ok = abs(a - spec["value"]) <= spec["tol"] + 1e-12
+        out.append(
+            CheckResult(
+                "golden",
+                metric,
+                period,
+                spec["value"],
+                a,
+                "pass" if ok else "fail",
+                f"phase 3, tolerance {spec['tol']}",
+            )
+        )
+
+    bb = {b["period"]: b for b in fw.buybacks(conn, t)}
+    for fp, spec in (g.get("buybacks") or {}).items():
+        b = bb.get(fp, {})
+        if "dollars_busd" in spec:
+            cmp("buybacks", fp, spec["dollars_busd"], b.get("dollars"), 1e9)
+        for k in ("avg_price", "pct_fcf", "diluted_shares_yoy"):
+            if k in spec:
+                cmp(f"buyback_{k}" if k != "diluted_shares_yoy" else k, fp, spec[k], b.get(k))
+    tt = g.get("trend_tripwire")
+    if tt:
+        res = fw.trend_tripwire(conn, t, rules)
+        got = dict(res.get("readings", []))
+        for fp, v in tt["readings"].items():
+            cmp(f"{res['metric']}_yoy_pct", fp, {"value": v, "tol": tt["tol"]}, got.get(fp))
+        out.append(
+            CheckResult(
+                "golden",
+                "trend_tripwire",
+                None,
+                None,
+                None,
+                "pass" if res["status"] == tt["status"] else "fail",
+                f"expected {tt['status']}, got {res['status']}",
+            )
+        )
+    for year, spec in (g.get("owner_eps_fy") or {}).items():
+        oy = fw.owner_eps_year(conn, company, int(year))
+        if oy.owner_eps is None and spec.get("pending"):
+            out.append(
+                CheckResult(
+                    "golden",
+                    "owner_eps",
+                    f"{year}FY",
+                    spec["value"],
+                    None,
+                    "flag",
+                    f"awaiting input: {spec['pending']}; missing {', '.join(oy.missing)}",
+                )
+            )
+            continue
+        cmp("owner_eps", f"{year}FY", spec, oy.owner_eps)
+    fni = g.get("fcf_to_net_income")
+    if fni:
+        gate = next(
+            x for x in fw.quality_gates(conn, company, rules) if x.id == "fcf_to_net_income"
+        )
+        lo, hi = fni["range"]
+        inside = gate.value is not None and lo <= gate.value <= hi
+        if fni.get("pending"):
+            out.append(
+                CheckResult(
+                    "golden",
+                    "fcf_to_net_income",
+                    None,
+                    None,
+                    gate.value,
+                    "flag",
+                    f"awaiting input: {fni['pending']}; spec {lo} to "
+                    f"{hi}x, {gate.basis} gives "
+                    f"{gate.value:.3f}x; {gate.detail}",
+                )
+            )
+        else:
+            out.append(
+                CheckResult(
+                    "golden",
+                    "fcf_to_net_income",
+                    None,
+                    None,
+                    gate.value,
+                    "pass" if inside else "fail",
+                    f"spec {lo} to {hi}x",
+                )
+            )
+    return out

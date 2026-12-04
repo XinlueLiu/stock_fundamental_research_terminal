@@ -25,6 +25,9 @@ Market data (Phase 2):
 | price_continuity | No split-adjusted move over 40% in a day (an unrecorded split shows up here) | flag |
 | price_staleness | Latest close no older than 5 days | flag |
 | treasury_values / treasury_staleness | DGS10 within 0-20%; latest no older than 7 days | fail / flag |
+| owner_eps_rebuild | Where a one-off is removed, owner net income / diluted shares equals owner EPS (two independent paths) | fail ($0.01) |
+| buyback_price | Average buyback price (cash paid / shares repurchased) within the quarter's split-adjusted closing range, 10% margin (cash timing) | flag |
+| golden (phase 3) | Spec values: Q3 2026 buybacks, average price, % of FCF, diluted share change; trend tripwire readings and status. Entries marked `pending` in the golden file wait for an input from Lue and report as flags; they are never back-solved | per-value tolerance in the golden file |
 
 De-cumulation across filing vintages: when the YTD difference disagrees with the tagged
 3-month value, the check looks at the as-originally-filed values. If the identity holds

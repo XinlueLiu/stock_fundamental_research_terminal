@@ -1,0 +1,210 @@
+"""Phase 3: owner EPS, gates, buybacks, tripwires, decision log, not-verified list.
+
+Values here come from the filings fixture or are synthetic inputs chosen to test the
+arithmetic (marked as such); the spec's own numbers live in tests/golden/nflx.yaml.
+"""
+
+from __future__ import annotations
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+from terminal import pipeline
+from terminal.cli import app
+from terminal.judgment import thesis as th
+from terminal.judgment.adjustments import Adjustment
+from terminal.metrics import framework as fw
+from terminal.metrics.series import Store
+from tests.conftest import make_home
+
+
+def _value(ctx, metric, fp, view="reported"):
+    return next(p for p in Store(ctx.conn, "NFLX").series(metric, view) if p.fiscal_period == fp)
+
+
+def test_owner_eps_removes_fee_after_tax(nflx):
+    ctx = nflx["ctx"]
+    q1 = _value(ctx, "owner_eps", "2026Q1")
+    shares = _value(ctx, "diluted_shares", "2026Q1").value
+    assert q1.value == pytest.approx(1.23 - 2800e6 * (1 - 0.19) / shares)
+    assert "adj:nflx-2026q1-wbd-fee" in q1.refs
+    assert _value(ctx, "owner_eps", "2026Q2").value == 0.80  # no one-off: owner = GAAP
+    oni = _value(ctx, "owner_net_income", "2026Q1").value
+    assert oni == pytest.approx(_value(ctx, "net_income", "2026Q1").value - 2268e6)
+
+
+def test_owner_eps_same_in_both_views(nflx):
+    ctx = nflx["ctx"]
+    assert (
+        _value(ctx, "owner_eps", "2026Q1").value
+        == _value(ctx, "owner_eps", "2026Q1", "clean").value
+    )
+
+
+def test_missing_tax_rate_is_null_not_zero():
+    a = Adjustment(
+        id="x",
+        period="2026Q1",
+        item="x",
+        amount_pretax_musd=100,
+        in_line_items=["net_income"],
+        exclude_from=["owner_eps"],
+        provenance="[est]",
+    )
+    with pytest.raises(ValueError, match="needs a tax_rate"):
+        a.owner_effect_usd()
+
+
+def test_buyback_shares_split_adjusted_across_ytd(nflx):
+    # FY2025 (10-K, post-split) minus 9M 2025 (10-Q, pre-split, x10).
+    q4 = _value(nflx["ctx"], "buyback_shares", "2025Q4")
+    assert q4.value == 86_536_215 - 10 * 6_765_397
+    assert "x10" in q4.formula
+
+
+def test_buyback_analytics(nflx):
+    b = {x["period"]: x for x in fw.buybacks(nflx["ctx"].conn, "NFLX")}["2026Q3"]
+    assert b["avg_price"] == pytest.approx(b["dollars"] / 63_917_979)
+    assert b["pct_fcf"] == pytest.approx(b["dollars"] / 2_883_513_000, rel=1e-6)
+
+
+def test_open_year_needs_consensus(nflx):
+    oy = fw.owner_eps_year(nflx["ctx"].conn, nflx["ctx"].company, 2026)
+    assert oy.owner_eps is None and oy.missing == ["2026Q4"]
+    full = fw.owner_eps_year(nflx["ctx"].conn, nflx["ctx"].company, 2025)
+    assert full.owner_eps == pytest.approx(full.reported_eps)  # no 2025 one-offs logged
+
+
+@pytest.fixture
+def judged(tmp_path):
+    """NFLX with synthetic judgment inputs (not real values): a Q4 consensus snapshot, a
+    Q4 one-off charge, a tripwire and a premise."""
+    paths = make_home(tmp_path)
+    cdir = paths.company_dir("NFLX")
+    kpis = yaml.safe_load((cdir / "manual_kpis.yaml").read_text())
+    kpis.append(
+        {
+            "metric": "consensus_eps_diluted",
+            "period": "2026Q4",
+            "value": 0.50,
+            "unit": "USD",
+            "status": "est",
+            "source_class": "C",
+            "source": "synthetic test snapshot",
+            "source_date": "2026-12-01",
+        }
+    )
+    (cdir / "manual_kpis.yaml").write_text(yaml.safe_dump(kpis))
+    adjs = yaml.safe_load((cdir / "adjustments.yaml").read_text())
+    adjs.append(
+        {
+            "id": "synthetic-charge",
+            "period": "2026Q4",
+            "item": "synthetic charge",
+            "amount_pretax_musd": -100,
+            "tax_rate": 0.2,
+            "in_line_items": ["net_income"],
+            "exclude_from": ["owner_eps"],
+            "provenance": "[derived] test",
+            "tags": ["derived"],
+        }
+    )
+    (cdir / "adjustments.yaml").write_text(yaml.safe_dump(adjs))
+    (cdir / "thesis.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "tripwires": [
+                    {
+                        "id": "rev-slow",
+                        "text": "Revenue growth below 12%",
+                        "metric": "revenue_yoy",
+                        "comparison": "<",
+                        "threshold": 12,
+                    },
+                    {
+                        "id": "sbc-high",
+                        "text": "TTM SBC above $1B",
+                        "metric": "sbc_ttm",
+                        "comparison": ">",
+                        "threshold": 1e9,
+                    },
+                ],
+                "premises": [
+                    {"id": "growth", "text": "Double-digit growth", "contradicted_by": ["rev-slow"]}
+                ],
+            }
+        )
+    )
+    ctx = pipeline.open_context(paths, "NFLX")
+    pipeline.fetch(ctx)
+    pipeline.build(ctx)
+    return ctx
+
+
+def test_open_year_with_consensus_and_future_one_off(judged):
+    oy = fw.owner_eps_year(judged.conn, judged.company, 2026)
+    filed = sum(q.owner_eps for q in oy.quarters if q.status == "filed")
+    shares = _value(judged, "diluted_shares", "2026Q3").value  # last filed [cf]
+    q4 = 0.50 - (-100e6 * 0.8) / shares  # a charge is added back
+    assert oy.estimated and oy.owner_eps == pytest.approx(filed + q4)
+    assert oy.quarters[-1].source.startswith("[est, C] synthetic test snapshot")
+
+
+def test_tripwires_and_contradiction(judged):
+    r = {x.id: x for x in th.tripwires(judged.conn, judged.company)}
+    assert r["rev-slow"].status == "fired" and r["rev-slow"].reading == pytest.approx(
+        (12874.2 / 11510.3 - 1) * 100, abs=0.01
+    )
+    assert r["sbc-high"].status == "ok"
+    p = th.premises(judged.company, list(r.values()))
+    assert p[0]["contradiction"] == ["rev-slow"]
+
+
+def test_not_verified_lists_estimates(judged):
+    items = th.not_verified(judged.conn, judged.company)
+    kinds = {(i["kind"], i["item"].split(" (")[0]) for i in items}
+    assert ("est", "Warner Bros. termination fee received") in kinds
+    assert ("est", "consensus_eps_diluted 2026Q4") in kinds
+    restated = [i for i in items if i["kind"] == "restated"]
+    assert restated and all("latest filing used" in i["value"] for i in restated)
+
+
+def test_gates_report_values(nflx):
+    rules = pipeline.framework(nflx["ctx"])
+    g = {x.id: x for x in fw.quality_gates(nflx["ctx"].conn, nflx["ctx"].company, rules)}
+    assert g["sbc_pct_fcf"].status == "pass"
+    assert g["fcf_to_net_income"].status == "fail"  # clean FCF well below owner NI
+    assert g["net_debt_to_operating_income"].status == "report"  # no limit set
+    assert g["pe_to_forward_growth"].status == "n/a"  # needs price and consensus
+
+
+def test_spread_rule_lines_and_status():
+    from terminal.company import load_company
+    from tests.conftest import ROOT
+
+    c = load_company(ROOT / "companies" / "NFLX")
+    hist = [{"date": i, "sbc_adj_fcf_yield_minus_10y": v} for i, v in enumerate([-0.02, -0.01])]
+    s = fw.spread_rule(hist, c, {"spread_rule": {"tiers": {2: {"entry": 0.5, "add": 1.0}}}})
+    assert s["current"] == pytest.approx(-1.0) and s["average"] == pytest.approx(-1.5)
+    assert s["status"] == "below the entry line"
+
+
+def test_decide_appends_to_yaml(tmp_path, monkeypatch):
+    make_home(tmp_path)
+    monkeypatch.setenv("TERMINAL_HOME", str(tmp_path))
+    r = CliRunner()
+    for cmd in (["fetch", "NFLX"], ["build", "NFLX"]):
+        assert r.invoke(app, cmd).exit_code == 0
+    for args in (
+        ["--decision", "hold", "--price", "10", "--on", "2026-11-10"],
+        ["--decision", "doubt mode", "--on", "2026-11-22"],
+    ):
+        res = r.invoke(app, ["decide", "NFLX", "--reason", "synthetic test", *args])
+        assert res.exit_code == 0, res.output
+    log = yaml.safe_load((tmp_path / "companies" / "NFLX" / "decisions.yaml").read_text())
+    assert [d["decision"] for d in log] == ["hold", "doubt mode"]
+    res = r.invoke(app, ["framework", "NFLX"])
+    assert res.exit_code == 0, res.output
+    assert "Trend tripwire A (revenue YoY): met" in res.output
+    assert "2026-11-22 doubt mode" in res.output

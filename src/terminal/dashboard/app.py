@@ -179,7 +179,9 @@ with h4:
         st.warning("Checks not run: `terminal check`")
     st.caption(f"Last check run {chk['run_id'] or '—'}")
 
-tab_over, tab_fin, tab_val, tab_chk = st.tabs(["Overview", "Financials", "Valuation", "Checks"])
+tab_over, tab_fin, tab_val, tab_fw, tab_chk = st.tabs(
+    ["Overview", "Financials", "Valuation", "Framework", "Checks"]
+)
 
 # ---- overview -------------------------------------------------------------------------
 with tab_over:
@@ -437,6 +439,194 @@ with tab_val:
             legend={"orientation": "h", "y": -0.2},
         )
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+# ---- framework (Phase 3) --------------------------------------------------------------
+STATUS_ICON = {"pass": "✅", "fail": "❌", "report": "ℹ️", "n/a": "⚪"}
+with tab_fw:
+    fw = D.framework(d)
+    st.caption(
+        "Your framework, computed: rules from config/framework.yaml, judgment from "
+        f"companies/{ticker}/ (adjustments, thesis, manual KPIs, decisions)."
+    )
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("**Owner EPS** (diluted EPS minus after-tax one-offs; sum of quarters)")
+        rows = []
+        for oy in fw["owner_years"]:
+            for q in oy.quarters:
+                rows.append(
+                    {
+                        "period": q.fiscal_period,
+                        "EPS": q.eps,
+                        "one-offs / sh": q.one_offs,
+                        "owner EPS": q.owner_eps,
+                        "status": q.status,
+                        "source": q.source if q.status == "est" else "",
+                    }
+                )
+            rows.append(
+                {
+                    "period": f"FY{oy.year}" + (" (est)" if oy.estimated else ""),
+                    "EPS": oy.reported_eps,
+                    "one-offs / sh": None
+                    if oy.owner_eps is None
+                    else oy.reported_eps - oy.owner_eps,
+                    "owner EPS": oy.owner_eps,
+                    "status": "open: needs consensus EPS for " + ", ".join(oy.missing)
+                    if oy.missing
+                    else "",
+                    "source": "",
+                }
+            )
+        st.dataframe(
+            pd.DataFrame(rows).style.format(
+                {"EPS": "{:.3f}", "one-offs / sh": "{:+.3f}", "owner EPS": "{:.3f}"}, na_rep="—"
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+    with c2:
+        st.markdown("**Quality gates**")
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "": STATUS_ICON.get(g.status, ""),
+                        "gate": g.label,
+                        "value": "—" if g.value is None else f"{g.value:,.2f}",
+                        "limit": "" if g.threshold is None else f"{g.comparison} {g.threshold:g}",
+                        "basis": g.basis + (f"; {g.detail}" if g.detail else ""),
+                    }
+                    for g in fw["gates"]
+                ]
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+    sp = fw["spread"]
+    st.markdown("**Spread rule**: real FCF yield (clean TTM FCF minus SBC) minus the 10-year")
+    if sp["current"] is None:
+        st.info("Needs prices and Treasury data: `uv run terminal prices` and `terminal treasury`.")
+    else:
+        fig = go.Figure()
+        xs, ys = zip(*sp["series"], strict=True)
+        fig.add_scatter(x=xs, y=ys, mode="lines", name="spread", line={"color": BLUE})
+        fig.add_hline(
+            y=sp["average"],
+            line_dash="dot",
+            line_color=GREY,
+            annotation_text=f"average {sp['average']:+.2f}",
+        )
+        for k, col in (("entry", GREEN), ("add", ORANGE)):
+            if sp[k] is not None:
+                fig.add_hline(y=sp[k], line_color=col, annotation_text=f"{k} {sp[k]:+.1f}")
+        fig.update_layout(
+            title=f"{sp['current']:+.2f} pts on {sp['date']}: {sp['status']} (tier {sp['tier']})",
+            height=300,
+            margin={"l": 10, "r": 10, "t": 40, "b": 10},
+            yaxis_title="points",
+        )
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.markdown("**Buybacks**")
+    bb = pd.DataFrame(fw["buybacks"]).tail(12)
+    if not bb.empty:
+        bb_show = pd.DataFrame(
+            {
+                "period": bb["period"],
+                "spent ($B)": bb["dollars"] / 1e9,
+                "shares (M)": bb["shares_repurchased"] / 1e6,
+                "avg price": bb["avg_price"],
+                "% of FCF": bb["pct_fcf"] * 100,
+                "% of clean FCF": bb["pct_fcf_clean"] * 100,
+                "diluted shares YoY %": bb["diluted_shares_yoy"] * 100,
+            }
+        )
+        st.dataframe(
+            bb_show.style.format(
+                {
+                    "spent ($B)": "{:,.2f}",
+                    "shares (M)": "{:,.1f}",
+                    "avg price": "${:,.2f}",
+                    "% of FCF": "{:,.0f}",
+                    "% of clean FCF": "{:,.0f}",
+                    "diluted shares YoY %": "{:+.1f}",
+                },
+                na_rep="—",
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+        st.caption(
+            "Average price = cash paid / shares repurchased in the quarter (cash timing "
+            "can differ from trade dates)."
+        )
+    t1, t2 = st.columns(2)
+    with t1:
+        tr = fw["trend"]
+        st.markdown(f"**Trend tripwire A** ({tr['metric']} YoY): **{tr['status']}**")
+        st.caption(
+            " → ".join(f"{fp} {v:.1f}%" for fp, v in tr["readings"])
+            + (
+                f". Rule: {tr['quarters']} straight decelerations totalling at least "
+                f"{tr['threshold']:g} points (here {tr['total_points']:.1f})."
+                if "total_points" in tr
+                else ""
+            )
+        )
+        st.markdown("**Company tripwires**")
+        if fw["tripwires"]:
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "status": r.status,
+                            "tripwire": r.text,
+                            "reading": r.reading,
+                            "rule": f"{r.metric} {r.comparison} {r.threshold:g}",
+                            "period": r.period,
+                            "next read": r.next_read,
+                        }
+                        for r in fw["tripwires"]
+                    ]
+                ).style.format({"reading": "{:,.2f}"}, na_rep="—"),
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.caption(f"None yet: add them to companies/{ticker}/thesis.yaml.")
+        st.markdown("**Premises**")
+        if fw["premises"]:
+            for p in fw["premises"]:
+                warn = (
+                    f" ⚠️ contradicted by {', '.join(p['contradiction'])}"
+                    if p["contradiction"]
+                    else ""
+                )
+                st.markdown(f"- **{p['id']}** [{p['status']}]: {p['text']}{warn}")
+        else:
+            st.caption(f"None yet: add them to companies/{ticker}/thesis.yaml.")
+    with t2:
+        st.markdown(f"**Not verified** ({len(fw['not_verified'])})")
+        if fw["not_verified"]:
+            st.dataframe(pd.DataFrame(fw["not_verified"]), hide_index=True, width="stretch")
+        st.markdown("**Decision log**")
+        if fw["decisions"]:
+            st.dataframe(
+                pd.DataFrame([x.model_dump() for x in fw["decisions"]]),
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.caption(
+                f"None yet: `uv run terminal decide {ticker} --decision hold --price 63.95 "
+                '--reason "..."`'
+            )
+        st.markdown("**Manual KPIs**")
+        st.dataframe(
+            pd.DataFrame([k.model_dump() for k in fw["manual_kpis"]]),
+            hide_index=True,
+            width="stretch",
+        )
 
 # ---- checks ---------------------------------------------------------------------------
 with tab_chk:

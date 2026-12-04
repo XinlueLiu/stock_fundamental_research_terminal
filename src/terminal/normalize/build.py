@@ -176,11 +176,17 @@ class Builder:
                 prev = self.idx.get(c, unit, fy.start, prev_end) if prev_end else None
                 derived: V | None = None
                 if q.q > 1 and ytd and prev:
+                    # Share counts (e.g. shares repurchased) put both YTD values on the
+                    # current split basis first: the 9M can predate a split the FY postdates.
+                    a, na = self._adjusted(mdef, ytd)
+                    b, nb = self._adjusted(mdef, prev)
+                    notes = "; ".join(n for n in (na, nb) if n)
                     derived = V(
-                        ytd.value - prev.value,
+                        a - b,
                         "derived",
                         c,
-                        f"YTD({fy.start}..{q.end}) - YTD({fy.start}..{prev_end})",
+                        f"YTD({fy.start}..{q.end}) - YTD({fy.start}..{prev_end})"
+                        + (f" [{notes}]" if notes else ""),
                         [ytd.ref(), prev.ref()],
                     )
                 if tagged:
@@ -285,7 +291,7 @@ class Builder:
                         for m, d in FILED_METRICS.items()
                     }
                     out = derive(filed_fy, self._adjs_fy(fy.label), view)
-                    for m in ("fcf_per_share", "fcf_ex_sbc_per_share"):
+                    for m in ("fcf_per_share", "fcf_ex_sbc_per_share", "owner_eps"):
                         out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
                     for m, v in out.items():
                         values[(view, fp, m)] = v
@@ -444,7 +450,46 @@ def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, 
         )
         if eps.value is not None:
             out["eps_diluted"] = eps
+    _owner(out, adjs)
     return out
+
+
+def _owner(out: dict[str, V], adjs: list[Adjustment]) -> None:
+    """Owner net income and owner EPS: the filed values minus the after-tax one-offs that
+    adjustments.yaml lists for owner_eps. The same in both views (owner EPS is clean by
+    definition)."""
+    total, ids = 0.0, []
+    for a in adjs:
+        try:
+            e = a.owner_effect_usd()
+        except ValueError as err:
+            out["owner_net_income"] = V.null(str(err))
+            out["owner_eps"] = V.null(str(err))
+            return
+        if e is not None:
+            total += e
+            ids.append(a.id)
+    ni, eps, sh = out["net_income"], out["eps_diluted"], out["diluted_shares"]
+    tag = f"adj[{', '.join(ids)}] after tax ({total / 1e6:,.3f}M)" if ids else "no one-offs"
+    refs = [f"adj:{i}" for i in ids]
+    if ni.value is None:
+        out["owner_net_income"] = V.null("input missing: net_income")
+    else:
+        out["owner_net_income"] = V(
+            ni.value - total, "derived", None, f"net_income - {tag}", ni.refs + refs
+        )
+    if eps.value is None or (ids and not sh.value):
+        out["owner_eps"] = V.null("input missing: eps_diluted or diluted_shares")
+    elif not ids:
+        out["owner_eps"] = V(eps.value, "derived", None, "eps_diluted (no one-offs)", eps.refs)
+    else:
+        out["owner_eps"] = V(
+            eps.value - total / sh.value,
+            "derived",
+            None,
+            f"eps_diluted - {tag} / diluted_shares",
+            eps.refs + sh.refs + refs,
+        )
 
 
 def sum_quarters(vals: list[V], metric: str) -> V:

@@ -48,6 +48,8 @@ uv run terminal prices NFLX           # daily closes from Tiingo (first run: ful
 uv run terminal treasury              # FRED DGS10, the 10-year Treasury yield
 uv run terminal update                # the daily job: closes + Treasury + checks, all companies
 uv run terminal dashboard             # opens the dashboard at http://localhost:8501
+uv run terminal framework NFLX        # Phase 3: owner EPS, gates, spread, buybacks, tripwires
+uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."   # decision log
 ```
 
 ## Dashboard
@@ -69,6 +71,11 @@ uv run terminal dashboard             # opens the dashboard at http://localhost:
   operating-expense mix, margins. A red × marks a value held back by a failing check.
 - **Valuation**: historical P/E, P/FCF, P/S, EV/EBITDA and SBC-adjusted FCF yield against the
   Treasury, point in time (each day uses the latest quarter already filed that day).
+- **Framework** (Phase 3): owner EPS by quarter and fiscal year (open years use your
+  consensus snapshot), quality gates, the spread rule with its history and tier lines,
+  buyback analytics, trend tripwire A, company tripwires and premises from `thesis.yaml`,
+  the not-verified list, the decision log and manual KPIs. Rules live in
+  `config/framework.yaml`; company judgment in `companies/<TICKER>/`.
 - **Checks**: the latest check report.
 
 ## Daily update at 1:05 PM Pacific

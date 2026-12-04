@@ -1,0 +1,23 @@
+# Investment-framework rules shared by every company (Phase 3). Company-specific judgment
+# stays in companies/<TICKER>/. A threshold of null means "report the value, no verdict".
+
+quality_gates:
+  sbc_pct_fcf_max: 0.15            # SBC under 15% of FCF (TTM, clean FCF)
+  fcf_to_net_income_min: 1.0       # FCF at or above net income (TTM, clean FCF / owner NI)
+  pe_to_forward_growth_max: 2.5    # P/E (TTM owner EPS) at most 2.5x forward EPS growth (%)
+  net_debt_to_operating_income_max: null   # report only until you set a limit
+  buybacks_pct_fcf_max: null               # report only until you set a limit
+
+# Spread rule: real FCF yield (TTM clean FCF minus SBC, over market cap) minus the 10-year
+# Treasury, in percentage points. Entry and add lines by tier. Only tier 2 is set so far
+# (the NFLX values from the spec); other tiers show no lines until you add them.
+spread_rule:
+  tiers:
+    2: {entry: 0.5, add: 1.0}
+
+# Trend tripwire A: `quarters` consecutive decelerations in YoY growth of `metric`,
+# totalling at least `min_total_points` percentage points.
+trend_tripwire:
+  metric: revenue
+  quarters: 3
+  min_total_points: 5.0

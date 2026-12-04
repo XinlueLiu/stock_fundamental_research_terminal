@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from datetime import date
 from pathlib import Path
 
@@ -56,12 +57,43 @@ class CompanyConfig(BaseModel):
         return self.history_start or self.coverage_start_year
 
 
-class ThesisFile(BaseModel):
-    """Schema only in Phase 1; filled at each review (Phase 3)."""
+class Tripwire(BaseModel):
+    """A company tripwire: fires when the latest reading of `metric` crosses `threshold`.
+    `metric` is a stored metric (quarters table), optionally with a suffix: `_yoy` (growth
+    vs the same quarter a year earlier, in %) or `_ttm`. A manual KPI works too."""
 
-    premises: list[dict] = Field(default_factory=list)
+    id: str
+    text: str
+    metric: str
+    comparison: str  # < | <= | > | >=  (fires when the reading satisfies it)
+    threshold: float
+    view: str = "reported"
+    next_read: str | None = None
+
+
+class Premise(BaseModel):
+    id: str
+    text: str
+    status: str = "holding"  # holding | weakening | broken
+    evidence: str | None = None
+    contradicted_by: list[str] = Field(default_factory=list)  # tripwire ids
+    last_reviewed: date | None = None
+
+
+class Decision(BaseModel):
+    date: dt.date
+    decision: str
+    price: float | None = None
+    reason: str
+
+
+class ThesisFile(BaseModel):
+    """Filled at each review. Tripwires and premises are evaluated in Phase 3; debates,
+    position, tranches and checkpoints are stored for Phase 5."""
+
+    premises: list[Premise] = Field(default_factory=list)
     debates: list[dict] = Field(default_factory=list)
-    tripwires: list[dict] = Field(default_factory=list)
+    tripwires: list[Tripwire] = Field(default_factory=list)
     position: dict | None = None
     tranches: list[dict] = Field(default_factory=list)
     checkpoints: list[dict] = Field(default_factory=list)
@@ -72,6 +104,7 @@ class Company(BaseModel):
     adjustments: list[Adjustment]
     manual_kpis: list[ManualKpi]
     thesis: ThesisFile
+    decisions: list[Decision] = Field(default_factory=list)
 
 
 def _read_yaml(path: Path):
@@ -87,7 +120,9 @@ def load_company(company_dir: Path) -> Company:
     adj = _read_yaml(company_dir / "adjustments.yaml") or []
     kpis = _read_yaml(company_dir / "manual_kpis.yaml") or []
     thesis = _read_yaml(company_dir / "thesis.yaml") or {}
+    decisions = _read_yaml(company_dir / "decisions.yaml") or []
     return Company(
+        decisions=[Decision.model_validate(d) for d in decisions],
         config=CompanyConfig.model_validate(cfg),
         adjustments=[Adjustment.model_validate(a) for a in adj],
         manual_kpis=[ManualKpi.model_validate(k) for k in kpis],

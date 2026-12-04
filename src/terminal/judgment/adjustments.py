@@ -23,6 +23,8 @@ DEPENDS_ON: dict[str, list[str]] = {
     "fcf_ex_sbc": ["fcf", "sbc"],
     "fcf_per_share": ["fcf", "diluted_shares"],
     "fcf_ex_sbc_per_share": ["fcf_ex_sbc", "diluted_shares"],
+    "owner_net_income": ["net_income"],
+    "owner_eps": ["eps_diluted", "owner_net_income", "diluted_shares"],
 }
 
 AFTER_TAX_LINE_ITEMS = {"net_income"}
@@ -47,6 +49,7 @@ class Adjustment(BaseModel):
     decided: date | None = None
     notes: str | None = None
     tags: list[str] = Field(default_factory=list)
+    settle: str | None = None  # how to settle an [est] / [cf] input (not-verified list)
 
     def effect_usd(self, metric: str) -> float | None:
         """The amount this adjustment removes directly from `metric`'s clean value, in USD.
@@ -67,3 +70,13 @@ class Adjustment(BaseModel):
                 return None
             return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
         return self.amount_pretax_musd * 1e6
+
+    def owner_effect_usd(self) -> float | None:
+        """After-tax effect on net income, for owner EPS. Applies when the item is listed
+        for owner_eps and sits in net income. None when it does not apply; raises when it
+        applies but has no tax rate (a gap the not-verified list must show, not a zero)."""
+        if "owner_eps" not in self.exclude_from or "net_income" not in self.in_line_items:
+            return None
+        if self.tax_rate is None:
+            raise ValueError(f"adjustment {self.id} needs a tax_rate for owner EPS")
+        return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6

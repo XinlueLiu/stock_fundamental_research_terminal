@@ -1,0 +1,3 @@
+# Dated decisions with price and reason, for later grading. Newest last.
+# Add with `terminal decide NFLX --decision hold --price 63.95 --reason "..."`.
+[]

@@ -47,6 +47,10 @@ class Paths:
     def golden(self) -> Path:
         return self.root / "tests" / "golden"
 
+    @property
+    def framework(self) -> Path:
+        return self.root / "config" / "framework.yaml"
+
     def company_dir(self, ticker: str) -> Path:
         return self.companies / ticker.upper()
 

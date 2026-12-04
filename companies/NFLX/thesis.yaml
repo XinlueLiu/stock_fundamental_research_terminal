@@ -1,7 +1,17 @@
-# Thesis file: schema only in Phase 1. Filled at each review (Phase 3).
-premises: []      # - {id, text, status, evidence, last_reviewed}
-debates: []       # - {id, question, resolvable, settling_evidence, by}
-tripwires: []     # - {id, metric, threshold, comparison, next_read}
-position: null    # {tier_cap, weight, target_size, mode}
-tranches: []      # - {price, evidence_gate, size}
-checkpoints: []   # - {date, event}
+# Thesis file: filled at each review. Tripwires and premises are evaluated by
+# `terminal framework` and the dashboard's Framework tab.
+#
+# tripwires:   fire when the latest reading of `metric` satisfies `comparison threshold`.
+#   metric is a stored metric (revenue, operating_income, fcf, sbc, owner_eps, ...),
+#   optionally with _yoy (growth vs a year earlier, %) or _ttm; a manual KPI name works too.
+#   - {id: rev-growth-floor, text: "Revenue growth below 10%", metric: revenue_yoy,
+#      comparison: "<", threshold: 10, next_read: "Q4 2026 print, ~2027-01-19"}
+# premises:    contradicted_by lists tripwire ids; a fired tripwire flags a contradiction.
+#   - {id: pricing-power, text: "...", status: holding, evidence: "...",
+#      contradicted_by: [rev-growth-floor], last_reviewed: 2026-11-22}
+premises: []
+debates: []       # - {id, question, resolvable, settling_evidence, by}   (Phase 5)
+tripwires: []
+position: null    # {tier_cap, weight, target_size, mode}                (Phase 5)
+tranches: []      # - {price, evidence_gate, size}                       (Phase 5)
+checkpoints: []   # - {date, event}                                      (Phase 5)

@@ -84,6 +84,15 @@ FILED_METRICS: dict[str, MetricDef] = {
             ("PaymentsForRepurchaseOfCommonStock",),
         ),
         MetricDef(
+            "buyback_shares",
+            "Shares repurchased",
+            "duration",
+            "shares",
+            "shares",
+            ("TreasuryStockSharesAcquired", "StockRepurchasedDuringPeriodShares"),
+            share_count=True,
+        ),
+        MetricDef(
             "diluted_shares",
             "Diluted weighted-average shares",
             "duration",
@@ -198,6 +207,8 @@ DERIVED_LABELS = {
     "total_debt": "Total debt",
     "fcf_per_share": "FCF per diluted share",
     "fcf_ex_sbc_per_share": "FCF ex-SBC per diluted share",
+    "owner_eps": "Owner EPS (diluted EPS minus after-tax one-offs)",
+    "owner_net_income": "Owner net income (net income minus after-tax one-offs)",
 }
 
 UNITS = {
@@ -211,6 +222,8 @@ UNITS = {
     "gross_profit": "USD",
     "total_costs": "USD",
     "net_cash": "USD",
+    "owner_eps": "USD/shares",
+    "owner_net_income": "USD",
 }
 
 ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.additive} | {
@@ -219,8 +232,9 @@ ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.ad
     "ebitda",
     "gross_profit",
     "total_costs",
+    "owner_net_income",
 }
-PER_SHARE = {"eps_diluted", "fcf_per_share", "fcf_ex_sbc_per_share"}
+PER_SHARE = {"eps_diluted", "fcf_per_share", "fcf_ex_sbc_per_share", "owner_eps"}
 INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt", "net_cash"}
 
 

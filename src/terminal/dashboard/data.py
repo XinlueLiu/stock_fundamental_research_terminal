@@ -35,6 +35,10 @@ def load(paths: Paths, ticker: str) -> Data:
     return Data(ctx, rules.held(run) if run else {}, run)
 
 
+def framework(d: Data) -> dict:
+    return pipeline.framework_view(d.ctx)
+
+
 def is_built(d: Data) -> bool:
     row = d.ctx.conn.execute("SELECT COUNT(*) FROM quarters WHERE ticker=?", (d.ticker,))
     return row.fetchone()[0] > 0

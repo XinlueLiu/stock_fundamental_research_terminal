@@ -250,3 +250,23 @@ annual:
   2023FY: {fcf: 6925.749}
   2024FY: {fcf: 6921.826}
   2025FY: {fcf: 9461.053}
+
+# Phase 3 gate (spec, NFLX Nov 10 / Nov 22 report). Values are as precise as the spec
+# states them, so each carries its own tolerance. `pending` entries need an input from Lue
+# and are reported as flags until it arrives; they are never back-solved.
+phase3:
+  buybacks:
+    2026Q3:
+      dollars_busd: {value: 4.80, tol: 0.005}
+      avg_price: {value: 75, tol: 0.5}
+      pct_fcf: {value: 1.66, tol: 0.005}
+      diluted_shares_yoy: {value: -0.033, tol: 0.0005}
+  trend_tripwire:
+    readings: {2025Q4: 17.6, 2026Q1: 16.2, 2026Q2: 13.4, 2026Q3: 11.8}
+    tol: 0.05
+    status: met
+  owner_eps_fy:
+    2026: {value: 3.07, tol: 0.005, pending: "Q4 2026 consensus EPS snapshot, and the layoff tax rate"}
+  fcf_to_net_income:
+    range: [0.75, 0.79]
+    pending: "which period and basis the spec's 0.75 to 0.79x uses"

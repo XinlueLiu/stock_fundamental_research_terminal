@@ -19,7 +19,7 @@ from terminal.sec.client import SecAccessError
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="Personal equity research terminal (Phases 0-1).",
+    help="Personal equity research terminal.",
 )
 
 
@@ -315,6 +315,120 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
             failed = failed or e.exit_code != 0
     if failed:
         raise typer.Exit(1)
+
+
+def _pct(v, d=1):
+    return "—" if v is None else f"{v * 100:+.{d}f}%"
+
+
+@app.command()
+def framework(ticker: str):
+    """Phase 3: owner EPS, quality gates, spread rule, buybacks, tripwires, not-verified."""
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    f = pipeline.framework_view(ctx)
+    echo = typer.echo
+    echo(
+        f"{ctx.ticker} framework"
+        + (
+            f", price {f['price']:,.2f} on {f['price_date']}"
+            if f["price"]
+            else ", no prices loaded"
+        )
+    )
+    echo("\nOwner EPS (convention a: sum of quarters)")
+    for oy in f["owner_years"]:
+        qs = ", ".join(
+            f"{q.fiscal_period} {q.owner_eps:.3f}{' [est]' if q.status == 'est' else ''}"
+            for q in oy.quarters
+        )
+        if oy.owner_eps is None:
+            echo(f"  FY{oy.year}: open, needs consensus EPS for {', '.join(oy.missing)} ({qs})")
+        else:
+            echo(
+                f"  FY{oy.year}: owner {oy.owner_eps:.2f} vs reported {oy.reported_eps:.2f}"
+                f"{' (includes estimates)' if oy.estimated else ''} ({qs})"
+            )
+    echo("\nQuality gates")
+    for g in f["gates"]:
+        val = "—" if g.value is None else f"{g.value:,.3f}"
+        thr = "" if g.threshold is None else f" (limit {g.comparison} {g.threshold:g})"
+        echo(
+            f"  {g.status.upper():6} {g.label}: {val}{thr}; {g.basis}"
+            + (f"; {g.detail}" if g.detail else "")
+        )
+    s = f["spread"]
+    echo("\nSpread rule (real FCF yield - 10Y, points)")
+    if s["current"] is None:
+        echo("  no data (needs prices and Treasury)")
+    else:
+        echo(
+            f"  {s['current']:+.2f} on {s['date']}; average {s['average']:+.2f} since "
+            f"{s['since']}; entry {s['entry']}, add {s['add']} (tier {s['tier']}): {s['status']}"
+        )
+    echo("\nBuybacks (last 4 quarters)")
+    for b in f["buybacks"][-4:]:
+        echo(
+            f"  {b['period']}: ${(b['dollars'] or 0) / 1e9:,.2f}B, "
+            f"{(b['shares_repurchased'] or 0) / 1e6:,.1f}M sh at "
+            + (f"${b['avg_price']:,.2f}" if b["avg_price"] else "—")
+            + f", {_pct(b['pct_fcf'], 0).lstrip('+')} of FCF, diluted shares "
+            f"{_pct(b['diluted_shares_yoy'])} YoY"
+        )
+    t = f["trend"]
+    echo(
+        f"\nTrend tripwire A ({t['metric']} YoY): {t['status']}: "
+        + ", ".join(f"{fp} {v:.1f}%" for fp, v in t["readings"])
+    )
+    if f["tripwires"]:
+        echo("\nCompany tripwires")
+        for r in f["tripwires"]:
+            val = "—" if r.reading is None else f"{r.reading:,.2f}"
+            echo(
+                f"  {r.status.upper():7} {r.id}: {r.metric} {val} {r.comparison} {r.threshold:g}"
+                f" ({r.period or 'n/a'}); next read {r.next_read or '—'}"
+            )
+    for p in f["premises"]:
+        flag = f"  CONTRADICTED by {', '.join(p['contradiction'])}" if p["contradiction"] else ""
+        echo(f"  premise {p['id']} [{p['status']}]: {p['text']}{flag}")
+    echo(f"\nNot verified ({len(f['not_verified'])})")
+    for n in f["not_verified"]:
+        echo(f"  [{n['kind']}] {n['item']}: {n['value']}. Settle: {n['settle']}")
+    if f["decisions"]:
+        echo("\nDecisions")
+        for d in f["decisions"]:
+            echo(
+                f"  {d.date} {d.decision}"
+                + (f" at {d.price:,.2f}" if d.price else "")
+                + f": {d.reason}"
+            )
+
+
+@app.command()
+def decide(
+    ticker: str,
+    decision: str = typer.Option(..., help="e.g. buy, add, hold, trim, sell, doubt mode"),
+    reason: str = typer.Option(...),
+    price: float = typer.Option(None),
+    on: str = typer.Option(None, help="YYYY-MM-DD; default today"),
+):
+    """Append a dated decision to companies/TICKER/decisions.yaml (the decision log)."""
+    from datetime import date
+
+    from terminal.company import Decision
+    from terminal.judgment.thesis import append_decision, load_decisions
+
+    p = paths()
+    d = Decision(
+        date=date.fromisoformat(on) if on else date.today(),
+        decision=decision,
+        price=price,
+        reason=reason,
+    )
+    path = append_decision(p.company_dir(ticker.upper()), d)
+    ctx = _ctx(ticker)
+    load_decisions(ctx.conn, ctx.company)
+    typer.echo(f"Logged {d.date} {d.decision} in {path}")
 
 
 @app.command()

@@ -70,3 +70,30 @@ Each entry: the decision, why, and what would change it.
     the effective date with the same ratio (pass). Extra events near it are flagged, since
     they change no value. A split missing from the feed, or a feed split not in
     company.yaml, fails.
+22. **Owner EPS** = diluted EPS minus the after-tax effect, per diluted share, of every
+    adjustment that lists `owner_eps` in `exclude_from` and sits in net income. A charge
+    (negative amount) is added back. An adjustment without a tax rate makes owner EPS null
+    with a reason, never zero. Owner EPS is the same in both views. Fiscal-year owner EPS is
+    the sum of quarters (convention a). For a year still open, quarters not yet filed use
+    the latest `consensus_eps_diluted` snapshot in manual_kpis.yaml [C, est], minus that
+    quarter's logged one-offs on the last filed diluted share count [cf]. Assumed: the
+    consensus figure is GAAP EPS including the one-off (to confirm per snapshot).
+23. **Framework rules** (gate thresholds, spread-rule tier lines, trend tripwire) live in
+    `config/framework.yaml`, shared by all companies. A null threshold means "report the
+    value, no verdict" rather than an invented limit. Only tier 2 spread lines are set.
+24. **Quality-gate bases**: TTM to the latest quarter; FCF is clean FCF; "net income" in
+    FCF / net income is owner net income (both sides ex one-offs), with the as-reported
+    ratio shown beside it. P/E for the growth gate uses TTM owner EPS and the latest price;
+    forward growth is the next-FY consensus snapshot over this FY's owner EPS.
+25. **Spread rule** = clean TTM (FCF - SBC) / market cap minus the 10-year Treasury, in
+    points, point in time (the Phase 2 valuation history, clean view). The average is over
+    the whole loaded price history.
+26. **Buyback analytics** use `buyback_shares` (TreasuryStockSharesAcquired, split-adjusted
+    by filing date; YTD differences put both YTD values on the current basis first).
+    Average price = cash paid / shares repurchased, so cash timing can move it.
+27. **Decision log** is `companies/<TICKER>/decisions.yaml` (git-tracked; `terminal decide`
+    appends), copied into the `decisions_log` table at build. The database is a cache that
+    can be rebuilt; the decisions are a record, so they live in a file.
+28. **Not-verified list** is built from adjustments tagged est/cf, manual KPIs with status
+    est/cf (marked expired once their period is filed), and logged restatements grouped by
+    concept. Each row says how to settle it (`settle:` in the YAML, or a default).

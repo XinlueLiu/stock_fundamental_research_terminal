@@ -20,6 +20,7 @@ def make_home(tmp: Path) -> Paths:
     (tmp / "tests" / "golden").mkdir(parents=True)
     shutil.copy(ROOT / "tests" / "golden" / "nflx.yaml", tmp / "tests" / "golden")
     (tmp / "pyproject.toml").write_text("")
+    shutil.copytree(ROOT / "config", tmp / "config")
     cache = tmp / "data" / "cache" / "sec" / "companyfacts"
     cache.mkdir(parents=True)
     shutil.copy(FIXTURE, cache / "CIK0001065280.json")
