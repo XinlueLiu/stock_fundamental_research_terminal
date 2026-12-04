@@ -35,6 +35,11 @@ def load(paths: Paths, ticker: str) -> Data:
     return Data(ctx, rules.held(run) if run else {}, run)
 
 
+def is_built(d: Data) -> bool:
+    row = d.ctx.conn.execute("SELECT COUNT(*) FROM quarters WHERE ticker=?", (d.ticker,))
+    return row.fetchone()[0] > 0
+
+
 def companies(paths: Paths) -> list[str]:
     if not paths.companies.is_dir():
         return []

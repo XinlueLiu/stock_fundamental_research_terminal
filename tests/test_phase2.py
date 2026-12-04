@@ -251,3 +251,25 @@ def test_dashboard_renders_every_view_and_range(market_home, monkeypatch):
         at.segmented_control[0].set_value(rng).run()
         assert not at.exception, rng
         assert any(m.label.startswith("Close") for m in at.metric)
+
+
+def test_unbuilt_database_fails_clearly(tmp_path, monkeypatch):
+    """Prices loaded but no fetch/build: check says what to run, the dashboard does not
+    crash."""
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+    from typer.testing import CliRunner
+
+    import terminal
+    from terminal.cli import app as cli
+
+    paths = make_home(tmp_path)
+    monkeypatch.setenv("TERMINAL_HOME", str(paths.root))
+    res = CliRunner().invoke(cli, ["check", "NFLX"])
+    assert res.exit_code == 2 and "terminal run NFLX" in res.output
+    at = AppTest.from_file(
+        str(Path(terminal.__file__).parent / "dashboard" / "app.py"), default_timeout=60
+    ).run()
+    assert not at.exception
+    assert "terminal run NFLX" in at.warning[0].value

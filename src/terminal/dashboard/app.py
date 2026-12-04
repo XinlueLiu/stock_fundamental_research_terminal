@@ -142,6 +142,13 @@ view = D.VIEWS[view_label]
 clean = basis == "Clean"
 d = D.load(P, ticker)
 cfg = d.ctx.company.config
+if not D.is_built(d):
+    st.warning(
+        f"No built data for {ticker} yet. In the project folder run "
+        f"`uv run terminal run {ticker}` (fetch + build + Treasury + prices + check), then "
+        "reload this page."
+    )
+    st.stop()
 rng = st.segmented_control("Range", RANGES, default="5Y", label_visibility="collapsed") or "5Y"
 
 # ---- header ---------------------------------------------------------------------------
@@ -256,7 +263,7 @@ with tab_over:
         st.markdown("**Qualtrim reconciliation**")
         rec = D.reconciliation(d)
         st.dataframe(
-            rec.style.format({"TTM FCF ex-SBC per share": "${:.4f}"}),
+            rec.style.format({"TTM FCF ex-SBC per share": "${:.4f}"}, na_rep="—"),
             hide_index=True,
             width="stretch",
         )

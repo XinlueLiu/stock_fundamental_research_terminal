@@ -112,10 +112,22 @@ def build(ticker: str):
     )
 
 
+def _require_build(ctx) -> None:
+    n = ctx.conn.execute("SELECT COUNT(*) FROM quarters WHERE ticker=?", (ctx.ticker,)).fetchone()
+    if not n[0]:
+        typer.echo(
+            f"error: no built data for {ctx.ticker} yet. Run `terminal run {ctx.ticker}` "
+            "(fetch + build + check) first.",
+            err=True,
+        )
+        raise typer.Exit(2)
+
+
 @app.command()
 def check(ticker: str):
     """Run every check and the golden tests; write the check report."""
     ctx = _ctx(ticker)
+    _require_build(ctx)
     run_id, results, path = pipeline.check(ctx)
     fails = [r for r in results if r.status == "fail"]
     flags = [r for r in results if r.status == "flag"]
@@ -321,9 +333,15 @@ def dashboard(port: int = typer.Option(8501), headless: bool = typer.Option(Fals
         str(port),
         "--browser.gatherUsageStats",
         "false",
+        # Headless skips Streamlit's first-run email prompt; we open the browser ourselves.
+        "--server.headless",
+        "true",
     ]
-    if headless:
-        cmd += ["--server.headless", "true"]
+    if not headless:
+        import threading
+        import webbrowser
+
+        threading.Timer(2.0, webbrowser.open, [f"http://localhost:{port}"]).start()
     raise typer.Exit(subprocess.call(cmd))
 
 
@@ -337,9 +355,17 @@ def _any_ticker() -> str:
 
 @app.command()
 def run(ticker: str, refresh: bool = typer.Option(False)):
-    """fetch + build + check + the quarterly table."""
+    """Everything in order: fetch + build, then Treasury and prices (when TIINGO_API_KEY is
+    set), then check, then the quarterly table."""
+    from terminal.prices.tiingo import api_key
+
     fetch(ticker, refresh)
     build(ticker)
+    treasury(refresh)
+    if api_key():
+        prices(ticker, refresh)
+    else:
+        typer.echo("Skipping prices: TIINGO_API_KEY is not set.")
     try:
         check(ticker)
     finally:
