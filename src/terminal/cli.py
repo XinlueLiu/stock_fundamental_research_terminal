@@ -467,42 +467,9 @@ def site(
 
 
 @app.command()
-def dashboard(
-    port: int = typer.Option(8501),
-    headless: bool = typer.Option(False),
-    streamlit: bool = typer.Option(
-        False,
-        "--streamlit",
-        help="The old Streamlit dashboard (kept until the site is signed off).",
-    ),
-):
+def dashboard():
     """Write the static site from the latest data and open it in the browser."""
-    if not streamlit:
-        site(None, None, False, not headless)
-        return
-    import subprocess
-
-    app_path = Path(__file__).parent / "dashboard" / "app.py"
-    cmd = [
-        sys.executable,
-        "-m",
-        "streamlit",
-        "run",
-        str(app_path),
-        "--server.port",
-        str(port),
-        "--browser.gatherUsageStats",
-        "false",
-        # Headless skips Streamlit's first-run email prompt; we open the browser ourselves.
-        "--server.headless",
-        "true",
-    ]
-    if not headless:
-        import threading
-        import webbrowser
-
-        threading.Timer(2.0, webbrowser.open, [f"http://localhost:{port}"]).start()
-    raise typer.Exit(subprocess.call(cmd))
+    site(None, None, False, True)
 
 
 def _any_ticker() -> str:

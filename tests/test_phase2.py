@@ -228,51 +228,18 @@ def test_old_prices_table_is_replaced(tmp_path):
     assert conn.execute("SELECT ticker FROM facts").fetchone()[0] == "KEEP"
 
 
-# ---- dashboard --------------------------------------------------------------------------
-def test_dashboard_renders_every_view_and_range(market_home, monkeypatch):
-    from pathlib import Path
-
-    from streamlit.testing.v1 import AppTest
-
-    import terminal
-
-    paths, _ = market_home
-    monkeypatch.setenv("TERMINAL_HOME", str(paths.root))
-    app = str(Path(terminal.__file__).parent / "dashboard" / "app.py")
-    at = AppTest.from_file(app, default_timeout=120).run()
-    assert not at.exception
-    assert "Checks pass" in at.success[0].value
-    for view in ("Quarterly", "TTM", "Annual"):
-        at.sidebar.radio[0].set_value(view).run()
-        assert not at.exception, view
-    at.sidebar.radio[1].set_value("Clean").run()
-    assert not at.exception
-    for rng in growth.RANGES:
-        at.segmented_control[0].set_value(rng).run()
-        assert not at.exception, rng
-        assert any(m.label.startswith("Close") for m in at.metric)
-
-
+# ---- unbuilt data ------------------------------------------------------------------------
 def test_unbuilt_database_fails_clearly(tmp_path, monkeypatch):
-    """Prices loaded but no fetch/build: check says what to run, the dashboard does not
-    crash."""
-    from pathlib import Path
-
-    from streamlit.testing.v1 import AppTest
+    """No fetch/build yet: check and site say what to run instead of crashing."""
     from typer.testing import CliRunner
 
-    import terminal
     from terminal.cli import app as cli
 
     paths = make_home(tmp_path)
     monkeypatch.setenv("TERMINAL_HOME", str(paths.root))
-    res = CliRunner().invoke(cli, ["check", "NFLX"])
-    assert res.exit_code == 2 and "terminal run NFLX" in res.output
-    at = AppTest.from_file(
-        str(Path(terminal.__file__).parent / "dashboard" / "app.py"), default_timeout=60
-    ).run()
-    assert not at.exception
-    assert "terminal run NFLX" in at.warning[0].value
+    for cmd in (["check", "NFLX"], ["site", "NFLX"]):
+        res = CliRunner().invoke(cli, cmd)
+        assert res.exit_code == 2 and "terminal run NFLX" in res.output, cmd
 
 
 def _split_rows(tmp_path, bars):
@@ -319,24 +286,6 @@ def test_adjustment_uses_company_splits_not_feed():
     adj = dict(adjusted_closes(bars, [(date(2025, 11, 14), 10.0)]))
     assert adj[date(2025, 11, 14)] == 101
     assert adj[date(2025, 11, 17)] == 102
-
-
-def test_formatting_negatives_and_negative_base():
-    import pandas as pd
-
-    from terminal.dashboard import data as D
-
-    assert D.fmt_money(-6.94e9) == "-$6.94B"
-    df = pd.DataFrame(
-        {
-            "period": ["2022Q1", "2023Q1"],
-            "end": pd.to_datetime(["2022-03-31", "2023-03-31"]),
-            "value": [-100e6, 200e6],
-            "yoy": [None, None],
-        }
-    )
-    g = D.range_growth(df, "quarterly")
-    assert g["change"] is None and "negative or zero base" in g["reason"]
 
 
 def test_feed_split_ratio_float_noise_passes(tmp_path):

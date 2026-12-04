@@ -49,7 +49,6 @@ uv run terminal treasury              # FRED DGS10, the 10-year Treasury yield
 uv run terminal update                # the daily job: closes + Treasury + checks, all companies
 uv run terminal site                  # export verified data + write the static site to data/site/
 uv run terminal dashboard             # same, then open data/site/index.html in the browser
-uv run terminal dashboard --streamlit # the old Streamlit dashboard (until the site is signed off)
 uv run terminal framework NFLX        # Phase 3: owner EPS, gates, spread, buybacks, tripwires
 uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."   # decision log
 ```

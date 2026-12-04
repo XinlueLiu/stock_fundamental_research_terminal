@@ -62,7 +62,7 @@ Each entry: the decision, why, and what would change it.
     The golden window still starts at 2021Q4 (`coverage_start`).
 19. **Schema changes** drop and rebuild only derived tables (quarters, periods, prices,
     treasury). Facts, restatements and the check log are never dropped.
-20. **Dashboard stays local** (Streamlit). The Tiingo terms forbid showing the data to
+20. **Dashboard stays local** (superseded by 29: now a static site). The Tiingo terms forbid showing the data to
     anyone else, so it is not published anywhere.
 21. **Prices are split-adjusted from company.yaml**, not from the feed's split events. A
     close on or before a split's effective date is on the old basis. The feed's events are
@@ -106,5 +106,5 @@ Each entry: the decision, why, and what would change it.
     so `file://` works (browsers block fetch() there). plotly.min.js is copied from the
     plotly Python package, so no CDN and no new dependency. Range, change and CAGR logic
     is ported from metrics/growth.py; every other number comes from the export.
-    Streamlit stays available as `terminal dashboard --streamlit` until Lue signs off on
-    the site; then it and the streamlit dependency are removed.
+    Lue signed off on the site the same day: Streamlit, its app and the streamlit
+    dependency are removed ("static site only from now on").
