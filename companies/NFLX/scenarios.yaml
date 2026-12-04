@@ -1,0 +1,54 @@
+# Phase 4 valuation inputs (judgment). Each scenario either projects owner EPS from
+# drivers (preferred) or states its FY+5 owner EPS directly as an [L] input.
+#
+# Until Lue enters the Nov 10 drivers, the scenarios below carry the FY31 owner EPS the
+# Nov 10 report states (spec, Module B), so the IRR grid, entry prices, lines and stress
+# cases can run. Replace each `fy_end_owner_eps` with `drivers:` like this:
+#   drivers:
+#     revenue_growth: [0.12, 0.11, 0.10, 0.09, 0.08]   # FY27..FY31, or one value
+#     operating_margin: [0.33, 0.34, 0.35, 0.36, 0.37]
+#     ni_to_oi: 0.82          # net income / operating income
+#     fcf_to_ni: 0.80         # FCF / net income
+#     buyback_pct_fcf: 1.0    # share of FCF spent on buybacks
+#     buyback_price_drift: 0.10   # annual change in the buyback price, from entry
+#     sbc_dilution: 0.01      # annual SBC share issuance
+as_of: 2026-11-10
+entry_price: 63.95            # [L] Nov 10 report
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026
+horizon_years: 5
+base:
+  owner_eps: 3.07             # [L] FY26 clean owner EPS, Nov 10 report (Phase 3 gate value)
+  source: "[L] Nov 10 report (spec Module B); replace with Phase 3 FY26 once Q4 consensus is in"
+rules:
+  exit_multiples: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+  own_history_cap: 25
+  dead_anchor_cap: 20         # while trend tripwire A is met
+  re_rating_test: 18          # one tier lower
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.15]
+  line_multiples: [18, 20]
+scenarios:
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 5.57
+    source: "[L] Nov 10 report, bear FY31 owner EPS (drivers to enter)"
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 7.13
+    source: "[L] Nov 10 report, base FY31 owner EPS (drivers to enter)"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 8.35
+    source: "[L] Nov 10 report, bull FY31 owner EPS (drivers to enter)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [18, 20]

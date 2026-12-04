@@ -1,0 +1,352 @@
+"""Phase 4 valuation engine: scenarios to FY+N owner EPS, IRR grid, entry prices, exit-
+multiple rules, reverse DCF, trim and sell-most lines, stress cases.
+
+Inputs are judgment and live in companies/<TICKER>/scenarios.yaml. Each scenario either
+projects owner EPS from drivers that move together (revenue growth, operating margin,
+net income / operating income, FCF / net income, buybacks funded from FCF at a drifting
+price, SBC dilution), or states its FY+N owner EPS directly (an [L] input, e.g. a number
+from an earlier report, kept until its drivers are entered). Nothing is solved backwards.
+
+Return math: no dividends; IRR over N years = (exit price / entry price)^(1/N) - 1,
+exit price = exit multiple x FY+N owner EPS.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from datetime import date
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field, model_validator
+
+from terminal.company import Company
+from terminal.metrics import framework as fw
+from terminal.metrics.series import Store, ttm
+from terminal.prices.store import adjusted, load_treasury
+
+DRIVERS = (
+    "revenue_growth",
+    "operating_margin",
+    "ni_to_oi",
+    "fcf_to_ni",
+    "buyback_pct_fcf",
+)
+
+
+class Drivers(BaseModel):
+    """Per-year paths (a list of N values) or one value for every year."""
+
+    revenue_growth: list[float] | float
+    operating_margin: list[float] | float
+    ni_to_oi: list[float] | float
+    fcf_to_ni: list[float] | float
+    buyback_pct_fcf: list[float] | float = 0.0
+    buyback_price_drift: float = 0.0  # annual change of the price buybacks are made at
+    sbc_dilution: float = 0.0  # annual gross share issuance from SBC, as a fraction
+
+    def path(self, name: str, n: int) -> list[float]:
+        v = getattr(self, name)
+        if isinstance(v, list):
+            if len(v) != n:
+                raise ValueError(f"{name}: {len(v)} values for {n} years")
+            return v
+        return [v] * n
+
+
+class Scenario(BaseModel):
+    id: str
+    label: str | None = None
+    probability: float | None = None
+    exit_multiple: float | None = None  # before the exit-multiple rules
+    drivers: Drivers | None = None
+    fy_end_owner_eps: float | None = None  # direct [L] input when drivers are not entered
+    source: str | None = None
+
+    @model_validator(mode="after")
+    def _one_source(self):
+        if self.drivers is None and self.fy_end_owner_eps is None:
+            raise ValueError(f"scenario {self.id}: give drivers or fy_end_owner_eps")
+        return self
+
+
+class Base(BaseModel):
+    owner_eps: float | None = None  # FY0 owner EPS; None -> Phase 3 (needs a full FY0)
+    revenue_musd: float | None = None  # FY0 revenue; None -> latest TTM revenue [derived]
+    diluted_shares_m: float | None = None  # None -> latest diluted shares [cf]
+    source: str | None = None
+
+
+class Rules(BaseModel):
+    exit_multiples: list[float] = Field(default_factory=lambda: list(range(16, 26)))
+    own_history_cap: float | None = None
+    dead_anchor_cap: float | None = None  # applies while the trend tripwire is met
+    re_rating_test: float | None = None
+    target_return: float = 0.15
+    trim_spread: float = 0.03  # trim where expected return = Treasury + this
+    required_returns: list[float] = Field(default_factory=lambda: [0.10, 0.15])
+    line_multiples: list[float] = Field(default_factory=lambda: [18.0, 20.0])
+
+
+class Stress(BaseModel):
+    id: str
+    label: str
+    eps_change: float | None = None  # FY+N owner EPS = FY0 x (1 + eps_change)
+    scenario: str | None = None  # or a scenario's FY+N owner EPS
+
+
+class ScenarioFile(BaseModel):
+    as_of: date | None = None
+    entry_price: float | None = None  # None -> latest close
+    treasury_10y: float | None = None  # percent; None -> DGS10 on as_of (or latest)
+    base_year: int
+    horizon_years: int = 5
+    base: Base = Field(default_factory=Base)
+    rules: Rules = Field(default_factory=Rules)
+    scenarios: list[Scenario]
+    stress: list[Stress] = Field(default_factory=list)
+    stress_multiples: list[float] = Field(default_factory=lambda: [18.0, 20.0])
+    source: str | None = None
+
+
+def load_scenarios(company_dir: Path) -> ScenarioFile | None:
+    p = company_dir / "scenarios.yaml"
+    if not p.is_file():
+        return None
+    return ScenarioFile.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
+
+
+# ---- math --------------------------------------------------------------------------------
+def irr(entry: float, exit_price: float, years: int) -> float | None:
+    if not entry or entry <= 0 or exit_price is None or exit_price <= 0:
+        return None
+    return (exit_price / entry) ** (1 / years) - 1
+
+
+def price_for_return(exit_price: float, r: float, years: int) -> float:
+    return exit_price / (1 + r) ** years
+
+
+def implied_growth(price: float, r: float, multiple: float, eps0: float, years: int):
+    if eps0 <= 0:
+        return None
+    return (price * (1 + r) ** years / multiple / eps0) ** (1 / years) - 1
+
+
+def project(drv: Drivers, base_rev: float, base_shares: float, entry: float, n: int) -> list:
+    """Year-by-year projection. Shares: start-of-year count plus SBC issuance minus shares
+    bought back with buyback_pct_fcf x FCF at entry x (1 + drift)^year. EPS = net income /
+    end-of-year shares (owner basis: no one-offs are projected)."""
+    rev, sh, out = base_rev, base_shares, []
+    paths = {k: drv.path(k, n) for k in DRIVERS}
+    for y in range(n):
+        rev = rev * (1 + paths["revenue_growth"][y])
+        oi = rev * paths["operating_margin"][y]
+        ni = oi * paths["ni_to_oi"][y]
+        fcf = ni * paths["fcf_to_ni"][y]
+        bb = fcf * paths["buyback_pct_fcf"][y]
+        px = entry * (1 + drv.buyback_price_drift) ** (y + 1)
+        sh = sh * (1 + drv.sbc_dilution) - (bb / px if px else 0)
+        out.append(
+            {
+                "year": y + 1,
+                "revenue": rev,
+                "operating_income": oi,
+                "net_income": ni,
+                "fcf": fcf,
+                "buybacks": bb,
+                "buyback_price": px,
+                "shares": sh,
+                "owner_eps": ni / sh if sh > 0 else None,
+            }
+        )
+    return out
+
+
+# ---- the engine --------------------------------------------------------------------------
+def _asof(rows, d):
+    best = None
+    for x, v in rows:
+        if d is None or x <= d:
+            best = (x, v)
+    return best
+
+
+def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: dict) -> dict:
+    t = company.config.ticker
+    n = sf.horizon_years
+    notes: list[str] = []
+    store = Store(conn, t)
+
+    # entry price, Treasury
+    if sf.entry_price is not None:
+        entry, entry_src = sf.entry_price, f"[L] scenarios.yaml (as of {sf.as_of})"
+    else:
+        px = _asof(adjusted(conn, t), sf.as_of)
+        entry, entry_src = (px[1], f"close {px[0]}") if px else (None, "no price")
+    if sf.treasury_10y is not None:
+        tsy, tsy_src = sf.treasury_10y / 100, "[L] scenarios.yaml"
+    else:
+        row = _asof(load_treasury(conn), sf.as_of)
+        if row and sf.as_of and (sf.as_of - row[0]).days > 10:
+            row = None  # a stale yield would silently move the lines
+        tsy, tsy_src = (
+            (row[1] / 100, f"FRED DGS10 {row[0]}")
+            if row
+            else (None, f"no DGS10 within 10 days of {sf.as_of}: run `terminal treasury`")
+        )
+
+    # FY0 base
+    eps0, eps0_src = sf.base.owner_eps, sf.base.source or "[L] scenarios.yaml"
+    if eps0 is None:
+        oy = fw.owner_eps_year(conn, company, sf.base_year)
+        eps0 = oy.owner_eps
+        eps0_src = (
+            f"Phase 3 FY{sf.base_year} owner EPS"
+            + (" (includes estimates)" if oy.estimated else "")
+            if eps0 is not None
+            else f"open: FY{sf.base_year} needs consensus EPS for {', '.join(oy.missing)}"
+        )
+    uses_drivers = any(x.drivers is not None for x in sf.scenarios)
+    rev0 = sf.base.revenue_musd * 1e6 if sf.base.revenue_musd else None
+    if rev0 is None:
+        p = [x for x in ttm(store, "revenue") if x.value is not None]
+        rev0 = p[-1].value if p else None
+        if p and uses_drivers:
+            notes.append(f"FY0 revenue = TTM revenue to {p[-1].fiscal_period} [derived]")
+    sh0 = sf.base.diluted_shares_m * 1e6 if sf.base.diluted_shares_m else None
+    if sh0 is None:
+        p = [x for x in store.series("diluted_shares") if x.value]
+        sh0 = p[-1].value if p else None
+        if p and uses_drivers:
+            notes.append(f"FY0 shares = diluted shares {p[-1].fiscal_period} [cf]")
+
+    # exit-multiple rules
+    trend = fw.trend_tripwire(conn, t, rules_fw)
+    caps = []
+    if sf.rules.own_history_cap is not None:
+        caps.append((sf.rules.own_history_cap, "own-history cap"))
+    if sf.rules.dead_anchor_cap is not None and trend.get("status") == "met":
+        caps.append((sf.rules.dead_anchor_cap, "dead-anchor cap (trend tripwire met)"))
+
+    def applied(m):
+        if m is None:
+            return None, ""
+        why = ""
+        for c, name in caps:
+            if m > c:
+                m, why = c, name
+        return m, why
+
+    scen = []
+    for s in sf.scenarios:
+        path = None
+        if s.drivers is not None:
+            if rev0 is None or sh0 is None or entry is None:
+                eps_n, src = None, "drivers need FY0 revenue, shares and an entry price"
+            else:
+                path = project(s.drivers, rev0, sh0, entry, n)
+                eps_n, src = path[-1]["owner_eps"], "drivers"
+        else:
+            eps_n, src = s.fy_end_owner_eps, s.source or "[L] direct input"
+        m, why = applied(s.exit_multiple)
+        grid = {
+            str(int(x) if float(x).is_integer() else x): irr(entry, x * eps_n, n)
+            if eps_n and entry
+            else None
+            for x in sf.rules.exit_multiples
+        }
+        scen.append(
+            {
+                "id": s.id,
+                "label": s.label or s.id,
+                "probability": s.probability,
+                "fy_end_owner_eps": eps_n,
+                "eps_source": src,
+                "eps_cagr": irr(eps0, eps_n, n) if eps0 and eps_n else None,
+                "exit_multiple": s.exit_multiple,
+                "applied_multiple": m,
+                "cap": why,
+                "irr": irr(entry, m * eps_n, n) if m and eps_n and entry else None,
+                "irr_grid": grid,
+                "entry_for_target": {
+                    k: price_for_return(float(k) * eps_n, sf.rules.target_return, n) for k in grid
+                }
+                if eps_n
+                else {},
+                "re_rating_irr": irr(entry, sf.rules.re_rating_test * eps_n, n)
+                if sf.rules.re_rating_test and eps_n and entry
+                else None,
+                "path": path,
+            }
+        )
+    probs = [s["probability"] for s in scen]
+    weighted = None
+    if all(p is not None for p in probs) and all(s["irr"] is not None for s in scen):
+        total = sum(probs)
+        if abs(total - 1) > 1e-6:
+            notes.append(f"scenario probabilities sum to {total:.3f}, not 1")
+        else:
+            weighted = sum(s["probability"] * s["irr"] for s in scen)
+
+    base = next((s for s in scen if s["id"] == "base"), None)
+    lines = {}
+    if base and base["fy_end_owner_eps"] and tsy is not None:
+        for m in sf.rules.line_multiples:
+            ex = m * base["fy_end_owner_eps"]
+            lines[str(int(m) if float(m).is_integer() else m)] = {
+                "trim": price_for_return(ex, tsy + sf.rules.trim_spread, n),
+                "sell_most": price_for_return(ex, tsy, n),
+            }
+    reverse = []
+    if entry and eps0:
+        for r in sf.rules.required_returns:
+            for m in sf.rules.line_multiples:
+                reverse.append(
+                    {
+                        "required_return": r,
+                        "multiple": m,
+                        "implied_eps_cagr": implied_growth(entry, r, m, eps0, n),
+                    }
+                )
+    stress = []
+    by_id = {s["id"]: s for s in scen}
+    for st in sf.stress:
+        if st.scenario:
+            eps_n = by_id.get(st.scenario, {}).get("fy_end_owner_eps")
+        else:
+            eps_n = eps0 * (1 + (st.eps_change or 0.0)) if eps0 else None
+        stress.append(
+            {
+                "id": st.id,
+                "label": st.label,
+                "fy_end_owner_eps": eps_n,
+                "irr": {
+                    str(int(m) if float(m).is_integer() else m): irr(entry, m * eps_n, n)
+                    if eps_n and entry
+                    else None
+                    for m in sf.stress_multiples
+                },
+            }
+        )
+    return {
+        "as_of": sf.as_of,
+        "base_year": sf.base_year,
+        "end_year": sf.base_year + n,
+        "horizon": n,
+        "entry_price": entry,
+        "entry_source": entry_src,
+        "treasury": tsy,
+        "treasury_source": tsy_src,
+        "eps0": eps0,
+        "eps0_source": eps0_src,
+        "trend_status": trend.get("status"),
+        "rules": sf.rules.model_dump(),
+        "scenarios": scen,
+        "weighted_irr": weighted,
+        "lines": lines,
+        "reverse_dcf": reverse,
+        "stress": stress,
+        "notes": notes,
+        "source": sf.source,
+    }

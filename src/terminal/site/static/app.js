@@ -8,7 +8,7 @@ const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "5Y", "10Y", "All"];
 const RANGE_YEARS = { "1Y": 1, "5Y": 5, "10Y": 10 };
 const VIEWS = { quarterly: "Quarterly", ttm: "TTM", annual: "Annual" };
 const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
-const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", framework: "Framework", checks: "Checks" };
+const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", checks: "Checks" };
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
@@ -389,6 +389,92 @@ function renderFramework() {
     h("div", { class: "scroll" }, table(["Metric", "Period", "Value", "Unit", "Status", "Source", "Date"], F.manual_kpis.map((k) => [k.metric, k.period, fmtN(k.value, 2), k.unit, pill(k.status), `[${k.source_class}] ${k.source}`, k.source_date]), [2]))));
 }
 
+// ---- scenarios (Phase 4) ------------------------------------------------------------------
+// Engine numbers come from the export. The what-if inputs recompute with the engine's own
+// formulas (IRR = (multiple x EPS / entry)^(1/N) - 1) and are never saved.
+const whatIf = { entry: null, tsy: null, eps: {} };
+function renderScenarios() {
+  const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
+  if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
+  const n = V.horizon, entry = whatIf.entry ?? V.entry_price, tsy = whatIf.tsy ?? V.treasury;
+  const epsOf = (s) => whatIf.eps[s.id] ?? s.fy_end_owner_eps;
+  const irr = (m, eps) => (isNum(m) && isNum(eps) && eps > 0 && entry > 0 ? Math.pow((m * eps) / entry, 1 / n) - 1 : null);
+  const pv = (x, r) => x / Math.pow(1 + r, n);
+  const changed = whatIf.entry !== null || whatIf.tsy !== null || Object.keys(whatIf.eps).length > 0;
+  const mults = V.rules.exit_multiples;
+
+  const num = (val, step, on) => h("input", { type: "number", step, value: val ?? "", class: "search", style: "width:110px",
+    onchange: (e) => on(e.target.value === "" ? null : Number(e.target.value)) });
+  root.append(h("div", { class: "card" }, h("h3", {}, `Inputs as of ${V.as_of}`),
+    h("p", { class: "sub" }, `FY${V.base_year} owner EPS ${fmtN(V.eps0, 2)} (${V.eps0_source}). Trend tripwire A: ${V.trend_status}.`),
+    h("div", { style: "display:flex;gap:16px;flex-wrap:wrap;align-items:end" },
+      h("label", {}, h("div", { class: "note" }, `Entry price (${V.entry_source})`), num(entry, "0.01", (v) => { whatIf.entry = v; render(); })),
+      h("label", {}, h("div", { class: "note" }, `10-year Treasury, % (${V.treasury_source})`),
+        num(isNum(tsy) ? +(tsy * 100).toFixed(2) : null, "0.01", (v) => { whatIf.tsy = v === null ? null : v / 100; render(); })),
+      ...V.scenarios.map((s) => h("label", {}, h("div", { class: "note" }, `${s.label} FY${V.end_year} owner EPS`),
+        num(epsOf(s), "0.01", (v) => { if (v === null) delete whatIf.eps[s.id]; else whatIf.eps[s.id] = v; render(); }))),
+      changed ? h("button", { class: "search", style: "width:auto;cursor:pointer",
+        onclick: () => { whatIf.entry = null; whatIf.tsy = null; whatIf.eps = {}; render(); } }, "Reset to engine") : null),
+    h("p", { class: "note" + (changed ? " warn" : "") }, changed
+      ? "What-if: recomputed in the browser from your edits; not saved and not checked. Change scenarios.yaml to keep it."
+      : "Values from scenarios.yaml via the engine. Edit a field for a quick what-if.")));
+
+  const grid = h("div", { class: "grid", style: "margin-top:16px" });
+  root.append(grid);
+  const el = h("div", { class: "chart" });
+  grid.append(h("div", { class: "card", style: "grid-column:1/-1" },
+    h("h3", {}, `${n}-year IRR by exit multiple (FY${V.end_year} owner EPS × multiple, from $${fmtN(entry)})`), el));
+  const z = V.scenarios.map((s) => mults.map((m) => { const r = irr(m, epsOf(s)); return isNum(r) ? r * 100 : null; }));
+  queueMicrotask(() => plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(epsOf(s))})`), z,
+    colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: V.rules.target_return * 100,
+    text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
+    hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
+  { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } }));
+
+  const rows = V.scenarios.map((s) => [h("b", {}, s.label), fmtN(epsOf(s)),
+    fmtPct(isNum(V.eps0) && isNum(epsOf(s)) && epsOf(s) > 0 ? Math.pow(epsOf(s) / V.eps0, 1 / n) - 1 : null),
+    isNum(s.applied_multiple) ? `${s.applied_multiple}x` + (s.cap ? ` (${s.cap})` : "") : "—",
+    fmtPct(irr(s.applied_multiple, epsOf(s))), fmtPct(irr(V.rules.re_rating_test, epsOf(s))),
+    isNum(s.probability) ? fmtPct(s.probability, 0, false) : "—",
+    whatIf.eps[s.id] !== undefined ? "what-if" : s.eps_source]);
+  const w = V.scenarios.every((s) => isNum(s.probability))
+    ? V.scenarios.reduce((a, s) => a + s.probability * (irr(s.applied_multiple, epsOf(s)) ?? NaN), 0) : null;
+  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Scenarios and exit-multiple rules"),
+    h("p", { class: "sub" }, `Caps: own history ${V.rules.own_history_cap ?? "—"}x; dead anchor ${V.rules.dead_anchor_cap ?? "—"}x while the trend tripwire is met; one tier lower = ${V.rules.re_rating_test ?? "—"}x.`),
+    h("div", { class: "scroll" }, table(["Scenario", `FY${V.end_year} EPS`, "EPS CAGR", "Applied multiple", "IRR", `At ${V.rules.re_rating_test}x`, "Probability", "Source"], rows, [1, 2, 4, 5, 6])),
+    h("p", { class: "note" }, "Probability-weighted IRR: ", h("b", {}, isNum(w) ? fmtPct(w) : "— (set probabilities in scenarios.yaml)"))));
+
+  const base = V.scenarios.find((s) => s.id === "base");
+  if (base && isNum(epsOf(base))) {
+    const tr = V.rules.target_return, e5 = epsOf(base);
+    grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
+      table(["Exit multiple", `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
+        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5, tr))}`,
+          isNum(tsy) ? `$${fmtN(pv(m * e5, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5, tsy))}` : "—"]), [1, 2, 3]),
+      h("p", { class: "note" }, `Buying below the ${(tr * 100).toFixed(0)}% entry price means at least ${(tr * 100).toFixed(0)}% a year in the base case.`)));
+  }
+  if (isNum(V.eps0)) {
+    grid.append(h("div", { class: "card" }, h("h3", {}, "Reverse DCF"),
+      h("p", { class: "sub" }, `Owner EPS growth the entry price implies, from FY${V.base_year} $${fmtN(V.eps0)}.`),
+      table(["Required return", "Exit multiple", "Implied EPS growth / yr"], V.rules.required_returns.flatMap((r) => V.rules.line_multiples.map((m) =>
+        [fmtPct(r, 0, false), `${m}x`, fmtPct(Math.pow((entry * Math.pow(1 + r, n)) / m / V.eps0, 1 / n) - 1)])), [2])));
+  }
+  const sm = V.stress.length ? Object.keys(V.stress[0].irr) : [];
+  grid.append(h("div", { class: "card" }, h("h3", {}, "Stress cases"),
+    table(["Case", `FY${V.end_year} EPS`, ...sm.map((m) => `${m}x`)], V.stress.map((s) =>
+      [s.label, fmtN(s.fy_end_owner_eps), ...sm.map((m) => fmtPct(irr(Number(m), s.fy_end_owner_eps)))]), [1, 2, 3])));
+  const withPath = V.scenarios.filter((s) => s.path);
+  if (withPath.length) {
+    const pel = h("div", { class: "chart" });
+    grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Projected owner EPS (driver scenarios)"), pel));
+    queueMicrotask(() => plot(pel, withPath.map((s, i) => ({ type: "scatter", mode: "lines+markers", name: s.label,
+      x: s.path.map((p) => `FY${V.base_year + p.year}`), y: s.path.map((p) => p.owner_eps),
+      line: { color: css(["red", "accent", "green", "orange"][i % 4]) } })),
+    { showlegend: true, yaxis: { tickprefix: "$", gridcolor: css("line") }, xaxis: CAT() }));
+  }
+  if (V.notes.length) root.append(h("p", { class: "note" }, "Notes: " + V.notes.join("; ")));
+}
+
 // ---- checks ---------------------------------------------------------------------------
 function renderChecks() {
   const root = $("#tab-checks"), C = D.checks; root.replaceChildren();
@@ -434,7 +520,7 @@ function loadCompany(t) {
 async function render() {
   if (!D || D.ticker !== state.t) D = await loadCompany(state.t);
   renderControls(); renderHeader();
-  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, framework: renderFramework, checks: renderChecks })[state.tab]();
+  ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, checks: renderChecks })[state.tab]();
   const M = window.TERMINAL_MANIFEST;
   $("#footer").textContent = `Data exported ${M.generated} by terminal site. Filings: SEC XBRL. Treasury: FRED DGS10.`
     + (D.price_source ? ` Prices: ${D.price_source}.` : " No prices in this export.");

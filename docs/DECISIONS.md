@@ -108,3 +108,24 @@ Each entry: the decision, why, and what would change it.
     is ported from metrics/growth.py; every other number comes from the export.
     Lue signed off on the site the same day: Streamlit, its app and the streamlit
     dependency are removed ("static site only from now on").
+30. **Valuation engine inputs are your judgment, in `companies/<TICKER>/scenarios.yaml`**
+    (Phase 4). Each scenario gives either a driver path (revenue growth, operating margin,
+    NI/OI, FCF/NI, buyback % of FCF, buyback price drift, SBC dilution, a constant or one
+    value per year) or a direct FY+5 owner EPS. Drivers move together: buybacks are paid
+    from projected FCF at a price that follows the entry price, so shares and EPS stay
+    consistent. IRR = (exit multiple x FY+5 owner EPS / entry)^(1/5) - 1; no dividends.
+31. **Exit-multiple rules are applied, not suggested.** The multiple is capped at the
+    company's own history cap, and at the dead-anchor cap while trend tripwire A is met;
+    every scenario also shows the IRR one tier lower (the re-rating test). Probability-
+    weighted IRR is shown only when the probabilities sum to 1, otherwise it is blank with a
+    note. Trim and sell-most lines discount the base case at Treasury + 3 points and at the
+    Treasury, using DGS10 on the as-of date (or the latest within 10 days before it); with
+    no yield in that window the lines are blank, never filled from a stale yield.
+32. **Nov 10 inputs are entered as stated, not reverse-engineered.** Until Lue supplies the
+    driver paths, NFLX scenarios use the spec's FY31 owner EPS values directly (`[L]`), and
+    the golden values that depend on the missing inputs are `pending` (flags). The engine's
+    sell-most lines ($100.65 / $111.84 with DGS10 4.98% on 2026-11-10) and EPS-flat stress
+    (-2.88% at 18x) differ slightly from the spec's $100 / $111 and -2.8%; they are left
+    pending until Lue confirms the Treasury and rounding used, with no tolerance loosened.
+    The site's Scenarios tab allows what-if edits that recompute in the browser and are
+    never saved.

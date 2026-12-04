@@ -51,6 +51,7 @@ uv run terminal site                  # export verified data + write the static 
 uv run terminal dashboard             # same, then open data/site/index.html in the browser
 uv run terminal framework NFLX        # Phase 3: owner EPS, gates, spread, buybacks, tripwires
 uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."   # decision log
+uv run terminal value NFLX            # Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress
 ```
 
 ## Dashboard
@@ -88,6 +89,11 @@ The site has:
   buyback analytics, trend tripwire A, company tripwires and premises from `thesis.yaml`,
   the not-verified list, the decision log and manual KPIs. Rules live in
   `config/framework.yaml`; company judgment in `companies/<TICKER>/`.
+- **Scenarios** (Phase 4): inputs from `companies/<TICKER>/scenarios.yaml`, a 5-year IRR
+  heatmap by scenario and exit multiple, applied multiples with the cap rules, the re-rating
+  test, probability-weighted IRR, the 15% entry / trim / sell-most price lines, reverse DCF
+  and stress cases. Edit entry, Treasury or a scenario's EPS for a quick what-if; it
+  recomputes in the browser, is labelled as a what-if, and is never saved.
 - **Checks**: the latest check report.
 
 ## Daily update at 1:05 PM Pacific
@@ -113,14 +119,14 @@ long_term_debt, short_term_debt, total_debt, buybacks.
 ## Tests
 
 ```sh
-uv run pytest           # unit tests, NFLX golden tests, dashboard render (all offline)
+uv run pytest           # unit tests, NFLX golden tests, site export (all offline)
 uv run ruff check .
 ```
 
 ## Layout
 
 - `companies/<TICKER>/` – your judgment: `company.yaml`, `adjustments.yaml`,
-  `manual_kpis.yaml`, `thesis.yaml`
+  `manual_kpis.yaml`, `thesis.yaml`, `decisions.yaml`, `scenarios.yaml`
 - `src/terminal/sec/` – SEC client (User-Agent, 10 req/s, disk cache) and fact loader
 - `src/terminal/normalize/` – fiscal calendar, de-cumulation, splits, metric-to-tag map
 - `src/terminal/judgment/` – adjustments (clean view) and manual KPIs
@@ -129,7 +135,8 @@ uv run ruff check .
 - `src/terminal/prices/` – Tiingo client, split adjustment, FRED Treasury
 - `src/terminal/metrics/` also holds `growth.py` (YoY, CAGR, ranges) and `valuation.py`
   (point-in-time multiples)
-- `src/terminal/dashboard/` – `data.py` (everything shown, testable) and `app.py` (UI)
+- `src/terminal/valuation/` – Phase 4 scenario engine (IRR, caps, lines, reverse DCF, stress)
+- `src/terminal/site/` – site export and the static HTML/CSS/JS in `static/`
 - `tests/golden/nflx.yaml` – frozen golden values
 - `docs/` – `DATA_NOTES.md` (quirks), `DECISIONS.md` (choices), `CHECKS.md` (checks)
 - `data/` – cache, database, reports, exports (git-ignored)

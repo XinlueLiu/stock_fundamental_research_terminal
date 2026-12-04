@@ -1,0 +1,137 @@
+"""Phase 4 valuation engine. Synthetic inputs test the arithmetic; the spec's Nov 10
+numbers are golden values in tests/golden/nflx.yaml."""
+
+from __future__ import annotations
+
+import pytest
+
+from terminal import pipeline
+from terminal.valuation.scenarios import (
+    Drivers,
+    Scenario,
+    ScenarioFile,
+    implied_growth,
+    irr,
+    price_for_return,
+    project,
+    run,
+)
+
+
+def test_irr_and_prices():
+    assert irr(63.95, 20 * 7.13, 5) == pytest.approx(0.17396, abs=1e-5)
+    assert price_for_return(20 * 7.13, 0.15, 5) == pytest.approx(70.90, abs=0.005)
+    assert implied_growth(63.95, 0.10, 20, 3.07, 5) == pytest.approx(0.1090, abs=1e-4)
+    assert irr(0, 10, 5) is None and irr(10, -1, 5) is None
+
+
+def test_projection_moves_drivers_together():
+    d = Drivers(
+        revenue_growth=0.10,
+        operating_margin=[0.30, 0.30, 0.30, 0.30, 0.30],
+        ni_to_oi=0.8,
+        fcf_to_ni=1.0,
+        buyback_pct_fcf=0.5,
+        buyback_price_drift=0.0,
+        sbc_dilution=0.01,
+    )
+    path = project(d, base_rev=100.0, base_shares=10.0, entry=10.0, n=5)
+    y1 = path[0]
+    assert y1["revenue"] == pytest.approx(110.0)
+    assert y1["net_income"] == pytest.approx(110 * 0.3 * 0.8)
+    # shares: 10 x 1.01 minus (0.5 x FCF) / price 10
+    assert y1["shares"] == pytest.approx(10 * 1.01 - 0.5 * 26.4 / 10)
+    assert y1["owner_eps"] == pytest.approx(26.4 / y1["shares"])
+    assert len(path) == 5 and path[-1]["revenue"] == pytest.approx(100 * 1.1**5)
+
+
+def test_driver_path_length_is_checked():
+    d = Drivers(revenue_growth=[0.1, 0.1], operating_margin=0.3, ni_to_oi=0.8, fcf_to_ni=1)
+    with pytest.raises(ValueError, match="2 values for 5 years"):
+        project(d, 100, 10, 10, 5)
+
+
+def test_scenario_needs_drivers_or_eps():
+    with pytest.raises(ValueError, match="give drivers or fy_end_owner_eps"):
+        Scenario(id="x")
+
+
+def _sf(**kw):
+    base = {
+        "as_of": "2026-11-10",
+        "entry_price": 50.0,
+        "treasury_10y": 4.0,
+        "base_year": 2026,
+        "base": {"owner_eps": 2.0, "revenue_musd": 40_000, "diluted_shares_m": 4_000},
+        "rules": {"own_history_cap": 25, "dead_anchor_cap": 18, "re_rating_test": 16},
+        "scenarios": [
+            {"id": "bear", "probability": 0.25, "exit_multiple": 16, "fy_end_owner_eps": 3.0},
+            {"id": "base", "probability": 0.5, "exit_multiple": 22, "fy_end_owner_eps": 4.0},
+            {"id": "bull", "probability": 0.25, "exit_multiple": 30, "fy_end_owner_eps": 5.0},
+        ],
+        "stress": [
+            {"id": "flat", "label": "EPS flat", "eps_change": 0.0},
+            {"id": "s", "label": "stress", "scenario": "bear"},
+        ],
+    }
+    base.update(kw)
+    return ScenarioFile.model_validate(base)
+
+
+def test_engine_caps_weights_lines_and_stress(nflx):
+    ctx = nflx["ctx"]  # NFLX trend tripwire is met, so the dead-anchor cap applies
+    v = run(ctx.conn, ctx.company, _sf(), pipeline.framework(ctx))
+    s = {x["id"]: x for x in v["scenarios"]}
+    assert s["bull"]["applied_multiple"] == 18 and "dead-anchor" in s["bull"]["cap"]
+    assert s["base"]["applied_multiple"] == 18
+    assert s["bear"]["applied_multiple"] == 16 and s["bear"]["cap"] == ""
+    expected = 0.25 * irr(50, 48, 5) + 0.5 * irr(50, 72, 5) + 0.25 * irr(50, 90, 5)
+    assert v["weighted_irr"] == pytest.approx(expected)
+    assert v["lines"]["18"]["trim"] == pytest.approx(72 / 1.07**5)
+    assert v["lines"]["18"]["sell_most"] == pytest.approx(72 / 1.04**5)
+    st = {x["id"]: x for x in v["stress"]}
+    assert st["flat"]["irr"]["18"] == pytest.approx(irr(50, 36, 5))
+    assert st["s"]["fy_end_owner_eps"] == 3.0
+
+
+def test_probabilities_must_sum_to_one(nflx):
+    ctx = nflx["ctx"]
+    sf = _sf()
+    sf.scenarios[0].probability = 0.5
+    v = run(ctx.conn, ctx.company, sf, pipeline.framework(ctx))
+    assert v["weighted_irr"] is None and any("sum to 1.250" in n for n in v["notes"])
+
+
+def test_driver_scenario_runs(nflx):
+    ctx = nflx["ctx"]
+    sf = _sf(
+        scenarios=[
+            {
+                "id": "base",
+                "exit_multiple": 20,
+                "drivers": {
+                    "revenue_growth": 0.1,
+                    "operating_margin": 0.3,
+                    "ni_to_oi": 0.8,
+                    "fcf_to_ni": 1.0,
+                },
+            }
+        ]
+    )
+    v = run(ctx.conn, ctx.company, sf, pipeline.framework(ctx))
+    b = v["scenarios"][0]
+    rev5 = 40_000e6 * 1.1**5
+    assert b["eps_source"] == "drivers"
+    assert b["fy_end_owner_eps"] == pytest.approx(rev5 * 0.3 * 0.8 / 4_000e6)
+
+
+def test_phase4_golden(nflx):
+    rows = [r for r in nflx["results"] if r.check == "golden" and r.period == "phase4"]
+    assert rows and not [r for r in rows if r.status == "fail"]
+    pending = {r.metric for r in rows if r.status == "flag"}
+    assert pending == {
+        "sell_most_line.18",
+        "sell_most_line.20",
+        "stress_eps_flat_18x",
+        "base_fy31_owner_eps",
+    }

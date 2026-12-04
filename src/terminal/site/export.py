@@ -172,6 +172,7 @@ def company_data(ctx: pipeline.Context) -> dict:
             ],
         },
         "framework": _plain(pipeline.framework_view(ctx)),
+        "scenarios": _plain(pipeline.valuation_view(ctx)),
     }
 
 

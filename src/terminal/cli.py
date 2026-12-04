@@ -406,6 +406,70 @@ def framework(ticker: str):
 
 
 @app.command()
+def value(ticker: str):
+    """Phase 4: scenarios, IRR grid, entry prices, trim / sell-most lines, stress cases."""
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    v = pipeline.valuation_view(ctx)
+    echo = typer.echo
+    if v is None:
+        echo(f"No companies/{ctx.ticker}/scenarios.yaml yet.")
+        raise typer.Exit(1)
+    n = v["horizon"]
+    echo(
+        f"{ctx.ticker} valuation as of {v['as_of']}: entry ${v['entry_price']:,.2f} "
+        f"({v['entry_source']}); FY{v['base_year']} owner EPS {v['eps0']} ({v['eps0_source']});"
+        f" 10Y {v['treasury'] * 100:.2f}% ({v['treasury_source']})"
+    )
+    mults = list(v["scenarios"][0]["irr_grid"]) if v["scenarios"] else []
+    echo(f"\n{n}-year IRR by exit multiple (FY{v['end_year']} owner EPS x multiple)")
+    echo("  " + "scenario".ljust(10) + "EPS".rjust(7) + "".join(f"{m + 'x':>7}" for m in mults))
+    for s in v["scenarios"]:
+        eps = f"{s['fy_end_owner_eps']:.2f}" if s["fy_end_owner_eps"] else "—"
+        echo(
+            "  "
+            + s["label"].ljust(10)
+            + eps.rjust(7)
+            + "".join(f"{_pct(s['irr_grid'][m]).lstrip('+'):>7}" for m in mults)
+        )
+    for s in v["scenarios"]:
+        if s["irr"] is not None:
+            echo(
+                f"  {s['label']}: {s['applied_multiple']:g}x"
+                + (f" ({s['cap']})" if s["cap"] else "")
+                + f" -> IRR {_pct(s['irr'])}; one tier lower {_pct(s['re_rating_irr'])}"
+                + (f"; p={s['probability']:g}" if s["probability"] is not None else "")
+            )
+    echo(
+        "  probability-weighted IRR: "
+        + (_pct(v["weighted_irr"]) if v["weighted_irr"] is not None else "— (set probabilities)")
+    )
+    base = next((s for s in v["scenarios"] if s["id"] == "base"), None)
+    if base:
+        r = v["rules"]["target_return"]
+        echo(
+            f"\nEntry price for {r:.0%} a year (base): "
+            + ", ".join(f"{m}x ${p:,.2f}" for m, p in base["entry_for_target"].items())
+        )
+    for m, ln in v["lines"].items():
+        echo(
+            f"Lines at {m}x: trim ${ln['trim']:,.2f} (Treasury + 3), sell most "
+            f"${ln['sell_most']:,.2f} (Treasury)"
+        )
+    echo("\nReverse DCF: owner EPS growth implied by the entry price")
+    for x in v["reverse_dcf"]:
+        echo(
+            f"  {x['required_return']:.0%} required, {x['multiple']:g}x exit: "
+            f"{_pct(x['implied_eps_cagr'])} a year"
+        )
+    echo("\nStress cases")
+    for s in v["stress"]:
+        echo(f"  {s['label']}: " + ", ".join(f"{m}x {_pct(i)}" for m, i in s["irr"].items()))
+    for note in v["notes"]:
+        echo(f"  note: {note}")
+
+
+@app.command()
 def decide(
     ticker: str,
     decision: str = typer.Option(..., help="e.g. buy, add, hold, trim, sell, doubt mode"),

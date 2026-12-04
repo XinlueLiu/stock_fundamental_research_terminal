@@ -183,3 +183,79 @@ def golden_phase3(
                 )
             )
     return out
+
+
+def golden_phase4(gold: dict, val: dict | None) -> list[CheckResult]:
+    """Phase 4 golden values against the valuation engine's output."""
+    g = (gold or {}).get("phase4")
+    if not g or val is None:
+        return []
+    base = next((s for s in val["scenarios"] if s["id"] == "base"), {})
+    stress = {s["id"]: s for s in val["stress"]}
+    rev = {(r["required_return"], r["multiple"]): r["implied_eps_cagr"] for r in val["reverse_dcf"]}
+    actual = {
+        "base_irr_20x": (base.get("irr_grid") or {}).get("20"),
+        "re_rating_irr_18x": base.get("re_rating_irr"),
+        "reverse_dcf_10pct_20x": rev.get((0.10, 20.0)),
+        "stress_eps_flat_18x": (stress.get("eps_flat", {}).get("irr") or {}).get("18"),
+        "base_fy31_owner_eps": base.get("fy_end_owner_eps")
+        if base.get("eps_source") == "drivers"
+        else None,
+    }
+    for m in ("18", "20"):
+        actual[f"entry_15pct.{m}"] = (base.get("entry_for_target") or {}).get(m)
+        actual[f"trim_line.{m}"] = (val["lines"].get(m) or {}).get("trim")
+        actual[f"sell_most_line.{m}"] = (val["lines"].get(m) or {}).get("sell_most")
+    specs = {}
+    for k, v in g.items():
+        if "value" in v:
+            specs[k] = v
+        else:
+            specs.update({f"{k}.{m}": s for m, s in v.items()})
+    out = []
+    for k, spec in specs.items():
+        a = actual.get(k)
+        if (
+            a is None
+            and k.split(".")[0] in ("trim_line", "sell_most_line")
+            and val["treasury"] is None
+        ):
+            out.append(
+                CheckResult(
+                    "golden",
+                    k,
+                    "phase4",
+                    spec["value"],
+                    None,
+                    "flag",
+                    f"not checked: {val['treasury_source']}",
+                )
+            )
+            continue
+        ok = a is not None and abs(a - spec["value"]) <= spec["tol"] + 1e-12
+        if spec.get("pending") and not ok:
+            got = "—" if a is None else f"{a:.4f}"
+            out.append(
+                CheckResult(
+                    "golden",
+                    k,
+                    "phase4",
+                    spec["value"],
+                    a,
+                    "flag",
+                    f"awaiting input: {spec['pending']} (engine: {got})",
+                )
+            )
+            continue
+        out.append(
+            CheckResult(
+                "golden",
+                k,
+                "phase4",
+                spec["value"],
+                a,
+                "pass" if ok else "fail",
+                f"phase 4, tolerance {spec['tol']}",
+            )
+        )
+    return out

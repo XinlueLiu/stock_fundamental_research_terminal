@@ -72,6 +72,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     results += framework_checks.owner_eps_rebuild(ctx.conn, ctx.ticker)
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))
+    results += framework_checks.golden_phase4(gold, valuation_view(ctx))
     run_id = report.new_run_id()
     report.log(ctx.conn, run_id, ctx.ticker, results)
     text = report.render(ctx.ticker, run_id, results)
@@ -138,3 +139,13 @@ def framework_view(ctx: Context) -> dict:
         "not_verified": th.not_verified(ctx.conn, ctx.company),
         "manual_kpis": ctx.company.manual_kpis,
     }
+
+
+def valuation_view(ctx: Context) -> dict | None:
+    """Phase 4 engine output, or None when the company has no scenarios.yaml."""
+    from terminal.valuation.scenarios import load_scenarios, run
+
+    sf = load_scenarios(ctx.paths.company_dir(ctx.ticker))
+    if sf is None:
+        return None
+    return run(ctx.conn, ctx.company, sf, framework(ctx))

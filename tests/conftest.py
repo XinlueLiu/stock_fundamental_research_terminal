@@ -34,8 +34,18 @@ def nflx(tmp_path_factory):
     ctx = pipeline.open_context(paths, "NFLX")
     fetched = pipeline.fetch(ctx)
     pipeline.build(ctx)
+    load_treasury_fixture(ctx)
     run_id, results, report = pipeline.check(ctx)
     return {"ctx": ctx, "fetched": fetched, "results": results, "report": report}
+
+
+def load_treasury_fixture(ctx) -> None:
+    """A real FRED DGS10 excerpt (see tests/fixtures/fred/README.md)."""
+    from terminal.prices.store import save_treasury
+    from terminal.prices.treasury import parse
+
+    text = (ROOT / "tests" / "fixtures" / "fred" / "DGS10_2026Q4_excerpt.csv").read_text()
+    save_treasury(ctx.conn, "DGS10", parse(text), "fixture")
 
 
 def payload(

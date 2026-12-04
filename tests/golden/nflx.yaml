@@ -270,3 +270,18 @@ phase3:
   fcf_to_net_income:
     range: [0.75, 0.79]
     pending: "which period and basis the spec's 0.75 to 0.79x uses"
+
+# Phase 4 gate (spec, Nov 10 report), computed from companies/NFLX/scenarios.yaml.
+# IRRs as fractions. `pending` entries report as flags with the engine's value beside the
+# spec's, for Lue to settle; they are never tuned.
+phase4:
+  base_irr_20x: {value: 0.174, tol: 0.0005}
+  re_rating_irr_18x: {value: 0.149, tol: 0.0005}
+  entry_15pct: {"18": {value: 64, tol: 0.5}, "20": {value: 71, tol: 0.5}}
+  trim_line: {"18": {value: 87, tol: 0.5}, "20": {value: 97, tol: 0.5}}
+  sell_most_line:
+    "18": {value: 100, tol: 0.5, pending: "spec says $100 to $111; DGS10 4.98% on 2026-11-10 gives $100.7 to $111.8 (looks truncated, or a different yield). Which Treasury yield did the report use?"}
+    "20": {value: 111, tol: 0.5, pending: "see the 18x row"}
+  reverse_dcf_10pct_20x: {value: 0.11, tol: 0.005}
+  stress_eps_flat_18x: {value: -0.028, tol: 0.0005, pending: "spec says -2.8% a year; FY26 owner EPS $3.07 from $63.95 gives -2.88%. Which FY26 EPS did the stress case use?"}
+  base_fy31_owner_eps: {value: 7.13, tol: 0.005, pending: "the Nov 10 base-case drivers; scenarios.yaml carries $7.13 as a direct input until then"}
