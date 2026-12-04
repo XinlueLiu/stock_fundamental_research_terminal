@@ -85,7 +85,7 @@ main { padding: 16px 24px 40px; max-width: 1500px; margin: 0 auto; }
 .card .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
 .card.click { cursor: zoom-in; }
 /* Exclude switches (adjustments.yaml): one chip per item, all off = as reported */
-.adj { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; margin-top: 12px; }
+.adj { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; margin: 0 0 16px; }
 .adj .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--line);
   border-radius: 999px; cursor: pointer; font-size: 13px; user-select: none; }
 .adj .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }

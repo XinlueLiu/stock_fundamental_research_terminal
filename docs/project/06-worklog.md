@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Financials tab: Exclude switch aligned with the other tabs (`v0.2`)
+
+- Asked: the WBD switch sits lower on Financials than on Overview. Cause: `.adj` had
+  `margin-top: 12px`, Overview overrode it inline, Financials did not (and added 12 px on
+  the grid). Done: `.adj` now owns `margin: 0 0 16px`, the Overview inline override and
+  the Financials grid margin are gone. Measured: Overview, Financials and Valuation all
+  put the switch at top 173.3 px, height 51.5 px, with a 16 px gap below.
+
 ## 2026-12-04: Financials tab: explanatory paragraph removed (`v0.2`)
 
 - Asked (first of a list of Financials fixes): the note "TTM, as reported. Per-share TTM =

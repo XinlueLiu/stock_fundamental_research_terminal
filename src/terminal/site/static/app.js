@@ -324,7 +324,7 @@ function renderHeader() {
 function renderOverview() {
   const root = $("#tab-overview"); root.replaceChildren();
   const left = h("div"), right = h("div"), panel = adjPanel();
-  if (panel) { panel.style.margin = "0 0 16px"; root.append(panel); }
+  if (panel) root.append(panel);
   root.append(h("div", { class: "cols" }, left, right));
   const px = prices();
   if (px.length) {
@@ -438,7 +438,7 @@ function multiCard(title, metrics, kind, pctOf) {
 function renderFinancials() {
   const root = $("#tab-financials"), panel = adjPanel();
   root.replaceChildren(...(panel ? [panel] : []),
-    h("div", { class: "grid", style: "margin-top:12px" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
+    h("div", { class: "grid" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
     multiCard("Costs by type ($M)", { cost_of_revenue: "Cost of revenue", marketing: "Marketing", tech_dev: "Technology & development", g_and_a: "General & administrative" }, "stack"),
     multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue")));
