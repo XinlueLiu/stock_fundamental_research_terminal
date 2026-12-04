@@ -218,7 +218,7 @@ function layout(extra = {}) {
   }, extra);
 }
 // showTips: false turns off Plotly's "Double-click to zoom back out" tip; each chart gets a
-// visible Reset zoom button in its top-right corner instead (only shown while zoomed).
+// visible Reset zoom button in its top-right corner instead (always shown; a no-op until zoomed).
 const CONFIG = { displayModeBar: false, responsive: true, showTips: false };
 // Category axis for fiscal periods: horizontal labels, thinned so they never overlap.
 const CAT = () => ({ type: "category", tickangle: 0, nticks: 8, automargin: true, linecolor: css("line") });

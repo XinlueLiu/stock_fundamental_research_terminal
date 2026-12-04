@@ -6,10 +6,11 @@ lives, what is left.
 ## 2026-12-04: a Reset zoom button on every chart (`v0.2`)
 
 - Asked: Plotly's "Double-click to zoom back out" tip is easy to miss. Done: the tip is off
-  (`showTips: false`); while a chart is zoomed a small "⤢ Reset zoom" button appears in its
-  top-right corner. Clicking it restores the view the chart opened with (a clipped axis
-  keeps its clip) and stops the click reaching the card (the provenance dialog). All 38
-  charts across the tabs are wrapped the same way; old charts keep working after a redraw.
+  (`showTips: false`); every chart shows a small "⤢ Reset zoom" button in its top-right
+  corner at all times (it is a no-op until the chart is zoomed, then it restores the view
+  the chart opened with, keeping a clipped axis's clip) and stops the click reaching the
+  card (the provenance dialog). All 38 charts across the tabs are wrapped the same way;
+  old charts keep working after a redraw.
 - Tests: 164 pass, ruff clean; browser: zoom shows the button, reset restores the range,
   chart click still opens provenance, no console errors on any tab.
 
