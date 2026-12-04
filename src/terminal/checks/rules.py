@@ -34,8 +34,8 @@ class CheckResult:
 
 
 def _q(conn, ticker, view="reported", ptype=None):
-    sql = """SELECT metric, fiscal_period, period_type, value, status, alt_value, start,
-                    "end" FROM quarters WHERE ticker=? AND view=?"""
+    sql = """SELECT metric, fiscal_period, period_type, value, status, alt_value,
+                    alt_original_ok, start, "end" FROM quarters WHERE ticker=? AND view=?"""
     args = [ticker, view]
     if ptype:
         sql += " AND period_type=?"
@@ -50,9 +50,11 @@ def quarter_sum(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
     metrics = [m for m, d in FILED_METRICS.items() if d.kind == "duration" and d.additive]
     for fy in fys:
         y = fy[:4]
-        for m in metrics + ["fcf", "fcf_ex_sbc"]:
+        for m in metrics + ["fcf", "fcf_ex_sbc", "ebitda", "gross_profit", "total_costs"]:
             total = rows.get((fy, m))
             qs = [rows.get((f"{y}Q{i}", m)) for i in range(1, 5)]
+            if all(r is None or r["value"] is None for r in [total, *qs]):
+                continue  # not reported by this company (e.g. no dividends)
             if (
                 total is None
                 or total["value"] is None
@@ -92,6 +94,26 @@ def decumulation(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
         if r["alt_value"] is None or r["value"] is None:
             continue
         ok = abs(r["alt_value"] - r["value"]) < 0.5  # exact, in whole dollars
+        detail = "YTD-derived quarter vs tagged 3-month value, exact"
+        status = "pass" if ok else "fail"
+        if not ok and r["alt_original_ok"] == 2:
+            # Not consistent in either vintage, but an input was restated by a later filing
+            # (logged as a restatement). Reported, not held: the tagged quarters still sum to
+            # the fiscal year (quarter_sum check).
+            status = "flag"
+            detail = (
+                "mismatch traces to a restated input (later reclassification); tagged "
+                "3-month value kept"
+            )
+        elif not ok and r["alt_original_ok"] == 1:
+            # Latest values come from different filings that classify costs differently,
+            # but the identity holds exactly inside the original filings: a reclassification,
+            # not a de-cumulation error. The restatement flags list the changed facts.
+            status = "pass"
+            detail = (
+                "latest values mix filing vintages (reclassified later); identity holds "
+                "exactly among the original filings"
+            )
         out.append(
             CheckResult(
                 "decumulation",
@@ -99,8 +121,8 @@ def decumulation(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
                 fp,
                 r["value"],
                 r["alt_value"],
-                "pass" if ok else "fail",
-                "YTD-derived quarter vs tagged 3-month value, exact",
+                status,
+                detail,
             )
         )
     return out
