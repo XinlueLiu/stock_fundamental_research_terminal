@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: header date dropped; footer format simplified (`v0.2`)
+
+- Asked: remove "updated on 2026-12-04" from the header (the footer already dates the
+  export), and change the footer to "Data exported <ts>.  Filings: SEC XBRL. Treasury:
+  FRED DGS10. Prices: Tiingo".
+- Done: header keeps only name, price, range change and CAGR; footer drops "by terminal
+  site" and the Tiingo licence note, keeping the provider name (derived from
+  `price_source`; "Prices: none" when there are no prices).
+
 ## 2026-12-04: header: no check badge, company name without the ticker (`v0.2`)
 
 - Asked: move "✓ Checks pass · 99 flags" to internal data (not shown); show "Netflix, Inc."

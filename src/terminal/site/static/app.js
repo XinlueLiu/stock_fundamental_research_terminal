@@ -309,8 +309,7 @@ function renderHeader() {
     const rc = rangeChange(px.map((p) => [p[0], p[1]]), state.r), last = px[px.length - 1];
     parts.push(h("span", { class: "px num" }, `$${fmtN(last[1])}`),
       h("span", { class: `num ${cls(rc.change)}` }, `${fmtPct(rc.change, 2)} ${state.r}`),
-      isNum(rc.cagr) ? h("span", { class: "num" }, `CAGR ${fmtPct(rc.cagr)}`) : null,
-      h("span", { class: "note" }, `updated on ${iso(last[0])}`));
+      isNum(rc.cagr) ? h("span", { class: "num" }, `CAGR ${fmtPct(rc.cagr)}`) : null);
   } else parts.push(h("span", { class: "note" }, "no prices loaded"));
   q.replaceChildren(...parts.filter(Boolean));
 }
@@ -967,8 +966,8 @@ async function render() {
   renderControls(); renderHeader();
   ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
   const M = window.TERMINAL_MANIFEST;
-  $("#footer").textContent = `Data exported ${M.generated} by terminal site. Filings: SEC XBRL. Treasury: FRED DGS10.`
-    + (D.price_source ? ` Prices: ${D.price_source}.` : " No prices in this export.");
+  $("#footer").textContent = `Data exported ${M.generated}.  Filings: SEC XBRL. Treasury: FRED DGS10.`
+    + (D.price_source ? ` Prices: ${D.price_source.split(" (")[0]}` : " Prices: none");
 }
 function boot() {
   const M = window.TERMINAL_MANIFEST;
