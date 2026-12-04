@@ -11,6 +11,9 @@ from terminal.prices.provider import adjusted_closes
 from terminal.prices.store import load_bars, load_treasury
 
 MAX_DAILY_MOVE = 0.40
+# Feeds store split factors as floats (Tiingo reports NFLX 2015 as 7.00001), so ratios
+# match within a relative 1e-4; a wrong ratio is off by far more.
+SPLIT_RATIO_TOL = 1e-4
 
 
 def price_checks(
@@ -35,7 +38,7 @@ def price_checks(
         near = [e for e in events if 0 <= (e[0] - s.effective).days <= 7]
         claimed |= {d for d, _ in near}
         shown = ", ".join(f"{d} x{f:g}" for d, f in near) or "none"
-        match = [e for e in near if e[0] == ex and abs(e[1] - s.ratio) < 1e-9]
+        match = [e for e in near if e[0] == ex and abs(e[1] / s.ratio - 1) <= SPLIT_RATIO_TOL]
         extra = [e for e in near if e not in match]
         if match and not extra:
             status, why = "pass", f"feed split on the ex-date {ex}"

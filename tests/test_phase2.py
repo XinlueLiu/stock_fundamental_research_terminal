@@ -337,3 +337,10 @@ def test_formatting_negatives_and_negative_base():
     )
     g = D.range_growth(df, "quarterly")
     assert g["change"] is None and "negative or zero base" in g["reason"]
+
+
+def test_feed_split_ratio_float_noise_passes(tmp_path):
+    rows = _split_rows(tmp_path, _days(date(2024, 7, 29), 10, {date(2024, 8, 2): 2.00001}))
+    assert [(r.period, r.status) for r in rows] == [("2024-08-01", "pass")]
+    rows = _split_rows(tmp_path, _days(date(2024, 7, 29), 10, {date(2024, 8, 2): 2.01}))
+    assert [(r.period, r.status) for r in rows] == [("2024-08-01", "fail")]

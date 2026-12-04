@@ -20,7 +20,7 @@ Market data (Phase 2):
 
 | Check | Rule | On mismatch |
 | --- | --- | --- |
-| price_splits | Every split in company.yaml within the price history appears in the price feed (ex-date 0 to 7 days after the effective date, same ratio), and every split in the feed is in company.yaml | fail |
+| price_splits | Every split in company.yaml within the price history appears in the price feed on the ex-date (the first session after the effective date) with the same ratio, within a relative 1e-4 (feeds store factors as floats, e.g. 7.00001); other feed split events within 7 days are flagged; a feed split not in company.yaml fails | fail |
 | price_values | Every close is positive | fail |
 | price_continuity | No split-adjusted move over 40% in a day (an unrecorded split shows up here) | flag |
 | price_staleness | Latest close no older than 5 days | flag |
