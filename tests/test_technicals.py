@@ -15,6 +15,7 @@ from terminal.metrics import technicals as tech
 from terminal.prices.provider import Bar
 from terminal.prices.store import load_bars, save_prices
 from terminal.store import connect
+from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 
 D0 = date(2026, 1, 5)
 
@@ -164,6 +165,23 @@ def test_compute_end_to_end_and_map():
     assert tech.STATEMENT in text
     assert "## Not verified" in text and "## Sources" in text
     assert tech.map_filename("NFLX", date(2026, 12, 4)) == "NFLX-Technical-Map-Dec04-2026.md"
+
+
+# ---- CLI: the map is written by `technicals` and skipped without prices ------------------------
+def test_technical_map_written_and_skipped(market_home, tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from terminal import cli
+    from tests.conftest import make_home
+
+    paths, _ = market_home
+    monkeypatch.setenv("TERMINAL_HOME", str(paths.root))
+    res = CliRunner().invoke(cli.app, ["technicals", "NFLX"])
+    assert res.exit_code == 0, res.output
+    assert list(paths.reports.glob("NFLX-Technical-Map-*.md"))
+    empty = make_home(tmp_path)  # no prices loaded
+    monkeypatch.setenv("TERMINAL_HOME", str(empty.root))
+    cli._technical_map("NFLX")  # must not raise
 
 
 # ---- MarketWatch cross-check ----------------------------------------------------------------

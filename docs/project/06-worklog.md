@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: auto-build site and map; Qualtrim browser test (branch `claude/technicals`)
+
+- Asked: open Qualtrim NFLX Insights in the in-app browser (Lue logged in) and expand the
+  Revenue chart; then build the site and the technical map automatically.
+- Done: Qualtrim reachable on Lue's subscription; Revenue chart expanded (click tool fails
+  on this display; in-page `el.click()` works). Method written in 04-operations.
+  `terminal run` now ends with the technical map and the site (even when a check fails;
+  failing values are held back); `terminal update` writes the map for each company before
+  its site export.
+- Note: `run NFLX` writes the site for NFLX only (as `update NFLX` already did); with more
+  companies, run `terminal site` for all of them.
+
 ## 2026-12-04: Technicals tab and framework gap review (branch `claude/technicals`, local)
 
 - Asked: (1) a Technicals tab with 1M / 6M / 1Y / 5Y charts per framework 7.3, from the

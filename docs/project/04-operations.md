@@ -31,8 +31,8 @@ Other environment variables:
 
 | Command | What it does |
 |---|---|
-| `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, quarterly table |
-| `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
+| `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, then the technical map and the site (`data/site/index.html`), then the quarterly table |
+| `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, technical map per company, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
 | `uv run terminal fetch NFLX [--refresh]` | SEC companyfacts → cache + facts |
 | `uv run terminal build NFLX` | normalize to quarters / FY, reported and clean |
 | `uv run terminal check NFLX` | all checks + golden values; writes `data/reports/` |
@@ -114,6 +114,27 @@ PR bodies start with Lue's attribution lines when Claude opens them; do not merg
   automated downloads); overlapping files are fine (a date two files report differently
   is flagged).
 - `companies/<T>/crosscheck/<source>-<date>.yaml`: third-party readings, dated.
+
+## Reading Qualtrim in the in-app browser (cross-checks only)
+
+Tested 2026-12-04 on Lue's PC: Lue is logged in to Qualtrim in the OpenCode desktop app's
+browser, so `https://www.qualtrim.com/app/insights/<TICKER>` opens on his subscription.
+
+- Load the browser skill, open the page with `tools.browser.tabs.open({ url })`, wait, then
+  `snapshot`: the panels (Valuation, Cash Flow, Margins & Growth, Balance) are text and can be
+  read directly; the Quarterly / Quarterly (TTM) / Annually toggles are tabs.
+- Each chart card has an expand button right after its heading (the Revenue one has no
+  label; others are "Expand chart" / "Expand price chart"). **The browser's `click` tool
+  fails on this display** ("DOM.getNodeForLocation: No node found", 150% scaling). What
+  works: `evaluate({ tabID, ref, script: "(el) => { el.scrollIntoView({block:'center'}); el.click(); return true; }" })`.
+- The expanded chart is a dialog ("Revenue - NFLX") with a range picker (default All), the
+  1Y / 2Y / 5Y / 10Y growth rates as text, a Close button and a "Download chart" button.
+  Bars are drawn on a canvas, so per-period values need hovering or the chart's data, not
+  the page text.
+- Rules: read only. No downloads (do not press "Download chart"), no settings, no dialogs
+  other than the chart's own. Store what is read dated in
+  `companies/<T>/crosscheck/qualtrim-<date>.yaml`; it is never an input. Ad-hoc reads with
+  Lue's go-ahead only, not a scheduled scrape.
 
 ## Publishing
 

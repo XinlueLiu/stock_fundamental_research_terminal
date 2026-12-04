@@ -316,9 +316,18 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
             check(t)
         except typer.Exit as e:
             failed = failed or e.exit_code != 0
+        _technical_map(t)
     site(ticker, None, False, False)  # refresh the local site with today's data
     if failed:
         raise typer.Exit(1)
+
+
+def _technical_map(ticker: str) -> None:
+    """Write the technical map when prices are loaded; skip quietly otherwise."""
+    try:
+        technicals(ticker, None)
+    except typer.Exit:
+        typer.echo(f"Skipping the technical map for {ticker.upper()}: no prices loaded.")
 
 
 def _pct(v, d=1):
@@ -920,7 +929,8 @@ def _any_ticker() -> str:
 @app.command()
 def run(ticker: str, refresh: bool = typer.Option(False)):
     """Everything in order: fetch + build, then Treasury and prices (when TIINGO_API_KEY is
-    set), then check, then the quarterly table."""
+    set), then check, then the technical map and the site (also when a check fails: failing
+    values are held back in the site), then the quarterly table."""
     from terminal.prices.tiingo import api_key
 
     fetch(ticker, refresh)
@@ -935,6 +945,8 @@ def run(ticker: str, refresh: bool = typer.Option(False)):
     try:
         check(ticker)
     finally:
+        _technical_map(ticker)
+        site(ticker, None, False, False)
         show(ticker, None, View.quarterly, False, Convention.a, False)
 
 
