@@ -1,0 +1,23 @@
+# Checks
+
+Every `terminal check` run writes each result to `checks_log` and a Markdown report to
+`data/reports/<TICKER>-checks-<run>.md` (plus `-latest.md`). A value that **fails** is held
+back from `show` and `export`, together with everything computed from it (FCF depends on
+OCF and capex; FCF ex-SBC on FCF and SBC; per-share series on their base and on diluted
+shares). A **flag** goes in the report for review and holds nothing.
+
+| Check | Rule | Tolerance | On mismatch |
+| --- | --- | --- | --- |
+| quarter_sum | Q1+Q2+Q3+Q4 equals the fiscal-year value, for every additive flow metric plus FCF and FCF ex-SBC | $1M | fail; flag if a quarter or the FY is missing |
+| decumulation | Where a quarter has a tagged 3-month value, the YTD difference for the same quarter equals it | exact (whole dollars) | fail |
+| company_reported_fcf | Computed FCF equals the company's own FCF in `manual_kpis.yaml` | $1M | fail |
+| eps_rebuild | Net income / diluted shares equals the reported diluted EPS, where EPS is filed | $0.01 | fail |
+| split_continuity | (1) quarter-on-quarter diluted and cover-page share counts stay within 0.8x to 1.25x (a missed split shows as ~10x); (2) every fact restated across a split equals the original x ratio | 0.1% (+ half a cent for per-share values, which are re-rounded) | fail |
+| restatement | Same period, different value in a later periodic filing (not explained by a split): both are logged in `restatements`, the latest is used | any change | flag |
+| golden | Frozen values in `tests/golden/<ticker>.yaml`: OCF, capex, FCF, SBC, FCF ex-SBC, diluted shares, per-share (reported and clean), TTM per-share (convention a, reported and clean), annual FCF, and the accession each quarter is built from | money 0.0005 $M; shares 0.0005 M; per-share 0.00005 | fail; stop and show the raw facts, never tune code to the number |
+
+Not built yet (later phases, per the spec): segment sum, balance sheet identity, independent
+source cross-check, staleness of inputs.
+
+The golden tests also run in pytest (`tests/test_golden.py`) against a frozen copy of the
+SEC response in `tests/fixtures/sec/`, so they are hermetic and run on every change.
