@@ -20,6 +20,7 @@ CONVENTION_B_BASE = {
     "fcf_per_share": "fcf",
     "fcf_ex_sbc_per_share": "fcf_ex_sbc",
     "eps_diluted": "net_income",
+    "owner_eps": "owner_net_income",
 }
 
 

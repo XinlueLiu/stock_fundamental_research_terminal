@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Terminal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="plotly.min.js"></script>
+  <script src="data/manifest.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <span>Research Terminal</span>
+    </div>
+    <label class="company">
+      <span class="sr">Company</span>
+      <select id="ticker"></select>
+    </label>
+    <div class="quote" id="quote"></div>
+    <div class="badge" id="badge"></div>
+    <button class="theme" id="theme" title="Toggle light / dark">◐</button>
+  </header>
+
+  <nav class="controls">
+    <div class="seg" id="range" role="tablist" aria-label="Range"></div>
+    <div class="toggles">
+      <div class="seg small" id="view" aria-label="Fundamentals view"></div>
+      <div class="seg small" id="basis" aria-label="Basis"></div>
+      <div class="seg small" id="conv" aria-label="Per-share TTM convention"
+           title="a: sum of quarterly per-share values on diluted shares. b: TTM total / cover-page shares (Qualtrim)."></div>
+    </div>
+  </nav>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main>
+    <section id="tab-overview" class="tab"></section>
+    <section id="tab-financials" class="tab"></section>
+    <section id="tab-valuation" class="tab"></section>
+    <section id="tab-framework" class="tab"></section>
+    <section id="tab-checks" class="tab"></section>
+  </main>
+
+  <dialog id="detail">
+    <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+    <div id="detail-body"></div>
+  </dialog>
+
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+</body>
+</html>

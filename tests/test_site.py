@@ -1,0 +1,67 @@
+"""The static site export: files, the check gate, and the no-prices mode for publishing."""
+
+from __future__ import annotations
+
+import json
+
+from terminal.site.export import export_site
+from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
+
+
+def _load(path, var):
+    text = path.read_text(encoding="utf-8")
+    body = text.split(f"{var} = ", 1)[1].rstrip().rstrip(";")
+    return json.loads(body)
+
+
+def test_export_writes_self_contained_site(market_home, tmp_path):
+    paths, _ = market_home
+    out = tmp_path / "site"
+    sizes = export_site(paths, ["NFLX"], out)
+    for f in ("index.html", "app.js", "styles.css", "plotly.min.js", "data/manifest.js"):
+        assert (out / f).is_file(), f
+    html = (out / "index.html").read_text()
+    assert "http" not in html  # no CDN or remote asset: works offline and from disk
+    assert sizes["NFLX"] < 5_000_000
+    d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
+    assert d["checks"]["status"] == "PASS"
+    q3 = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["clean.ttm"] if r["p"] == "2026Q3")
+    assert abs(q3["v"] - 1.8861) < 5e-5
+    assert {"reported.ttm_b", "clean.ttm_b"} <= set(d["series"]["fcf_ex_sbc_per_share"])
+    assert d["prices"] and d["valuation"]["clean"]["date"]
+    assert d["framework"]["trend"]["status"] == "met"
+    m = _load(out / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
+    assert m["tickers"] == ["NFLX"] and m["prices"] is True
+
+
+def test_no_prices_mode_strips_licensed_data(market_home, tmp_path):
+    paths, _ = market_home
+    out = tmp_path / "public"
+    export_site(paths, ["NFLX"], out, prices=False)
+    d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
+    assert d["prices"] == [] and d["price_source"] is None
+    assert d["snapshot"] == {"reported": None, "clean": None}
+    assert all(v == {"date": []} for v in d["valuation"].values())
+
+
+def test_held_values_export_as_null(market_home, tmp_path):
+    from terminal.checks import report
+    from terminal.checks.rules import CheckResult
+
+    paths, ctx = market_home
+    report.log(
+        ctx.conn,
+        report.new_run_id(),
+        "NFLX",
+        [CheckResult("golden", "capex", "2026Q3", 1.0, 2.0, "fail", "synthetic failure")],
+    )
+    out = tmp_path / "held"
+    export_site(paths, ["NFLX"], out)
+    d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
+    fcf = next(r for r in d["series"]["fcf"]["reported.quarterly"] if r["p"] == "2026Q3")
+    assert fcf["v"] is None and "golden failed on capex" in fcf["held"]
+    assert d["checks"]["status"] == "FAIL"
+    # put the passing run back for the other tests sharing this fixture
+    from terminal import pipeline
+
+    pipeline.check(ctx)

@@ -97,3 +97,14 @@ Each entry: the decision, why, and what would change it.
 28. **Not-verified list** is built from adjustments tagged est/cf, manual KPIs with status
     est/cf (marked expired once their period is filed), and logged restatements grouped by
     concept. Each row says how to settle it (`settle:` in the YAML, or a default).
+29. **Dashboard is a static site, not Streamlit** (Lue, 2026-12-04). The engine exports
+    verified, check-gated data; plain HTML/CSS/JS renders it in the browser with Plotly.
+    Reasons: full design control, richer interaction (click a chart for its provenance,
+    deep links: the URL hash keeps company, tab, range, view, basis and convention), and it
+    can be hosted anywhere static or opened from disk. Trade-off: data refreshes on export,
+    not live, which suits one close a day. Data is written as `.js` files rather than JSON
+    so `file://` works (browsers block fetch() there). plotly.min.js is copied from the
+    plotly Python package, so no CDN and no new dependency. Range, change and CAGR logic
+    is ported from metrics/growth.py; every other number comes from the export.
+    Streamlit stays available as `terminal dashboard --streamlit` until Lue signs off on
+    the site; then it and the streamlit dependency are removed.

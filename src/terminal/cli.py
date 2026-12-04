@@ -313,6 +313,7 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
             check(t)
         except typer.Exit as e:
             failed = failed or e.exit_code != 0
+    site(ticker, None, False, False)  # refresh the local site with today's data
     if failed:
         raise typer.Exit(1)
 
@@ -432,8 +433,53 @@ def decide(
 
 
 @app.command()
-def dashboard(port: int = typer.Option(8501), headless: bool = typer.Option(False)):
-    """Open the local dashboard (Streamlit)."""
+def site(
+    ticker: str = typer.Argument(None, help="One company; default: all built companies."),
+    out: Path = typer.Option(None, help="Output folder; default data/site."),
+    no_prices: bool = typer.Option(
+        False, "--no-prices", help="Leave prices out (required before publishing anywhere)."
+    ),
+    open_: bool = typer.Option(False, "--open", help="Open the site in the browser."),
+):
+    """Export verified data and write the static site (HTML/CSS/JS, no server needed)."""
+    from terminal.site.export import export_site
+
+    p = paths()
+    tickers = (
+        [ticker.upper()]
+        if ticker
+        else sorted(x.name for x in p.companies.iterdir() if (x / "company.yaml").is_file())
+    )
+    out = out or p.data / "site"
+    try:
+        sizes = export_site(p, tickers, out, prices=not no_prices)
+    except ValueError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(2) from e
+    for t, n in sizes.items():
+        typer.echo(f"{t}: {n / 1e6:.1f} MB")
+    index = (out / "index.html").resolve()
+    typer.echo(f"Site written to {index}")
+    if open_:
+        import webbrowser
+
+        webbrowser.open(index.as_uri())
+
+
+@app.command()
+def dashboard(
+    port: int = typer.Option(8501),
+    headless: bool = typer.Option(False),
+    streamlit: bool = typer.Option(
+        False,
+        "--streamlit",
+        help="The old Streamlit dashboard (kept until the site is signed off).",
+    ),
+):
+    """Write the static site from the latest data and open it in the browser."""
+    if not streamlit:
+        site(None, None, False, not headless)
+        return
     import subprocess
 
     app_path = Path(__file__).parent / "dashboard" / "app.py"

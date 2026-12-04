@@ -47,14 +47,27 @@ uv run terminal run NFLX              # fetch + build + check + table
 uv run terminal prices NFLX           # daily closes from Tiingo (first run: full history)
 uv run terminal treasury              # FRED DGS10, the 10-year Treasury yield
 uv run terminal update                # the daily job: closes + Treasury + checks, all companies
-uv run terminal dashboard             # opens the dashboard at http://localhost:8501
+uv run terminal site                  # export verified data + write the static site to data/site/
+uv run terminal dashboard             # same, then open data/site/index.html in the browser
+uv run terminal dashboard --streamlit # the old Streamlit dashboard (until the site is signed off)
 uv run terminal framework NFLX        # Phase 3: owner EPS, gates, spread, buybacks, tripwires
 uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."   # decision log
 ```
 
 ## Dashboard
 
-`terminal dashboard` opens a local Streamlit page:
+The dashboard is a static site: plain HTML, CSS and JavaScript with interactive Plotly
+charts, in `src/terminal/site/static/`. `terminal site` exports the verified,
+check-gated data (`data/site/data/<TICKER>.js`) next to it, so `data/site/` is a complete
+site: open `index.html` from disk, or upload the folder to any static host. Nothing runs
+on a server; the numbers change when you re-export (`terminal update` does it daily).
+Values held back by a failing check are exported as null with the reason.
+
+**Publishing:** Tiingo's free plan is for personal use and forbids redistributing its
+prices. Anything other people can open must be exported with `terminal site --no-prices`
+(fundamentals, Treasury and checks only). A page only you can open is fine either way.
+
+The site has:
 
 - **Range** 1D, 1W, 1M, 6M, YTD, 1Y, 5Y, 10Y, All. Price change over the range, and CAGR for
   ranges of a year or more. Prices are daily closes, so 1D is the last close against the one
