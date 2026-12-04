@@ -28,6 +28,14 @@ section.
   10-Q has no buyback line, so `buybacks` 2021Q1 is NULL with a reason, not zero, and the
   FY2021 quarter-sum check for buybacks is flagged as not checked.
 
+## Prices and Treasury
+
+- **Tiingo** returns raw (unadjusted) open and close plus `splitFactor` on each split's
+  ex-date. We store the raw values and adjust ourselves; the price_splits check compares the
+  feed's split events with company.yaml.
+- **FRED DGS10** marks days without a value (holidays) as ".": they are skipped, not
+  filled.
+
 ## NFLX
 
 - **Split.** 10-for-1. Charter amendment filed 2025-11-14 (8-K 0001065280-25-000450, Item
@@ -45,5 +53,19 @@ section.
   portion as short-term borrowings). `LongTermDebt` stops in 2021.
 - **Cover-page shares** (`dei:EntityCommonStockSharesOutstanding`) are taken from the same
   filing that first reported the quarter, and split-adjusted by that filing's date.
+- **Second split.** 7-for-1, paid as a stock dividend on 2015-07-14 (8-K
+  0001065280-15-000027). History now starts in FY2015 for the 10-year charts, so both splits
+  are in range; every share fact restated across either one matches original x ratio.
+- **Expense reclassifications, 2016-2018.** Later filings moved amounts between cost of
+  revenue, marketing, technology and development, and G&A, mostly for 2016-2018 (49 restatement
+  flags). The latest 3-month values are used and sum to the latest fiscal-year values. Q4
+  2016 and Q4 2017 cost of revenue, marketing and G&A are flagged by de-cumulation because
+  the 9-month values were never restated; see docs/CHECKS.md.
+- **Buybacks** are missing (not zero) in quarters with no repurchase line: Q1 2021 and some
+  quarters of 2019-2020. Their quarter_sum checks are flagged as not checked.
+- **No dividends**: neither dividend tag exists, so the dividend chart is empty.
+- **EBITDA** = operating income + `DepreciationDepletionAndAmortization` (property,
+  equipment and intangibles). Content amortization is an operating cost for Netflix and is
+  not added back, which is the usual convention for this company.
 - **Company-reported FCF** (Q1 2025 to Q1 2026 shareholder letter, 8-K
   0001065280-26-000137 Ex. 99.1) equals OCF - capex to the million.

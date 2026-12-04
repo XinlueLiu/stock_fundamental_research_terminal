@@ -4,8 +4,9 @@ A personal equity research terminal: SEC XBRL facts in, verified quarterly serie
 with provenance on every number. Built like a verification project: golden values,
 checkers, regression tests, and nothing fails silently. See `docs/BRIEF.md` for the brief.
 
-Status: **Phases 0 and 1 done for NFLX** (fact store, normalization, checks, CLI). The
-dashboard, judgment layer and valuation engine are later phases.
+Status: **Phases 0-2 done for NFLX**: fact store, normalization, checks, CLI, and the
+local dashboard with prices, the 10-year Treasury and valuation multiples. The judgment
+layer and valuation engine are Phases 3 and 4.
 
 ## Setup
 
@@ -22,6 +23,15 @@ export SEC_USER_AGENT="Your Name you@example.com"        # macOS / Linux
 $env:SEC_USER_AGENT = "Your Name you@example.com"        # Windows PowerShell
 ```
 
+Prices come from Tiingo's free plan (personal use only, no redistribution). Get a key at
+tiingo.com and set it the same way:
+
+```sh
+export TIINGO_API_KEY="..."                              # macOS / Linux
+$env:TIINGO_API_KEY = "..."                              # Windows PowerShell (this shell)
+setx TIINGO_API_KEY "..."                                # Windows, permanent (new shells)
+```
+
 ## Commands
 
 ```sh
@@ -34,7 +44,46 @@ uv run terminal show NFLX --metric fcf_ex_sbc_per_share --view ttm --convention 
 uv run terminal show NFLX --metric diluted_shares --provenance
 uv run terminal export NFLX --csv     # data/exports/NFLX.csv, long format with provenance
 uv run terminal run NFLX              # fetch + build + check + table
+uv run terminal prices NFLX           # daily closes from Tiingo (first run: full history)
+uv run terminal treasury              # FRED DGS10, the 10-year Treasury yield
+uv run terminal update                # the daily job: closes + Treasury + checks, all companies
+uv run terminal dashboard             # opens the dashboard at http://localhost:8501
 ```
+
+## Dashboard
+
+`terminal dashboard` opens a local Streamlit page:
+
+- **Range** 1D, 1W, 1M, 6M, YTD, 1Y, 5Y, 10Y, All. Price change over the range, and CAGR for
+  ranges of a year or more. Prices are daily closes, so 1D is the last close against the one
+  before it. Fundamentals charts show at least the last year of filings.
+- **Fundamentals view** Quarterly / TTM / Annual, and **basis** As reported / Clean
+  (applies `adjustments.yaml`). Every chart shows YoY growth (a quarter against the same
+  quarter a year earlier, TTM against TTM four quarters back, a year against the prior
+  year) and the change and CAGR across the range.
+- **Overview**: price, 10-year Treasury, the metrics panel (market cap, EV, P/E, P/S,
+  EV/EBITDA, P/B, FCF yield, SBC-adjusted FCF yield, SBC as % of FCF, margins, YoY growth,
+  cash, debt, net cash, yield minus Treasury) and the Qualtrim reconciliation.
+- **Financials**: revenue, EBITDA, operating income, net income, EPS, FCF, FCF ex-SBC
+  (total and per share), SBC, buybacks, dividends, share counts, costs, cash vs debt,
+  operating-expense mix, margins. A red × marks a value held back by a failing check.
+- **Valuation**: historical P/E, P/FCF, P/S, EV/EBITDA and SBC-adjusted FCF yield against the
+  Treasury, point in time (each day uses the latest quarter already filed that day).
+- **Checks**: the latest check report.
+
+## Daily update at 1:05 PM Pacific
+
+One price a day is enough for this tool. Schedule `terminal update` for 1:05 PM Pacific
+(4:05 PM ET, after the close). On Windows, with the PC clock on Pacific time, in PowerShell
+from the repo folder:
+
+```powershell
+schtasks /Create /TN "ResearchTerminalUpdate" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 13:05 `
+  /TR "powershell -NoProfile -Command \"cd '$PWD'; uv run terminal update\""
+```
+
+It needs `SEC_USER_AGENT` and `TIINGO_API_KEY` set with `setx` so the task can see them. A
+missed day is harmless: the next run fetches the full series again (one call).
 
 `fetch` reads the disk cache when it has one and makes no network call; pass `--refresh`
 after a new 10-Q or 10-K. Views: `quarterly`, `ttm`, `annual`. Metrics: revenue,
@@ -45,7 +94,7 @@ long_term_debt, short_term_debt, total_debt, buybacks.
 ## Tests
 
 ```sh
-uv run pytest           # unit tests + NFLX golden tests (offline, frozen fixture)
+uv run pytest           # unit tests, NFLX golden tests, dashboard render (all offline)
 uv run ruff check .
 ```
 
@@ -58,7 +107,10 @@ uv run ruff check .
 - `src/terminal/judgment/` – adjustments (clean view) and manual KPIs
 - `src/terminal/metrics/` – quarterly / TTM / annual views, per-share conventions
 - `src/terminal/checks/` – checkers, the gate, and the check report
-- `src/terminal/prices/` – interfaces only (Phase 2)
+- `src/terminal/prices/` – Tiingo client, split adjustment, FRED Treasury
+- `src/terminal/metrics/` also holds `growth.py` (YoY, CAGR, ranges) and `valuation.py`
+  (point-in-time multiples)
+- `src/terminal/dashboard/` – `data.py` (everything shown, testable) and `app.py` (UI)
 - `tests/golden/nflx.yaml` – frozen golden values
 - `docs/` – `DATA_NOTES.md` (quirks), `DECISIONS.md` (choices), `CHECKS.md` (checks)
 - `data/` – cache, database, reports, exports (git-ignored)

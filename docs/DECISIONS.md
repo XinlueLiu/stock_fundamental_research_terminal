@@ -42,3 +42,25 @@ Each entry: the decision, why, and what would change it.
     everything built.
 12. **Quarter labels** are `<fiscal year>Q<n>`, where the fiscal year is the calendar year
     the fiscal year ends in (MSFT's July 2025 to June 2026 year is 2026).
+13. **Prices: Tiingo free plan** (Lue chose it, 2026-12-04): 30+ years of raw daily closes
+    with split and dividend events, 1,000 calls a day, personal use only. Alpha Vantage's
+    free tier caps history at 100 days; Stooq needs a key since March 2026. Lue invests on
+    fundamentals, so the tool takes one close a day: `terminal update` at 1:05 PM Pacific.
+14. **Split adjustment is ours**, from the raw closes and the feed's split factors, and is
+    checked against company.yaml. Dividends are not adjusted for.
+15. **Point-in-time multiples.** A day's multiple uses the latest quarter whose filing was
+    public that day (`periods.filed`), with the latest cover-page share count from that
+    filing. Market cap = split-adjusted close x shares on the current basis.
+16. **Definitions on the panel.** EV = market cap + total debt - cash and equivalents.
+    EBITDA = operating income + D&A. TTM P/E uses reported diluted EPS (sum of quarters) in
+    both views until owner EPS arrives in Phase 3. A multiple with a zero or negative
+    denominator is blank, and so is growth from a zero or negative base.
+17. **Ranges.** 1D compares the last two closes; YTD starts from the prior year's last
+    close; CAGR is shown for ranges of a year or more. Fundamentals charts show at least
+    the last year of filings for short ranges, since statements are quarterly.
+18. **History starts in FY2015** (`history_start` in company.yaml) so 10-year views work.
+    The golden window still starts at 2021Q4 (`coverage_start`).
+19. **Schema changes** drop and rebuild only derived tables (quarters, periods, prices,
+    treasury). Facts, restatements and the check log are never dropped.
+20. **Dashboard stays local** (Streamlit). The Tiingo terms forbid showing the data to
+    anyone else, so it is not published anywhere.

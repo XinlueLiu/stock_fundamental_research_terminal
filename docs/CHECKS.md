@@ -16,6 +16,23 @@ shares). A **flag** goes in the report for review and holds nothing.
 | restatement | Same period, different value in a later periodic filing (not explained by a split): both are logged in `restatements`, the latest is used | any change | flag |
 | golden | Frozen values in `tests/golden/<ticker>.yaml`: OCF, capex, FCF, SBC, FCF ex-SBC, diluted shares, per-share (reported and clean), TTM per-share (convention a, reported and clean), annual FCF, and the accession each quarter is built from | money 0.0005 $M; shares 0.0005 M; per-share 0.00005 | fail; stop and show the raw facts, never tune code to the number |
 
+Market data (Phase 2):
+
+| Check | Rule | On mismatch |
+| --- | --- | --- |
+| price_splits | Every split in company.yaml within the price history appears in the price feed (ex-date 0 to 7 days after the effective date, same ratio), and every split in the feed is in company.yaml | fail |
+| price_values | Every close is positive | fail |
+| price_continuity | No split-adjusted move over 40% in a day (an unrecorded split shows up here) | flag |
+| price_staleness | Latest close no older than 5 days | flag |
+| treasury_values / treasury_staleness | DGS10 within 0-20%; latest no older than 7 days | fail / flag |
+
+De-cumulation across filing vintages: when the YTD difference disagrees with the tagged
+3-month value, the check looks at the as-originally-filed values. If the identity holds
+there, the latest values just mix vintages after a reclassification (pass, with a note). If
+it holds in neither but one of the inputs was restated by a later filing, it is a flag
+(the restatement is logged, and quarter_sum still verifies the quarters against the year).
+Otherwise it fails.
+
 Not built yet (later phases, per the spec): segment sum, balance sheet identity, independent
 source cross-check, staleness of inputs.
 
