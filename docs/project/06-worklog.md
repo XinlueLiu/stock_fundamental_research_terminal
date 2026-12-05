@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Framework buybacks: price paid vs share price (`v0.3`)
+
+- Asked (Lue): the purple bars and blue line of the buybacks chart are hard to read.
+- Done (decision 76): one-axis chart: daily share price (grey) and per-quarter average price
+  paid (violet dots at the quarter's middle, size by dollars spent, details in the hover);
+  range control, 5Y default; quarter table closed below.
+- Checked: 2026Q3 $4.80B / 63.9M shares = $75.05 (dot and hover); 2026Q2 $89.06 for $4.71B;
+  2025Q4 $110.13 for $2.08B; dots sit on that quarter's price range; console clean.
+
 ## 2026-12-04: "Organic revenue" gate removed (`v0.3`)
 
 - Asked (Lue): what is "n/a Organic revenue"; doesn't Netflix grow organically?

@@ -769,15 +769,28 @@ function renderFramework() {
   // 4. Buybacks: the chart; the quarter table closed under it.
   const bb = F.buybacks.slice(-12);
   grid.append(chartCard({
-    id: "fw:buybacks", title: "Buybacks", ranges: [], style: "grid-column:1/-1",
+    id: "fw:buybacks", title: "Buybacks: price paid vs share price", def: "5Y", style: "grid-column:1/-1",
     after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
       h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
         bb.slice().reverse().map((b) => [b.period, fmtMoney(b.dollars), fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1),
           isNum(b.avg_price) ? `$${fmtN(b.avg_price)}` : "—", fmtPct(b.pct_fcf, 0, false), fmtPct(b.pct_fcf_clean, 0, false), fmtPct(b.diluted_shares_yoy)]), [1, 2, 3, 4, 5, 6]))),
-    draw: (el) => plot(el, [
-      { type: "bar", x: bb.map((b) => b.period), y: bb.map((b) => (isNum(b.dollars) ? b.dollars / 1e9 : null)), name: "Spent ($B)", marker: { color: css("violet") }, hovertemplate: "$%{y:.2f}B<extra></extra>" },
-      { type: "scatter", mode: "lines+markers", x: bb.map((b) => b.period), y: bb.map((b) => b.avg_price), name: "Avg price paid", yaxis: "y2", line: { color: css("accent") }, hovertemplate: "$%{y:.2f}<extra></extra>" },
-    ], { showlegend: true, xaxis: CAT(), yaxis: { title: { text: "$B" }, gridcolor: css("line") }, yaxis2: { overlaying: "y", side: "right", tickprefix: "$", showgrid: false } }),
+    // Did they buy cheap? One axis, $ per share: the share price, and each quarter's average
+    // price paid as a dot at the quarter's middle, sized by the dollars spent. Amounts by
+    // quarter are on Financials; this card is about the price.
+    draw: (el, rng) => {
+      const px = windowPts(prices().map((p) => [p[0], p[1]]), rng), from = px.length ? px[0][0] : null;
+      const end = Object.fromEntries(series("buybacks", "quarterly", "All").map((r) => [r.p, r.end]));
+      const pts = F.buybacks.filter((b) => isNum(b.dollars) && b.dollars > 0 && isNum(b.avg_price) && end[b.period])
+        .map((b) => ({ ...b, mid: new Date(parseD(end[b.period]).getTime() - 45 * 864e5) })).filter((b) => !from || b.mid >= from);
+      const big = Math.max(...pts.map((b) => b.dollars), 1);
+      plot(el, [
+        { type: "scatter", mode: "lines", name: "Share price", x: px.map((p) => p[0]), y: px.map((p) => p[1]), line: { color: css("grey"), width: 1.5 }, hovertemplate: "Price $%{y:,.2f}<extra></extra>" },
+        { type: "scatter", mode: "markers", name: "Average price paid (size = $ spent)", x: pts.map((b) => b.mid), y: pts.map((b) => b.avg_price),
+          marker: { size: pts.map((b) => 8 + 26 * Math.sqrt(b.dollars / big)), color: css("violet"), opacity: 0.85, line: { width: 1, color: css("panel") } },
+          text: pts.map((b) => `${b.period}: paid $${fmtN(b.avg_price)} · spent ${fmtMoney(b.dollars)} · ${fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1)}M shares`),
+          hovertemplate: "%{text}<extra></extra>" },
+      ], { showlegend: true, yaxis: { tickprefix: "$", gridcolor: css("line") } });
+    },
   }));
 
   // 5. Decision-layer sections, only with entries.

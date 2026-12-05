@@ -481,3 +481,10 @@ Each entry: the decision, why, and what would change it.
     and on Financials. The framework's checklist item on organic growth stays a judgment
     call; F/X-neutral growth (shareholder-letter text) could return as a real gate once the
     letters are parsed or entered by hand. Six quality gates remain.
+76. **Framework buybacks chart: price paid vs share price** (Lue, Dec 4): bars of dollars
+    spent on one axis and the average price paid on a second axis were hard to read, and
+    the bars repeated the Financials buybacks chart. Now one axis in dollars per share: the
+    daily share price as a grey line and each quarter's average price paid (cash paid /
+    shares repurchased) as a dot at the quarter's middle, sized by the dollars spent, with
+    quarter, price, amount and shares in the hover; the card has the usual range control
+    (5Y default) and the quarter table stays closed below. It answers "did they buy cheap?".
