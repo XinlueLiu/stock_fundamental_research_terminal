@@ -3,6 +3,36 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Site: price timestamp, Reset zoom in the title row, instant legend clicks (`v0.3`)
+
+- Asked (Lue, from a friend's feedback): (1) say when the price is from; (2) click a term
+  for an explanation; (3) space between Reset zoom and the range control; (4) smoother,
+  faster interaction; (5) Framework buybacks: opening "Quarters" also opened the big chart.
+- Done (decisions 81-83):
+  - Header "$57.98 close Fri, Dec 4" and "Updated Dec 4, 11:53 PM PST" (build time; the
+    hosted copy adds "· rebuilt nightly" and the schedule on hover); footer timestamp
+    dropped. The quote wraps inside its own space so the theme button stays on the row.
+  - Reset zoom is "⤢ Reset" in each card's title row left of the range dropdown, and in the
+    dialog left of the range buttons.
+  - (4) turned out to be legend clicks: Plotly waits 500 ms per click for a possible
+    double-click (measured 0.54 s, 1.45 s, 1.45 s hiding APAC, LATAM, EMEA). `plot()` now
+    toggles on `plotly_legendclick` at once (about 30 ms); double-click on one entry isolates
+    it. Tab switches, range changes and the dialog measured 30-95 ms, so no redraw rework.
+  - (5) chartCard's click filter now skips `details` (and inputs): both Framework
+    "Quarters" toggles open their table only.
+  - Found while testing: a window resize clamped Plotly's padded autorange on every bar
+    chart, which turned autorange off, cut the end bars in half and lit Reset. The clamp now
+    applies only to a range the user set (`autorange === false`).
+- Checked: header against NFLX.js (last price `2026-12-04` 57.98) and manifest.generated
+  (07:51:56Z = 11:51 PM PST); region legend: APAC, LATAM, EMEA hidden leaves "UCAN" with
+  2023Q4 $3.93B (kpis revenue_ucan 3,930,557,000), all shown "Total" $8.83B; double-click UCAN
+  isolates, again shows all; Reset on the four Valuation charts (y kept), in the dialog, one
+  button per card after a range change; zoom past an end / out past the data / Reset; resize
+  leaves charts unzoomed; Quarters toggles; hosted build (`--no-private`) header and hover;
+  console clean on all 9 tabs in light and dark; screenshots light, dark, dialog and ~390 px.
+  171 tests pass, ruff clean.
+- Left: (2) term pop-ups (click/tap glossary, Lue chose the layout) is the next piece.
+
 ## 2026-12-04: Mac setup: iCloud breaks the editable install (`v0.3`)
 
 - Seen (Lue's Mac): `uv run terminal` -> `ModuleNotFoundError: No module named 'terminal'`

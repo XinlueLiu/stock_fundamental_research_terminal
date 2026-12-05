@@ -215,14 +215,16 @@ const DATE_CROSSHAIR = () => ({ showspikes: true, spikemode: "across", spikesnap
   spikedash: "solid", spikecolor: css("muted"), hoverformat: "%a, %b %-d, %Y" });
 // Zoom is a date window, not a free box: the y axes are locked (fixedrange) so a drag or the
 // wheel can only set x, and x is clamped to the data's own extent. The y axes stay at the
-// range the chart opened with (a clipped valuation axis stays clipped). A "Reset zoom" button
-// sits just above the chart's top-right corner, outside the plot area so it never covers
-// data or annotations. It and double-click both return to the view the chart opened with.
+// range the chart opened with (a clipped valuation axis stays clipped). A "Reset" button sits
+// in the title row of the chart's card (or the expanded dialog), just left of the range
+// control, so it never covers data or annotations. It and double-click both return to the
+// view the chart opened with.
 // showTips: false drops Plotly's double-click tip.
 const CONFIG = { displayModeBar: false, responsive: true, showTips: false, doubleClick: "reset" };
 // Category axis for fiscal periods: horizontal labels, thinned so they never overlap.
 const CAT = () => ({ type: "category", tickangle: 0, nticks: 8, automargin: true, linecolor: css("line") });
-// Per chart div: { wrap, base: { axis name: range fixed in the layout, or null = autorange } }.
+// Per chart div: { wrap, btn, base: { axis name: range fixed in the layout, or null = autorange },
+// legendClicks: the last two legend entries clicked }.
 // Kept here, not on the div: Plotly already keeps its own state on the div.
 const zoomInfo = new WeakMap();
 const AXIS = /^[xy]axis\d*$/;
@@ -236,7 +238,7 @@ function isZoomed(el, base) {
 }
 function markZoom(el) {
   const z = zoomInfo.get(el);
-  if (z.wrap) z.wrap.classList.toggle("zoomed", isZoomed(el, z.base));
+  if (z.btn) z.btn.classList.toggle("zoomed", isZoomed(el, z.base));
 }
 function resetZoom(el) {
   const upd = {};
@@ -246,14 +248,19 @@ function resetZoom(el) {
   }
   Plotly.relayout(el, upd).catch((e) => console.error("Reset zoom failed", e));
 }
+// The wrap marks where the chart ends (the CAGR band and notes go after it); the button goes
+// first in the title row's .cardtools (chartCard and the dialog each have one).
 function wrapChart(el) {
   // Callers append the chart div to its card before plotting; warn rather than fail if not.
-  if (!el.parentNode) { console.warn("plot(): chart not in a card yet, so no Reset zoom button", el); return null; }
+  const tools = el.closest(".chartcard, dialog")?.querySelector(".cardtools");
+  if (!tools) { console.warn("plot(): chart not in a card yet, so no Reset zoom button", el); return { wrap: null, btn: null }; }
   const wrap = h("div", { class: "plotwrap" });
   el.replaceWith(wrap);
-  wrap.append(h("button", { class: "zoomback", type: "button",
-    onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset zoom"), el); // not the card's click
-  return wrap;
+  wrap.append(el);
+  const btn = h("button", { class: "zoomback", type: "button", title: "Reset zoom",
+    onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset"); // not the card's click
+  tools.prepend(btn);
+  return { wrap, btn };
 }
 function plot(el, traces, lay = {}, onDraw = null) {
   traces = traces.map((t) => (Array.isArray(t.x) && t.x.some((v) => v instanceof Date) ? { ...t, x: t.x.map(plotDate) } : t));
@@ -267,7 +274,7 @@ function plot(el, traces, lay = {}, onDraw = null) {
     const ax = full[k] = { fixedrange: true, ...full[k] };
     if (!Array.isArray(ax.range)) ax.autorange = true;
   }
-  if (!zoomInfo.has(el)) zoomInfo.set(el, { wrap: wrapChart(el), base: {}, listening: false });
+  if (!zoomInfo.has(el)) zoomInfo.set(el, { ...wrapChart(el), base: {}, listening: false });
   const z = zoomInfo.get(el);
   z.base = Object.fromEntries(Object.keys(full).filter((k) => AXIS.test(k))
     .map((ax) => [ax, Array.isArray(full[ax].range) ? full[ax].range.slice() : null]));
@@ -278,10 +285,38 @@ function plot(el, traces, lay = {}, onDraw = null) {
   full.legend = { ...full.legend, font: { ...(full.legend.font || {}), size: el.closest("#expand") ? 15 : 12 } };
   Plotly.react(el, traces, full, CONFIG).then(() => {
     // el.on exists only once Plotly has drawn the chart (Plotly docs: events).
-    if (!z.listening) { el.on("plotly_relayout", () => constrainZoom(el)); z.listening = true; }
+    if (!z.listening) {
+      el.on("plotly_relayout", () => constrainZoom(el));
+      el.on("plotly_legendclick", (ev) => legendToggle(el, ev.curveNumber, false));
+      el.on("plotly_legenddoubleclick", (ev) => legendToggle(el, ev.curveNumber, true));
+      z.listening = true;
+    }
     markZoom(el);
     if (onDraw) onDraw(el); // e.g. event wiring that needs el.on
   }).catch((e) => console.error("Chart failed to draw", e));
+}
+
+// Plotly acts on a legend click only after config.doubleClickDelay (500 ms in 3.8), in case a
+// second click follows; hiding three regions one by one took 0.5-1.5 s a click. The site
+// toggles the trace at once instead: a plotly_legendclick handler that returns false cancels
+// Plotly's own handling (Plotly docs: legend events). A double-click still shows only that
+// trace, or all again when it already is the only one, as Plotly's default "toggleothers".
+// (Its two clicks toggle first and cancel out; the double-click event then isolates.) Plotly
+// times a double-click across the whole legend, so two quick clicks on different entries also
+// raise it; those stay two toggles, which is why the last two clicked entries are kept.
+function legendToggle(el, i, isolate) {
+  const z = zoomInfo.get(el);
+  if (!isolate) z.legendClicks = [z.legendClicks?.[1], i];
+  else if (z.legendClicks?.[0] !== i) return false; // two entries, not a double-click on one
+  const inLegend = el.data.map((t, k) => k).filter((k) => el.data[k].showlegend !== false);
+  const shown = (k) => el.data[k].visible !== "legendonly";
+  let idx = [i], vis = [shown(i) ? "legendonly" : true];
+  if (isolate) {
+    const alone = inLegend.every((k) => k === i || !shown(k));
+    idx = inLegend; vis = inLegend.map((k) => (alone || k === i ? true : "legendonly"));
+  }
+  Plotly.restyle(el, { visible: vis }, idx).catch((e) => console.error("Legend toggle failed", e));
+  return false;
 }
 
 // The data's own x extent, in axis units: dates as ms, categories as index positions. Clamping
@@ -323,8 +358,11 @@ function clampRange(r, ext) {
   return ext.date ? [plotDate(new Date(lo)), plotDate(new Date(hi))] : [lo, hi];
 }
 function constrainZoom(el) {
-  const z = zoomInfo.get(el), r = (el.layout.xaxis || {}).range;
-  if (Array.isArray(r)) {
+  const z = zoomInfo.get(el), ax = el.layout.xaxis || {}, r = ax.range;
+  // Only a range the user set (zoom, pan, or one fixed in the layout) is clamped. With autorange
+  // on, the range is Plotly's own fit, which pads bar charts past the end bars; clamping that
+  // on a window resize turned autorange off and showed every bar chart as zoomed.
+  if (Array.isArray(r) && ax.autorange === false) {
     const clamped = clampRange(r, z.extent);
     if (clamped) Plotly.relayout(el, { "xaxis.range": clamped }).catch((e) => console.error("Zoom clamp failed", e));
   }
@@ -447,13 +485,14 @@ function chartCard(spec) {
   const sub = typeof spec.sub === "function" ? spec.sub(rng) : spec.sub;
   const card = h("div", { class: "card chartcard", style: spec.style || null },
     h("div", { class: "cardhead" }, h("h3", {}, specTitle(spec, rng)),
-      (spec.range || noRange(spec)) ? "" : rangeSelect(spec.id, rng, spec.ranges || RANGES)),
+      h("div", { class: "cardtools" }, (spec.range || noRange(spec)) ? "" : rangeSelect(spec.id, rng, spec.ranges || RANGES))),
     sub ? h("p", { class: "sub" }, sub) : "",
     spec.extra || "", el, spec.note ? h("p", { class: "note" }, spec.note) : "", spec.after || "");
   let down = null;
   card.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   card.addEventListener("click", (e) => {
-    if (e.target.closest("select, button, .seg, a, table, .scroll, .legend, .legendtoggle")) return;
+    // Controls inside the card act on their own (a details toggle opens its table, not the dialog).
+    if (e.target.closest("select, button, input, .seg, a, details, table, .scroll, .legend, .legendtoggle")) return;
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // a zoom drag, not a click
     expandChart(spec);
   });
@@ -488,11 +527,27 @@ function renderControls() {
   }, t)));
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("on", s.id === `tab-${state.tab}`));
 }
+// When the price is from: the trading day of the last close (a UTC-midnight date, so shown in
+// UTC; local time would show the evening before), and when this copy was built, in Pacific
+// time. The build time is the real one, not the schedule: GitHub can start the job late.
+const CLOSE_DAY = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const BUILT_AT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  timeZone: "America/Los_Angeles", timeZoneName: "short" });
+function builtLine(M) {
+  if (!M.generated) return null;
+  // The hosted copy (built with --no-private) is rebuilt by the cron in .github/workflows/nightly.yml.
+  const hosted = M.private === false;
+  return h("span", { class: "built", title: hosted ? "Rebuilt every night at 04:59 UTC (8:59 PM PST, 9:59 PM PDT); GitHub may start it a few minutes late." : null },
+    `Updated ${BUILT_AT.format(new Date(M.generated))}${hosted ? " · rebuilt nightly" : ""}`);
+}
 function renderHeader() {
   const px = prices(), q = $("#quote");
   const parts = [h("span", { class: "name" }, D.name)];
-  if (px.length) parts.push(h("span", { class: "px num" }, `$${fmtN(px[px.length - 1][1])}`));
-  else parts.push(h("span", { class: "note" }, "no prices loaded"));
+  if (px.length) {
+    const [day, close] = px[px.length - 1];
+    parts.push(h("span", {}, h("span", { class: "px num" }, `$${fmtN(close)}`), " ", h("span", { class: "asof" }, `close ${CLOSE_DAY.format(day)}`)));
+  } else parts.push(h("span", { class: "note" }, "no prices loaded"));
+  parts.push(builtLine(window.TERMINAL_MANIFEST));
   q.replaceChildren(...parts.filter(Boolean));
 }
 
@@ -1282,8 +1337,7 @@ async function render() {
   if (!TABS[state.tab]) state.tab = "overview"; // e.g. an old link to a removed tab
   renderControls(); renderHeader();
   ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
-  const M = window.TERMINAL_MANIFEST;
-  $("#footer").textContent = `Data exported ${M.generated}.  Filings: SEC XBRL. Treasury: FRED DGS10.`
+  $("#footer").textContent = "Filings: SEC XBRL. Treasury: FRED DGS10."
     + (D.price_source ? ` Prices: ${D.price_source.split(" (")[0]}` : " Prices: none");
 }
 function boot() {

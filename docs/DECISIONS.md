@@ -520,3 +520,27 @@ Each entry: the decision, why, and what would change it.
     hovers as one line: the sum of the regions the legend shows, "Total" when all are on,
     else their names ("APAC", "LATAM + APAC"), recomputed on each legend click
     (`syncStackTotal`, hooked through a new optional `onDraw` callback of `plot()`).
+81. **Header: when the price is from** (Lue, Dec 4, from a friend's feedback): the header
+    showed only "$57.98". Now "$57.98 close Fri, Dec 4" (the date of the last close, shown in
+    UTC because price dates are UTC midnight) and a muted "Updated Dec 4, 11:53 PM PST" (the
+    export's `manifest.generated` in Pacific time). The hosted copy (`private` false) adds
+    "· rebuilt nightly", with the schedule on hover (04:59 UTC = 8:59 PM PST, 9:59 PM PDT;
+    GitHub may start late). The real build time is shown, not a promised one: a fixed
+    "8:59 PM PT" is an hour off in daylight time and wrong when the job runs late. The
+    footer's "Data exported <iso>" is gone (same fact).
+82. **Reset zoom in the title row** (Lue, Dec 4): the button sat in a strip above the chart's
+    top-right corner, right under the range dropdown, so the two read as one stack. Now it is
+    "⤢ Reset" in the card's title row, left of the range dropdown (10 px apart, both 24 px
+    high), and in the expanded dialog left of the range buttons. `plot()` still creates it,
+    in the `.cardtools` slot of the chart's card or dialog; dim until zoomed, highlighted
+    while zoomed, as before. Charts gain the 24 px strip back.
+83. **Legend clicks act at once** (Lue, Dec 4: hiding regions on Revenue by region "feels
+    very slow"): Plotly 3.8 waits `config.doubleClickDelay` (500 ms) after a legend click in
+    case a second follows; measured 0.54 s, then 1.45 s for each further click. `plot()` now
+    handles `plotly_legendclick` itself (toggle the trace, return false to cancel Plotly's
+    handling; documented): about 30 ms. A double-click on one entry still shows only it (all
+    again if it already is the only one), as Plotly's default; Plotly times double-clicks
+    across the whole legend, so two quick clicks on different entries stay two toggles.
+    Lowering `doubleClickDelay` was not chosen: it would also shorten the chart's
+    double-click (reset zoom). Tab switches and range changes were measured too (30-95 ms
+    on Lue's Mac), so the redraw model is unchanged.

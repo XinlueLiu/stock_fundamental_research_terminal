@@ -46,9 +46,13 @@ select, button { font: inherit; color: inherit; }
 .company select {
   background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
 }
-.quote { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+/* Takes the row's free space and wraps inside it, so the theme button stays on the row; under
+   280px of room (phones) it moves to a line of its own. */
+.quote { display: flex; gap: 4px 14px; align-items: baseline; flex-wrap: wrap; flex: 1 1 280px; min-width: 0; }
 .quote .name { font-weight: 600; }
 .quote .px { font-size: 20px; font-weight: 650; }
+.quote .asof { color: var(--soft); font-size: 13px; white-space: nowrap; }
+.quote .built { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .up { color: var(--green); } .down { color: var(--red); }
 .theme { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 16px; line-height: 1; }
 
@@ -86,8 +90,11 @@ main { padding: 16px 24px 40px; max-width: 1500px; margin: 0 auto; }
 .card.chartcard:hover { border-color: var(--accent); }
 .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cardhead h3 { margin: 0; }
-.rsel { background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px;
-  font-size: 12px; color: var(--muted); cursor: pointer; flex: 0 0 auto; }
+/* Title-row controls, right side: Reset zoom, then the range control; same height, apart. */
+.cardtools { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.rsel, .zoomback { height: 24px; background: var(--chip); border: 1px solid var(--line); border-radius: 8px;
+  font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+.rsel { padding: 0 6px; }
 .rsel:hover { color: var(--ink); border-color: var(--accent); }
 /* Exclude switches (adjustments.yaml): one chip per item, all off = as reported */
 .adj { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; margin: 0 0 16px; }
@@ -97,14 +104,10 @@ main { padding: 16px 24px 40px; max-width: 1500px; margin: 0 auto; }
 .adj .chip input { margin: 0; cursor: pointer; }
 .chart { width: 100%; height: 260px; }
 .chart.tall { height: 360px; }
-/* Reset zoom button: in its own strip above the chart's top-right corner, so it never covers
-   the plot. Always shown; a no-op until the chart is zoomed, highlighted while it is. */
-.plotwrap { position: relative; padding-top: 24px; }
-.zoomback { position: absolute; top: 0; right: 0; padding: 2px 10px; font: inherit; font-size: 12px;
-  color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
-  cursor: pointer; opacity: .55; transition: opacity .12s, color .12s, border-color .12s; }
-.plotwrap.zoomed .zoomback { opacity: 1; color: var(--ink); border-color: var(--accent); }
-.zoomback:hover { opacity: 1; color: var(--ink); border-color: var(--accent); }
+/* Reset zoom button, in the title row (.cardtools): always shown; dim and a no-op until the
+   chart is zoomed, highlighted while it is. */
+.zoomback { padding: 0 9px; white-space: nowrap; opacity: .6; transition: opacity .12s, color .12s, border-color .12s; }
+.zoomback.zoomed, .zoomback:hover { opacity: 1; color: var(--ink); border-color: var(--accent); }
 .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
 /* CAGR strip under the financial charts: one cell per span, label above value, equal columns.
    Identical markup in the card and the expanded dialog; only the type scale grows there. */
@@ -147,9 +150,9 @@ dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--p
 dialog#expand { width: min(1400px, 96vw); }
 .expandhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .expandhead h3 { margin: 0; font-size: 15px; }
-.expandhead .seg { margin-left: auto; }
+.expandhead .cardtools { margin-left: auto; }
 /* A chart with no range (heatmaps, buybacks) leaves the group empty; hide its pill but keep
-   its auto margin so the close button stays at the right edge. */
+   its place so the Reset button and the close button stay where they are. */
 .expandhead .seg:empty { visibility: hidden; }
 .expandhead .close { float: none; margin-left: 4px; }
 #expand-sub { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; }
