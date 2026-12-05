@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Operations hovers readable; region total (`v0.3`)
+
+- Asked (Lue): the region hover is unreadable (what is 0001065...?); show the total when
+  all regions are on, only the selected ones otherwise.
+- Answer: 0001065280-26-000034 is the SEC accession number of the source filing (the 2025
+  10-K); "year-to-date difference" means Q4 = fiscal year minus nine months.
+- Done (decision 80): Operations hovers are "name $value" (memberships "%{y}M"); Revenue by
+  region has no per-bar hover, one hidden "total" trace carries the sum of the visible
+  regions, renamed and recomputed on each legend click by `syncStackTotal()`; `plot()` takes
+  an optional `onDraw(el)` callback (needed for `el.on`).
+- Checked: 2023Q4 hover "Total $8.83B" (3.931 + 2.784 + 1.156 + 0.963), only APAC "APAC
+  $0.96B", LATAM + APAC "$2.12B", back to "Total" with all on; console clean.
+
 ## 2026-12-04: Operations tab moved after Financials (`v0.3`)
 
 - Asked (Lue): Operations is about business quality, so read it right after Financials.

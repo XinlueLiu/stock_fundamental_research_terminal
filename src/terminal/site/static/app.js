@@ -255,7 +255,7 @@ function wrapChart(el) {
     onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset zoom"), el); // not the card's click
   return wrap;
 }
-function plot(el, traces, lay = {}) {
+function plot(el, traces, lay = {}, onDraw = null) {
   traces = traces.map((t) => (Array.isArray(t.x) && t.x.some((v) => v instanceof Date) ? { ...t, x: t.x.map(plotDate) } : t));
   const full = layout({ ...lay,
     ...(lay.shapes && { shapes: lay.shapes.map((s) => ({ ...s, x0: plotDate(s.x0), x1: plotDate(s.x1) })) }),
@@ -280,6 +280,7 @@ function plot(el, traces, lay = {}) {
     // el.on exists only once Plotly has drawn the chart (Plotly docs: events).
     if (!z.listening) { el.on("plotly_relayout", () => constrainZoom(el)); z.listening = true; }
     markZoom(el);
+    if (onDraw) onDraw(el); // e.g. event wiring that needs el.on
   }).catch((e) => console.error("Chart failed to draw", e));
 }
 
@@ -1116,24 +1117,54 @@ function kpiRows(m, rng = "5Y") {
   const from = new Date(Date.UTC(last.getUTCFullYear() - yrs, last.getUTCMonth(), last.getUTCDate()));
   return rows.filter((r) => parseD(r.end) > from);
 }
+// A stacked chart whose hover is one total line: traces with meta "part" are summed per x into
+// the trace with meta "total", counting only parts the legend shows, and the label names what
+// is summed. Re-run after each legend click (plotly_restyle); a total that is already right
+// is not restyled again, so the restyle below does not loop.
+const stackSynced = new WeakSet();
+function syncStackTotal(el) {
+  const sync = () => {
+    const ti = el.data.findIndex((t) => t.meta === "total"), parts = el.data.filter((t) => t.meta === "part");
+    const on = parts.filter((t) => t.visible !== "legendonly");
+    const label = on.length === parts.length ? "Total" : on.map((t) => t.name).join(" + ") || "None shown";
+    const x = el.data[ti].x, y = x.map((p) => {
+      const vs = on.map((t) => t.y[t.x.indexOf(p)]);
+      return vs.length && vs.every(isNum) ? vs.reduce((a, v) => a + v, 0) : null;
+    });
+    if (el.data[ti].name === label && String(el.data[ti].y) === String(y)) return;
+    Plotly.restyle(el, { y: [y], name: label, hovertemplate: `${label} $%{y:.2f}B<extra></extra>` }, [ti])
+      .catch((e) => console.error("Total update failed", e));
+  };
+  if (!stackSynced.has(el)) { el.on("plotly_restyle", sync); stackSynced.add(el); }
+  sync();
+}
 function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
   const K = D.kpis || {};
   if (!Object.keys(K).length) { root.append(h("div", { class: "empty" }, `No operating KPIs yet: run terminal archive ${D.ticker} to download the filings they come from.`)); return; }
   const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
   const B = (v) => (isNum(v) ? v / 1e9 : null);
-  const hover = (r) => `${r.fiscal_period}: $%{y:.3f}B<br>${r.basis === "ytd_diff" ? "year-to-date difference" : r.basis}, ${r.accession}${isNum(r.first_value) ? `<br>first reported ${fmtMoney(r.first_value)}` : ""}<extra></extra>`;
+  // Hovers show the value only; the filing behind each value (accession, Q4 = year minus
+  // nine months) stays in the terminal's kpis table.
+  const hover = (name) => `${name} $%{y:.2f}B<extra></extra>`;
   const bars = (m, name, color, rng) => {
     const rs = kpiRows(m, rng);
-    return { type: "bar", name, x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), marker: { color: css(color) }, hovertemplate: rs.map(hover) };
+    return { type: "bar", name, x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), marker: { color: css(color) }, hovertemplate: hover(name) };
   };
-  const card = (id, title, sub, build, lay = {}) => {
+  const card = (id, title, sub, build, lay = {}, onDraw = null) => {
     grid.append(chartCard({
       id: `op:${id}`, title, sub,
-      draw: (el, rng) => plot(el, build(rng), { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", ticksuffix: "B", gridcolor: css("line") }, ...lay }),
+      draw: (el, rng) => plot(el, build(rng), { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", ticksuffix: "B", gridcolor: css("line") }, ...lay }, onDraw),
     }));
   };
-  if (K.revenue_ucan) card("region", "Revenue by region", "Streaming revenue by region, quarterly (stacked).", (rng) => REGIONS.map(([m, n, c]) => bars(m, n, c, rng)), { barmode: "stack" });
+  // Regions stacked; the hover is one line: the total of the regions shown, "Total" when all
+  // are, else their names ("APAC", "APAC + LATAM"). The bars carry no hover of their own.
+  if (K.revenue_ucan) card("region", "Revenue by region", "Streaming revenue by region, quarterly (stacked).",
+    (rng) => {
+      const parts = REGIONS.map(([m, n, c]) => ({ ...bars(m, n, c, rng), hoverinfo: "skip", hovertemplate: null, meta: "part" }));
+      return [...parts, { type: "scatter", mode: "markers", name: "Total", showlegend: false, x: parts[0].x, y: parts[0].x.map(() => null),
+        marker: { size: 1, opacity: 0 }, meta: "total" }];
+    }, { barmode: "stack" }, syncStackTotal);
   if (K.revenue_ucan) {
     const yoy = (rng) => REGIONS.map(([m, n, c]) => {
       const all = (K[m] || []), idx = Object.fromEntries(all.map((r) => [r.fiscal_period, r.value]));
@@ -1144,7 +1175,7 @@ function renderOperations() {
   }
   if (K.content_additions) card("content", "Content: spend vs amortization", "Additions to content assets (Netflix's content budget), cash paid for content (additions minus the change in content liabilities, [derived]) and content amortization (the expense).",
     (rng) => [bars("content_additions", "Additions", "orange", rng), bars("content_payments", "Cash paid", "accent", rng),
-      (() => { const rs = kpiRows("content_amortization", rng); return { type: "scatter", mode: "lines+markers", name: "Amortization", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "group" });
+      (() => { const rs = kpiRows("content_amortization", rng); return { type: "scatter", mode: "lines+markers", name: "Amortization", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: hover("Amortization") }; })()], { barmode: "group" });
   if (K.content_additions && K.content_amortization) {
     card("content_ratio", "Cash content spend / amortization", "Above 1.0: paying cash for content faster than it is expensed (earnings run ahead of cash).",
       (rng) => {
@@ -1156,12 +1187,12 @@ function renderOperations() {
   }
   if (K.content_obligations) card("obligations", "Content obligations", "Total content obligations at quarter end: content liabilities on the balance sheet (current, non-current) plus obligations not yet on it.",
     (rng) => [bars("content_liabilities_current", "Current liabilities", "orange", rng), bars("content_liabilities_noncurrent", "Non-current liabilities", "green", rng), bars("content_obligations_off_bs", "Not on balance sheet", "grey", rng),
-      (() => { const rs = kpiRows("content_obligations", rng); return { type: "scatter", mode: "lines+markers", name: "Total", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "stack" });
+      (() => { const rs = kpiRows("content_obligations", rng); return { type: "scatter", mode: "lines+markers", name: "Total", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: hover("Total") }; })()], { barmode: "stack" });
   if (K.paid_memberships) {
     card("memberships", "Paid memberships", "At quarter end, as tagged in the filings. Netflix stopped reporting this each quarter after 2024.",
       (rng) => {
         const rs = kpiRows("paid_memberships", rng);
-        return [{ type: "bar", name: "Memberships", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / 1e6), marker: { color: css("green") }, hovertemplate: rs.map((r) => `${r.fiscal_period}: %{y:.2f}M<br>${r.accession}<extra></extra>`) }];
+        return [{ type: "bar", name: "Memberships", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / 1e6), marker: { color: css("green") }, hovertemplate: "Memberships %{y:.2f}M<extra></extra>" }];
       },
       { showlegend: false, yaxis: { ticksuffix: "M", gridcolor: css("line") } });
   }

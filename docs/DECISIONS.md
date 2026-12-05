@@ -513,3 +513,10 @@ Each entry: the decision, why, and what would change it.
     (entered by hand, [L]). The Consensus estimates card is removed and the export drops
     `company.estimates` (consensus is licensed and entered by hand in estimates.yaml; the
     terminal, the position view and the report keep using it).
+80. **Operations hovers: values only; region revenue hovers as one total** (Lue, Dec 4): the
+    hovers showed, per bar, the value, "year-to-date difference" and the SEC accession number
+    of the source filing, unreadable when four regions stacked. Now every Operations hover is
+    "name $value"; the provenance stays in the terminal's kpis table. Revenue by region
+    hovers as one line: the sum of the regions the legend shows, "Total" when all are on,
+    else their names ("APAC", "LATAM + APAC"), recomputed on each legend click
+    (`syncStackTotal`, hooked through a new optional `onDraw` callback of `plot()`).
