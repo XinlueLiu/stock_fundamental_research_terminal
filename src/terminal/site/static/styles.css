@@ -101,6 +101,9 @@ main { padding: 16px 24px 40px; max-width: 1500px; margin: 0 auto; }
 .plotwrap.zoomed .zoomback { opacity: 1; color: var(--ink); border-color: var(--accent); }
 .zoomback:hover { opacity: 1; color: var(--ink); border-color: var(--accent); }
 .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+/* CAGR under the financial bar charts: annualized N-year growth, green up / red down */
+.cagr { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
+.cagr b { font-weight: 600; }
 .empty { color: var(--muted); padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
 .warn { color: var(--orange); }
 h2 { font-size: 15px; margin: 22px 0 10px; }

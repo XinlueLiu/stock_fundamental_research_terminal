@@ -298,3 +298,14 @@ Each entry: the decision, why, and what would change it.
     restore the opening view. The same clamp applies to every chart that goes through
     `plot()`, including Technicals and the Framework and Scenario charts, not only the
     expandable cards.
+62. **Each Financials bar chart shows its CAGR row** (Lue, Dec 4): under the legend, one
+    line reads the 1Y, 3Y, 5Y and 10Y compound annual growth rate of that chart's metric,
+    green when up and red when down. It compares the latest period (quarter, TTM or year,
+    following the view toggle) with the same period N years back, computed on the full
+    series with the engine's `cagr()` rule: `(end/start)^(1/N) - 1`, only when both ends
+    are positive, otherwise "—" with the reason on hover. The card's own range does not
+    change it, so 1Y CAGR means one year of growth, not the visible window. The FCF and
+    owner-EPS toggle cards use their primary metric (the comparison bar is not a series of
+    its own); multi-metric cards (cash vs debt, costs, margins) and Dividends, which has no
+    period value, show no row. Exclude switches are applied first, so the row matches the
+    chart above it.

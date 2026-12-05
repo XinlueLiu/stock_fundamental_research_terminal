@@ -88,8 +88,9 @@ The site has:
   shows the company name and last close only.
 - **Fundamentals view** Quarterly / TTM / Annual, at the right of the tab row, and **Exclude
   switches** on Overview, Financials and Valuation: one per `adjustments.yaml` item, all off
-  = as reported. Financial charts show YoY growth as a line; the legend names the metric and
-  "YoY %", and the old growth sentence under each chart is gone.
+  = as reported. Financial charts show YoY growth as a line (the legend names the metric and
+  "YoY %") and, under it, a 1Y / 3Y / 5Y / 10Y CAGR row: green when up, red when down, "—"
+  when an end is not positive. The old growth sentence under each chart is gone.
 - **Overview**: price, 10-year Treasury, the metrics panel (market cap, EV, P/E, P/S,
   EV/EBITDA, P/B, FCF yield, SBC-adjusted FCF yield, SBC as % of FCF, margins, YoY growth,
   cash, debt, net cash, yield minus Treasury).

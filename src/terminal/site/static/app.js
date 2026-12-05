@@ -321,6 +321,27 @@ function barWithGrowth(el, rows, metric, color, name) {
   plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
     yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: ".0f", zeroline: true, zerolinecolor: css("line") },
     xaxis: CAT() });
+  addCagrRow(el, metric);
+}
+// Annualized growth from the same quarter (or year) N years back, on the full series so the
+// card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
+const CAGR_YEARS = [1, 3, 5, 10];
+function cagrRow(metric) {
+  const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
+  if (!last || !isNum(last.v)) return null; // no newest value: the latest period is the anchor
+  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
+  const label = (y) => annual ? `${+last.p.slice(0, 4) - y}FY` : `${+last.p.slice(0, 4) - y}Q${last.p.slice(5)}`;
+  const items = CAGR_YEARS.map((y) => {
+    const start = byP[label(y)];
+    if (!isNum(start)) return null;
+    const v = cagr(start, last.v, y);
+    return h("span", {}, `${y}Y CAGR `, h("b", { class: cls(v), title: isNum(v) ? null : "CAGR needs a positive start and end value" }, fmtPct(v)));
+  }).filter(Boolean);
+  return items.length ? h("p", { class: "cagr" }, items) : null;
+}
+function addCagrRow(el, metric) {
+  const row = cagrRow(metric), wrap = el.closest(".plotwrap");
+  if (row && wrap) wrap.after(row); // cards are rebuilt on render; expandChart clears the dialog
 }
 
 // ---- chart cards: a range in each card, click to expand ---------------------------------
@@ -366,6 +387,7 @@ function expandChart(spec) {
     onclick: () => { setRange(spec.id, r); refresh(); expandChart(spec); },
   }, r)));
   if (!dlg.open) dlg.showModal();
+  dlg.querySelectorAll(":scope > .cagr").forEach((n) => n.remove()); // reused; the new chart may have no row
   spec.draw($("#expand-chart"), rng);
 }
 
@@ -489,6 +511,7 @@ function toggleCard(key) {
       plot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
         marker: { color: css(i ? "accent" : "orange") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
       { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+      addCagrRow(el, metrics[0]); // the primary metric; the second bar is the SBC comparison
     },
   });
 }

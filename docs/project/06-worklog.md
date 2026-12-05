@@ -3,6 +3,35 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: 1Y/3Y/5Y/10Y CAGR under each Financials chart (`v0.2`)
+
+- Asked: in Financials, under each chart's legend ("blue bar, yellow line"), show the growth
+  rate as a CAGR — 3-year, 1-year and so on — green when it goes up, red when down.
+- Done: `cagrRow()` in `app.js` builds one line, `1Y CAGR +14.7%  3Y CAGR +15.0%  5Y CAGR
+  +11.7%  10Y CAGR +19.8%`, placed right under the legend and above the card's note.
+  `addCagrRow()` is called from `barWithGrowth()` and from the two-metric toggle cards, so
+  every single-metric statement chart has it: Revenue, EBITDA, operating income, net income,
+  diluted EPS, owner EPS, FCF, SBC, buybacks, diluted and cover-page shares, total costs.
+  The comparison is the latest period against the same period N years back (Q3 vs Q3, TTM vs
+  TTM, FY vs FY), always on the full series, so the card's range does not move it. The
+  formula is the site's existing `cagr()` — `(end/start)^(1/N) − 1`, only with both ends
+  positive, else "—" with the reason on hover. Colors use the existing `.up`/`.down`;
+  `.cagr` is a new rule in `styles.css`. Multi-metric cards (cash vs debt, costs, margins)
+  and Dividends (no period value) have no row; the FCF and owner-EPS toggle cards use their
+  primary metric. Exclude switches are applied first, so the row matches the bars.
+  `expandChart()` now clears the previous row before redrawing, because the dialog reuses
+  one plot area and a chart with no row would otherwise inherit the last one's.
+- Checked against the data: revenue TTM 2026Q3 $49,734.6M vs 2025Q3 ($43.36B) = +14.7%, vs
+  2023Q3 = +15.0%, vs 2021Q3 = +11.7%, vs 2016Q3 = +19.8%; annual FY2026 1Y +15.9%; quarterly
+  view 1Y +11.8%; diluted shares −3.3% at 1Y and red; FCF 10Y shows "—" because 2016Q3 FCF
+  was −$1.22B; with the WBD fee excluded, net income 1Y falls 41.6% → 19.8% and EPS 44.4% →
+  22.4% while revenue does not move.
+- Verified in the browser: all 16 Financials cards, the TTM/annual/quarterly views, the FCF
+  and owner-EPS modes, the expanded dialog (row present, still one row after a range change,
+  no stale row when opening Dividends or Margins next), dark and light theme, console clean
+  on all nine tabs. 165 tests, ruff clean.
+- Left: CAGR is not on the Valuation, Overview or Operations charts (not asked).
+
 ## 2026-12-04: zoom changes dates only, clamped to the data (`v0.2`)
 
 - Asked: on the Overview price chart, a drag selects any 2D box, so a zoom can land on a
