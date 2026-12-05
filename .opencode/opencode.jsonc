@@ -1,0 +1,5 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // New sessions start with the Opus lead, which hands coding to the DeepSeek coder.
+  "default_agent": "lead",
+}

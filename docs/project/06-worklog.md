@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: OpenCode agents: Opus lead, DeepSeek coder, Opus reviewer (`v0.2`)
+
+- Asked: stop switching models by hand in OpenCode; Opus should plan, pick tasks and manage,
+  DeepSeek should do the coding, and Claude reviews or steps in when DeepSeek is stuck.
+- Done: `.opencode/opencode.jsonc` sets `default_agent: lead`. `.opencode/agents/lead.md`
+  (primary, `claude-agent/opus#medium`) plans, briefs and checks the coder, runs tests,
+  updates docs and commits. `coder.md` (subagent, `opencode/deepseek-v4.1-flash-free#high`)
+  implements one task and reports, no commit. `reviewer.md` (subagent, Opus medium, edits
+  denied) reviews the diff against 07-code-guidelines. AGENTS.md still loads for every agent.
+- Left: try it on a real task; switch to the cheaper layout (DeepSeek primary, Opus only as
+  reviewer) if Opus usage is still high.
+
 ## 2026-12-04: 1Y/2Y/3Y/5Y/10Y CAGR under each Financials chart (`v0.2`)
 
 - Asked: in Financials, under each chart's legend ("blue bar, yellow line"), show the growth
