@@ -382,3 +382,17 @@ Each entry: the decision, why, and what would change it.
     job runs green (two jobs would both force-push `publisher`). Would change if GitHub's
     runners are blocked by SEC or Tiingo, or the cache proves unreliable (then a small
     always-on host).
+68. **Chart hover: a crosshair with the exact day; Plotly gets zone-free UTC dates** (Lue,
+    Dec 4): the hover read "Mar 2024" (the tick format), its box let the line show through,
+    and the vertical line was a 3px dashed bar with a white edge. Now every chart uses
+    Plotly's "x" hover: a value label by each trace's point and the x value in its own label
+    on the axis; labels are solid in the panel colour with a muted border. Date x axes add a
+    1px solid muted crosshair snapped to the hovered point and the day as "Mon, Mar 4,
+    2024"; the plot area is the panel colour, because Plotly outlines the crosshair in the
+    plot background colour (white on a transparent plot). The exact day exposed a bug the
+    coarse label hid: Plotly draws a JS Date in the browser's local time, so UTC-midnight
+    trading days showed as the evening before (Monday as "Sun" in Pacific time). `plot()`
+    now converts Date x values in traces, shapes and annotations to UTC wall-clock text,
+    and the zoom clamp reads Plotly's zone-free ranges as UTC. Step 1 of two; step 2, a
+    canvas library for the daily charts (TradingView Lightweight Charts, a new dependency),
+    only if this is still not smooth enough for Lue.

@@ -190,14 +190,26 @@ const prices = () => D.prices.map((p) => [parseD(p[0]), p[1], p[2]]);
 // ---- plotting ----------------------------------------------------------------------
 function layout(extra = {}) {
   return Object.assign({
-    margin: { l: 48, r: 48, t: 8, b: 32 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    // The plot area is the card's colour, not transparent: Plotly outlines the crosshair in
+    // the plot background colour, which on a transparent plot showed as a white edge.
+    margin: { l: 48, r: 48, t: 8, b: 32 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: css("panel"),
     font: { color: css("ink"), family: "system-ui, sans-serif", size: 12 },
     xaxis: { gridcolor: css("line"), linecolor: css("line") },
     yaxis: { gridcolor: css("line"), zerolinecolor: css("line") },
-    legend: { orientation: "h", y: -0.18 }, hoverlabel: { namelength: -1 },
-    showlegend: false, hovermode: "x unified",
+    legend: { orientation: "h", y: -0.18 },
+    // Solid labels in the theme's panel colour: the line never shows through them.
+    hoverlabel: { namelength: -1, bgcolor: css("panel"), bordercolor: css("muted"), font: { color: css("ink"), size: 12 } },
+    // "x": one label per trace by its point, and the x value in its own label on the axis.
+    showlegend: false, hovermode: "x",
   }, extra);
 }
+// Date x axes get a crosshair: a thin solid line snapped to the hovered point, and the exact
+// day in the axis label (the tick format, e.g. "Mar 2024", is too coarse to read a day).
+// A chart's own xaxis settings win.
+const isDateX = (traces, xaxis) => xaxis.type !== "category"
+  && traces.some((t) => Array.isArray(t.x) && (t.x[0] instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(t.x[0])));
+const DATE_CROSSHAIR = () => ({ showspikes: true, spikemode: "across", spikesnap: "hovered data", spikethickness: 1,
+  spikedash: "solid", spikecolor: css("muted"), hoverformat: "%a, %b %-d, %Y" });
 // Zoom is a date window, not a free box: the y axes are locked (fixedrange) so a drag or the
 // wheel can only set x, and x is clamped to the data's own extent. The y axes stay at the
 // range the chart opened with (a clipped valuation axis stays clipped). A "Reset zoom" button
@@ -240,8 +252,12 @@ function wrapChart(el) {
     onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset zoom"), el); // not the card's click
   return wrap;
 }
-function plot(el, traces, lay) {
-  const full = layout(lay);
+function plot(el, traces, lay = {}) {
+  traces = traces.map((t) => (Array.isArray(t.x) && t.x.some((v) => v instanceof Date) ? { ...t, x: t.x.map(plotDate) } : t));
+  const full = layout({ ...lay,
+    ...(lay.shapes && { shapes: lay.shapes.map((s) => ({ ...s, x0: plotDate(s.x0), x1: plotDate(s.x1) })) }),
+    ...(lay.annotations && { annotations: lay.annotations.map((a) => ({ ...a, x: plotDate(a.x) })) }) });
+  if (isDateX(traces, full.xaxis || {})) full.xaxis = { ...DATE_CROSSHAIR(), ...full.xaxis };
   // Locked y: a drag box can only move the dates, never the value axis. Autorange is set
   // explicitly so a chart reused in the expanded dialog refits when its range changes.
   for (const k of Object.keys(full)) if (/^yaxis\d*$/.test(k)) {
@@ -280,10 +296,16 @@ function xExtent(traces, full) {
   }
   return xs.every(isNum) ? { lo: Math.min(...xs), hi: Math.max(...xs), date: false } : null;
 }
-// Plotly writes date-axis ranges as local wall-clock text ("YYYY-MM-DD HH:MM:SS"), where a
-// plain date string would parse as UTC; new Date() reads the timed shape as local, which is
-// the instant Plotly means.
-const parseAxisDate = (s) => (typeof s === "number" ? s : new Date(s).getTime());
+// Plotly dates carry no time zone: it draws a Date object in the browser's local time, so a
+// UTC-midnight trading day showed as the evening before (Monday as "Sun" in Pacific time).
+// plot() therefore hands Plotly UTC wall-clock text (plotDate), and Plotly writes ranges back
+// in the same zone-free form ("YYYY-MM-DD HH:MM:SS"), which is read here as UTC too.
+const plotDate = (v) => (v instanceof Date ? v.toISOString().slice(0, 19) : v);
+const parseAxisDate = (s) => {
+  if (typeof s === "number") return s;
+  const t = s.trim().replace(" ", "T");
+  return new Date(t.length === 10 ? `${t}T00:00:00Z` : /(Z|[+-]\d\d:?\d\d)$/.test(t) ? t : `${t}Z`).getTime();
+};
 function clampRange(r, ext) {
   if (!ext) return null;
   const tv = (v) => (ext.date ? parseAxisDate(String(v)) : Number(v));
@@ -294,7 +316,7 @@ function clampRange(r, ext) {
   else if (lo < ext.lo) { hi += ext.lo - lo; lo = ext.lo; } // pan: keep the window width
   else if (hi > ext.hi) { lo -= hi - ext.hi; hi = ext.hi; }
   if (lo === tv(r[0]) && hi === tv(r[1])) return null;
-  return ext.date ? [new Date(lo).toISOString(), new Date(hi).toISOString()] : [lo, hi];
+  return ext.date ? [plotDate(new Date(lo)), plotDate(new Date(hi))] : [lo, hi];
 }
 function constrainZoom(el) {
   const z = zoomInfo.get(el), r = (el.layout.xaxis || {}).range;

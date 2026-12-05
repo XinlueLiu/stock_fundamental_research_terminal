@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: chart hover: crosshair, exact day, solid labels; date shift fixed (`v0.3`)
+
+- Asked (Lue): hovering a date is hard to read and the vertical line is not smooth or
+  elegant; Qualtrim (looked at in Lue's logged-in session: canvas charts, a solid black
+  tooltip with the full date, a dot, no line) feels smoother. Lue chose step 1 (retune
+  Plotly) over a canvas library for now.
+- Done (`app.js`, decision 68): `layout()` defaults to `hovermode: "x"` with solid labels
+  (panel colour, muted border) and an opaque plot area in the panel colour; `plot()` adds
+  `DATE_CROSSHAIR` to date x axes (1px solid muted spike, snapped to the hovered point,
+  `hoverformat` "%a, %b %-d, %Y"); charts' own xaxis settings still win. Date fix: `plot()`
+  passes Date x values (traces, shapes, annotations) as UTC wall-clock text (`plotDate`);
+  `parseAxisDate` reads zone-free text as UTC and `clampRange` writes it back the same way.
+- Checked: the 2024-03-04 close $61.58 / open $62.16 (data file) showed as "Sun, Mar 3,
+  2024" before the fix and "Mon, Mar 4, 2024" after; P/E, the yield-vs-Treasury chart and
+  Technicals hover with the exact day; Financials (category axis) unchanged apart from the
+  label style; panning past the end clamps to 2025-12-04..2026-12-04; light and dark
+  screenshots; console clean. 171 tests, ruff clean.
+- Left: Lue tries it; step 2 (Lightweight Charts for daily charts) only if still not smooth.
+
 ## 2026-12-04: Overview price chart: CAGR band instead of the range line (`v0.3`)
 
 - Asked (Lue): drop the price card's line ("-3.71% from 2021-12-03 · CAGR -0.8% · daily
