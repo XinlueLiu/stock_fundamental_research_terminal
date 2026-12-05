@@ -53,7 +53,7 @@ Other environment variables:
 | `uv run terminal verify NFLX` | Phase 6 verification report (exit code 1 on a fail) |
 | `uv run terminal technicals NFLX` | technical map: prints trend, momentum, zone and 1Y levels; writes `data/reports/NFLX-Technical-Map-MonDD-YYYY.md` |
 | `uv run terminal site [--no-prices] [--no-private] [--out DIR]` | export + write `data/site/`; `--no-prices` for anything others can see; `--no-private` drops only the Position tab (Lue's hosted copy) |
-| `uv run terminal publish` | `site --no-private` into `data/publish/` (a clone of the site repo), commit, force-push; Cloudflare Pages serves it (see Publishing) |
+| `uv run terminal publish` | `site --no-private` into `data/publish/` (this repo, orphan branch `publisher`), commit, force-push to `publisher` only; Cloudflare Pages serves it (see Publishing) |
 | `uv run terminal dashboard` | `site`, then open it in the browser |
 
 Fresh-machine sequence for the current branch:
@@ -109,7 +109,8 @@ is rebuilt (from the Tiingo cache, no download).
 
 ## Git workflow (local first)
 
-Three branches: `main` (latest release), `v0.1` (current release, = `main`), `v0.2`
+Three code branches, plus `publisher` (built site only, pushed nightly by `terminal
+publish`; see Publishing): `main` (latest release), `v0.1` (current release, = `main`), `v0.2`
 (development). See 03 "Branches".
 
 ```powershell
@@ -175,19 +176,34 @@ out. Any build that leaves the PC (`--no-prices` or `--no-private`) also gets `r
 Pages) so search engines do not list it.
 
 ```
-data/publish/  = clone of a separate private GitHub repo (build output only)
-terminal publish → site --no-private into data/publish → commit → force-push
-                 → Cloudflare Pages (connected to that repo) deploys it
+data/publish/  = clone of this repo, on the orphan branch `publisher` (build output only)
+terminal publish → site --no-private into data/publish → commit → force-push to publisher
+                 → Cloudflare Pages (production branch: publisher) deploys it
 ```
 
-The site repo holds one commit, amended and force-pushed each run, so its history does not
-grow by the 2 MB data file per day (the project repo has the real history). One-time setup:
+The repo stays private; only the built site is visible, at the `pages.dev` link.
+`publisher` shares no history with `main` / `v0.x` and holds one commit, amended and
+force-pushed each run, so it does not grow by the 2 MB data file per day. The push uses an
+explicit refspec (`HEAD:refs/heads/publisher`), and `terminal publish` refuses to run unless
+`data/publish` is on `publisher` and that branch shares no history with any other branch,
+so it can never overwrite a code branch or publish the code checkout.
 
-1. On GitHub, create a **private** repo for the site (add a README so it has `main`).
-2. `git clone <its url> data\publish`, then `uv run terminal publish` once.
-3. In Cloudflare: Workers & Pages → Create → Pages → connect to Git → that repo. Framework
-   preset none, no build command, build output directory `/`. Pick a hard-to-guess
-   project name: it becomes the `<name>.pages.dev` link.
+Set up on 2026-12-04 (already done on Lue's PC):
 
-`terminal publish` refuses to build into a folder that is not a git clone, so the clone
-step cannot be blocked by a stray site.
+```powershell
+git clone -q --no-checkout . data\publish
+git -C data\publish remote set-url origin (git remote get-url origin)
+git -C data\publish switch -q --orphan publisher
+git -C data\publish config core.autocrlf false   # push the files byte for byte
+```
+
+Left for Lue (once):
+
+1. `uv run terminal publish`: the first push creates `publisher` on GitHub.
+2. In Cloudflare: Workers & Pages → Create → Pages → Connect to Git → this repo (grant the
+   Cloudflare GitHub app access to it). Production branch `publisher`, framework preset
+   none, no build command, build output directory `/`. Pick a hard-to-guess project name:
+   it becomes the `<name>.pages.dev` link.
+3. **Then Settings → Builds & deployments → Branch control → Preview branches: None.**
+   Otherwise every push to `v0.2` or `main` deploys the code tree (companies/ YAML, docs)
+   to a preview link.

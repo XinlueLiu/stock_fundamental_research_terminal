@@ -1,4 +1,5 @@
-"""`terminal publish`: the hosted copy is one force-pushed commit in its own repo."""
+"""`terminal publish`: the hosted copy is one force-pushed commit on the orphan `publisher`
+branch, and nothing else in the repo can be touched."""
 
 from __future__ import annotations
 
@@ -7,7 +8,7 @@ import subprocess
 
 import pytest
 
-from terminal.site.publish import PublishError, commit_and_push, ensure_clone
+from terminal.site.publish import BRANCH, PublishError, commit_and_push, ensure_clone
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 
@@ -19,8 +20,9 @@ def _git(*args, cwd=None):
 
 
 @pytest.fixture
-def clone(tmp_path, monkeypatch):
-    """A local bare repo standing in for the private GitHub repo, and a clone of it."""
+def repo(tmp_path, monkeypatch):
+    """A bare repo standing in for the GitHub repo, with a code branch `main`, and a clone
+    switched to an orphan `publisher` branch (the one-time setup in 04-operations.md)."""
     for k, v in {
         "GIT_AUTHOR_NAME": "t",
         "GIT_AUTHOR_EMAIL": "t@example.com",
@@ -30,26 +32,45 @@ def clone(tmp_path, monkeypatch):
         monkeypatch.setenv(k, v)
     remote = tmp_path / "remote.git"
     _git("init", "-q", "--bare", "-b", "main", str(remote))
+    work = tmp_path / "work"
+    _git("clone", "-q", str(remote), str(work))
+    (work / "code.py").write_text("code", encoding="utf-8")
+    _git("add", "-A", cwd=work)
+    _git("commit", "-q", "-m", "code", cwd=work)
+    _git("push", "-q", "origin", "HEAD:main", cwd=work)
     folder = tmp_path / "publish"
     _git("clone", "-q", str(remote), str(folder))
-    _git("checkout", "-q", "-b", "main", cwd=folder)
+    _git("switch", "-q", "--orphan", BRANCH, cwd=folder)
     return remote, folder
 
 
 def test_ensure_clone_rejects_a_plain_folder(tmp_path):
-    with pytest.raises(PublishError, match="git clone"):
+    with pytest.raises(PublishError, match="not a git clone"):
         ensure_clone(tmp_path)
 
 
-def test_each_run_replaces_the_single_commit(clone):
-    remote, folder = clone
+def test_ensure_clone_rejects_a_code_branch(repo, tmp_path):
+    remote, _ = repo
+    other = tmp_path / "other"
+    _git("clone", "-q", str(remote), str(other))  # checked out on main
+    with pytest.raises(PublishError, match="not 'publisher'"):
+        ensure_clone(other)
+    _git("switch", "-q", "-c", BRANCH, cwd=other)  # right name, but carries main's history
+    with pytest.raises(PublishError, match="orphan"):
+        ensure_clone(other)
+
+
+def test_each_run_replaces_the_single_commit(repo):
+    remote, folder = repo
     ensure_clone(folder)
     (folder / "index.html").write_text("day 1", encoding="utf-8")
     assert commit_and_push(folder, "Site day 1")
+    ensure_clone(folder)  # a root commit still passes
     (folder / "index.html").write_text("day 2", encoding="utf-8")
     assert commit_and_push(folder, "Site day 2")
-    log = _git("log", "--format=%s", "main", cwd=remote).split()
-    assert log == ["Site", "day", "2"]  # one commit: history does not grow
-    assert _git("show", "main:index.html", cwd=remote) == "day 2"
+    log = _git("log", "--format=%s", BRANCH, cwd=remote).splitlines()
+    assert log == ["Site day 2"]  # one commit: history does not grow
+    assert _git("ls-tree", "--name-only", BRANCH, cwd=remote).split() == ["index.html"]
     assert not commit_and_push(folder, "Site day 3")  # nothing new: push only
-    assert _git("log", "--format=%s", "main", cwd=remote).strip() == "Site day 2"
+    assert _git("log", "--format=%s", BRANCH, cwd=remote).strip() == "Site day 2"
+    assert _git("log", "--format=%s", "main", cwd=remote).strip() == "code"  # untouched

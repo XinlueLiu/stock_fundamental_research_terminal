@@ -11,6 +11,7 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 | `main` | latest release | = `v0.1` (everything through the framework gaps, commit below) |
 | `v0.1` | current release | = `main` |
 | `v0.2` | development: **all new work goes here** | branched from `main` on 2026-12-04 |
+| `publisher` | built site only (orphan, one commit), served by Cloudflare Pages | force-pushed nightly by `terminal publish` (decision 66); never merge or branch from it |
 
 Release step (Lue decides when): fast-forward `main` to `v0.2`; `v0.2` becomes the current
 release; delete `v0.1`; branch `v0.3` from `main`. Repeat for later versions.

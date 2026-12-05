@@ -1,15 +1,18 @@
-"""Push Lue's hosted copy of the site to its own git repo (decision 66).
+"""Push Lue's hosted copy of the site to the `publisher` branch (decision 66).
 
-The folder (default `data/publish/`) is a clone of a separate private GitHub repo that
-Cloudflare Pages serves at a link with no login. `terminal publish` rebuilds the site
-there with `--no-private` and calls `commit_and_push`. Nothing else from the project is
-ever in that repo: no database, cache, YAML or portfolio files.
+The folder (default `data/publish/`) is a clone of the project's own private GitHub repo,
+checked out on `publisher`: an orphan branch that shares no history with the code branches
+and holds only the built site. Cloudflare Pages serves that branch at a link with no
+login. `terminal publish` rebuilds the site there with `--no-private` and calls
+`commit_and_push`. No database, cache, YAML or portfolio file is ever on that branch.
 """
 
 from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+
+BRANCH = "publisher"
 
 
 class PublishError(RuntimeError):
@@ -31,21 +34,34 @@ def _git(folder: Path, *args: str, check: bool = True) -> subprocess.CompletedPr
 
 
 def ensure_clone(folder: Path) -> None:
-    """Fail before anything is built: a site written into a plain folder would also block
-    the one-time `git clone` into it."""
+    """Fail before anything is built. The clone shares a remote with the code branches and
+    the push is forced, so it must be on `publisher`, and that branch must share no history
+    with any other branch: one cut from a code branch would carry the code checkout, which
+    `add -A` would then commit and publish."""
+    setup = "see docs/project/04-operations.md, Publishing"
     if not (folder / ".git").exists():
-        raise PublishError(
-            f"{folder} is not a git clone; run `git clone <site repo url> {folder}` once "
-            "(docs/project/04-operations.md, Publishing)"
-        )
+        raise PublishError(f"{folder} is not a git clone ({setup})")
+    branch = _git(folder, "symbolic-ref", "--short", "-q", "HEAD", check=False).stdout.strip()
+    if branch != BRANCH:
+        raise PublishError(f"{folder} is on '{branch or 'a detached HEAD'}', not '{BRANCH}'")
+    if _git(folder, "rev-parse", "--verify", "-q", "HEAD", check=False).returncode:
+        return  # fresh orphan, no commit yet
+    refs = _git(folder, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    for ref in refs.stdout.split():
+        if ref.endswith(f"/{BRANCH}") or ref.endswith("/HEAD"):
+            continue
+        if _git(folder, "merge-base", "HEAD", ref, check=False).returncode == 0:
+            raise PublishError(
+                f"'{BRANCH}' in {folder} shares history with {ref}; it must be an orphan ({setup})"
+            )
 
 
 def commit_and_push(folder: Path, message: str) -> bool:
-    """Commit everything in `folder` (an `ensure_clone`d clone) as the repo's only commit
-    and force-push it.
+    """Commit everything in `folder` (an `ensure_clone`d clone) as the branch's only commit
+    and force-push it to `publisher` and nowhere else.
 
-    The repo holds build output only; its history would grow by the 2 MB data file every
-    day and is worth nothing (the project repo has the real history), so each run amends
+    The branch holds build output only; its history would grow by the 2 MB data file every
+    day and is worth nothing (the code branches have the real history), so each run amends
     the single commit. Pushes even when nothing changed, so a failed push is retried the
     next run. Returns whether there was anything new to commit."""
     _git(folder, "add", "-A")
@@ -53,5 +69,6 @@ def commit_and_push(folder: Path, message: str) -> bool:
     if changed:
         has_head = _git(folder, "rev-parse", "--verify", "-q", "HEAD", check=False).returncode == 0
         _git(folder, "commit", "-q", *(["--amend"] if has_head else []), "-m", message)
-    _git(folder, "push", "-q", "--force", "origin", "HEAD")
+    # An explicit refspec: whatever is checked out, only refs/heads/publisher can move.
+    _git(folder, "push", "-q", "--force", "origin", f"HEAD:refs/heads/{BRANCH}")
     return changed

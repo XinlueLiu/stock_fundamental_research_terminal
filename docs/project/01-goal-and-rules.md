@@ -85,7 +85,9 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
   `v0.N+1`, delete the older version branch, and branch `v0.N+2` from `main`. Assistants
   work only on the development branch and never move `main` without Lue asking.
   (Before Dec 4 the work was one stacked branch per phase, PRs #1 to #7; all of it is in
-  `main` and `v0.1`.)
+  `main` and `v0.1`.) Outside the scheme: `publisher`, an orphan branch holding only the
+  built site, force-pushed every night by `terminal publish` (decision 66). It is the one
+  push that happens without Lue; never merge it or branch from it.
 - **Local first (Dec 4, 2026).** Work happens in Lue's local repo:
   `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`
   (Windows, PowerShell, uv). Commit locally; **Lue pushes** when ready. Don't leave work

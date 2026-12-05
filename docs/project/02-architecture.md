@@ -42,7 +42,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |
 | `config/framework.yaml` | shared framework rules: quality gates, spread lines, trend tripwire, insiders, benchmark, estimates, position caps, archive years, verification tolerance |
 | `portfolio/` | **private, git-ignored**: `lots.yaml`, `portfolio.yaml` (templates in `docs/examples/portfolio/`) |
-| `data/` | **git-ignored**: `cache/sec/` (SEC JSON + `archives/<cik>/<accession>/`), `cache/prices/` (Tiingo JSON), `terminal.db`, `reports/`, `site/`, `publish/` (clone of the hosted-site repo), `logs/` (nightly log), `exports/`, `technical/` (Lue's MarketWatch CSVs) |
+| `data/` | **git-ignored**: `cache/sec/` (SEC JSON + `archives/<cik>/<accession>/`), `cache/prices/` (Tiingo JSON), `terminal.db`, `reports/`, `site/`, `publish/` (clone of this repo on the `publisher` branch), `logs/` (nightly log), `exports/`, `technical/` (Lue's MarketWatch CSVs) |
 | `scripts/nightly.ps1` | the nightly job run by the `ResearchTerminalNightly` scheduled task: `update`, then `publish` |
 | `tests/` | pytest suite, `golden/nflx.yaml` (golden values, incl. `pending` rows), `fixtures/sec/` (frozen SEC responses and a trimmed real 10-Q archive) |
 | `docs/` | BRIEF, DECISIONS, DATA_NOTES, CHECKS, `examples/`, and this `project/` handoff folder |
@@ -77,7 +77,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `checks/` | rules (Phase 1), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
 | `reportgen.py` | Markdown research report with computed numbers filled in, judgment left to write |
 | `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js`; the static site (index.html, app.js, styles.css); builds that leave the PC add `robots.txt` and `_headers` (noindex) |
-| `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the site repo's single commit and force-push it (decision 66) |
+| `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the single commit of the orphan `publisher` branch and force-push it there only (decision 66) |
 
 (`src/terminal/dashboard/` only holds stale `__pycache__` from the removed Streamlit app.)
 
