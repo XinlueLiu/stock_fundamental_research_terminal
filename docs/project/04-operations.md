@@ -85,7 +85,7 @@ It needs both env vars set with `setx`. A missed day is harmless.
 ## Tests and lint
 
 ```powershell
-uv run pytest -q        # 164 tests, all offline (frozen SEC fixtures, synthetic prices)
+uv run pytest -q        # 165 tests, all offline (frozen SEC fixtures, synthetic prices)
 uv run ruff check .
 uv run ruff format --check .
 ```

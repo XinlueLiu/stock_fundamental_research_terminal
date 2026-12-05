@@ -259,9 +259,10 @@ function plot(el, traces, lay) {
   z.base = Object.fromEntries(Object.keys(full).filter((k) => AXIS.test(k))
     .map((ax) => [ax, Array.isArray(full[ax].range) ? full[ax].range.slice() : null]));
   z.extent = xExtent(traces, full);
-  // The key is text inside the plot, so size it from the chart's own height: 12px in a card,
-  // 15px in the expanded dialog, where 12px under a 600px plot is hard to read.
-  full.legend = { ...full.legend, font: { ...(full.legend.font || {}), size: el.clientHeight > 420 ? 15 : 12 } };
+  // The key is text inside the plot, so size it from where the chart is: 12px in a card,
+  // 15px in the expanded dialog, where 12px under a 600px plot is hard to read. The 560px
+  // Technicals card is still a card, so height alone would pick the wrong size.
+  full.legend = { ...full.legend, font: { ...(full.legend.font || {}), size: el.closest("#expand") ? 15 : 12 } };
   Plotly.react(el, traces, full, CONFIG).then(() => {
     // el.on exists only once Plotly has drawn the chart (Plotly docs: events).
     if (!z.listening) { el.on("plotly_relayout", () => constrainZoom(el)); z.listening = true; }
@@ -367,12 +368,20 @@ function rangeSelect(id, value, ranges) {
   return sel;
 }
 const refresh = () => render().catch((e) => console.error("Render failed", e));
+// A spec draws once per range: the shared state.tr (Technicals), its own per-chart range,
+// or no range at all (ranges: [] -> rng null, no select and no dialog buttons).
+const noRange = (spec) => Array.isArray(spec.ranges) && !spec.ranges.length;
+const specRange = (spec) => spec.range || (noRange(spec)
+  ? { get: () => null, set: () => {} }
+  : { get: () => rangeOf(spec.id, spec.def), set: (r) => setRange(spec.id, r) });
+const specTitle = (spec, rng) => (typeof spec.title === "function" ? spec.title(rng) : spec.title);
 function chartCard(spec) {
-  const rng = rangeOf(spec.id, spec.def);
-  const el = h("div", { class: "chart" + (spec.tall ? " tall" : "") });
+  const rng = specRange(spec).get();
+  const el = h("div", { class: "chart" + (spec.tall ? " tall" : ""), style: spec.height ? `height:${spec.height}` : null });
   const sub = typeof spec.sub === "function" ? spec.sub(rng) : spec.sub;
   const card = h("div", { class: "card chartcard", style: spec.style || null },
-    h("div", { class: "cardhead" }, h("h3", {}, spec.title), rangeSelect(spec.id, rng, spec.ranges || RANGES)),
+    h("div", { class: "cardhead" }, h("h3", {}, specTitle(spec, rng)),
+      (spec.range || noRange(spec)) ? "" : rangeSelect(spec.id, rng, spec.ranges || RANGES)),
     sub ? h("p", { class: "sub" }, sub) : "",
     spec.extra || "", el, spec.note ? h("p", { class: "note" }, spec.note) : "", spec.after || "");
   let down = null;
@@ -386,12 +395,11 @@ function chartCard(spec) {
   return card;
 }
 function expandChart(spec) {
-  const dlg = $("#expand"), segEl = $("#expand-range");
-  const rng = rangeOf(spec.id, spec.def);
-  $("#expand-title").textContent = spec.title;
+  const dlg = $("#expand"), segEl = $("#expand-range"), rg = specRange(spec), rng = rg.get();
+  $("#expand-title").textContent = specTitle(spec, rng);
   segEl.replaceChildren(...(spec.ranges || RANGES).map((r) => h("button", {
     "aria-pressed": r === rng ? "true" : "false",
-    onclick: () => { setRange(spec.id, r); refresh(); expandChart(spec); },
+    onclick: () => { rg.set(r); refresh(); expandChart(spec); },
   }, r)));
   if (!dlg.open) dlg.showModal();
   dlg.querySelectorAll(":scope > .cagr").forEach((n) => n.remove()); // reused; the new chart may have no row
@@ -625,30 +633,34 @@ function renderFramework() {
       return [pill(g.status), g.label, isNum(g.value) ? f(g.value) : "—", isNum(g.threshold) ? `${g.comparison} ${f(g.threshold)}` : "", g.basis + (g.detail ? `; ${g.detail}` : "")];
     }), [2]),
     h("p", { class: "note" }, "The valuation gate (owner P/E, PEG, 30x cap) is on the Scenarios tab: it uses the same base year and growth as the IRR band.")));
-  const sp = F.spread, spCard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Spread rule: real FCF yield − 10-year Treasury"));
-  top.append(spCard);
-  if (!isNum(sp.current)) spCard.append(h("div", { class: "empty" }, "Needs prices and Treasury data."));
-  else {
-    const el = h("div", { class: "chart" });
-    spCard.append(h("p", { class: "sub" }, `${sp.current >= 0 ? "+" : ""}${sp.current.toFixed(2)} pts on ${sp.date}: ${sp.status} (tier ${sp.tier}); average ${sp.average.toFixed(2)} since ${sp.since}`), el);
-    const shapes = [], ann = [];
-    for (const [k, c] of [["entry", "green"], ["add", "orange"], ["average", "grey"]]) if (isNum(sp[k])) {
-      shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: sp[k], y1: sp[k], line: { color: css(c), dash: k === "average" ? "dot" : "solid" } });
-      ann.push({ text: `${k} ${sp[k] >= 0 ? "+" : ""}${sp[k].toFixed(1)}`, xref: "paper", x: { entry: 1, add: 0.86, average: 0.72 }[k], y: sp[k], xanchor: "right", yanchor: "bottom", showarrow: false, font: { size: 10, color: css(c) } });
-    }
-    queueMicrotask(() => plot(el, [{ type: "scatter", mode: "lines", x: sp.series.map((p) => p[0]), y: sp.series.map((p) => p[1]), line: { color: css("accent") }, hovertemplate: "%{y:+.2f} pts<extra></extra>" }],
-      { shapes, annotations: ann, yaxis: { title: { text: "points" }, gridcolor: css("line") } }));
-  }
-  const bb = F.buybacks.slice(-12), bel = h("div", { class: "chart" });
-  top.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Buybacks"),
-    h("p", { class: "sub" }, "Average price = cash paid / shares repurchased in the quarter (cash timing can differ from trade dates)."), bel,
-    h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
+  const sp = F.spread;
+  if (!isNum(sp.current)) top.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Spread rule: real FCF yield − 10-year Treasury"),
+    h("div", { class: "empty" }, "Needs prices and Treasury data.")));
+  else top.append(chartCard({
+    id: "fw:spread", title: "Spread rule: real FCF yield − 10-year Treasury", ranges: [], style: "grid-column:1/-1",
+    sub: `${sp.current >= 0 ? "+" : ""}${sp.current.toFixed(2)} pts on ${sp.date}: ${sp.status} (tier ${sp.tier}); average ${sp.average.toFixed(2)} since ${sp.since}`,
+    draw: (el) => {
+      const shapes = [], ann = [];
+      for (const [k, c] of [["entry", "green"], ["add", "orange"], ["average", "grey"]]) if (isNum(sp[k])) {
+        shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: sp[k], y1: sp[k], line: { color: css(c), dash: k === "average" ? "dot" : "solid" } });
+        ann.push({ text: `${k} ${sp[k] >= 0 ? "+" : ""}${sp[k].toFixed(1)}`, xref: "paper", x: { entry: 1, add: 0.86, average: 0.72 }[k], y: sp[k], xanchor: "right", yanchor: "bottom", showarrow: false, font: { size: 10, color: css(c) } });
+      }
+      plot(el, [{ type: "scatter", mode: "lines", x: sp.series.map((p) => p[0]), y: sp.series.map((p) => p[1]), line: { color: css("accent") }, hovertemplate: "%{y:+.2f} pts<extra></extra>" }],
+        { shapes, annotations: ann, yaxis: { title: { text: "points" }, gridcolor: css("line") } });
+    },
+  }));
+  const bb = F.buybacks.slice(-12);
+  top.append(chartCard({
+    id: "fw:buybacks", title: "Buybacks", ranges: [], style: "grid-column:1/-1",
+    sub: "Average price = cash paid / shares repurchased in the quarter (cash timing can differ from trade dates).",
+    after: h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
       bb.slice().reverse().map((b) => [b.period, fmtMoney(b.dollars), fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1),
-        isNum(b.avg_price) ? `$${fmtN(b.avg_price)}` : "—", fmtPct(b.pct_fcf, 0, false), fmtPct(b.pct_fcf_clean, 0, false), fmtPct(b.diluted_shares_yoy)]), [1, 2, 3, 4, 5, 6]))));
-  queueMicrotask(() => plot(bel, [
-    { type: "bar", x: bb.map((b) => b.period), y: bb.map((b) => (isNum(b.dollars) ? b.dollars / 1e9 : null)), name: "Spent ($B)", marker: { color: css("orange") }, hovertemplate: "$%{y:.2f}B<extra></extra>" },
-    { type: "scatter", mode: "lines+markers", x: bb.map((b) => b.period), y: bb.map((b) => b.avg_price), name: "Avg price", yaxis: "y2", line: { color: css("accent") }, hovertemplate: "$%{y:.2f}<extra></extra>" },
-  ], { showlegend: true, xaxis: CAT(), yaxis: { title: { text: "$B" }, gridcolor: css("line") }, yaxis2: { overlaying: "y", side: "right", tickprefix: "$", showgrid: false } }));
+        isNum(b.avg_price) ? `$${fmtN(b.avg_price)}` : "—", fmtPct(b.pct_fcf, 0, false), fmtPct(b.pct_fcf_clean, 0, false), fmtPct(b.diluted_shares_yoy)]), [1, 2, 3, 4, 5, 6])),
+    draw: (el) => plot(el, [
+      { type: "bar", x: bb.map((b) => b.period), y: bb.map((b) => (isNum(b.dollars) ? b.dollars / 1e9 : null)), name: "Spent ($B)", marker: { color: css("orange") }, hovertemplate: "$%{y:.2f}B<extra></extra>" },
+      { type: "scatter", mode: "lines+markers", x: bb.map((b) => b.period), y: bb.map((b) => b.avg_price), name: "Avg price", yaxis: "y2", line: { color: css("accent") }, hovertemplate: "$%{y:.2f}<extra></extra>" },
+    ], { showlegend: true, xaxis: CAT(), yaxis: { title: { text: "$B" }, gridcolor: css("line") }, yaxis2: { overlaying: "y", side: "right", tickprefix: "$", showgrid: false } }),
+  }));
 
   const tr = F.trend, th = F.tripwires;
   top.append(h("div", { class: "card" }, h("h3", {}, "Tripwires and premises"),
@@ -721,25 +733,33 @@ function renderScenarios() {
   }
   const SG = V.sensitivity;
   if (SG) {
-    const sel = state.sens === "entry" ? "entry" : "irr", sEl = h("div", { class: "chart" }), sSeg = h("div", { class: "seg small" });
+    const sel = state.sens === "entry" ? "entry" : "irr", sSeg = h("div", { class: "seg small" });
     sSeg.replaceChildren(...[["irr", "IRR"], ["entry", `${(SG.target * 100).toFixed(0)}% entry price`]].map(([k, t]) => h("button", { "aria-pressed": sel === k ? "true" : "false", onclick: () => { state.sens = k; refresh(); } }, t)));
-    grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Sensitivity: owner-EPS growth × exit multiple"),
-      h("p", { class: "sub" }, `From FY${V.base_year} owner EPS $${fmtN(SG.eps0)}; exit = multiple × EPS × (1 + growth)^${n}. IRR from the entry price $${fmtN(SG.entry_price)}; the entry price is what earns ${(SG.target * 100).toFixed(0)}% a year. Grid in config/framework.yaml sensitivity.`), sSeg, sEl));
-    const z = (sel === "irr" ? SG.irr : SG.entry).map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? v * 100 : v) : null)));
-    queueMicrotask(() => plot(sEl, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
-      colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: sel === "irr" ? SG.target * 100 : SG.entry_price, showscale: false,
-      text: z.map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? `${v.toFixed(1)}%` : `$${v.toFixed(2)}`) : "—"))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
-    { margin: { l: 80, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } }));
+    grid.append(chartCard({
+      id: "sc:sens", title: "Sensitivity: owner-EPS growth × exit multiple", ranges: [], style: "grid-column:1/-1", extra: sSeg,
+      sub: `From FY${V.base_year} owner EPS $${fmtN(SG.eps0)}; exit = multiple × EPS × (1 + growth)^${n}. IRR from the entry price $${fmtN(SG.entry_price)}; the entry price is what earns ${(SG.target * 100).toFixed(0)}% a year. Grid in config/framework.yaml sensitivity.`,
+      draw: (el) => {
+        // state.sens is global, so the dialog redraws the toggle the tab currently shows.
+        const sel = state.sens === "entry" ? "entry" : "irr";
+        const z = (sel === "irr" ? SG.irr : SG.entry).map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? v * 100 : v) : null)));
+        plot(el, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
+          colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: sel === "irr" ? SG.target * 100 : SG.entry_price, showscale: false,
+          text: z.map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? `${v.toFixed(1)}%` : `$${v.toFixed(2)}`) : "—"))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
+        { margin: { l: 80, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
+      },
+    }));
   }
-  const el = h("div", { class: "chart" });
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" },
-    h("h3", {}, `${n}-year IRR by exit multiple (FY${V.end_year} owner EPS × multiple, from $${fmtN(entry)})`), el));
-  const z = V.scenarios.map((s) => mults.map((m) => { const r = irr(m, epsOf(s)); return isNum(r) ? r * 100 : null; }));
-  queueMicrotask(() => plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(epsOf(s))})`), z,
-    colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: V.rules.target_return * 100,
-    text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
-    hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
-  { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } }));
+  grid.append(chartCard({
+    id: "sc:irr", title: `${n}-year IRR by exit multiple (FY${V.end_year} owner EPS × multiple, from $${fmtN(entry)})`, ranges: [], style: "grid-column:1/-1",
+    draw: (el) => {
+      const z = V.scenarios.map((s) => mults.map((m) => { const r = irr(m, epsOf(s)); return isNum(r) ? r * 100 : null; }));
+      plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(epsOf(s))})`), z,
+        colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: V.rules.target_return * 100,
+        text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
+        hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
+      { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
+    },
+  }));
 
   const rows = V.scenarios.map((s) => [h("b", {}, s.label), fmtN(epsOf(s)),
     fmtPct(isNum(V.eps0) && isNum(epsOf(s)) && epsOf(s) > 0 ? Math.pow(epsOf(s) / V.eps0, 1 / n) - 1 : null),
@@ -774,29 +794,70 @@ function renderScenarios() {
     table(["Case", `FY${V.end_year} EPS`, ...sm.map((m) => `${m}x`)], V.stress.map((s) =>
       [s.label, fmtN(s.fy_end_owner_eps), ...sm.map((m) => fmtPct(irr(Number(m), s.fy_end_owner_eps)))]), [1, 2, 3])));
   const withPath = V.scenarios.filter((s) => s.path);
-  if (withPath.length) {
-    const pel = h("div", { class: "chart" });
-    grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Projected owner EPS (driver scenarios)"), pel));
-    queueMicrotask(() => plot(pel, withPath.map((s, i) => ({ type: "scatter", mode: "lines+markers", name: s.label,
+  if (withPath.length) grid.append(chartCard({
+    id: "sc:path", title: "Projected owner EPS (driver scenarios)", ranges: [], style: "grid-column:1/-1",
+    draw: (el) => plot(el, withPath.map((s, i) => ({ type: "scatter", mode: "lines+markers", name: s.label,
       x: s.path.map((p) => `FY${V.base_year + p.year}`), y: s.path.map((p) => p.owner_eps),
       line: { color: css(["red", "accent", "green", "orange"][i % 4]) } })),
-    { showlegend: true, yaxis: { tickprefix: "$", gridcolor: css("line") }, xaxis: CAT() }));
-  }
+    { showlegend: true, yaxis: { tickprefix: "$", gridcolor: css("line") }, xaxis: CAT() }),
+  }));
   if (V.notes.length) root.append(h("p", { class: "note" }, "Notes: " + V.notes.join("; ")));
 }
 
 // ---- technicals (framework 7.3): timing inside the fundamental zone -------------------------
 // Every number comes from the engine (metrics/technicals.py); this only windows and draws.
+// Window by the draw's own rng: the dialog reuses this spec across a range change without
+// rebuilding the tab, so no chart values may be captured for one range.
+function techWindow(T, rng) {
+  const R = T.ranges[rng], S = T.series, i0 = S.date.findIndex((d) => d > R.start);
+  const idx = [...S.date.keys()].slice(i0 < 0 ? 0 : i0);
+  return { R, idx, x: idx.map((i) => S.date[i]), col: (k) => idx.map((i) => S[k][i]) };
+}
+function techPriceTraces(T, R, x, col, rng) {
+  const traces = [];
+  traces.push(rng === "5Y" || rng === "3Y"
+    ? { type: "scatter", mode: "lines", name: "Close", x, y: col("close"), line: { color: css("ink"), width: 1.4 }, hovertemplate: "$%{y:.2f}<extra>close</extra>" }
+    : { type: "candlestick", name: "OHLC", x, open: col("open"), high: col("high"), low: col("low"), close: col("close"),
+      increasing: { line: { color: css("green") } }, decreasing: { line: { color: css("red") } } });
+  const maC = { 20: "accent", 50: "orange", 100: "grey", 200: "red" };
+  for (const n of T.config.moving_averages) traces.push({ type: "scatter", mode: "lines", name: `${n}-day`, x, y: col(`ma${n}`), line: { color: css(maC[n] || "grey"), width: 1.2, dash: n >= 100 ? "dot" : "solid" }, hovertemplate: `${n}d $%{y:.2f}<extra></extra>` });
+  traces.push({ type: "bar", name: "Volume", x, y: col("volume").map((v) => (isNum(v) ? v / 1e6 : null)), yaxis: "y2", marker: { color: css("grey"), opacity: 0.45 }, hovertemplate: "%{y:.1f}M sh<extra></extra>" });
+  if (R.profile) traces.push({ type: "bar", orientation: "h", name: "Volume by price", xaxis: "x2", yaxis: "y",
+    y: R.profile.bins.map((b) => (b.low + b.high) / 2), x: R.profile.bins.map((b) => b.volume / 1e6), width: R.profile.bins.map((b) => (b.high - b.low) * 0.9),
+    marker: { color: R.profile.bins.map((b) => (b.low === R.profile.poc.low ? css("orange") : css("accent"))), opacity: 0.35 }, hovertemplate: "$%{y:.2f}: %{x:.0f}M sh<extra></extra>" });
+  return traces;
+}
+function techPriceShapes(T, R, col) {
+  const Z = T.zone, top = Z.top, zlo = Math.min(...Z.entries.map((e) => e.price).concat(Z.tranches.map((t) => t.price)));
+  const shapes = [], ann = [];
+  if (isNum(top)) {
+    shapes.push({ type: "rect", xref: "paper", x0: 0, x1: 0.86, y0: Math.min(zlo, R.low), y1: top, yref: "y", fillcolor: css("green"), opacity: 0.08, line: { width: 0 } });
+    for (const e of Z.entries) { shapes.push({ type: "line", xref: "paper", x0: 0, x1: 0.86, y0: e.price, y1: e.price, line: { color: css("green"), dash: "dash", width: 1 } });
+      ann.push({ text: `15% @ ${e.multiple}x $${fmtN(e.price)}`, xref: "paper", x: 0.86, y: e.price, xanchor: "right", yanchor: "bottom", showarrow: false, font: { size: 10, color: css("green") } }); }
+  }
+  for (const l of R.levels) shapes.push({ type: "line", xref: "paper", x0: 0, x1: 0.86, y0: l.price, y1: l.price, line: { color: css(l.kind === "support" ? "green" : "red"), width: Math.min(4, 0.5 + l.touches * 0.6) }, opacity: 0.6 });
+  const ys = col("low").concat(col("high")).filter(isNum);
+  return { shapes, ann, yr: [Math.min(...ys, isNum(top) ? Math.min(top, zlo) : Infinity) * 0.97, Math.max(...ys) * 1.02] };
+}
+function drawTechPrice(el, rng) {
+  const T = D.technicals, { R, x, col } = techWindow(T, rng), { shapes, ann, yr } = techPriceShapes(T, R, col);
+  plot(el, techPriceTraces(T, R, x, col, rng), { showlegend: true, hovermode: "x", shapes, annotations: ann,
+    xaxis: { domain: [0, 0.86], rangeslider: { visible: false }, gridcolor: css("line") },
+    xaxis2: { domain: [0.87, 1], showgrid: false, showticklabels: false, zeroline: false },
+    yaxis: { domain: [0.24, 1], tickprefix: "$", gridcolor: css("line"), range: yr },
+    yaxis2: { domain: [0, 0.18], ticksuffix: "M", gridcolor: css("line") }, legend: { orientation: "h", y: -0.08 } });
+}
+const band = (y, c) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color: css(c), dash: "dot", width: 1 } });
 function renderTechnicals() {
   const root = $("#tab-technicals"), T = D.technicals; root.replaceChildren();
   if (!T) { root.append(h("div", { class: "empty" }, D.prices.length ? "Re-export with this version to see the technical map." : "The technical map is built from daily prices, which a publishable export (--no-prices) leaves out.")); return; }
-  const rng = state.tr, R = T.ranges[rng], S = T.series, Z = T.zone;
+  const rng = state.tr, R = T.ranges[rng], Z = T.zone;
   const segEl = h("div", { class: "seg small" }); seg(segEl, Object.fromEntries(TECH_RANGES.map((r) => [r, r])), "tr", "Range");
   root.append(h("p", { class: "note warn" }, T.statement), h("div", { class: "row", style: "margin:8px 0" }, segEl,
     h("span", { class: "note" }, `Daily bars to ${T.as_of}, split-adjusted (prices ÷, volume × the company.yaml ratios). All values [derived]. Settings in config/framework.yaml → technicals.`)));
-  const i0 = S.date.findIndex((d) => d > R.start), idx = [...S.date.keys()].slice(i0 < 0 ? 0 : i0);
-  const x = idx.map((i) => S.date[i]), col = (k) => idx.map((i) => S[k][i]);
-  const top = Z.top, zlo = Math.min(...Z.entries.map((e) => e.price).concat(Z.tranches.map((t) => t.price)));
+  // The tab's Range seg and the expanded dialog share state.tr, so changing either changes both.
+  const techRange = { get: () => state.tr, set: (r) => { state.tr = r; save(); } };
+  const top = Z.top;
   const lastClose = T.close, fmt$ = (v) => (isNum(v) ? `$${fmtN(v)}` : "—");
 
   // state card
@@ -817,48 +878,37 @@ function renderTechnicals() {
     zr ? h("p", { class: "note" }, `Last ${T.config.zone_lookback_days} days: the low reached the zone top on ${zr.hits} of ${zr.sessions} sessions${zr.hits ? ` (first ${zr.first}, last ${zr.last})` : ""}; lowest low ${fmt$(zr.low)}.`) : ""));
 
   // price chart: candles (line for 3Y and 5Y, too many sessions for candles), averages, zone band, levels, volume, volume profile
-  const el = h("div", { class: "chart", style: "height:560px" });
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, `Price, ${rng}: ${fmtPct(R.change)} · range ${fmt$(R.low)} to ${fmt$(R.high)}`),
-    h("p", { class: "sub" }, "Green band: buy zone (15% entry prices). Solid lines: support (green) and resistance (red) from clustered swing points; thicker = more touches. Right: volume by price. Click a legend item to hide it."), el));
-  const traces = [];
-  traces.push(rng === "5Y" || rng === "3Y"
-    ? { type: "scatter", mode: "lines", name: "Close", x, y: col("close"), line: { color: css("ink"), width: 1.4 }, hovertemplate: "$%{y:.2f}<extra>close</extra>" }
-    : { type: "candlestick", name: "OHLC", x, open: col("open"), high: col("high"), low: col("low"), close: col("close"),
-      increasing: { line: { color: css("green") } }, decreasing: { line: { color: css("red") } } });
-  const maC = { 20: "accent", 50: "orange", 100: "grey", 200: "red" };
-  for (const n of T.config.moving_averages) traces.push({ type: "scatter", mode: "lines", name: `${n}-day`, x, y: col(`ma${n}`), line: { color: css(maC[n] || "grey"), width: 1.2, dash: n >= 100 ? "dot" : "solid" }, hovertemplate: `${n}d $%{y:.2f}<extra></extra>` });
-  traces.push({ type: "bar", name: "Volume", x, y: col("volume").map((v) => (isNum(v) ? v / 1e6 : null)), yaxis: "y2", marker: { color: css("grey"), opacity: 0.45 }, hovertemplate: "%{y:.1f}M sh<extra></extra>" });
-  if (R.profile) traces.push({ type: "bar", orientation: "h", name: "Volume by price", xaxis: "x2", yaxis: "y",
-    y: R.profile.bins.map((b) => (b.low + b.high) / 2), x: R.profile.bins.map((b) => b.volume / 1e6), width: R.profile.bins.map((b) => (b.high - b.low) * 0.9),
-    marker: { color: R.profile.bins.map((b) => (b.low === R.profile.poc.low ? css("orange") : css("accent"))), opacity: 0.35 }, hovertemplate: "$%{y:.2f}: %{x:.0f}M sh<extra></extra>" });
-  const shapes = [], ann = [];
-  if (isNum(top)) {
-    shapes.push({ type: "rect", xref: "paper", x0: 0, x1: 0.86, y0: Math.min(zlo, R.low), y1: top, yref: "y", fillcolor: css("green"), opacity: 0.08, line: { width: 0 } });
-    for (const e of Z.entries) { shapes.push({ type: "line", xref: "paper", x0: 0, x1: 0.86, y0: e.price, y1: e.price, line: { color: css("green"), dash: "dash", width: 1 } });
-      ann.push({ text: `15% @ ${e.multiple}x $${fmtN(e.price)}`, xref: "paper", x: 0.86, y: e.price, xanchor: "right", yanchor: "bottom", showarrow: false, font: { size: 10, color: css("green") } }); }
-  }
-  for (const l of R.levels) shapes.push({ type: "line", xref: "paper", x0: 0, x1: 0.86, y0: l.price, y1: l.price, line: { color: css(l.kind === "support" ? "green" : "red"), width: Math.min(4, 0.5 + l.touches * 0.6) }, opacity: 0.6 });
-  const ys = col("low").concat(col("high")).filter(isNum);
-  const yr = [Math.min(...ys, isNum(top) ? Math.min(top, zlo) : Infinity) * 0.97, Math.max(...ys) * 1.02];
-  queueMicrotask(() => plot(el, traces, { showlegend: true, hovermode: "x", shapes, annotations: ann,
-    xaxis: { domain: [0, 0.86], rangeslider: { visible: false }, gridcolor: css("line") },
-    xaxis2: { domain: [0.87, 1], showgrid: false, showticklabels: false, zeroline: false },
-    yaxis: { domain: [0.24, 1], tickprefix: "$", gridcolor: css("line"), range: yr },
-    yaxis2: { domain: [0, 0.18], ticksuffix: "M", gridcolor: css("line") }, legend: { orientation: "h", y: -0.08 } }));
+  grid.append(chartCard({
+    id: "tech:price", ranges: TECH_RANGES, range: techRange, style: "grid-column:1/-1", height: "560px",
+    title: (r) => { const { R } = techWindow(T, r); return `Price, ${r}: ${fmtPct(R.change)} · range ${fmt$(R.low)} to ${fmt$(R.high)}`; },
+    sub: "Green band: buy zone (15% entry prices). Solid lines: support (green) and resistance (red) from clustered swing points; thicker = more touches. Right: volume by price. Click a legend item to hide it.",
+    draw: drawTechPrice,
+  }));
 
   // momentum panels
-  const panel = (title, sub, tr, lay) => { const e = h("div", { class: "chart" }); grid.append(h("div", { class: "card" }, h("h3", {}, title), h("p", { class: "sub" }, sub), e)); queueMicrotask(() => plot(e, tr, lay)); };
-  const band = (y, c) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color: css(c), dash: "dot", width: 1 } });
-  panel(`RSI (${T.config.rsi}, Wilder)`, "Above 70 overbought, below 30 oversold. Momentum only: it can delay an add, never trigger a sale.",
-    [{ type: "scatter", mode: "lines", x, y: col("rsi"), line: { color: css("accent") }, hovertemplate: "RSI %{y:.1f}<extra></extra>" }],
-    { yaxis: { range: [0, 100], gridcolor: css("line") }, shapes: [band(70, "red"), band(30, "green")] });
-  panel(`MACD (${T.config.macd.join(", ")})`, "MACD line, signal line and histogram (MACD − signal).",
-    [{ type: "bar", name: "Histogram", x, y: col("hist"), marker: { color: col("hist").map((v) => css(v >= 0 ? "green" : "red")) }, hovertemplate: "%{y:.2f}<extra>hist</extra>" },
-      { type: "scatter", mode: "lines", name: "MACD", x, y: col("macd"), line: { color: css("accent") }, hovertemplate: "%{y:.2f}<extra>MACD</extra>" },
-      { type: "scatter", mode: "lines", name: "Signal", x, y: col("signal"), line: { color: css("orange") }, hovertemplate: "%{y:.2f}<extra>signal</extra>" }],
-    { showlegend: true, yaxis: { gridcolor: css("line") } });
-  panel(`ATR (${T.config.atr}, Wilder)`, "Average daily range in dollars: the noise to expect around a level.",
-    [{ type: "scatter", mode: "lines", x, y: col("atr"), line: { color: css("grey") }, hovertemplate: "$%{y:.2f}<extra></extra>" }], { yaxis: { tickprefix: "$", gridcolor: css("line") } });
+  grid.append(chartCard({
+    id: "tech:rsi", title: `RSI (${T.config.rsi}, Wilder)`, ranges: TECH_RANGES, range: techRange,
+    sub: "Above 70 overbought, below 30 oversold. Momentum only: it can delay an add, never trigger a sale.",
+    draw: (el, r) => { const { x, col } = techWindow(T, r);
+      plot(el, [{ type: "scatter", mode: "lines", x, y: col("rsi"), line: { color: css("accent") }, hovertemplate: "RSI %{y:.1f}<extra></extra>" }],
+        { yaxis: { range: [0, 100], gridcolor: css("line") }, shapes: [band(70, "red"), band(30, "green")] }); },
+  }));
+  grid.append(chartCard({
+    id: "tech:macd", title: `MACD (${T.config.macd.join(", ")})`, ranges: TECH_RANGES, range: techRange,
+    sub: "MACD line, signal line and histogram (MACD − signal).",
+    draw: (el, r) => { const { x, col } = techWindow(T, r);
+      plot(el, [
+        { type: "bar", name: "Histogram", x, y: col("hist"), marker: { color: col("hist").map((v) => css(v >= 0 ? "green" : "red")) }, hovertemplate: "%{y:.2f}<extra>hist</extra>" },
+        { type: "scatter", mode: "lines", name: "MACD", x, y: col("macd"), line: { color: css("accent") }, hovertemplate: "%{y:.2f}<extra>MACD</extra>" },
+        { type: "scatter", mode: "lines", name: "Signal", x, y: col("signal"), line: { color: css("orange") }, hovertemplate: "%{y:.2f}<extra>signal</extra>" }],
+      { showlegend: true, yaxis: { gridcolor: css("line") } }); },
+  }));
+  grid.append(chartCard({
+    id: "tech:atr", title: `ATR (${T.config.atr}, Wilder)`, ranges: TECH_RANGES, range: techRange,
+    sub: "Average daily range in dollars: the noise to expect around a level.",
+    draw: (el, r) => { const { x, col } = techWindow(T, r);
+      plot(el, [{ type: "scatter", mode: "lines", x, y: col("atr"), line: { color: css("grey") }, hovertemplate: "$%{y:.2f}<extra></extra>" }], { yaxis: { tickprefix: "$", gridcolor: css("line") } }); },
+  }));
 
   // tables
   grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, `Levels, ${rng}`),
@@ -1060,17 +1110,22 @@ function renderPosition() {
       ` (last buy ${W.last_buy || "—"}; next planned buy ${W.next_planned_buy || "none"}; harvest by ${W.harvest_by}). `, h("span", { class: "note" }, W.note)));
     for (const x of W.wash_sales) tcard.append(h("p", { class: "warn" }, `Wash sale: ${x.sale} on ${x.date} (loss ${fmtMoney(x.loss)}) replaced by ${x.replacements.map((r) => `${r.lot} in ${r.account}${r.permanent ? " (loss lost for good)" : ""}`).join(", ")}.`));
   }
-  const PF = V.portfolio, pcard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Portfolio"));
-  grid.append(pcard);
-  if (!PF) { pcard.append(h("div", { class: "empty" }, "No portfolio/ files yet.")); return; }
-  const pel = h("div", { class: "chart" });
-  pcard.append(h("p", { class: "sub" }, `${fmtMoney(PF.total)} on ${PF.as_of}. By tier: ${Object.entries(PF.by_tier).map(([k, w]) => `${k} ${fmtPct(w, 1, false)}`).join(", ")}. By correlation group: ${Object.entries(PF.by_group).map(([k, w]) => `${k} ${fmtPct(w, 1, false)}`).join(", ")}.`), pel,
-    h("div", { class: "scroll" }, table(["Holding", "Kind", "Value", "Weight", "Tier", "Group", "P/L"], PF.holdings.map((x) => [h("b", {}, x.ticker), x.kind, fmtMoney(x.value), fmtPct(x.weight, 2, false), x.tier ?? "—", x.correlation_group || "—", fmtPct(x.pl_pct)]), [2, 3, 6])));
-  queueMicrotask(() => plot(pel, [{ type: "bar", orientation: "h", y: PF.lookthrough.slice(0, 12).map((x) => x.ticker).reverse(), x: PF.lookthrough.slice(0, 12).map((x) => x.direct * 100).reverse(), name: "Direct", marker: { color: css("accent") } },
-    ...[...new Set(PF.lookthrough.flatMap((x) => Object.keys(x.via)))].map((f, i) => ({ type: "bar", orientation: "h", name: `via ${f}`, y: PF.lookthrough.slice(0, 12).map((x) => x.ticker).reverse(), x: PF.lookthrough.slice(0, 12).map((x) => (x.via[f] || 0) * 100).reverse(), marker: { color: css(["orange", "green", "grey"][i % 3]) } }))],
-  { barmode: "stack", showlegend: true, hovermode: "y unified", xaxis: { ticksuffix: "%", gridcolor: css("line") }, yaxis: { automargin: true } }));
-  if (PF.lookthrough_sources.length) pcard.append(h("p", { class: "note" }, "Look-through: " + PF.lookthrough_sources.map((s) => `${s.fund} from ${s.source} (${s.as_of})`).join("; ")));
-  if (PF.overlaps.length) pcard.append(h("p", { class: "note" }, "Overlaps: " + PF.overlaps.map((o) => `${o.ticker} ~ ${o.with} (${o.degree})${o.note ? ": " + o.note : ""}`).join("; ")));
+  const PF = V.portfolio;
+  if (!PF) { grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Portfolio"), h("div", { class: "empty" }, "No portfolio/ files yet."))); return; }
+  const pnote = (text) => h("p", { class: "note" }, text);
+  grid.append(chartCard({
+    id: "pos:lookthrough", title: "Portfolio", ranges: [], style: "grid-column:1/-1",
+    sub: `${fmtMoney(PF.total)} on ${PF.as_of}. By tier: ${Object.entries(PF.by_tier).map(([k, w]) => `${k} ${fmtPct(w, 1, false)}`).join(", ")}. By correlation group: ${Object.entries(PF.by_group).map(([k, w]) => `${k} ${fmtPct(w, 1, false)}`).join(", ")}.`,
+    draw: (el) => {
+      const lt = PF.lookthrough.slice(0, 12), ys = lt.map((x) => x.ticker).reverse();
+      plot(el, [{ type: "bar", orientation: "h", y: ys, x: lt.map((x) => x.direct * 100).reverse(), name: "Direct", marker: { color: css("accent") } },
+        ...[...new Set(PF.lookthrough.flatMap((x) => Object.keys(x.via)))].map((f, i) => ({ type: "bar", orientation: "h", name: `via ${f}`, y: ys, x: lt.map((x) => (x.via[f] || 0) * 100).reverse(), marker: { color: css(["orange", "green", "grey"][i % 3]) } }))],
+      { barmode: "stack", showlegend: true, hovermode: "y unified", xaxis: { ticksuffix: "%", gridcolor: css("line") }, yaxis: { automargin: true } });
+    },
+    after: h("div", {}, h("div", { class: "scroll" }, table(["Holding", "Kind", "Value", "Weight", "Tier", "Group", "P/L"], PF.holdings.map((x) => [h("b", {}, x.ticker), x.kind, fmtMoney(x.value), fmtPct(x.weight, 2, false), x.tier ?? "—", x.correlation_group || "—", fmtPct(x.pl_pct)]), [2, 3, 6])),
+      PF.lookthrough_sources.length ? pnote("Look-through: " + PF.lookthrough_sources.map((s) => `${s.fund} from ${s.source} (${s.as_of})`).join("; ")) : "",
+      PF.overlaps.length ? pnote("Overlaps: " + PF.overlaps.map((o) => `${o.ticker} ~ ${o.with} (${o.degree})${o.note ? ": " + o.note : ""}`).join("; ")) : ""),
+  }));
 }
 
 // ---- boot ---------------------------------------------------------------------------

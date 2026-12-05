@@ -57,10 +57,8 @@ Lue reopens them:
 ## B. Next work, not started
 
 
-- **Expand and per-chart ranges on the remaining charts**: Technicals keeps its own range
-  control; the Technicals, Framework, Scenarios and Position charts do not open the large
-  dialog yet. Overview, Financials, Valuation, Company and Operations cards do (decision
-  60).
+- **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
+  Financials chart first and show Lue light and dark screenshots.
 - **Valuation P/FCF early spikes**: the ~1,800x points still squash the axis; the clipping
   rule does not trigger for that shape.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).

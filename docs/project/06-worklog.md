@@ -3,6 +3,32 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: every chart opens the expand dialog (`v0.2`)
+
+- Asked: make the Technicals, Framework, Scenarios and Position charts open the large dialog
+  like the other tabs (05 §B). First real task run with the lead / coder agents: the coder
+  wrote it, the lead reviewed the diff and checked it in the browser.
+- Done (`app.js`): `chartCard` / `expandChart` gained `specRange()` (a spec's range is its
+  own per-chart range, a shared `range: {get, set}`, or none with `ranges: []`), a title
+  that may be a function of the range, and an optional card chart `height`. Migrated:
+  Technicals price (560px), RSI, MACD, ATR; Framework spread and buybacks (table as
+  `after`); Scenarios sensitivity heatmap (IRR / entry toggle kept), IRR by exit multiple,
+  projected owner EPS; Position look-through. Technicals windowing moved into
+  `techWindow()` and the price chart into `techPriceTraces` / `techPriceShapes` /
+  `drawTechPrice`, all computed from the draw's range, because the dialog keeps the old spec
+  across a re-render. `plot()` sizes the legend by `el.closest("#expand")` instead of
+  height. `styles.css`: an empty dialog range group is hidden (it showed as a dot by ✕).
+  Decision 64.
+- Verified in the browser: every chart card on all nine tabs opens the dialog and draws
+  (no chart left outside a card that expands); Technicals dialog 6M moves the tab Range, card
+  title, levels table and URL, 3Y switches candles to a line, the tab Range moves the dialog
+  title; zoom and Reset zoom in the dialog; legend 15px in the dialog, 12px in the 560px
+  card; the sensitivity dialog follows the entry-price toggle; screenshots light and dark;
+  console clean. 165 tests, ruff clean.
+- Not checked on real data: the Position look-through and the projected-EPS chart (this
+  export has no `portfolio/` files and no driver paths); the coder checked both with
+  injected data in the page only.
+
 ## 2026-12-04: OpenCode agents: Opus lead, DeepSeek coder, Opus reviewer (`v0.2`)
 
 - Asked: stop switching models by hand in OpenCode; Opus should plan, pick tasks and manage,

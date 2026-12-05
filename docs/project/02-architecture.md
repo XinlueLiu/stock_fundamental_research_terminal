@@ -103,9 +103,12 @@ Static files, opened from disk or any static host. URL hash keeps company, tab, 
 the excluded items (`x=`); chart ranges are per session. The view toggle
 (Quarterly/TTM/Annual) sits at the right of the tab row. Each chart card owns a compact
 range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; 1Y minimum on the insider chart) and
-keeps it for the session. Clicking a chart card on Overview, Financials, Valuation, Company
-or Operations (not its controls or a zoom drag) opens it large in a dialog with the same
-range buttons; the old click-for-values-and-provenance dialog is gone. Overview,
+keeps it for the session. Clicking any chart card on any tab (not its controls or a zoom
+drag) opens it large in a dialog with the same range buttons (decision 64): Technicals
+charts have no menu of their own, and their dialog buttons (1M to 5Y) share the tab's Range;
+charts without a time axis (Scenarios heatmaps, projected EPS, Framework buybacks and
+spread, Position look-through) open with no range buttons. All in `chartCard()` /
+`expandChart()`; the old click-for-values-and-provenance dialog is gone. Overview,
 Financials and Valuation start with the Exclude switches, one per adjustments.yaml item
 ("WBD termination fee [ ] exclude"), all off = as reported (decision 56). Per-share values
 use convention (a) only (decision 54). Every chart can be

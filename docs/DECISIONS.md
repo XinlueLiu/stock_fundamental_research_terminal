@@ -322,3 +322,13 @@ Each entry: the decision, why, and what would change it.
     directly above the band and is sized from the chart's own height (12px in a card, 15px in
     the dialog) so the key is never smaller than the strip it explains. A span the history
     does not reach is absent, so a chart with three spans gets three wider cells, not gaps.
+64. **Every chart expands; Technicals shares one range** (Lue, Dec 4): the Technicals,
+    Framework, Scenarios and Position charts now open the large dialog too, through the same
+    `chartCard` / `expandChart` helpers. Technicals charts get no range menu of their own,
+    because the tab's Range also drives the levels table, gaps and titles; their dialog shows
+    the same 1M to 5Y buttons and changing either changes both (`state.tr`, in the URL).
+    Charts with no time axis (sensitivity and IRR heatmaps, projected owner EPS, Framework
+    spread and buybacks, Position look-through) open with no range buttons. The legend size
+    now follows where the chart is (15px in the dialog, 12px in a card), not its height,
+    since the 560px Technicals card is still a card. Supersedes the "do not expand yet" part
+    of decision 60.
