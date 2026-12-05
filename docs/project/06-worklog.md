@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Operations tab moved after Financials (`v0.3`)
+
+- Asked (Lue): Operations is about business quality, so read it right after Financials.
+- Done: `TABS` order Overview, Financials, Operations, Valuation, ...; the sections in
+  `index.html` and the tab table in 02 follow. (A hover change for the Operations charts was
+  started and reverted: Lue's screenshot was of the live site, built before today's hover
+  work reached it.)
+- Checked: tab bar order in the browser; Operations draws its 6 charts; console clean.
+
 ## 2026-12-04: Operations: source note removed; the content charts explained (`v0.3`)
 
 - Asked (Lue): remove the "Read from each 10-Q and 10-K's own XBRL ..." note; what do the

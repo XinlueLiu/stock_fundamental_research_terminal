@@ -127,12 +127,12 @@ axis stays log. Plotly's double-click tip is off. All in `plot()` in `app.js`. T
 |---|---|---|
 | Overview | 2 | Exclude switches, price, metrics panel (the Treasury is a row there; its chart is on Valuation) |
 | Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
+| Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles (return, EPS growth, exit P/E) and a "Your scenario" tile fed by its calculator (session only); collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
 | Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year; quarters closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |
 | Technicals | tech | own range 1M / 6M / 1Y / 2Y / 3Y / 5Y; tiles (trend, momentum, buy zone with reach, ATR; detail on hover); price chart (candles or line, 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price); RSI, MACD, ATR in one row; closed Reference: levels with evidence, earnings reactions, drawdowns (gaps only in the report, decision 78). Dropped by `--no-prices` |
 | Company | 5 | profile (with website), beta, Piotroski, insiders over price, news; no consensus estimates (decision 79) |
-| Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |
 
 Checks, verification and the Qualtrim reconciliation are internal (decision 58): they run

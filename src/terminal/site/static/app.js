@@ -8,7 +8,8 @@ const RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "A
 const RANGE_YEARS = { "1Y": 1, "2Y": 2, "3Y": 3, "5Y": 5, "10Y": 10 };
 const VIEWS = { quarterly: "Quarterly", ttm: "TTM", annual: "Annual" };
 const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
-const TABS = { overview: "Overview", financials: "Financials", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", technicals: "Technicals", company: "Company", operations: "Operations", position: "Position" };
+// Operations (business quality) is read right after Financials.
+const TABS = { overview: "Overview", financials: "Financials", operations: "Operations", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", technicals: "Technicals", company: "Company", position: "Position" };
 const TECH_RANGES = ["1M", "6M", "1Y", "2Y", "3Y", "5Y"];
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
