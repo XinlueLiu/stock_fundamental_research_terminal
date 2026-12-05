@@ -30,7 +30,9 @@ lives, what is left.
   `X-Robots-Tag: noindex, nofollow` served. Its one warning (Node 20 actions) fixed on
   `v0.3`: `actions/checkout@v7`, `actions/cache/*@v6`, `astral-sh/setup-uv@v10.4.2` (no
   floating major tag), all node24, same inputs.
-- Left: Lue disables the Windows task; confirm tonight's scheduled run restores the cache.
+- Lue disabled the Windows task `ResearchTerminalNightly` (state Disabled); GitHub is now the
+  only publisher.
+- Left: confirm tonight's scheduled run restores the cache.
 
 ## 2026-12-04: release 0.2: `main` = `v0.2`, development moves to `v0.3`
 

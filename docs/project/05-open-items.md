@@ -68,8 +68,8 @@ Lue reopens them:
 - **Hosted copy** (decision 66): live at the `pages.dev` link, Cloudflare connected to
   `publisher`. The PC task runs until the GitHub job takes over (next item).
 - **Nightly job on GitHub** (decision 67): secrets added, workflow on `main`, first manual
-  run green (run #1, 3m 38s; see 06). Left: Lue disables the PC task
-  (`Disable-ScheduledTask -TaskName ResearchTerminalNightly`); the first scheduled run and
+  run green (run #1, 3m 38s; see 06); the PC task `ResearchTerminalNightly` is disabled
+  (2026-12-04; `Enable-ScheduledTask` brings it back as a fallback). Left: the first scheduled run and
   the cache round trip (a restored database) are confirmed after tonight. Tiingo's terms:
   their data is now processed on GitHub's servers (Lue to re-read).
 - **Public site for other people** (`--no-prices`, or a price licence): not chosen.
