@@ -136,7 +136,11 @@ def company_data(ctx: pipeline.Context) -> dict:
         **_adjustments(ctx, store, metrics),
         # Checks stay local (terminal check, data/reports/): the site ships only the
         # held-back values (blanked in the series), no verdict.
-        "framework": _plain(pipeline.framework_view(ctx)),
+        # The spread rule stays in `terminal framework` and the report; the site compares the
+        # yield with the Treasury on the Valuation tab instead (decision 72).
+        "framework": {
+            k: v for k, v in _plain(pipeline.framework_view(ctx)).items() if k != "spread"
+        },
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
         **_phase6(ctx),

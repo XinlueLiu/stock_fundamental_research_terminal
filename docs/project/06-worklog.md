@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Framework as a scorecard; spread rule off the site (`v0.3`)
+
+- Asked (Lue): Framework has the old Scenarios problem (too much text); how to make owner
+  EPS, gates, buybacks and tripwires clear; delete the spread rule (Valuation has the
+  Treasury comparison). Lue approved the proposed layout.
+- Done (`app.js`, `export.py`, decision 72): `renderFramework()` rewritten: scorecard tiles,
+  gate rows with the basis as the row's hover (`GATE_TEXT`), owner EPS by year plus closed
+  quarters, buyback chart (violet bars) with a closed table, decision-layer cards only when
+  filled, closed "Data notes". The export drops `framework.spread` (CLI and report keep it).
+- Checked: tiles "2 / 7 pass" (1 fail · 3 no limit · 1 n/a), "Slowing" revenue YoY 17.6% ->
+  11.8% (tripwire A met, 5.8 points vs 5), owner EPS FY2025 $2.53 / $2.46 after SBC,
+  buybacks last 4 quarters $12.86B (= the Financials TTM buybacks $12,861.3M) and diluted
+  shares -3.3% (= the diluted-shares chart); FY2026 row shows "—" and "2026Q4 pending";
+  closed sections hold 7 quarters, 12 buyback rows, 6 + 5 data notes; all tabs draw;
+  console clean. 171 tests, ruff and format clean.
+
 ## 2026-12-04: Scenarios: price-path chart removed; "Your scenario" tile (`v0.3`)
 
 - Asked (Lue): delete the price-path chart (only estimates), though the chart showed your

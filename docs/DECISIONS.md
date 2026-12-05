@@ -445,3 +445,16 @@ Each entry: the decision, why, and what would change it.
     tile in the same format (dashed border), noting its own buy price and years when they
     differ from the heading. The calculator below keeps EPS in N years, price then and the
     highest price for the target.
+72. **Framework reads as a scorecard; the spread rule leaves the site** (Lue, Dec 4): the
+    tab was a wall of tables and notes. Now: four tiles (quality gates passed, with fails
+    and gates without a limit; growth trend from trend tripwire A, the rule on hover; owner
+    EPS for the latest complete fiscal year, before and after SBC; buybacks spent over the
+    last four quarters with the diluted-share change), then the gates one line each (status,
+    name, value, limit; the basis on hover; "report" shown as "no limit"), owner EPS by
+    fiscal year with the quarters in a closed section, and the buyback chart with its table
+    closed. Tripwires, premises and the decision log (the deferred decision layer) appear
+    only when they have entries; not-verified items and manual KPIs move to a closed "Data
+    notes" section; the intro note is gone. The spread rule (real FCF yield minus the
+    Treasury against tier lines) is removed from the site, since Valuation already charts
+    the SBC-adjusted FCF yield against the Treasury; the export drops `framework.spread`,
+    and `terminal framework` and the report keep it.

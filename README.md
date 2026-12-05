@@ -103,11 +103,15 @@ The site has:
   debt, margins. A red × marks a value held back by a failing check.
 - **Valuation**: historical P/E, P/FCF, P/S, EV/EBITDA and SBC-adjusted FCF yield against the
   Treasury, point in time (each day uses the latest quarter already filed that day).
-- **Framework** (Phase 3): owner EPS by quarter and fiscal year (open years use your
-  consensus snapshot), quality gates, the spread rule with its history and tier lines,
-  buyback analytics, trend tripwire A, company tripwires and premises from `thesis.yaml`,
-  the not-verified list, the decision log and manual KPIs. Rules live in
-  `config/framework.yaml`; company judgment in `companies/<TICKER>/`.
+- **Framework** (Phase 3): "does the business pass the rules?": a scorecard (quality gates
+  passed, growth trend / tripwire A, owner EPS, buybacks and diluted shares), then the
+  gates one line each (how each is computed on hover), owner EPS by fiscal year (quarters
+  in a closed section), the buyback chart (quarter table closed). Company tripwires,
+  premises and the decision log appear once `thesis.yaml` / `decisions.yaml` have entries;
+  the not-verified list and manual KPIs sit in a closed "Data notes" section. The spread
+  rule stays in `terminal framework` and the report (the site compares the yield with the
+  Treasury on Valuation). Rules live in `config/framework.yaml`; company judgment in
+  `companies/<TICKER>/`.
 - **Scenarios** (Phase 4): "if you buy at today's close and hold 5 years": Bear / Base /
   Bull tiles (return a year, EPS growth a year, exit P/E, from
   `companies/<TICKER>/scenarios.yaml`) plus a fourth tile,

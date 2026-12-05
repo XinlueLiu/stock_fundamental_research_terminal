@@ -705,78 +705,91 @@ const table = (heads, rows, numeric = []) => h("table", {}, h("thead", {}, h("tr
   h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { class: numeric.includes(i) ? "n" : "" }, c))))));
 const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 
+// Does the business pass the rules? A scorecard row, then one card per rule set. Numbers and
+// status on screen; how each is computed in hovers and closed sections. Sections of the
+// decision layer (tripwires, premises, decision log) show only once they have entries.
+const GATE_TEXT = { pass: "pass", fail: "fail", report: "no limit", "n/a": "n/a" };
 function renderFramework() {
   const root = $("#tab-framework"), F = D.framework; root.replaceChildren();
-  root.append(h("p", { class: "note" }, `Your framework, computed: rules from config/framework.yaml; judgment from companies/${D.ticker}/ (adjustments, thesis, manual KPIs, decisions).`));
-  const top = h("div", { class: "grid", style: "margin-top:12px" }); root.append(top);
-  const oeRows = [];
-  for (const y of F.owner_years) {
-    for (const q of y.quarters) oeRows.push([q.fiscal_period, fmtN(q.eps, 3), q.one_offs ? (q.one_offs > 0 ? "−" : "+") + fmtN(Math.abs(q.one_offs), 3) : "", h("b", {}, fmtN(q.owner_eps, 3)),
-      isNum(q.tax_rate) ? fmtPct(q.tax_rate, 1, false) : "—", isNum(q.sbc_after_tax_ps) ? `−${fmtN(q.sbc_after_tax_ps, 3)}` : "—", h("b", {}, isNum(q.owner_eps_sbc) ? fmtN(q.owner_eps_sbc, 3) : "—"),
-      pill(q.status), q.status === "est" ? q.source : ""]);
-    oeRows.push([h("b", {}, `FY${y.year}`), fmtN(y.reported_eps, 3), "", h("b", {}, fmtN(y.owner_eps, 3)), "", "", h("b", {}, isNum(y.owner_eps_sbc) ? fmtN(y.owner_eps_sbc, 3) : "—"),
-      y.missing.length ? pill(`open: needs consensus EPS for ${y.missing.join(", ")}`) : y.quarters.some((q) => q.status === "est") ? pill("est") : "", ""]);
-  }
-  top.append(h("div", { class: "card" }, h("h3", {}, "Owner EPS"), h("p", { class: "sub" }, "Diluted EPS minus after-tax one-offs; then minus SBC after tax at the quarter's effective tax rate as filed (income tax / pre-tax income; checked against the rate the filing states). Fiscal year = sum of quarters. Estimated quarters have no SBC estimate, so their year stays open after SBC."),
-    h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "Owner EPS after SBC", "Status", "Source"], oeRows, [1, 2, 3, 4, 5, 6]))));
-  top.append(h("div", { class: "card" }, h("h3", {}, "Quality gates"),
-    table(["", "Gate", "Value", "Limit", "Basis"], F.gates.map((g) => {
-      const f = g.id === "liquidity" ? fmtMoney : g.id === "return_on_capital" || g.id.includes("pct") ? (x) => fmtPct(x, 1, false) : (x) => fmtN(x, 2);
-      return [pill(g.status), g.label, isNum(g.value) ? f(g.value) : "—", isNum(g.threshold) ? `${g.comparison} ${f(g.threshold)}` : "", g.basis + (g.detail ? `; ${g.detail}` : "")];
-    }), [2]),
-    h("p", { class: "note" }, "The valuation gate (owner P/E, PEG, 30x cap) is on the Scenarios tab: it uses the same base year and growth as the IRR band.")));
-  const sp = F.spread;
-  if (!isNum(sp.current)) top.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Spread rule: real FCF yield − 10-year Treasury"),
-    h("div", { class: "empty" }, "Needs prices and Treasury data.")));
-  else top.append(chartCard({
-    id: "fw:spread", title: "Spread rule: real FCF yield − 10-year Treasury", ranges: [], style: "grid-column:1/-1",
-    sub: `${sp.current >= 0 ? "+" : ""}${sp.current.toFixed(2)} pts on ${sp.date}: ${sp.status} (tier ${sp.tier}); average ${sp.average.toFixed(2)} since ${sp.since}`,
-    draw: (el) => {
-      const shapes = [], ann = [];
-      for (const [k, c] of [["entry", "green"], ["add", "orange"], ["average", "grey"]]) if (isNum(sp[k])) {
-        shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: sp[k], y1: sp[k], line: { color: css(c), dash: k === "average" ? "dot" : "solid" } });
-        ann.push({ text: `${k} ${sp[k] >= 0 ? "+" : ""}${sp[k].toFixed(1)}`, xref: "paper", x: { entry: 1, add: 0.86, average: 0.72 }[k], y: sp[k], xanchor: "right", yanchor: "bottom", showarrow: false, font: { size: 10, color: css(c) } });
-      }
-      plot(el, [{ type: "scatter", mode: "lines", x: sp.series.map((p) => p[0]), y: sp.series.map((p) => p[1]), line: { color: css("accent") }, hovertemplate: "%{y:+.2f} pts<extra></extra>" }],
-        { shapes, annotations: ann, yaxis: { title: { text: "points" }, gridcolor: css("line") } });
-    },
-  }));
+  const fmtGate = (g) => (g.id === "liquidity" ? fmtMoney : g.id === "return_on_capital" || g.id.includes("pct") ? (x) => fmtPct(x, 1, false) : (x) => fmtN(x, 2));
+  const count = (s) => F.gates.filter((g) => g.status === s).length;
+  const fy = F.owner_years.filter((y) => isNum(y.owner_eps)).pop();
+  const tr = F.trend, rd = tr.readings;
+  const bb4 = F.buybacks.slice(-4), sharesYoy = F.buybacks.at(-1)?.diluted_shares_yoy;
+  const spent4 = bb4.length === 4 && bb4.every((b) => isNum(b.dollars)) ? bb4.reduce((a, b) => a + b.dollars, 0) : null;
+
+  // 1. Scorecard.
+  const stat = (label, val, sub, cls = "", title = "") => h("div", { class: "tile", title }, h("div", { class: "tlab" }, label),
+    h("div", { class: `tval ${cls}` }, val), sub ? h("div", { class: "tsub" }, sub) : null);
+  const gateLine = [[count("fail"), "fail"], [count("report"), "no limit"], [count("n/a"), "n/a"]].filter(([k]) => k).map(([k, t]) => `${k} ${t}`).join(" · ");
+  root.append(h("div", { class: "tiles" },
+    stat("Quality gates", `${count("pass")} / ${F.gates.length} pass`, gateLine, count("fail") ? "down" : "up"),
+    stat("Growth trend", tr.decelerating ? "Slowing" : "Steady", rd.length ? `${tr.metric} YoY ${rd[0][1].toFixed(1)}% → ${rd[rd.length - 1][1].toFixed(1)}%` : "",
+      tr.status === "met" ? "down" : "", `Tripwire A: ${tr.quarters} straight decelerations totalling ≥ ${tr.threshold} points${isNum(tr.total_points) ? ` (here ${tr.total_points.toFixed(1)})` : ""}: ${tr.status}`),
+    fy ? stat(`Owner EPS FY${fy.year}`, `$${fmtN(fy.owner_eps)}`, isNum(fy.owner_eps_sbc) ? `$${fmtN(fy.owner_eps_sbc)} after SBC` : "") : null,
+    stat("Buybacks, last 4 quarters", isNum(spent4) ? fmtMoney(spent4) : "—", isNum(sharesYoy) ? `diluted shares ${fmtPct(sharesYoy)} YoY` : "")));
+
+  const grid = h("div", { class: "grid", style: "margin-top:16px" }); root.append(grid);
+  // 2. Quality gates: one line each; the basis is the row's hover.
+  grid.append(h("div", { class: "card" }, h("h3", {}, "Quality gates"),
+    h("table", {}, h("tbody", {}, F.gates.map((g) => {
+      const f = fmtGate(g);
+      return h("tr", { title: g.basis + (g.detail ? `; ${g.detail}` : "") },
+        h("td", {}, h("span", { class: `pill ${g.status}` }, GATE_TEXT[g.status] ?? g.status)), h("td", {}, g.label),
+        h("td", { class: "n" }, isNum(g.value) ? f(g.value) : "—"), h("td", { class: "n" }, isNum(g.threshold) ? `${g.comparison} ${f(g.threshold)}` : ""));
+    })))));
+
+  // 3. Owner EPS by fiscal year; the quarters (tax rate, status, source) in a closed section.
+  const yRows = F.owner_years.map((y) => {
+    const one = isNum(y.reported_eps) && isNum(y.owner_eps) ? y.owner_eps - y.reported_eps : null;
+    const sbc = isNum(y.owner_eps) && isNum(y.owner_eps_sbc) ? y.owner_eps_sbc - y.owner_eps : null;
+    return [h("b", {}, `FY${y.year}`), fmtN(y.reported_eps), !isNum(one) ? "—" : Math.abs(one) > 5e-4 ? fmtN(one) : "0", h("b", {}, fmtN(y.owner_eps)), fmtN(sbc), h("b", {}, fmtN(y.owner_eps_sbc)),
+      y.missing.length ? h("span", { class: "pill open", title: `needs consensus EPS for ${y.missing.join(", ")}` }, `${y.missing.join(", ")} pending`) : ""];
+  });
+  const qRows = F.owner_years.flatMap((y) => y.quarters.map((q) => [q.fiscal_period, fmtN(q.eps, 3), q.one_offs ? (q.one_offs > 0 ? "−" : "+") + fmtN(Math.abs(q.one_offs), 3) : "",
+    h("b", {}, fmtN(q.owner_eps, 3)), isNum(q.tax_rate) ? fmtPct(q.tax_rate, 1, false) : "—", isNum(q.sbc_after_tax_ps) ? `−${fmtN(q.sbc_after_tax_ps, 3)}` : "—",
+    h("b", {}, isNum(q.owner_eps_sbc) ? fmtN(q.owner_eps_sbc, 3) : "—"), pill(q.status), q.status === "est" ? q.source : ""]));
+  grid.append(h("div", { class: "card", title: "Owner EPS = diluted EPS minus after-tax one-offs. After SBC = minus SBC after tax at each quarter's effective tax rate as filed." },
+    h("h3", {}, "Owner EPS"),
+    h("div", { class: "scroll" }, table(["Year", "EPS", "One-offs", "Owner EPS", "SBC after tax", "After SBC", ""], yRows, [1, 2, 3, 4, 5])),
+    h("details", { class: "details" }, h("summary", {}, "Quarters"),
+      h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "After SBC", "Status", "Source"], qRows, [1, 2, 3, 4, 5, 6])))));
+
+  // 4. Buybacks: the chart; the quarter table closed under it.
   const bb = F.buybacks.slice(-12);
-  top.append(chartCard({
+  grid.append(chartCard({
     id: "fw:buybacks", title: "Buybacks", ranges: [], style: "grid-column:1/-1",
-    sub: "Average price = cash paid / shares repurchased in the quarter (cash timing can differ from trade dates).",
-    after: h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
-      bb.slice().reverse().map((b) => [b.period, fmtMoney(b.dollars), fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1),
-        isNum(b.avg_price) ? `$${fmtN(b.avg_price)}` : "—", fmtPct(b.pct_fcf, 0, false), fmtPct(b.pct_fcf_clean, 0, false), fmtPct(b.diluted_shares_yoy)]), [1, 2, 3, 4, 5, 6])),
+    after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
+      h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
+        bb.slice().reverse().map((b) => [b.period, fmtMoney(b.dollars), fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1),
+          isNum(b.avg_price) ? `$${fmtN(b.avg_price)}` : "—", fmtPct(b.pct_fcf, 0, false), fmtPct(b.pct_fcf_clean, 0, false), fmtPct(b.diluted_shares_yoy)]), [1, 2, 3, 4, 5, 6]))),
     draw: (el) => plot(el, [
-      { type: "bar", x: bb.map((b) => b.period), y: bb.map((b) => (isNum(b.dollars) ? b.dollars / 1e9 : null)), name: "Spent ($B)", marker: { color: css("orange") }, hovertemplate: "$%{y:.2f}B<extra></extra>" },
-      { type: "scatter", mode: "lines+markers", x: bb.map((b) => b.period), y: bb.map((b) => b.avg_price), name: "Avg price", yaxis: "y2", line: { color: css("accent") }, hovertemplate: "$%{y:.2f}<extra></extra>" },
+      { type: "bar", x: bb.map((b) => b.period), y: bb.map((b) => (isNum(b.dollars) ? b.dollars / 1e9 : null)), name: "Spent ($B)", marker: { color: css("violet") }, hovertemplate: "$%{y:.2f}B<extra></extra>" },
+      { type: "scatter", mode: "lines+markers", x: bb.map((b) => b.period), y: bb.map((b) => b.avg_price), name: "Avg price paid", yaxis: "y2", line: { color: css("accent") }, hovertemplate: "$%{y:.2f}<extra></extra>" },
     ], { showlegend: true, xaxis: CAT(), yaxis: { title: { text: "$B" }, gridcolor: css("line") }, yaxis2: { overlaying: "y", side: "right", tickprefix: "$", showgrid: false } }),
   }));
 
-  const tr = F.trend, th = F.tripwires;
-  top.append(h("div", { class: "card" }, h("h3", {}, "Tripwires and premises"),
-    h("p", { class: "sub" }, h("b", {}, `Trend tripwire A (${tr.metric} YoY): `), pill(tr.status), " ",
-      tr.readings.map((r) => `${r[0]} ${r[1].toFixed(1)}%`).join(" → "),
-      tr.total_points !== undefined ? `. Rule: ${tr.quarters} straight decelerations totalling ≥ ${tr.threshold} points (here ${tr.total_points.toFixed(1)}).` : ""),
-    th.length ? table(["Status", "Tripwire", "Reading", "Rule", "Period", "Next read"], th.map((r) => [pill(r.status), r.text, fmtN(r.reading), `${r.metric} ${r.comparison} ${r.threshold}`, r.period || "—", r.next_read || "—"]), [2])
-      : h("p", { class: "note" }, `No company tripwires yet: add them to companies/${D.ticker}/thesis.yaml.`),
-    F.premises.length ? h("ul", {}, F.premises.map((p) => h("li", {}, h("b", {}, p.id), ` [${p.status}]: ${p.text}`,
-      p.contradiction.length ? h("span", { class: "warn" }, ` ⚠ contradicted by ${p.contradiction.join(", ")}`) : "")))
-      : h("p", { class: "note" }, `No premises yet: add them to companies/${D.ticker}/thesis.yaml.`)));
-  top.append(h("div", { class: "card" }, h("h3", {}, `Not verified (${F.not_verified.length})`),
-    h("div", { class: "scroll" }, table(["Kind", "Item", "Value", "How to settle"], F.not_verified.map((n) => [pill(n.kind), n.item, n.value, n.settle])))));
-  top.append(h("div", { class: "card" }, h("h3", {}, "Decision log"),
-    F.decisions.length ? table(["Date", "Decision", "Price", "Since", "Reason"], F.decisions.map((d) => [d.date, d.decision, isNum(d.price) ? `$${fmtN(d.price)}` : "—",
-      h("span", { class: cls(d.since) }, fmtPct(d.since)),
-      [d.reason, d.buy_zone ? h("div", { class: "note" }, `Buy zone then: ${d.buy_zone}`) : "", d.wrong_if ? h("div", { class: "note" }, `Caution wrong if: ${d.wrong_if}`) : ""]]), [2, 3])
-      : h("p", { class: "note" }, `None yet: uv run terminal decide ${D.ticker} --decision hold --price 63.95 --reason "..."; for a pass add --buy-zone and --wrong-if (passed-ideas log).`),
-    h("p", { class: "note" }, "Since = latest close vs the decision price (outcome only; the process is judged on the reason).")));
-  top.append(h("div", { class: "card" }, h("h3", {}, "Manual KPIs"),
-    h("div", { class: "scroll" }, table(["Metric", "Period", "Value", "Unit", "Status", "Source", "Date"], F.manual_kpis.map((k) => [k.metric, k.period, fmtN(k.value, 2), k.unit, pill(k.status), `[${k.source_class}] ${k.source}`, k.source_date]), [2]))));
+  // 5. Decision-layer sections, only with entries.
+  if (F.tripwires.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Tripwires"),
+    table(["", "Tripwire", "Reading", "Rule", "Period", "Next read"], F.tripwires.map((r) => [pill(r.status), r.text, fmtN(r.reading), `${r.metric} ${r.comparison} ${r.threshold}`, r.period || "—", r.next_read || "—"]), [2])));
+  if (F.premises.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Premises"),
+    h("ul", {}, F.premises.map((p) => h("li", {}, h("b", {}, p.id), ` [${p.status}]: ${p.text}`,
+      p.contradiction.length ? h("span", { class: "warn" }, ` ⚠ contradicted by ${p.contradiction.join(", ")}`) : "")))));
+  if (F.decisions.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Decision log"),
+    table(["Date", "Decision", "Price", "Since", "Reason"], F.decisions.map((d) => [d.date, d.decision, isNum(d.price) ? `$${fmtN(d.price)}` : "—",
+      h("span", { class: cls(d.since), title: "latest close vs the decision price" }, fmtPct(d.since)),
+      [d.reason, d.buy_zone ? h("div", { class: "note" }, `Buy zone then: ${d.buy_zone}`) : "", d.wrong_if ? h("div", { class: "note" }, `Caution wrong if: ${d.wrong_if}`) : ""]]), [2, 3])));
+
+  // 6. Data notes, closed.
+  if (F.not_verified.length || F.manual_kpis.length) root.append(h("details", { class: "details", style: "margin-top:16px" },
+    h("summary", {}, `Data notes: ${F.not_verified.length} not verified, ${F.manual_kpis.length} manual KPIs`),
+    h("div", { class: "grid", style: "margin-top:12px" },
+      F.not_verified.length ? h("div", { class: "card" }, h("h3", {}, "Not verified"),
+        h("div", { class: "scroll" }, table(["Kind", "Item", "Value", "How to settle"], F.not_verified.map((x) => [pill(x.kind), x.item, x.value, x.settle])))) : null,
+      F.manual_kpis.length ? h("div", { class: "card" }, h("h3", {}, "Manual KPIs"),
+        h("div", { class: "scroll" }, table(["Metric", "Period", "Value", "Unit", "Status", "Source", "Date"], F.manual_kpis.map((k) => [k.metric, k.period, fmtN(k.value, 2), k.unit, pill(k.status), `[${k.source_class}] ${k.source}`, k.source_date]), [2]))) : null)));
 }
 
-// ---- scenarios (Phase 4) ------------------------------------------------------------------
 // ---- scenarios: what return can I expect if I buy today? -------------------------------------
 // One question: buy at today's close, sell in N years at an exit P/E on that year's owner EPS.
 // Return per year = (exit P/E x year-N EPS / price)^(1/N) - 1, the engine's IRR formula, used by
