@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Charts open on 2Y (`v0.3`)
+
+- Asked (Lue): everything defaults to 5Y; make the default 2Y.
+- Done (decision 84): one `DEFAULT_RANGE = "2Y"` in `app.js` used by `rangeOf()`, `series()`
+  and `kpiRows()`; the Overview price and Framework buybacks cards no longer set 5Y.
+  Insider chart (1Y), Technicals (1Y) and the owner EPS bridge (fiscal year) keep theirs.
+  Also: under 720 px the header quote takes its own line, so the theme button no longer
+  drops to a third row.
+- Checked: range menus on 2Y on Overview (1), Financials (14), Operations (6), Valuation (5),
+  Framework buybacks; Company insider stays 1Y. Revenue TTM shows 2024Q4-2026Q3, last bar
+  $49,734.633M = NFLX.js `revenue reported.ttm` 2026Q3 49,734,633,000; price 2024-12-04 to
+  2026-12-04; P/E "median 43.1x over 2Y". Header at 602 px: theme on row 1, quote row 2.
+  Console clean; 171 tests, ruff clean.
+
 ## 2026-12-04: Site: price timestamp, Reset zoom in the title row, instant legend clicks (`v0.3`)
 
 - Asked (Lue, from a friend's feedback): (1) say when the price is from; (2) click a term

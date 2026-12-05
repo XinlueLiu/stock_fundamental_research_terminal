@@ -105,7 +105,7 @@ Key columns:
 Static files, opened from disk or any static host. URL hash keeps company, tab, view and
 the excluded items (`x=`); chart ranges are per session. The view toggle
 (Quarterly/TTM/Annual) sits at the right of the tab row. Each chart card owns a compact
-range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; 1Y minimum on the insider chart) and
+range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; opens on 2Y, decision 84; 1Y minimum on the insider chart) and
 keeps it for the session. Clicking any chart card on any tab (not its controls or a zoom
 drag) opens it large in a dialog with the same range buttons (decision 64): Technicals
 charts have no menu of their own, and their dialog buttons (1M to 5Y) share the tab's Range;

@@ -49,6 +49,9 @@ select, button { font: inherit; color: inherit; }
 /* Takes the row's free space and wraps inside it, so the theme button stays on the row; under
    280px of room (phones) it moves to a line of its own. */
 .quote { display: flex; gap: 4px 14px; align-items: baseline; flex-wrap: wrap; flex: 1 1 280px; min-width: 0; }
+/* Too narrow for one row: the quote takes a full line under brand, ticker and theme button
+   (otherwise it fills line two and pushes the theme button to a third). */
+@media (max-width: 720px) { .quote { order: 1; flex-basis: 100%; } }
 .quote .name { font-weight: 600; }
 .quote .px { font-size: 20px; font-weight: 650; }
 .quote .asof { color: var(--soft); font-size: 13px; white-space: nowrap; }

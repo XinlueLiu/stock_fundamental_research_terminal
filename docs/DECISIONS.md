@@ -544,3 +544,8 @@ Each entry: the decision, why, and what would change it.
     Lowering `doubleClickDelay` was not chosen: it would also shorten the chart's
     double-click (reset zoom). Tab switches and range changes were measured too (30-95 ms
     on Lue's Mac), so the redraw model is unchanged.
+84. **Charts open on 2Y** (Lue, Dec 4): chart cards opened on 5Y. Now every card opens on 2Y
+    (`DEFAULT_RANGE` in `app.js`), still changeable per card for the session. Unchanged: the
+    insider chart (1Y, its minimum), Technicals (its own Range, 1Y), the owner EPS bridge
+    (a fiscal year), and the CAGR bands, which always use the full history. In the Annual
+    view 2Y shows two bars.

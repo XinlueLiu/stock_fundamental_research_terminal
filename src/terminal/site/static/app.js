@@ -11,6 +11,8 @@ const YOY_LAG = { quarterly: 4, ttm: 4, annual: 1 };
 // Operations (business quality) is read right after Financials.
 const TABS = { overview: "Overview", financials: "Financials", operations: "Operations", valuation: "Valuation", scenarios: "Scenarios", framework: "Framework", technicals: "Technicals", company: "Company", position: "Position" };
 const TECH_RANGES = ["1M", "6M", "1Y", "2Y", "3Y", "5Y"];
+// Every chart card opens on this range unless it sets its own (insiders 1Y; Technicals has state.tr).
+const DEFAULT_RANGE = "2Y";
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
@@ -23,7 +25,7 @@ const FIN = [
 ];
 
 const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y" };
-const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "5Y"; not saved
+const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "10Y"; not saved
 let D = null; // current company data
 
 // ---- utilities -------------------------------------------------------------------
@@ -179,14 +181,14 @@ function snapshotNow() {
 }
 
 // ---- data access ------------------------------------------------------------------
-function series(metric, view = state.v, rng = "5Y") {
+function series(metric, view = state.v, rng = DEFAULT_RANGE) {
   if (!D.series[metric]) return [];
   let rows = adjRows(metric, view);
   const y = fundYears(rng);
   if (y !== null) rows = rows.slice(-y * (view === "annual" ? 1 : 4));
   return rows;
 }
-const rangeOf = (id, def = "5Y") => chartRanges[id] || def;
+const rangeOf = (id, def = DEFAULT_RANGE) => chartRanges[id] || def;
 const setRange = (id, rng) => { chartRanges[id] = rng; };
 const prices = () => D.prices.map((p) => [parseD(p[0]), p[1], p[2]]);
 
@@ -560,7 +562,7 @@ function renderOverview() {
   const px = prices();
   if (px.length) {
     left.append(chartCard({
-      id: "ov:price", title: "Price", def: "5Y", tall: true,
+      id: "ov:price", title: "Price", tall: true,
       draw: (el, rng) => {
         const w = windowPts(px, rng), short = ["1D", "1W"].includes(rng);
         plot(el, [{ type: "scatter", mode: short ? "lines+markers" : "lines", x: w.map((p) => (short ? iso(p[0]) : p[0])), y: w.map((p) => p[1]),
@@ -826,7 +828,7 @@ function renderFramework() {
   // 4. Buybacks: the chart; the quarter table closed under it.
   const bb = F.buybacks.slice(-12);
   grid.append(chartCard({
-    id: "fw:buybacks", title: "Buybacks: price paid vs share price", def: "5Y", style: "grid-column:1/-1",
+    id: "fw:buybacks", title: "Buybacks: price paid vs share price", style: "grid-column:1/-1",
     after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
       h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
         bb.slice().reverse().map((b) => [b.period, fmtMoney(b.dollars), fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1),
@@ -1164,7 +1166,7 @@ function renderCompany() {
 
 // ---- operations (Phase 6): KPIs read from the archived 10-Q / 10-K XBRL ------------------
 const REGIONS = [["revenue_ucan", "UCAN", "accent"], ["revenue_emea", "EMEA", "orange"], ["revenue_latam", "LATAM", "green"], ["revenue_apac", "APAC", "grey"]];
-function kpiRows(m, rng = "5Y") {
+function kpiRows(m, rng = DEFAULT_RANGE) {
   const rows = (D.kpis || {})[m] || [];
   const yrs = RANGE_YEARS[rng];
   if (!yrs || !rows.length) return rows;
