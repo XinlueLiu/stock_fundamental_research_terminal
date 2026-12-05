@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: docs audit (`v0.3`)
+
+- Asked (Lue): are all docs up to date?
+- Found and fixed: README status line (still said `main` = `v0.2`); 03 had no entry for
+  the hosting / nightly job or the site redesign (two sections added); 05 header date
+  note. Grepped docs for removed features (spread rule, organic revenue, consensus, data
+  notes, gaps, price path, old share and cost charts, the Overview Treasury chart): the
+  remaining mentions are about the engine and CLI, which keep them, or dated history
+  (07's "Seen" example, 03's Phase 3 entry).
+
 ## 2026-12-04: `main` = `v0.3` (`b188c5f`)
 
 - Asked (Lue): push `v0.3`, move `main` to it, and publish by hand.

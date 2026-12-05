@@ -181,6 +181,33 @@ To start new work: check out the development branch (`v0.3` now) and commit ther
 - **Not done**: debt maturity ladder (companyfacts has maturities only to 2020; needs the
   10-K debt note from the archive); scenarios on the after-SBC basis (Lue's numbers).
 
+## Hosting and the nightly job (`v0.2` / `v0.3`, on `main`)
+
+- **What**: Lue's hosted copy at the `pages.dev` link: `terminal site --no-private` (no
+  Position tab), `terminal publish` to the orphan `publisher` branch with a neutral commit
+  identity, Cloudflare Pages deploys it (decision 66). The nightly build runs on GitHub
+  Actions from `main` at 04:59 UTC, so the PC can be off (decision 67); the Windows task is
+  disabled and kept as a fallback.
+- **Status**: live; first manual run green 2026-12-04; Lue can re-run it from Actions >
+  Nightly site.
+
+## Site redesign (`v0.2` / `v0.3`, on `main`)
+
+- **Asked by Lue (Dec 4)**: less text, one clear question per tab, readable charts.
+- **What** (decisions 65, 68-80): spiky valuation charts on a log axis; crosshair hover with
+  the exact day and the one-day date shift fixed; Financials colours (orange = YoY only),
+  one diluted-shares chart, one costs chart, YoY outliers marked off scale; Overview CAGR
+  band on the price chart, Treasury chart removed; Operations moved after Financials, with
+  value-only hovers and a region total; Scenarios as "the return if you buy today" (case
+  tiles, your-scenario calculator, details closed); Framework as a scorecard (gate limits
+  set, organic-revenue placeholder and spread rule removed, owner EPS bridge, buybacks as
+  price paid vs share price); Technicals as tiles, price chart, one indicator row,
+  reference closed; Company website and no consensus. Report-only data (spread rule,
+  not-verified list, manual KPIs, consensus, gaps, the technicals statement) stays out of
+  the site export.
+- **Status**: on `main` (`b188c5f`), published by the nightly job. 171 tests, ruff clean,
+  `terminal check NFLX` 1047 pass, 0 fail, 99 flags.
+
 ## Handoff docs (this folder)
 
 - Asked by Lue (Dec 4): a complete document set so any model can pick up the work from
