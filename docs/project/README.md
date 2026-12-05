@@ -13,6 +13,7 @@ in order. Everything here is kept current (see "Keeping this folder current" bel
 | [05-open-items.md](05-open-items.md) | What is left: inputs waiting on Lue, deferred work, paused ideas |
 | [06-worklog.md](06-worklog.md) | Dated log of each work session: what changed and where |
 | [07-code-guidelines.md](07-code-guidelines.md) | How to write and check code here (read before touching `src/`) |
+| [08-mac-setup.md](08-mac-setup.md) | Moving the workspace to a Mac: setup commands, OpenCode, a prompt for a fresh session |
 
 Deeper reference, kept alongside the code (read when you touch that area):
 

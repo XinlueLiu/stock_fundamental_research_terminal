@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Mac migration guide (`v0.3`)
+
+- Asked (Lue): a complete guide to move to a Mac: setup commands, OpenCode settings, and a
+  prompt to continue in a fresh session.
+- Done: `docs/project/08-mac-setup.md` (what the clone carries and what it does not, tool
+  install, clone, `uv sync`, environment variables, local data, OpenCode providers, the
+  fresh-session prompt); listed in docs/project/README. OpenCode project settings
+  (`.opencode/`) were already committed; provider logins and sessions are per machine.
+
 ## 2026-12-04: investment framework committed (`v0.3`)
 
 - Asked (Lue): commit the investment framework to the private repo, renamed (the file
