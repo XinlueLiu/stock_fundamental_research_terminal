@@ -17,8 +17,19 @@ lives, what is left.
   spot-checks: net margin 29.7% = TTM net income 14,766,653,000 / TTM revenue
   49,734,633,000 (2026Q3); SBC-adj. FCF yield − 10Y −0.53% = 4.55% − 5.08%. 171 tests,
   ruff clean, console clean.
-- Not verified: closing by a second mouse click on the same term, and tapping on a phone
-  (the browser tool's click fails on this display, see 04); Lue to try.
+- Edge cases with real mouse clicks (Lue asked, same day; see 04 for how the click tool has
+  to be used): click opens, again closes, a third reopens; a term under the open box (P/S
+  under P/E's box) opened nothing, so a click on the box now closes it and opens the term
+  under that point; click outside, the theme button and a tab click close it (and still
+  act); a chart-title term opens its box, not the expanded chart; near the bottom the box
+  opens above the term, near the right edge it stops 8 px inside the window. Keyboard:
+  Enter opens and now also closes (it left the box open), Space opens, Esc closes.
+  Found and fixed: on the Scenarios calculator the term button sat inside the field's
+  `<label>`, which then named the button instead of the input (the input had no name); a
+  field with a term is now a `div` and its input has `aria-label`. Also with real clicks:
+  Quarters opens and closes its table without the dialog; Reset after a zoom returns to
+  autorange. Not testable here: tapping on a phone, and real clicks on Plotly legends (no
+  ref; checked by events on 2026-12-04).
 
 ## 2026-12-04: Charts open on 2Y (`v0.3`)
 

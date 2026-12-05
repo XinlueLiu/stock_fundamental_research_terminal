@@ -553,7 +553,9 @@ Each entry: the decision, why, and what would change it.
     Lue): terms such as P/E or net margin have a faint dotted underline; a click or tap (or
     Enter) opens a small box under the term with one plain sentence on what the number means
     and one line on how this site computes it (e.g. "Net income ÷ revenue, last four
-    quarters"). Click outside, Esc, a scroll or a second click on the term closes it. Text in
+    quarters"). Click outside, Esc, a scroll or a second click (or Enter) on the term closes
+    it; the box covers the rows under its term, so a click on it closes it and opens a term
+    under that point. Text in
     one file, `site/static/glossary.js` (60 entries, no values: data and config numbers stay
     on screen), written from the engine's formulas (normalize/build.py, metrics/valuation.py,
     framework.py, technicals.py, profile.py). Terms on: the Overview metrics, chart titles

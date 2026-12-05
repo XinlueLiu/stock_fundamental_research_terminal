@@ -42,16 +42,22 @@ const h = (tag, attrs = {}, ...kids) => {
 };
 // ---- term explanations (glossary.js): click a dotted term, a small box explains it ---------
 // One shared popover (#termpop). "auto" gives the closing for free: a click outside, Esc, or
-// another term. A click on the open term's own button closes it: the browser closes the box on
-// the press, so `wasOpen` (read at pointerdown) stops the click from opening it again.
+// another term. A second click (or Enter) on the open term closes it. With a mouse or a tap
+// the browser has already closed the box on the press, so `wasOpen` (read at pointerdown)
+// stops the click from opening it again; Enter has no press, so the box is still open then.
 const GLOSSARY = window.GLOSSARY || {};
 let termOpen = null; // key of the term whose box is open
+const termShown = (key) => termOpen === key && $("#termpop").matches(":popover-open");
 function term(label, key) {
   if (!GLOSSARY[key]) return label;
   let wasOpen = false;
   return h("button", { class: "term", type: "button", "aria-haspopup": "dialog",
-    onpointerdown: () => { wasOpen = termOpen === key && $("#termpop").matches(":popover-open"); },
-    onclick: (e) => { if (!wasOpen) showTerm(e.currentTarget, key); wasOpen = false; } }, label);
+    onpointerdown: () => { wasOpen = termShown(key); },
+    onclick: (e) => {
+      if (termShown(key)) $("#termpop").hidePopover();
+      else if (!wasOpen) showTerm(e.currentTarget, key);
+      wasOpen = false;
+    } }, label);
 }
 function showTerm(btn, key) {
   const g = GLOSSARY[key], pop = $("#termpop");
@@ -927,8 +933,10 @@ function renderScenarios() {
     h("div", { class: "tiles" }, ...cases.map((c) => tile(c.label, c.r, c.g, c.m)),
       tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine"))));
 
-  const field = (label, key, val, step, pct, g) => h("label", { class: "field" }, h("span", {}, g ? term(label, g) : label),
-    h("input", { type: "number", step, value: isNum(val) ? +(pct ? val * 100 : val).toFixed(2) : "",
+  // A <label> would name its first labelable child, which is the term's button when the label
+  // has one, so a field with a term is a plain wrapper and the input carries its own name.
+  const field = (label, key, val, step, pct, g) => h(g ? "div" : "label", { class: "field" }, h("span", {}, g ? term(label, g) : label),
+    h("input", { type: "number", step, "aria-label": g ? label : null, value: isNum(val) ? +(pct ? val * 100 : val).toFixed(2) : "",
       onchange: (e) => { const v = e.target.value === "" ? null : Number(e.target.value); if (v === null) delete myCase[key]; else myCase[key] = pct ? v / 100 : v; refresh(); } }));
   const out = (label, val, cls = "") => h("div", { class: "tile" }, h("div", { class: "tlab" }, label), h("div", { class: `tval ${cls}` }, val));
   root.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Your scenario"),
@@ -1386,6 +1394,12 @@ function boot() {
   };
   // The term box is placed once, at the term; close it rather than leave it behind on a scroll.
   window.addEventListener("scroll", () => { const p = $("#termpop"); if (p.matches(":popover-open")) p.hidePopover(); }, { passive: true });
+  // The box sits under its term, over the next rows (P/E's box covers P/S). A click on it acts
+  // as if it were not there: it closes, and a term under that point opens.
+  $("#termpop").addEventListener("click", (e) => {
+    e.currentTarget.hidePopover();
+    document.elementFromPoint(e.clientX, e.clientY)?.closest(".term")?.click();
+  });
   window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) refresh(); });
   render().catch((e) => document.body.append(h("div", { class: "empty" }, String(e))));
 }

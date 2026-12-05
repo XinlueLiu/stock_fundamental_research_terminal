@@ -119,6 +119,12 @@ uv run ruff format --check .
 Run them before every commit. If a golden value fails: stop, show the raw facts, never
 tune (01-goal-and-rules.md).
 
+Browser checks with the OpenCode in-app browser (Mac, 2026-12-05): its `click` tool works
+only on the tab in front (`tabs.focus`) and only with the page scrolled to the top: once the
+page is scrolled it fails with "DOM.getNodeForLocation: No node found". To click something
+lower down, hide the cards above it (`style.display = "none"`) and `scrollTo(0, 0)`, then
+click. Plotly legends and plain card areas have no ref; test those with `evaluate`.
+
 Windows note: this PC's default text encoding is GBK, so any file read must pass
 `encoding="utf-8"` (two tests that did not were fixed on `claude/technicals`).
 
