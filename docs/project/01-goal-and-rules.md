@@ -23,7 +23,7 @@ Qualtrim is now only a dated cross-check.
 ## The method it implements
 
 Lue's investment framework ("Investment Framework and Phased Research Protocol", version
-Nov 14, 2026; file `intevestment_framework.md` in the repo folder on Lue's PC, git-ignored)
+Nov 14, 2026; file `investment_framework.md` at the repo root, committed to this private repo)
 is the source of the features. The parts that drive the terminal:
 
 - **Sequence**: Layer 0 business research, Layer 1 tier, Layer 2 valuation, Layer 3
@@ -103,8 +103,9 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
   at an unlisted link with no login, built with `--no-private`; it is for Lue alone and the
   link is not shared.
 - **Private data stays out of git**: `portfolio/` (lots, portfolio) is git-ignored, as is
-  `data/` (cache, database, site, reports, technical CSVs) and the framework file
-  `intevestment_framework.md` (in `.gitignore` since 2026-12-04).
+  `data/` (cache, database, site, reports, technical CSVs). The framework file,
+  `investment_framework.md`, is committed (Lue, 2026-12-04: the repo is private); the
+  site never includes it.
 - **Browser use** (when allowed): read only, no downloads, no dialogs; aggregator values
   read this way are stored dated as cross-checks.
 

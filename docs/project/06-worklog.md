@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: investment framework committed (`v0.3`)
+
+- Asked (Lue): commit the investment framework to the private repo, renamed (the file
+  was `intevestment_framework.md`, a typo), so it is available on the Mac.
+- Done: renamed to `investment_framework.md`, removed from `.gitignore`, committed on
+  `v0.3`. 01 and docs/project/README updated. The site export reads only the database
+  and `site/static/`, so the file never reaches the hosted copy.
+
 ## 2026-12-04: docs audit (`v0.3`)
 
 - Asked (Lue): are all docs up to date?
