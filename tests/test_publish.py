@@ -60,6 +60,22 @@ def test_ensure_clone_rejects_a_code_branch(repo, tmp_path):
         ensure_clone(other)
 
 
+def test_ci_checkout_of_publisher_passes_the_guard(repo, tmp_path):
+    """The nightly workflow checks out only `publisher`, depth 1 (as actions/checkout
+    does), into data/publish; that clone must pass `ensure_clone` and publish."""
+    remote, folder = repo
+    (folder / "index.html").write_text("day 1", encoding="utf-8")
+    commit_and_push(folder, "Site day 1")
+    ci = tmp_path / "ci"
+    url = remote.as_uri()  # file:// so --depth is honoured
+    _git("clone", "-q", "--branch", BRANCH, "--single-branch", "--depth", "1", url, str(ci))
+    ensure_clone(ci)
+    (ci / "index.html").write_text("day 2", encoding="utf-8")
+    assert commit_and_push(ci, "Site day 2")
+    assert _git("log", "--format=%s", BRANCH, cwd=remote).splitlines() == ["Site day 2"]
+    assert _git("log", "--format=%s", "main", cwd=remote).strip() == "code"
+
+
 def test_each_run_replaces_the_single_commit(repo):
     remote, folder = repo
     ensure_clone(folder)

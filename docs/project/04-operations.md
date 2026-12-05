@@ -73,7 +73,26 @@ Pacific on 2026-12-04, so run it at about 3:00 PM Pacific or later; earlier, the
 is the previous day's. It refreshes prices, DGS10 (one day behind, FRED posts the next
 day) and the EDGAR index, then rebuilds checks, the technical map and the site.
 
-**Nightly task (decision 66, replaces decision 55):** the Windows scheduled task
+**Nightly job on GitHub (decision 67):** `.github/workflows/nightly.yml` rebuilds the
+hosted site from `main` every night at 04:59 UTC (8:59 PM Pacific standard time, 9:59 PM in
+daylight time; GitHub may start it some minutes late), so the PC can be off. Steps: check
+out `main`, and `publisher` alone (depth 1) into `data/publish`; `uv sync --frozen`;
+restore `data/terminal.db` and `data/cache/` from the Actions cache; for each company
+`fetch --refresh` and `build` (new 10-Q / 10-K numbers arrive by themselves), then
+`update`, then `publish`; save the cache. With no cache (first run, or 7 days without a
+run) the same steps rebuild everything from SEC, Tiingo and FRED. A failing check still
+publishes (failing values are held back) and marks the run failed. The job sees only what
+is committed on `main`; its database is separate from the PC's.
+
+Setup (Lue, once): repo Settings > Secrets and variables > Actions: add `TIINGO_API_KEY` and
+`SEC_USER_AGENT` (same values as on the PC). The workflow must be on `main` (GitHub runs
+schedules only from the default branch). Start the first run by hand: Actions > Nightly
+site > Run workflow. Once it is green, disable the Windows task below
+(`Disable-ScheduledTask -TaskName ResearchTerminalNightly`); otherwise both push
+`publisher`, and the PC's copy comes from whatever branch is checked out.
+
+**Nightly task on the PC (decision 66; replaced by the GitHub job, kept as a fallback):**
+the Windows scheduled task
 `ResearchTerminalNightly` runs `scripts/nightly.ps1` every day at 8:59 PM Pacific
 (11:59 PM Eastern; both zones change for daylight saving together): `terminal update`, then
 `terminal publish`. Publish runs even if update exits 1 (a failing check only holds values

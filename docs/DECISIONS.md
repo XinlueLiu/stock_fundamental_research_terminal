@@ -367,3 +367,18 @@ Each entry: the decision, why, and what would change it.
     `--no-prices`) or if the PC is not on at night (then a small always-on host). The
     `publisher` commit uses a neutral identity, `terminal-publish`, not Lue's name and
     email (Lue, Dec 4: nothing on the published side may identify Lue).
+67. **The nightly hosted-site job runs on GitHub Actions, from `main`** (Lue, Dec 4): the
+    PC may be off, and the hosted site follows the release branch, not the development
+    branch. `.github/workflows/nightly.yml` runs at 04:59 UTC (8:59 PM Pacific in winter,
+    9:59 PM in summer; one cron, since GitHub schedules only in UTC) and by hand. It checks
+    out `main` and only `publisher` into `data/publish` (so the publish guard of decision
+    66 passes unchanged), keeps `data/terminal.db` and `data/cache/` in the Actions cache
+    (a rolling key; a miss rebuilds everything from SEC, Tiingo and FRED), and adds
+    `fetch --refresh` + `build` before `update`, so a new 10-Q / 10-K reaches the site with
+    no manual step (one companyfacts call per company). The Tiingo key and SEC contact are
+    repository secrets Lue adds; nothing secret is in the repo. Consequence: the job's
+    database is its own, built only from what is committed on `main`; local-only edits
+    never reach the site. The Windows task stays as a fallback and is disabled once the
+    job runs green (two jobs would both force-push `publisher`). Would change if GitHub's
+    runners are blocked by SEC or Tiingo, or the cache proves unreliable (then a small
+    always-on host).

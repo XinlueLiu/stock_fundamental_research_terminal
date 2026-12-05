@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: nightly hosted-site job on GitHub Actions, from `main` (`v0.3`)
+
+- Asked (Lue): the site must update every night from `main` with the PC off.
+- Inventory (by the lead; both free agents hit their usage limits): secrets are only
+  `TIINGO_API_KEY` and `SEC_USER_AGENT` (environment, `config.py:69`, `tiingo.py:28`); all
+  inputs that shape the site are committed (`companies/NFLX/*.yaml`, `config/framework.yaml`);
+  git-ignored and rebuildable: `data/terminal.db` (18 MB), `data/cache/` (170 MB, SEC
+  archives 159 MB); not needed: `portfolio/` (no Position on the hosted copy) and
+  `data/technical/` (the MarketWatch check returns nothing without the CSVs). `update` never
+  ran `fetch`/`build`: new quarters needed a manual `fetch --refresh` on the PC.
+- Done: `.github/workflows/nightly.yml` (decision 67): 04:59 UTC and by hand; checks out
+  `main` and `publisher` alone into `data/publish`; Actions cache for the database and
+  downloads (rolling key, a miss rebuilds); per company `fetch --refresh` + `build`, then
+  `update`, `publish`; `TZ=America/Los_Angeles` so dates are Pacific; a failing check still
+  publishes and marks the run failed. New test
+  `test_ci_checkout_of_publisher_passes_the_guard` (a depth-1 single-branch clone passes
+  `ensure_clone` and publishes). Docs: 02, 04 (GitHub job and Lue's setup), 05, decision 67.
+- Verified: 171 tests, ruff clean, workflow YAML parses. Not verified: any run on GitHub
+  (Linux runner, network access to SEC / Tiingo / FRED, cache round trip); the first manual
+  run is the test.
+- Left (Lue, 05 §B): the two secrets, the workflow onto `main`, the first run, then disable
+  the Windows task.
+
 ## 2026-12-04: release 0.2: `main` = `v0.2`, development moves to `v0.3`
 
 - Asked (Lue): push everything on `v0.2`, make `main` the same as `v0.2`, keep `v0.1` and

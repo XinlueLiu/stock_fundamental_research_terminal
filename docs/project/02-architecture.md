@@ -43,7 +43,8 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `config/framework.yaml` | shared framework rules: quality gates, spread lines, trend tripwire, insiders, benchmark, estimates, position caps, archive years, verification tolerance |
 | `portfolio/` | **private, git-ignored**: `lots.yaml`, `portfolio.yaml` (templates in `docs/examples/portfolio/`) |
 | `data/` | **git-ignored**: `cache/sec/` (SEC JSON + `archives/<cik>/<accession>/`), `cache/prices/` (Tiingo JSON), `terminal.db`, `reports/`, `site/`, `publish/` (clone of this repo on the `publisher` branch), `logs/` (nightly log), `exports/`, `technical/` (Lue's MarketWatch CSVs) |
-| `scripts/nightly.ps1` | the nightly job run by the `ResearchTerminalNightly` scheduled task: `update`, then `publish` |
+| `.github/workflows/nightly.yml` | the nightly job on GitHub's runners (decision 67): from `main`, `fetch --refresh` + `build` per company, `update`, `publish`; database and cache kept in the Actions cache |
+| `scripts/nightly.ps1` | the PC fallback, run by the `ResearchTerminalNightly` scheduled task: `update`, then `publish` (to be disabled once the GitHub job runs) |
 | `tests/` | pytest suite, `golden/nflx.yaml` (golden values, incl. `pending` rows), `fixtures/sec/` (frozen SEC responses and a trimmed real 10-Q archive) |
 | `docs/` | BRIEF, DECISIONS, DATA_NOTES, CHECKS, `examples/`, and this `project/` handoff folder |
 

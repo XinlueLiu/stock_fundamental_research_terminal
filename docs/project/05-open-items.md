@@ -66,16 +66,16 @@ Lue reopens them:
 - **More companies** after the NFLX merge, plus the manual path for non-SEC names
   (TCEHY, CNSWF).
 - **Hosted copy** (decision 66): live at the `pages.dev` link, Cloudflare connected to
-  `publisher`. Left: check Windows power options ("Allow wake timers" must be on for the
-  8:59 PM task to wake the PC) and read `data/logs/nightly.log` after the first night.
-- **Nightly job off the PC, built from `main`** (Lue, 2026-12-04: the PC may be off; the
-  hosted site follows `main`, not the development branch). Proposed: a scheduled GitHub
-  Actions workflow that checks out `main`, runs `terminal update` and `terminal publish`,
-  with the Tiingo key and SEC contact string as repository secrets Lue adds, and the
-  database/cache kept between runs. To spec first: which inputs exist only on the PC,
-  cache vs rebuild, the publish guard (it expects the `data/publish` clone), UTC cron vs
-  Pacific time. Until then the Windows task builds from whatever the PC's working folder
-  has checked out (now `v0.3`), not `main`.
+  `publisher`. The PC task runs until the GitHub job takes over (next item).
+- **Nightly job on GitHub, Lue's steps** (decision 67; workflow written on `v0.3`):
+  1. add repository secrets `TIINGO_API_KEY` and `SEC_USER_AGENT`;
+  2. get the workflow onto `main` (release `v0.3`, or ask);
+  3. Actions > Nightly site > Run workflow; check it goes green and the site updates (the
+     first run rebuilds everything, about 10-20 minutes);
+  4. `Disable-ScheduledTask -TaskName ResearchTerminalNightly` on the PC.
+  Not tested before the first real run: the workflow on GitHub's Linux runner (the code
+  has only run on Windows), SEC and Tiingo from GitHub's network, the cache round trip.
+  Tiingo's terms: their data is now processed on GitHub's servers (Lue to re-read).
 - **Public site for other people** (`--no-prices`, or a price licence): not chosen.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)

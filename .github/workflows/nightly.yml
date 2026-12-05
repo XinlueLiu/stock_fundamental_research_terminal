@@ -1,0 +1,101 @@
+# Nightly hosted-site job (decision 67): the site at the pages.dev link is rebuilt from
+# `main` every night on GitHub's runners, so Lue's PC can be off. Replaces the Windows task
+# `ResearchTerminalNightly` (scripts/nightly.ps1); disable that task once this runs green,
+# or both will force-push `publisher`.
+#
+# Lue adds two repository secrets: TIINGO_API_KEY and SEC_USER_AGENT ("Name email").
+# Scheduled workflows run only from the default branch (`main`), so this file takes effect
+# when it reaches `main`. "Run workflow" on the Actions tab starts it by hand.
+
+name: Nightly site
+
+on:
+  schedule:
+    # 04:59 UTC = 8:59 PM Pacific standard time, 9:59 PM in daylight time. GitHub often
+    # starts scheduled runs some minutes late.
+    - cron: "59 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push `publisher`; the publish guard refuses any other branch
+
+concurrency:
+  group: nightly-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: America/Los_Angeles # date.today() is the Pacific date, as on Lue's PC
+      TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check out publisher into data/publish
+        # Only this branch is fetched, so the clone shares no history with any other ref
+        # and passes `ensure_clone`.
+        uses: actions/checkout@v4
+        with:
+          ref: publisher
+          path: data/publish
+          fetch-depth: 1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install the terminal
+        run: uv sync --frozen
+
+      - name: Restore database and download cache
+        # The key changes every run, so each night saves a new entry and the next night
+        # restores the newest one. On a miss the steps below rebuild everything.
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/terminal.db
+            data/cache
+          key: terminal-data-${{ github.run_id }}
+          restore-keys: terminal-data-
+
+      - name: Fetch, build, update
+        # fetch --refresh + build bring in a new 10-Q / 10-K (one companyfacts call per
+        # company); on Lue's PC this was a manual step after earnings. `update` exits 1
+        # when a check fails: failing values are held back, and the site is still
+        # published, so the exit code is kept and reported at the end.
+        id: update
+        run: |
+          status=0
+          for dir in companies/*/; do
+            t=$(basename "$dir")
+            [ -f "$dir/company.yaml" ] || continue
+            uv run terminal fetch "$t" --refresh || status=1
+            uv run terminal build "$t" || status=1
+          done
+          uv run terminal update || status=1
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        run: uv run terminal publish
+
+      - name: Save database and download cache
+        # Also after a failed step, so a long first download is not lost; skipped when no
+        # database was written at all.
+        if: always() && hashFiles('data/terminal.db') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/terminal.db
+            data/cache
+          key: terminal-data-${{ github.run_id }}
+
+      - name: Report a failed update
+        if: steps.update.outputs.status != '0'
+        run: |
+          echo "::error::fetch, build or update failed (a failing check also exits 1); the site was published with the values that passed. See the step log."
+          exit 1
