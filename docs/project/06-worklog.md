@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Technicals: two intro notes removed (`v0.3`)
+
+- Asked (Lue): delete the "Technicals are a supplement only (framework 7.3) ..." statement
+  and the "Daily bars to ..., split-adjusted ... Settings in config/framework.yaml" note.
+- Done (`app.js`): both gone from `renderTechnicals()`; the Range control stays at the top.
+  The statement is still in the engine and the technical-map report (`terminal technicals`).
+- Checked: neither text on the tab; Range 1M-5Y and the four charts draw; console clean.
+
 ## 2026-12-04: data-audit lists off the site (`v0.3`)
 
 - Asked (Lue): are the "Data notes" (6 not verified, 5 manual KPIs) needed?

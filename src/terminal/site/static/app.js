@@ -972,8 +972,8 @@ function renderTechnicals() {
   if (!T) { root.append(h("div", { class: "empty" }, D.prices.length ? "Re-export with this version to see the technical map." : "The technical map is built from daily prices, which a publishable export (--no-prices) leaves out.")); return; }
   const rng = state.tr, R = T.ranges[rng], Z = T.zone;
   const segEl = h("div", { class: "seg small" }); seg(segEl, Object.fromEntries(TECH_RANGES.map((r) => [r, r])), "tr", "Range");
-  root.append(h("p", { class: "note warn" }, T.statement), h("div", { class: "row", style: "margin:8px 0" }, segEl,
-    h("span", { class: "note" }, `Daily bars to ${T.as_of}, split-adjusted (prices ÷, volume × the company.yaml ratios). All values [derived]. Settings in config/framework.yaml → technicals.`)));
+  // The framework statement (supplement only) stays in the report; the site shows the map.
+  root.append(h("div", { class: "row", style: "margin:0 0 8px" }, segEl));
   // The tab's Range seg and the expanded dialog share state.tr, so changing either changes both.
   const techRange = { get: () => state.tr, set: (r) => { state.tr = r; save(); } };
   const top = Z.top;
