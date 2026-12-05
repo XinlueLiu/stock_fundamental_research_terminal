@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: data-audit lists off the site (`v0.3`)
+
+- Asked (Lue): are the "Data notes" (6 not verified, 5 manual KPIs) needed?
+- Answer: no; they are bookkeeping about the data (restated cost lines, a 2017Q4 tax fact
+  left out, the WBD fee's estimated 19% tax rate; letter-reported FCF used as a cross-check
+  that matches to the million), and verification is internal since decision 58.
+- Done (decision 77): the section is gone from Framework; the export drops
+  `not_verified` and `manual_kpis` with `spread` (`SITE_FRAMEWORK_DROP`). The CLI, report,
+  DATA_NOTES and 05 keep them; the fee tax rate stays an open input (05 §A).
+- Checked: export framework keys price, price_date, owner_years, gates, buybacks, trend,
+  tripwires, premises, decisions; Framework shows the gates, owner EPS and buybacks cards
+  only; 171 tests, ruff clean; console clean.
+
 ## 2026-12-04: Framework buybacks: price paid vs share price (`v0.3`)
 
 - Asked (Lue): the purple bars and blue line of the buybacks chart are hard to read.

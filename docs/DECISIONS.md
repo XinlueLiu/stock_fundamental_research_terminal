@@ -488,3 +488,11 @@ Each entry: the decision, why, and what would change it.
     shares repurchased) as a dot at the quarter's middle, sized by the dollars spent, with
     quarter, price, amount and shares in the hover; the card has the usual range control
     (5Y default) and the quarter table stays closed below. It answers "did they buy cheap?".
+77. **Data-audit lists leave the site** (Lue, Dec 4): Framework's closed "Data notes"
+    (6 not-verified items, 5 manual KPIs: Netflix's letter-reported FCF, a cross-check that
+    matches to the million) were bookkeeping about the data, not information about the
+    stock, and verification is internal since decision 58. The export drops
+    `framework.not_verified` and `framework.manual_kpis` (with `spread`, as
+    `SITE_FRAMEWORK_DROP`); `terminal framework`, the report, DATA_NOTES and 05 keep them.
+    The one item with an effect on numbers, the WBD fee's 19% tax rate, stays an open input
+    for Lue (05 §A).

@@ -803,15 +803,6 @@ function renderFramework() {
     table(["Date", "Decision", "Price", "Since", "Reason"], F.decisions.map((d) => [d.date, d.decision, isNum(d.price) ? `$${fmtN(d.price)}` : "—",
       h("span", { class: cls(d.since), title: "latest close vs the decision price" }, fmtPct(d.since)),
       [d.reason, d.buy_zone ? h("div", { class: "note" }, `Buy zone then: ${d.buy_zone}`) : "", d.wrong_if ? h("div", { class: "note" }, `Caution wrong if: ${d.wrong_if}`) : ""]]), [2, 3])));
-
-  // 6. Data notes, closed.
-  if (F.not_verified.length || F.manual_kpis.length) root.append(h("details", { class: "details", style: "margin-top:16px" },
-    h("summary", {}, `Data notes: ${F.not_verified.length} not verified, ${F.manual_kpis.length} manual KPIs`),
-    h("div", { class: "grid", style: "margin-top:12px" },
-      F.not_verified.length ? h("div", { class: "card" }, h("h3", {}, "Not verified"),
-        h("div", { class: "scroll" }, table(["Kind", "Item", "Value", "How to settle"], F.not_verified.map((x) => [pill(x.kind), x.item, x.value, x.settle])))) : null,
-      F.manual_kpis.length ? h("div", { class: "card" }, h("h3", {}, "Manual KPIs"),
-        h("div", { class: "scroll" }, table(["Metric", "Period", "Value", "Unit", "Status", "Source", "Date"], F.manual_kpis.map((k) => [k.metric, k.period, fmtN(k.value, 2), k.unit, pill(k.status), `[${k.source_class}] ${k.source}`, k.source_date]), [2]))) : null)));
 }
 
 // ---- scenarios: what return can I expect if I buy today? -------------------------------------

@@ -28,6 +28,7 @@ from terminal.prices.store import adjusted, load_bars
 
 STATIC = Path(__file__).parent / "static"
 VIEW_KEYS = ("quarterly", "ttm", "annual")
+SITE_FRAMEWORK_DROP = frozenset({"spread", "not_verified", "manual_kpis"})
 VALUATION_FIELDS = (
     "price",
     "market_cap",
@@ -136,10 +137,13 @@ def company_data(ctx: pipeline.Context) -> dict:
         **_adjustments(ctx, store, metrics),
         # Checks stay local (terminal check, data/reports/): the site ships only the
         # held-back values (blanked in the series), no verdict.
-        # The spread rule stays in `terminal framework` and the report; the site compares the
-        # yield with the Treasury on the Valuation tab instead (decision 72).
+        # Left to `terminal framework` and the report: the spread rule (Valuation compares
+        # the yield with the Treasury, decision 72) and the data-audit lists, not-verified
+        # items and manual KPIs (verification stays internal, decisions 58 and 77).
         "framework": {
-            k: v for k, v in _plain(pipeline.framework_view(ctx)).items() if k != "spread"
+            k: v
+            for k, v in _plain(pipeline.framework_view(ctx)).items()
+            if k not in SITE_FRAMEWORK_DROP
         },
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
