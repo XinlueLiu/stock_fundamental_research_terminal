@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: `main` = `v0.3` (`b188c5f`)
+
+- Asked (Lue): push `v0.3`, move `main` to it, and publish by hand.
+- Done: `main` fast-forwarded `41b2e2b..b188c5f` (5 commits, no force). Lue starts the
+  publish: Actions > Nightly site > Run workflow (the workflow pushes `publisher`;
+  Cloudflare deploys from it).
+
 ## 2026-12-04: Operations hovers readable; region total (`v0.3`)
 
 - Asked (Lue): the region hover is unreadable (what is 0001065...?); show the total when
