@@ -105,8 +105,8 @@ The site has:
   Treasury, point in time (each day uses the latest quarter already filed that day).
 - **Framework** (Phase 3): "does the business pass the rules?": a scorecard (quality gates
   passed, growth trend / tripwire A, owner EPS, buybacks and diluted shares), then the
-  gates one line each (how each is computed on hover), owner EPS by fiscal year (quarters
-  in a closed section), the buyback chart (quarter table closed). Company tripwires,
+  gates one line each (how each is computed on hover), the owner EPS bridge for any fiscal year (reported EPS, one-offs,
+  stock pay), the buyback chart (quarter table closed). Company tripwires,
   premises and the decision log appear once `thesis.yaml` / `decisions.yaml` have entries;
   the not-verified list and manual KPIs sit in a closed "Data notes" section. The spread
   rule stays in `terminal framework` and the report (the site compares the yield with the

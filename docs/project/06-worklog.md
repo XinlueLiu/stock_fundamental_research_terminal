@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Framework owner EPS as a bridge chart (`v0.3`)
+
+- Asked (Lue): why owner EPS shows only FY2025 and FY2026; how would people know what it
+  is, without much text.
+- Answer: `framework_view` builds `owner_years` only for the Scenarios base years; the full
+  annual history is in the series the Financials owner-EPS chart uses.
+- Done (decision 74): the table is replaced by a waterfall chart card ("Owner EPS FYxxxx",
+  year selector through the card's range control, so the dialog has it too): reported EPS
+  -> one-offs -> owner EPS -> stock pay after tax -> owner EPS after SBC; subtitle "What a
+  shareholder actually earns per share"; quarters closed below.
+- Checked against the data file: FY2025 $2.53 / +$0.00 / $2.53 / -$0.07 / $2.46; FY2022
+  $1.00 (0.995) / +$0.00 / $1.00 / -$0.13 / $0.87; FY2017 $0.13 (0.125) / +$0.00 / $0.13 /
+  -$0.08 / $0.04. The lead's earlier remark that FY2022 had a one-off ($0.99 -> $1.00) was
+  wrong (a rounding artefact in the check); the one-offs step is <= $0.003 in every full
+  year. Console clean.
+
 ## 2026-12-04: quality-gate limits set; where each gate comes from (`v0.3`)
 
 - Asked (Lue): where the seven quality gates come from and whether they are valuable.

@@ -739,21 +739,32 @@ function renderFramework() {
         h("td", { class: "n" }, isNum(g.value) ? f(g.value) : "—"), h("td", { class: "n" }, isNum(g.threshold) ? `${g.comparison} ${f(g.threshold)}` : ""));
     })))));
 
-  // 3. Owner EPS by fiscal year; the quarters (tax rate, status, source) in a closed section.
-  const yRows = F.owner_years.map((y) => {
-    const one = isNum(y.reported_eps) && isNum(y.owner_eps) ? y.owner_eps - y.reported_eps : null;
-    const sbc = isNum(y.owner_eps) && isNum(y.owner_eps_sbc) ? y.owner_eps_sbc - y.owner_eps : null;
-    return [h("b", {}, `FY${y.year}`), fmtN(y.reported_eps), !isNum(one) ? "—" : Math.abs(one) > 5e-4 ? fmtN(one) : "0", h("b", {}, fmtN(y.owner_eps)), fmtN(sbc), h("b", {}, fmtN(y.owner_eps_sbc)),
-      y.missing.length ? h("span", { class: "pill open", title: `needs consensus EPS for ${y.missing.join(", ")}` }, `${y.missing.join(", ")} pending`) : ""];
-  });
+  // 3. Owner EPS: the bridge for one fiscal year; the recent quarters (tax rate, status,
+  // source) in a closed section.
   const qRows = F.owner_years.flatMap((y) => y.quarters.map((q) => [q.fiscal_period, fmtN(q.eps, 3), q.one_offs ? (q.one_offs > 0 ? "−" : "+") + fmtN(Math.abs(q.one_offs), 3) : "",
     h("b", {}, fmtN(q.owner_eps, 3)), isNum(q.tax_rate) ? fmtPct(q.tax_rate, 1, false) : "—", isNum(q.sbc_after_tax_ps) ? `−${fmtN(q.sbc_after_tax_ps, 3)}` : "—",
     h("b", {}, isNum(q.owner_eps_sbc) ? fmtN(q.owner_eps_sbc, 3) : "—"), pill(q.status), q.status === "est" ? q.source : ""]));
-  grid.append(h("div", { class: "card", title: "Owner EPS = diluted EPS minus after-tax one-offs. After SBC = minus SBC after tax at each quarter's effective tax rate as filed." },
-    h("h3", {}, "Owner EPS"),
-    h("div", { class: "scroll" }, table(["Year", "EPS", "One-offs", "Owner EPS", "SBC after tax", "After SBC", ""], yRows, [1, 2, 3, 4, 5])),
-    h("details", { class: "details" }, h("summary", {}, "Quarters"),
-      h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "After SBC", "Status", "Source"], qRows, [1, 2, 3, 4, 5, 6])))));
+  // The bridge is the definition: reported EPS, minus one-offs, = owner EPS, minus stock pay
+  // after tax, = owner EPS after SBC. One fiscal year at a time (the card's selector), from the
+  // same annual series as the Financials owner-EPS chart, which has the history.
+  const yr = (m) => Object.fromEntries(series(m, "annual", "All").filter((r) => isNum(r.v)).map((r) => [r.p, r.v]));
+  const [rep, own, ownSbc] = ["eps_diluted", "owner_eps", "owner_eps_sbc"].map(yr);
+  const years = Object.keys(own).filter((p) => p in rep && p in ownSbc).sort().map((p) => `FY${p.slice(0, 4)}`);
+  if (years.length) grid.append(chartCard({
+    id: "fw:owner", title: (rng) => `Owner EPS ${rng}`, ranges: years.slice().reverse(), def: years[years.length - 1],
+    sub: "What a shareholder actually earns per share",
+    after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
+      h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "After SBC", "Status", "Source"], qRows, [1, 2, 3, 4, 5, 6]))),
+    draw: (el, rng) => {
+      const p = `${rng.slice(2)}FY`, e = rep[p], o = own[p], s = ownSbc[p];
+      plot(el, [{ type: "waterfall", orientation: "v", measure: ["absolute", "relative", "total", "relative", "total"],
+        x: ["Reported<br>EPS", "One-offs", "Owner<br>EPS", "Stock pay<br>(after tax)", "Owner EPS<br>after SBC"], y: [e, o - e, 0, s - o, 0],
+        text: [e, o - e, o, s - o, s].map((v, i) => (i % 2 ? `${v >= 0 ? "+" : "−"}$${fmtN(Math.abs(v))}` : `$${fmtN(v)}`)), textposition: "outside",
+        connector: { line: { color: css("line") } }, increasing: { marker: { color: css("green") } }, decreasing: { marker: { color: css("red") } },
+        totals: { marker: { color: css("accent") } }, hovertemplate: "%{text}<extra></extra>" }],
+      { xaxis: { type: "category", tickangle: 0, automargin: true }, yaxis: { tickprefix: "$", gridcolor: css("line") } });
+    },
+  }));
 
   // 4. Buybacks: the chart; the quarter table closed under it.
   const bb = F.buybacks.slice(-12);

@@ -465,3 +465,12 @@ Each entry: the decision, why, and what would change it.
     NFLX on TTM to 2026Q3: return on capital 35.8% pass, net debt 0.45x pass, buybacks 150%
     of clean FCF fail ($12,861.3M vs $11,375.1M FCF less the $2,800M fee = $8,575.1M).
     Proposed by the lead as starting points; Lue chose them.
+74. **Owner EPS on Framework is a bridge chart, any fiscal year** (Lue, Dec 4): the table
+    showed only FY2025 and FY2026 (the Scenarios base years) and did not say what owner EPS
+    is. Now a waterfall for one fiscal year (selector FY2015-FY2025, latest by default):
+    reported EPS, one-offs, owner EPS, stock pay after tax, owner EPS after SBC, from the
+    same annual series as the Financials owner-EPS chart; the picture is the definition,
+    with one subtitle line ("What a shareholder actually earns per share"). For NFLX the
+    one-offs step is at most $0.003 in every full year (rounding: filed annual EPS vs the
+    sum of quarters); stock pay is the step that moves ($0.03-$0.13 a year). FY2026 (Q4
+    pending) leaves this tab; the recent quarters stay in a closed section.
