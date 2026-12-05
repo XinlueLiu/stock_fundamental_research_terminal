@@ -33,21 +33,21 @@ jobs:
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
     steps:
       - name: Check out main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Check out publisher into data/publish
         # Only this branch is fetched, so the clone shares no history with any other ref
         # and passes `ensure_clone`.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: publisher
           path: data/publish
           fetch-depth: 1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2 # no floating major tag
 
       - name: Install the terminal
         run: uv sync --frozen
@@ -55,7 +55,7 @@ jobs:
       - name: Restore database and download cache
         # The key changes every run, so each night saves a new entry and the next night
         # restores the newest one. On a miss the steps below rebuild everything.
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             data/terminal.db
@@ -87,7 +87,7 @@ jobs:
         # Also after a failed step, so a long first download is not lost; skipped when no
         # database was written at all.
         if: always() && hashFiles('data/terminal.db') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             data/terminal.db

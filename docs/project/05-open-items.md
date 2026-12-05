@@ -67,15 +67,11 @@ Lue reopens them:
   (TCEHY, CNSWF).
 - **Hosted copy** (decision 66): live at the `pages.dev` link, Cloudflare connected to
   `publisher`. The PC task runs until the GitHub job takes over (next item).
-- **Nightly job on GitHub, Lue's steps** (decision 67; workflow written on `v0.3`):
-  1. add repository secrets `TIINGO_API_KEY` and `SEC_USER_AGENT`;
-  2. get the workflow onto `main` (release `v0.3`, or ask);
-  3. Actions > Nightly site > Run workflow; check it goes green and the site updates (the
-     first run rebuilds everything, about 10-20 minutes);
-  4. `Disable-ScheduledTask -TaskName ResearchTerminalNightly` on the PC.
-  Not tested before the first real run: the workflow on GitHub's Linux runner (the code
-  has only run on Windows), SEC and Tiingo from GitHub's network, the cache round trip.
-  Tiingo's terms: their data is now processed on GitHub's servers (Lue to re-read).
+- **Nightly job on GitHub** (decision 67): secrets added, workflow on `main`, first manual
+  run green (run #1, 3m 38s; see 06). Left: Lue disables the PC task
+  (`Disable-ScheduledTask -TaskName ResearchTerminalNightly`); the first scheduled run and
+  the cache round trip (a restored database) are confirmed after tonight. Tiingo's terms:
+  their data is now processed on GitHub's servers (Lue to re-read).
 - **Public site for other people** (`--no-prices`, or a price licence): not chosen.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)

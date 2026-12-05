@@ -23,8 +23,14 @@ lives, what is left.
 - Verified: 171 tests, ruff clean, workflow YAML parses. Not verified: any run on GitHub
   (Linux runner, network access to SEC / Tiingo / FRED, cache round trip); the first manual
   run is the test.
-- Left (Lue, 05 §B): the two secrets, the workflow onto `main`, the first run, then disable
-  the Windows task.
+- Then: Lue added the two secrets; `main` fast-forwarded to `af9bf2f`; Lue ran it by hand:
+  run #1 green in 3m 38s (a full rebuild with no cache). Live site checked by the lead:
+  manifest generated 2026-12-05 03:58 UTC, 2,999 prices to 2026-12-04 (close $57.98),
+  P/FCF 20.93x on 2026Q3 (same as the PC build), `position` null, `robots.txt` and
+  `X-Robots-Tag: noindex, nofollow` served. Its one warning (Node 20 actions) fixed on
+  `v0.3`: `actions/checkout@v7`, `actions/cache/*@v6`, `astral-sh/setup-uv@v10.4.2` (no
+  floating major tag), all node24, same inputs.
+- Left: Lue disables the Windows task; confirm tonight's scheduled run restores the cache.
 
 ## 2026-12-04: release 0.2: `main` = `v0.2`, development moves to `v0.3`
 
