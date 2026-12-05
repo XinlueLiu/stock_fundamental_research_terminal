@@ -17,7 +17,8 @@ lives, what is left.
   gone. The view toggle sits at the right of the tab row; `#range` is removed. Header is
   name + last close. Migrated: Overview, Financials, Valuation, Company, Operations.
   Technicals keeps its own range; its charts and Framework/Scenarios/Position do not
-  expand yet (05 B).
+  expand yet (05 B). Every re-render from a control goes through `refresh()`, so a failed
+  render is logged instead of becoming an unhandled rejection.
 - Verified in the browser: 16 Financials cards, 5 Valuation, 6 Operations, 1 Company;
   Revenue 1Y shows 4 quarters; the modal opens, changes range and updates the card; no
   console errors on any tab. 165 tests, ruff clean.

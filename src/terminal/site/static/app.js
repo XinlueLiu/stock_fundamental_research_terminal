@@ -102,7 +102,7 @@ const adjItems = () => (D.adjustments || []).filter((a) => adjOn().includes(a.id
 function toggleAdj(id) {
   const on = new Set(adjOn());
   if (on.has(id)) on.delete(id); else on.add(id);
-  state.x = [...on].join(","); save(); render();
+  state.x = [...on].join(","); save(); refresh();
 }
 function adjNote() {
   const items = adjItems();
@@ -324,13 +324,13 @@ function seg(el, options, key, labelText) {
   el.replaceChildren(...(labelText ? [h("span", { class: "lbl" }, labelText)] : []),
     ...Object.entries(options).map(([val, text]) => h("button", {
       "aria-pressed": state[key] === val ? "true" : "false",
-      onclick: () => { state[key] = val; save(); render(); },
+      onclick: () => { state[key] = val; save(); refresh(); },
     }, text)));
 }
 function renderControls() {
   seg($("#view"), VIEWS, "v");
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
-    role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); render(); },
+    role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); refresh(); },
   }, t)));
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("on", s.id === `tab-${state.tab}`));
 }
@@ -611,13 +611,13 @@ function renderScenarios() {
   root.append(h("div", { class: "card" }, h("h3", {}, `Inputs as of ${V.as_of}`),
     h("p", { class: "sub" }, `FY${V.base_year} owner EPS ${fmtN(V.eps0, 2)} (${V.eps0_source}). Trend tripwire A: ${V.trend_status}.`),
     h("div", { style: "display:flex;gap:16px;flex-wrap:wrap;align-items:end" },
-      h("label", {}, h("div", { class: "note" }, `Entry price (${V.entry_source})`), num(entry, "0.01", (v) => { whatIf.entry = v; render(); })),
+      h("label", {}, h("div", { class: "note" }, `Entry price (${V.entry_source})`), num(entry, "0.01", (v) => { whatIf.entry = v; refresh(); })),
       h("label", {}, h("div", { class: "note" }, `10-year Treasury, % (${V.treasury_source})`),
-        num(isNum(tsy) ? +(tsy * 100).toFixed(2) : null, "0.01", (v) => { whatIf.tsy = v === null ? null : v / 100; render(); })),
+        num(isNum(tsy) ? +(tsy * 100).toFixed(2) : null, "0.01", (v) => { whatIf.tsy = v === null ? null : v / 100; refresh(); })),
       ...V.scenarios.map((s) => h("label", {}, h("div", { class: "note" }, `${s.label} FY${V.end_year} owner EPS`),
-        num(epsOf(s), "0.01", (v) => { if (v === null) delete whatIf.eps[s.id]; else whatIf.eps[s.id] = v; render(); }))),
+        num(epsOf(s), "0.01", (v) => { if (v === null) delete whatIf.eps[s.id]; else whatIf.eps[s.id] = v; refresh(); }))),
       changed ? h("button", { class: "search", style: "width:auto;cursor:pointer",
-        onclick: () => { whatIf.entry = null; whatIf.tsy = null; whatIf.eps = {}; render(); } }, "Reset to engine") : null),
+        onclick: () => { whatIf.entry = null; whatIf.tsy = null; whatIf.eps = {}; refresh(); } }, "Reset to engine") : null),
     h("p", { class: "note" + (changed ? " warn" : "") }, changed
       ? "What-if: recomputed in the browser from your edits; not saved and not checked. Change scenarios.yaml to keep it."
       : "Values from scenarios.yaml via the engine. Edit a field for a quick what-if.")));
@@ -642,7 +642,7 @@ function renderScenarios() {
   const SG = V.sensitivity;
   if (SG) {
     const sel = state.sens === "entry" ? "entry" : "irr", sEl = h("div", { class: "chart" }), sSeg = h("div", { class: "seg small" });
-    sSeg.replaceChildren(...[["irr", "IRR"], ["entry", `${(SG.target * 100).toFixed(0)}% entry price`]].map(([k, t]) => h("button", { "aria-pressed": sel === k ? "true" : "false", onclick: () => { state.sens = k; render(); } }, t)));
+    sSeg.replaceChildren(...[["irr", "IRR"], ["entry", `${(SG.target * 100).toFixed(0)}% entry price`]].map(([k, t]) => h("button", { "aria-pressed": sel === k ? "true" : "false", onclick: () => { state.sens = k; refresh(); } }, t)));
     grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Sensitivity: owner-EPS growth × exit multiple"),
       h("p", { class: "sub" }, `From FY${V.base_year} owner EPS $${fmtN(SG.eps0)}; exit = multiple × EPS × (1 + growth)^${n}. IRR from the entry price $${fmtN(SG.entry_price)}; the entry price is what earns ${(SG.target * 100).toFixed(0)}% a year. Grid in config/framework.yaml sensitivity.`), sSeg, sEl));
     const z = (sel === "irr" ? SG.irr : SG.entry).map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? v * 100 : v) : null)));
@@ -1029,16 +1029,16 @@ function boot() {
   if (!TECH_RANGES.includes(state.tr)) state.tr = "1Y";
   const sel = $("#ticker");
   sel.replaceChildren(...M.tickers.map((t) => h("option", { value: t, selected: t === state.t }, t)));
-  sel.onchange = () => { state.t = sel.value; save(); render(); };
+  sel.onchange = () => { state.t = sel.value; save(); refresh(); };
   try { const th = localStorage.getItem("terminal.theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* ignore */ }
   $("#theme").onclick = () => {
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
     const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
     document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
     try { localStorage.setItem("terminal.theme", document.documentElement.dataset.theme); } catch (e) { /* ignore */ }
-    render();
+    refresh();
   };
-  window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) render(); });
+  window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) refresh(); });
   render().catch((e) => document.body.append(h("div", { class: "empty" }, String(e))));
 }
 boot();
