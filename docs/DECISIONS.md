@@ -408,3 +408,14 @@ Each entry: the decision, why, and what would change it.
     with its YoY in the hover, and the CAGR band on the total. In 11 quarters of 2015-2019
     the parts and the total differ (later reclassifications, DATA_NOTES); shown as is with
     a note, not reconciled. Financials goes from 16 charts to 14.
+70. **YoY lines: the axis fits normal years; off-scale points marked** (Lue, Dec 4): growth
+    from a near-zero base (TTM FCF $167M to $4.26B, +2,559%; quarterly FCF +10,419%;
+    buybacks +1,811%) set the YoY axis and flattened every normal year. A log axis cannot
+    show the negative YoY values or the negative FCF bars. `yoyScale()` applies decision
+    65's quartile fence on both sides: when a value lies beyond it and more than 20% of the
+    inside span past the inside extremes, the YoY axis fits the inside values (and 0); the
+    line runs to the edge for an off-scale point, a triangle marks it there, and the hover
+    shows the real value with "(off scale)". No value is dropped or changed. Gaps stay:
+    YoY is blank where the year-earlier value is zero, negative or missing (growth from a
+    loss has no meaning), and the card says so in one line. Applies to every bar chart with
+    a YoY line; charts with no outlier draw as before.

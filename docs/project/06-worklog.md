@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: YoY lines: axis fits normal years, off-scale points marked (`v0.3`)
+
+- Asked (Lue): the YoY line on FCF (all views) and buybacks looks broken, likely because
+  Netflix was not FCF-positive before 2022; log scale, hide, or what?
+- Found (data file): TTM FCF is zero or negative in 21 of 44 periods, so YoY is blank there
+  (correct); from a tiny positive base YoY reaches +2,559% (TTM FCF 2023Q2), +10,419%
+  (quarterly 2023Q2), buybacks +1,811% (TTM 2024Q1), which set the axis.
+- Done (`app.js`, decision 70): `yoyScale()` (two-sided quartile fence) fits the YoY axis
+  to the normal values; off-scale points run to the edge with a triangle marker
+  (`cliponaxis: false`) and the hover shows the real value "(off scale)"; a one-line note
+  under the band where the line has gaps; the expand dialog clears it like the band.
+- Checked at 10Y: FCF YoY axis -155% to 422% (was up to 2,559%), triangles at 2023Q2 and
+  2023Q3, hover "YoY +2,559.0% (off scale)"; buybacks axis -49% to 135%, three triangles;
+  Revenue and SBC unchanged (no outlier, no note); dialog shows one band and one note, none
+  for Revenue; console clean. 171 tests, ruff clean.
+
 ## 2026-12-04: Financials: distinct bar colours; share and cost charts merged (`v0.3`)
 
 - Asked (Lue): SBC and buybacks bars share the YoY line's colour; grey bars are hard to

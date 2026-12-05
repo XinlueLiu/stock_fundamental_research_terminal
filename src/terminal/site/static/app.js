@@ -326,21 +326,52 @@ function constrainZoom(el) {
   markZoom(el);
 }
 
+// YoY from a near-zero base is real but huge (TTM FCF $167M -> $4.26B: +2,559%) and would set
+// the axis, flattening every normal year. Same quartile fence as the valuation charts
+// (decision 65), two-sided since YoY goes negative: when a value lies beyond it and more than
+// 20% of the inside span past the inside extremes, the axis fits the inside values and the
+// outliers sit on the edge. Returns null when nothing is off scale.
+function yoyScale(vals) {
+  const s = vals.filter(isNum).sort((a, b) => a - b);
+  if (s.length < 8) return null;
+  const q1 = s[Math.floor(s.length * 0.25)], q3 = s[Math.floor(s.length * 0.75)], f = 3 * (q3 - q1);
+  const inside = s.filter((v) => v >= q1 - f && v <= q3 + f);
+  const lo = Math.min(0, inside[0]), hi = Math.max(0, inside[inside.length - 1]), pad = 0.2 * (hi - lo);
+  if (s[0] >= lo - pad && s[s.length - 1] <= hi + pad) return null;
+  return [lo - 0.1 * (hi - lo), hi + 0.1 * (hi - lo)];
+}
 function barWithGrowth(el, rows, metric, color, name) {
   const [k, unit] = scale(metric);
-  const held = rows.filter((r) => r.held);
+  const held = rows.filter((r) => r.held), x = rows.map((r) => r.p);
+  const yoy = rows.map((r) => (isNum(r.yoy) ? r.yoy * 100 : null)), cap = yoyScale(yoy);
+  const onAxis = (v) => (!isNum(v) || !cap ? v : Math.min(Math.max(v, cap[0]), cap[1]));
   const traces = [
-    { type: "bar", x: rows.map((r) => r.p), y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
+    { type: "bar", x, y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
       marker: { color: css(color) }, hovertemplate: `%{y:,.3f} ${unit}<extra>${name || metric}</extra>` },
-    { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y: rows.map((r) => (isNum(r.yoy) ? r.yoy * 100 : null)),
-      name: "YoY %", yaxis: "y2", line: { color: css("orange"), width: 2 }, marker: { size: 4 }, hovertemplate: "YoY %{y:+.1f}%<extra></extra>" },
+    // The line runs to the edge for an off-scale point; the hover always shows the real value.
+    { type: "scatter", mode: "lines+markers", x, y: yoy.map(onAxis), customdata: yoy, name: "YoY %", yaxis: "y2",
+      line: { color: css("orange"), width: 2 }, marker: { size: 4 },
+      text: yoy.map((v) => (isNum(v) && onAxis(v) !== v ? " (off scale)" : "")), hovertemplate: "YoY %{customdata:+,.1f}%%{text}<extra></extra>" },
   ];
+  if (cap) {
+    const off = yoy.map((v, i) => (isNum(v) && onAxis(v) !== v ? i : -1)).filter((i) => i >= 0);
+    traces.push({ type: "scatter", mode: "markers", x: off.map((i) => x[i]), y: off.map((i) => onAxis(yoy[i])), yaxis: "y2",
+      name: "YoY off scale", hoverinfo: "skip", showlegend: false, cliponaxis: false, // on the edge: not cut in half
+      marker: { symbol: off.map((i) => (yoy[i] > 0 ? "triangle-up" : "triangle-down")), size: 10, color: css("orange") } });
+  }
   if (held.length) traces.push({ type: "scatter", mode: "markers", x: held.map((r) => r.p), y: held.map(() => 0), name: "held",
     marker: { symbol: "x", size: 12, color: css("red") }, text: held.map((r) => r.held), hovertemplate: "held: %{text}<extra></extra>" });
   plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
-    yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: ".0f", zeroline: true, zerolinecolor: css("line") },
+    yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: ".0f", zeroline: true, zerolinecolor: css("line"),
+      ...(cap && { range: cap }) },
     xaxis: CAT() });
   addCagrRow(el, metricCagrSpans(metric));
+  // Gaps in the line are periods with no year-earlier value above zero: growth from a loss
+  // (or from nothing) has no meaning, so none is drawn.
+  if (rows.some((r) => isNum(r.v) && !isNum(r.yoy))) {
+    const wrap = el.closest(".plotwrap"), band = wrap?.nextElementSibling;
+    (band?.classList.contains("cagr") ? band : wrap)?.after(h("p", { class: "note yoynote" }, "YoY is blank where there is no year-earlier value above zero."));
+  }
 }
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
@@ -433,7 +464,7 @@ function expandChart(spec) {
     onclick: () => { rg.set(r); refresh(); expandChart(spec); },
   }, r)));
   if (!dlg.open) dlg.showModal();
-  dlg.querySelectorAll(":scope > .cagr").forEach((n) => n.remove()); // reused; the new chart may have no row
+  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote").forEach((n) => n.remove()); // reused; the new chart may have neither
   spec.draw($("#expand-chart"), rng);
 }
 
