@@ -119,8 +119,8 @@ axes are locked (`fixedrange`), and x is clamped to the data's own extent, so no
 show a window with no data in it; panning keeps the window width and stops at the ends. A
 "Reset zoom" button sits just above the chart's top-right corner, outside the
 plot area (always shown; a no-op until zoomed, highlighted while zoomed). It and double-click
-both return to the opening view: autorange, or the range fixed in the layout, so a clipped
-axis stays clipped. Plotly's double-click tip is off. All in `plot()` in `app.js`. Tabs:
+both return to the opening view: autorange, or the range fixed in the layout; a log multiple
+axis stays log. Plotly's double-click tip is off. All in `plot()` in `app.js`. Tabs:
 
 | Tab | Phase | Content |
 |---|---|---|

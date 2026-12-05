@@ -240,7 +240,7 @@ Each entry: the decision, why, and what would change it.
 55. **No Windows scheduled task for the daily update** (Lue, Dec 4): `terminal update` is
     run by hand until the site is hosted; the daily job will be set up on the host then.
     Tiingo had the day's close at 2:36 PM Pacific on 2026-12-04, so the job should run
-    about 3:00 PM Pacific, not 1:05 PM (the market closes at 1:00).
+    about 3:00 PM Pacific, not 1:05 PM (the market closes at 1:00). (Replaced by 66.)
 56. **Exclude switches replace the global As reported / Clean toggle** (Lue, Dec 4): what
     "clean" means differs per company (NFLX a one-time fee; GOOGL investment gains; CNSWF
     accounting noise), so each adjustments.yaml item is its own switch, "<label> [ ]
@@ -332,3 +332,36 @@ Each entry: the decision, why, and what would change it.
     now follows where the chart is (15px in the dialog, 12px in a card), not its height,
     since the 560px Technicals card is still a card. Supersedes the "do not expand yet" part
     of decision 60.
+65. **Spiky valuation charts switch to a log axis** (Lue, Dec 4): the four multiple cards
+    (P/E, P/FCF, P/S, EV/EBITDA) use a log y-axis only when a value is far outside the
+    window's distribution: at least 8 visible values, all positive (log cannot show zero
+    or negative), fence = q3 + 3 IQR (Tukey "far out"; q1/q3 at `floor(n*0.25)` /
+    `floor(n*0.75)`), and the peak more than 1.2x the largest value inside the fence.
+    Otherwise the chart is linear as before. The 1.2x guard keeps a peak that barely
+    stretches the axis linear (P/E 10Y: peak 1.10x the largest inside value). A spiky chart
+    autoranges on a log axis with 1-2-5 labels (`20x`, `50x`, `100x`, `1,000x`), the sub
+    line (card and expand dialog) ends in ` · log scale`, the median line stays at the
+    median and hover shows real values. Zoom stays dates only (decision 61). On NFLX only
+    P/FCF at 5Y, 10Y and All is log: 2020-22 TTM FCF was near zero (2021Q3 $151M, peak
+    2,026x on 2021-11-17). Why: the old rule (clip when max > 1.5x the 98th percentile)
+    never fired because the spike is a cluster, so the 98th percentile sat inside it; Lue
+    chose log over clipping because it hides no data and long ranges read as ratios.
+    Supersedes the clipped-axis part of decision 61.
+66. **Lue's own hosted copy: unlisted, no login, nightly** (Lue, Dec 4). Lue wants to open
+    the full site from anywhere through a plain link, with no login, updated every day at
+    11:59 PM Eastern. It keeps prices and Technicals because it is for Lue alone (Tiingo
+    personal use); the link is not shared, and the build asks search engines not to index
+    it (`robots.txt`, `X-Robots-Tag` via Cloudflare Pages `_headers`). The Position tab
+    (lots, holdings, weights) is left out (`site --no-private`): with no login, anyone who
+    gets the link would see it. Hosting: Cloudflare Pages, deployed from the orphan branch
+    `publisher` of this (private) repo, which holds only the built site (Node is broken on
+    the PC, so no `wrangler` upload; git needs nothing new; no second repo). `terminal
+    publish` keeps that branch at one commit, amended and force-pushed with an explicit
+    `publisher` refspec, and refuses to run unless the clone is on `publisher` with no
+    history shared with any other branch, so no code branch can be overwritten or
+    published. Cloudflare preview branches must be off, or code pushes deploy too. The
+    job runs on the PC (it holds the Tiingo key and the database): Windows task
+    `ResearchTerminalNightly`, 8:59 PM Pacific, wake to run, catch up after a miss.
+    Replaces decision 55. Trade-off: the link is the only protection; if it leaks, Tiingo
+    data is being redistributed. Would change if the link is shared (then a login, or
+    `--no-prices`) or if the PC is not on at night (then a small always-on host).

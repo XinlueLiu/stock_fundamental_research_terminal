@@ -3,6 +3,79 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Hosted copy for Lue: `--no-private`, `terminal publish`, nightly task (`v0.2`)
+
+- Asked: open the site from anywhere through a link, no login, updated daily at 11:59 PM
+  Eastern; not shared with others. Leave the Position tab out; deploy through a private
+  GitHub repo and Cloudflare Pages (Lue's choices). Decision 66, replaces 55.
+- Done: `export_site(..., private=False)` / `terminal site --no-private` keeps prices and
+  Technicals and drops `position`; any build that leaves the PC writes `robots.txt` and a
+  Cloudflare `_headers` noindex file (a private build into the same folder removes them);
+  the manifest gains `private`. New `site/publish.py` and `terminal publish`: build into
+  `data/publish/` (must be a git clone, checked before building), commit as the single
+  commit (amend), force-push. Direct `site(...)` calls in `update`, `dashboard` and `run`
+  now pass the new option (Typer options called directly are truthy `OptionInfo` objects).
+  `scripts/nightly.ps1` runs update then publish into `data/logs/nightly.log`; Windows task
+  `ResearchTerminalNightly` registered: daily 8:59 PM Pacific, wake to run, start when
+  available. Position tab message names both flags. Docs: 01 (Tiingo rule), 02, 03, 04
+  (commands, nightly task, Publishing setup), 05.
+- Verified: 168 tests (new `test_no_private_mode_keeps_prices_drops_position`,
+  `tests/test_publish.py` against a local bare repo: one commit after two runs, no-change
+  run only pushes), ruff and format. Real build with `--no-private`: 2,999 prices,
+  technicals present, position null, robots/_headers present; the normal `data/site` build
+  still has position and no robots/_headers. Hosted build in the browser: all nine tabs
+  render, console clean, Position shows the message. `terminal publish` on a non-clone
+  exits 1 and writes nothing. Task shows Ready, next run 2026-12-04 8:59 PM.
+- Changed the same day (Lue): no second repo. The site goes to an orphan branch
+  `publisher` of this private repo. `publish.py` pushes only `HEAD:refs/heads/publisher`
+  and `ensure_clone` refuses a clone that is not on `publisher` or whose `publisher` shares
+  history with any other branch (a first version only checked for a root commit; the new
+  test showed a branch cut from a one-commit `main` passes that). `data\publish` set up:
+  local clone, origin = the GitHub remote, orphan `publisher`, `core.autocrlf false`. A
+  build into it stages exactly 8 files: index.html, app.js, styles.css, plotly.min.js,
+  data/NFLX.js, data/manifest.js, robots.txt, _headers. Nothing pushed yet. 169 tests.
+- Left (Lue, see 05): `uv run terminal publish` once (first push), connect Cloudflare Pages
+  to the repo with production branch `publisher`, Preview branches: None. Not tested: a
+  real push to GitHub, Cloudflare serving `_headers`, wake from sleep.
+
+## 2026-12-04: Spiky valuation charts use a log axis (`v0.2`)
+
+- Asked: the P/FCF (TTM) card's early ~2,000x points squash the 10Y/All chart (05 §B);
+  replace the quartile-fence clip with a log y-axis when a window is spiky, so nothing is
+  hidden.
+- Done (`app.js`): `isSpiky(vals)` replaces `clipRange`. Needs 8+ sorted values, all
+  positive; fence q3 + 3 IQR (q1/q3 at `floor(n*0.25)` / `floor(n*0.75)`); spiky when the
+  peak is more than `SPIKE_RATIO` 1.2x the largest value inside the fence (otherwise
+  linear as before; P/E 10Y's peak is 1.10x, so it stays linear). A quartile-fence clip
+  was built first and replaced the same day when Lue chose log. Spiky cards set `yaxis.type = "log"` and autorange; ticks are 1-2-5
+  multiples with thousands separators (`20x`, `100x`, `1,000x`), no minor labels. The sub
+  line appends ` · log scale`; the expanded dialog shows it too. No fixed range, margin
+  override or clip annotation. Median shape and real-value hover text stay the same.
+  Decision 65.
+- Before/after (rendered y ranges): linear P/FCF 5Y `[-80.6, 1940.5]` and 10Y/All
+  `[-90.9, 2137.1]`; now log autorange with every point visible (data spans
+  20.5x-1,839x and 20.5x-2,025.7x). P/E 10Y stayed linear `[-5.1, 398.9]`; P/S and
+  EV/EBITDA stayed linear on every range (max 14.3x / 78.1x). P/FCF 1Y/3Y stayed linear
+  (max 48.8x / 76.6x).
+- Spike data (export): 136 trading days above the 10Y fence, 131 above the old 407x range
+  top, from 2021-01-20 to 2022-10-19; max 2,025.7x on 2021-11-17, basis 2021Q3 with TTM FCF
+  $151.25M. First date basis 2020Q3, TTM FCF $645.47M; last date basis 2022Q2, TTM FCF
+  $160.21M. The spike is real: tiny positive TTM FCF, not a bad multiple. Lead spot-check:
+  quarterly FCF (operating cash flow - capex) 2020Q4 -286.0M + 2021Q1 696.3M + 2021Q2
+  -174.0M + 2021Q3 -84.9M = 151.25M; market cap $306.39B / 151.25M = 2,025.7x.
+- Verified: site build; 169 tests; ruff; all nine tabs console clean. Four cards ×
+  1Y/3Y/5Y/10Y/All: P/FCF is log at 5Y/10Y/All and linear at 1Y/3Y; P/E, P/S and EV/EBITDA
+  are linear everywhere. P/FCF 10Y card and dialog both show ` · log scale`; log ticks are
+  20x, 50x, 100x, 200x, 500x, 1,000x, 2,000x; hover 2021-11-17 `2025.7x`/2021Q3 and
+  2026-12-04 `20.9x`/2026Q3. Median 57.9x renders at y=532.5 in the card (between 50x
+  y=538.4 and 100x y=508.5) and y=498.8 in the dialog (between y=511.7 and y=448.7),
+  matching the log interpolation. A real Reset zoom click restores the full x range and
+  keeps log y; near-start and near-end zooms keep y; a theme re-render resets zoom cleanly.
+  Light/dark card/dialog screenshots: `data/screens/pfcf_10y_*.png`.
+- Left: double-click could not be exercised with the browser tool (no chart ref; a
+  synthetic dblclick did not reset Plotly); Reset zoom is verified. No other follow-up:
+  05 §B's log option is done.
+
 ## 2026-12-04: OpenCode agents rebalanced: less on Opus (`v0.2`)
 
 - Asked: Opus was doing too much; keep it on what needs judgment, move the rest to

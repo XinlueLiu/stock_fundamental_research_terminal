@@ -397,6 +397,7 @@ function chartCard(spec) {
 function expandChart(spec) {
   const dlg = $("#expand"), segEl = $("#expand-range"), rg = specRange(spec), rng = rg.get();
   $("#expand-title").textContent = specTitle(spec, rng);
+  $("#expand-sub").textContent = (typeof spec.sub === "function" ? spec.sub(rng) : spec.sub) || "";
   segEl.replaceChildren(...(spec.ranges || RANGES).map((r) => h("button", {
     "aria-pressed": r === rng ? "true" : "false",
     onclick: () => { rg.set(r); refresh(); expandChart(spec); },
@@ -558,6 +559,17 @@ function renderFinancials() {
 }
 
 // ---- valuation -------------------------------------------------------------------------
+// A quartile fence (Tukey "far out": q3 + 3 IQR) catches a whole cluster of outliers (e.g.
+// a year of near-zero TTM FCF), where a percentile cap sits inside the cluster. Spiky charts
+// go log, so no data is hidden. A peak less than 1.2x the largest value inside the fence
+// barely stretches a linear axis, so it stays linear (P/E 10Y: peak 1.10x, linear).
+const SPIKE_RATIO = 1.2;
+function isSpiky(vals) {
+  if (vals.length < 8 || vals.some((v) => v <= 0)) return false; // log needs positive values
+  const q1 = vals[Math.floor(vals.length * 0.25)], q3 = vals[Math.floor(vals.length * 0.75)];
+  const fence = q3 + 3 * (q3 - q1), peak = vals[vals.length - 1];
+  return peak > SPIKE_RATIO * vals.filter((v) => v <= fence).pop();
+}
 function renderValuation() {
   const root = $("#tab-valuation"); root.replaceChildren();
   const panel = adjPanel();
@@ -573,22 +585,34 @@ function renderValuation() {
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   root.append(grid);
   for (const [k, title] of [["pe_ttm", "P/E (TTM)"], ["p_fcf_ttm", "P/FCF (TTM)"], ["ps_ttm", "P/S (TTM)"], ["ev_ebitda_ttm", "EV/EBITDA (TTM)"]]) {
+    // One window read for the sub line and the draw, so the label and the axis agree.
+    const valWindow = (rng) => {
+      const idx = windowIdx(rng), ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
+      return { idx, ys, vals, spiky: isSpiky(vals) };
+    };
     grid.append(chartCard({
       id: `val:${k}`, title,
       sub: (rng) => {
-        const ys = windowIdx(rng).map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
-        return `current ${fmtX(ys.filter(isNum).pop())} · median ${fmtX(vals.length ? vals[Math.floor(vals.length / 2)] : null)} over ${rng === "1D" ? "1M" : rng}`;
+        const { ys, vals, spiky } = valWindow(rng);
+        const cur = ys.filter(isNum).pop(), med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
+        return `current ${fmtX(cur)} · median ${fmtX(med)} over ${rng === "1D" ? "1M" : rng}${spiky ? " · log scale" : ""}`;
       },
       draw: (el, rng) => {
-        const idx = windowIdx(rng), ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
+        const { idx, ys, vals, spiky } = valWindow(rng);
         const med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
-        const lay = { yaxis: { ticksuffix: "x", gridcolor: css("line") }, shapes: [], annotations: [] };
-        if (vals.length > 20) {
-          const p98 = vals[Math.floor(vals.length * 0.98)], p2 = vals[Math.floor(vals.length * 0.02)];
-          if (vals[vals.length - 1] > 1.5 * p98) {
-            lay.yaxis.range = [Math.min(0, p2), p98 * 1.15];
-            lay.annotations.push({ text: `axis clipped; peak ${vals[vals.length - 1].toFixed(0)}x`, xref: "paper", yref: "paper", x: 1, y: 1, showarrow: false, font: { size: 10, color: css("muted") }, xanchor: "right" });
+        const lay = { yaxis: { ticksuffix: "x", gridcolor: css("line") }, shapes: [] };
+        if (spiky) {
+          // 1-2-5 multiples read well on a log axis; explicit ticks have no minor labels.
+          const ticks = [];
+          for (let e = Math.floor(Math.log10(vals[0])); e <= Math.ceil(Math.log10(vals[vals.length - 1])); e++) {
+            for (const m of [1, 2, 5]) ticks.push(m * 10 ** e);
           }
+          if (ticks.length < 2) { ticks.length = 0; ticks.push(vals[0], vals[vals.length - 1]); }
+          lay.yaxis.type = "log";
+          lay.yaxis.tickmode = "array";
+          lay.yaxis.ticksuffix = "";
+          lay.yaxis.tickvals = ticks;
+          lay.yaxis.ticktext = ticks.map((v) => `${v.toLocaleString("en-US")}x`);
         }
         if (isNum(med)) lay.shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: med, y1: med, line: { dash: "dot", color: css("grey") } });
         plot(el, [{ type: "scatter", mode: "lines", x: idx.map((i) => dates[i]), y: ys, line: { color: css("accent") },
@@ -1070,7 +1094,7 @@ function renderOperations() {
 // ---- position (Phase 5): card, tranches, debates, calendar, tax, portfolio ---------------
 function renderPosition() {
   const root = $("#tab-position"), V = D.position; root.replaceChildren();
-  if (!V) { root.append(h("div", { class: "empty" }, "Position data is private and is left out of a publishable export (--no-prices).")); return; }
+  if (!V) { root.append(h("div", { class: "empty" }, "Position data is private and stays on your PC: it is left out of any export that leaves it (--no-prices, --no-private).")); return; }
   const grid = h("div", { class: "grid" }); root.append(grid);
   const c = V.card;
   const card = h("div", { class: "card" }, h("h3", {}, "Position card"));

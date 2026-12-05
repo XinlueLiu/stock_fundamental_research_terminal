@@ -59,16 +59,19 @@ Lue reopens them:
 
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.
-- **Valuation P/FCF early spikes**: the ~1,800x points still squash the axis; the clipping
-  rule does not trigger for that shape.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).
   (The price cross-check against MarketWatch is done; see 06.)
 - **Shareholder letters**: Ex.99 documents are archived but not parsed (e.g. the 2025Q4
   "325M members" figure is letter text only).
 - **More companies** after the NFLX merge, plus the manual path for non-SEC names
   (TCEHY, CNSWF).
-- **Hosting** for a `--no-prices` public site: not chosen. The daily `terminal update`
-  (about 3:00 PM Pacific, weekdays) should run on the host; until then Lue runs it by hand.
+- **Hosted copy, Lue's one-time setup** (decision 66; code, the nightly task and the
+  `data\publish` clone on the orphan `publisher` branch are done): run
+  `uv run terminal publish` once (first push), connect a Cloudflare Pages project to this
+  repo with production branch `publisher`, and set Preview branches to None (04,
+  Publishing). Also check Windows power options: "Allow wake timers" must be on for the
+  8:59 PM task to wake the PC.
+- **Public site for other people** (`--no-prices`, or a price licence): not chosen.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)
 
