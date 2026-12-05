@@ -8,7 +8,7 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 
 | Branch | Role | State |
 |---|---|---|
-| `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.3`'s `b188c5f` on 2026-12-04 (site redesign through Company and Operations) |
+| `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.3`'s `1f35b05` on 2026-12-05 (header timestamp, Reset in the title row, instant legend clicks, 2Y default, term explanations; decisions 81-85) |
 | `v0.1` | release 0.1, kept | everything through the framework gaps (`d1eb3c0`) |
 | `v0.2` | release 0.2, kept | = `main`: site work, log axis, hosted copy (`a7dbf46`) |
 | `v0.3` | development: **all new work goes here** | branched from `main` on 2026-12-04 |

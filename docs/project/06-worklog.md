@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-05: `main` = `v0.3` (`1f35b05`), both pushed
+
+- Asked (Lue): push `v0.3` and `main`.
+- Done: `v0.3` pushed (`2186d40..1f35b05`); `main` fast-forwarded `b188c5f..1f35b05` (10
+  commits, no force) and pushed. The nightly job (04:59 UTC) builds the hosted site from
+  `main`, so tonight's run publishes decisions 81-85; Actions > Nightly site > Run workflow
+  publishes it now.
+
 ## 2026-12-05: Clearer term explanations (`v0.3`)
 
 - Asked (Lue): the Margins box ("Operating, net and FCF = each ÷ revenue") is not clear:
