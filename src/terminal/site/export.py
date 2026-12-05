@@ -15,7 +15,7 @@ import json
 import math
 import shutil
 from dataclasses import asdict, is_dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from terminal import pipeline
@@ -24,7 +24,7 @@ from terminal.config import Paths
 from terminal.metrics import growth, valuation
 from terminal.metrics.series import Store, view_series
 from terminal.normalize.concepts import PER_SHARE, UNITS, label
-from terminal.prices.store import adjusted, load_bars, load_treasury
+from terminal.prices.store import adjusted, load_bars
 
 STATIC = Path(__file__).parent / "static"
 VIEW_KEYS = ("quarterly", "ttm", "annual")
@@ -110,10 +110,6 @@ def company_data(ctx: pipeline.Context) -> dict:
         b = bars[d]
         k = b.close / c if c else 1.0
         prices.append([d.isoformat(), _r(c, 4), _r(b.open / k, 4) if b.open else None])
-    tre = load_treasury(conn)
-    if adj:
-        since = adj[0][0] - timedelta(days=400)
-        tre = [(d, v) for d, v in tre if d >= since]
     h = valuation.history(conn, t) if adj else []
     hist = {
         "reported": {
@@ -135,7 +131,6 @@ def company_data(ctx: pipeline.Context) -> dict:
         "series": series,
         "prices": prices,
         "price_source": "Tiingo (personal use only; do not publish)" if prices else None,
-        "treasury": [[d.isoformat(), _r(v, 3)] for d, v in tre],
         "valuation": hist,
         "snapshot": snap,
         **_adjustments(ctx, store, metrics),

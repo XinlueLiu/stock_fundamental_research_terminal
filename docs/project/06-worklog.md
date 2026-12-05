@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Overview: 10-year Treasury chart removed (`v0.3`)
+
+- Asked (Lue): the Overview's separate 10-year Treasury chart is not needed; Valuation's
+  "SBC-adjusted FCF yield vs 10-year Treasury" is enough. (Lue also thought that chart
+  showed a 5-year yield: it is DGS10, every one of 2,927 points equals FRED DGS10 on the
+  same day, e.g. 0.52% on 2020-08-04; it opens on the 5Y range.)
+- Done: the `ov:treasury` card is gone from `renderOverview()`; the Metrics panel keeps the
+  10-year Treasury and yield-minus-Treasury rows. The export's raw `treasury` series, read
+  only by that card, is no longer written (`export.py`; site 2.0 MB to 1.9 MB). Valuation,
+  Framework and Scenarios use their own Treasury fields, unchanged. 02 and README updated.
+- Verified: site build; 171 tests; ruff and format clean; in the browser Overview has the
+  price chart and Metrics only, Valuation's spread chart still draws both lines (5Y: 1,255
+  points, last Treasury 5.08%), every tab draws and the console is clean.
+
 ## 2026-12-04: nightly hosted-site job on GitHub Actions, from `main` (`v0.3`)
 
 - Asked (Lue): the site must update every night from `main` with the PC off.

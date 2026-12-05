@@ -454,21 +454,6 @@ function renderOverview() {
       },
     }));
   } else left.append(h("div", { class: "empty" }, "Prices appear once loaded: uv run terminal prices ", D.ticker));
-  const tre = D.treasury.map((p) => [parseD(p[0]), p[1]]);
-  if (tre.length) {
-    left.append(chartCard({
-      id: "ov:treasury", title: "10-year Treasury (FRED DGS10)", def: "5Y", style: "margin-top:16px",
-      sub: (rng) => {
-        const w = windowPts(tre, rng), last = w[w.length - 1], bp = (last[1] - w[0][1]) * 100;
-        return `${last[1].toFixed(2)}% on ${iso(last[0])}, ${bp >= 0 ? "+" : ""}${bp.toFixed(0)} bp over ${rng}`;
-      },
-      draw: (el, rng) => {
-        const w = windowPts(tre, rng);
-        plot(el, [{ type: "scatter", mode: "lines", x: w.map((p) => p[0]), y: w.map((p) => p[1]), line: { color: css("grey"), width: 2 },
-          hovertemplate: "%{y:.2f}%<extra></extra>" }], { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
-      },
-    }));
-  } else left.append(h("div", { class: "empty", style: "margin-top:16px" }, "No 10-year Treasury data yet: uv run terminal treasury"));
 
   const s = snapshotNow();
   if (!s) right.append(h("div", { class: "empty" }, "Valuation metrics need prices."));
