@@ -496,3 +496,14 @@ Each entry: the decision, why, and what would change it.
     `SITE_FRAMEWORK_DROP`); `terminal framework`, the report, DATA_NOTES and 05 keep them.
     The one item with an effect on numbers, the WBD fee's 19% tax rate, stays an open input
     for Lue (05 §A).
+78. **Technicals: tiles, the price chart, one indicator row, reference closed** (Lue, Dec 4):
+    the tab stacked two text-heavy cards, the chart, three indicator cards and four tables.
+    Now four tiles (trend: the three moving-average states and the 50/200 cross; momentum:
+    RSI and MACD vs signal; buy zone: inside / % away, its top and how often the low reached
+    it, entries and expiry on hover; daily move: ATR in dollars and % of price, "under 1 ATR
+    is noise, 2-3 ATR or more means news" on hover), the price chart full width, RSI / MACD
+    / ATR side by side with one-line subtitles, and a closed Reference section (levels,
+    earnings reactions, largest drawdowns). The gaps table is dropped (earnings reactions
+    cover the large gaps); gaps and the framework statement leave the site export and stay
+    in `terminal technicals` and its report. The "timing rules are yours to write" note is
+    gone (decision layer, deferred).

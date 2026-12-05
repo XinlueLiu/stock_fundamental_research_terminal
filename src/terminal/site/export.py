@@ -218,6 +218,9 @@ def _technicals(ctx: pipeline.Context) -> dict | None:
         k: [_r(x, 4) if k != "date" else x for x in v] if k not in ("volume",) else v
         for k, v in t["series"].items()
     }
+    # Kept in `terminal technicals` and its report, not shown on the site (decision 78).
+    for k in ("gaps", "statement"):
+        t.pop(k, None)
     return _plain(t)
 
 

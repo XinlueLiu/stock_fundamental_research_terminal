@@ -967,54 +967,56 @@ function drawTechPrice(el, rng) {
     yaxis2: { domain: [0, 0.18], ticksuffix: "M", gridcolor: css("line") }, legend: { orientation: "h", y: -0.08 } });
 }
 const band = (y, c) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color: css(c), dash: "dot", width: 1 } });
+// Four tiles (trend, momentum, buy zone, daily move), the price chart, the three indicators in
+// one row, and the reference tables closed. Numbers on screen; how each is read on hover.
 function renderTechnicals() {
   const root = $("#tab-technicals"), T = D.technicals; root.replaceChildren();
   if (!T) { root.append(h("div", { class: "empty" }, D.prices.length ? "Re-export with this version to see the technical map." : "The technical map is built from daily prices, which a publishable export (--no-prices) leaves out.")); return; }
   const rng = state.tr, R = T.ranges[rng], Z = T.zone;
   const segEl = h("div", { class: "seg small" }); seg(segEl, Object.fromEntries(TECH_RANGES.map((r) => [r, r])), "tr", "Range");
-  // The framework statement (supplement only) stays in the report; the site shows the map.
   root.append(h("div", { class: "row", style: "margin:0 0 8px" }, segEl));
   // The tab's Range seg and the expanded dialog share state.tr, so changing either changes both.
   const techRange = { get: () => state.tr, set: (r) => { state.tr = r; save(); } };
-  const top = Z.top;
-  const lastClose = T.close, fmt$ = (v) => (isNum(v) ? `$${fmtN(v)}` : "—");
+  const top = Z.top, lastClose = T.close, fmt$ = (v) => (isNum(v) ? `$${fmtN(v)}` : "—");
 
-  // state card
-  const grid = h("div", { class: "grid" }); root.append(grid);
-  const tr = T.trend.map((t) => [t.horizon, `${t.ma}-day`, isNum(t.value) ? fmt$(t.value) : "—", fmtPct(t.close_vs_ma), isNum(t.slope) ? `${fmtPct(t.slope)} over ${t.slope_sessions} sessions` : "—",
-    t.state ? h("span", { class: `pill ${t.state === "up" ? "pass" : t.state === "down" ? "fail" : "flag"}` }, t.state) : "not enough data"]);
-  const zoneTxt = isNum(top) ? `Zone top ${fmt$(top)}: the last close ${fmt$(lastClose)} is ${lastClose <= top ? "inside the zone" : `${fmtPct(top / lastClose - 1)} away`}.` : "No buy zone: needs a base case in scenarios.yaml or a buy tranche price gate in thesis.yaml.";
-  grid.append(h("div", { class: "card" }, h("h3", {}, "Trend and momentum"),
-    table(["Horizon", "Average", "Value", "Close vs avg", "Slope", "State"], tr, [2, 3, 4]),
-    h("p", { class: "sub" }, `50/200-day: ${T.cross_50_200 ? `${T.cross_50_200.kind} cross on ${T.cross_50_200.date}` : "no cross in the data"}. `,
-      `RSI(${T.config.rsi}) ${fmtN(T.rsi, 1)}${T.rsi >= 70 ? " (overbought ≥ 70)" : T.rsi <= 30 ? " (oversold ≤ 30)" : ""}. `,
-      `MACD ${fmtN(T.macd.line, 2)} vs signal ${fmtN(T.macd.signal, 2)} (${T.macd.hist >= 0 ? "above" : "below"}). `,
-      `ATR(${T.config.atr}) ${fmt$(T.atr)} = ${fmtPct(T.atr_pct, 1, false)} of price.`)));
+  // 1. Tiles.
+  const stat = (label, val, sub, cls = "", title = "") => h("div", { class: "tile", title }, h("div", { class: "tlab" }, label),
+    h("div", { class: `tval ${cls}` }, val), sub ? h("div", { class: "tsub" }, sub) : null);
+  const st = T.trend.filter((t) => t.state), same = st.length && st.every((t) => t.state === st[0].state) ? st[0].state : null;
+  const trendVal = same ? `${same[0].toUpperCase()}${same.slice(1)} on all ${st.length}` : st.map((t) => `${t.ma}d ${t.state}`).join(" · ") || "—";
+  const trendHover = T.trend.map((t) => `${t.ma}-day ${fmt$(t.value)}: close ${fmtPct(t.close_vs_ma)}, slope ${fmtPct(t.slope)} over ${t.slope_sessions} sessions, ${t.state || "not enough data"}`).join("\n");
   const zr = T.zone_reach;
-  grid.append(h("div", { class: "card" }, h("h3", {}, "Buy zone (set by fundamentals)"),
-    h("p", { class: "sub" }, zoneTxt, " ", Z.expired ? h("span", { class: "warn" }, `⚠ Expired: an earnings release was filed ${Z.expired}, after the scenarios' as-of ${Z.as_of}. Re-derive the zone.`) : Z.as_of ? `From scenarios.yaml as of ${Z.as_of}; expires at the next earnings release.` : ""),
-    table(["Line", "Price", "vs last close"], [...Z.entries.map((e) => [e.label, fmt$(e.price), fmtPct(e.price / lastClose - 1)]), ...Z.tranches.map((t) => [`Tranche ${t.id} price gate`, fmt$(t.price), fmtPct(t.price / lastClose - 1)])], [1, 2]),
-    zr ? h("p", { class: "note" }, `Last ${T.config.zone_lookback_days} days: the low reached the zone top on ${zr.hits} of ${zr.sessions} sessions${zr.hits ? ` (first ${zr.first}, last ${zr.last})` : ""}; lowest low ${fmt$(zr.low)}.`) : ""));
+  const zoneVal = !isNum(top) ? "—" : Z.expired ? "Expired" : lastClose <= top ? "Inside" : `${fmtPct(top / lastClose - 1)} away`;
+  const zoneHover = [...Z.entries.map((e) => `${e.label}: ${fmt$(e.price)}`), ...Z.tranches.map((t) => `Tranche ${t.id} price gate: ${fmt$(t.price)}`),
+    Z.expired ? `Expired: an earnings release was filed ${Z.expired}, after the scenarios' as-of ${Z.as_of}.` : Z.as_of ? `From scenarios.yaml as of ${Z.as_of}; expires at the next earnings release.` : "No zone: needs a base case in scenarios.yaml."].join("\n");
+  root.append(h("div", { class: "tiles" },
+    stat("Trend", trendVal, T.cross_50_200 ? `50/200-day ${T.cross_50_200.kind} cross ${T.cross_50_200.date}` : "", same === "up" ? "up" : same === "down" ? "down" : "", trendHover),
+    stat("Momentum", `RSI ${fmtN(T.rsi, 1)}`, `MACD ${T.macd.hist >= 0 ? "above" : "below"} signal`, "",
+      `RSI(${T.config.rsi}): below 30 oversold, above 70 overbought.\nMACD ${fmtN(T.macd.line, 2)} vs signal ${fmtN(T.macd.signal, 2)}: above = momentum turning up.`),
+    stat("Buy zone", zoneVal, isNum(top) ? `top ${fmt$(top)}${zr ? ` · reached ${zr.hits} of ${zr.sessions} days` : ""}` : "", Z.expired ? "down" : isNum(top) && lastClose <= top ? "up" : "", zoneHover),
+    stat("Daily move (ATR)", fmt$(T.atr), `${fmtPct(T.atr_pct, 1, false)} of price`, "",
+      `Average true range over ${T.config.atr} sessions: a normal day's swing. Under 1 ATR is noise; 2-3 ATR or more means news.`)));
 
-  // price chart: candles (line for 3Y and 5Y, too many sessions for candles), averages, zone band, levels, volume, volume profile
+  // 2. The price chart: candles (a line for 3Y and 5Y), averages, zone band, levels, volume, volume profile.
+  const grid = h("div", { class: "grid", style: "margin-top:16px" }); root.append(grid);
   grid.append(chartCard({
     id: "tech:price", ranges: TECH_RANGES, range: techRange, style: "grid-column:1/-1", height: "560px",
     title: (r) => { const { R } = techWindow(T, r); return `Price, ${r}: ${fmtPct(R.change)} · range ${fmt$(R.low)} to ${fmt$(R.high)}`; },
-    sub: "Green band: buy zone (15% entry prices). Solid lines: support (green) and resistance (red) from clustered swing points; thicker = more touches. Right: volume by price. Click a legend item to hide it.",
+    sub: "Green band: buy zone · green / red lines: support / resistance (thicker = more touches) · right: volume by price",
     draw: drawTechPrice,
   }));
 
-  // momentum panels
-  grid.append(chartCard({
-    id: "tech:rsi", title: `RSI (${T.config.rsi}, Wilder)`, ranges: TECH_RANGES, range: techRange,
-    sub: "Above 70 overbought, below 30 oversold. Momentum only: it can delay an add, never trigger a sale.",
+  // 3. Indicators, one row.
+  const row = h("div", { class: "grid", style: "grid-column:1/-1;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr))" });
+  grid.append(row);
+  row.append(chartCard({
+    id: "tech:rsi", title: `RSI (${T.config.rsi})`, ranges: TECH_RANGES, range: techRange, sub: "Below 30 oversold · above 70 overbought",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [{ type: "scatter", mode: "lines", x, y: col("rsi"), line: { color: css("accent") }, hovertemplate: "RSI %{y:.1f}<extra></extra>" }],
         { yaxis: { range: [0, 100], gridcolor: css("line") }, shapes: [band(70, "red"), band(30, "green")] }); },
   }));
-  grid.append(chartCard({
-    id: "tech:macd", title: `MACD (${T.config.macd.join(", ")})`, ranges: TECH_RANGES, range: techRange,
-    sub: "MACD line, signal line and histogram (MACD − signal).",
+  row.append(chartCard({
+    id: "tech:macd", title: `MACD (${T.config.macd.join(", ")})`, ranges: TECH_RANGES, range: techRange, sub: "Bars above 0: momentum turning up",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [
         { type: "bar", name: "Histogram", x, y: col("hist"), marker: { color: col("hist").map((v) => css(v >= 0 ? "green" : "red")) }, hovertemplate: "%{y:.2f}<extra>hist</extra>" },
@@ -1022,31 +1024,25 @@ function renderTechnicals() {
         { type: "scatter", mode: "lines", name: "Signal", x, y: col("signal"), line: { color: css("orange") }, hovertemplate: "%{y:.2f}<extra>signal</extra>" }],
       { showlegend: true, yaxis: { gridcolor: css("line") } }); },
   }));
-  grid.append(chartCard({
-    id: "tech:atr", title: `ATR (${T.config.atr}, Wilder)`, ranges: TECH_RANGES, range: techRange,
-    sub: "Average daily range in dollars: the noise to expect around a level.",
+  row.append(chartCard({
+    id: "tech:atr", title: `ATR (${T.config.atr})`, ranges: TECH_RANGES, range: techRange, sub: "A normal day's swing, in dollars",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [{ type: "scatter", mode: "lines", x, y: col("atr"), line: { color: css("grey") }, hovertemplate: "$%{y:.2f}<extra></extra>" }], { yaxis: { tickprefix: "$", gridcolor: css("line") } }); },
   }));
 
-  // tables
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, `Levels, ${rng}`),
-    h("p", { class: "sub" }, `Swing point = the high or low of ${R.pivot_bars} sessions each side; points within ${T.config.level_tolerance_atr} × ATR form one level. Volume node: the level sits in the range's point of control or 70% value area.`),
-    R.levels.length ? table(["Level", "Kind", "Touches", "vs last close", "In buy zone", "Evidence"], R.levels.map((l) => [h("b", {}, fmt$(l.price)), l.kind, l.touches, fmtPct(l.price / lastClose - 1), l.in_zone ? pill("pass") : "no", l.evidence]), [0, 2, 3])
-      : h("div", { class: "empty" }, "No confirmed swing points in this range.")));
+  // 4. Reference, closed: levels (drawn on the chart), earnings reactions, drawdowns.
   const er = T.earnings, ab = er.length ? er.reduce((a, e) => a + Math.abs(e.move), 0) / er.length : null;
-  grid.append(h("div", { class: "card" }, h("h3", {}, "Earnings reactions"),
-    h("p", { class: "sub" }, `Close before the 8-K Item 2.02 filing date → first close after it (catches before-open and after-close releases). Average absolute move ${fmtPct(ab, 1, false)} over ${er.length} releases.`),
-    h("div", { class: "scroll" }, table(["Release", "Move", `Next ${T.config.earnings_follow_sessions} sessions`, "Drop recovered"], er.slice().reverse().map((e) => [e.release, h("span", { class: cls(e.move) }, fmtPct(e.move)), fmtPct(e.follow),
-      e.move < 0 ? (e.recovered ? `yes, ${e.recovered}` : `not within ${T.config.earnings_recovery_sessions} sessions`) : ""]), [1, 2]))));
-  grid.append(h("div", { class: "card" }, h("h3", {}, "Largest drawdowns (closes)"),
-    h("p", { class: "sub" }, T.drawdown_1y ? `Last year: ${fmtPct(T.drawdown_1y.depth)} from ${T.drawdown_1y.peak} to ${T.drawdown_1y.trough}${T.drawdown_1y.recovered ? "" : ", not recovered"}.` : ""),
-    table(["Peak", "Trough", "Depth", "Recovered"], T.drawdowns.map((d) => [`${d.peak} ($${fmtN(d.peak_close)})`, `${d.trough} ($${fmtN(d.trough_close)})`, h("span", { class: "down" }, fmtPct(d.depth)), d.recovered || "not yet"]), [2])));
-  const gs = T.gaps.filter((g) => g.date > R.start || g.filled === null);
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, `Gaps of ${fmtPct(T.config.gap_min, 0, false)} or more (${rng}, plus any still open)`),
-    h("p", { class: "sub" }, "A gap: the session's range does not overlap the prior session's. Filled once price trades back to the prior high (gap up) or prior low (gap down)."),
-    gs.length ? h("div", { class: "scroll" }, table(["Date", "Direction", "Size", "Gap edge", "Filled"], gs.slice().reverse().map((g) => [g.date, g.kind, fmtPct(g.size, 1, false), fmt$(g.edge), g.filled || h("b", {}, "open")]), [2, 3])) : h("div", { class: "empty" }, "None.")));
-  root.append(h("p", { class: "note" }, "Timing rules inside the zone (what counts as confirmation, how to treat an earnings gap into the zone) are yours to write; none are applied here."));
+  root.append(h("details", { class: "details", style: "margin-top:16px" }, h("summary", {}, "Reference: levels, earnings reactions, largest drawdowns"),
+    h("div", { class: "grid", style: "margin-top:12px" },
+      h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, `Levels, ${rng}`),
+        R.levels.length ? table(["Level", "Kind", "Touches", "vs last close", "In buy zone", "Evidence"], R.levels.map((l) => [h("b", {}, fmt$(l.price)), l.kind, l.touches, fmtPct(l.price / lastClose - 1), l.in_zone ? pill("pass") : "no", l.evidence]), [0, 2, 3])
+          : h("div", { class: "empty" }, "No confirmed swing points in this range.")),
+      h("div", { class: "card" }, h("h3", {}, "Earnings reactions"),
+        h("p", { class: "sub" }, `Average move ${fmtPct(ab, 1, false)} over ${er.length} releases`),
+        h("div", { class: "scroll" }, table(["Release", "Move", `Next ${T.config.earnings_follow_sessions} sessions`, "Drop recovered"], er.slice().reverse().map((e) => [e.release, h("span", { class: cls(e.move) }, fmtPct(e.move)), fmtPct(e.follow),
+          e.move < 0 ? (e.recovered ? `yes, ${e.recovered}` : `not within ${T.config.earnings_recovery_sessions} sessions`) : ""]), [1, 2]))),
+      h("div", { class: "card" }, h("h3", {}, "Largest drawdowns (closes)"),
+        table(["Peak", "Trough", "Depth", "Recovered"], T.drawdowns.map((d) => [`${d.peak} ($${fmtN(d.peak_close)})`, `${d.trough} ($${fmtN(d.trough_close)})`, h("span", { class: "down" }, fmtPct(d.depth)), d.recovered || "not yet"]), [2])))));
 }
 
 // ---- company (Phase 5): profile, estimates, insiders, news --------------------------------

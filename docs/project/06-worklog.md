@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Technicals consolidated (`v0.3`)
+
+- Asked (Lue): trend/momentum, buy zone and the price chart are most useful; RSI, MACD, ATR
+  useful (how to use ATR?); levels, earnings reactions, drawdowns less so; gaps doubtful.
+  Lue approved the proposed layout and dropping gaps.
+- Done (`app.js`, `export.py`, decision 78): `renderTechnicals()` rewritten: four tiles with
+  hover detail, the price chart (shorter subtitle), RSI / MACD / ATR in one row, closed
+  Reference (levels, earnings reactions, drawdowns); gaps table and timing note gone. The
+  export drops technicals `gaps` and `statement`; `test_site` now asserts the report-only
+  keys (technicals and framework) stay out of the site.
+- Checked: tiles "Down on all 3" (death cross 2025-12-05), "RSI 36.4 · MACD above signal",
+  "Inside · top $70.90 · reached 58 of 251 days", "ATR $1.93 · 3.3% of price", the same
+  values the old cards showed; indicators 370px each in one row; Reference holds 8 levels,
+  13 earnings reactions, 5 drawdowns; `terminal technicals NFLX` still writes the map with
+  gaps; console clean. 171 tests, ruff and format clean.
+
 ## 2026-12-04: Technicals: two intro notes removed (`v0.3`)
 
 - Asked (Lue): delete the "Technicals are a supplement only (framework 7.3) ..." statement

@@ -48,7 +48,9 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert d["framework"]["trend"]["status"] == "met"
     T = d["technicals"]
     assert set(T["ranges"]) == {"1M", "6M", "1Y", "2Y", "3Y", "5Y"} and T["series"]["date"]
-    assert T["statement"].startswith("Technicals are a supplement only")
+    # report-only parts stay out of the site (decisions 72, 77, 78)
+    assert not {"statement", "gaps"} & set(T)
+    assert not {"spread", "not_verified", "manual_kpis"} & set(d["framework"])
     m = _load(out / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
     assert m["tickers"] == ["NFLX"] and m["prices"] is True
 
