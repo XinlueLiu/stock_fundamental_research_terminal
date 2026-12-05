@@ -33,16 +33,25 @@ for site checks is part of the desktop app.
 
 ## 2. Code
 
-The repo is private, so git needs a GitHub login first.
+The repo is private, so git needs a GitHub login first. Clone it **outside** folders that
+iCloud syncs (`~/Documents`, `~/Desktop` when "Desktop & Documents" is on): iCloud marks
+files hidden, evicts them ("dataless") and makes "name 2" conflict copies. Python 3.13 on
+macOS skips a hidden `.pth` file, so the editable install breaks with
+`ModuleNotFoundError: No module named 'terminal'` (seen 2026-12-04 in `~/Documents`).
 
 ```bash
 gh auth login        # GitHub.com -> HTTPS -> log in with a web browser
-cd ~
+mkdir -p ~/code && cd ~/code
 git clone https://github.com/XinlueLiu/stock_fundamental_research_terminal.git
 cd stock_fundamental_research_terminal
 git checkout v0.3    # the development branch; main = the published site
 uv sync              # creates .venv with Python 3.13 and the locked dependencies
+ls -lO .venv/lib/python3.13/site-packages/*.pth   # must not say "hidden"
 ```
+
+If the `.pth` file is still flagged hidden: `chflags nohidden
+.venv/lib/python3.13/site-packages/*.pth`. Never `pip install terminal`: that is an
+unrelated PyPI package; `uv sync` installs this project and `uv run ...` runs it.
 
 ## 3. Environment variables
 

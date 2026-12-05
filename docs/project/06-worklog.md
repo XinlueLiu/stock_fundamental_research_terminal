@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Mac setup: iCloud breaks the editable install (`v0.3`)
+
+- Seen (Lue's Mac): `uv run terminal` -> `ModuleNotFoundError: No module named 'terminal'`
+  with the repo in `~/Documents`. `ls -lO` showed `terminal.pth` flagged `hidden` and an
+  iCloud conflict copy `terminal 2.pth` (`hidden,compressed,dataless`): Python 3.13 on
+  macOS skips hidden `.pth` files, so `src/` was never on the path.
+- Fix given: fresh clone into `~/code` (outside iCloud), `uv sync`, check the flag,
+  `chflags nohidden` if needed. 08-mac-setup.md now clones into `~/code` and explains why.
+
 ## 2026-12-04: Mac migration guide (`v0.3`)
 
 - Asked (Lue): a complete guide to move to a Mac: setup commands, OpenCode settings, and a
