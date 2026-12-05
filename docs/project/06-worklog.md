@@ -26,16 +26,23 @@ lives, what is left.
   Exclude switches are applied first, so the row matches the bars. `expandChart()` now
   clears the previous row before redrawing, because the dialog reuses one plot area and a
   chart with no row would otherwise inherit the last one's.
+- Follow-up asked: in the expanded chart the figures sat small at the bottom left and the
+  grey "1Y CAGR" text was hard to read in either theme. The row is now a growth band: one
+  cell per span, label above value, equal columns, a hairline above; the same markup in the
+  card and the dialog, with the type scale growing there (labels 11.5 → 13px, values 16 →
+  20px). Labels use a new `--soft` ink (#3d4653 light, #b7c1cf dark) instead of `--muted`.
+  The Plotly legend above the band is sized from the chart's own height (12px in a card,
+  15px in the dialog), so the key and the band read as one block in both places.
 - Checked against the data: revenue TTM 2026Q3 $49,734.6M vs 2025Q3 = +14.65%, vs 2024Q3 =
   +15.03%, vs 2023Q3 = +14.95%, vs 2021Q3 = +11.68%, vs 2016Q3 = +19.79%; annual FY2026 1Y
   +15.9%, 2Y +15.8%; quarterly view 1Y +11.8%, 2Y +14.5%; diluted shares −3.3% / −2.1% at
   1Y/2Y and red; FCF 10Y shows "—" because 2016Q3 FCF was −$1.22B; with the WBD fee excluded,
   net income 1Y falls 41.6% → 19.8% and EPS 44.4% → 22.4% while revenue does not move.
-- Verified in the browser: all 16 Financials cards (five values per row where the history
-  reaches, one line, no clipped text), the TTM/annual/quarterly views, the FCF and owner-EPS
-  modes, the expanded dialog (row present, still one row after a range change, no stale row
-  when opening Dividends or Margins next), dark and light theme, console clean on all nine
-  tabs. 165 tests, ruff clean.
+- Verified in the browser: all 16 Financials cards (a full band where the history reaches, no
+  clipped labels down to the 460px card), the TTM/annual/quarterly views, the FCF and
+  owner-EPS modes, the expanded dialog (band present and larger, one band after a range
+  change, no stale band when opening Dividends or Margins next), dark and light theme,
+  console clean on all nine tabs. 165 tests, ruff clean.
 - Left: CAGR is not on the Valuation, Overview or Operations charts (not asked).
 
 ## 2026-12-04: zoom changes dates only, clamped to the data (`v0.2`)

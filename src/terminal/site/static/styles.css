@@ -2,6 +2,7 @@
   --bg: #f6f7f9;
   --panel: #ffffff;
   --ink: #1b1f24;
+  --soft: #3d4653;
   --muted: #69717d;
   --line: #e3e6ea;
   --accent: #2f6fdf;
@@ -15,12 +16,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1216; --panel: #171b21; --ink: #e6e9ee; --muted: #98a1ad; --line: #2a3039;
+    --bg: #0f1216; --panel: #171b21; --ink: #e6e9ee; --soft: #b7c1cf; --muted: #98a1ad; --line: #2a3039;
     --accent: #6b9cff; --chip: #222831; --shadow: none; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1216; --panel: #171b21; --ink: #e6e9ee; --muted: #98a1ad; --line: #2a3039;
+  --bg: #0f1216; --panel: #171b21; --ink: #e6e9ee; --soft: #b7c1cf; --muted: #98a1ad; --line: #2a3039;
   --accent: #6b9cff; --chip: #222831; --shadow: none; color-scheme: dark;
 }
 
@@ -101,9 +102,15 @@ main { padding: 16px 24px 40px; max-width: 1500px; margin: 0 auto; }
 .plotwrap.zoomed .zoomback { opacity: 1; color: var(--ink); border-color: var(--accent); }
 .zoomback:hover { opacity: 1; color: var(--ink); border-color: var(--accent); }
 .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
-/* CAGR under the financial bar charts: annualized N-year growth, green up / red down */
-.cagr { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
-.cagr b { font-weight: 600; }
+/* CAGR strip under the financial charts: one cell per span, label above value, equal columns.
+   Identical markup in the card and the expanded dialog; only the type scale grows there. */
+.cagr { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 4px 14px;
+  margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--line); }
+.cagr .clab { display: block; font-size: 11.5px; color: var(--soft); white-space: nowrap; }
+.cagr b { display: block; margin-top: 1px; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+#expand .cagr { gap: 6px 20px; margin-top: 14px; padding-top: 12px; }
+#expand .cagr .clab { font-size: 13px; }
+#expand .cagr b { font-size: 20px; }
 .empty { color: var(--muted); padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
 .warn { color: var(--orange); }
 h2 { font-size: 15px; margin: 22px 0 10px; }

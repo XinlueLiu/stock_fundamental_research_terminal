@@ -259,6 +259,9 @@ function plot(el, traces, lay) {
   z.base = Object.fromEntries(Object.keys(full).filter((k) => AXIS.test(k))
     .map((ax) => [ax, Array.isArray(full[ax].range) ? full[ax].range.slice() : null]));
   z.extent = xExtent(traces, full);
+  // The key is text inside the plot, so size it from the chart's own height: 12px in a card,
+  // 15px in the expanded dialog, where 12px under a 600px plot is hard to read.
+  full.legend = { ...full.legend, font: { ...(full.legend.font || {}), size: el.clientHeight > 420 ? 15 : 12 } };
   Plotly.react(el, traces, full, CONFIG).then(() => {
     // el.on exists only once Plotly has drawn the chart (Plotly docs: events).
     if (!z.listening) { el.on("plotly_relayout", () => constrainZoom(el)); z.listening = true; }
@@ -337,10 +340,11 @@ function cagrRow(metric) {
     const v = cagr(start, last.v, y);
     // The tooltip names the two periods and the unrounded rate: two neighbouring years can
     // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
-    return h("span", {}, `${y}Y CAGR `, h("b", { class: cls(v),
-      title: isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})` }, fmtPct(v)));
+    return h("div", { class: "citem",
+      title: isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})` },
+    h("span", { class: "clab" }, `${y}Y CAGR`), h("b", { class: cls(v) }, fmtPct(v)));
   }).filter(Boolean);
-  return items.length ? h("p", { class: "cagr" }, items) : null;
+  return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items) : null;
 }
 function addCagrRow(el, metric) {
   const row = cagrRow(metric), wrap = el.closest(".plotwrap");

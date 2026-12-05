@@ -312,3 +312,13 @@ Each entry: the decision, why, and what would change it.
     multi-metric cards (cash vs debt, costs, margins) and Dividends, which has no period
     value, show no row. Exclude switches are applied first, so the row matches the chart
     above it.
+63. **The growth band is a labelled strip, the same in card and dialog** (Lue, Dec 4): the
+    CAGR values under a Financials chart are one band: a cell per span, "3Y CAGR" as a small
+    label above a large value, equal columns, a hairline above the band. The card and the
+    expanded dialog use the same markup and order; only the type scale grows in the dialog
+    (labels 11.5px → 13px, values 16px → 20px), because the same 12.5px line under a 600px
+    chart is hard to read. Labels use a new `--soft` ink instead of `--muted`, which is too
+    faint at that size in both themes; the values stay green/red. The Plotly legend sits
+    directly above the band and is sized from the chart's own height (12px in a card, 15px in
+    the dialog) so the key is never smaller than the strip it explains. A span the history
+    does not reach is absent, so a chart with three spans gets three wider cells, not gaps.
