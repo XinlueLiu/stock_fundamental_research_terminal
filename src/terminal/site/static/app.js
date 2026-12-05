@@ -85,12 +85,6 @@ function windowPts(pts, rng) { // pts: [Date, value][]
 }
 const growth = (a, b) => (isNum(a) && isNum(b) && a > 0 ? b / a - 1 : null);
 const cagr = (a, b, y) => (isNum(a) && isNum(b) && a > 0 && b > 0 && y > 0 ? Math.pow(b / a, 1 / y) - 1 : null);
-function rangeChange(pts, rng) {
-  const w = windowPts(pts, rng);
-  if (w.length < 2) return {};
-  const [d0, v0] = w[0], [d1, v1] = w[w.length - 1], yrs = (d1 - d0) / (365.25 * 864e5);
-  return { change: growth(v0, v1), cagr: yrs >= 1 ? cagr(v0, v1, yrs) : null, start: d0, end: d1, w };
-}
 const fundYears = (rng) => (rng === "All" ? null : RANGE_YEARS[rng] || 1);
 
 // ---- adjustments: Exclude switches (adjustments.yaml; all off = as reported) ---------
@@ -325,30 +319,45 @@ function barWithGrowth(el, rows, metric, color, name) {
   plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
     yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: ".0f", zeroline: true, zerolinecolor: css("line") },
     xaxis: CAT() });
-  addCagrRow(el, metric);
+  addCagrRow(el, metricCagrSpans(metric));
 }
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
 const CAGR_YEARS = [1, 2, 3, 5, 10];
-function cagrRow(metric) {
-  const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
-  if (!last || !isNum(last.v)) return null; // no newest value: the latest period is the anchor
-  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
-  const label = (y) => annual ? `${+last.p.slice(0, 4) - y}FY` : `${+last.p.slice(0, 4) - y}Q${last.p.slice(5)}`;
-  const items = CAGR_YEARS.map((y) => {
-    const start = byP[label(y)], span = `${label(y)} → ${last.p}`;
-    if (!isNum(start)) return null;
-    const v = cagr(start, last.v, y);
-    // The tooltip names the two periods and the unrounded rate: two neighbouring years can
+// One band cell per span the data reaches: [{ y, start, end, span }], span naming both ends.
+function cagrBand(spans) {
+  const items = spans.map(({ y, start, end, span }) => {
+    const v = cagr(start, end, y);
+    // The tooltip names the two ends and the unrounded rate: two neighbouring years can
     // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
     return h("div", { class: "citem",
       title: isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})` },
     h("span", { class: "clab" }, `${y}Y CAGR`), h("b", { class: cls(v) }, fmtPct(v)));
-  }).filter(Boolean);
+  });
   return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items) : null;
 }
-function addCagrRow(el, metric) {
-  const row = cagrRow(metric), wrap = el.closest(".plotwrap");
+function metricCagrSpans(metric) {
+  const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
+  if (!last || !isNum(last.v)) return []; // no newest value: the latest period is the anchor
+  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
+  const label = (y) => annual ? `${+last.p.slice(0, 4) - y}FY` : `${+last.p.slice(0, 4) - y}Q${last.p.slice(5)}`;
+  return CAGR_YEARS.filter((y) => isNum(byP[label(y)]))
+    .map((y) => ({ y, start: byP[label(y)], end: last.v, span: `${label(y)} → ${last.p}` }));
+}
+// Daily closes: the latest close against the last close on or before the same date N years
+// back (the range logic's minusMonths), on the full history.
+function priceCagrSpans(px) {
+  if (px.length < 2) return [];
+  const [d1, c1] = px[px.length - 1], fmt = (d, c) => `${iso(d)} $${fmtN(c)}`;
+  return CAGR_YEARS.map((y) => {
+    const from = minusMonths(d1, 12 * y), before = px.filter((p) => p[0] <= from);
+    if (!before.length) return null; // history does not reach back N years
+    const [d0, c0] = before[before.length - 1];
+    return { y, start: c0, end: c1, span: `${fmt(d0, c0)} → ${fmt(d1, c1)}` };
+  }).filter(Boolean);
+}
+function addCagrRow(el, spans) {
+  const row = cagrBand(spans), wrap = el.closest(".plotwrap");
   if (row && wrap) wrap.after(row); // cards are rebuilt on render; expandChart clears the dialog
 }
 
@@ -440,17 +449,13 @@ function renderOverview() {
   if (px.length) {
     left.append(chartCard({
       id: "ov:price", title: "Price", def: "5Y", tall: true,
-      sub: (rng) => {
-        const rc = rangeChange(px.map((p) => [p[0], p[1]]), rng);
-        return `${fmtPct(rc.change, 2)} from ${rc.start ? iso(rc.start) : "—"}`
-          + (isNum(rc.cagr) ? ` · CAGR ${fmtPct(rc.cagr)}` : "") + " · daily closes, split-adjusted";
-      },
       draw: (el, rng) => {
         const w = windowPts(px, rng), short = ["1D", "1W"].includes(rng);
         plot(el, [{ type: "scatter", mode: short ? "lines+markers" : "lines", x: w.map((p) => (short ? iso(p[0]) : p[0])), y: w.map((p) => p[1]),
           customdata: w.map((p) => p[2]), line: { color: css("accent"), width: 2 },
           hovertemplate: "Close $%{y:,.2f}<br>Open $%{customdata:,.2f}<extra></extra>" }],
         { xaxis: short ? { type: "category", linecolor: css("line") } : { gridcolor: css("line") }, yaxis: { tickprefix: "$", gridcolor: css("line") } });
+        addCagrRow(el, priceCagrSpans(px));
       },
     }));
   } else left.append(h("div", { class: "empty" }, "Prices appear once loaded: uv run terminal prices ", D.ticker));
@@ -512,7 +517,7 @@ function toggleCard(key) {
       plot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
         marker: { color: css(i ? "accent" : "orange") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
       { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
-      addCagrRow(el, metrics[0]); // the primary metric; the second bar is the SBC comparison
+      addCagrRow(el, metricCagrSpans(metrics[0])); // the primary metric; the second bar is the SBC comparison
     },
   });
 }

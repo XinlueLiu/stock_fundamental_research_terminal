@@ -93,7 +93,7 @@ The site has:
   label above a large value, green when up, red when down, "—" when an end is not positive.
   The band is the same in the card and the expanded dialog. The old growth sentence under
   each chart is gone.
-- **Overview**: price and the metrics panel (market cap, EV, P/E, P/S, EV/EBITDA, P/B,
+- **Overview**: price (with its 1Y/2Y/3Y/5Y/10Y CAGR band) and the metrics panel (market cap, EV, P/E, P/S, EV/EBITDA, P/B,
   FCF yield, SBC-adjusted FCF yield, SBC as % of FCF, margins, YoY growth, cash, debt, net
   cash, 10-year Treasury, yield minus Treasury). The Treasury over time is on Valuation,
   against the SBC-adjusted FCF yield.

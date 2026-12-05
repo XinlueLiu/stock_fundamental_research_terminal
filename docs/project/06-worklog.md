@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Overview price chart: CAGR band instead of the range line (`v0.3`)
+
+- Asked (Lue): drop the price card's line ("-3.71% from 2021-12-03 · CAGR -0.8% · daily
+  closes, split-adjusted") and show the 1Y/2Y/3Y/5Y/10Y CAGR band like the other charts.
+- Done (`app.js`): the band is split into `cagrBand(spans)` (the markup, unchanged) and two
+  span sources: `metricCagrSpans(metric)` (the Financials rule, unchanged) and
+  `priceCagrSpans(px)`: the latest close against the last close on or before the same date
+  N years back (`minusMonths`), on the full history, so the card's range does not move it.
+  Tooltips name both dates and closes. The price card has no sub line now; `rangeChange()`,
+  used only by it, is removed.
+- Checked against the data (close $57.98 on 2026-12-04): 1Y vs $103.22 (2025-12-04)
+  -43.83%; 2Y vs $91.106 -20.23%; 3Y vs $45.39 +8.50%; 5Y vs $60.213 (2021-12-03, the 4th
+  was a Saturday) -0.75%; 10Y vs $12.081 (2016-12-02) +16.98%. Same in the card and the
+  dialog; Financials bands unchanged (12 cards); console clean.
+
 ## 2026-12-04: Overview: 10-year Treasury chart removed (`v0.3`)
 
 - Asked (Lue): the Overview's separate 10-year Treasury chart is not needed; Valuation's
