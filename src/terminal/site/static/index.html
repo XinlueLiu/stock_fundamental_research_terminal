@@ -22,14 +22,10 @@
     <button class="theme" id="theme" title="Toggle light / dark">◐</button>
   </header>
 
-  <nav class="controls">
-    <div class="seg" id="range" role="tablist" aria-label="Range"></div>
-    <div class="toggles">
-      <div class="seg small" id="view" aria-label="Fundamentals view"></div>
-    </div>
+  <nav class="tabs">
+    <div class="tablist" id="tabs"></div>
+    <div class="seg small" id="view" aria-label="Fundamentals view"></div>
   </nav>
-
-  <nav class="tabs" id="tabs"></nav>
 
   <main>
     <section id="tab-overview" class="tab"></section>
@@ -43,9 +39,13 @@
     <section id="tab-position" class="tab"></section>
   </main>
 
-  <dialog id="detail">
-    <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
-    <div id="detail-body"></div>
+  <dialog id="expand">
+    <div class="expandhead">
+      <h3 id="expand-title"></h3>
+      <div class="seg small" id="expand-range" aria-label="Range"></div>
+      <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+    </div>
+    <div id="expand-chart" class="chart expand"></div>
   </dialog>
 
   <footer id="footer"></footer>

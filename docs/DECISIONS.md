@@ -277,3 +277,15 @@ Each entry: the decision, why, and what would change it.
     badge is gone from the header, so the site shows no check information at all. The
     checks still run and still blank a failing value on the charts; run `terminal check`
     for the verdict and details. Supersedes the badge part of decision 58.
+60. **Each chart owns its range; click expands it** (Lue, Dec 4): the global range bar is
+    gone and Quarterly / TTM / Annual moved to the right of the tab row. Every chart card
+    has a compact range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; the insider chart
+    starts at 1Y) and remembers its choice for the session; ranges are not in the URL.
+    Clicking a chart (not its controls, a legend item or a zoom drag) opens a large dialog
+    with the same chart and range buttons. Reset zoom and double-click still work there.
+    The header shows the company name and last close only (no change or CAGR). The
+    financial cards lose the "2021Q4 → 2026Q3: …" growth sentence; the bar/line legend
+    names the metric and "YoY %", and the click-for-values-and-provenance dialog is gone.
+    Fundamentals charts still show at least the last year of filings for ranges under a
+    year. Technicals keeps its own range control; its charts, and the Framework, Scenarios
+    and Position charts, do not expand yet.

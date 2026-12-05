@@ -17,7 +17,7 @@ in order. Everything here is kept current (see "Keeping this folder current" bel
 Deeper reference, kept alongside the code (read when you touch that area):
 
 - `docs/BRIEF.md`: the original brief (Phases 0 to 5) Lue wrote.
-- `docs/DECISIONS.md`: every design decision, numbered, with the reason (1 to 59 so far).
+- `docs/DECISIONS.md`: every design decision, numbered, with the reason (1 to 60 so far).
 - `docs/DATA_NOTES.md`: every data quirk found (SEC tags, splits, XBRL concepts, Qualtrim
   definitions).
 - `docs/CHECKS.md`: every check, its tolerance and what a fail or flag means.

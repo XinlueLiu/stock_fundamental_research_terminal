@@ -99,11 +99,16 @@ Key columns:
 
 ## The site (`terminal site` → `data/site/`)
 
-Static files, opened from disk or any static host. URL hash keeps company, tab, range,
-view and the excluded items (`x=`). Global controls: range (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y
-10Y All), Quarterly/TTM/Annual. Overview, Financials and Valuation start with the Exclude switches,
-one per adjustments.yaml item ("WBD termination fee [ ] exclude"), all off = as reported
-(decision 56). Per-share values use convention (a) only (decision 54). Every chart can be
+Static files, opened from disk or any static host. URL hash keeps company, tab, view and
+the excluded items (`x=`); chart ranges are per session. The view toggle
+(Quarterly/TTM/Annual) sits at the right of the tab row. Each chart card owns a compact
+range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; 1Y minimum on the insider chart) and
+keeps it for the session. Clicking a chart card on Overview, Financials, Valuation, Company
+or Operations (not its controls or a zoom drag) opens it large in a dialog with the same
+range buttons; the old click-for-values-and-provenance dialog is gone. Overview,
+Financials and Valuation start with the Exclude switches, one per adjustments.yaml item
+("WBD termination fee [ ] exclude"), all off = as reported (decision 56). Per-share values
+use convention (a) only (decision 54). Every chart can be
 zoomed by dragging. A "Reset zoom" button sits just above its top-right corner, outside the
 plot area (always shown; a no-op until zoomed, highlighted while zoomed). It and double-click
 both return to the opening view: autorange, or the range fixed in the layout, so a clipped

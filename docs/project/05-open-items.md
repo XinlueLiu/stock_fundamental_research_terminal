@@ -57,6 +57,12 @@ Lue reopens them:
 ## B. Next work, not started
 
 
+- **Expand and per-chart ranges on the remaining charts**: Technicals keeps its own range
+  control; the Technicals, Framework, Scenarios and Position charts do not open the large
+  dialog yet. Overview, Financials, Valuation, Company and Operations cards do (decision
+  60).
+- **Valuation P/FCF early spikes**: the ~1,800x points still squash the axis; the clipping
+  rule does not trigger for that shape.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).
   (The price cross-check against MarketWatch is done; see 06.)
 - **Shareholder letters**: Ex.99 documents are archived but not parsed (e.g. the 2025Q4

@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: per-chart ranges, click to expand, header trimmed (`v0.2`)
+
+- Asked (Financials first, then Overview): delete the growth sentence under the revenue
+  chart; drop "click for values and provenance"; make the blue bar / yellow line legible;
+  remove the global range bar; move Quarterly/TTM/Annual onto the tab row; give every chart
+  its own range; clicking a chart should open it large. Header: drop change and CAGR.
+- Done: `chartCard` in `app.js` owns a compact range dropdown (1D…All, 1Y minimum for
+  insiders) and remembers the choice in `chartRanges`; clicking it opens `#expand`, a
+  near-full-screen dialog with the same chart and range buttons. `rangeGrowth` and the
+  provenance dialog/table are gone. Financial bars are named (e.g. "Revenue") with a
+  "YoY %" line in the legend; hover is closest-series only; the card `title` tooltip is
+  gone. The view toggle sits at the right of the tab row; `#range` is removed. Header is
+  name + last close. Migrated: Overview, Financials, Valuation, Company, Operations.
+  Technicals keeps its own range; its charts and Framework/Scenarios/Position do not
+  expand yet (05 B).
+- Verified in the browser: 16 Financials cards, 5 Valuation, 6 Operations, 1 Company;
+  Revenue 1Y shows 4 quarters; the modal opens, changes range and updates the card; no
+  console errors on any tab. 165 tests, ruff clean.
+
 ## 2026-12-04: header date dropped; footer format simplified (`v0.2`)
 
 - Asked: remove "updated on 2026-12-04" from the header (the footer already dates the

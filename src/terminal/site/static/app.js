@@ -19,7 +19,8 @@ const FIN = [
   ["total_costs", "Total costs and expenses", "grey"],
 ];
 
-const state = { t: null, tab: "overview", r: "5Y", v: "ttm", x: "", tr: "1Y", sens: "irr" };
+const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y", sens: "irr" };
+const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "5Y"; not saved
 let D = null; // current company data
 
 // ---- utilities -------------------------------------------------------------------
@@ -181,29 +182,15 @@ function snapshotNow() {
 }
 
 // ---- data access ------------------------------------------------------------------
-function series(metric, view = state.v) {
+function series(metric, view = state.v, rng = "5Y") {
   if (!D.series[metric]) return [];
   let rows = adjRows(metric, view);
-  const y = fundYears(state.r);
+  const y = fundYears(rng);
   if (y !== null) rows = rows.slice(-y * (view === "annual" ? 1 : 4));
   return rows;
 }
-function rangeGrowth(rows, view) {
-  const vals = rows.filter((r) => isNum(r.v));
-  if (vals.length < 2) return { text: "Not enough periods in range for growth." };
-  const f = vals[0], l = vals[vals.length - 1];
-  const yrs = (parseD(l.end) - parseD(f.end)) / (365.25 * 864e5);
-  const parts = [];
-  if (f.v <= 0) parts.push(`Growth not meaningful: ${f.p} starts from a negative or zero base.`);
-  else {
-    parts.push(`${f.p} → ${l.p}: ${fmtPct(growth(f.v, l.v))}`);
-    const c = yrs >= 1 ? cagr(f.v, l.v, yrs) : null;
-    if (isNum(c)) parts.push(`CAGR ${fmtPct(c)}`);
-  }
-  const ly = rows[rows.length - 1]?.yoy;
-  if (isNum(ly)) parts.push(`latest YoY ${fmtPct(ly)} (${view === "annual" ? "vs prior year" : "vs same period a year earlier"})`);
-  return { text: parts.join(" · ") };
-}
+const rangeOf = (id, def = "5Y") => chartRanges[id] || def;
+const setRange = (id, rng) => { chartRanges[id] = rng; };
 const prices = () => D.prices.map((p) => [parseD(p[0]), p[1], p[2]]);
 
 // ---- plotting ----------------------------------------------------------------------
@@ -270,20 +257,66 @@ function plot(el, traces, lay) {
   }).catch((e) => console.error("Chart failed to draw", e));
 }
 
-function barWithGrowth(el, rows, metric, color) {
+function barWithGrowth(el, rows, metric, color, name) {
   const [k, unit] = scale(metric);
   const held = rows.filter((r) => r.held);
   const traces = [
-    { type: "bar", x: rows.map((r) => r.p), y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: unit,
-      marker: { color: css(color) }, hovertemplate: `%{y:,.3f} ${unit}<extra></extra>` },
+    { type: "bar", x: rows.map((r) => r.p), y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
+      marker: { color: css(color) }, hovertemplate: `%{y:,.3f} ${unit}<extra>${name || metric}</extra>` },
     { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y: rows.map((r) => (isNum(r.yoy) ? r.yoy * 100 : null)),
       name: "YoY %", yaxis: "y2", line: { color: css("orange"), width: 2 }, marker: { size: 4 }, hovertemplate: "YoY %{y:+.1f}%<extra></extra>" },
   ];
   if (held.length) traces.push({ type: "scatter", mode: "markers", x: held.map((r) => r.p), y: held.map(() => 0), name: "held",
     marker: { symbol: "x", size: 12, color: css("red") }, text: held.map((r) => r.held), hovertemplate: "held: %{text}<extra></extra>" });
-  plot(el, traces, { yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
+  plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
     yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: ".0f", zeroline: true, zerolinecolor: css("line") },
     xaxis: CAT() });
+}
+
+// ---- chart cards: a range in each card, click to expand ---------------------------------
+// A chart card owns its range (state is per chart, not global). Clicking anywhere on the
+// card except its controls opens the same chart large in the dialog, with range buttons.
+function rangeSelect(id, value, ranges) {
+  const sel = h("select", { class: "rsel", "aria-label": "Range" },
+    ...ranges.map((r) => h("option", { value: r }, r)));
+  sel.value = value;
+  sel.addEventListener("click", (e) => e.stopPropagation());
+  sel.addEventListener("change", (e) => {
+    e.stopPropagation();
+    setRange(id, sel.value);
+    refresh();
+  });
+  return sel;
+}
+const refresh = () => render().catch((e) => console.error("Render failed", e));
+function chartCard(spec) {
+  const rng = rangeOf(spec.id, spec.def);
+  const el = h("div", { class: "chart" + (spec.tall ? " tall" : "") });
+  const sub = typeof spec.sub === "function" ? spec.sub(rng) : spec.sub;
+  const card = h("div", { class: "card chartcard", style: spec.style || null },
+    h("div", { class: "cardhead" }, h("h3", {}, spec.title), rangeSelect(spec.id, rng, spec.ranges || RANGES)),
+    sub ? h("p", { class: "sub" }, sub) : "",
+    spec.extra || "", el, spec.note ? h("p", { class: "note" }, spec.note) : "", spec.after || "");
+  let down = null;
+  card.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("select, button, .seg, a, table, .scroll, .legend, .legendtoggle")) return;
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // a zoom drag, not a click
+    expandChart(spec);
+  });
+  queueMicrotask(() => spec.draw(el, rng));
+  return card;
+}
+function expandChart(spec) {
+  const dlg = $("#expand"), segEl = $("#expand-range");
+  const rng = rangeOf(spec.id, spec.def);
+  $("#expand-title").textContent = spec.title;
+  segEl.replaceChildren(...(spec.ranges || RANGES).map((r) => h("button", {
+    "aria-pressed": r === rng ? "true" : "false",
+    onclick: () => { setRange(spec.id, r); refresh(); expandChart(spec); },
+  }, r)));
+  if (!dlg.open) dlg.showModal();
+  spec.draw($("#expand-chart"), rng);
 }
 
 // ---- header and controls ---------------------------------------------------------------
@@ -295,7 +328,6 @@ function seg(el, options, key, labelText) {
     }, text)));
 }
 function renderControls() {
-  seg($("#range"), Object.fromEntries(RANGES.map((r) => [r, r])), "r");
   seg($("#view"), VIEWS, "v");
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
     role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); render(); },
@@ -305,12 +337,8 @@ function renderControls() {
 function renderHeader() {
   const px = prices(), q = $("#quote");
   const parts = [h("span", { class: "name" }, D.name)];
-  if (px.length) {
-    const rc = rangeChange(px.map((p) => [p[0], p[1]]), state.r), last = px[px.length - 1];
-    parts.push(h("span", { class: "px num" }, `$${fmtN(last[1])}`),
-      h("span", { class: `num ${cls(rc.change)}` }, `${fmtPct(rc.change, 2)} ${state.r}`),
-      isNum(rc.cagr) ? h("span", { class: "num" }, `CAGR ${fmtPct(rc.cagr)}`) : null);
-  } else parts.push(h("span", { class: "note" }, "no prices loaded"));
+  if (px.length) parts.push(h("span", { class: "px num" }, `$${fmtN(px[px.length - 1][1])}`));
+  else parts.push(h("span", { class: "note" }, "no prices loaded"));
   q.replaceChildren(...parts.filter(Boolean));
 }
 
@@ -322,25 +350,36 @@ function renderOverview() {
   root.append(h("div", { class: "cols" }, left, right));
   const px = prices();
   if (px.length) {
-    const rc = rangeChange(px.map((p) => [p[0], p[1]]), state.r);
-    const w = windowPts(px, state.r), el = h("div", { class: "chart tall" });
-    left.append(h("div", { class: "card" }, h("h3", {}, `Price, ${state.r}`),
-      h("p", { class: "sub" }, `${fmtPct(rc.change, 2)} from ${rc.start ? iso(rc.start) : "—"}`
-        + (isNum(rc.cagr) ? ` · CAGR ${fmtPct(rc.cagr)}` : "") + " · daily closes, split-adjusted"), el));
-    const short = ["1D", "1W"].includes(state.r);
-    plot(el, [{ type: "scatter", mode: short ? "lines+markers" : "lines", x: w.map((p) => (short ? iso(p[0]) : p[0])), y: w.map((p) => p[1]),
-      customdata: w.map((p) => p[2]), line: { color: css("accent"), width: 2 },
-      hovertemplate: "Close $%{y:,.2f}<br>Open $%{customdata:,.2f}<extra></extra>" }],
-    { xaxis: short ? { type: "category", linecolor: css("line") } : { gridcolor: css("line") }, yaxis: { tickprefix: "$", gridcolor: css("line") } });
+    left.append(chartCard({
+      id: "ov:price", title: "Price", def: "5Y", tall: true,
+      sub: (rng) => {
+        const rc = rangeChange(px.map((p) => [p[0], p[1]]), rng);
+        return `${fmtPct(rc.change, 2)} from ${rc.start ? iso(rc.start) : "—"}`
+          + (isNum(rc.cagr) ? ` · CAGR ${fmtPct(rc.cagr)}` : "") + " · daily closes, split-adjusted";
+      },
+      draw: (el, rng) => {
+        const w = windowPts(px, rng), short = ["1D", "1W"].includes(rng);
+        plot(el, [{ type: "scatter", mode: short ? "lines+markers" : "lines", x: w.map((p) => (short ? iso(p[0]) : p[0])), y: w.map((p) => p[1]),
+          customdata: w.map((p) => p[2]), line: { color: css("accent"), width: 2 },
+          hovertemplate: "Close $%{y:,.2f}<br>Open $%{customdata:,.2f}<extra></extra>" }],
+        { xaxis: short ? { type: "category", linecolor: css("line") } : { gridcolor: css("line") }, yaxis: { tickprefix: "$", gridcolor: css("line") } });
+      },
+    }));
   } else left.append(h("div", { class: "empty" }, "Prices appear once loaded: uv run terminal prices ", D.ticker));
   const tre = D.treasury.map((p) => [parseD(p[0]), p[1]]);
   if (tre.length) {
-    const w = windowPts(tre, state.r), el = h("div", { class: "chart" });
-    const last = w[w.length - 1], bp = (last[1] - w[0][1]) * 100;
-    left.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "10-year Treasury (FRED DGS10)"),
-      h("p", { class: "sub" }, `${last[1].toFixed(2)}% on ${iso(last[0])}, ${bp >= 0 ? "+" : ""}${bp.toFixed(0)} bp over ${state.r}`), el));
-    plot(el, [{ type: "scatter", mode: "lines", x: w.map((p) => p[0]), y: w.map((p) => p[1]), line: { color: css("grey"), width: 2 },
-      hovertemplate: "%{y:.2f}%<extra></extra>" }], { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
+    left.append(chartCard({
+      id: "ov:treasury", title: "10-year Treasury (FRED DGS10)", def: "5Y", style: "margin-top:16px",
+      sub: (rng) => {
+        const w = windowPts(tre, rng), last = w[w.length - 1], bp = (last[1] - w[0][1]) * 100;
+        return `${last[1].toFixed(2)}% on ${iso(last[0])}, ${bp >= 0 ? "+" : ""}${bp.toFixed(0)} bp over ${rng}`;
+      },
+      draw: (el, rng) => {
+        const w = windowPts(tre, rng);
+        plot(el, [{ type: "scatter", mode: "lines", x: w.map((p) => p[0]), y: w.map((p) => p[1]), line: { color: css("grey"), width: 2 },
+          hovertemplate: "%{y:.2f}%<extra></extra>" }], { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
+      },
+    }));
   } else left.append(h("div", { class: "empty", style: "margin-top:16px" }, "No 10-year Treasury data yet: uv run terminal treasury"));
 
   const s = snapshotNow();
@@ -363,23 +402,15 @@ function renderOverview() {
 }
 
 // ---- financials ------------------------------------------------------------------------
-function provenance(metric, title) {
-  const [k, unit] = scale(metric);
-  const rows = adjRows(metric, state.v);
-  $("#detail-body").replaceChildren(h("h3", {}, `${title}: ${VIEWS[state.v]}, ${adjNote()}`),
-    h("p", { class: "note" }, "Every value with its provenance. Held values failed a check and are excluded everywhere."),
-    h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Period", "End", unit, "YoY", "Status", "Formula / source", "Held or null reason"].map((x, i) => h("th", { class: i === 2 || i === 3 ? "n" : "" }, x)))),
-      h("tbody", {}, rows.slice().reverse().map((r) => h("tr", { class: r.held ? "held" : "" }, h("td", { class: "n" }, r.p), h("td", { class: "n" }, r.end),
-        h("td", { class: "n" }, isNum(r.v) ? fmtN(r.v / k, unit === "$" ? 4 : 2) : "—"), h("td", { class: "n" }, fmtPct(r.yoy)),
-        h("td", {}, r.st ? h("span", { class: `pill ${r.st}` }, r.st) : "—"), h("td", {}, r.f || ""), h("td", {}, r.held || r.null || "")))))));
-  $("#detail").showModal();
-}
 function finCard(metric, title, color) {
-  const rows = series(metric), el = h("div", { class: "chart" });
-  const card = h("div", { class: "card click", title: "Click for values and provenance", onclick: () => provenance(metric, title) },
-    h("h3", {}, title), h("p", { class: "sub" }, rangeGrowth(rows, state.v).text), el);
-  queueMicrotask(() => (rows.length ? barWithGrowth(el, rows, metric, color) : (el.replaceWith(h("div", { class: "empty" }, "Not reported")))));
-  return card;
+  return chartCard({
+    id: `fin:${metric}`, title,
+    draw: (el, rng) => {
+      const rows = series(metric, state.v, rng);
+      if (!rows.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
+    },
+  });
 }
 // Toggle cards (like Qualtrim's FCF chart): one card, several views; "& SBC" puts SBC
 // bars right next to the metric. The choice is kept for the session, not in the URL.
@@ -395,39 +426,39 @@ const TOGGLES = {
 const toggleMode = { "@fcf": "fcf_sbc", "@owner": "owner_sbc" };
 function toggleCard(key) {
   const T = TOGGLES[key], mode = T.modes.find((m) => m[0] === toggleMode[key]) || T.modes[0];
-  const el = h("div", { class: "chart" }), segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
+  const segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
   segEl.replaceChildren(...T.modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
-    onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; render(); } }, label)));
-  const metrics = mode[2], rows0 = series(metrics[0]);
-  const card = h("div", { class: "card click", title: "Click the chart for values and provenance" },
-    h("h3", {}, T.title), segEl, h("p", { class: "sub" }, rangeGrowth(rows0, state.v).text), el, T.note ? h("p", { class: "note" }, T.note) : "");
-  el.onclick = () => provenance(metrics[metrics.length - 1], `${T.title}: ${mode[1]}`);
-  queueMicrotask(() => {
-    if (!rows0.length) { el.replaceWith(h("div", { class: "empty" }, "Not reported")); return; }
-    if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green"); return; }
-    const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
-    plot(el, metrics.map((m, i) => { const rs = series(m); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
-      marker: { color: css(i ? "accent" : "orange") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
-    { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+    onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
+  return chartCard({
+    id: `toggle:${key}`, title: T.title, extra: segEl, note: T.note,
+    draw: (el, rng) => {
+      const metrics = mode[2], rows0 = series(metrics[0], state.v, rng);
+      if (!rows0.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green", mode[1]); return; }
+      const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
+      plot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
+        marker: { color: css(i ? "accent" : "orange") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
+      { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+    },
   });
-  return card;
 }
 function multiCard(title, metrics, kind, pctOf) {
-  const el = h("div", { class: "chart" }), palette = ["accent", "orange", "green", "grey", "red"];
-  const card = h("div", { class: "card" }, h("h3", {}, title), el);
-  queueMicrotask(() => {
-    const base = pctOf ? Object.fromEntries(series(pctOf).map((r) => [r.p, r.v])) : null;
-    const traces = Object.entries(metrics).map(([m, name], i) => {
-      const rows = series(m), k = pctOf ? 1 : 1e6;
-      const y = rows.map((r) => (!isNum(r.v) ? null : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k));
-      return kind === "line"
-        ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y, name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
-        : { type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
-    });
-    plot(el, traces, { showlegend: true, barmode: kind === "stack" ? "stack" : "group", xaxis: CAT(),
-      yaxis: { ticksuffix: pctOf ? "%" : "", gridcolor: css("line"), title: { text: pctOf ? "" : "$M" } } });
+  const palette = ["accent", "orange", "green", "grey", "red"];
+  return chartCard({
+    id: `multi:${title}`, title,
+    draw: (el, rng) => {
+      const base = pctOf ? Object.fromEntries(series(pctOf, state.v, rng).map((r) => [r.p, r.v])) : null;
+      const traces = Object.entries(metrics).map(([m, name], i) => {
+        const rows = series(m, state.v, rng), k = pctOf ? 1 : 1e6;
+        const y = rows.map((r) => (!isNum(r.v) ? null : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k));
+        return kind === "line"
+          ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y, name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
+          : { type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
+      });
+      plot(el, traces, { showlegend: true, barmode: kind === "stack" ? "stack" : "group", xaxis: CAT(),
+        yaxis: { ticksuffix: pctOf ? "%" : "", gridcolor: css("line"), title: { text: pctOf ? "" : "$M" } } });
+    },
   });
-  return card;
 }
 function renderFinancials() {
   const root = $("#tab-financials"), panel = adjPanel();
@@ -446,34 +477,47 @@ function renderValuation() {
   const vh = valuationHistory();
   if (!vh || !vh.date.length) { root.append(h("div", { class: "empty" }, "Historical multiples need prices.")); return; }
   const dates = vh.date.map(parseD), last = dates[dates.length - 1];
-  const rng = state.r === "1D" ? "1M" : state.r;
-  const start = rangeStart(last, rng, dates);
-  const idx = dates.map((d, i) => i).filter((i) => dates[i] >= start);
+  const windowIdx = (rng) => {
+    const start = rangeStart(last, rng === "1D" ? "1M" : rng, dates);
+    return dates.map((d, i) => i).filter((i) => dates[i] >= start);
+  };
   root.append(h("p", { class: "note" }, `Point in time, ${adjNote()}: each day uses the latest quarter already filed that day. A multiple is blank where its denominator is zero or negative.`));
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   root.append(grid);
   for (const [k, title] of [["pe_ttm", "P/E (TTM)"], ["p_fcf_ttm", "P/FCF (TTM)"], ["ps_ttm", "P/S (TTM)"], ["ev_ebitda_ttm", "EV/EBITDA (TTM)"]]) {
-    const ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
-    const med = vals.length ? vals[Math.floor(vals.length / 2)] : null, cur = ys.filter(isNum).pop();
-    const el = h("div", { class: "chart" }), lay = { yaxis: { ticksuffix: "x", gridcolor: css("line") }, shapes: [], annotations: [] };
-    if (vals.length > 20) {
-      const p98 = vals[Math.floor(vals.length * 0.98)], p2 = vals[Math.floor(vals.length * 0.02)];
-      if (vals[vals.length - 1] > 1.5 * p98) {
-        lay.yaxis.range = [Math.min(0, p2), p98 * 1.15];
-        lay.annotations.push({ text: `axis clipped; peak ${vals[vals.length - 1].toFixed(0)}x`, xref: "paper", yref: "paper", x: 1, y: 1, showarrow: false, font: { size: 10, color: css("muted") }, xanchor: "right" });
-      }
-    }
-    if (isNum(med)) lay.shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: med, y1: med, line: { dash: "dot", color: css("grey") } });
-    grid.append(h("div", { class: "card" }, h("h3", {}, `${title}: ${fmtX(cur)}`), h("p", { class: "sub" }, `median ${fmtX(med)} over the range`), el));
-    queueMicrotask(() => plot(el, [{ type: "scatter", mode: "lines", x: idx.map((i) => dates[i]), y: ys, line: { color: css("accent") },
-      customdata: idx.map((i) => vh.basis[i]), hovertemplate: "%{y:.1f}x · basis %{customdata}<extra></extra>" }], lay));
+    grid.append(chartCard({
+      id: `val:${k}`, title,
+      sub: (rng) => {
+        const ys = windowIdx(rng).map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
+        return `current ${fmtX(ys.filter(isNum).pop())} · median ${fmtX(vals.length ? vals[Math.floor(vals.length / 2)] : null)} over ${rng === "1D" ? "1M" : rng}`;
+      },
+      draw: (el, rng) => {
+        const idx = windowIdx(rng), ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
+        const med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
+        const lay = { yaxis: { ticksuffix: "x", gridcolor: css("line") }, shapes: [], annotations: [] };
+        if (vals.length > 20) {
+          const p98 = vals[Math.floor(vals.length * 0.98)], p2 = vals[Math.floor(vals.length * 0.02)];
+          if (vals[vals.length - 1] > 1.5 * p98) {
+            lay.yaxis.range = [Math.min(0, p2), p98 * 1.15];
+            lay.annotations.push({ text: `axis clipped; peak ${vals[vals.length - 1].toFixed(0)}x`, xref: "paper", yref: "paper", x: 1, y: 1, showarrow: false, font: { size: 10, color: css("muted") }, xanchor: "right" });
+          }
+        }
+        if (isNum(med)) lay.shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: med, y1: med, line: { dash: "dot", color: css("grey") } });
+        plot(el, [{ type: "scatter", mode: "lines", x: idx.map((i) => dates[i]), y: ys, line: { color: css("accent") },
+          customdata: idx.map((i) => vh.basis[i]), hovertemplate: "%{y:.1f}x · basis %{customdata}<extra></extra>" }], lay);
+      },
+    }));
   }
-  const el = h("div", { class: "chart tall" });
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "SBC-adjusted FCF yield vs 10-year Treasury (%)"), el));
-  queueMicrotask(() => plot(el, [
-    { type: "scatter", mode: "lines", name: "SBC-adj FCF yield", x: idx.map((i) => dates[i]), y: idx.map((i) => (isNum(vh.sbc_adj_fcf_yield[i]) ? vh.sbc_adj_fcf_yield[i] * 100 : null)), line: { color: css("green") } },
-    { type: "scatter", mode: "lines", name: "10-year Treasury", x: idx.map((i) => dates[i]), y: idx.map((i) => (isNum(vh.treasury_10y[i]) ? vh.treasury_10y[i] * 100 : null)), line: { color: css("grey") } },
-  ], { showlegend: true, yaxis: { ticksuffix: "%", gridcolor: css("line") } }));
+  grid.append(chartCard({
+    id: "val:spread", title: "SBC-adjusted FCF yield vs 10-year Treasury (%)", tall: true, style: "grid-column:1/-1",
+    draw: (el, rng) => {
+      const idx = windowIdx(rng);
+      plot(el, [
+        { type: "scatter", mode: "lines", name: "SBC-adj FCF yield", x: idx.map((i) => dates[i]), y: idx.map((i) => (isNum(vh.sbc_adj_fcf_yield[i]) ? vh.sbc_adj_fcf_yield[i] * 100 : null)), line: { color: css("green") } },
+        { type: "scatter", mode: "lines", name: "10-year Treasury", x: idx.map((i) => dates[i]), y: idx.map((i) => (isNum(vh.treasury_10y[i]) ? vh.treasury_10y[i] * 100 : null)), line: { color: css("grey") } },
+      ], { showlegend: true, yaxis: { ticksuffix: "%", gridcolor: css("line") } });
+    },
+  }));
 }
 
 // ---- framework ---------------------------------------------------------------------------
@@ -794,32 +838,35 @@ function renderCompany() {
   }
 
   // insiders over price
-  const I = C.insiders, S = I.summary, icard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Insider trades (Form 4)"));
-  grid.append(icard);
-  icard.append(h("p", { class: "sub" },
-    `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`,
-    isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "", `). Plus ${S.other_lines} award, exercise, tax and gift lines.`));
+  const I = C.insiders, S = I.summary;
   const om = I.trades.filter((t) => t.code === "P" || t.code === "S");
-  const pts = prices(), win = windowPts(pts.map((p) => [p[0], p[1]]), state.r === "1D" || state.r === "1W" || state.r === "1M" ? "1Y" : state.r);
-  const from = win.length ? win[0][0] : null;
-  const shown = om.filter((t) => !from || parseD(t.date) >= from);
-  const el = h("div", { class: "chart" }); icard.append(el);
-  const sz = (v) => Math.max(6, Math.min(28, Math.sqrt(Math.abs(v || 0) / 1e5)));
-  const mk = (code, name, color) => {
-    const xs = shown.filter((t) => t.code === code);
-    return { type: "scatter", mode: "markers", name, x: xs.map((t) => t.date), y: xs.map((t) => t.price_adj),
-      marker: { color: css(color), size: xs.map((t) => sz(t.value)), opacity: 0.75, line: { width: 0 } },
-      text: xs.map((t) => `${t.insider} (${t.role})<br>${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)} = ${fmtMoney(t.value)}${t.plan_10b5_1 ? "<br>10b5-1 plan" : ""}`),
-      hovertemplate: "%{x}<br>%{text}<extra></extra>" };
-  };
-  const traces = [];
-  if (win.length) traces.push({ type: "scatter", mode: "lines", name: "Close", x: win.map((p) => iso(p[0])), y: win.map((p) => p[1]), line: { color: css("grey"), width: 1.5 }, hoverinfo: "skip" });
-  traces.push(mk("S", "Sales", "red"), mk("P", "Buys", "green"));
-  queueMicrotask(() => plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { tickprefix: "$", gridcolor: css("line") } }));
-  icard.append(h("p", { class: "note" }, (win.length ? "" : "No prices in this export, so trades are shown without the price line. ") +
-    "Prices and shares are on today's share basis (split-adjusted). Marker size scales with dollar value. Range follows the range buttons (1Y minimum)."));
-  icard.append(h("div", { class: "scroll" }, table(["Insider", "Role", "Sold", "Bought", "Last"],
-    S.by_insider.map((b) => [b.insider, b.role, fmtMoney(b.sold_usd), fmtMoney(b.bought_usd), b.last]), [2, 3])));
+  const pts = prices(), sz = (v) => Math.max(6, Math.min(28, Math.sqrt(Math.abs(v || 0) / 1e5)));
+  grid.append(chartCard({
+    id: "co:insider", title: "Insider trades (Form 4)", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
+    style: "grid-column:1/-1",
+    sub: `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
+      + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `). Plus ${S.other_lines} award, exercise, tax and gift lines.`,
+    note: (pts.length ? "" : "No prices in this export, so trades are shown without the price line. ")
+      + "Prices and shares are on today's share basis (split-adjusted). Marker size scales with dollar value. Range is at least 1Y.",
+    draw: (el, rng) => {
+      const win = windowPts(pts.map((p) => [p[0], p[1]]), ["1D", "1W", "1M"].includes(rng) ? "1Y" : rng);
+      const from = win.length ? win[0][0] : null;
+      const shown = om.filter((t) => !from || parseD(t.date) >= from);
+      const mk = (code, name, color) => {
+        const xs = shown.filter((t) => t.code === code);
+        return { type: "scatter", mode: "markers", name, x: xs.map((t) => t.date), y: xs.map((t) => t.price_adj),
+          marker: { color: css(color), size: xs.map((t) => sz(t.value)), opacity: 0.75, line: { width: 0 } },
+          text: xs.map((t) => `${t.insider} (${t.role})<br>${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)} = ${fmtMoney(t.value)}${t.plan_10b5_1 ? "<br>10b5-1 plan" : ""}`),
+          hovertemplate: "%{x}<br>%{text}<extra></extra>" };
+      };
+      const traces = [];
+      if (win.length) traces.push({ type: "scatter", mode: "lines", name: "Close", x: win.map((p) => iso(p[0])), y: win.map((p) => p[1]), line: { color: css("grey"), width: 1.5 }, hoverinfo: "skip" });
+      traces.push(mk("S", "Sales", "red"), mk("P", "Buys", "green"));
+      plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { tickprefix: "$", gridcolor: css("line") } });
+    },
+    after: h("div", { class: "scroll" }, table(["Insider", "Role", "Sold", "Bought", "Last"],
+      S.by_insider.map((b) => [b.insider, b.role, fmtMoney(b.sold_usd), fmtMoney(b.bought_usd), b.last]), [2, 3])),
+  }));
 
   // news
   grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "News"),
@@ -830,9 +877,9 @@ function renderCompany() {
 
 // ---- operations (Phase 6): KPIs read from the archived 10-Q / 10-K XBRL ------------------
 const REGIONS = [["revenue_ucan", "UCAN", "accent"], ["revenue_emea", "EMEA", "orange"], ["revenue_latam", "LATAM", "green"], ["revenue_apac", "APAC", "grey"]];
-function kpiRows(m) {
+function kpiRows(m, rng = "5Y") {
   const rows = (D.kpis || {})[m] || [];
-  const yrs = RANGE_YEARS[state.r];
+  const yrs = RANGE_YEARS[rng];
   if (!yrs || !rows.length) return rows;
   const last = parseD(rows[rows.length - 1].end);
   const from = new Date(Date.UTC(last.getUTCFullYear() - yrs, last.getUTCMonth(), last.getUTCDate()));
@@ -842,46 +889,50 @@ function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
   const K = D.kpis || {};
   if (!Object.keys(K).length) { root.append(h("div", { class: "empty" }, `No operating KPIs yet: run terminal archive ${D.ticker} to download the filings they come from.`)); return; }
-  root.append(h("p", { class: "note" }, "Read from each 10-Q and 10-K's own XBRL (archived locally), not from companyfacts or any aggregator. Hover a bar for the filing it came from. Range follows the range buttons (5Y, 10Y, All)."));
+  root.append(h("p", { class: "note" }, "Read from each 10-Q and 10-K's own XBRL (archived locally), not from companyfacts or any aggregator. Hover a bar for the filing it came from. Each chart has its own range."));
   const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
   const B = (v) => (isNum(v) ? v / 1e9 : null);
   const hover = (r) => `${r.fiscal_period}: $%{y:.3f}B<br>${r.basis === "ytd_diff" ? "year-to-date difference" : r.basis}, ${r.accession}${isNum(r.first_value) ? `<br>first reported ${fmtMoney(r.first_value)}` : ""}<extra></extra>`;
-  const bars = (m, name, color) => {
-    const rs = kpiRows(m);
+  const bars = (m, name, color, rng) => {
+    const rs = kpiRows(m, rng);
     return { type: "bar", name, x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), marker: { color: css(color) }, hovertemplate: rs.map(hover) };
   };
-  const card = (title, sub, traces, lay = {}) => {
-    const el = h("div", { class: "chart" });
-    grid.append(h("div", { class: "card" }, h("h3", {}, title), h("p", { class: "sub" }, sub), el));
-    queueMicrotask(() => plot(el, traces, { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", ticksuffix: "B", gridcolor: css("line") }, ...lay }));
+  const card = (id, title, sub, build, lay = {}) => {
+    grid.append(chartCard({
+      id: `op:${id}`, title, sub,
+      draw: (el, rng) => plot(el, build(rng), { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", ticksuffix: "B", gridcolor: css("line") }, ...lay }),
+    }));
   };
-  if (K.revenue_ucan) card("Revenue by region", "Streaming revenue by region, quarterly (stacked).", REGIONS.map(([m, n, c]) => bars(m, n, c)), { barmode: "stack" });
+  if (K.revenue_ucan) card("region", "Revenue by region", "Streaming revenue by region, quarterly (stacked).", (rng) => REGIONS.map(([m, n, c]) => bars(m, n, c, rng)), { barmode: "stack" });
   if (K.revenue_ucan) {
-    const tot = {}; for (const [m] of REGIONS) for (const r of kpiRows(m)) tot[r.fiscal_period] = (tot[r.fiscal_period] || 0) + r.value;
-    const yoy = REGIONS.map(([m, n, c]) => {
+    const yoy = (rng) => REGIONS.map(([m, n, c]) => {
       const all = (K[m] || []), idx = Object.fromEntries(all.map((r) => [r.fiscal_period, r.value]));
-      const rs = kpiRows(m).filter((r) => isNum(idx[`${+r.fiscal_period.slice(0, 4) - 1}${r.fiscal_period.slice(4)}`]));
+      const rs = kpiRows(m, rng).filter((r) => isNum(idx[`${+r.fiscal_period.slice(0, 4) - 1}${r.fiscal_period.slice(4)}`]));
       return { type: "scatter", mode: "lines+markers", name: n, x: rs.map((r) => r.fiscal_period), y: rs.map((r) => (r.value / idx[`${+r.fiscal_period.slice(0, 4) - 1}${r.fiscal_period.slice(4)}`] - 1) * 100), line: { color: css(c) }, hovertemplate: `${n} %{x}: %{y:.1f}%<extra></extra>` };
     });
-    card("Region growth, year over year", "Each quarter against the same quarter a year earlier.", yoy, { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
+    card("region_growth", "Region growth, year over year", "Each quarter against the same quarter a year earlier.", yoy, { yaxis: { ticksuffix: "%", gridcolor: css("line") } });
   }
-  if (K.content_additions) card("Content: spend vs amortization", "Additions to content assets (Netflix's content budget), cash paid for content (additions minus the change in content liabilities, [derived]) and content amortization (the expense).",
-    [bars("content_additions", "Additions", "orange"), bars("content_payments", "Cash paid", "accent"),
-      (() => { const rs = kpiRows("content_amortization"); return { type: "scatter", mode: "lines+markers", name: "Amortization", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "group" });
+  if (K.content_additions) card("content", "Content: spend vs amortization", "Additions to content assets (Netflix's content budget), cash paid for content (additions minus the change in content liabilities, [derived]) and content amortization (the expense).",
+    (rng) => [bars("content_additions", "Additions", "orange", rng), bars("content_payments", "Cash paid", "accent", rng),
+      (() => { const rs = kpiRows("content_amortization", rng); return { type: "scatter", mode: "lines+markers", name: "Amortization", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "group" });
   if (K.content_additions && K.content_amortization) {
-    const am = Object.fromEntries(K.content_amortization.map((r) => [r.fiscal_period, r.value]));
-    const rs = kpiRows("content_payments").filter((r) => am[r.fiscal_period]);
-    card("Cash content spend / amortization", "Above 1.0: paying cash for content faster than it is expensed (earnings run ahead of cash).",
-      [{ type: "scatter", mode: "lines+markers", name: "ratio", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / am[r.fiscal_period]), line: { color: css("accent") }, hovertemplate: "%{x}: %{y:.2f}x<extra></extra>" }],
+    card("content_ratio", "Cash content spend / amortization", "Above 1.0: paying cash for content faster than it is expensed (earnings run ahead of cash).",
+      (rng) => {
+        const am = Object.fromEntries(K.content_amortization.map((r) => [r.fiscal_period, r.value]));
+        const rs = kpiRows("content_payments", rng).filter((r) => am[r.fiscal_period]);
+        return [{ type: "scatter", mode: "lines+markers", name: "ratio", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / am[r.fiscal_period]), line: { color: css("accent") }, hovertemplate: "%{x}: %{y:.2f}x<extra></extra>" }];
+      },
       { showlegend: false, yaxis: { ticksuffix: "x", gridcolor: css("line") } });
   }
-  if (K.content_obligations) card("Content obligations", "Total content obligations at quarter end: content liabilities on the balance sheet (current, non-current) plus obligations not yet on it.",
-    [bars("content_liabilities_current", "Current liabilities", "orange"), bars("content_liabilities_noncurrent", "Non-current liabilities", "green"), bars("content_obligations_off_bs", "Not on balance sheet", "grey"),
-      (() => { const rs = kpiRows("content_obligations"); return { type: "scatter", mode: "lines+markers", name: "Total", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "stack" });
+  if (K.content_obligations) card("obligations", "Content obligations", "Total content obligations at quarter end: content liabilities on the balance sheet (current, non-current) plus obligations not yet on it.",
+    (rng) => [bars("content_liabilities_current", "Current liabilities", "orange", rng), bars("content_liabilities_noncurrent", "Non-current liabilities", "green", rng), bars("content_obligations_off_bs", "Not on balance sheet", "grey", rng),
+      (() => { const rs = kpiRows("content_obligations", rng); return { type: "scatter", mode: "lines+markers", name: "Total", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => B(r.value)), line: { color: css("red") }, hovertemplate: rs.map(hover) }; })()], { barmode: "stack" });
   if (K.paid_memberships) {
-    const rs = kpiRows("paid_memberships");
-    card("Paid memberships", "At quarter end, as tagged in the filings. Netflix stopped reporting this each quarter after 2024.",
-      [{ type: "bar", name: "Memberships", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / 1e6), marker: { color: css("green") }, hovertemplate: rs.map((r) => `${r.fiscal_period}: %{y:.2f}M<br>${r.accession}<extra></extra>`) }],
+    card("memberships", "Paid memberships", "At quarter end, as tagged in the filings. Netflix stopped reporting this each quarter after 2024.",
+      (rng) => {
+        const rs = kpiRows("paid_memberships", rng);
+        return [{ type: "bar", name: "Memberships", x: rs.map((r) => r.fiscal_period), y: rs.map((r) => r.value / 1e6), marker: { color: css("green") }, hovertemplate: rs.map((r) => `${r.fiscal_period}: %{y:.2f}M<br>${r.accession}<extra></extra>`) }];
+      },
       { showlegend: false, yaxis: { ticksuffix: "M", gridcolor: css("line") } });
   }
 }
@@ -975,7 +1026,6 @@ function boot() {
   restore();
   if (!M.tickers.includes(state.t)) state.t = M.tickers[0];
   if (!TABS[state.tab]) state.tab = "overview";
-  if (!RANGES.includes(state.r)) state.r = "5Y";
   if (!TECH_RANGES.includes(state.tr)) state.tr = "1Y";
   const sel = $("#ticker");
   sel.replaceChildren(...M.tickers.map((t) => h("option", { value: t, selected: t === state.t }, t)));

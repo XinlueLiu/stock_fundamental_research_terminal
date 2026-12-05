@@ -78,13 +78,16 @@ prices. Anything other people can open must be exported with `terminal site --no
 
 The site has:
 
-- **Range** 1D, 1W, 1M, 6M, YTD, 1Y, 5Y, 10Y, All. Price change over the range, and CAGR for
-  ranges of a year or more. Prices are daily closes, so 1D is the last close against the one
-  before it. Fundamentals charts show at least the last year of filings.
-- **Fundamentals view** Quarterly / TTM / Annual, and **Exclude switches** on Overview,
-  Financials and Valuation: one per `adjustments.yaml` item, all off = as reported. Every chart shows YoY growth (a quarter against the same
-  quarter a year earlier, TTM against TTM four quarters back, a year against the prior
-  year) and the change and CAGR across the range.
+- **Ranges are per chart**: each chart card has a compact dropdown (1D, 1W, 1M, 6M, YTD,
+  1Y, 2Y, 3Y, 5Y, 10Y, All) and keeps its own choice for the session. Fundamentals charts
+  show at least the last year of filings. Click a chart card on Overview, Financials,
+  Valuation, Company or Operations (not its controls) to open it large with the same range
+  buttons; Reset zoom and double-click work there too. The header shows the company name
+  and last close only.
+- **Fundamentals view** Quarterly / TTM / Annual, at the right of the tab row, and **Exclude
+  switches** on Overview, Financials and Valuation: one per `adjustments.yaml` item, all off
+  = as reported. Financial charts show YoY growth as a line; the legend names the metric and
+  "YoY %", and the old growth sentence under each chart is gone.
 - **Overview**: price, 10-year Treasury, the metrics panel (market cap, EV, P/E, P/S,
   EV/EBITDA, P/B, FCF yield, SBC-adjusted FCF yield, SBC as % of FCF, margins, YoY growth,
   cash, debt, net cash, yield minus Treasury).
