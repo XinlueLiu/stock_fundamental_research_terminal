@@ -364,4 +364,6 @@ Each entry: the decision, why, and what would change it.
     `ResearchTerminalNightly`, 8:59 PM Pacific, wake to run, catch up after a miss.
     Replaces decision 55. Trade-off: the link is the only protection; if it leaks, Tiingo
     data is being redistributed. Would change if the link is shared (then a login, or
-    `--no-prices`) or if the PC is not on at night (then a small always-on host).
+    `--no-prices`) or if the PC is not on at night (then a small always-on host). The
+    `publisher` commit uses a neutral identity, `terminal-publish`, not Lue's name and
+    email (Lue, Dec 4: nothing on the published side may identify Lue).

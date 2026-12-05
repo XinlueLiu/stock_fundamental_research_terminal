@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: published copy carries no personal identity (`v0.2`)
+
+- Asked (Lue): anyone may open the hosted site, but nothing may reveal Lue's name, email or
+  other private information; the framework and views on stocks are fine. Repo is private.
+- Audit of the 8 served files in `data/publish/` (by explore): no name, email, local path,
+  API key or SEC contact string; `position` null; no lots, holdings, cash or wash sales.
+  Only the `publisher` commit carried Lue's name and email.
+- Done: `publish.py` commits as `IDENTITY` (`terminal-publish`,
+  `terminal-publish@users.noreply.invalid`), author and committer, set through the commit's
+  environment (it outranks git config and any `GIT_AUTHOR_*`). A head commit under another
+  identity is re-made even with no file change, so the next `terminal publish` replaces the
+  old commit. New test `test_published_commit_carries_no_personal_identity`. Decision 66
+  amended; 04 Publishing notes it. Written by the lead (the coder hit its usage limit).
+- Verified: 170 tests, ruff and format clean. Not run against GitHub: the next nightly (or a
+  manual `uv run terminal publish`) does the real replacement.
+- Not changed (Lue did not choose them): `framework.decisions` would be published once
+  `terminal decide` is used; `price_source` says "Tiingo (personal use only; do not
+  publish)" on the hosted copy.
+
 ## 2026-12-04: Hosted copy for Lue: `--no-private`, `terminal publish`, nightly task (`v0.2`)
 
 - Asked: open the site from anywhere through a link, no login, updated daily at 11:59 PM

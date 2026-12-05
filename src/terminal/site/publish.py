@@ -9,19 +9,26 @@ login. `terminal publish` rebuilds the site there with `--no-private` and calls
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
 BRANCH = "publisher"
+# The branch is served from a link anyone may open, so its commit carries no personal git
+# identity: author and committer are set on the commit command, never taken from config.
+IDENTITY = ("terminal-publish", "terminal-publish@users.noreply.invalid")
 
 
 class PublishError(RuntimeError):
     pass
 
 
-def _git(folder: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+def _git(
+    folder: Path, *args: str, check: bool = True, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
     r = subprocess.run(
         ["git", "-C", str(folder), *args],
+        env=None if env is None else {**os.environ, **env},
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -63,12 +70,20 @@ def commit_and_push(folder: Path, message: str) -> bool:
     The branch holds build output only; its history would grow by the 2 MB data file every
     day and is worth nothing (the code branches have the real history), so each run amends
     the single commit. Pushes even when nothing changed, so a failed push is retried the
-    next run. Returns whether there was anything new to commit."""
+    next run. A commit made under another identity is re-made even with no file change, so
+    it leaves the branch on the next run. Returns whether there was anything new to commit."""
     _git(folder, "add", "-A")
     changed = bool(_git(folder, "status", "--porcelain").stdout.strip())
-    if changed:
-        has_head = _git(folder, "rev-parse", "--verify", "-q", "HEAD", check=False).returncode == 0
-        _git(folder, "commit", "-q", *(["--amend"] if has_head else []), "-m", message)
+    head = _git(folder, "log", "-1", "--format=%an|%ae|%cn|%ce", check=False)
+    has_head = head.returncode == 0
+    foreign = has_head and head.stdout.strip() != "|".join(IDENTITY * 2)
+    if changed or foreign:
+        name, email = IDENTITY
+        # The environment outranks git config, and any GIT_AUTHOR_* already set.
+        who = {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email}
+        who |= {"GIT_COMMITTER_NAME": name, "GIT_COMMITTER_EMAIL": email}
+        amend = ["--amend", "--reset-author"] if has_head else []
+        _git(folder, "commit", "-q", *amend, "-m", message, env=who)
     # An explicit refspec: whatever is checked out, only refs/heads/publisher can move.
     _git(folder, "push", "-q", "--force", "origin", f"HEAD:refs/heads/{BRANCH}")
     return changed

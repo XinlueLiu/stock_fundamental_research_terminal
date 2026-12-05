@@ -186,7 +186,9 @@ The repo stays private; only the built site is visible, at the `pages.dev` link.
 force-pushed each run, so it does not grow by the 2 MB data file per day. The push uses an
 explicit refspec (`HEAD:refs/heads/publisher`), and `terminal publish` refuses to run unless
 `data/publish` is on `publisher` and that branch shares no history with any other branch,
-so it can never overwrite a code branch or publish the code checkout.
+so it can never overwrite a code branch or publish the code checkout. The commit's author
+and committer are always `terminal-publish <terminal-publish@users.noreply.invalid>`, never
+your git identity; a commit made under any other identity is re-made on the next run.
 
 Set up on 2026-12-04 (already done on Lue's PC):
 

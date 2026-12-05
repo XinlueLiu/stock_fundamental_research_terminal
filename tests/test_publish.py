@@ -8,7 +8,7 @@ import subprocess
 
 import pytest
 
-from terminal.site.publish import BRANCH, PublishError, commit_and_push, ensure_clone
+from terminal.site.publish import BRANCH, IDENTITY, PublishError, commit_and_push, ensure_clone
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 
@@ -74,3 +74,21 @@ def test_each_run_replaces_the_single_commit(repo):
     assert not commit_and_push(folder, "Site day 3")  # nothing new: push only
     assert _git("log", "--format=%s", BRANCH, cwd=remote).strip() == "Site day 2"
     assert _git("log", "--format=%s", "main", cwd=remote).strip() == "code"  # untouched
+
+
+def test_published_commit_carries_no_personal_identity(repo):
+    """The fixture's GIT_AUTHOR_* / GIT_COMMITTER_* (t@example.com) stand in for the owner's
+    identity, which outranks git config; a commit made under it before this rule must also
+    leave the branch on the next run, even when no file changed."""
+    remote, folder = repo
+    name, email = IDENTITY
+    neutral = f"{name} <{email}>|{name} <{email}>"  # author|committer
+    (folder / "index.html").write_text("day 1", encoding="utf-8")
+    _git("add", "-A", cwd=folder)
+    _git("commit", "-q", "-m", "old, personal", cwd=folder)  # the state before the rule
+    assert not commit_and_push(folder, "Site day 1")  # no file change, but re-made
+    who = "--format=%an <%ae>|%cn <%ce>"
+    assert _git("log", who, BRANCH, cwd=remote).splitlines() == [neutral]
+    (folder / "index.html").write_text("day 2", encoding="utf-8")
+    assert commit_and_push(folder, "Site day 2")
+    assert _git("log", who, BRANCH, cwd=remote).splitlines() == [neutral]
