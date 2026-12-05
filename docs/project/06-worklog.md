@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: OpenCode agents rebalanced: less on Opus (`v0.2`)
+
+- Asked: Opus was doing too much; keep it on what needs judgment, move the rest to
+  DeepSeek, and give Hy4 Flash a job.
+- Done: `lead.md` (Opus medium) now keeps only intent, design decisions, the no-invented-
+  numbers line, the accept gate (diff, spot-check, checklist, commit) and escalations. It
+  reads coder's report instead of redoing the checks, and re-checks itself only when a
+  report looks off or a commit changes a number on the site. `coder.md` (DeepSeek high) now
+  runs the full loop (site build, pytest, ruff, browser checks), drafts the docs and must
+  paste real output rather than "all pass". `.opencode/opencode.jsonc` overrides the
+  built-in `explore` to `opencode/hy4-flash-free#high`; without it explore inherited Opus.
+- Left: confirm DeepSeek can read screenshots in OpenCode; if DeepSeek is rate-limited,
+  switch `coder.md` to hy4 by hand for the duration.
+
 ## 2026-12-04: every chart opens the expand dialog (`v0.2`)
 
 - Asked: make the Technicals, Framework, Scenarios and Position charts open the large dialog
