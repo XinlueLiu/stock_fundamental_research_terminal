@@ -474,3 +474,10 @@ Each entry: the decision, why, and what would change it.
     one-offs step is at most $0.003 in every full year (rounding: filed annual EPS vs the
     sum of quarters); stock pay is the step that moves ($0.03-$0.13 a year). FY2026 (Q4
     pending) leaves this tab; the recent quarters stay in a closed section.
+75. **The "Organic revenue" quality gate is removed** (Lue, Dec 4): it was a placeholder
+    with no formula, no limit and no data (always "n/a: needs an organic growth KPI in
+    manual_kpis.yaml"), and read as if Netflix did not grow organically. Netflix's growth is
+    organic (no material acquisitions); plain revenue growth shows in the Growth trend tile
+    and on Financials. The framework's checklist item on organic growth stays a judgment
+    call; F/X-neutral growth (shareholder-letter text) could return as a real gate once the
+    letters are parsed or entered by hand. Six quality gates remain.

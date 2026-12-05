@@ -332,18 +332,6 @@ def _tail_gates(g, store, fp, basis, nc, oi, bb, fcf, v) -> list[Gate]:
             basis + ", clean FCF",
         )
     )
-    out.append(
-        Gate(
-            "organic_revenue",
-            "Organic revenue",
-            None,
-            None,
-            "",
-            "n/a",
-            "manual",
-            "not computed: needs an organic growth KPI in manual_kpis.yaml",
-        )
-    )
     return out
 
 

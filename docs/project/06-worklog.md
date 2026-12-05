@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: "Organic revenue" gate removed (`v0.3`)
+
+- Asked (Lue): what is "n/a Organic revenue"; doesn't Netflix grow organically?
+- Answer: it was a placeholder gate in `metrics/framework.py` with no formula, limit or
+  data, n/a for every company; Netflix's growth is organic. The only useful "organic"
+  refinement for NFLX is F/X-neutral growth, which is shareholder-letter text.
+- Done (decision 75): the placeholder is deleted; six gates remain (4 pass, 2 fail).
+- Checked: export and Framework show the six gates, tile "4 / 6 pass"; `terminal check
+  NFLX` 1047 pass, 0 fail, 99 flags; 171 tests, ruff and format clean; console clean.
+
 ## 2026-12-04: Framework owner EPS as a bridge chart (`v0.3`)
 
 - Asked (Lue): why owner EPS shows only FY2025 and FY2026; how would people know what it
