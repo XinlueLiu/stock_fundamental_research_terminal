@@ -289,3 +289,12 @@ Each entry: the decision, why, and what would change it.
     Fundamentals charts still show at least the last year of filings for ranges under a
     year. Technicals keeps its own range control; its charts, and the Framework, Scenarios
     and Position charts, do not expand yet.
+61. **Zoom is a date window, not a free box** (Lue, Dec 4): dragging, the wheel and panning
+    change only the x range. The y axes are locked (`fixedrange`), so a box drawn through
+    empty space cannot select an empty value band; they stay at the range the chart opened
+    with (a clipped valuation axis stays clipped). X is clamped to the data's own extent
+    (dates, categories or numbers); panning keeps the window width and stops at the ends,
+    and zooming out past both ends shows the full extent. Reset zoom and double-click
+    restore the opening view. The same clamp applies to every chart that goes through
+    `plot()`, including Technicals and the Framework and Scenario charts, not only the
+    expandable cards.

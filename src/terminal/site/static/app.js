@@ -204,10 +204,12 @@ function layout(extra = {}) {
     showlegend: false, hovermode: "x unified",
   }, extra);
 }
-// Zoom: drag to zoom any chart; a "Reset zoom" button sits just above its top-right corner,
-// outside the plot area so it never covers data or annotations. It and double-click both
-// return to the view the chart opened with: autorange, or the range set in the layout (a
-// clipped valuation axis stays clipped). showTips: false drops Plotly's double-click tip.
+// Zoom is a date window, not a free box: the y axes are locked (fixedrange) so a drag or the
+// wheel can only set x, and x is clamped to the data's own extent. The y axes stay at the
+// range the chart opened with (a clipped valuation axis stays clipped). A "Reset zoom" button
+// sits just above the chart's top-right corner, outside the plot area so it never covers
+// data or annotations. It and double-click both return to the view the chart opened with.
+// showTips: false drops Plotly's double-click tip.
 const CONFIG = { displayModeBar: false, responsive: true, showTips: false, doubleClick: "reset" };
 // Category axis for fiscal periods: horizontal labels, thinned so they never overlap.
 const CAT = () => ({ type: "category", tickangle: 0, nticks: 8, automargin: true, linecolor: css("line") });
@@ -246,15 +248,63 @@ function wrapChart(el) {
 }
 function plot(el, traces, lay) {
   const full = layout(lay);
+  // Locked y: a drag box can only move the dates, never the value axis. Autorange is set
+  // explicitly so a chart reused in the expanded dialog refits when its range changes.
+  for (const k of Object.keys(full)) if (/^yaxis\d*$/.test(k)) {
+    const ax = full[k] = { fixedrange: true, ...full[k] };
+    if (!Array.isArray(ax.range)) ax.autorange = true;
+  }
   if (!zoomInfo.has(el)) zoomInfo.set(el, { wrap: wrapChart(el), base: {}, listening: false });
   const z = zoomInfo.get(el);
   z.base = Object.fromEntries(Object.keys(full).filter((k) => AXIS.test(k))
     .map((ax) => [ax, Array.isArray(full[ax].range) ? full[ax].range.slice() : null]));
+  z.extent = xExtent(traces, full);
   Plotly.react(el, traces, full, CONFIG).then(() => {
     // el.on exists only once Plotly has drawn the chart (Plotly docs: events).
-    if (!z.listening) { el.on("plotly_relayout", () => markZoom(el)); z.listening = true; }
+    if (!z.listening) { el.on("plotly_relayout", () => constrainZoom(el)); z.listening = true; }
     markZoom(el);
   }).catch((e) => console.error("Chart failed to draw", e));
+}
+
+// The data's own x extent, in axis units: dates as ms, categories as index positions. Clamping
+// to it stops a zoom or pan from showing a window with nothing in it.
+const DATE_X = /^\d{4}-\d{2}-\d{2}/;
+function xExtent(traces, full) {
+  const xs = traces.flatMap((t) => (Array.isArray(t.x) ? t.x : []));
+  if (!xs.length) return null;
+  if (full.xaxis.type === "category" || xs.every((v) => typeof v === "string" && !DATE_X.test(v))) {
+    const n = new Set(xs).size;
+    return n ? { lo: -0.5, hi: n - 0.5, date: false } : null;
+  }
+  if (xs.every((v) => v instanceof Date || (typeof v === "string" && DATE_X.test(v)))) {
+    const ts = xs.map((v) => (v instanceof Date ? v.getTime() : parseAxisDate(v)));
+    return { lo: Math.min(...ts), hi: Math.max(...ts), date: true };
+  }
+  return xs.every(isNum) ? { lo: Math.min(...xs), hi: Math.max(...xs), date: false } : null;
+}
+// Plotly writes date-axis ranges as local wall-clock text ("YYYY-MM-DD HH:MM:SS"), where a
+// plain date string would parse as UTC; new Date() reads the timed shape as local, which is
+// the instant Plotly means.
+const parseAxisDate = (s) => (typeof s === "number" ? s : new Date(s).getTime());
+function clampRange(r, ext) {
+  if (!ext) return null;
+  const tv = (v) => (ext.date ? parseAxisDate(String(v)) : Number(v));
+  let lo = tv(r[0]), hi = tv(r[1]);
+  const width = hi - lo, span = ext.hi - ext.lo;
+  if (!(width > 0) || !(span > 0)) return null;
+  if (width >= span) { lo = ext.lo; hi = ext.hi; } // zoomed out past every date
+  else if (lo < ext.lo) { hi += ext.lo - lo; lo = ext.lo; } // pan: keep the window width
+  else if (hi > ext.hi) { lo -= hi - ext.hi; hi = ext.hi; }
+  if (lo === tv(r[0]) && hi === tv(r[1])) return null;
+  return ext.date ? [new Date(lo).toISOString(), new Date(hi).toISOString()] : [lo, hi];
+}
+function constrainZoom(el) {
+  const z = zoomInfo.get(el), r = (el.layout.xaxis || {}).range;
+  if (Array.isArray(r)) {
+    const clamped = clampRange(r, z.extent);
+    if (clamped) Plotly.relayout(el, { "xaxis.range": clamped }).catch((e) => console.error("Zoom clamp failed", e));
+  }
+  markZoom(el);
 }
 
 function barWithGrowth(el, rows, metric, color, name) {

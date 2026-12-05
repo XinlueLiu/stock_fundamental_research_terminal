@@ -66,8 +66,8 @@ this before touching `src/`.
 13. **Prove it before you commit, then commit what you proved.** For site changes: rebuild
     (`uv run terminal site`), reload, read the console for errors on *every* tab, and test
     the edge cases, not only the happy path. For zoom that means: unzoomed click,
-    zoom → reset, reset on a clipped axis, double-click, chart click still opens
-    provenance, a re-render while zoomed.
+    zoom → reset, reset on a clipped axis, double-click, chart click still opens the
+    expanded dialog, a zoom near each end of the data, a re-render while zoomed.
 14. **Look at a screenshot**, light and dark theme, for anything visual. Overlaps and
     clipped text show up there, not in `evaluate` results.
 15. **Python changes need a test**; logic that can be tested in Python belongs in Python,

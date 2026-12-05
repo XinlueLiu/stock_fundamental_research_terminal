@@ -3,6 +3,26 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: zoom changes dates only, clamped to the data (`v0.2`)
+
+- Asked: on the Overview price chart, a drag selects any 2D box, so a zoom can land on a
+  y band with no data. Zoom should select a start and end date; dragging stays, but a zoom
+  must not show an empty window.
+- Done: `plot()` locks every y axis (`fixedrange`), so drag, wheel and pan only set x.
+  `xExtent()` reads the data's own x extent (dates as ms, categories as index positions,
+  numbers as values) and `constrainZoom()` clamps to it on `plotly_relayout`: a window
+  panned past an edge keeps its width and stops at the end, and zooming out past both ends
+  shows the full extent. Date ranges written back by Plotly are local wall-clock text, so
+  `parseAxisDate` reads them with `new Date()`. The y axis stays at the range the chart
+  opened with; `autorange: true` is set on every plot so a chart reused in the expanded
+  dialog refits when its range buttons change.
+- Verified in the browser: drag in an empty upper band zooms 2023-06 → 2024-09 with y
+  unchanged; shift-drag pans to 2021-12 → 2026-12 (width kept, clamped at the data end);
+  a hard wheel-out from the full view stays at the full extent; reset and double-click
+  restore the opening view; a category-axis Revenue drag stays inside the 21 quarters; the
+  expanded Treasury chart refits y when switched 5Y → 1Y; the clipped P/E axis keeps its
+  range. No console errors. 165 tests, ruff clean.
+
 ## 2026-12-04: per-chart ranges, click to expand, header trimmed (`v0.2`)
 
 - Asked (Financials first, then Overview): delete the growth sentence under the revenue

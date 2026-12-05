@@ -82,8 +82,10 @@ The site has:
   1Y, 2Y, 3Y, 5Y, 10Y, All) and keeps its own choice for the session. Fundamentals charts
   show at least the last year of filings. Click a chart card on Overview, Financials,
   Valuation, Company or Operations (not its controls) to open it large with the same range
-  buttons; Reset zoom and double-click work there too. The header shows the company name
-  and last close only.
+  buttons; Reset zoom and double-click work there too. Zooming a chart changes only the
+  dates: drag, wheel or pan, and the value axis stays at the chart's opening range. The
+  window is clamped to the data, so it cannot run past the first or last date. The header
+  shows the company name and last close only.
 - **Fundamentals view** Quarterly / TTM / Annual, at the right of the tab row, and **Exclude
   switches** on Overview, Financials and Valuation: one per `adjustments.yaml` item, all off
   = as reported. Financial charts show YoY growth as a line; the legend names the metric and
