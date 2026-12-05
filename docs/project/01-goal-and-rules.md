@@ -77,13 +77,15 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
 
 ## Working rules (how Lue wants the work run)
 
-- **Version branches (from 2026-12-04).** Three branches only:
-  - `main`: the latest release (what Lue wants to ship);
-  - `v0.N` (e.g. `v0.1`): the current release, identical to `main` when cut;
-  - `v0.N+1` (e.g. `v0.2`): the development branch; all new work goes here.
-  To release: fast-forward `main` to the development branch, keep it as the released
-  `v0.N+1`, delete the older version branch, and branch `v0.N+2` from `main`. Assistants
-  work only on the development branch and never move `main` without Lue asking.
+- **Version branches (from 2026-12-04).**
+  - `main`: the latest release (what Lue wants to ship; the hosted site is to be built
+    from it, see 05);
+  - `v0.1`, `v0.2`, ...: one branch per version. The newest is the development branch,
+    where all new work goes; older ones stay as the record of each release (Lue,
+    2026-12-04: keep them, do not delete).
+  To release: fast-forward `main` to the development branch and branch the next version
+  from `main`. Assistants work only on the development branch and never move `main`
+  without Lue asking.
   (Before Dec 4 the work was one stacked branch per phase, PRs #1 to #7; all of it is in
   `main` and `v0.1`.) Outside the scheme: `publisher`, an orphan branch holding only the
   built site, force-pushed every night by `terminal publish` (decision 66). It is the one

@@ -8,13 +8,14 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 
 | Branch | Role | State |
 |---|---|---|
-| `main` | latest release | = `v0.1` (everything through the framework gaps, commit below) |
-| `v0.1` | current release | = `main` |
-| `v0.2` | development: **all new work goes here** | branched from `main` on 2026-12-04 |
+| `main` | latest release | = `v0.2` (fast-forwarded 2026-12-04, `a7dbf46`) |
+| `v0.1` | release 0.1, kept | everything through the framework gaps (`d1eb3c0`) |
+| `v0.2` | release 0.2, kept | = `main`: site work, log axis, hosted copy (`a7dbf46`) |
+| `v0.3` | development: **all new work goes here** | branched from `main` on 2026-12-04 |
 | `publisher` | built site only (orphan, one commit), served by Cloudflare Pages | force-pushed nightly by `terminal publish` (decision 66); never merge or branch from it |
 
-Release step (Lue decides when): fast-forward `main` to `v0.2`; `v0.2` becomes the current
-release; delete `v0.1`; branch `v0.3` from `main`. Repeat for later versions.
+Release step (Lue decides when): fast-forward `main` to the development branch (e.g.
+`v0.3`), then branch the next one (`v0.4`) from `main`. Older version branches are kept.
 
 ### History: the phase branches (merged into `main` / `v0.1` on 2026-12-04, then deleted)
 
@@ -34,7 +35,7 @@ commits). PRs #1 to #7 on GitHub belonged to these branches.
 | tech | `claude/technicals` | project-handoff-docs | none yet | Technicals tab + MarketWatch price cross-check; committed locally, waiting for Lue's review |
 | gaps | `claude/framework-gaps` | technicals | none yet | framework gap items Lue approved (Dec 4); committed locally, waiting for Lue's review |
 
-To start new work: check out the development branch (`v0.2` now) and commit there.
+To start new work: check out the development branch (`v0.3` now) and commit there.
 
 ## Phase 0 and 1: SEC fact store, normalization, checks (PR #1)
 

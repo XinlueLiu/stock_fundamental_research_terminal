@@ -65,12 +65,17 @@ Lue reopens them:
   "325M members" figure is letter text only).
 - **More companies** after the NFLX merge, plus the manual path for non-SEC names
   (TCEHY, CNSWF).
-- **Hosted copy, Lue's one-time setup** (decision 66; code, the nightly task and the
-  `data\publish` clone on the orphan `publisher` branch are done): run
-  `uv run terminal publish` once (first push), connect a Cloudflare Pages project to this
-  repo with production branch `publisher`, and set Preview branches to None (04,
-  Publishing). Also check Windows power options: "Allow wake timers" must be on for the
-  8:59 PM task to wake the PC.
+- **Hosted copy** (decision 66): live at the `pages.dev` link, Cloudflare connected to
+  `publisher`. Left: check Windows power options ("Allow wake timers" must be on for the
+  8:59 PM task to wake the PC) and read `data/logs/nightly.log` after the first night.
+- **Nightly job off the PC, built from `main`** (Lue, 2026-12-04: the PC may be off; the
+  hosted site follows `main`, not the development branch). Proposed: a scheduled GitHub
+  Actions workflow that checks out `main`, runs `terminal update` and `terminal publish`,
+  with the Tiingo key and SEC contact string as repository secrets Lue adds, and the
+  database/cache kept between runs. To spec first: which inputs exist only on the PC,
+  cache vs rebuild, the publish guard (it expects the `data/publish` clone), UTC cron vs
+  Pacific time. Until then the Windows task builds from whatever the PC's working folder
+  has checked out (now `v0.3`), not `main`.
 - **Public site for other people** (`--no-prices`, or a price licence): not chosen.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)

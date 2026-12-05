@@ -4,8 +4,8 @@ A personal equity research terminal: SEC XBRL facts in, verified quarterly serie
 with provenance on every number. Built like a verification project: golden values,
 checkers, regression tests, and nothing fails silently. See `docs/BRIEF.md` for the brief.
 
-Status: **v0.1 released for NFLX** (Phases 0 to 6, technicals, framework gaps); branches
-`main` and `v0.1` = the release, `v0.2` = development. Start
+Status: **v0.2 released for NFLX** (Phases 0 to 6, technicals, framework gaps, site work,
+hosted copy); `main` = `v0.2` = the release, `v0.3` = development. Start
 with `docs/project/README.md`: the handoff folder with the goal, rules, phases, commands
 and open items, kept current after every piece of work.
 

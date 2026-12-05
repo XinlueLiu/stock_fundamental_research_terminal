@@ -59,7 +59,7 @@ Other environment variables:
 Fresh-machine sequence for the current branch:
 
 ```powershell
-git fetch origin; git checkout v0.2; git pull     # or main for the latest release
+git fetch origin; git checkout v0.3; git pull     # or main for the latest release
 uv sync
 uv run terminal run NFLX
 uv run terminal verify NFLX
@@ -110,23 +110,22 @@ is rebuilt (from the Tiingo cache, no download).
 ## Git workflow (local first)
 
 Three code branches, plus `publisher` (built site only, pushed nightly by `terminal
-publish`; see Publishing): `main` (latest release), `v0.1` (current release, = `main`), `v0.2`
-(development). See 03 "Branches".
+publish`; see Publishing): `main` (latest release, = `v0.2`), `v0.1` and `v0.2` (kept
+releases), `v0.3` (development). See 03 "Branches".
 
 ```powershell
-git checkout v0.2                       # the development branch
+git checkout v0.3                       # the development branch
 # ... work, tests ...
 git add -A; git commit -m "..."
-# Lue: git push origin v0.2
+# Lue: git push origin v0.3
 ```
 
-Release (only when Lue asks), e.g. v0.2 -> release, start v0.3:
+Release (only when Lue asks), e.g. v0.3 -> release, start v0.4:
 
 ```powershell
-git checkout main; git merge --ff-only v0.2     # main = v0.2 (fails if not a fast-forward)
-git branch -D v0.1                              # the older release goes
-git checkout -b v0.3 main                       # new development branch
-# Lue: git push origin main v0.2 v0.3; git push origin --delete v0.1
+git checkout main; git merge --ff-only v0.3     # main = v0.3 (fails if not a fast-forward)
+git checkout -b v0.4 main                       # new development branch; v0.1-v0.3 stay
+git push origin v0.3 main v0.4
 ```
 
 ## Data you add by hand
@@ -207,5 +206,5 @@ Left for Lue (once):
    none, no build command, build output directory `/`. Pick a hard-to-guess project name:
    it becomes the `<name>.pages.dev` link.
 3. **Then Settings → Builds & deployments → Branch control → Preview branches: None.**
-   Otherwise every push to `v0.2` or `main` deploys the code tree (companies/ YAML, docs)
+   Otherwise every push to a version branch or `main` deploys the code tree (companies/ YAML, docs)
    to a preview link.

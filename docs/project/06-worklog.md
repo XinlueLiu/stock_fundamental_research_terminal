@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: release 0.2: `main` = `v0.2`, development moves to `v0.3`
+
+- Asked (Lue): push everything on `v0.2`, make `main` the same as `v0.2`, keep `v0.1` and
+  `v0.2`, new work on `v0.3`; version branches are development branches and the hosted site
+  should follow `main`.
+- Done: pushed `v0.2` (23 commits); `main` fast-forwarded on GitHub `d1eb3c0..a7dbf46` (no
+  force, no merge commit; `main` had nothing of its own); `v0.3` branched from `main` and
+  pushed. Docs: 01 (version scheme: older version branches are kept), 03 (branch table,
+  release step), 04 (git workflow), README, docs/project/README, 05 (cloud nightly from
+  `main`).
+- Left: the nightly job off the PC, from `main` (05 §B). Until it exists the Windows task
+  publishes whatever is checked out locally (`v0.3` now).
+
 ## 2026-12-04: published copy carries no personal identity (`v0.2`)
 
 - Asked (Lue): anyone may open the hosted site, but nothing may reveal Lue's name, email or
