@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Scenarios tiles trimmed (`v0.3`)
+
+- Asked (Lue): drop the year-5 price from the tiles, keep each case's exit P/E and EPS
+  growth; delete the needed-growth line and the "your estimates" note.
+- Done: tiles show return a year, "EPS growth x% / yr" ((FY2031 / FY2026 owner EPS)^(1/5)
+  - 1) and "Exit P/E"; the two lines are gone. Checked: Bear 12.7%, Base 18.4%, Bull 22.2%,
+  equal to the engine's breakdown in Details; console clean.
+
 ## 2026-12-04: Scenarios rebuilt around "what return if I buy today?" (`v0.3`)
 
 - Asked (Lue): the tab has too much text to use; its purpose is the possible return if

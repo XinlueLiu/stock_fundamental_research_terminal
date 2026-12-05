@@ -437,3 +437,6 @@ Each entry: the decision, why, and what would change it.
     in one collapsed Details section. The old what-if inputs (entry, Treasury, scenario
     EPS) are replaced by the calculator. Case EPS and exit P/E remain Lue's Nov 10 inputs
     in scenarios.yaml (driver paths still pending), labelled as such in one small line.
+    Trimmed the same day (Lue): each tile shows the return a year, the owner-EPS growth a
+    year (FY+0 to FY+5) and the exit P/E only; the year-5 price, the needed-growth line and
+    the "your estimates" note are gone.

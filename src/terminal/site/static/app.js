@@ -791,8 +791,8 @@ function renderScenarios() {
   const annual = (p, m, eps, yrs = n) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0 ? Math.pow((m * eps) / p, 1 / yrs) - 1 : null);
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
-    const p5 = s.applied_multiple * s.fy_end_owner_eps;
-    return { label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, p5, r: annual(price, s.applied_multiple, s.fy_end_owner_eps) };
+    const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
+    return { label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps) };
   });
   const base = cases.find((c) => /base/i.test(c.label)) || cases[Math.floor(cases.length / 2)];
 
@@ -800,17 +800,9 @@ function renderScenarios() {
   const tiles = h("div", { class: "tiles" }, cases.map((c) => h("div", { class: "tile" },
     h("div", { class: "tlab" }, c.label),
     h("div", { class: `tval ${tone(c.r)}` }, isNum(c.r) ? `${fmtPct(c.r)} / yr` : "—"),
-    h("div", { class: "tsub" }, `$${fmtN(c.p5)} in FY${V.end_year}`),
-    h("div", { class: "tsub" }, `$${fmtN(c.eps)} EPS × ${c.m}x`))));
-  // The growth a target return needs at today's price, on the base case's exit P/E.
-  const need = base && isNum(V.eps0) && V.eps0 > 0 ? Math.pow((price * Math.pow(1 + tr, n)) / base.m / V.eps0, 1 / n) - 1 : null;
-  root.append(h("div", { class: "card" },
-    h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
-    tiles,
-    isNum(need) ? h("p", { class: "sub", style: "margin-top:10px" },
-      `A ${fmtPct(tr, 0, false)} return needs owner EPS to grow `, h("b", {}, `${fmtPct(need, 1, false)} a year`),
-      ` from FY${V.base_year} $${fmtN(V.eps0)}, exiting at ${base.m}x.`) : null,
-    h("p", { class: "note" }, `Owner EPS and exit P/E per case: your estimates as of ${V.as_of} (scenarios.yaml).`)));
+    h("div", { class: "tsub" }, `EPS growth ${isNum(c.g) ? fmtPct(c.g, 1, false) : "—"} / yr`),
+    h("div", { class: "tsub" }, `Exit P/E ${c.m}x`))));
+  root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`), tiles));
 
   // 3. Your scenario (built before the chart, which draws it as a dashed line).
   const mine = {
