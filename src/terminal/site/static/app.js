@@ -21,7 +21,7 @@ const FIN = [
   ["diluted_shares", "Diluted shares (weighted average)", "teal"],
 ];
 
-const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y", sens: "irr" };
+const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y" };
 const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "5Y"; not saved
 let D = null; // current company data
 
@@ -777,123 +777,146 @@ function renderFramework() {
 }
 
 // ---- scenarios (Phase 4) ------------------------------------------------------------------
-// Engine numbers come from the export. The what-if inputs recompute with the engine's own
-// formulas (IRR = (multiple x EPS / entry)^(1/N) - 1) and are never saved.
-const whatIf = { entry: null, tsy: null, eps: {} };
+// ---- scenarios: what return can I expect if I buy today? -------------------------------------
+// One question: buy at today's close, sell in N years at an exit P/E on that year's owner EPS.
+// Return per year = (exit P/E x year-N EPS / price)^(1/N) - 1, the engine's IRR formula, used by
+// the tiles, the fan chart and the calculator alike. Bear / base / bull come from
+// scenarios.yaml; "Your scenario" is the visitor's own inputs, kept for the session only.
+const myCase = {};
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
   if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
-  const n = V.horizon, entry = whatIf.entry ?? V.entry_price, tsy = whatIf.tsy ?? V.treasury;
-  const epsOf = (s) => whatIf.eps[s.id] ?? s.fy_end_owner_eps;
-  const irr = (m, eps) => (isNum(m) && isNum(eps) && eps > 0 && entry > 0 ? Math.pow((m * eps) / entry, 1 / n) - 1 : null);
+  const n = V.horizon, TD = V.today, tr = V.rules.target_return;
+  const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
+  const annual = (p, m, eps, yrs = n) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0 ? Math.pow((m * eps) / p, 1 / yrs) - 1 : null);
+  const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
+  const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
+    const p5 = s.applied_multiple * s.fy_end_owner_eps;
+    return { label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, p5, r: annual(price, s.applied_multiple, s.fy_end_owner_eps) };
+  });
+  const base = cases.find((c) => /base/i.test(c.label)) || cases[Math.floor(cases.length / 2)];
+
+  // 1. The answer.
+  const tiles = h("div", { class: "tiles" }, cases.map((c) => h("div", { class: "tile" },
+    h("div", { class: "tlab" }, c.label),
+    h("div", { class: `tval ${tone(c.r)}` }, isNum(c.r) ? `${fmtPct(c.r)} / yr` : "—"),
+    h("div", { class: "tsub" }, `$${fmtN(c.p5)} in FY${V.end_year}`),
+    h("div", { class: "tsub" }, `$${fmtN(c.eps)} EPS × ${c.m}x`))));
+  // The growth a target return needs at today's price, on the base case's exit P/E.
+  const need = base && isNum(V.eps0) && V.eps0 > 0 ? Math.pow((price * Math.pow(1 + tr, n)) / base.m / V.eps0, 1 / n) - 1 : null;
+  root.append(h("div", { class: "card" },
+    h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
+    tiles,
+    isNum(need) ? h("p", { class: "sub", style: "margin-top:10px" },
+      `A ${fmtPct(tr, 0, false)} return needs owner EPS to grow `, h("b", {}, `${fmtPct(need, 1, false)} a year`),
+      ` from FY${V.base_year} $${fmtN(V.eps0)}, exiting at ${base.m}x.`) : null,
+    h("p", { class: "note" }, `Owner EPS and exit P/E per case: your estimates as of ${V.as_of} (scenarios.yaml).`)));
+
+  // 3. Your scenario (built before the chart, which draws it as a dashed line).
+  const mine = {
+    price: myCase.price ?? price, years: myCase.years ?? n, eps0: myCase.eps0 ?? V.eps0,
+    growth: myCase.growth ?? (base && isNum(V.eps0) && V.eps0 > 0 ? Math.pow(base.eps / V.eps0, 1 / n) - 1 : 0.1),
+    pe: myCase.pe ?? (base ? base.m : 20), target: myCase.target ?? tr,
+  };
+  const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
+  const myP5 = isNum(myEps) ? myEps * mine.pe : null, myR = annual(mine.price, mine.pe, myEps, mine.years);
+  const maxPrice = isNum(myP5) ? myP5 / Math.pow(1 + mine.target, mine.years) : null;
+  const field = (label, key, val, step, pct) => h("label", { class: "field" }, h("span", {}, label),
+    h("input", { type: "number", step, value: isNum(val) ? +(pct ? val * 100 : val).toFixed(2) : "",
+      onchange: (e) => { const v = e.target.value === "" ? null : Number(e.target.value); if (v === null) delete myCase[key]; else myCase[key] = pct ? v / 100 : v; refresh(); } }));
+  const out = (label, val, cls = "") => h("div", { class: "tile" }, h("div", { class: "tlab" }, label), h("div", { class: `tval ${cls}` }, val));
+
+  // 2. One chart: today's price growing at each case's rate to its year-N price.
+  const PALETTE = ["red", "accent", "green"];
+  root.append(h("div", { class: "grid", style: "margin-top:16px" }, chartCard({
+    id: "sc:fan", title: `Price path to FY${V.end_year}`, ranges: [], style: "grid-column:1/-1",
+    draw: (el) => {
+      const yrs = [...Array(n + 1).keys()], x = yrs.map((t) => (t ? `+${t}y` : "Today"));
+      const path = (r, label, color, dash) => ({ type: "scatter", mode: "lines+markers", name: label, x, y: yrs.map((t) => price * Math.pow(1 + r, t)),
+        line: { color: css(color), width: 2, dash }, marker: { size: 5 }, hovertemplate: `${label} $%{y:,.2f}<extra></extra>` });
+      const traces = cases.filter((c) => isNum(c.r)).map((c, i) => path(c.r, c.label, PALETTE[i % 3], "solid"));
+      traces.push(path(tr, `${fmtPct(tr, 0, false)} a year`, "grey", "dot"));
+      // Drawn once edited (until then it is the base case, on top of the base line), and only
+      // when it starts from the same price and horizon as the others.
+      if (Object.keys(myCase).length && isNum(myR) && mine.years === n && mine.price === price) traces.push(path(myR, "Your scenario", "violet", "dash"));
+      plot(el, traces, { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", gridcolor: css("line") } });
+    },
+  })));
+
+  root.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Your scenario"),
+    h("div", { class: "fields" },
+      field("Buy price ($)", "price", mine.price, "0.01"), field("Years", "years", mine.years, "1"),
+      field(`Owner EPS now ($, FY${V.base_year})`, "eps0", mine.eps0, "0.01"), field("EPS growth (% / yr)", "growth", mine.growth, "0.5", true),
+      field("Exit P/E (x)", "pe", mine.pe, "0.5"), field("Target return (% / yr)", "target", mine.target, "0.5", true),
+      Object.keys(myCase).length ? h("button", { class: "search", style: "width:auto;cursor:pointer;align-self:end", onclick: () => { Object.keys(myCase).forEach((k) => delete myCase[k]); refresh(); } }, "Reset") : null),
+    h("div", { class: "tiles", style: "margin-top:12px" },
+      out(`EPS in ${mine.years} years`, isNum(myEps) ? `$${fmtN(myEps)}` : "—"),
+      out("Price then", isNum(myP5) ? `$${fmtN(myP5)}` : "—"),
+      out("Return", isNum(myR) ? `${fmtPct(myR)} / yr` : "—", tone(myR)),
+      out(`Max price for ${fmtPct(mine.target, 0, false)}`, isNum(maxPrice) ? `$${fmtN(maxPrice)}` : "—", isNum(maxPrice) && maxPrice >= mine.price ? "up" : "down"))));
+
+  root.append(scenarioDetails(V, price, annual));
+}
+// 4. Everything else, collapsed: the framework's breakdowns and screens, at today's price.
+function scenarioDetails(V, price, annual) {
+  const n = V.horizon, TD = V.today, tr = V.rules.target_return, tsy = V.treasury, mults = V.rules.exit_multiples;
   const pv = (x, r) => x / Math.pow(1 + r, n);
-  const changed = whatIf.entry !== null || whatIf.tsy !== null || Object.keys(whatIf.eps).length > 0;
-  const mults = V.rules.exit_multiples;
-
-  const num = (val, step, on) => h("input", { type: "number", step, value: val ?? "", class: "search", style: "width:110px",
-    onchange: (e) => on(e.target.value === "" ? null : Number(e.target.value)) });
-  root.append(h("div", { class: "card" }, h("h3", {}, `Inputs as of ${V.as_of}`),
-    h("p", { class: "sub" }, `FY${V.base_year} owner EPS ${fmtN(V.eps0, 2)} (${V.eps0_source}). Trend tripwire A: ${V.trend_status}.`),
-    h("div", { style: "display:flex;gap:16px;flex-wrap:wrap;align-items:end" },
-      h("label", {}, h("div", { class: "note" }, `Entry price (${V.entry_source})`), num(entry, "0.01", (v) => { whatIf.entry = v; refresh(); })),
-      h("label", {}, h("div", { class: "note" }, `10-year Treasury, % (${V.treasury_source})`),
-        num(isNum(tsy) ? +(tsy * 100).toFixed(2) : null, "0.01", (v) => { whatIf.tsy = v === null ? null : v / 100; refresh(); })),
-      ...V.scenarios.map((s) => h("label", {}, h("div", { class: "note" }, `${s.label} FY${V.end_year} owner EPS`),
-        num(epsOf(s), "0.01", (v) => { if (v === null) delete whatIf.eps[s.id]; else whatIf.eps[s.id] = v; refresh(); }))),
-      changed ? h("button", { class: "search", style: "width:auto;cursor:pointer",
-        onclick: () => { whatIf.entry = null; whatIf.tsy = null; whatIf.eps = {}; refresh(); } }, "Reset to engine") : null),
-    h("p", { class: "note" + (changed ? " warn" : "") }, changed
-      ? "What-if: recomputed in the browser from your edits; not saved and not checked. Change scenarios.yaml to keep it."
-      : "Values from scenarios.yaml via the engine. Edit a field for a quick what-if.")));
-
-  const grid = h("div", { class: "grid", style: "margin-top:16px" });
-  root.append(grid);
-  const TD = V.today;
+  const grid = h("div", { class: "grid", style: "margin-top:12px" });
+  const box = h("details", { class: "details", style: "margin-top:16px" },
+    h("summary", {}, "Details: return breakdown, valuation gate, price lines, exit-multiple grids, stress cases"), grid);
+  // Charts drawn while closed have no width; resize them when the section opens.
+  box.addEventListener("toggle", () => { if (box.open) box.querySelectorAll(".js-plotly-plot").forEach((p) => Plotly.Plots.resize(p)); });
   if (TD) {
-    const L = TD.lines, st = TD.status;
-    grid.append(h("div", { class: "card" }, h("h3", {}, `Expected 5-year return at today's price ($${fmtN(TD.price)}, ${TD.date})`),
-      h("p", { class: "sub" }, "Owner-EPS growth + dividend yield + the yearly effect of the multiple moving from today's to the exit multiple (framework 4.4.2). Total = (1 + growth)(1 + multiple effect) − 1 + yield."),
-      table(["Scenario", "EPS growth / yr", "Multiple", "Multiple effect / yr", "Dividend yield", "Expected return"], TD.scenarios.map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
-        isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5]),
-      L ? h("p", { class: "sub" }, "Base case vs the lines: ", pill(st === "hold" ? "pass" : st === "trim" ? "flag" : "fail"), ` ${st}. Trim below ${fmtPct(L.trim, 2, false)} (10-year Treasury + ${fmtPct(L.trim - L.sell_most, 0, false)}), sell most below ${fmtPct(L.sell_most, 2, false)} (the Treasury, ${L.treasury_date}).`) : "",
-      h("p", { class: "note" }, `${TD.status_detail}. ${TD.dividend_note}. The 8% / 4.5% in the framework are these lines with the Treasury near 5%; they float with it here (fixed vs floating is open in framework 14.2).`)));
+    grid.append(h("div", { class: "card" }, h("h3", {}, "Return breakdown"),
+      table(["Case", "EPS growth / yr", "P/E today → exit", "P/E effect / yr", "Dividend", "Total / yr"], TD.scenarios.map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
+        isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
     const G = TD.gate;
-    grid.append(h("div", { class: "card" }, h("h3", {}, "Gate screen (veto only)"),
-      h("p", { class: "sub" }, pill(G.status), ` at $${fmtN(TD.price)} on FY${V.base_year} owner EPS $${fmtN(V.eps0)} and the base case's owner-EPS growth ${isNum(G.growth_pct) ? G.growth_pct.toFixed(1) + "%" : "—"} (same basis as the IRR band). ${G.detail}.`),
-      G.rows ? table(["", "Test", "Value", "Rule"], G.rows.map((r) => [pill(r.ok ? "pass" : "fail"), r.label, isNum(r.value) ? (r.id === "peg" ? fmtN(r.value, 2) : fmtX(r.value)) : "—", r.detail]), [2]) : "",
-      h("p", { class: "note" }, "Rules in config/framework.yaml valuation_gate: owner P/E ≤ 25x; 25-30x only with owner-EPS growth ≥ 20%; never above 30x; PEG ≤ 2.0 with growth capped at 20.")));
+    grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
+      G.rows ? table(["", "Test", "Value", "Rule"], G.rows.map((r) => [pill(r.ok ? "pass" : "fail"), r.label, isNum(r.value) ? (r.id === "peg" ? fmtN(r.value, 2) : fmtX(r.value)) : "—", r.detail]), [2]) : ""));
   }
-  const SG = V.sensitivity;
-  if (SG) {
-    const sel = state.sens === "entry" ? "entry" : "irr", sSeg = h("div", { class: "seg small" });
-    sSeg.replaceChildren(...[["irr", "IRR"], ["entry", `${(SG.target * 100).toFixed(0)}% entry price`]].map(([k, t]) => h("button", { "aria-pressed": sel === k ? "true" : "false", onclick: () => { state.sens = k; refresh(); } }, t)));
-    grid.append(chartCard({
-      id: "sc:sens", title: "Sensitivity: owner-EPS growth × exit multiple", ranges: [], style: "grid-column:1/-1", extra: sSeg,
-      sub: `From FY${V.base_year} owner EPS $${fmtN(SG.eps0)}; exit = multiple × EPS × (1 + growth)^${n}. IRR from the entry price $${fmtN(SG.entry_price)}; the entry price is what earns ${(SG.target * 100).toFixed(0)}% a year. Grid in config/framework.yaml sensitivity.`,
-      draw: (el) => {
-        // state.sens is global, so the dialog redraws the toggle the tab currently shows.
-        const sel = state.sens === "entry" ? "entry" : "irr";
-        const z = (sel === "irr" ? SG.irr : SG.entry).map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? v * 100 : v) : null)));
-        plot(el, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
-          colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: sel === "irr" ? SG.target * 100 : SG.entry_price, showscale: false,
-          text: z.map((r) => r.map((v) => (isNum(v) ? (sel === "irr" ? `${v.toFixed(1)}%` : `$${v.toFixed(2)}`) : "—"))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
-        { margin: { l: 80, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
-      },
-    }));
+  const base = V.scenarios.find((s) => s.id === "base");
+  if (base && isNum(base.fy_end_owner_eps)) {
+    const e5 = base.fy_end_owner_eps;
+    grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
+      table(["Exit P/E", `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
+        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5, tr))}`,
+          isNum(tsy) ? `$${fmtN(pv(m * e5, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5, tsy))}` : "—"]), [1, 2, 3])));
   }
   grid.append(chartCard({
-    id: "sc:irr", title: `${n}-year IRR by exit multiple (FY${V.end_year} owner EPS × multiple, from $${fmtN(entry)})`, ranges: [], style: "grid-column:1/-1",
+    id: "sc:irr", title: `Return / yr by exit P/E, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",
     draw: (el) => {
-      const z = V.scenarios.map((s) => mults.map((m) => { const r = irr(m, epsOf(s)); return isNum(r) ? r * 100 : null; }));
-      plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(epsOf(s))})`), z,
-        colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: V.rules.target_return * 100,
+      const z = V.scenarios.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps); return isNum(r) ? r * 100 : null; }));
+      plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(s.fy_end_owner_eps)})`), z,
+        colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: tr * 100,
         text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
         hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
       { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
     },
   }));
-
-  const rows = V.scenarios.map((s) => [h("b", {}, s.label), fmtN(epsOf(s)),
-    fmtPct(isNum(V.eps0) && isNum(epsOf(s)) && epsOf(s) > 0 ? Math.pow(epsOf(s) / V.eps0, 1 / n) - 1 : null),
-    isNum(s.applied_multiple) ? `${s.applied_multiple}x` + (s.cap ? ` (${s.cap})` : "") : "—",
-    fmtPct(irr(s.applied_multiple, epsOf(s))), fmtPct(irr(V.rules.re_rating_test, epsOf(s))),
-    isNum(s.probability) ? fmtPct(s.probability, 0, false) : "—",
-    whatIf.eps[s.id] !== undefined ? "what-if" : s.eps_source]);
-  const w = V.scenarios.every((s) => isNum(s.probability))
-    ? V.scenarios.reduce((a, s) => a + s.probability * (irr(s.applied_multiple, epsOf(s)) ?? NaN), 0) : null;
-  grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Scenarios and exit-multiple rules"),
-    h("p", { class: "sub" }, `Caps: own history ${V.rules.own_history_cap ?? "—"}x; dead anchor ${V.rules.dead_anchor_cap ?? "—"}x while the trend tripwire is met; one tier lower = ${V.rules.re_rating_test ?? "—"}x.`),
-    h("div", { class: "scroll" }, table(["Scenario", `FY${V.end_year} EPS`, "EPS CAGR", "Applied multiple", "IRR", `At ${V.rules.re_rating_test}x`, "Probability", "Source"], rows, [1, 2, 4, 5, 6])),
-    h("p", { class: "note" }, "Probability-weighted IRR: ", h("b", {}, isNum(w) ? fmtPct(w) : "— (set probabilities in scenarios.yaml)"))));
-
-  const base = V.scenarios.find((s) => s.id === "base");
-  if (base && isNum(epsOf(base))) {
-    const tr = V.rules.target_return, e5 = epsOf(base);
-    grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
-      table(["Exit multiple", `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
-        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5, tr))}`,
-          isNum(tsy) ? `$${fmtN(pv(m * e5, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5, tsy))}` : "—"]), [1, 2, 3]),
-      h("p", { class: "note" }, `Buying below the ${(tr * 100).toFixed(0)}% entry price means at least ${(tr * 100).toFixed(0)}% a year in the base case.`)));
-  }
-  if (isNum(V.eps0)) {
-    grid.append(h("div", { class: "card" }, h("h3", {}, "Reverse DCF"),
-      h("p", { class: "sub" }, `Owner EPS growth the entry price implies, from FY${V.base_year} $${fmtN(V.eps0)}.`),
-      table(["Required return", "Exit multiple", "Implied EPS growth / yr"], V.rules.required_returns.flatMap((r) => V.rules.line_multiples.map((m) =>
-        [fmtPct(r, 0, false), `${m}x`, fmtPct(Math.pow((entry * Math.pow(1 + r, n)) / m / V.eps0, 1 / n) - 1)])), [2])));
-  }
+  const SG = V.sensitivity;
+  if (SG) grid.append(chartCard({
+    id: "sc:sens", title: `Grid: EPS growth × exit P/E (return / yr from $${fmtN(SG.entry_price)})`, ranges: [], style: "grid-column:1/-1",
+    draw: (el) => {
+      const z = SG.irr.map((r) => r.map((v) => (isNum(v) ? v * 100 : null)));
+      plot(el, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
+        colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: SG.target * 100, showscale: false,
+        text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
+      { margin: { l: 80, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
+    },
+  }));
   const sm = V.stress.length ? Object.keys(V.stress[0].irr) : [];
-  grid.append(h("div", { class: "card" }, h("h3", {}, "Stress cases"),
+  if (sm.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Stress cases"),
     table(["Case", `FY${V.end_year} EPS`, ...sm.map((m) => `${m}x`)], V.stress.map((s) =>
-      [s.label, fmtN(s.fy_end_owner_eps), ...sm.map((m) => fmtPct(irr(Number(m), s.fy_end_owner_eps)))]), [1, 2, 3])));
+      [s.label, fmtN(s.fy_end_owner_eps), ...sm.map((m) => fmtPct(annual(price, Number(m), s.fy_end_owner_eps)))]), [1, 2, 3])));
   const withPath = V.scenarios.filter((s) => s.path);
   if (withPath.length) grid.append(chartCard({
     id: "sc:path", title: "Projected owner EPS (driver scenarios)", ranges: [], style: "grid-column:1/-1",
     draw: (el) => plot(el, withPath.map((s, i) => ({ type: "scatter", mode: "lines+markers", name: s.label,
       x: s.path.map((p) => `FY${V.base_year + p.year}`), y: s.path.map((p) => p.owner_eps),
-      line: { color: css(["red", "accent", "green", "orange"][i % 4]) } })),
+      line: { color: css(["red", "accent", "green"][i % 3]) } })),
     { showlegend: true, yaxis: { tickprefix: "$", gridcolor: css("line") }, xaxis: CAT() }),
   }));
-  if (V.notes.length) root.append(h("p", { class: "note" }, "Notes: " + V.notes.join("; ")));
+  return box;
 }
 
 // ---- technicals (framework 7.3): timing inside the fundamental zone -------------------------

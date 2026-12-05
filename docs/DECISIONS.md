@@ -424,3 +424,16 @@ Each entry: the decision, why, and what would change it.
     like the others: it is the per-share denominator (EPS, FCF per share) and includes
     dilution, which is what an investor tracks; the cover-page count stays only in market
     cap (Metrics panel). Financials stays at 14 charts.
+71. **Scenarios answers one question: the return if you buy today** (Lue, Dec 4): the tab
+    showed eight things with long notes (inputs, return decomposition, gate, trim/sell
+    lines, two heatmaps, applied-multiple table, reverse DCF, stress) and was hard to use.
+    Now: Bear / Base / Bull tiles at today's close (return a year = (exit P/E x FY+5 owner
+    EPS / price)^(1/5) - 1, the engine's formula; it equals the engine's decomposed total),
+    with the year-5 price and how it is built; one line with the owner-EPS growth a 15%
+    return needs on the base exit P/E; a price-path chart (each case's rate, plus 15% a
+    year); and "Your scenario" (buy price, years, EPS now, growth, exit P/E, target: year-5
+    EPS and price, return a year, highest price for the target; browser only, never saved,
+    drawn on the chart once edited). Everything else is kept, recomputed at today's price,
+    in one collapsed Details section. The old what-if inputs (entry, Treasury, scenario
+    EPS) are replaced by the calculator. Case EPS and exit P/E remain Lue's Nov 10 inputs
+    in scenarios.yaml (driver paths still pending), labelled as such in one small line.

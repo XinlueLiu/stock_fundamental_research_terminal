@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Scenarios rebuilt around "what return if I buy today?" (`v0.3`)
+
+- Asked (Lue): the tab has too much text to use; its purpose is the possible return if
+  buying now, so bear/base/bull plus a place for one's own numbers. Lue approved the layout
+  and a collapsed Details section for the rest.
+- Done (`app.js`, `styles.css`, decision 71): `renderScenarios()` rewritten: answer card
+  with three tiles and the needed-growth line; "Price path to FY2031" chart; "Your
+  scenario" calculator (`myCase`, session only, Reset); `scenarioDetails()` (collapsed;
+  charts resized on open with `Plotly.Plots.resize`). The what-if inputs and `state.sens`
+  removed (old URLs with `sens=` are ignored). New CSS: `.tiles`, `.tile`, `.fields`,
+  `.field`, `details.details`.
+- Checked at $57.98 (2026-12-04): tiles Bear +11.6% ($5.57 × 18x = $100.26), Base +19.7%
+  ($7.13 × 20x = $142.60), Bull +23.6% ($8.35 × 20x = $167.00), equal to the engine's
+  decomposed totals in Details; needed growth 13.7%/yr from FY2026 $3.07 at 20x; max price
+  for 15% $70.90; calculator at exit 15x gives $106.95, +13.0%/yr, max $53.17 (all checked
+  by hand); Details charts full width when opened; console clean. 171 tests, ruff clean.
+
 ## 2026-12-04: Financials: costs note removed; one diluted-shares chart (`v0.3`)
 
 - Asked (Lue): delete the Costs card's small text; two share counts are confusing, which
