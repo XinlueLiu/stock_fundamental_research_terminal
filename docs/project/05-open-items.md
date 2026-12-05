@@ -55,11 +55,6 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **Term pop-ups (glossary)** (Lue chose, 2026-12-04): terms get a faint dotted underline;
-  click or tap opens a small box with one plain sentence and the formula as the site
-  computes it (P/S = market cap / TTM revenue). One glossary file; Overview metrics, chart
-  titles and tiles on Financials, Valuation, Scenarios, Framework, Technicals. A term in a
-  chart title must not open the expanded chart.
 
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.

@@ -40,6 +40,29 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : String(k));
   return e;
 };
+// ---- term explanations (glossary.js): click a dotted term, a small box explains it ---------
+// One shared popover (#termpop). "auto" gives the closing for free: a click outside, Esc, or
+// another term. A click on the open term's own button closes it: the browser closes the box on
+// the press, so `wasOpen` (read at pointerdown) stops the click from opening it again.
+const GLOSSARY = window.GLOSSARY || {};
+let termOpen = null; // key of the term whose box is open
+function term(label, key) {
+  if (!GLOSSARY[key]) return label;
+  let wasOpen = false;
+  return h("button", { class: "term", type: "button", "aria-haspopup": "dialog",
+    onpointerdown: () => { wasOpen = termOpen === key && $("#termpop").matches(":popover-open"); },
+    onclick: (e) => { if (!wasOpen) showTerm(e.currentTarget, key); wasOpen = false; } }, label);
+}
+function showTerm(btn, key) {
+  const g = GLOSSARY[key], pop = $("#termpop");
+  pop.replaceChildren(h("b", {}, g.term), h("p", {}, g.text), g.how ? h("p", { class: "how" }, g.how) : "");
+  pop.showPopover();
+  termOpen = key;
+  // Under the term, kept inside the window; above it when there is no room below.
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+  pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
+  pop.style.top = `${r.bottom + 6 + ht > innerHeight ? Math.max(8, r.top - ht - 6) : r.bottom + 6}px`;
+}
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 const parseD = (s) => new Date(s + "T00:00:00Z");
@@ -486,7 +509,7 @@ function chartCard(spec) {
   const el = h("div", { class: "chart" + (spec.tall ? " tall" : ""), style: spec.height ? `height:${spec.height}` : null });
   const sub = typeof spec.sub === "function" ? spec.sub(rng) : spec.sub;
   const card = h("div", { class: "card chartcard", style: spec.style || null },
-    h("div", { class: "cardhead" }, h("h3", {}, specTitle(spec, rng)),
+    h("div", { class: "cardhead" }, h("h3", {}, spec.term ? term(specTitle(spec, rng), spec.term) : specTitle(spec, rng)),
       h("div", { class: "cardtools" }, (spec.range || noRange(spec)) ? "" : rangeSelect(spec.id, rng, spec.ranges || RANGES))),
     sub ? h("p", { class: "sub" }, sub) : "",
     spec.extra || "", el, spec.note ? h("p", { class: "note" }, spec.note) : "", spec.after || "");
@@ -577,26 +600,27 @@ function renderOverview() {
   const s = snapshotNow();
   if (!s) right.append(h("div", { class: "empty" }, "Valuation metrics need prices."));
   else {
+    // [label, value, glossary key]
     const rows = [
-      ["Market cap", fmtMoney(s.market_cap)], ["Enterprise value", fmtMoney(s.enterprise_value)],
-      ["P/E (TTM)", fmtX(s.pe_ttm)], ["P/S (TTM)", fmtX(s.ps_ttm)], ["EV/EBITDA (TTM)", fmtX(s.ev_ebitda_ttm)], ["P/B", fmtX(s.pb)],
-      ["FCF yield", fmtPct(s.fcf_yield, 2, false)], ["SBC-adjusted FCF yield", fmtPct(s.sbc_adj_fcf_yield, 2, false)],
-      ["SBC as % of FCF", fmtPct(s.sbc_pct_fcf, 1, false)], ["Operating margin (TTM)", fmtPct(s.operating_margin, 1, false)],
-      ["Net margin (TTM)", fmtPct(s.net_margin, 1, false)], ["Revenue growth (Q, YoY)", fmtPct(s.revenue_yoy_q)],
-      ["Earnings growth (Q, YoY)", fmtPct(s.earnings_yoy_q)], ["Cash", fmtMoney(s.cash)], ["Total debt", fmtMoney(s.total_debt)],
-      ["Net cash (debt)", fmtMoney(s.net_cash)], ["10-year Treasury", fmtPct(s.treasury_10y, 2, false)],
-      ["SBC-adj. FCF yield − 10Y", fmtPct(s.sbc_adj_fcf_yield_minus_10y, 2)],
+      ["Market cap", fmtMoney(s.market_cap), "market_cap"], ["Enterprise value", fmtMoney(s.enterprise_value), "enterprise_value"],
+      ["P/E (TTM)", fmtX(s.pe_ttm), "pe_ttm"], ["P/S (TTM)", fmtX(s.ps_ttm), "ps_ttm"], ["EV/EBITDA (TTM)", fmtX(s.ev_ebitda_ttm), "ev_ebitda_ttm"], ["P/B", fmtX(s.pb), "pb"],
+      ["FCF yield", fmtPct(s.fcf_yield, 2, false), "fcf_yield"], ["SBC-adjusted FCF yield", fmtPct(s.sbc_adj_fcf_yield, 2, false), "sbc_adj_fcf_yield"],
+      ["SBC as % of FCF", fmtPct(s.sbc_pct_fcf, 1, false), "sbc_pct_fcf"], ["Operating margin (TTM)", fmtPct(s.operating_margin, 1, false), "operating_margin"],
+      ["Net margin (TTM)", fmtPct(s.net_margin, 1, false), "net_margin"], ["Revenue growth (Q, YoY)", fmtPct(s.revenue_yoy_q), "revenue_yoy_q"],
+      ["Earnings growth (Q, YoY)", fmtPct(s.earnings_yoy_q), "earnings_yoy_q"], ["Cash", fmtMoney(s.cash), "cash"], ["Total debt", fmtMoney(s.total_debt), "total_debt"],
+      ["Net cash (debt)", fmtMoney(s.net_cash), "net_cash"], ["10-year Treasury", fmtPct(s.treasury_10y, 2, false), "treasury_10y"],
+      ["SBC-adj. FCF yield − 10Y", fmtPct(s.sbc_adj_fcf_yield_minus_10y, 2), "sbc_adj_fcf_yield_minus_10y"],
     ];
     right.append(h("div", { class: "card" }, h("h3", {}, `Metrics${adjItems().length ? ` (${adjNote()})` : ""}`),
       h("p", { class: "sub" }, `As of ${s.date}; fundamentals from ${s.basis_quarter} (filed ${s.basis_filed}).`),
-      h("table", {}, h("tbody", {}, rows.map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", { class: "n" }, v)))))));
+      h("table", {}, h("tbody", {}, rows.map(([k, v, g]) => h("tr", {}, h("td", {}, term(k, g)), h("td", { class: "n" }, v)))))));
   }
 }
 
 // ---- financials ------------------------------------------------------------------------
 function finCard(metric, title, color) {
   return chartCard({
-    id: `fin:${metric}`, title,
+    id: `fin:${metric}`, title, term: metric,
     draw: (el, rng) => {
       const rows = series(metric, state.v, rng);
       if (!rows.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
@@ -607,10 +631,10 @@ function finCard(metric, title, color) {
 // Toggle cards (like Qualtrim's FCF chart): one card, several views; "& SBC" puts SBC
 // bars right next to the metric. The choice is kept for the session, not in the URL.
 const TOGGLES = {
-  "@fcf": { title: "Free cash flow", modes: [
+  "@fcf": { title: "Free cash flow", term: "fcf", modes: [
     ["fcf", "FCF", ["fcf"]], ["fcf_ps", "FCF per share", ["fcf_per_share"]], ["fcf_sbc", "FCF & SBC", ["fcf", "sbc"]],
     ["adj", "SBC adj. FCF", ["fcf_ex_sbc"]], ["adj_ps", "SBC adj. FCF per share", ["fcf_ex_sbc_per_share"]]] },
-  "@owner": { title: "Owner EPS", modes: [
+  "@owner": { title: "Owner EPS", term: "owner_eps", modes: [
     ["owner", "Owner EPS", ["owner_eps"]], ["owner_sbc", "Owner EPS & SBC", ["owner_eps", "sbc_after_tax_per_share"]],
     ["adj", "SBC adj. owner EPS", ["owner_eps_sbc"]]],
     note: "Owner EPS = diluted EPS minus after-tax one-offs. SBC adj. = minus SBC after tax at the quarter's own effective tax rate as filed (framework Nov 14 definition, SBC part)." },
@@ -622,7 +646,7 @@ function toggleCard(key) {
   segEl.replaceChildren(...T.modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
   return chartCard({
-    id: `toggle:${key}`, title: T.title, extra: segEl, note: T.note,
+    id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl, note: T.note,
     draw: (el, rng) => {
       const metrics = mode[2], rows0 = series(metrics[0], state.v, rng);
       if (!rows0.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
@@ -635,10 +659,10 @@ function toggleCard(key) {
     },
   });
 }
-function multiCard(title, metrics, kind, pctOf) {
+function multiCard(title, metrics, kind, pctOf, termKey) {
   const palette = ["accent", "orange", "green", "violet", "red"];
   return chartCard({
-    id: `multi:${title}`, title,
+    id: `multi:${title}`, title, term: termKey,
     draw: (el, rng) => {
       const base = pctOf ? Object.fromEntries(series(pctOf, state.v, rng).map((r) => [r.p, r.v])) : null;
       const traces = Object.entries(metrics).map(([m, name], i) => {
@@ -660,7 +684,7 @@ function costsCard() {
   const parts = [["cost_of_revenue", "Cost of revenue"], ["marketing", "Marketing"], ["tech_dev", "Technology & development"], ["g_and_a", "General & administrative"]];
   const palette = ["accent", "teal", "green", "violet"];
   return chartCard({
-    id: "fin:costs", title: "Costs and expenses ($M)",
+    id: "fin:costs", title: "Costs and expenses ($M)", term: "total_costs",
     draw: (el, rng) => {
       const traces = parts.map(([m, name], i) => {
         const rs = series(m, state.v, rng);
@@ -681,8 +705,8 @@ function renderFinancials() {
   root.replaceChildren(...(panel ? [panel] : []),
     h("div", { class: "grid" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     costsCard(),
-    multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
-    multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue")));
+    multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar", null, "cash_debt"),
+    multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue", "margins")));
 }
 
 // ---- valuation -------------------------------------------------------------------------
@@ -718,7 +742,7 @@ function renderValuation() {
       return { idx, ys, vals, spiky: isSpiky(vals) };
     };
     grid.append(chartCard({
-      id: `val:${k}`, title,
+      id: `val:${k}`, title, term: k,
       sub: (rng) => {
         const { ys, vals, spiky } = valWindow(rng);
         const cur = ys.filter(isNum).pop(), med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
@@ -748,7 +772,7 @@ function renderValuation() {
     }));
   }
   grid.append(chartCard({
-    id: "val:spread", title: "SBC-adjusted FCF yield vs 10-year Treasury (%)", tall: true, style: "grid-column:1/-1",
+    id: "val:spread", title: "SBC-adjusted FCF yield vs 10-year Treasury (%)", term: "yield_vs_10y", tall: true, style: "grid-column:1/-1",
     draw: (el, rng) => {
       const idx = windowIdx(rng);
       plot(el, [
@@ -782,11 +806,11 @@ function renderFramework() {
     h("div", { class: `tval ${cls}` }, val), sub ? h("div", { class: "tsub" }, sub) : null);
   const gateLine = [[count("fail"), "fail"], [count("report"), "no limit"], [count("n/a"), "n/a"]].filter(([k]) => k).map(([k, t]) => `${k} ${t}`).join(" · ");
   root.append(h("div", { class: "tiles" },
-    stat("Quality gates", `${count("pass")} / ${F.gates.length} pass`, gateLine, count("fail") ? "down" : "up"),
-    stat("Growth trend", tr.decelerating ? "Slowing" : "Steady", rd.length ? `${tr.metric} YoY ${rd[0][1].toFixed(1)}% → ${rd[rd.length - 1][1].toFixed(1)}%` : "",
+    stat(term("Quality gates", "quality_gates"), `${count("pass")} / ${F.gates.length} pass`, gateLine, count("fail") ? "down" : "up"),
+    stat(term("Growth trend", "growth_trend"), tr.decelerating ? "Slowing" : "Steady", rd.length ? `${tr.metric} YoY ${rd[0][1].toFixed(1)}% → ${rd[rd.length - 1][1].toFixed(1)}%` : "",
       tr.status === "met" ? "down" : "", `Tripwire A: ${tr.quarters} straight decelerations totalling ≥ ${tr.threshold} points${isNum(tr.total_points) ? ` (here ${tr.total_points.toFixed(1)})` : ""}: ${tr.status}`),
-    fy ? stat(`Owner EPS FY${fy.year}`, `$${fmtN(fy.owner_eps)}`, isNum(fy.owner_eps_sbc) ? `$${fmtN(fy.owner_eps_sbc)} after SBC` : "") : null,
-    stat("Buybacks, last 4 quarters", isNum(spent4) ? fmtMoney(spent4) : "—", isNum(sharesYoy) ? `diluted shares ${fmtPct(sharesYoy)} YoY` : "")));
+    fy ? stat(term(`Owner EPS FY${fy.year}`, "owner_eps"), `$${fmtN(fy.owner_eps)}`, isNum(fy.owner_eps_sbc) ? `$${fmtN(fy.owner_eps_sbc)} after SBC` : "") : null,
+    stat(term("Buybacks, last 4 quarters", "buybacks"), isNum(spent4) ? fmtMoney(spent4) : "—", isNum(sharesYoy) ? `diluted shares ${fmtPct(sharesYoy)} YoY` : "")));
 
   const grid = h("div", { class: "grid", style: "margin-top:16px" }); root.append(grid);
   // 2. Quality gates: one line each; the basis is the row's hover.
@@ -794,7 +818,7 @@ function renderFramework() {
     h("table", {}, h("tbody", {}, F.gates.map((g) => {
       const f = fmtGate(g);
       return h("tr", { title: g.basis + (g.detail ? `; ${g.detail}` : "") },
-        h("td", {}, h("span", { class: `pill ${g.status}` }, GATE_TEXT[g.status] ?? g.status)), h("td", {}, g.label),
+        h("td", {}, h("span", { class: `pill ${g.status}` }, GATE_TEXT[g.status] ?? g.status)), h("td", {}, term(g.label, g.id)),
         h("td", { class: "n" }, isNum(g.value) ? f(g.value) : "—"), h("td", { class: "n" }, isNum(g.threshold) ? `${g.comparison} ${f(g.threshold)}` : ""));
     })))));
 
@@ -810,7 +834,7 @@ function renderFramework() {
   const [rep, own, ownSbc] = ["eps_diluted", "owner_eps", "owner_eps_sbc"].map(yr);
   const years = Object.keys(own).filter((p) => p in rep && p in ownSbc).sort().map((p) => `FY${p.slice(0, 4)}`);
   if (years.length) grid.append(chartCard({
-    id: "fw:owner", title: (rng) => `Owner EPS ${rng}`, ranges: years.slice().reverse(), def: years[years.length - 1],
+    id: "fw:owner", title: (rng) => `Owner EPS ${rng}`, term: "owner_eps", ranges: years.slice().reverse(), def: years[years.length - 1],
     sub: "What a shareholder actually earns per share",
     after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
       h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "After SBC", "Status", "Source"], qRows, [1, 2, 3, 4, 5, 6]))),
@@ -828,7 +852,7 @@ function renderFramework() {
   // 4. Buybacks: the chart; the quarter table closed under it.
   const bb = F.buybacks.slice(-12);
   grid.append(chartCard({
-    id: "fw:buybacks", title: "Buybacks: price paid vs share price", style: "grid-column:1/-1",
+    id: "fw:buybacks", title: "Buybacks: price paid vs share price", term: "buyback_price", style: "grid-column:1/-1",
     after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
       h("div", { class: "scroll" }, table(["Quarter", "Spent", "Shares (M)", "Avg price", "% of FCF", "% of clean FCF", "Diluted shares YoY"],
         bb.slice().reverse().map((b) => [b.period, fmtMoney(b.dollars), fmtN(isNum(b.shares_repurchased) ? b.shares_repurchased / 1e6 : null, 1),
@@ -903,15 +927,15 @@ function renderScenarios() {
     h("div", { class: "tiles" }, ...cases.map((c) => tile(c.label, c.r, c.g, c.m)),
       tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine"))));
 
-  const field = (label, key, val, step, pct) => h("label", { class: "field" }, h("span", {}, label),
+  const field = (label, key, val, step, pct, g) => h("label", { class: "field" }, h("span", {}, g ? term(label, g) : label),
     h("input", { type: "number", step, value: isNum(val) ? +(pct ? val * 100 : val).toFixed(2) : "",
       onchange: (e) => { const v = e.target.value === "" ? null : Number(e.target.value); if (v === null) delete myCase[key]; else myCase[key] = pct ? v / 100 : v; refresh(); } }));
   const out = (label, val, cls = "") => h("div", { class: "tile" }, h("div", { class: "tlab" }, label), h("div", { class: `tval ${cls}` }, val));
   root.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Your scenario"),
     h("div", { class: "fields" },
       field("Buy price ($)", "price", mine.price, "0.01"), field("Years", "years", mine.years, "1"),
-      field(`Owner EPS now ($, FY${V.base_year})`, "eps0", mine.eps0, "0.01"), field("EPS growth (% / yr)", "growth", mine.growth, "0.5", true),
-      field("Exit P/E (x)", "pe", mine.pe, "0.5"), field("Target return (% / yr)", "target", mine.target, "0.5", true),
+      field(`Owner EPS now ($, FY${V.base_year})`, "eps0", mine.eps0, "0.01", false, "owner_eps"), field("EPS growth (% / yr)", "growth", mine.growth, "0.5", true, "eps_growth"),
+      field("Exit P/E (x)", "pe", mine.pe, "0.5", false, "exit_pe"), field("Target return (% / yr)", "target", mine.target, "0.5", true, "target_return"),
       Object.keys(myCase).length ? h("button", { class: "search", style: "width:auto;cursor:pointer;align-self:end", onclick: () => { Object.keys(myCase).forEach((k) => delete myCase[k]); refresh(); } }, "Reset") : null),
     h("div", { class: "tiles", style: "margin-top:12px" },
       out(`EPS in ${mine.years} years`, isNum(myEps) ? `$${fmtN(myEps)}` : "—"),
@@ -1049,11 +1073,11 @@ function renderTechnicals() {
   const zoneHover = [...Z.entries.map((e) => `${e.label}: ${fmt$(e.price)}`), ...Z.tranches.map((t) => `Tranche ${t.id} price gate: ${fmt$(t.price)}`),
     Z.expired ? `Expired: an earnings release was filed ${Z.expired}, after the scenarios' as-of ${Z.as_of}.` : Z.as_of ? `From scenarios.yaml as of ${Z.as_of}; expires at the next earnings release.` : "No zone: needs a base case in scenarios.yaml."].join("\n");
   root.append(h("div", { class: "tiles" },
-    stat("Trend", trendVal, T.cross_50_200 ? `50/200-day ${T.cross_50_200.kind} cross ${T.cross_50_200.date}` : "", same === "up" ? "up" : same === "down" ? "down" : "", trendHover),
-    stat("Momentum", `RSI ${fmtN(T.rsi, 1)}`, `MACD ${T.macd.hist >= 0 ? "above" : "below"} signal`, "",
+    stat(term("Trend", "trend"), trendVal, T.cross_50_200 ? `50/200-day ${T.cross_50_200.kind} cross ${T.cross_50_200.date}` : "", same === "up" ? "up" : same === "down" ? "down" : "", trendHover),
+    stat(term("Momentum", "momentum"), `RSI ${fmtN(T.rsi, 1)}`, `MACD ${T.macd.hist >= 0 ? "above" : "below"} signal`, "",
       `RSI(${T.config.rsi}): below 30 oversold, above 70 overbought.\nMACD ${fmtN(T.macd.line, 2)} vs signal ${fmtN(T.macd.signal, 2)}: above = momentum turning up.`),
-    stat("Buy zone", zoneVal, isNum(top) ? `top ${fmt$(top)}${zr ? ` · reached ${zr.hits} of ${zr.sessions} days` : ""}` : "", Z.expired ? "down" : isNum(top) && lastClose <= top ? "up" : "", zoneHover),
-    stat("Daily move (ATR)", fmt$(T.atr), `${fmtPct(T.atr_pct, 1, false)} of price`, "",
+    stat(term("Buy zone", "buy_zone"), zoneVal, isNum(top) ? `top ${fmt$(top)}${zr ? ` · reached ${zr.hits} of ${zr.sessions} days` : ""}` : "", Z.expired ? "down" : isNum(top) && lastClose <= top ? "up" : "", zoneHover),
+    stat(term("Daily move (ATR)", "atr"), fmt$(T.atr), `${fmtPct(T.atr_pct, 1, false)} of price`, "",
       `Average true range over ${T.config.atr} sessions: a normal day's swing. Under 1 ATR is noise; 2-3 ATR or more means news.`)));
 
   // 2. The price chart: candles (a line for 3Y and 5Y), averages, zone band, levels, volume, volume profile.
@@ -1069,13 +1093,13 @@ function renderTechnicals() {
   const row = h("div", { class: "grid", style: "grid-column:1/-1;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr))" });
   grid.append(row);
   row.append(chartCard({
-    id: "tech:rsi", title: `RSI (${T.config.rsi})`, ranges: TECH_RANGES, range: techRange, sub: "Below 30 oversold · above 70 overbought",
+    id: "tech:rsi", title: `RSI (${T.config.rsi})`, term: "rsi", ranges: TECH_RANGES, range: techRange, sub: "Below 30 oversold · above 70 overbought",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [{ type: "scatter", mode: "lines", x, y: col("rsi"), line: { color: css("accent") }, hovertemplate: "RSI %{y:.1f}<extra></extra>" }],
         { yaxis: { range: [0, 100], gridcolor: css("line") }, shapes: [band(70, "red"), band(30, "green")] }); },
   }));
   row.append(chartCard({
-    id: "tech:macd", title: `MACD (${T.config.macd.join(", ")})`, ranges: TECH_RANGES, range: techRange, sub: "Bars above 0: momentum turning up",
+    id: "tech:macd", title: `MACD (${T.config.macd.join(", ")})`, term: "macd", ranges: TECH_RANGES, range: techRange, sub: "Bars above 0: momentum turning up",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [
         { type: "bar", name: "Histogram", x, y: col("hist"), marker: { color: col("hist").map((v) => css(v >= 0 ? "green" : "red")) }, hovertemplate: "%{y:.2f}<extra>hist</extra>" },
@@ -1084,7 +1108,7 @@ function renderTechnicals() {
       { showlegend: true, yaxis: { gridcolor: css("line") } }); },
   }));
   row.append(chartCard({
-    id: "tech:atr", title: `ATR (${T.config.atr})`, ranges: TECH_RANGES, range: techRange, sub: "A normal day's swing, in dollars",
+    id: "tech:atr", title: `ATR (${T.config.atr})`, term: "atr", ranges: TECH_RANGES, range: techRange, sub: "A normal day's swing, in dollars",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [{ type: "scatter", mode: "lines", x, y: col("atr"), line: { color: css("grey") }, hovertemplate: "$%{y:.2f}<extra></extra>" }], { yaxis: { tickprefix: "$", gridcolor: css("line") } }); },
   }));
@@ -1117,12 +1141,12 @@ function renderCompany() {
       kv("Industry", P.industry ? `${P.industry} (SIC ${P.sic})` : null, "EDGAR"),
       kv("Exchange", (P.exchanges || []).join(", ") || null),
       kv("Headcount", hc ? `${fmtN(hc.value, 0)} (${hc.text.match(/^As of ([^,]+, \d{4})/)?.[1] || hc.filed})` : null, hc ? hc.source : "run terminal filings"),
-      kv("Beta", isNum(b.value) ? `${b.value.toFixed(2)} vs ${b.benchmark}, ${b.months} months` : `— (${b.reason})`),
-      kv("Piotroski", isNum(pio.score) ? `${pio.score} / 9 (FY${pio.year})` : `— (${pio.reason || "no data"})`),
+      kv(term("Beta", "beta"), isNum(b.value) ? `${b.value.toFixed(2)} vs ${b.benchmark}, ${b.months} months` : `— (${b.reason})`),
+      kv(term("Piotroski", "piotroski"), isNum(pio.score) ? `${pio.score} / 9 (FY${pio.year})` : `— (${pio.reason || "no data"})`),
       kv("Website", man.website ? h("a", { href: man.website, target: "_blank", rel: "noopener" }, man.website) : null, man.website ? "[L]" : "company.yaml profile"),
       kv("HQ", P.address || null), kv("Incorporated", P.state_of_incorporation || null), kv("Filer", P.filer_category || null))),
     ...(man.description ? [h("p", { class: "sub" }, man.description)] : [])));
-  grid.append(h("div", { class: "card" }, h("h3", {}, `Piotroski F-score, FY${pio.year ?? "—"}`),
+  grid.append(h("div", { class: "card" }, h("h3", {}, term(`Piotroski F-score, FY${pio.year ?? "—"}`, "piotroski")),
     h("p", { class: "sub" }, "Nine tests on the last two fiscal years (Piotroski 2000); reported basis."),
     table(["", "Test", "Detail"], (pio.tests || []).map((t) => [pill(t.pass === null ? "n/a" : t.pass ? "pass" : "fail"), t.test, t.detail]))));
 
@@ -1131,7 +1155,7 @@ function renderCompany() {
   const om = I.trades.filter((t) => t.code === "P" || t.code === "S");
   const pts = prices(), sz = (v) => Math.max(6, Math.min(28, Math.sqrt(Math.abs(v || 0) / 1e5)));
   grid.append(chartCard({
-    id: "co:insider", title: "Insider trades (Form 4)", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
+    id: "co:insider", title: "Insider trades (Form 4)", term: "insiders", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
     style: "grid-column:1/-1",
     sub: `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
       + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `). Plus ${S.other_lines} award, exercise, tax and gift lines.`,
@@ -1210,7 +1234,7 @@ function renderOperations() {
   };
   const card = (id, title, sub, build, lay = {}, onDraw = null) => {
     grid.append(chartCard({
-      id: `op:${id}`, title, sub,
+      id: `op:${id}`, title, sub, term: id, // ids double as glossary keys
       draw: (el, rng) => plot(el, build(rng), { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", ticksuffix: "B", gridcolor: css("line") }, ...lay }, onDraw),
     }));
   };
@@ -1360,6 +1384,8 @@ function boot() {
     try { localStorage.setItem("terminal.theme", document.documentElement.dataset.theme); } catch (e) { /* ignore */ }
     refresh();
   };
+  // The term box is placed once, at the term; close it rather than leave it behind on a scroll.
+  window.addEventListener("scroll", () => { const p = $("#termpop"); if (p.matches(":popover-open")) p.hidePopover(); }, { passive: true });
   window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) refresh(); });
   render().catch((e) => document.body.append(h("div", { class: "empty" }, String(e))));
 }

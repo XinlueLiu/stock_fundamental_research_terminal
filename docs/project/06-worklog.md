@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-05: Term explanations on click (`v0.3`)
+
+- Asked (Lue, friend's item 2): click a term such as P/E or net margin for a pop-up saying
+  what it means.
+- Done (decision 85): `site/static/glossary.js` (60 entries: what it means, how the site
+  computes it, written from the engine's formulas); `term()` / `showTerm()` in `app.js`; one
+  native popover in `index.html`. 70 terms on the site: Overview 18, Financials 14,
+  Operations 6, Valuation 5, Scenarios 4 (calculator fields), Framework 12 (tiles, gate
+  rows, two chart titles), Technicals 7, Company 4.
+- Checked: every term on every tab opens its box and none opens the expanded chart; Enter
+  opens, Esc closes, a second term replaces the first; light and dark screenshots. Formula
+  spot-checks: net margin 29.7% = TTM net income 14,766,653,000 / TTM revenue
+  49,734,633,000 (2026Q3); SBC-adj. FCF yield − 10Y −0.53% = 4.55% − 5.08%. 171 tests,
+  ruff clean, console clean.
+- Not verified: closing by a second mouse click on the same term, and tapping on a phone
+  (the browser tool's click fails on this display, see 04); Lue to try.
+
 ## 2026-12-04: Charts open on 2Y (`v0.3`)
 
 - Asked (Lue): everything defaults to 5Y; make the default 2Y.

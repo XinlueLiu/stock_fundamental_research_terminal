@@ -111,6 +111,19 @@ main { padding: 16px 24px 40px; max-width: 1500px; margin: 0 auto; }
    chart is zoomed, highlighted while it is. */
 .zoomback { padding: 0 9px; white-space: nowrap; opacity: .6; transition: opacity .12s, color .12s, border-color .12s; }
 .zoomback.zoomed, .zoomback:hover { opacity: 1; color: var(--ink); border-color: var(--accent); }
+/* A term with an explanation (glossary.js): text with a faint dotted underline, a button so a
+   click or tap (or Enter) opens the box. */
+.term { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit;
+  cursor: help; text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.term:hover { text-decoration-color: var(--accent); }
+.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* The explanation box, placed under the term by showTerm(). */
+#termpop { position: fixed; inset: auto; margin: 0; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .18); font-size: 13px; line-height: 1.45; }
+#termpop p { margin: 4px 0 0; }
+#termpop .how { color: var(--muted); font-size: 12.5px; }
 .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
 /* CAGR strip under the financial charts: one cell per span, label above value, equal columns.
    Identical markup in the card and the expanded dialog; only the type scale grows there. */

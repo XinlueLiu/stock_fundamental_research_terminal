@@ -549,3 +549,14 @@ Each entry: the decision, why, and what would change it.
     insider chart (1Y, its minimum), Technicals (its own Range, 1Y), the owner EPS bridge
     (a fiscal year), and the CAGR bands, which always use the full history. In the Annual
     view 2Y shows two bars.
+85. **Term explanations on click** (Lue, Dec 4, from a friend's feedback; layout chosen by
+    Lue): terms such as P/E or net margin have a faint dotted underline; a click or tap (or
+    Enter) opens a small box under the term with one plain sentence on what the number means
+    and one line on how this site computes it (e.g. "Net income ÷ revenue, last four
+    quarters"). Click outside, Esc, a scroll or a second click on the term closes it. Text in
+    one file, `site/static/glossary.js` (60 entries, no values: data and config numbers stay
+    on screen), written from the engine's formulas (normalize/build.py, metrics/valuation.py,
+    framework.py, technicals.py, profile.py). Terms on: the Overview metrics, chart titles
+    on every tab, Framework tiles and gate rows, Technicals tiles, Company beta and
+    Piotroski, the Scenarios calculator fields. One native popover (`popover="auto"`), no
+    dependency; a term in a chart title is a button, so it never opens the expanded chart.
