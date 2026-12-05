@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: quality-gate limits set; where each gate comes from (`v0.3`)
+
+- Asked (Lue): where the seven quality gates come from and whether they are valuable.
+- Answered: rules and limits in `config/framework.yaml` quality_gates (from the brief and
+  the framework: Phase 1 liquidity, Phase 3 quality and moat evidence); values from the SEC
+  filings TTM to 2026Q3 (clean = WBD fee excluded) and Tiingo for liquidity. Valuable: SBC %
+  of FCF, FCF / net income (its fail is structural: content cash ahead of amortization),
+  return on capital, net debt / operating income, buybacks % of FCF; low value for NFLX:
+  liquidity ($2.63B a day vs $20M); organic revenue never computed. Display changes
+  (liquidity only when failing, hide organic revenue, plain names) offered, not chosen.
+- Done (decision 73): Lue chose the lead's suggested limits: return on capital >= 15%, net
+  debt / operating income <= 2.5x, buybacks <= 100% of clean FCF. 05 §A item closed.
+  `test_gates_report_values` now asserts the verdicts and keeps a null-limit "report" case.
+- Checked: gates now 4 pass (SBC 6.3%, return on capital 35.8%, liquidity, net debt
+  0.45x), 2 fail (FCF / NI 0.69, buybacks 150%: $12,861.3M / ($11,375.1M - $2,800M fee)),
+  1 n/a; `terminal check NFLX` 1047 pass, 0 fail, 99 flags. 171 tests, ruff and format clean.
+
 ## 2026-12-04: Framework as a scorecard; spread rule off the site (`v0.3`)
 
 - Asked (Lue): Framework has the old Scenarios problem (too much text); how to make owner

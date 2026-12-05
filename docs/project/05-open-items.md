@@ -29,7 +29,6 @@ Phase 5 (breadth, private):
 - `estimates.yaml` consensus snapshots (FY27 revenue $57.0B then $56.6B in the spec).
 - Tier caps in `config/framework.yaml` (`position.tier_caps`, all null; the framework says
   Tier 1 10-12%, Tier 2 6-8%, Tier 3 sleeve 10-15%: Lue to confirm before they are set).
-- Quality-gate limits left null: net debt / operating income, buybacks % of FCF.
 
 Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is

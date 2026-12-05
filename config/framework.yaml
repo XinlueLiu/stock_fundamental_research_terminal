@@ -6,9 +6,10 @@ quality_gates:
   fcf_to_net_income_min: 1.0       # FCF at or above net income (TTM, clean FCF / owner NI)
   # The brief's "P/E at most 2.5x forward growth" gate was replaced by the Nov 14 gate
   # below (`valuation_gate`), confirmed by Lue on 2026-12-04.
-  net_debt_to_operating_income_max: null   # report only until you set a limit
-  buybacks_pct_fcf_max: null               # report only until you set a limit
-  return_on_capital_min: null              # report only (framework: evidence for the moat)
+  # Limits for the next three set by Lue on 2026-12-04 (decision 73).
+  net_debt_to_operating_income_max: 2.5    # debt load: net debt at most 2.5x operating income (TTM)
+  buybacks_pct_fcf_max: 1.0                # buybacks paid from free cash flow, not savings or debt
+  return_on_capital_min: 0.15              # moat evidence: after-tax operating income / invested capital
   liquidity_min_usd: 20000000              # framework Phase 1: $20M average daily value traded
   liquidity_sessions: 63                   # about three months of sessions
 

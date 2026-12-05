@@ -175,11 +175,20 @@ def test_gates_report_values(nflx):
     g = {x.id: x for x in fw.quality_gates(nflx["ctx"].conn, nflx["ctx"].company, rules)}
     assert g["sbc_pct_fcf"].status == "pass"
     assert g["fcf_to_net_income"].status == "fail"  # clean FCF well below owner NI
-    assert g["net_debt_to_operating_income"].status == "report"  # no limit set
+    # limits set by Lue on 2026-12-04 (decision 73)
+    assert g["net_debt_to_operating_income"].status == "pass"  # 0.45x vs at most 2.5x
+    assert g["return_on_capital"].status == "pass" and g["return_on_capital"].value > 0.15
+    assert g["buybacks_pct_fcf"].status == "fail"  # buybacks above clean FCF
     # the brief's P/E-to-growth gate was replaced by the Nov 14 valuation gate (Scenarios)
     assert "pe_to_forward_growth" not in g
-    assert g["return_on_capital"].status == "report" and g["return_on_capital"].value > 0
     assert g["liquidity"].status == "n/a"  # no prices in this fixture
+    # a null limit still reports the value with no verdict
+    open_rules = {
+        **rules,
+        "quality_gates": {**rules["quality_gates"], "return_on_capital_min": None},
+    }
+    g2 = {x.id: x for x in fw.quality_gates(nflx["ctx"].conn, nflx["ctx"].company, open_rules)}
+    assert g2["return_on_capital"].status == "report"
 
 
 def test_spread_rule_lines_and_status():

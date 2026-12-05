@@ -458,3 +458,10 @@ Each entry: the decision, why, and what would change it.
     Treasury against tier lines) is removed from the site, since Valuation already charts
     the SBC-adjusted FCF yield against the Treasury; the export drops `framework.spread`,
     and `terminal framework` and the report keep it.
+73. **Limits for the three report-only quality gates** (Lue, Dec 4): return on capital at
+    least 15% (moat evidence), net debt at most 2.5x operating income (debt load), buybacks
+    at most 100% of clean FCF (paid from cash generated, not savings or debt), in
+    `config/framework.yaml` quality_gates; a null limit still means "report, no verdict".
+    NFLX on TTM to 2026Q3: return on capital 35.8% pass, net debt 0.45x pass, buybacks 150%
+    of clean FCF fail ($12,861.3M vs $11,375.1M FCF less the $2,800M fee = $8,575.1M).
+    Proposed by the lead as starting points; Lue chose them.
