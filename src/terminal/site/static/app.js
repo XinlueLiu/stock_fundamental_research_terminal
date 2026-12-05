@@ -13,10 +13,9 @@ const TECH_RANGES = ["1M", "6M", "1Y", "2Y", "3Y", "5Y"];
 const FIN = [
   ["revenue", "Revenue", "accent"], ["ebitda", "EBITDA (operating income + D&A)", "accent"],
   ["operating_income", "Operating income", "accent"], ["net_income", "Net income", "accent"],
-  ["eps_diluted", "Diluted EPS", "green"], ["@owner"], ["@fcf"], ["sbc", "Stock-based compensation", "orange"],
-  ["buybacks", "Buybacks", "orange"], ["dividends", "Dividends", "orange"],
-  ["diluted_shares", "Diluted weighted-average shares", "grey"], ["shares_outstanding", "Shares outstanding (cover page)", "grey"],
-  ["total_costs", "Total costs and expenses", "grey"],
+  // Orange is the YoY line on every bar chart, so no bar is orange.
+  ["eps_diluted", "Diluted EPS", "green"], ["@owner"], ["@fcf"], ["sbc", "Stock-based compensation", "violet"],
+  ["buybacks", "Buybacks", "violet"], ["dividends", "Dividends", "violet"],
 ];
 
 const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y", sens: "irr" };
@@ -537,14 +536,14 @@ function toggleCard(key) {
       if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green", mode[1]); return; }
       const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
       plot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
-        marker: { color: css(i ? "accent" : "orange") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
+        marker: { color: css(i ? "violet" : "green") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
       { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
       addCagrRow(el, metricCagrSpans(metrics[0])); // the primary metric; the second bar is the SBC comparison
     },
   });
 }
 function multiCard(title, metrics, kind, pctOf) {
-  const palette = ["accent", "orange", "green", "grey", "red"];
+  const palette = ["accent", "orange", "green", "violet", "red"];
   return chartCard({
     id: `multi:${title}`, title,
     draw: (el, rng) => {
@@ -556,8 +555,50 @@ function multiCard(title, metrics, kind, pctOf) {
           ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y, name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
           : { type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
       });
-      plot(el, traces, { showlegend: true, barmode: kind === "stack" ? "stack" : "group", xaxis: CAT(),
+      plot(el, traces, { showlegend: true, barmode: "group", xaxis: CAT(),
         yaxis: { ticksuffix: pctOf ? "%" : "", gridcolor: css("line"), title: { text: pctOf ? "" : "$M" } } });
+    },
+  });
+}
+// Both share counts on one chart: the gap between them is roughly the dilution from options
+// and RSUs. The CAGR band follows diluted shares, the EPS denominator.
+function sharesCard() {
+  const SH = [["diluted_shares", "Diluted weighted-average", "teal", "solid"], ["shares_outstanding", "Cover page (actual, one date)", "accent", "dot"]];
+  return chartCard({
+    id: "fin:shares", title: "Share count",
+    note: "Diluted weighted-average: the period's average plus shares that options and RSUs would add (diluted EPS uses it). Cover page: shares actually outstanding on one date shortly before the filing, no dilution (market cap uses it).",
+    draw: (el, rng) => {
+      const [k, unit] = scale("diluted_shares");
+      plot(el, SH.map(([m, name, color, dash]) => {
+        const rs = series(m, state.v, rng);
+        return { type: "scatter", mode: "lines+markers", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
+          line: { color: css(color), width: 2, dash }, marker: { size: 4 }, hovertemplate: `${name} %{y:,.1f} ${unit}<extra></extra>` };
+      }), { showlegend: true, xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+      addCagrRow(el, metricCagrSpans("diluted_shares"));
+    },
+  });
+}
+// The four filed cost lines stacked, with the total (revenue - operating income, derived) as
+// a tick over each bar; the CAGR band is the total's. In 11 quarters of 2015-2019 the filed
+// parts do not add up to the derived total (DATA_NOTES), so the tick can sit off the stack.
+function costsCard() {
+  const parts = [["cost_of_revenue", "Cost of revenue"], ["marketing", "Marketing"], ["tech_dev", "Technology & development"], ["g_and_a", "General & administrative"]];
+  const palette = ["accent", "teal", "green", "violet"];
+  return chartCard({
+    id: "fin:costs", title: "Costs and expenses ($M)",
+    note: "Total = revenue − operating income. 2015–2019: in 11 quarters the four filed lines differ from it by up to $128M (later filings reclassified costs between them).",
+    draw: (el, rng) => {
+      const traces = parts.map(([m, name], i) => {
+        const rs = series(m, state.v, rng);
+        return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
+          marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
+      });
+      const tot = series("total_costs", state.v, rng);
+      traces.push({ type: "scatter", mode: "markers", name: "Total", x: tot.map((r) => r.p), y: tot.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
+        text: tot.map((r) => (isNum(r.yoy) ? `YoY ${fmtPct(r.yoy)}` : "YoY —")),
+        marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} · %{text}<extra></extra>" });
+      plot(el, traces, { showlegend: true, barmode: "stack", xaxis: CAT(), yaxis: { title: { text: "$M" }, gridcolor: css("line") } });
+      addCagrRow(el, metricCagrSpans("total_costs"));
     },
   });
 }
@@ -565,8 +606,8 @@ function renderFinancials() {
   const root = $("#tab-financials"), panel = adjPanel();
   root.replaceChildren(...(panel ? [panel] : []),
     h("div", { class: "grid" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
+    sharesCard(), costsCard(),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
-    multiCard("Costs by type ($M)", { cost_of_revenue: "Cost of revenue", marketing: "Marketing", tech_dev: "Technology & development", g_and_a: "General & administrative" }, "stack"),
     multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue")));
 }
 

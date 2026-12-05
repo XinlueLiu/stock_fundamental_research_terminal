@@ -98,8 +98,9 @@ The site has:
   cash, 10-year Treasury, yield minus Treasury). The Treasury over time is on Valuation,
   against the SBC-adjusted FCF yield.
 - **Financials**: revenue, EBITDA, operating income, net income, EPS, FCF, FCF ex-SBC
-  (total and per share), SBC, buybacks, dividends, share counts, costs, cash vs debt,
-  operating-expense mix, margins. A red × marks a value held back by a failing check.
+  (total and per share), SBC, buybacks, dividends, share count (diluted weighted-average and
+  cover page on one chart), costs and expenses (stacked by type, with the total), cash vs
+  debt, margins. A red × marks a value held back by a failing check.
 - **Valuation**: historical P/E, P/FCF, P/S, EV/EBITDA and SBC-adjusted FCF yield against the
   Treasury, point in time (each day uses the latest quarter already filed that day).
 - **Framework** (Phase 3): owner EPS by quarter and fiscal year (open years use your

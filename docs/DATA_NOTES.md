@@ -60,7 +60,11 @@ section.
   revenue, marketing, technology and development, and G&A, mostly for 2016-2018 (49 restatement
   flags). The latest 3-month values are used and sum to the latest fiscal-year values. Q4
   2016 and Q4 2017 cost of revenue, marketing and G&A are flagged by de-cumulation because
-  the 9-month values were never restated; see docs/CHECKS.md.
+  the 9-month values were never restated; see docs/CHECKS.md. Consequence for the
+  Financials "Costs and expenses" chart (2026-12-04): its total is revenue - operating
+  income, and in 11 quarters (2015Q4, 2016Q1-Q4, 2017Q1-Q4, 2018Q4, 2019Q4) the four
+  stacked lines differ from it, by -$127.9M (2019Q4) to +$80.8M (2015Q4); from 2020Q1 they
+  match. Shown as is, with a note on the card; not reconciled.
 - **Buybacks** are missing (not zero) in quarters with no repurchase line: Q1 2021 and some
   quarters of 2019-2020. Their quarter_sum checks are flagged as not checked.
 - **No dividends**: neither dividend tag exists, so the dividend chart is empty.

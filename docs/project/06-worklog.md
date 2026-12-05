@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Financials: distinct bar colours; share and cost charts merged (`v0.3`)
+
+- Asked (Lue): SBC and buybacks bars share the YoY line's colour; grey bars are hard to
+  read; what is the difference between the two share counts; combine total costs with
+  costs by type.
+- Done (`app.js`, `styles.css`, decision 69): `--violet` and `--teal` in both themes; SBC,
+  buybacks, dividends violet; "& SBC" toggle views green and violet. `sharesCard()`: both
+  share counts as lines, a note explaining them, CAGR on diluted shares. `costsCard()`: the
+  four cost lines stacked, the derived total as a tick with YoY in the hover, CAGR on the
+  total, a note on the 2015-2019 gap. The unused "stack" option of `multiCard()` removed;
+  its palette's grey is violet. DATA_NOTES: the gap's 11 quarters and range.
+- Checked: 14 Financials charts; 2026Q3 TTM parts $24,526.8M + $3,616.5M + $3,890.8M +
+  $2,135.6M = $34,169.8M = the total (hover "Total 34,170 · YoY +11.2%"); 2015-2019 gaps
+  from the data file (-$127.9M 2019Q4 to +$80.8M 2015Q4, total derived as revenue -
+  operating income); diluted 4,195.1M vs cover page 4,106.3M shares (TTM view, latest);
+  light and dark screenshots; console clean. 171 tests, ruff clean.
+
 ## 2026-12-04: chart hover: crosshair, exact day, solid labels; date shift fixed (`v0.3`)
 
 - Asked (Lue): hovering a date is hard to read and the vertical line is not smooth or

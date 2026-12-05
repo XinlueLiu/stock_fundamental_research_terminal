@@ -396,3 +396,15 @@ Each entry: the decision, why, and what would change it.
     and the zoom clamp reads Plotly's zone-free ranges as UTC. Step 1 of two; step 2, a
     canvas library for the daily charts (TradingView Lightweight Charts, a new dependency),
     only if this is still not smooth enough for Lue.
+69. **Financials: orange means YoY; two pairs of charts merged** (Lue, Dec 4): SBC, buybacks
+    and dividends had orange bars under the orange YoY line, and the grey bars (share
+    counts, total costs) were hard to read. Orange is now only the YoY line: those bars are
+    violet (new `--violet`), shares teal (`--teal`), and the "& SBC" toggle views use green
+    for the metric and violet for SBC. "Diluted weighted-average shares" and "Shares
+    outstanding (cover page)" are one "Share count" chart (two lines; the gap is roughly
+    option and RSU dilution; CAGR band on diluted shares, the EPS denominator). "Total
+    costs and expenses" and "Costs by type" are one "Costs and expenses" chart: the four
+    filed lines stacked, the total (revenue - operating income) as a tick over each bar
+    with its YoY in the hover, and the CAGR band on the total. In 11 quarters of 2015-2019
+    the parts and the total differ (later reclassifications, DATA_NOTES); shown as is with
+    a note, not reconciled. Financials goes from 16 charts to 14.
