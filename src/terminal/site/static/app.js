@@ -780,8 +780,8 @@ function renderFramework() {
 // ---- scenarios: what return can I expect if I buy today? -------------------------------------
 // One question: buy at today's close, sell in N years at an exit P/E on that year's owner EPS.
 // Return per year = (exit P/E x year-N EPS / price)^(1/N) - 1, the engine's IRR formula, used by
-// the tiles, the fan chart and the calculator alike. Bear / base / bull come from
-// scenarios.yaml; "Your scenario" is the visitor's own inputs, kept for the session only.
+// the case tiles and the calculator alike. Bear / base / bull come from scenarios.yaml; "Your
+// scenario" is the visitor's own inputs (kept for the session only), shown as a fourth tile.
 const myCase = {};
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
@@ -796,45 +796,30 @@ function renderScenarios() {
   });
   const base = cases.find((c) => /base/i.test(c.label)) || cases[Math.floor(cases.length / 2)];
 
-  // 1. The answer.
-  const tiles = h("div", { class: "tiles" }, cases.map((c) => h("div", { class: "tile" },
-    h("div", { class: "tlab" }, c.label),
-    h("div", { class: `tval ${tone(c.r)}` }, isNum(c.r) ? `${fmtPct(c.r)} / yr` : "—"),
-    h("div", { class: "tsub" }, `EPS growth ${isNum(c.g) ? fmtPct(c.g, 1, false) : "—"} / yr`),
-    h("div", { class: "tsub" }, `Exit P/E ${c.m}x`))));
-  root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`), tiles));
-
-  // 3. Your scenario (built before the chart, which draws it as a dashed line).
+  // Your scenario: starts from the base case until edited.
   const mine = {
     price: myCase.price ?? price, years: myCase.years ?? n, eps0: myCase.eps0 ?? V.eps0,
-    growth: myCase.growth ?? (base && isNum(V.eps0) && V.eps0 > 0 ? Math.pow(base.eps / V.eps0, 1 / n) - 1 : 0.1),
-    pe: myCase.pe ?? (base ? base.m : 20), target: myCase.target ?? tr,
+    growth: myCase.growth ?? (base ? base.g : null) ?? 0.1, pe: myCase.pe ?? (base ? base.m : 20), target: myCase.target ?? tr,
   };
   const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
   const myP5 = isNum(myEps) ? myEps * mine.pe : null, myR = annual(mine.price, mine.pe, myEps, mine.years);
   const maxPrice = isNum(myP5) ? myP5 / Math.pow(1 + mine.target, mine.years) : null;
+
+  const tile = (label, r, g, m, extra, cls = "tile") => h("div", { class: cls },
+    h("div", { class: "tlab" }, label),
+    h("div", { class: `tval ${tone(r)}` }, isNum(r) ? `${fmtPct(r)} / yr` : "—"),
+    h("div", { class: "tsub" }, `EPS growth ${isNum(g) ? fmtPct(g, 1, false) : "—"} / yr`),
+    h("div", { class: "tsub" }, `Exit P/E ${m}x`), extra);
+  // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
+  const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
+  root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
+    h("div", { class: "tiles" }, ...cases.map((c) => tile(c.label, c.r, c.g, c.m)),
+      tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine"))));
+
   const field = (label, key, val, step, pct) => h("label", { class: "field" }, h("span", {}, label),
     h("input", { type: "number", step, value: isNum(val) ? +(pct ? val * 100 : val).toFixed(2) : "",
       onchange: (e) => { const v = e.target.value === "" ? null : Number(e.target.value); if (v === null) delete myCase[key]; else myCase[key] = pct ? v / 100 : v; refresh(); } }));
   const out = (label, val, cls = "") => h("div", { class: "tile" }, h("div", { class: "tlab" }, label), h("div", { class: `tval ${cls}` }, val));
-
-  // 2. One chart: today's price growing at each case's rate to its year-N price.
-  const PALETTE = ["red", "accent", "green"];
-  root.append(h("div", { class: "grid", style: "margin-top:16px" }, chartCard({
-    id: "sc:fan", title: `Price path to FY${V.end_year}`, ranges: [], style: "grid-column:1/-1",
-    draw: (el) => {
-      const yrs = [...Array(n + 1).keys()], x = yrs.map((t) => (t ? `+${t}y` : "Today"));
-      const path = (r, label, color, dash) => ({ type: "scatter", mode: "lines+markers", name: label, x, y: yrs.map((t) => price * Math.pow(1 + r, t)),
-        line: { color: css(color), width: 2, dash }, marker: { size: 5 }, hovertemplate: `${label} $%{y:,.2f}<extra></extra>` });
-      const traces = cases.filter((c) => isNum(c.r)).map((c, i) => path(c.r, c.label, PALETTE[i % 3], "solid"));
-      traces.push(path(tr, `${fmtPct(tr, 0, false)} a year`, "grey", "dot"));
-      // Drawn once edited (until then it is the base case, on top of the base line), and only
-      // when it starts from the same price and horizon as the others.
-      if (Object.keys(myCase).length && isNum(myR) && mine.years === n && mine.price === price) traces.push(path(myR, "Your scenario", "violet", "dash"));
-      plot(el, traces, { showlegend: true, xaxis: CAT(), yaxis: { tickprefix: "$", gridcolor: css("line") } });
-    },
-  })));
-
   root.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Your scenario"),
     h("div", { class: "fields" },
       field("Buy price ($)", "price", mine.price, "0.01"), field("Years", "years", mine.years, "1"),
@@ -844,7 +829,6 @@ function renderScenarios() {
     h("div", { class: "tiles", style: "margin-top:12px" },
       out(`EPS in ${mine.years} years`, isNum(myEps) ? `$${fmtN(myEps)}` : "—"),
       out("Price then", isNum(myP5) ? `$${fmtN(myP5)}` : "—"),
-      out("Return", isNum(myR) ? `${fmtPct(myR)} / yr` : "—", tone(myR)),
       out(`Max price for ${fmtPct(mine.target, 0, false)}`, isNum(maxPrice) ? `$${fmtN(maxPrice)}` : "—", isNum(maxPrice) && maxPrice >= mine.price ? "up" : "down"))));
 
   root.append(scenarioDetails(V, price, annual));

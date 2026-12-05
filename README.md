@@ -110,9 +110,9 @@ The site has:
   `config/framework.yaml`; company judgment in `companies/<TICKER>/`.
 - **Scenarios** (Phase 4): "if you buy at today's close and hold 5 years": Bear / Base /
   Bull tiles (return a year, EPS growth a year, exit P/E, from
-  `companies/<TICKER>/scenarios.yaml`), a price-path
-  chart, and "Your scenario" (buy price, years, EPS, growth, exit P/E, target: returns the
-  year-5 price, return a year and the highest price for the target; in the browser only,
+  `companies/<TICKER>/scenarios.yaml`) plus a fourth tile,
+  "Your scenario" (buy price, years, EPS, growth, exit P/E, target: returns the
+  year-5 EPS and price and the highest price for the target; in the browser only,
   never saved). A collapsed Details section keeps the return breakdown, valuation gate,
   price lines, exit-multiple grids and stress cases.
 - **Company** (Phase 5): profile from filings (CEO from Form 4 titles, 10-K headcount, SIC),

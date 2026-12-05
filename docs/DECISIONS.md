@@ -440,3 +440,8 @@ Each entry: the decision, why, and what would change it.
     Trimmed the same day (Lue): each tile shows the return a year, the owner-EPS growth a
     year (FY+0 to FY+5) and the exit P/E only; the year-5 price, the needed-growth line and
     the "your estimates" note are gone.
+    And (Lue): the price-path chart is gone (it only redrew the tiles' rates as smooth
+    curves, implying year-by-year estimates that do not exist); "Your scenario" is a fourth
+    tile in the same format (dashed border), noting its own buy price and years when they
+    differ from the heading. The calculator below keeps EPS in N years, price then and the
+    highest price for the target.

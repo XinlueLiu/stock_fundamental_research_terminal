@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Scenarios: price-path chart removed; "Your scenario" tile (`v0.3`)
+
+- Asked (Lue): delete the price-path chart (only estimates), though the chart showed your
+  scenario next to the cases; Lue chose the lead's proposal: no chart, a fourth tile.
+- Done: chart and its code removed; `renderScenarios()` computes your scenario first and
+  shows it as a fourth tile (`.tile.mine`, dashed violet border) with the same three lines,
+  plus "Bought at $X, N years" when those differ from the heading; the calculator keeps EPS
+  in N years, price then, max price (its Return moved into the tile). Decision 71 amended.
+- Checked: default tile = Base (+19.7%, 18.4%, 20x); exit 15x gives +13.0% and outputs
+  $7.13 / $106.95 / $53.17; buy $50 at 15x gives +16.4% with the "Bought at $50.00, 5
+  years" line; Reset restores; no chart left outside Details; console clean.
+
 ## 2026-12-04: Scenarios tiles trimmed (`v0.3`)
 
 - Asked (Lue): drop the year-5 price from the tiles, keep each case's exit P/E and EPS
