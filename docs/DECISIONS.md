@@ -419,3 +419,8 @@ Each entry: the decision, why, and what would change it.
     YoY is blank where the year-earlier value is zero, negative or missing (growth from a
     loss has no meaning), and the card says so in one line. Applies to every bar chart with
     a YoY line; charts with no outlier draw as before.
+    Revised the same day (Lue): the Costs card's note is gone, and "Share count" is back
+    to one chart, "Diluted shares (weighted average)", a teal bar chart with YoY and CAGR
+    like the others: it is the per-share denominator (EPS, FCF per share) and includes
+    dilution, which is what an investor tracks; the cover-page count stays only in market
+    cap (Metrics panel). Financials stays at 14 charts.

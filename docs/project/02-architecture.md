@@ -126,7 +126,7 @@ axis stays log. Plotly's double-click tip is off. All in `plot()` in `app.js`. T
 | Tab | Phase | Content |
 |---|---|---|
 | Overview | 2 | Exclude switches, price, metrics panel (the Treasury is a row there; its chart is on Valuation) |
-| Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.); Share count (two lines) and Costs and expenses (stacked types with the total) cards; 14 charts. Orange is reserved for YoY lines (decision 69) |
+| Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | expected return at today's price (decomposed) vs the lines, gate screen, sensitivity grid (IRR / 15% entry), IRR heatmap, applied multiples, entry/trim/sell lines, reverse DCF, stress; in-browser what-ifs (never saved) |
 | Framework | 3 | owner EPS, quality gates, spread rule history, buybacks, tripwires, premises, not-verified list, decisions |

@@ -16,6 +16,9 @@ const FIN = [
   // Orange is the YoY line on every bar chart, so no bar is orange.
   ["eps_diluted", "Diluted EPS", "green"], ["@owner"], ["@fcf"], ["sbc", "Stock-based compensation", "violet"],
   ["buybacks", "Buybacks", "violet"], ["dividends", "Dividends", "violet"],
+  // The per-share denominator (EPS, FCF per share), dilution included. The cover-page count is
+  // used for market cap only (Metrics panel), not charted.
+  ["diluted_shares", "Diluted shares (weighted average)", "teal"],
 ];
 
 const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y", sens: "irr" };
@@ -591,24 +594,6 @@ function multiCard(title, metrics, kind, pctOf) {
     },
   });
 }
-// Both share counts on one chart: the gap between them is roughly the dilution from options
-// and RSUs. The CAGR band follows diluted shares, the EPS denominator.
-function sharesCard() {
-  const SH = [["diluted_shares", "Diluted weighted-average", "teal", "solid"], ["shares_outstanding", "Cover page (actual, one date)", "accent", "dot"]];
-  return chartCard({
-    id: "fin:shares", title: "Share count",
-    note: "Diluted weighted-average: the period's average plus shares that options and RSUs would add (diluted EPS uses it). Cover page: shares actually outstanding on one date shortly before the filing, no dilution (market cap uses it).",
-    draw: (el, rng) => {
-      const [k, unit] = scale("diluted_shares");
-      plot(el, SH.map(([m, name, color, dash]) => {
-        const rs = series(m, state.v, rng);
-        return { type: "scatter", mode: "lines+markers", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
-          line: { color: css(color), width: 2, dash }, marker: { size: 4 }, hovertemplate: `${name} %{y:,.1f} ${unit}<extra></extra>` };
-      }), { showlegend: true, xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
-      addCagrRow(el, metricCagrSpans("diluted_shares"));
-    },
-  });
-}
 // The four filed cost lines stacked, with the total (revenue - operating income, derived) as
 // a tick over each bar; the CAGR band is the total's. In 11 quarters of 2015-2019 the filed
 // parts do not add up to the derived total (DATA_NOTES), so the tick can sit off the stack.
@@ -617,7 +602,6 @@ function costsCard() {
   const palette = ["accent", "teal", "green", "violet"];
   return chartCard({
     id: "fin:costs", title: "Costs and expenses ($M)",
-    note: "Total = revenue − operating income. 2015–2019: in 11 quarters the four filed lines differ from it by up to $128M (later filings reclassified costs between them).",
     draw: (el, rng) => {
       const traces = parts.map(([m, name], i) => {
         const rs = series(m, state.v, rng);
@@ -637,7 +621,7 @@ function renderFinancials() {
   const root = $("#tab-financials"), panel = adjPanel();
   root.replaceChildren(...(panel ? [panel] : []),
     h("div", { class: "grid" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
-    sharesCard(), costsCard(),
+    costsCard(),
     multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar"),
     multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue")));
 }

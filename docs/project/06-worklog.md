@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Financials: costs note removed; one diluted-shares chart (`v0.3`)
+
+- Asked (Lue): delete the Costs card's small text; two share counts are confusing, which
+  one matters for an investor?
+- Done: the note is gone (the gap stays documented in DATA_NOTES). `sharesCard()` removed;
+  `diluted_shares` is a `FIN` entry again ("Diluted shares (weighted average)", teal, YoY +
+  CAGR), because it is the per-share denominator and includes dilution; the cover-page count
+  stays in market cap only. Decision 69 amended; README and 02 updated.
+- Checked: 14 charts; diluted shares latest 4,195.1M, CAGR 1Y -3.3% ... 10Y -0.4%; Costs
+  card has no note; console clean. 171 tests, ruff clean.
+
 ## 2026-12-04: YoY lines: axis fits normal years, off-scale points marked (`v0.3`)
 
 - Asked (Lue): the YoY line on FCF (all views) and buybacks looks broken, likely because

@@ -64,7 +64,7 @@ section.
   Financials "Costs and expenses" chart (2026-12-04): its total is revenue - operating
   income, and in 11 quarters (2015Q4, 2016Q1-Q4, 2017Q1-Q4, 2018Q4, 2019Q4) the four
   stacked lines differ from it, by -$127.9M (2019Q4) to +$80.8M (2015Q4); from 2020Q1 they
-  match. Shown as is, with a note on the card; not reconciled.
+  match. Shown as is; not reconciled (the card's note was removed at Lue's request).
 - **Buybacks** are missing (not zero) in quarters with no repurchase line: Q1 2021 and some
   quarters of 2019-2020. Their quarter_sum checks are flagged as not checked.
 - **No dividends**: neither dividend tag exists, so the dividend chart is empty.
