@@ -1,6 +1,7 @@
 /* Term explanations for the site: click a dotted-underlined term to open one. Each entry is
    { term, text, how }: `text` says what the number means in one plain sentence, `how` says
-   how this site computes it (keep it in step with the engine: normalize/build.py derive(),
+   how this site computes it (a string, or a list of lines: one per part, each saying what
+   the part is in words before its formula) (keep it in step with the engine: normalize/build.py derive(),
    metrics/valuation.py multiples(), metrics/framework.py, metrics/technicals.py). No values
    here: numbers that depend on the data or on config (limits, periods) stay on screen. */
 "use strict";
@@ -59,9 +60,12 @@ window.GLOSSARY = {
   eps_diluted: { term: "Diluted EPS", text: "Net income per share, counting the shares that options and stock awards would add.",
     how: "As filed. TTM = the last four quarters' EPS added up." },
   owner_eps: { term: "Owner EPS", text: "Earnings per share with one-off items taken out: what a shareholder earns from the ongoing business. \"SBC adj.\" also counts stock pay as a cost.",
-    how: "Diluted EPS − one-off items after tax. SBC adj.: also − SBC × (1 − the quarter's tax rate as filed) ÷ diluted shares." },
+    how: ["Owner EPS = diluted EPS − one-off items (after tax), e.g. a termination fee received.",
+      "SBC adj. owner EPS = owner EPS − stock pay per share after tax: SBC × (1 − the quarter's tax rate as filed) ÷ diluted shares."] },
   fcf: { term: "Free cash flow", text: "Cash the business brings in after paying for equipment: what is left for buybacks, debt and dividends.",
-    how: "Operating cash flow − capital expenditures, as filed. SBC adj. = FCF − stock-based compensation. Per share = ÷ diluted shares." },
+    how: ["FCF = operating cash flow − capital expenditures (both as filed).",
+      "SBC adj. FCF = FCF − stock-based compensation, counting stock pay as a cost.",
+      "Per share = the amount ÷ diluted shares."] },
   sbc: { term: "Stock-based compensation", text: "Pay to employees in shares instead of cash. It costs no cash, but new shares dilute owners.",
     how: "As filed (cash flow statement)." },
   buybacks: { term: "Buybacks", text: "Cash spent buying back the company's own shares, which leaves each remaining share a bigger piece.",
@@ -69,19 +73,22 @@ window.GLOSSARY = {
   dividends: { term: "Dividends", text: "Cash paid out to shareholders as dividends.",
     how: "Dividends paid, as filed (cash flow statement)." },
   diluted_shares: { term: "Diluted shares", text: "The average share count for the period, including shares that options and awards would add: what EPS is divided by.",
-    how: "Weighted-average diluted shares, as filed. Q4 = 4 × full year − 3 × nine months." },
+    how: "Weighted-average diluted shares, as filed. Filings give no Q4 figure, so Q4 is worked out from the full-year and nine-month averages: 4 × full year − 3 × nine months." },
   total_costs: { term: "Costs and expenses", text: "What it costs to run the business, in the four cost lines the filings report.",
     how: "Total = revenue − operating income. Parts as filed: cost of revenue, marketing, technology & development, general & administrative." },
   cash_debt: { term: "Cash vs debt", text: "Cash on hand against borrowings, at each quarter end.",
     how: "Cash and equivalents; total debt = long-term + short-term debt." },
-  margins: { term: "Margins", text: "Cents of each kind of profit on each dollar of sales.",
-    how: "Gross = (revenue − cost of revenue) ÷ revenue. Operating, net and FCF = each ÷ revenue." },
+  margins: { term: "Margins", text: "Of each dollar of sales, how many cents are left as profit, measured at four levels.",
+    how: ["Gross margin: what is left after the direct cost of what it sells (for Netflix mostly content amortization, plus streaming costs). (Revenue − cost of revenue) ÷ revenue.",
+      "Operating margin: what is left after all operating costs (also marketing, technology, admin), before interest and tax. Operating income ÷ revenue.",
+      "Net margin: what is left after everything, including interest and income tax. Net income ÷ revenue.",
+      "FCF margin: the cash left after running the business and paying for equipment. Free cash flow ÷ revenue."] },
 
   // ---- Operations ----
   region: { term: "Revenue by region", text: "Streaming revenue in Netflix's four regions: UCAN (US and Canada), EMEA (Europe, Middle East and Africa), LATAM (Latin America), APAC (Asia-Pacific).",
-    how: "From each 10-Q / 10-K's own XBRL. Q4 = full year − nine months." },
+    how: "From each 10-Q / 10-K's own XBRL. Filings give no Q4 figure, so Q4 = full year − first nine months." },
   region_growth: { term: "Region growth", text: "Each region's quarterly revenue against the same quarter a year earlier.",
-    how: "Quarter ÷ the same quarter a year earlier − 1." },
+    how: "Growth = this quarter's region revenue ÷ the same quarter a year earlier − 1." },
   content: { term: "Content spend vs amortization", text: "What Netflix adds to its content library, the cash it pays for content, and the expense it books for it (amortization).",
     how: "Cash paid = additions − the change in content liabilities [derived]. Additions and amortization as filed." },
   content_ratio: { term: "Cash content spend / amortization", text: "Above 1.0, Netflix pays cash for content faster than it expenses it, so reported profit runs ahead of cash.",
@@ -125,7 +132,9 @@ window.GLOSSARY = {
   rsi: { term: "RSI", text: "A 0-100 gauge of recent gains against losses. Below 30 is oversold, above 70 overbought.",
     how: "Wilder's Relative Strength Index over the number of days in the title." },
   macd: { term: "MACD", text: "Momentum from two moving averages. MACD above its signal line (bars above 0) means momentum turning up.",
-    how: "MACD = fast EMA − slow EMA of closes; signal = EMA of MACD; bars = MACD − signal (periods in the title)." },
+    how: ["EMA = an average of closing prices that weighs recent days more.",
+      "MACD line = short EMA − long EMA; signal line = an EMA of the MACD line; bars = MACD − signal.",
+      "The three periods (days) are in the chart title."] },
   atr: { term: "ATR", text: "A normal day's price swing, in dollars. Under 1 ATR is noise; 2-3 ATR or more means news.",
     how: "Wilder's average true range over the days in the title. True range = the day's high − low, widened to a gap from the prior close." },
   buy_zone: { term: "Buy zone", text: "Prices at which the base scenario still gives the target return a year.",

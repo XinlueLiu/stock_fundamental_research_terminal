@@ -61,7 +61,8 @@ function term(label, key) {
 }
 function showTerm(btn, key) {
   const g = GLOSSARY[key], pop = $("#termpop");
-  pop.replaceChildren(h("b", {}, g.term), h("p", {}, g.text), g.how ? h("p", { class: "how" }, g.how) : "");
+  // `how` is one line, or a list of lines (one per part, e.g. each margin).
+  pop.replaceChildren(h("b", {}, g.term), h("p", {}, g.text), ...[].concat(g.how || []).map((line) => h("p", { class: "how" }, line)));
   pop.showPopover();
   termOpen = key;
   // Under the term, kept inside the window; above it when there is no room below.

@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-05: Clearer term explanations (`v0.3`)
+
+- Asked (Lue): the Margins box ("Operating, net and FCF = each ÷ revenue") is not clear:
+  what is "net"?
+- Done: an entry's `how` can be a list of lines, one per part, each saying in words what the
+  part is before its formula. Rewritten that way: Margins (gross, operating, net, FCF each
+  explained), Free cash flow, Owner EPS, MACD (EMA defined). Diluted shares and region
+  revenue now say why Q4 is worked out (filings give no Q4 figure); region growth spelled
+  out. Checked: "for Netflix mostly content amortization" (cost of revenue 2026Q3 $6.08B,
+  content amortization $4.24B, 70%; 2026Q2 71%); "termination fee received" as in
+  adjustments.yaml. Margins box screenshot; console clean; 171 tests, ruff clean.
+
 ## 2026-12-05: Term explanations on click (`v0.3`)
 
 - Asked (Lue, friend's item 2): click a term such as P/E or net margin for a pop-up saying
