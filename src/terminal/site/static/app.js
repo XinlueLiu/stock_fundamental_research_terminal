@@ -1119,7 +1119,6 @@ function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
   const K = D.kpis || {};
   if (!Object.keys(K).length) { root.append(h("div", { class: "empty" }, `No operating KPIs yet: run terminal archive ${D.ticker} to download the filings they come from.`)); return; }
-  root.append(h("p", { class: "note" }, "Read from each 10-Q and 10-K's own XBRL (archived locally), not from companyfacts or any aggregator. Hover a bar for the filing it came from. Each chart has its own range."));
   const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
   const B = (v) => (isNum(v) ? v / 1e9 : null);
   const hover = (r) => `${r.fiscal_period}: $%{y:.3f}B<br>${r.basis === "ytd_diff" ? "year-to-date difference" : r.basis}, ${r.accession}${isNum(r.first_value) ? `<br>first reported ${fmtMoney(r.first_value)}` : ""}<extra></extra>`;

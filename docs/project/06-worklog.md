@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Operations: source note removed; the content charts explained (`v0.3`)
+
+- Asked (Lue): remove the "Read from each 10-Q and 10-K's own XBRL ..." note; what do the
+  content charts (spend vs amortization, cash spend / amortization, obligations) show?
+- Done: the note is gone from `renderOperations()` (hovers still name each filing).
+- Explained with the data: cash paid for content vs amortization (expense) per year,
+  2019 1.59x ($14.6B vs $9.2B) ... 2023 0.93x (strikes) ... 2025 1.08x ($17.7B vs
+  $16.4B), the reason FCF trails net income (the failing FCF / net income gate); content
+  obligations $25.2B at 2026Q3 ($3.9B current + $1.7B non-current on the balance sheet,
+  $19.6B not yet on it), up from $20.9B a year earlier.
+
 ## 2026-12-04: Company: website set, consensus estimates removed (`v0.3`)
 
 - Asked (Lue): website = https://ir.netflix.net/ir-overview/profile/default.aspx; drop the
