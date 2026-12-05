@@ -325,17 +325,20 @@ function barWithGrowth(el, rows, metric, color, name) {
 }
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
-const CAGR_YEARS = [1, 3, 5, 10];
+const CAGR_YEARS = [1, 2, 3, 5, 10];
 function cagrRow(metric) {
   const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
   if (!last || !isNum(last.v)) return null; // no newest value: the latest period is the anchor
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
   const label = (y) => annual ? `${+last.p.slice(0, 4) - y}FY` : `${+last.p.slice(0, 4) - y}Q${last.p.slice(5)}`;
   const items = CAGR_YEARS.map((y) => {
-    const start = byP[label(y)];
+    const start = byP[label(y)], span = `${label(y)} → ${last.p}`;
     if (!isNum(start)) return null;
     const v = cagr(start, last.v, y);
-    return h("span", {}, `${y}Y CAGR `, h("b", { class: cls(v), title: isNum(v) ? null : "CAGR needs a positive start and end value" }, fmtPct(v)));
+    // The tooltip names the two periods and the unrounded rate: two neighbouring years can
+    // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
+    return h("span", {}, `${y}Y CAGR `, h("b", { class: cls(v),
+      title: isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})` }, fmtPct(v)));
   }).filter(Boolean);
   return items.length ? h("p", { class: "cagr" }, items) : null;
 }
