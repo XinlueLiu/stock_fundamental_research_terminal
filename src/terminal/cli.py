@@ -317,7 +317,7 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
         except typer.Exit as e:
             failed = failed or e.exit_code != 0
         _technical_map(t)
-    site(ticker, None, False, False)  # refresh the local site with today's data
+    site(ticker, None, False, False, False)  # refresh the local site with today's data
     if failed:
         raise typer.Exit(1)
 
@@ -950,6 +950,9 @@ def site(
         False, "--no-prices", help="Leave prices out (required before publishing anywhere)."
     ),
     open_: bool = typer.Option(False, "--open", help="Open the site in the browser."),
+    no_private: bool = typer.Option(
+        False, "--no-private", help="Leave the Position tab out (your own hosted copy)."
+    ),
 ):
     """Export verified data and write the static site (HTML/CSS/JS, no server needed)."""
     from terminal.site.export import export_site
@@ -962,7 +965,7 @@ def site(
     )
     out = out or p.data / "site"
     try:
-        sizes = export_site(p, tickers, out, prices=not no_prices)
+        sizes = export_site(p, tickers, out, prices=not no_prices, private=not no_private)
     except ValueError as e:
         typer.echo(f"error: {e}", err=True)
         raise typer.Exit(2) from e
@@ -979,7 +982,28 @@ def site(
 @app.command()
 def dashboard():
     """Write the static site from the latest data and open it in the browser."""
-    site(None, None, False, True)
+    site(None, None, False, True, False)
+
+
+@app.command()
+def publish(
+    out: Path = typer.Option(None, help="Clone of the site repo; default data/publish."),
+):
+    """Rebuild your hosted copy (prices kept, Position tab left out, not indexed) in its git
+    clone and force-push it; Cloudflare Pages serves it. Run nightly after `update`."""
+    from datetime import date
+
+    from terminal.site.publish import PublishError, commit_and_push, ensure_clone
+
+    out = out or paths().data / "publish"
+    try:
+        ensure_clone(out)
+        site(None, out, False, False, True)
+        changed = commit_and_push(out, f"Site {date.today().isoformat()}")
+    except PublishError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(1) from e
+    typer.echo("Pushed." if changed else "No changes; pushed the existing commit.")
 
 
 def _any_ticker() -> str:
@@ -1010,7 +1034,7 @@ def run(ticker: str, refresh: bool = typer.Option(False)):
         check(ticker)
     finally:
         _technical_map(ticker)
-        site(ticker, None, False, False)
+        site(ticker, None, False, False, False)
         show(ticker, None, View.quarterly, False, Convention.a, False)
 
 

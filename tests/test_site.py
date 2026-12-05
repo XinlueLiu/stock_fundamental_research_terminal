@@ -64,6 +64,24 @@ def test_no_prices_mode_strips_licensed_data(market_home, tmp_path):
     assert d["position"] is None  # lots, weights and the position card stay private
     assert d["technicals"] is None  # built from Tiingo bars
     assert d["company"]["profile"]["name"] == "Netflix, Inc."  # filings-based data stays
+    assert (out / "robots.txt").is_file() and (out / "_headers").is_file()
+
+
+def test_no_private_mode_keeps_prices_drops_position(market_home, tmp_path):
+    paths, _ = market_home
+    out = tmp_path / "hosted"
+    export_site(paths, ["NFLX"], out, private=False)
+    d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
+    assert d["prices"] and d["technicals"] and d["valuation"]["reported"]["date"]
+    assert d["position"] is None
+    m = _load(out / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
+    assert m["prices"] is True and m["private"] is False
+    assert "Disallow: /" in (out / "robots.txt").read_text(encoding="utf-8")
+    assert "X-Robots-Tag: noindex" in (out / "_headers").read_text(encoding="utf-8")
+    # a private build into the same folder removes the no-index files again
+    export_site(paths, ["NFLX"], out)
+    assert not (out / "robots.txt").exists() and not (out / "_headers").exists()
+    assert _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')["position"]
 
 
 def test_held_values_export_as_null(market_home, tmp_path):

@@ -265,8 +265,21 @@ def _js(var: str, payload) -> str:
     return f"{var} = {json.dumps(payload, separators=(',', ':'), allow_nan=False)};\n"
 
 
-def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True) -> dict:
-    """Write the site to `out`: static files plus data/<T>.js and data/manifest.js."""
+# Written only into builds that leave the PC (--no-prices / --no-private). robots.txt asks
+# crawlers to stay out; `_headers` is Cloudflare Pages' per-path header file and adds
+# noindex to every response, which also covers a link that leaks onto a crawled page.
+ROBOTS_TXT = "User-agent: *\nDisallow: /\n"
+NOINDEX_HEADERS = "/*\n  X-Robots-Tag: noindex, nofollow\n"
+
+
+def export_site(
+    paths: Paths, tickers: list[str], out: Path, prices: bool = True, private: bool = True
+) -> dict:
+    """Write the site to `out`: static files plus data/<T>.js and data/manifest.js.
+
+    `prices=False` drops everything built from Tiingo bars (for anyone else to see);
+    `private=False` keeps prices but drops the Position tab (lots, holdings, weights), for
+    Lue's own hosted copy. Either one marks the build as leaving the PC: no indexing."""
     out.mkdir(parents=True, exist_ok=True)
     for f in STATIC.iterdir():
         if f.is_file():
@@ -290,7 +303,7 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
             payload["valuation"] = {k: {"date": []} for k in payload["valuation"]}
             payload["snapshot"] = {"reported": None}
             payload["technicals"] = None  # every value derives from Tiingo bars
-            # personal data never leaves your machine in a publishable export
+        if not (prices and private):  # personal data never leaves the PC
             payload["position"] = None
         path = data_dir / f"{t}.js"
         path.write_text(
@@ -303,6 +316,13 @@ def export_site(paths: Paths, tickers: list[str], out: Path, prices: bool = True
         "tickers": tickers,
         "generated": datetime.now(UTC).isoformat(timespec="seconds"),
         "prices": prices,
+        "private": prices and private,
     }
     (data_dir / "manifest.js").write_text(_js("window.TERMINAL_MANIFEST", manifest), "utf-8")
+    # A folder can be reused for both kinds of build, so a private build removes the files.
+    for name, text in (("robots.txt", ROBOTS_TXT), ("_headers", NOINDEX_HEADERS)):
+        if manifest["private"]:
+            (out / name).unlink(missing_ok=True)
+        else:
+            (out / name).write_text(text, encoding="utf-8")
     return written

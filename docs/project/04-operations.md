@@ -52,7 +52,8 @@ Other environment variables:
 | `uv run terminal archive NFLX [--offline]` | Phase 6 filing archive, then operating KPIs |
 | `uv run terminal verify NFLX` | Phase 6 verification report (exit code 1 on a fail) |
 | `uv run terminal technicals NFLX` | technical map: prints trend, momentum, zone and 1Y levels; writes `data/reports/NFLX-Technical-Map-MonDD-YYYY.md` |
-| `uv run terminal site [--no-prices]` | export + write `data/site/`; `--no-prices` for anything others can see |
+| `uv run terminal site [--no-prices] [--no-private] [--out DIR]` | export + write `data/site/`; `--no-prices` for anything others can see; `--no-private` drops only the Position tab (Lue's hosted copy) |
+| `uv run terminal publish` | `site --no-private` into `data/publish/` (a clone of the site repo), commit, force-push; Cloudflare Pages serves it (see Publishing) |
 | `uv run terminal dashboard` | `site`, then open it in the browser |
 
 Fresh-machine sequence for the current branch:
@@ -72,15 +73,21 @@ Pacific on 2026-12-04, so run it at about 3:00 PM Pacific or later; earlier, the
 is the previous day's. It refreshes prices, DGS10 (one day behind, FRED posts the next
 day) and the EDGAR index, then rebuilds checks, the technical map and the site.
 
-No scheduled task is installed (Lue, Dec 4, decision 55): the daily job will run on the
-host once the site is hosted. If a local task is ever wanted, the old recipe was:
+**Nightly task (decision 66, replaces decision 55):** the Windows scheduled task
+`ResearchTerminalNightly` runs `scripts/nightly.ps1` every day at 8:59 PM Pacific
+(11:59 PM Eastern; both zones change for daylight saving together): `terminal update`, then
+`terminal publish`. Publish runs even if update exits 1 (a failing check only holds values
+back). Output: `data/logs/nightly.log`. The task wakes the PC from sleep ("Allow wake
+timers" must be on in Windows power options) and runs as soon as possible after a missed
+start; it does not run while the PC is shut down or Lue is logged out. It reads
+`SEC_USER_AGENT` and `TIINGO_API_KEY` from the user environment (`setx`). A missed day is
+harmless.
 
 ```powershell
-schtasks /Create /TN "ResearchTerminalUpdate" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 15:00 `
-  /TR "powershell -NoProfile -Command \"cd '$PWD'; uv run terminal update\""
+Start-ScheduledTask ResearchTerminalNightly                    # run it now
+Get-ScheduledTask ResearchTerminalNightly | Get-ScheduledTaskInfo   # last / next run
+Unregister-ScheduledTask ResearchTerminalNightly -Confirm:$false     # remove it
 ```
-
-It needs both env vars set with `setx`. A missed day is harmless.
 
 ## Tests and lint
 
@@ -158,4 +165,29 @@ browser, so `https://www.qualtrim.com/app/insights/<TICKER>` opens on his subscr
 
 Tiingo's free plan forbids redistribution. Anything another person can open must be built
 with `terminal site --no-prices` (drops prices, the Position tab and third-party
-cross-check values). Hosting is not chosen yet.
+cross-check values). No site for other people is hosted.
+
+**Lue's hosted copy (decision 66).** For Lue to open from anywhere, with no login, at an
+unlisted Cloudflare Pages link that is not shared. Built with `--no-private`: prices,
+Technicals and everything else stay, the Position tab (lots, holdings, weights) is left
+out. Any build that leaves the PC (`--no-prices` or `--no-private`) also gets `robots.txt`
+(disallow all) and `_headers` (`X-Robots-Tag: noindex, nofollow`, read by Cloudflare
+Pages) so search engines do not list it.
+
+```
+data/publish/  = clone of a separate private GitHub repo (build output only)
+terminal publish → site --no-private into data/publish → commit → force-push
+                 → Cloudflare Pages (connected to that repo) deploys it
+```
+
+The site repo holds one commit, amended and force-pushed each run, so its history does not
+grow by the 2 MB data file per day (the project repo has the real history). One-time setup:
+
+1. On GitHub, create a **private** repo for the site (add a README so it has `main`).
+2. `git clone <its url> data\publish`, then `uv run terminal publish` once.
+3. In Cloudflare: Workers & Pages → Create → Pages → connect to Git → that repo. Framework
+   preset none, no build command, build output directory `/`. Pick a hard-to-guess
+   project name: it becomes the `<name>.pages.dev` link.
+
+`terminal publish` refuses to build into a folder that is not a git clone, so the clone
+step cannot be blocked by a stray site.

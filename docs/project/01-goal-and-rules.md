@@ -94,8 +94,10 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
 - **Plain language** in docs and replies. Lead with the result.
 - **Security**: never ask for or paste secrets. `TIINGO_API_KEY` stays in Lue's
   environment. `SEC_USER_AGENT` is "Xinlue Liu xinlueliu@gmail.com" (Lue approved it for
-  SEC requests only). Tiingo data is personal use only: anything published must be built
-  with `terminal site --no-prices`.
+  SEC requests only). Tiingo data is personal use only: anything for other people must be
+  built with `terminal site --no-prices`. Lue's own hosted copy (decision 66) keeps prices
+  at an unlisted link with no login, built with `--no-private`; it is for Lue alone and the
+  link is not shared.
 - **Private data stays out of git**: `portfolio/` (lots, portfolio) is git-ignored, as is
   `data/` (cache, database, site, reports, technical CSVs) and the framework file
   `intevestment_framework.md` (in `.gitignore` since 2026-12-04).

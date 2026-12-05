@@ -78,7 +78,9 @@ To start new work: check out the development branch (`v0.2` now) and commit ther
 - **What**: Lue decided (Dec 4) to replace Streamlit with a static HTML/CSS/JS site using
   Plotly, for full design control and richer interaction. `terminal site` exports
   check-gated data as `.js` files (so `file://` works). Lue signed off; Streamlit removed.
-  Public hosting only with `--no-prices`; hosting itself deferred.
+  Public hosting only with `--no-prices`. Lue's own hosted copy (prices kept, Position tab
+  out, unlisted link, no login) is `terminal publish` to Cloudflare Pages, nightly
+  (decision 66, 2026-12-04).
 
 ## Phase 4: valuation engine (PR #5)
 
