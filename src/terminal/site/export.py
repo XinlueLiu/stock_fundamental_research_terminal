@@ -252,7 +252,10 @@ def _breadth(ctx: pipeline.Context) -> dict:
         if not t["derivative"]
     ]
     pos = pipeline.position_view(ctx, company_v=comp)
-    return {"company": _plain(comp), "position": _plain(pos)}
+    # Consensus snapshots are licensed and not shown on the site (decision 79); the
+    # position view above may still use them.
+    site_comp = {k: v for k, v in comp.items() if k != "estimates"}
+    return {"company": _plain(site_comp), "position": _plain(pos)}
 
 
 def _phase6(ctx: pipeline.Context) -> dict:

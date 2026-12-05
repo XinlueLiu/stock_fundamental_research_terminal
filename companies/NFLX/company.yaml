@@ -48,3 +48,7 @@ kpis:
     label: Free cash flow as reported by Netflix
     unit: USD
     source: manual
+
+# Shown on the Company tab, entered by hand [L].
+profile:
+  website: https://ir.netflix.net/ir-overview/profile/default.aspx   # Lue, 2026-12-04

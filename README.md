@@ -119,8 +119,9 @@ The site has:
   never saved). A collapsed Details section keeps the return breakdown, valuation gate,
   price lines, exit-multiple grids and stress cases.
 - **Company** (Phase 5): profile from filings (CEO from Form 4 titles, 10-K headcount, SIC),
-  beta, Piotroski F-score, consensus snapshots with revisions and cut-chain warnings,
-  insider buys and sells over the price chart, and news (8-Ks plus `news.yaml`).
+  beta, Piotroski F-score, website (company.yaml `profile`), insider buys and sells over
+  the price chart, and news (8-Ks plus `news.yaml`). Consensus snapshots stay in the
+  terminal (`estimates.yaml`), not on the site.
 - **Position** (Phase 5, private): position card (mode, caps, weight, tranches, 48-hour
   rule), key debates, the checkpoint calendar, tax lots with the wash-sale window, and the
   portfolio by tier, correlation group and fund look-through. Left out of `--no-prices`.

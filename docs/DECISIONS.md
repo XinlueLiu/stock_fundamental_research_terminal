@@ -507,3 +507,9 @@ Each entry: the decision, why, and what would change it.
     cover the large gaps); gaps and the framework statement leave the site export and stay
     in `terminal technicals` and its report. The "timing rules are yours to write" note is
     gone (decision layer, deferred).
+79. **Company tab: website set, consensus estimates off the site** (Lue, Dec 4): the
+    profile's website is Netflix's investor-relations profile page,
+    https://ir.netflix.net/ir-overview/profile/default.aspx, in company.yaml `profile`
+    (entered by hand, [L]). The Consensus estimates card is removed and the export drops
+    `company.estimates` (consensus is licensed and entered by hand in estimates.yaml; the
+    terminal, the position view and the report keep using it).

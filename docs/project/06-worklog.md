@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: Company: website set, consensus estimates removed (`v0.3`)
+
+- Asked (Lue): website = https://ir.netflix.net/ir-overview/profile/default.aspx; drop the
+  Consensus estimates section; the rest is fine.
+- Done (decision 79): `profile.website` in `companies/NFLX/company.yaml`; the estimates
+  card removed from `renderCompany()`; the export drops `company.estimates` (position view
+  still gets it). README and 02 updated.
+- Checked: Company shows Profile (website link, new tab, noopener), Piotroski, Insider
+  trades, News; no "Consensus"; export company keys profile, insiders, news; console clean.
+  171 tests, ruff and format clean.
+
 ## 2026-12-04: `main` = `v0.3` (`41b2e2b`)
 
 - Asked (Lue): push `v0.3` and make `main` the same.

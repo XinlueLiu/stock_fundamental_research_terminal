@@ -131,7 +131,7 @@ axis stays log. Plotly's double-click tip is off. All in `plot()` in `app.js`. T
 | Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles (return, EPS growth, exit P/E) and a "Your scenario" tile fed by its calculator (session only); collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
 | Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year; quarters closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |
 | Technicals | tech | own range 1M / 6M / 1Y / 2Y / 3Y / 5Y; tiles (trend, momentum, buy zone with reach, ATR; detail on hover); price chart (candles or line, 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price); RSI, MACD, ATR in one row; closed Reference: levels with evidence, earnings reactions, drawdowns (gaps only in the report, decision 78). Dropped by `--no-prices` |
-| Company | 5 | profile, beta, Piotroski, consensus revisions, insiders over price, news |
+| Company | 5 | profile (with website), beta, Piotroski, insiders over price, news; no consensus estimates (decision 79) |
 | Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |
 

@@ -1067,21 +1067,6 @@ function renderCompany() {
     h("p", { class: "sub" }, "Nine tests on the last two fiscal years (Piotroski 2000); reported basis."),
     table(["", "Test", "Detail"], (pio.tests || []).map((t) => [pill(t.pass === null ? "n/a" : t.pass ? "pass" : "fail"), t.test, t.detail]))));
 
-  // estimates
-  const E = C.estimates, ecard = h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "Consensus estimates"));
-  grid.append(ecard);
-  if (!E.rows.length) ecard.append(h("div", { class: "empty" }, `No snapshots yet. Add dated snapshots to companies/${D.ticker}/estimates.yaml (source and date; consensus is licensed, so the terminal never fetches it).`));
-  else {
-    ecard.append(h("p", { class: "sub" }, `Latest snapshot ${E.latest_snapshot} (${E.age_days} days old${E.stale ? ", stale" : ""}). `,
-      E.forward_pe.map((f) => `Forward P/E ${f.period}: ${fmtX(f.pe)}`).join(" · "),
-      E.cut_chains.length ? h("span", { class: "warn" }, ` ⚠ cut chain: ${E.cut_chains.join(", ")} (dead-anchor warning)`) : ""));
-    const fmtE = (r, v) => (r.metric === "eps_diluted" ? (isNum(v) ? `$${fmtN(v)}` : "—") : fmtMoney(v));
-    ecard.append(h("div", { class: "scroll" }, table(["Metric", "Period", "Mean", "Low", "High", "Analysts", "YoY", "Revision", "Trail"],
-      E.rows.map((r) => [r.metric === "eps_diluted" ? "EPS" : r.metric.replace(/_/g, " "), r.period, h("b", {}, fmtE(r, r.mean)), fmtE(r, r.low), fmtE(r, r.high), r.analysts ?? "—",
-        fmtPct(r.yoy), r.trail.length > 1 ? h("span", { class: r.cut_chain ? "warn" : "" }, fmtPct(r.revision)) : "—",
-        r.trail.map((t) => `${t.date.slice(5)} ${fmtE(r, t.mean)}`).join(" → ")]), [2, 3, 4, 5, 6, 7])));
-  }
-
   // insiders over price
   const I = C.insiders, S = I.summary;
   const om = I.trades.filter((t) => t.code === "P" || t.code === "S");
