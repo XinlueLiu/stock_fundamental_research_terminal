@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-04: `main` = `v0.3` (`41b2e2b`)
+
+- Asked (Lue): push `v0.3` and make `main` the same.
+- Done: `v0.3` was already on GitHub; `main` fast-forwarded `33fd0df..41b2e2b` (18 commits,
+  no force, nothing on `main` of its own). The nightly job publishes it at 04:59 UTC, or
+  now via Actions > Nightly site > Run workflow. 03 branch table updated.
+
 ## 2026-12-04: Technicals consolidated (`v0.3`)
 
 - Asked (Lue): trend/momentum, buy zone and the price chart are most useful; RSI, MACD, ATR
