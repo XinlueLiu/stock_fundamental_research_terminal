@@ -252,3 +252,28 @@ def test_da_falls_back_to_depreciation_plus_amortization():
     assert out["ebitda"].value == 58_015e6
     filed["depreciation_amortization"] = V(500e6, "filed", "DepreciationDepletionAndAmortization")
     assert derive(filed, [], "reported")["ebitda"].value == 46_415e6  # the company's own tag wins
+
+
+def test_tiles_until_enough_history_then_the_chart(tmp_path):
+    conn = _ops_db(tmp_path)  # kpi a: 100, 110, 120, 143; b: 50, 55, 60, 65 (2025Q1..2026Q2)
+    conn.execute("UPDATE periods SET start = date(\"end\", '-2 months', 'start of month')")
+    chart = {
+        "id": "x",
+        "title": "X",
+        "traces": [{"series": "kpi:a", "name": "A"}],
+        "tiles_until": {"series": "kpi:a", "quarters": 5},
+        "tiles": [
+            {"label": "A", "series": "kpi:a", "share_of": "kpi:b"},
+            {"label": "A before", "series": "kpi:a", "show_previous": True},
+            {"label": "Owed", "days_of": ["kpi:b", "kpi:a"], "limit_quarters": 1},
+        ],
+    }
+    out = operations.charts(conn, "T", kpis.KpiConfig.model_validate({"charts": [chart]}))[0]
+    t = {x["label"]: x for x in out["tiles"]}
+    assert "traces" not in out and t["A"]["value"] == "$0.0B" and t["A"]["sub"] == "220% of revenue"
+    assert t["A before"]["sub"].startswith("Mar 31, 2026")
+    # 65 / 143 of a 91-day quarter (Apr 1 - Jun 30) = 41 days, under one quarter
+    assert t["Owed"]["value"] == "41 days" and t["Owed"]["status"] == "up"
+    chart["tiles_until"]["quarters"] = 4  # four quarters of history: the chart again
+    out = operations.charts(conn, "T", kpis.KpiConfig.model_validate({"charts": [chart]}))[0]
+    assert "traces" in out and "tiles" not in out

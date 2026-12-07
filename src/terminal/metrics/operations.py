@@ -52,13 +52,13 @@ class Pool:
 
     def __init__(self, conn: sqlite3.Connection, ticker: str):
         self.conn, self.ticker = conn, ticker
-        self.ends = {
-            r[0]: r[1]
-            for r in conn.execute(
-                """SELECT fiscal_period, "end" FROM periods WHERE ticker=? AND period_type='Q'""",
-                (ticker,),
-            )
-        }
+        rows = conn.execute(
+            """SELECT fiscal_period, start, "end" FROM periods
+               WHERE ticker=? AND period_type='Q'""",
+            (ticker,),
+        ).fetchall()
+        self.ends = {r[0]: r[2] for r in rows}
+        self.starts = {r[0]: r[1] for r in rows}
         self.reported = set(self.ends)
         # Guidance speaks for the quarter after the last one reported: give it its place.
         if self.ends:
@@ -170,6 +170,73 @@ PASS = ("id", "title", "sub", "stack", "stack_total", "y", "y2", "refs", "range"
 TRACE_PASS = ("name", "kind", "color", "axis", "dash", "fill")
 
 
+def _usd_b(v: float) -> str:
+    return f"${v / 1e9:,.1f}B"
+
+
+def _day(iso: str) -> str:
+    from datetime import date
+
+    d = date.fromisoformat(iso)
+    return f"{d:%b} {d.day}, {d.year}"
+
+
+def _tile(pool: Pool, t: dict) -> dict | None:
+    """One tile: the latest value of a series, formatted, with one line of context.
+    usd_b: dollars in billions; `share_of`: its % of another series in the same quarter;
+    `show_previous`: the value at the quarter end before. days_of [a, b]: a / b x the days in
+    the quarter (a balance in days of the quarter's flow), against `limit_quarters`."""
+    if "days_of" in t:
+        a, b = (pool.raw(r) for r in t["days_of"])
+        common = sorted(set(a) & set(b), key=lambda fp: a[fp].end)
+        if not common or not b[common[-1]].value:
+            return None
+        fp = common[-1]
+        from datetime import date
+
+        days = (date.fromisoformat(pool.ends[fp]) - date.fromisoformat(pool.starts[fp])).days + 1
+        d = a[fp].value / b[fp].value * days
+        limit = t.get("limit_quarters", 1) * days
+        ok = d <= limit
+        return {
+            "label": t["label"],
+            "value": f"{d:,.0f} days",
+            "status": "up" if ok else "down",
+            "sub": f"tripwire: {t.get('limit_quarters', 1):g} quarter ({limit:,.0f} days) "
+            + ("✓" if ok else "✗"),
+            "period": fp,
+            "as_of": _day(pool.ends[fp]),
+        }
+    pts = pool.raw(t["series"])
+    if not pts:
+        return None
+    order = sorted(pts, key=lambda fp: pts[fp].end)
+    fp = order[-1]
+    out = {
+        "label": t["label"],
+        "value": _usd_b(pts[fp].value),
+        "status": "",
+        "sub": "",
+        "period": fp,
+        "as_of": _day(pts[fp].end),
+    }
+    if "share_of" in t:
+        base = pool.raw(t["share_of"]).get(fp)
+        if base and base.value:
+            out["sub"] = f"{pts[fp].value / base.value * 100:.0f}% of revenue"
+    if t.get("show_previous") and len(order) > 1:
+        prev = order[-2]
+        out["sub"] = f"{_day(pts[prev].end)}: {_usd_b(pts[prev].value)}"
+    return out
+
+
+def _as_tiles(pool: Pool, c: dict) -> bool:
+    """A chart with `tiles` shows them instead while its `tiles_until` series has fewer
+    quarters than `quarters` (too little history for a chart to say anything)."""
+    rule = c.get("tiles_until")
+    return bool(c.get("tiles") and rule and len(pool.raw(rule["series"])) < rule["quarters"])
+
+
 def charts(conn: sqlite3.Connection, ticker: str, cfg: kpi_mod.KpiConfig | None) -> list[dict]:
     """Each chart with its traces as points sorted by period end; charts whose traces have
     no points at all are left out (a metric the company does not report yet)."""
@@ -177,6 +244,18 @@ def charts(conn: sqlite3.Connection, ticker: str, cfg: kpi_mod.KpiConfig | None)
         return []
     pool, out = Pool(conn, ticker), []
     for c in cfg.charts:
+        if _as_tiles(pool, c):
+            tiles = [x for x in (_tile(pool, t) for t in c["tiles"]) if x]
+            if tiles:
+                out.append(
+                    {k: c[k] for k in ("id", "title") if k in c}
+                    | {
+                        "sub": c.get("tiles_sub", ""),
+                        "tiles": tiles,
+                        "term": bool(c.get("explain")),
+                    }
+                )
+            continue
         traces = []
         for t in c.get("traces", []):
             pts = pool.trace_points(t)

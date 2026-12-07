@@ -72,7 +72,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `metrics/profile.py` | profile, beta, Piotroski |
 | `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87) |
 | `metrics/textkpis.py` | figures stated only in filing text (growth rates, seats, margin %), per company `text_metrics` in kpis.yaml, each with its quoted sentence (decision 89) |
-| `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core:, ratio, diff, sum, yoy) |
+| `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core: / text:, merged lists, ratio, diff, sum, yoy), or tiles while a chart has too little history (decision 96) |
 | `onboard.py` | `terminal add` (draft company files from SEC data) and the onboarding report (decision 86) |
 | `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
 | `prices/marketwatch.py` | reads Lue's hand-downloaded MarketWatch CSVs (never fetches) |

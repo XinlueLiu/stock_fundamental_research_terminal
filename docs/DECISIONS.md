@@ -637,3 +637,11 @@ Each entry: the decision, why, and what would change it.
     EBITDA FY2017-FY2026 annual, quarterly from FY2025, TTM from FY2025 Q4; FY2027 Q1 $58,015M
     (Qualtrim $58,567M from the "and other" line); EV/EBITDA 16.3x. Both inputs are filed in
     tenths of a billion: rounding tolerances added (decision 93). Netflix unchanged (it tags D&A).
+96. **Tiles until a chart has history** (Lue, Dec 7: the OpenAI exposure chart was hard to
+    read: two axes, $ and a ratio, one quarter of data). An Operations chart may list `tiles`
+    and `tiles_until: {series, quarters}`: while that series has fewer quarters, the card shows
+    the latest numbers as tiles, computed in Python (latest value; its share of another series;
+    the value a quarter earlier; or a balance as days of the quarter's flow against a limit),
+    and switches back to the chart by itself. MSFT OpenAI: "$10.0B, 11% of revenue"; "$7.2B,
+    Jun 30: $6.0B"; "66 days, tripwire 1 quarter (92 days) ✓" (7.2 / 10.0 x 92 days; the
+    report's "~65 days" was rounded). Until four quarters of OpenAI revenue are disclosed.

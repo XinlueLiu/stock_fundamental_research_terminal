@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: MSFT OpenAI exposure as tiles (`v0.4`)
+
+- Asked (Lue): explain the OpenAI exposure chart (left $0-10B, right 0-1.9x, orange and blue
+  bars, red dot and dotted line): hard to understand. Then chose tiles until there is history.
+- Explained: blue = revenue from OpenAI ($10.0B, FY2027 Q1), orange = receivable ($6.0B Jun
+  30, $7.2B Sep 30), red dot = receivable / revenue (0.72x), dotted line = T9 at 1.0x.
+- Done (decision 96): kpis.yaml `tiles` + `tiles_until` (metrics/operations.py `_tile`,
+  app.js `opTiles`); the export skips traces for a tile card; test added.
+- Checked: tiles $10.0B / 11% of revenue (10,000 / 92,279), $7.2B / Jun 30, 2026: $6.0B, 66
+  days / 92-day tripwire ✓; the chart returns at four quarters (test); other 11 charts
+  unchanged; console clean; 180 tests, ruff clean.
+
 ## 2026-12-07: docs audit for v0.4 (`v0.4`)
 
 - Asked (Lue): are the docs updated for everything done in v0.4?

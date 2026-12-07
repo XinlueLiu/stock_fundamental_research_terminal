@@ -1303,12 +1303,20 @@ function opDraw(c) {
     plot(el, traces, lay, c.stack_total ? (g) => syncStackTotal(g, opFmt(c.y)) : null);
   };
 }
+// Too little history for a chart (kpis.yaml `tiles_until`): the latest numbers as tiles,
+// all computed in metrics/operations.py.
+function opTiles(c) {
+  const head = h("h3", {}, c.term ? term(c.title, `op:${c.id}`) : c.title);
+  return h("div", { class: "card" }, head, c.sub ? h("p", { class: "sub" }, c.sub) : "",
+    h("div", { class: "tiles" }, c.tiles.map((t) => h("div", { class: "tile", title: `${t.period}, ${t.as_of}` },
+      h("div", { class: "tlab" }, t.label), h("div", { class: `tval ${t.status}` }, t.value), t.sub ? h("div", { class: "tsub" }, t.sub) : ""))));
+}
 function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
   const ops = D.operations || [];
   if (!ops.length) { root.append(h("div", { class: "empty" }, `No operating metrics for ${D.ticker} yet: they are listed in companies/${D.ticker}/kpis.yaml.`)); return; }
   const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
-  for (const c of ops) grid.append(chartCard({ id: `op:${c.id}`, title: c.title, sub: c.sub, term: c.term ? `op:${c.id}` : null, draw: opDraw(c) }));
+  for (const c of ops) grid.append(c.tiles ? opTiles(c) : chartCard({ id: `op:${c.id}`, title: c.title, sub: c.sub, term: c.term ? `op:${c.id}` : null, draw: opDraw(c) }));
 }
 
 // ---- position (Phase 5): card, tranches, debates, calendar, tax, portfolio ---------------

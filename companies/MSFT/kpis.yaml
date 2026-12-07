@@ -259,9 +259,16 @@ charts:
       - {series: kpi:openai_revenue, name: Revenue from OpenAI, kind: bar, color: accent}
       - {series: kpi:openai_receivable, name: Receivable from OpenAI, kind: bar, color: orange}
       - {ratio: [kpi:openai_receivable, kpi:openai_revenue], name: Receivable / quarterly revenue, kind: dots, color: red, axis: y2}
+    # Microsoft has disclosed one quarter of OpenAI revenue: three numbers until there are four
+    tiles_until: {series: kpi:openai_revenue, quarters: 4}
+    tiles_sub: "Latest quarter. The chart returns once Microsoft has disclosed four quarters of OpenAI revenue."
+    tiles:
+      - {label: Revenue from OpenAI, series: kpi:openai_revenue, share_of: core:revenue}
+      - {label: Receivable from OpenAI, series: kpi:openai_receivable, show_previous: true}
+      - {label: Billing owed, days_of: [kpi:openai_receivable, kpi:openai_revenue], limit_quarters: 1}
     explain:
-      text: "How much of Microsoft's revenue comes from OpenAI and how much OpenAI owes it. A receivable above one quarter of revenue would mean OpenAI is paying slower."
-      how: ["Revenue (incl. revenue share) and accounts receivable from OpenAI, 10-Q XBRL.", "Receivable ÷ the quarter's revenue from OpenAI."]
+      text: "How much of Microsoft's revenue comes from OpenAI, how much OpenAI owes it, and whether it pays on time. Owing more than one quarter of billing (T9) would mean OpenAI is paying slower."
+      how: ["Revenue (incl. revenue share) and accounts receivable from OpenAI, 10-Q XBRL.", "Billing owed in days = receivable ÷ the quarter's revenue from OpenAI × the days in the quarter."]
   - id: cash_returns
     title: FCF vs SBC vs buybacks
     sub: "Quarterly: does free cash flow stay positive, and do buybacks still cover the dilution from stock pay (T3, T8)?"

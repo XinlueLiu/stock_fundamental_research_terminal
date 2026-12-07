@@ -270,7 +270,7 @@ def _phase6(ctx: pipeline.Context) -> dict:
     cfg = kpis.load_config(ctx.paths.company_dir(ctx.ticker))
     ops = operations.charts(ctx.conn, ctx.ticker, cfg)
     for c in ops:
-        for t in c["traces"]:
+        for t in c.get("traces", []):  # a tile card (too little history) has none
             for p in t["points"]:
                 p["v"] = _r(p["v"])
     return {"kpis": ks, "operations": ops, "glossary": operations.glossary(cfg)}
