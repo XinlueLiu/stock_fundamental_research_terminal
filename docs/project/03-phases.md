@@ -227,5 +227,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   filing text, the recast 8-K and the earnings calls; the OpenAI marks as one-offs (clean EPS
   = Microsoft's non-GAAP); owner EPS on the Nov 14 definition; the base scenario. MSFT checks
   673 pass, 0 fail. Guide: 04 "Adding a company".
+- **Then (Dec 6)**: MSFT cross-checked against Qualtrim (12 series stored in
+  companies/MSFT/crosscheck, `terminal verify` 12/12; every same-definition quarter matches;
+  one Qualtrim EPS error found); EBITDA from filed depreciation + amortization (decision 95).
+  MSFT checks 695 pass, 0 fail; 179 tests.
 - **Open**: bear / bull scenario inputs, the server-life margin chart (method), peers for
-  the Azure chart (05).
+  the Azure chart (05). Not yet on `main` (the hosted site shows NFLX only until a release).

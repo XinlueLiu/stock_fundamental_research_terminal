@@ -2,9 +2,14 @@
 
 ## Where things run
 
-- **Lue's PC (primary, local first)**: Windows, PowerShell, uv. Repo at
-  `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`.
-  `data/terminal.db` there holds the real Tiingo prices and the real archive.
+- **Lue's Mac (primary since 2026-12-05, local first)**: macOS, zsh, uv. Repo at
+  `~/code/stock_fundamental_research_terminal` (outside iCloud folders, see 08). Its
+  `data/terminal.db` holds the real Tiingo prices and the filing archive (NFLX, MSFT).
+  `SEC_USER_AGENT` and `TIINGO_API_KEY` are set in Lue's login shell: an assistant runs the
+  terminal through it (`zsh -ic '...'`) so the key is used without being read.
+- **Lue's Windows PC (before Dec 5)**: the former primary, at
+  `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`;
+  its scheduled task is disabled (the GitHub job builds the site).
 - **An assistant working on the repo** should work in that local folder (Claude: through
   the desktop app's folder access) and commit there; Lue pushes. A cloud container clone
   is fine for experiments, but its `data/` is temporary and lost when the session ends,
@@ -61,7 +66,7 @@ Other environment variables:
 Fresh-machine sequence for the current branch:
 
 ```powershell
-git fetch origin; git checkout v0.3; git pull     # or main for the latest release
+git fetch origin; git checkout v0.4; git pull     # or main for the latest release
 uv sync
 uv run terminal run NFLX
 uv run terminal verify NFLX
@@ -113,7 +118,7 @@ Unregister-ScheduledTask ResearchTerminalNightly -Confirm:$false     # remove it
 ## Tests and lint
 
 ```powershell
-uv run pytest -q        # 171 tests, all offline (frozen SEC fixtures, synthetic prices)
+uv run pytest -q        # 179 tests, all offline (frozen SEC fixtures, synthetic prices)
 uv run ruff check .
 uv run ruff format --check .
 ```
@@ -161,24 +166,28 @@ path, not built yet):
 
 ## Git workflow (local first)
 
-Three code branches, plus `publisher` (built site only, pushed nightly by `terminal
-publish`; see Publishing): `main` (latest release, = `v0.2`), `v0.1` and `v0.2` (kept
-releases), `v0.3` (development). See 03 "Branches".
+Code branches, plus `publisher` (built site only, pushed nightly by `terminal publish`;
+see Publishing): `main` (latest release, = `v0.3`'s `1f35b05`), `v0.1`, `v0.2`, `v0.3`
+(kept releases), `v0.4` (development). See 03 "Branches".
 
 ```powershell
-git checkout v0.3                       # the development branch
+git checkout v0.4                       # the development branch
 # ... work, tests ...
 git add -A; git commit -m "..."
-# Lue: git push origin v0.3
+# Lue: git push origin v0.4
 ```
 
-Release (only when Lue asks), e.g. v0.3 -> release, start v0.4:
+Release (only when Lue asks), e.g. v0.4 -> release, start v0.5:
 
-```powershell
-git checkout main; git merge --ff-only v0.3     # main = v0.3 (fails if not a fast-forward)
-git checkout -b v0.4 main                       # new development branch; v0.1-v0.3 stay
-git push origin v0.3 main v0.4
+```sh
+git checkout main; git merge --ff-only v0.4     # main = v0.4 (fails if not a fast-forward)
+git checkout -b v0.5 main                       # new development branch; v0.1-v0.4 stay
+git push origin v0.4 main v0.5
 ```
+
+The first nightly run after a release that adds a company downloads that company's filing
+archive into the Actions cache (MSFT: about 560 MB, 80 filings): expect it to run several
+minutes longer once.
 
 ## Data you add by hand
 

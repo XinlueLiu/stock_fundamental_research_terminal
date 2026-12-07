@@ -1,6 +1,6 @@
 # 05. Open items
 
-What is left, as of 2026-12-04 (after the site redesign and the nightly GitHub job). Move an item to
+What is left, as of 2026-12-07 (v0.4: the company framework, MSFT added). Move an item to
 `06-worklog.md` when it is done.
 
 ## A. Waiting on Lue (inputs; never back-solved, reported as flags until they arrive)

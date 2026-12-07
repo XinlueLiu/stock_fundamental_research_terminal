@@ -45,7 +45,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `portfolio/` | **private, git-ignored**: `lots.yaml`, `portfolio.yaml` (templates in `docs/examples/portfolio/`) |
 | `data/` | **git-ignored**: `cache/sec/` (SEC JSON + `archives/<cik>/<accession>/`), `cache/prices/` (Tiingo JSON), `terminal.db`, `reports/`, `site/`, `publish/` (clone of this repo on the `publisher` branch), `logs/` (nightly log), `exports/`, `technical/` (Lue's MarketWatch CSVs) |
 | `.github/workflows/nightly.yml` | the nightly job on GitHub's runners (decision 67): from `main`, `fetch --refresh` + `build` per company, `update`, `publish`; database and cache kept in the Actions cache |
-| `scripts/nightly.ps1` | the PC fallback, run by the `ResearchTerminalNightly` scheduled task: `update`, then `publish` (to be disabled once the GitHub job runs) |
+| `scripts/nightly.ps1` | the Windows fallback, run by the `ResearchTerminalNightly` scheduled task: `update`, then `publish` (disabled since 2026-12-04: the GitHub job builds the site) |
 | `tests/` | pytest suite, `golden/nflx.yaml` (golden values, incl. `pending` rows), `fixtures/sec/` (frozen SEC responses and a trimmed real 10-Q archive) |
 | `docs/` | BRIEF, DECISIONS, DATA_NOTES, CHECKS, `examples/`, and this `project/` handoff folder |
 
@@ -136,12 +136,12 @@ means and how the site computes it, from `site/static/glossary.js` via `term()` 
 
 | Tab | Phase | Content |
 |---|---|---|
-| Overview | 2 | Exclude switches, price, metrics panel (the Treasury is a row there; its chart is on Valuation) |
-| Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
+| Overview | 2 | Exclude switches (one per label: a recurring item such as MSFT's OpenAI marks is one switch, decision 91), price, metrics panel (the Treasury is a row there; its chart is on Valuation) |
+| Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj. / + amortization, the Nov 14 definition, shown only when the company tags amortization, decision 92); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
 | Operations | 6 | per company, from companies/<T>/kpis.yaml `charts` (decision 87). NFLX: revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships. MSFT (12): segments, Azure, M365 growth vs seats, Cloud gross margin vs capex, OpenAI exposure, FCF vs SBC vs buybacks, net income ex OpenAI marks, Azure guide vs actual, capex guide vs actual, Copilot disclosure tracker, RPO and OpenAI share, old segments |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles (return, EPS growth, exit P/E) and a "Your scenario" tile fed by its calculator (session only); collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
-| Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year; quarters closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |
+| Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year or one of the last eight quarters; an amortization step when tagged, decision 92; quarter table closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |
 | Technicals | tech | own range 1M / 6M / 1Y / 2Y / 3Y / 5Y; tiles (trend, momentum, buy zone with reach, ATR; detail on hover); price chart (candles or line, 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price); RSI, MACD, ATR in one row; closed Reference: levels with evidence, earnings reactions, drawdowns (gaps only in the report, decision 78). Dropped by `--no-prices` |
 | Company | 5 | profile (with website), beta, Piotroski, insiders over price, news; no consensus estimates (decision 79) |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |

@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: docs audit for v0.4 (`v0.4`)
+
+- Asked (Lue): are the docs updated for everything done in v0.4?
+- Found stale and fixed: the development branch still `v0.3` (project README, 04 checkout,
+  git workflow, release example; root README status); 04 test count (now 179); 01 and 04
+  still placed the work on the Windows PC (now the Mac, `~/code/...`, zsh; the PC kept as
+  history); 02 nightly.ps1 "to be disabled" (disabled Dec 4); 02 site table (owner-EPS
+  "+ amortization" mode, the quarterly bridge, one Exclude switch per label); 03 "Adding
+  companies" (Qualtrim cross-check, EBITDA, not on `main` yet); 05 header date; root README
+  commands (`add`, `onboard`). Added to 04: the first nightly run after a release that adds
+  a company downloads its archive (MSFT ~560 MB).
+- Already current: decisions 86-95, worklog entries per step, 02 modules and tables, 04
+  "Adding a company" guide and commands, 05 MSFT items.
+
 ## 2026-12-06: MSFT EBITDA from filed depreciation + amortization (`v0.4`)
 
 - Asked (Lue): why does the Financials EBITDA card have no chart (MSFT)?

@@ -5,8 +5,10 @@ with provenance on every number. Built like a verification project: golden value
 checkers, regression tests, and nothing fails silently. See `docs/BRIEF.md` for the brief.
 
 Status: **NFLX, live at the hosted copy** (Phases 0 to 6, technicals, framework gaps, the
-site redesign, the nightly GitHub job). `main` = the published site (built from it
-nightly), `v0.1` and `v0.2` = kept releases, `v0.3` = development. Start
+site redesign, the nightly GitHub job). **MSFT added on `v0.4`** (the framework to add
+companies: `terminal add`, `terminal onboard`, per-company operating metrics; not on `main`
+yet). `main` = the published site (built from it nightly), `v0.1` to `v0.3` = kept
+releases, `v0.4` = development. Start
 with `docs/project/README.md`: the handoff folder with the goal, rules, phases, commands
 and open items, kept current after every piece of work.
 
@@ -45,6 +47,8 @@ uv run terminal show NFLX --metric fcf_ex_sbc --view ttm --clean
 uv run terminal show NFLX --metric fcf_ex_sbc_per_share --view ttm --convention b
 uv run terminal show NFLX --metric diluted_shares --provenance
 uv run terminal export NFLX --csv     # data/exports/NFLX.csv, long format with provenance
+uv run terminal add MSFT              # start a company: drafts companies/MSFT/ from SEC data
+uv run terminal onboard MSFT          # onboarding report: concept per metric, gaps, checks
 uv run terminal run NFLX              # fetch + build + check + table
 uv run terminal prices NFLX           # daily closes from Tiingo (first run: full history)
 uv run terminal treasury              # FRED DGS10, the 10-year Treasury yield
