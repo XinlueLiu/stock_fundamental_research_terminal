@@ -44,7 +44,7 @@ gh auth login        # GitHub.com -> HTTPS -> log in with a web browser
 mkdir -p ~/code && cd ~/code
 git clone https://github.com/XinlueLiu/stock_fundamental_research_terminal.git
 cd stock_fundamental_research_terminal
-git checkout v0.3    # the development branch; main = the published site
+git checkout v0.4    # the development branch (see 03); main = the published site
 uv sync              # creates .venv with Python 3.13 and the locked dependencies
 ls -lO .venv/lib/python3.13/site-packages/*.pth   # must not say "hidden"
 ```
@@ -71,7 +71,7 @@ Either rebuild (a few minutes; about 170 MB of SEC filings and prices are downlo
 
 ```bash
 uv run terminal run NFLX       # fetch, build, filings, archive, Treasury, prices, checks, site
-uv run pytest -q               # expect 171 passed
+uv run pytest -q               # expect all to pass (179 on 2026-12-07)
 uv run ruff check .            # expect "All checks passed!"
 open data/site/index.html      # the local site, Position tab included
 ```
@@ -97,7 +97,7 @@ flag; copy them if you want that check.
 
 ## 6. Branches and publishing (unchanged)
 
-- Work on `v0.3`; `main` moves only when Lue asks (fast-forward to `v0.3`, never force).
+- Work on the development branch (`v0.4`); `main` moves only when Lue asks (fast-forward, never force).
 - The website (`zentrinsic.pages.dev`) is built from `main` every night at 04:59 UTC by
   `.github/workflows/nightly.yml`; publish now from GitHub: Actions > Nightly site > Run
   workflow. `publisher` holds only the built site; never merge or branch from it.
@@ -108,18 +108,19 @@ Paste this as the first message in a new OpenCode session (agent `lead`):
 
 ```
 You are continuing work on my stock research terminal repo (Python + a static Plotly site
-for NFLX). Work in this local repo on branch v0.3 (the development branch). Do not move
-`main` unless I ask; when I ask to "update main", fast-forward main to v0.3 (never force).
-Push v0.3 after committing; push main only when I ask.
+for NFLX and MSFT). Work in this local repo on branch v0.4 (the development branch). Do not
+move `main` unless I ask; when I ask to "update main", fast-forward main to v0.4 (never
+force). I push only when I say so, or ask you to.
 
 Start by reading, in order: AGENTS.md, docs/project/README.md, docs/project/01 to 05, 07
 and 08. The newest entries at the top of docs/project/06-worklog.md describe the last
-session; docs/DECISIONS.md is numbered 1-80 (newest at the bottom). My investment
+session; docs/DECISIONS.md is numbered 1-95 (newest at the bottom). My investment
 framework is investment_framework.md at the repo root.
 
-State as of 2026-12-04:
-- Branches: main = b188c5f (the published site); v0.3 = development, a few docs commits
-  ahead of main; v0.1 and v0.2 kept; publisher = built site only (never merge or branch).
+State as of 2026-12-07:
+- Branches: main = 1f35b05 (the published site, NFLX); v0.4 = development (the framework
+  to add companies, MSFT added; not on main yet); v0.1-v0.3 kept; publisher = built site
+  only (never merge or branch).
 - Hosting: zentrinsic.pages.dev (Cloudflare Pages, deploys `publisher`). Built nightly at
   04:59 UTC by .github/workflows/nightly.yml on GitHub Actions from `main` (decision 67);
   I can run it from Actions > Nightly site. TIINGO_API_KEY and SEC_USER_AGENT are GitHub
@@ -136,7 +137,13 @@ State as of 2026-12-04:
   limits ROC >= 15%, net debt / operating income <= 2.5x, buybacks <= 100% of FCF), owner
   EPS bridge chart, buybacks as price paid vs share price; Technicals as tiles + one
   indicator row; Company website, no consensus.
-- I just moved from Windows to this Mac (docs/project/08-mac-setup.md).
+- v0.4 (decisions 86-95): `terminal add` / `terminal onboard`; operating metrics, filing-text
+  figures and the Operations charts per company in companies/<T>/kpis.yaml; MSFT complete
+  on every tab (recast 8-K transcribed, earnings-call figures tagged [mgmt], OpenAI marks
+  as one-offs, owner EPS on the Nov 14 definition, EBITDA from filed depreciation +
+  amortization); cross-checked against Qualtrim (companies/MSFT/crosscheck).
+- The work moved from Windows to this Mac on Dec 5 (docs/project/08-mac-setup.md); the
+  keys are in my login shell, run the terminal through `zsh -ic '...'`.
 
 How I like to work:
 - Current focus: the data visualisation site. The investment decision layer (tripwires,
@@ -147,13 +154,14 @@ How I like to work:
   data (data/site/data/NFLX.js or the database) and say what you checked.
 - After every piece of work: update docs/project/ (06-worklog entry at the top, plus 02,
   03, 05 and README when they change; a DECISIONS.md entry for design decisions), run
-  `uv run terminal site`, `uv run pytest -q` (171 tests) and `uv run ruff check .`, check
-  the site in the browser (console clean, light and dark), commit on v0.3, and paste the
+  `uv run terminal site`, `uv run pytest -q` and `uv run ruff check .`, check
+  the site in the browser (console clean, light and dark), commit on v0.4, and paste the
   docs/project/07-code-guidelines.md review checklist.
 
 Open items worth knowing (docs/project/05-open-items.md): the WBD fee's 19% tax rate is an
 estimate awaiting the 10-K tax note; scenario EPS paths and probabilities are my pending
-inputs; candidate site work includes the debt maturity ladder and parsing shareholder
+inputs (MSFT bear / bull too); the MSFT server-life margin chart waits for my OK on the
+method; candidate site work includes the debt maturity ladder and parsing shareholder
 letters.
 
 First: confirm the setup (git status and branch, latest commits, `uv run pytest -q`,
