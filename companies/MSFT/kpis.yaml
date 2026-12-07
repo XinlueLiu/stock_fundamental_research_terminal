@@ -282,15 +282,15 @@ charts:
       how: ["FCF = operating cash flow − additions to property and equipment, as filed.", "SBC and buybacks (common stock repurchased) as filed."]
   - id: openai_marks
     title: "Net income: reported vs ex OpenAI marks"
-    sub: "GAAP net income and net income without the OpenAI investment marks (Microsoft's non-GAAP), with the after-tax marks as bars. Anthropic results are not disclosed separately."
+    sub: "Bars: accounting gains and losses on Microsoft's ~24% stake in OpenAI, after tax (not OpenAI's profit). Lines: net income with and without them (Microsoft's non-GAAP). FY2026 Q2: a one-time dilution gain from OpenAI's recapitalization."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     traces:
-      - {series: text:openai_ni_impact, name: OpenAI marks (after tax), kind: bar, color: orange}
+      - {series: [text:openai_ni_impact, manual:openai_ni_impact], name: OpenAI marks (after tax), kind: bar, color: orange}
       - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
-      - {diff: [core:net_income, text:openai_ni_impact], name: Net income ex OpenAI marks, kind: line, color: accent}
+      - {diff: [core:net_income, [text:openai_ni_impact, manual:openai_ni_impact]], name: Net income ex OpenAI marks, kind: line, color: accent}
     explain:
-      text: "Microsoft's results include gains and losses on its OpenAI stake, which say nothing about the business. This shows net income with and without them."
-      how: ["Marks: the net income impact Microsoft states in each earnings release (from FY2026 Q2; FY2026 Q1 is in the Exclude switch).", "Ex marks = GAAP net income − marks."]
+      text: "The bars are not money OpenAI earns or pays: they are the accounting result of Microsoft's equity-method stake (about 24%). Each quarter nets Microsoft's share of OpenAI's result, measured as what it would receive if OpenAI were wound up at book value (HLBV), against gains when OpenAI raises money or restructures at a higher value (FY2026 Q2: +$7.6B dilution gain on the October 2025 recapitalization). What OpenAI pays Microsoft is the $10B a quarter of revenue on the OpenAI exposure card."
+      how: ["Marks after tax: the net income impact Microsoft states in its earnings releases and 10-Q reconciliation, the quarters it adjusts (FY2026 Q1 on). Before, they sat in other income unadjusted (FY2025: -$0.7B, -$1.2B, -$0.8B, -$2.1B pre-tax).", "Ex marks = GAAP net income − marks after tax."]
   - id: azure_guide
     title: "Azure growth: guide vs actual"
     sub: "The constant-currency range Microsoft guided for each quarter (band) and what it reported (dots). FY2026 on the old definition, FY2027 on the new; the FY2027 Q1 range is the adjusted outlook in the recast 8-K."

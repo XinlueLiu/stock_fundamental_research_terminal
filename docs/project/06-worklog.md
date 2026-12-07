@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: what the OpenAI marks are; FY2026 Q1 added (`v0.4`)
+
+- Asked (Lue): only FY2026 Q2 shows meaningful net income from OpenAI; is OpenAI not making
+  much money?
+- Answer (from the 10-Qs): the bars are not OpenAI's profit but the accounting result of
+  Microsoft's equity-method stake (~27% Dec 2025, ~24% Sep 2026), measured by HLBV
+  (hypothetical liquidation at book value), netted with gains when OpenAI raises or
+  restructures; FY2026 Q2 +$7.6B is the dilution gain on OpenAI's October 2025
+  recapitalization. OpenAI itself loses money (the report: ~$45B 2026 burn); what it pays
+  Microsoft is the $10.0B a quarter of revenue.
+- Done: the chart lacked FY2026 Q1 (-$3,086M after tax, stated only in the FY2027 Q1 10-Q
+  reconciliation): added to manual_kpis.yaml (filed); subtitle and explanation box say what
+  the bars are.
+- Checked: ex-marks net income FY2026 Q1 $30.83B = Microsoft's non-GAAP $30,833M; bars -3.09,
+  +7.60, -0.58, +0.48, +0.21 ($B); console clean.
+
 ## 2026-12-07: OpenAI tiles: plain label and the trend (`v0.4`)
 
 - Asked (Lue): what does "billing owed" / 66 days mean; rename it; this is a developing
