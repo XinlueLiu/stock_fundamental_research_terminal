@@ -452,6 +452,20 @@ def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, 
             adjs,
             view,
         )
+    # D&A: the company's own D&A tag; failing that, depreciation + amortization of acquired
+    # intangibles, both filed (Microsoft tags no total D&A, only its own "depreciation,
+    # amortization, and other" line, which is not D&A alone; decision 95).
+    if out["depreciation_amortization"].value is None:
+        alt = _op(
+            out["depreciation"],
+            out["intangible_amortization"],
+            add,
+            "depreciation + intangible_amortization",
+            "depreciation",
+            "intangible_amortization",
+        )
+        if alt.value is not None:
+            out["depreciation_amortization"] = alt
     out["ebitda"] = _op(
         out["operating_income"],
         out["depreciation_amortization"],

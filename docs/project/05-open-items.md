@@ -61,8 +61,8 @@ Lue reopens them:
   Microsoft disclosed (FY2023 4 -> 6 years; the FY2027 "useful life update" in the recast 8-K),
   [derived], before building; (3) Google Cloud / AWS growth lines: add GOOGL and AMZN first.
 - **MSFT data notes**: FY2026 Q3 OpenAI impact does not reconcile (-$19M pre-tax in XBRL,
-  -$583M after tax in the release; the stated after-tax figure is used, decision 91); D&A is
-  tagged only as msft:DepreciationAmortizationAndOther (EBITDA blank, decision 88); shares
+  -$583M after tax in the release; the stated after-tax figure is used, decision 91); EBITDA
+  quarterly only from FY2025 (Microsoft tags depreciation quarterly from then, decision 95); shares
   repurchased are tagged yearly only (the buyback price chart is sparse); Anthropic gains are
   not disclosed separately; the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says

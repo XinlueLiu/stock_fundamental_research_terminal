@@ -95,6 +95,14 @@ FILED_METRICS: dict[str, MetricDef] = {
             ("ShareBasedCompensation",),
         ),
         MetricDef(
+            "depreciation",
+            "Depreciation of property and equipment",
+            "duration",
+            "USD",
+            "cashflow",
+            ("Depreciation",),
+        ),
+        MetricDef(
             "intangible_amortization",
             "Amortization of acquired intangible assets",
             "duration",

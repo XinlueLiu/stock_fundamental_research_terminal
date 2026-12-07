@@ -627,3 +627,13 @@ Each entry: the decision, why, and what would change it.
     Lue (05), not back-solved. Base owner EPS now = the terminal's TTM owner EPS (Nov 14
     definition) $17.23 (the report carries ~$17.06 [cf]). Engine at $450: 14.9% a year at 25x
     without dividends, expected return 15.7% with the trailing yield (report: 15.8%).
+95. **D&A from depreciation + amortization when a company tags no total** (Lue, Dec 6: why is
+    MSFT's EBITDA empty?). Supersedes the EBITDA part of decision 88. Microsoft files no total
+    D&A tag, but does file us-gaap `Depreciation` (property and equipment; yearly from FY2008,
+    quarterly from FY2025) and `AmortizationOfIntangibleAssets`. Rule for every company: the
+    company's D&A tag; failing that, depreciation + intangible amortization, both filed
+    [derived] (new filed metric `depreciation`). Finance-lease asset amortization is not added
+    (Microsoft carries those assets in property and equipment, so it is in depreciation). MSFT:
+    EBITDA FY2017-FY2026 annual, quarterly from FY2025, TTM from FY2025 Q4; FY2027 Q1 $58,015M
+    (Qualtrim $58,567M from the "and other" line); EV/EBITDA 16.3x. Both inputs are filed in
+    tenths of a billion: rounding tolerances added (decision 93). Netflix unchanged (it tags D&A).

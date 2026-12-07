@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-06: MSFT EBITDA from filed depreciation + amortization (`v0.4`)
+
+- Asked (Lue): why does the Financials EBITDA card have no chart (MSFT)?
+- Answer: Microsoft files no total D&A tag, only its own "depreciation, amortization, and
+  other" line, so EBITDA was left blank (decision 88).
+- Done (decision 95): it does file us-gaap Depreciation (yearly from FY2008, quarterly from
+  FY2025; 10-Q: "Depreciation expense was $11.1 billion") and amortization; D&A now falls back
+  to depreciation + amortization when a company has no D&A tag (new filed metric
+  `depreciation`). Rounding tolerances for depreciation, D&A and EBITDA (4 fails -> 0). The
+  growth charts' YoY axis shows one decimal when the values span under 5 points (the ticks
+  all read "24%").
+- Checked: FY2027 Q1 EBITDA $58,015M = $45,915M + $11.1B + $1.0B (Qualtrim $58,567M, "and
+  other" basis); annual FY2017-FY2026 (FY2026 $194.2B); TTM from FY2025 Q4; EV/EBITDA 16.3x on
+  Overview; MSFT 695 pass, 0 fail; NFLX 1047 pass, 0 fail; console clean; 178 tests, ruff clean.
+
 ## 2026-12-06: MSFT cross-checked against Qualtrim (`v0.4`)
 
 - Asked (Lue): go to qualtrim.com/app/insights/MSFT and verify our numbers against it.

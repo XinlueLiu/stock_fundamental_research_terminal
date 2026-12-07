@@ -29,6 +29,15 @@ rounding_tolerances:
   intangible_amortization:
     usd: 250000000
     reason: "filed in tenths of a billion ('Intangible assets amortization expense was $1.0 billion', 10-Q note); five rounded values, up to $50M each"
+  depreciation:
+    usd: 250000000
+    reason: "filed in tenths of a billion ('Depreciation expense was $11.1 billion', 10-Q property and equipment note)"
+  depreciation_amortization:   # depreciation + amortization, both filed in tenths of a billion (decision 95)
+    usd: 500000000
+    reason: "the sum of two figures filed in tenths of a billion (depreciation, intangible amortization)"
+  ebitda:
+    usd: 500000000
+    reason: "operating income plus D&A, whose two parts are filed in tenths of a billion"
 
 kpis: []
 

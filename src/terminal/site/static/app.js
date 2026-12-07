@@ -429,6 +429,7 @@ function yoyScale(vals) {
   if (s[0] >= lo - pad && s[s.length - 1] <= hi + pad) return null;
   return [lo - 0.1 * (hi - lo), hi + 0.1 * (hi - lo)];
 }
+const yoySpan = (v) => { const f = v.filter(isNum); return f.length ? Math.max(...f) - Math.min(...f) : 0; };
 function barWithGrowth(el, rows, metric, color, name) {
   const [k, unit] = scale(metric);
   const held = rows.filter((r) => r.held), x = rows.map((r) => r.p);
@@ -451,7 +452,9 @@ function barWithGrowth(el, rows, metric, color, name) {
   if (held.length) traces.push({ type: "scatter", mode: "markers", x: held.map((r) => r.p), y: held.map(() => 0), name: "held",
     marker: { symbol: "x", size: 12, color: css("red") }, text: held.map((r) => r.held), hovertemplate: "held: %{text}<extra></extra>" });
   plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
-    yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: ".0f", zeroline: true, zerolinecolor: css("line"),
+    // Whole percents, or one decimal when the YoY values span under 5 points (else the ticks
+    // of e.g. 23.7-24.4% all read "24%").
+    yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: yoySpan(yoy) < 5 ? ".1f" : ".0f", zeroline: true, zerolinecolor: css("line"),
       ...(cap && { range: cap }) },
     xaxis: CAT() });
   addCagrRow(el, metricCagrSpans(metric));
