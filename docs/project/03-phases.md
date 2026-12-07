@@ -11,7 +11,8 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 | `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.3`'s `1f35b05` on 2026-12-05 (header timestamp, Reset in the title row, instant legend clicks, 2Y default, term explanations; decisions 81-85) |
 | `v0.1` | release 0.1, kept | everything through the framework gaps (`d1eb3c0`) |
 | `v0.2` | release 0.2, kept | = `main`: site work, log axis, hosted copy (`a7dbf46`) |
-| `v0.3` | development: **all new work goes here** | branched from `main` on 2026-12-04 |
+| `v0.3` | release 0.3, kept | = `main` plus one docs commit (`79055bc`) |
+| `v0.4` | development: **all new work goes here** | branched from `v0.3` (`79055bc`) on 2026-12-06; goal: a framework to add companies, MSFT first |
 | `publisher` | built site only (orphan, one commit), served by Cloudflare Pages | force-pushed nightly by `terminal publish` (decision 66); never merge or branch from it |
 
 Release step (Lue decides when): fast-forward `main` to the development branch (e.g.
@@ -35,7 +36,7 @@ commits). PRs #1 to #7 on GitHub belonged to these branches.
 | tech | `claude/technicals` | project-handoff-docs | none yet | Technicals tab + MarketWatch price cross-check; committed locally, waiting for Lue's review |
 | gaps | `claude/framework-gaps` | technicals | none yet | framework gap items Lue approved (Dec 4); committed locally, waiting for Lue's review |
 
-To start new work: check out the development branch (`v0.3` now) and commit there.
+To start new work: check out the development branch (`v0.4` now) and commit there.
 
 ## Phase 0 and 1: SEC fact store, normalization, checks (PR #1)
 
@@ -212,3 +213,17 @@ To start new work: check out the development branch (`v0.3` now) and commit ther
 
 - Asked by Lue (Dec 4): a complete document set so any model can pick up the work from
   it alone, updated after every piece of work; done locally first.
+
+## Adding companies (`v0.4`, in progress)
+
+- **Asked by Lue (Dec 6)**: a framework to add new companies; Microsoft first, complete on
+  every tab, from Lue's MSFT Phases 1-4 report (Dec 6) which lists the operating charts,
+  the one-offs and the management-only numbers to show.
+- **Done so far**: `terminal add` and `terminal onboard` (decision 86); operating metrics
+  and the Operations tab from per-company YAML (decision 87); MSFT on the standard tabs
+  (history from FY2017, decision 88); two bugs only a second company showed (an uncommitted
+  delete locked the database during `terminal run`; the headcount sentence parser).
+- **Next**: MSFT's own charts (segments, Azure, Microsoft Cloud, OpenAI exposure, FCF vs SBC
+  vs buybacks), text facts from the filings (growth rates, seats, Microsoft Cloud gross
+  margin), the Sept 2, 2026 recast 8-K, management-only figures, the one-off charts, the
+  "how to add a company" guide.

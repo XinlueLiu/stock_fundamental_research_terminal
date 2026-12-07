@@ -1,0 +1,178 @@
+# Operating metrics read from Netflix's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive NFLX` builds them. These numbers are in the filings but not in SEC
+# companyfacts: Netflix's own concepts (nflx:...) or values split by a dimension (region).
+#
+# metrics: id -> concepts (in order of preference: Netflix renamed some over the years),
+#   kind (flow: a period's amount; instant: a balance at quarter end), dims (the dimension
+#   members the fact must carry, axis: member; none = the total), unit, label.
+# derived: id -> [[sign, metric], ...]: the sum, only when every part exists.
+# ignore_dims: dimension members treated as no dimension (Netflix tags streaming revenue by
+#   region with and without the streaming member).
+# member_aliases: the same member under different names across taxonomy years.
+ignore_dims:
+  - ["srt:ProductOrServiceAxis", "nflx:StreamingMember"]
+member_aliases:
+  "srt:EuropeMiddleEastAndAfricaMember": "us-gaap:EMEAMember"
+  "us-gaap:EuropeMiddleEastAndAfricaMember": "us-gaap:EMEAMember"
+  "srt:EMEAMember": "us-gaap:EMEAMember"
+
+metrics:
+  revenue_ucan:
+    concepts: &region_revenue ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "nflx:UnitedStatesAndCanadaMember"}
+  revenue_emea:
+    concepts: *region_revenue
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "us-gaap:EMEAMember"}
+  revenue_latam:
+    concepts: *region_revenue
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "srt:LatinAmericaMember"}
+  revenue_apac:
+    concepts: *region_revenue
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "srt:AsiaPacificMember"}
+  # DVD rental revenue (US only; the business closed in September 2023), so that the
+  # regions (streaming) plus DVD add up to total revenue
+  revenue_dvd:
+    concepts: *region_revenue
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "nflx:DVDMember"}
+  content_amortization:
+    concepts: ["nflx:CostOfServicesAmortizationOfStreamingContentAssets", "nflx:CostofServicesAmortizationofStreamingContentAssets"]
+    kind: flow
+  content_additions:
+    concepts: ["nflx:AdditionsToStreamingContentAssets", "nflx:AdditionstoStreamingContentAssets"]
+    kind: flow
+  content_liability_change:
+    concepts: ["nflx:ChangeInStreamingContentLiabilities"]
+    kind: flow
+  content_obligations:
+    concepts: ["us-gaap:PurchaseObligation"]
+    kind: instant
+  content_obligations_off_bs:
+    concepts: ["us-gaap:UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount"]
+    kind: instant
+  content_liabilities_current:
+    concepts: ["nflx:ContentLiabilitiesCurrent"]
+    kind: instant
+  content_liabilities_noncurrent:
+    concepts: ["nflx:ContentLiabilitiesNoncurrent"]
+    kind: instant
+  content_assets:
+    concepts: ["nflx:ContentAssetsNetNoncurrent", "nflx:ContentAssetsNet"]
+    kind: instant
+  # paid memberships by region, tagged from 2020 (2019 10-K) until Netflix stopped
+  # reporting them after 2024
+  paid_memberships_ucan:
+    concepts: &members ["nflx:NumberOfPaidMemberships"]
+    kind: instant
+    unit: membership
+    dims: {"srt:StatementGeographicalAxis": "nflx:UnitedStatesAndCanadaMember"}
+  paid_memberships_emea:
+    concepts: *members
+    kind: instant
+    unit: membership
+    dims: {"srt:StatementGeographicalAxis": "us-gaap:EMEAMember"}
+  paid_memberships_latam:
+    concepts: *members
+    kind: instant
+    unit: membership
+    dims: {"srt:StatementGeographicalAxis": "srt:LatinAmericaMember"}
+  paid_memberships_apac:
+    concepts: *members
+    kind: instant
+    unit: membership
+    dims: {"srt:StatementGeographicalAxis": "srt:AsiaPacificMember"}
+
+derived:
+  # cash paid for content = additions to content assets - increase in content liabilities
+  content_payments: [[1, content_additions], [-1, content_liability_change]]
+  paid_memberships: [[1, paid_memberships_ucan], [1, paid_memberships_emea], [1, paid_memberships_latam], [1, paid_memberships_apac]]
+
+# ---- the Operations tab ----------------------------------------------------------------
+# One card per chart, drawn by the site from the series named here (metrics/operations.py
+# lists the reference forms: kpi:, manual:, core:; ratio / diff / sum; transform: yoy).
+# y / y2: axis format (div divides the values, then prefix, decimals, suffix). explain: the
+# box a click on the title opens (what it means, how it is computed).
+charts:
+  - id: region
+    title: Revenue by region
+    sub: Streaming revenue by region, quarterly (stacked).
+    stack: true
+    stack_total: true      # the hover is one line: the total of the regions the legend shows
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: kpi:revenue_ucan, name: UCAN, kind: bar, color: accent}
+      - {series: kpi:revenue_emea, name: EMEA, kind: bar, color: orange}
+      - {series: kpi:revenue_latam, name: LATAM, kind: bar, color: green}
+      - {series: kpi:revenue_apac, name: APAC, kind: bar, color: grey}
+    explain:
+      text: "Streaming revenue in Netflix's four regions: UCAN (US and Canada), EMEA (Europe, Middle East and Africa), LATAM (Latin America), APAC (Asia-Pacific)."
+      how: "From each 10-Q / 10-K's own XBRL. Filings give no Q4 figure, so Q4 = full year − first nine months."
+  - id: region_growth
+    title: Region growth, year over year
+    sub: Each quarter against the same quarter a year earlier.
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: kpi:revenue_ucan, transform: yoy, name: UCAN, kind: line, color: accent}
+      - {series: kpi:revenue_emea, transform: yoy, name: EMEA, kind: line, color: orange}
+      - {series: kpi:revenue_latam, transform: yoy, name: LATAM, kind: line, color: green}
+      - {series: kpi:revenue_apac, transform: yoy, name: APAC, kind: line, color: grey}
+    explain:
+      text: "Each region's quarterly revenue against the same quarter a year earlier."
+      how: "Growth = this quarter's region revenue ÷ the same quarter a year earlier − 1."
+  - id: content
+    title: "Content: spend vs amortization"
+    sub: "Additions to content assets (Netflix's content budget), cash paid for content (additions minus the change in content liabilities, [derived]) and content amortization (the expense)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: kpi:content_additions, name: Additions, kind: bar, color: orange}
+      - {series: kpi:content_payments, name: Cash paid, kind: bar, color: accent}
+      - {series: kpi:content_amortization, name: Amortization, kind: line, color: red}
+    explain:
+      text: "What Netflix adds to its content library, the cash it pays for content, and the expense it books for it (amortization)."
+      how: "Cash paid = additions − the change in content liabilities [derived]. Additions and amortization as filed."
+  - id: content_ratio
+    title: Cash content spend / amortization
+    sub: "Above 1.0: paying cash for content faster than it is expensed (earnings run ahead of cash)."
+    y: {suffix: "x", decimals: 2}
+    traces:
+      - {ratio: [kpi:content_payments, kpi:content_amortization], name: ratio, kind: line, color: accent}
+    explain:
+      text: "Above 1.0, Netflix pays cash for content faster than it expenses it, so reported profit runs ahead of cash."
+      how: "Cash paid for content ÷ content amortization, per quarter."
+  - id: obligations
+    title: Content obligations
+    sub: "Total content obligations at quarter end: content liabilities on the balance sheet (current, non-current) plus obligations not yet on it."
+    stack: true
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: kpi:content_liabilities_current, name: Current liabilities, kind: bar, color: orange}
+      - {series: kpi:content_liabilities_noncurrent, name: Non-current liabilities, kind: bar, color: green}
+      - {series: kpi:content_obligations_off_bs, name: Not on balance sheet, kind: bar, color: grey}
+      - {series: kpi:content_obligations, name: Total, kind: line, color: red}
+    explain:
+      text: "Content Netflix has agreed to pay for: part already on the balance sheet as liabilities, the rest not yet."
+      how: "Current + non-current content liabilities + obligations not on the balance sheet, as filed."
+  - id: memberships
+    title: Paid memberships
+    sub: At quarter end, as tagged in the filings. Netflix stopped reporting this each quarter after 2024.
+    y: {div: 1.0e+6, suffix: "M", decimals: 2}
+    traces:
+      - {series: kpi:paid_memberships, name: Memberships, kind: bar, color: green}
+    explain:
+      text: "Paying memberships at quarter end."
+      how: "As tagged in the filings; Netflix stopped reporting it each quarter after 2024."
+
+# Netflix's wording for shared terms (the site's glossary.js holds the general one).
+glossary:
+  margins:
+    term: Margins
+    text: "Of each dollar of sales, how many cents are left as profit, measured at four levels."
+    how:
+      - "Gross margin: what is left after the direct cost of what it sells (for Netflix mostly content amortization, plus streaming costs). (Revenue − cost of revenue) ÷ revenue."
+      - "Operating margin: what is left after all operating costs (also marketing, technology, admin), before interest and tax. Operating income ÷ revenue."
+      - "Net margin: what is left after everything, including interest and income tax. Net income ÷ revenue."
+      - "FCF margin: the cash left after running the business and paying for equipment. Free cash flow ÷ revenue."

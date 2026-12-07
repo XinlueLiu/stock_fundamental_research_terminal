@@ -267,6 +267,9 @@ def filings(
             fl.store_text_fact(
                 ctx.conn, ctx.ticker, "headcount", hc[0], hc[1], tenk["accession"], tenk["filed"]
             )
+        # Commit the delete even when no headcount was found: left open, it held the write
+        # lock and the next step of `terminal run` failed with "database is locked" (MSFT).
+        ctx.conn.commit()
     return {
         "filings": len(rows),
         "form4_docs": n_docs,
@@ -299,7 +302,8 @@ def archive(
     years = (framework(ctx).get("archive") or {}).get("years", 10)
     since = since or (_today() - timedelta(days=round(365.25 * years)))
     counts = ar.update(client, ctx.conn, ctx.ticker, cik, rows, since)
-    counts["kpis"] = kpis.build(ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik)
+    cfg = kpis.load_config(ctx.paths.company_dir(ctx.ticker))
+    counts["kpis"] = kpis.build(ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik, cfg)
     counts["network_calls"] = client.network_calls
     counts["cache_hits"] = client.cache_hits
     return counts

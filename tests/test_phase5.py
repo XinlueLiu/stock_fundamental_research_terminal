@@ -85,6 +85,13 @@ def test_headcount_sentence_parser():
 
     assert headcount(body)[0] == 16_000
     assert headcount(b"<p>We have many employees.</p>") is None
+    # Microsoft's wording (FY2026 10-K, Item 1, Human Capital Resources)
+    ms = (
+        b"<p>As of June 30, 2026, we employed approximately 223,000 people on a full-time"
+        b" basis, 121,000 in the U.S.</p>"
+    )
+    n, text = headcount(ms)
+    assert n == 223_000 and text.endswith("on a full-time basis.")
 
 
 # ---- estimates ------------------------------------------------------------------------------

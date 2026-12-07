@@ -1,8 +1,10 @@
 """Operating KPIs read from the archived XBRL instances (Phase 6).
 
 These numbers are in the 10-K and 10-Q but not in companyfacts, either because they use
-the company's own concepts (nflx:...) or because they are split by a dimension (region).
-Each value keeps the concept, the filing it came from and how the quarter was obtained:
+the company's own concepts (nflx:..., msft:...) or because they are split by a dimension
+(region, segment, product). Which ones, and how to find them, is per company:
+companies/<T>/kpis.yaml (no file = no operating KPIs). Each value keeps the concept, the
+filing it came from and how the quarter was obtained:
 
 - quarter:  the filing reports the three months directly (income statement items).
 - ytd_diff: the filing reports year-to-date only (cash-flow items, and the fourth quarter,
@@ -10,10 +12,7 @@ Each value keeps the concept, the filing it came from and how the quarter was ob
 - instant:  a balance at the quarter end.
 
 When a later filing reports the same period with a different number, the latest is used
-and the first one is kept in `first_value`.
-
-Netflix's concepts have changed names over the years, so each metric lists its concepts in
-order of preference. Metric definitions are in docs/DATA_NOTES.md (Phase 6).
+and the first one is kept in `first_value`. Metric definitions are in docs/DATA_NOTES.md.
 """
 
 from __future__ import annotations
@@ -23,91 +22,52 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import yaml
+from pydantic import BaseModel, Field
+
 from terminal.sec.xbrl import Fact, parse_instance, precision
 
-STREAMING = ("srt:ProductOrServiceAxis", "nflx:StreamingMember")
-GEO = "srt:StatementGeographicalAxis"
 
-
-@dataclass(frozen=True)
-class Spec:
-    concepts: tuple[str, ...]
+class Spec(BaseModel):
+    concepts: list[str]  # in order of preference
     kind: str  # flow | instant
-    dims: tuple[tuple[str, str], ...] = ()  # required dimensions (StreamingMember optional)
+    dims: dict[str, str] = Field(default_factory=dict)  # axis -> member the fact must carry
     unit: str = "USD"
+    label: str | None = None
+
+    @property
+    def dim_key(self) -> tuple[tuple[str, str], ...]:
+        return tuple(sorted(self.dims.items()))
 
 
-REGION_REVENUE = ("us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax")
+class KpiConfig(BaseModel):
+    """companies/<T>/kpis.yaml: the XBRL part. (`charts` is read by the site export.)"""
 
-SPECS: dict[str, Spec] = {
-    "revenue_ucan": Spec(REGION_REVENUE, "flow", ((GEO, "nflx:UnitedStatesAndCanadaMember"),)),
-    "revenue_emea": Spec(REGION_REVENUE, "flow", ((GEO, "us-gaap:EMEAMember"),)),
-    "revenue_latam": Spec(REGION_REVENUE, "flow", ((GEO, "srt:LatinAmericaMember"),)),
-    "revenue_apac": Spec(REGION_REVENUE, "flow", ((GEO, "srt:AsiaPacificMember"),)),
-    # DVD rental revenue (US only; the business closed in September 2023), so that the
-    # regions (streaming) plus DVD add up to total revenue
-    "revenue_dvd": Spec(REGION_REVENUE, "flow", (("srt:ProductOrServiceAxis", "nflx:DVDMember"),)),
-    "content_amortization": Spec(
-        (
-            "nflx:CostOfServicesAmortizationOfStreamingContentAssets",
-            "nflx:CostofServicesAmortizationofStreamingContentAssets",
-        ),
-        "flow",
-    ),
-    "content_additions": Spec(
-        ("nflx:AdditionsToStreamingContentAssets", "nflx:AdditionstoStreamingContentAssets"),
-        "flow",
-    ),
-    "content_liability_change": Spec(
-        ("nflx:ChangeInStreamingContentLiabilities",),
-        "flow",
-    ),
-    "content_obligations": Spec(("us-gaap:PurchaseObligation",), "instant"),
-    "content_obligations_off_bs": Spec(
-        ("us-gaap:UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount",), "instant"
-    ),
-    "content_liabilities_current": Spec(("nflx:ContentLiabilitiesCurrent",), "instant"),
-    "content_liabilities_noncurrent": Spec(("nflx:ContentLiabilitiesNoncurrent",), "instant"),
-    "content_assets": Spec(("nflx:ContentAssetsNetNoncurrent", "nflx:ContentAssetsNet"), "instant"),
-    # paid memberships by region, tagged from 2020 (2019 10-K) until Netflix stopped
-    # reporting them after 2024
-    **{
-        f"paid_memberships_{k}": Spec(
-            ("nflx:NumberOfPaidMemberships",), "instant", ((GEO, member),), unit="membership"
-        )
-        for k, member in (
-            ("ucan", "nflx:UnitedStatesAndCanadaMember"),
-            ("emea", "us-gaap:EMEAMember"),
-            ("latam", "srt:LatinAmericaMember"),
-            ("apac", "srt:AsiaPacificMember"),
-        )
-    },
-}
-
-# Member aliases: the same region has had different member names across taxonomy years.
-MEMBER_ALIASES = {
-    "srt:EuropeMiddleEastAndAfricaMember": "us-gaap:EMEAMember",
-    "us-gaap:EuropeMiddleEastAndAfricaMember": "us-gaap:EMEAMember",
-    "srt:EMEAMember": "us-gaap:EMEAMember",
-}
-
-# derived metric -> (sign, part) list: value = sum(sign x part), when every part exists
-DERIVED = {
-    # cash paid for content = additions to content assets - increase in content liabilities
-    "content_payments": ((1, "content_additions"), (-1, "content_liability_change")),
-    "paid_memberships": tuple(
-        (1, f"paid_memberships_{k}") for k in ("ucan", "emea", "latam", "apac")
-    ),
-}
+    ignore_dims: list[tuple[str, str]] = Field(default_factory=list)
+    member_aliases: dict[str, str] = Field(default_factory=dict)
+    metrics: dict[str, Spec] = Field(default_factory=dict)
+    derived: dict[str, list[tuple[int, str]]] = Field(default_factory=dict)
+    charts: list[dict] = Field(default_factory=list)  # the Operations tab (metrics/operations.py)
+    glossary: dict[str, dict] = Field(default_factory=dict)  # the company's wording for a term
 
 
-def _dims(f: Fact) -> tuple[tuple[str, str], ...]:
-    return tuple(sorted((a, MEMBER_ALIASES.get(m, m)) for a, m in f.dims if (a, m) != STREAMING))
+def load_config(company_dir: Path) -> KpiConfig | None:
+    p = company_dir / "kpis.yaml"
+    if not p.is_file():
+        return None
+    return KpiConfig.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")) or {})
 
 
-def _match(f: Fact, spec: Spec) -> int | None:
+def _dims(f: Fact, cfg: KpiConfig) -> tuple[tuple[str, str], ...]:
+    ignore = {tuple(x) for x in cfg.ignore_dims}
+    return tuple(
+        sorted((a, cfg.member_aliases.get(m, m)) for a, m in f.dims if (a, m) not in ignore)
+    )
+
+
+def _match(f: Fact, spec: Spec, cfg: KpiConfig) -> int | None:
     """Preference rank of the fact's concept for this metric, or None."""
-    if f.concept not in spec.concepts or _dims(f) != tuple(sorted(spec.dims)):
+    if f.concept not in spec.concepts or _dims(f, cfg) != spec.dim_key:
         return None
     if spec.kind == "instant" and not f.instant:
         return None
@@ -126,15 +86,15 @@ class Obs:
     precision: float = -99.0  # XBRL decimals: 3 = thousandths, -6 = millions, -8 = 0.1B
 
 
-def collect(docs: list[tuple[str, str, list[Fact]]]) -> dict[str, dict[tuple, Obs]]:
+def collect(docs: list[tuple[str, str, list[Fact]]], cfg: KpiConfig) -> dict[str, dict[tuple, Obs]]:
     """docs: (accession, filed, facts), oldest first. Returns metric -> (start, end) -> Obs,
     where the latest filing wins and the first reported value is remembered."""
-    out: dict[str, dict[tuple, Obs]] = {m: {} for m in SPECS}
+    out: dict[str, dict[tuple, Obs]] = {m: {} for m in cfg.metrics}
     for acc, filed, facts in docs:
         best: dict[tuple, tuple] = {}
         for f in facts:
-            for m, spec in SPECS.items():
-                rank = _match(f, spec)
+            for m, spec in cfg.metrics.items():
+                rank = _match(f, spec, cfg)
                 if rank is None:
                     continue
                 key = (m, f.start, f.end)
@@ -171,12 +131,14 @@ def quarters(conn: sqlite3.Connection, ticker: str) -> list[tuple[str, date, dat
     ]
 
 
-def derive(obs: dict[str, dict[tuple, Obs]], qs: list[tuple[str, date, date]]) -> list[dict]:
+def derive(
+    obs: dict[str, dict[tuple, Obs]], qs: list[tuple[str, date, date]], cfg: KpiConfig
+) -> list[dict]:
     """Quarterly rows from the collected facts."""
     from datetime import timedelta
 
     rows = []
-    for m, spec in SPECS.items():
+    for m, spec in cfg.metrics.items():
         series = obs[m]
         for fp, s, e in qs:
             if spec.kind == "instant":
@@ -211,7 +173,7 @@ def derive(obs: dict[str, dict[tuple, Obs]], qs: list[tuple[str, date, date]]) -
             r["rounding"] += _row(m, fp, s, e, 0, spec, before, "", None)["rounding"]
             rows.append(r)
     by = {(r["metric"], r["fiscal_period"]): r for r in rows}
-    for m, parts in DERIVED.items():
+    for m, parts in cfg.derived.items():
         for fp, _s, _e in qs:
             got = [(k, by.get((p, fp))) for k, p in parts]
             if any(r is None for _, r in got):
@@ -253,15 +215,21 @@ def _row(m, fp, s, e, v, spec, o: Obs, basis, first, prec=None):
     }
 
 
-def build(conn: sqlite3.Connection, cache_dir: Path, ticker: str, cik: str) -> int:
+def build(
+    conn: sqlite3.Connection, cache_dir: Path, ticker: str, cik: str, cfg: KpiConfig | None = None
+) -> int:
     from terminal.sec.archive import docs_of, path_of
 
+    if cfg is None or not cfg.metrics:  # no companies/<T>/kpis.yaml: no operating KPIs
+        conn.execute("DELETE FROM filing_kpis WHERE ticker=?", (ticker,))
+        conn.commit()
+        return 0
     docs = []
     for r in docs_of(conn, ticker, "xbrl"):
         p = path_of(cache_dir, cik, r["accession"], r["doc"])
         if p.is_file():
             docs.append((r["accession"], r["filed"], parse_instance(p.read_bytes())))
-    rows = derive(collect(docs), quarters(conn, ticker))
+    rows = derive(collect(docs, cfg), quarters(conn, ticker), cfg)
     conn.execute("DELETE FROM filing_kpis WHERE ticker=?", (ticker,))
     conn.executemany(
         """INSERT INTO filing_kpis (ticker, metric, fiscal_period, start, "end", value, unit,

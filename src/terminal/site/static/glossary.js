@@ -3,7 +3,9 @@
    how this site computes it (a string, or a list of lines: one per part, each saying what
    the part is in words before its formula) (keep it in step with the engine: normalize/build.py derive(),
    metrics/valuation.py multiples(), metrics/framework.py, metrics/technicals.py). No values
-   here: numbers that depend on the data or on config (limits, periods) stay on screen. */
+   here: numbers that depend on the data or on config (limits, periods) stay on screen.
+   Company-specific terms (each Operations chart) and a company's own wording for a term
+   here (e.g. Netflix's margins) come with the company's data, from companies/<T>/kpis.yaml. */
 "use strict";
 window.GLOSSARY = {
   // ---- valuation multiples and the Overview metrics panel ----
@@ -79,24 +81,10 @@ window.GLOSSARY = {
   cash_debt: { term: "Cash vs debt", text: "Cash on hand against borrowings, at each quarter end.",
     how: "Cash and equivalents; total debt = long-term + short-term debt." },
   margins: { term: "Margins", text: "Of each dollar of sales, how many cents are left as profit, measured at four levels.",
-    how: ["Gross margin: what is left after the direct cost of what it sells (for Netflix mostly content amortization, plus streaming costs). (Revenue − cost of revenue) ÷ revenue.",
+    how: ["Gross margin: what is left after the direct cost of what it sells (cost of revenue). (Revenue − cost of revenue) ÷ revenue.",
       "Operating margin: what is left after all operating costs (also marketing, technology, admin), before interest and tax. Operating income ÷ revenue.",
       "Net margin: what is left after everything, including interest and income tax. Net income ÷ revenue.",
       "FCF margin: the cash left after running the business and paying for equipment. Free cash flow ÷ revenue."] },
-
-  // ---- Operations ----
-  region: { term: "Revenue by region", text: "Streaming revenue in Netflix's four regions: UCAN (US and Canada), EMEA (Europe, Middle East and Africa), LATAM (Latin America), APAC (Asia-Pacific).",
-    how: "From each 10-Q / 10-K's own XBRL. Filings give no Q4 figure, so Q4 = full year − first nine months." },
-  region_growth: { term: "Region growth", text: "Each region's quarterly revenue against the same quarter a year earlier.",
-    how: "Growth = this quarter's region revenue ÷ the same quarter a year earlier − 1." },
-  content: { term: "Content spend vs amortization", text: "What Netflix adds to its content library, the cash it pays for content, and the expense it books for it (amortization).",
-    how: "Cash paid = additions − the change in content liabilities [derived]. Additions and amortization as filed." },
-  content_ratio: { term: "Cash content spend / amortization", text: "Above 1.0, Netflix pays cash for content faster than it expenses it, so reported profit runs ahead of cash.",
-    how: "Cash paid for content ÷ content amortization, per quarter." },
-  obligations: { term: "Content obligations", text: "Content Netflix has agreed to pay for: part already on the balance sheet as liabilities, the rest not yet.",
-    how: "Current + non-current content liabilities + obligations not on the balance sheet, as filed." },
-  memberships: { term: "Paid memberships", text: "Paying memberships at quarter end.",
-    how: "As tagged in the filings; Netflix stopped reporting it each quarter after 2024." },
 
   // ---- Framework ----
   quality_gates: { term: "Quality gates", text: "Rules a business has to pass on quality, each with a limit and a pass or fail.",

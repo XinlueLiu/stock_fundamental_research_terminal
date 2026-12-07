@@ -31,6 +31,8 @@ Other environment variables:
 
 | Command | What it does |
 |---|---|
+| `uv run terminal add MSFT` | start a company: drafts `companies/MSFT/company.yaml` from SEC data (CIK, name, fiscal year end) and blank judgment files; never overwrites (decision 86) |
+| `uv run terminal onboard MSFT` | the onboarding report: XBRL concept used per metric, periods with no value and why, override leads, all checks → `data/reports/MSFT-onboarding-<date>.md` |
 | `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, then the technical map and the site (`data/site/index.html`), then the quarterly table |
 | `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, technical map per company, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
 | `uv run terminal fetch NFLX [--refresh]` | SEC companyfacts → cache + facts |

@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-06: v0.4 started; framework to add companies, MSFT first (`v0.4`)
+
+- Asked (Lue): branch v0.4; goal a framework to add new companies; start with Microsoft,
+  complete on every tab, from Lue's MSFT Phases 1-4 report (Dec 6).
+- Done (decisions 86-88): `v0.4` from `v0.3` (`79055bc`). `terminal add` / `terminal onboard`
+  (`onboard.py`). Operating KPIs and the Operations tab from companies/<T>/kpis.yaml
+  (`metrics/kpis.py` refactor, new `metrics/operations.py`, generic `renderOperations()`;
+  Netflix's six charts and their term boxes in companies/NFLX/kpis.yaml). MSFT added: CIK
+  0000789019, fiscal year ends 06-30, 33,017 facts, 80 filings archived (563 MB), 2,747
+  daily bars; history from FY2017 (decision 88). Fixed: `pipeline.filings` left a delete
+  uncommitted when no headcount sentence matched, which locked the database for the archive
+  step of `terminal run` (MSFT); the headcount parser now reads Microsoft's "we employed
+  approximately 223,000 people on a full-time basis" (test added).
+- Checked: NFLX filing_kpis 650 rows byte-identical before / after the refactor; NFLX
+  Operations six charts, region total hover ("LATAM + APAC", back to "Total"); MSFT checks
+  638 pass, 0 fail, 131 flag; MSFT close $450.00 on 2026-12-04 (= Lue's report); every tab
+  of both companies renders, console clean; 171 tests, ruff clean.
+- Left: MSFT's own charts and figures (03 "Adding companies", 05).
+
 ## 2026-12-05: `main` = `v0.3` (`1f35b05`), both pushed
 
 - Asked (Lue): push `v0.3` and `main`.

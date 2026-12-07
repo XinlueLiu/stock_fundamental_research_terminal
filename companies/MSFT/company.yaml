@@ -1,0 +1,31 @@
+# Identity and per-company configuration. Drafted by `terminal add MSFT` from SEC
+# data on 2026-12-06; edit by hand. Judgment fields are left empty on purpose.
+ticker: MSFT
+name: Microsoft Corporation   # registrant name as in its 10-K (SEC's ticker list has MICROSOFT CORP)
+cik: "0000789019"
+fiscal_year_end: "06-30"   # [filed] SEC submissions index
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, MSFT Phases 1-4 report, Dec 6 2026
+correlation_group: ai-capex-megacaps   # [L] same report (with AMZN, META)
+coverage_start: 2017Q1     # no golden window yet: the whole history is checked by rules
+# FY2016 is left out: companyfacts holds its fiscal-year values as restated for ASC 606
+# (revenue $91,154M) but its quarters only as first filed (sum $85,320M), so the year does
+# not add up (quarter_sum fails, onboarding report 2026-12-06). FY2017 on is consistent.
+history_start: 2017
+
+# Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
+# check compares these with the split events in the price feed and flags any it misses.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard MSFT`, shows what each metric used).
+concept_overrides: {}
+
+fact_exclusions: []
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile:
+  website: http://www.microsoft.com/en-us/investor   # [filed] earnings release, 8-K 0001193125-26-436122 Ex. 99.1

@@ -260,14 +260,20 @@ def _breadth(ctx: pipeline.Context) -> dict:
 
 def _phase6(ctx: pipeline.Context) -> dict:
     """Operating KPIs from the archived filings. (The verification view stays local.)"""
-    from terminal.metrics import kpis
+    from terminal.metrics import kpis, operations
 
     keep = ("fiscal_period", "end", "value", "basis", "accession", "first_value")
     ks = {
         m: [{k: (_r(r[k]) if k in ("value", "first_value") else r[k]) for k in keep} for r in rs]
         for m, rs in kpis.series(ctx.conn, ctx.ticker).items()
     }
-    return {"kpis": ks}
+    cfg = kpis.load_config(ctx.paths.company_dir(ctx.ticker))
+    ops = operations.charts(ctx.conn, ctx.ticker, cfg)
+    for c in ops:
+        for t in c["traces"]:
+            for p in t["points"]:
+                p["v"] = _r(p["v"])
+    return {"kpis": ks, "operations": ops, "glossary": operations.glossary(cfg)}
 
 
 def _js(var: str, payload) -> str:

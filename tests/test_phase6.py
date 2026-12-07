@@ -16,6 +16,9 @@ from terminal.sec.client import SecClient
 from terminal.sec.xbrl import Fact, instance_name, parse_instance
 from terminal.store import connect
 
+# Netflix's operating-KPI definitions, as the pipeline reads them (companies/NFLX/kpis.yaml).
+NFLX_KPIS = kpis.load_config(Path(__file__).resolve().parents[1] / "companies" / "NFLX")
+
 FIX = Path(__file__).parent / "fixtures" / "sec" / "archive_10q"
 CIK = "1065280"
 TENQ = {
@@ -163,7 +166,9 @@ def _f(concept, v, s, e, dims=(), dec="-3"):
 
 def test_kpis_from_real_instance(conn):
     facts = parse_instance((FIX / "nflx-20260930_htm.xml").read_bytes())
-    rows = kpis.derive(kpis.collect([(TENQ["accession"], TENQ["filed"], facts)]), Q)
+    rows = kpis.derive(
+        kpis.collect([(TENQ["accession"], TENQ["filed"], facts)], NFLX_KPIS), Q, NFLX_KPIS
+    )
     got = {(r["metric"], r["fiscal_period"]): r for r in rows}
     # cross-checked against the Qualtrim readings of 2026-12-04 (Phase 6)
     assert round(got[("revenue_ucan", "2026Q3")]["value"] / 1e9, 2) == 5.63
@@ -186,7 +191,7 @@ def test_ytd_difference_and_q4_from_full_year():
         ("a-q1", "2026-04-17", [_f(add, 4.0, y26, date(2026, 3, 31))]),
         ("a-q2", "2026-07-17", [_f(add, 9.5, y26, date(2026, 6, 30))]),
     ]
-    rows = kpis.derive(kpis.collect(docs), Q)
+    rows = kpis.derive(kpis.collect(docs, NFLX_KPIS), Q, NFLX_KPIS)
     got = {r["fiscal_period"]: r for r in rows if r["metric"] == "content_additions"}
     assert got["2025Q4"]["value"] == 5.0 and got["2025Q4"]["basis"] == "ytd_diff"
     assert got["2026Q1"]["value"] == 4.0
@@ -198,7 +203,11 @@ def test_restated_value_keeps_first_reported():
     am = "nflx:CostOfServicesAmortizationOfStreamingContentAssets"
     s, e = date(2026, 1, 1), date(2026, 3, 31)
     docs = [("q1", "2026-04-17", [_f(am, 100.0, s, e)]), ("q2", "2026-07-17", [_f(am, 90.0, s, e)])]
-    r = next(r for r in kpis.derive(kpis.collect(docs), Q) if r["fiscal_period"] == "2026Q1")
+    r = next(
+        r
+        for r in kpis.derive(kpis.collect(docs, NFLX_KPIS), Q, NFLX_KPIS)
+        if r["fiscal_period"] == "2026Q1"
+    )
     assert (r["value"], r["first_value"], r["accession"]) == (90.0, 100.0, "q2")
 
 
@@ -245,7 +254,9 @@ def test_region_member_aliases_and_memberships():
             ],
         )
     ]
-    got = {r["metric"]: r["value"] for r in kpis.derive(kpis.collect(docs), Q)}
+    got = {
+        r["metric"]: r["value"] for r in kpis.derive(kpis.collect(docs, NFLX_KPIS), Q, NFLX_KPIS)
+    }
     assert got["paid_memberships_emea"] == 20.0  # srt alias maps to us-gaap:EMEAMember
     assert got["paid_memberships"] == 42.0
 

@@ -102,6 +102,48 @@ def fetch(ticker: str, refresh: bool = typer.Option(False, help="Re-download fro
 
 
 @app.command()
+def add(ticker: str):
+    """Start a company: draft companies/<T>/company.yaml from SEC data (CIK, name, fiscal
+    year end) and blank judgment files. Existing files are never overwritten. Then run
+    `terminal run <T>` and read `terminal onboard <T>`."""
+    from terminal.config import sec_user_agent
+    from terminal.onboard import lookup, write_files
+    from terminal.sec.client import SecClient
+
+    p = paths()
+    try:
+        d = lookup(SecClient(p.sec_cache, sec_user_agent()), ticker)
+    except (LookupError, SecAccessError) as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(2) from e
+    written = write_files(p.company_dir(d.ticker), d)
+    exch = ", ".join(d.exchanges) or "no exchange listed"
+    typer.echo(
+        f"{d.ticker}: {d.name}, CIK {d.cik}, fiscal year ends {d.fiscal_year_end}, {exch}, "
+        f"SIC {d.sic}; history from FY{d.history_start}."
+    )
+    files = ", ".join(written) if written else "nothing (all files exist)"
+    typer.echo(f"  wrote {files} in {p.company_dir(d.ticker)}")
+    typer.echo(f"  next: terminal run {d.ticker}, then terminal onboard {d.ticker}")
+
+
+@app.command()
+def onboard(ticker: str):
+    """The onboarding report for a new company: which XBRL concept each metric used, which
+    periods have no value and why, the check results, and leads for concept overrides.
+    Writes data/reports/<T>-onboarding-<date>.md."""
+    from terminal.onboard import report_markdown
+
+    ctx = _ctx(ticker)
+    _require_build(ctx)
+    run_id, results, _ = pipeline.check(ctx)
+    path = ctx.paths.reports / f"{ctx.ticker}-onboarding-{pipeline._today().isoformat()}.md"
+    text, summary = report_markdown(ctx, results)
+    path.write_text(text, encoding="utf-8")
+    typer.echo(f"{ctx.ticker}: {summary}. Report: {path}")
+
+
+@app.command()
 def build(ticker: str):
     """Normalize stored facts into quarterly and annual series (reported and clean)."""
     ctx = _ctx(ticker)

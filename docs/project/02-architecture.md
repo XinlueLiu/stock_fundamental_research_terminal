@@ -33,6 +33,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 |---|---|
 | `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, fact exclusions (proven mis-tags, quoted), coverage/history start, KPI list |
 | `companies/<T>/adjustments.yaml` | one-time items → the clean view (e.g. NFLX 2026Q1 WBD $2.8B fee) |
+| `companies/<T>/kpis.yaml` | optional: operating metrics from the company's own XBRL (concepts, dimension members, derived sums), the Operations charts, and the company's wording for shared terms |
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
 | `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
@@ -69,7 +70,9 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `metrics/valuation.py` | point-in-time multiples and the valuation snapshot |
 | `metrics/framework.py` | Phase 3: owner EPS (and after SBC), quality gates (incl. return on capital, liquidity), spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
-| `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL |
+| `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87) |
+| `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core:, ratio, diff, sum, yoy) |
+| `onboard.py` | `terminal add` (draft company files from SEC data) and the onboarding report (decision 86) |
 | `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
 | `prices/marketwatch.py` | reads Lue's hand-downloaded MarketWatch CSVs (never fetches) |
 | `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress; at today's price: expected return (decomposed) vs trim / sell-most lines, the Nov 14 gate; sensitivity grid |

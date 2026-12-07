@@ -55,6 +55,16 @@ Lue reopens them:
 
 ## B. Next work, not started
 
+- **MSFT, to finish (v0.4)**: Operations charts from companies/MSFT/kpis.yaml (segments,
+  Azure, M365, Microsoft Cloud, OpenAI exposure, FCF vs SBC vs buybacks); text facts from
+  the filings with quotes (Azure growth, M365 commercial cloud growth in constant currency,
+  seat growth, Microsoft Cloud gross margin, the OpenAI non-GAAP reconciliation); the
+  Sept 2, 2026 recast 8-K (FY26 quarters under the new segments); management-only figures
+  (guidance, capex incl. finance leases, Copilot seats, OpenAI share of RPO) with source and
+  date; the one-off charts; scenarios from Lue's report. Data gaps found: D&A (Microsoft
+  tags only msft:DepreciationAmortizationAndOther, so EBITDA is blank, decision 88); shares
+  repurchased are tagged yearly only (39 quarters blank: the buyback price chart is sparse).
+
 
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.

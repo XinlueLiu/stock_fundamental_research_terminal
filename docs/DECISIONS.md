@@ -562,3 +562,29 @@ Each entry: the decision, why, and what would change it.
     on every tab, Framework tiles and gate rows, Technicals tiles, Company beta and
     Piotroski, the Scenarios calculator fields. One native popover (`popover="auto"`), no
     dependency; a term in a chart title is a button, so it never opens the expanded chart.
+86. **Adding a company: `terminal add` and the onboarding report** (Lue, Dec 6; v0.4 goal: a
+    framework to add companies). `terminal add TICKER` drafts companies/<T>/company.yaml from
+    SEC data only (CIK from SEC's ticker list; name, fiscal year end, exchange, SIC from the
+    submissions index; history from the fiscal year eleven years back) and blank judgment
+    files; it never overwrites a file. Judgment fields (splits with their 8-K, concept
+    overrides, tier) stay empty for a person. `terminal onboard TICKER` runs the checks and
+    writes data/reports/<T>-onboarding-<date>.md: per filed metric the XBRL concept(s) used,
+    the periods with no value and why, leads for an override (never applied), and the check
+    results. No golden values are needed for a new company: the rules check every period.
+87. **Operating metrics and the Operations tab per company, in YAML** (Lue, Dec 6). The
+    XBRL tables that were Netflix code (`metrics/kpis.py` SPECS, DERIVED, member aliases,
+    the ignored streaming member) moved to companies/NFLX/kpis.yaml; the code reads each
+    company's file (none = no operating KPIs). The same file lists the Operations charts:
+    series named `kpi:` (own XBRL), `manual:` (manual_kpis.yaml, with source) or `core:`
+    (built series), combined with ratio / diff / sum and `transform: yoy`, resolved in Python
+    (metrics/operations.py) so the site only draws; threshold lines (`refs`) and a title box
+    (`explain`) per chart, and the company's own wording for a shared term (`glossary`, e.g.
+    Netflix's margins). Proof for NFLX: the 650 KPI rows are byte-identical before and after,
+    the six charts and the region total hover unchanged. Netflix wording left glossary.js.
+88. **MSFT history from FY2017** (Dec 6): companyfacts holds Microsoft's FY2016 annual
+    values as restated for ASC 606 (revenue $91,154M) but its quarters only as first filed
+    (sum $85,320M); the year fails quarter_sum on five metrics. history_start 2017: 0 fails.
+    10-year growth rates appear once FY2027 closes. MSFT's D&A is blank on purpose: Microsoft
+    tags only its own `msft:DepreciationAmortizationAndOther` ("and other"), which is not in
+    companyfacts and is not D&A alone, so EBITDA and EV/EBITDA show "—" rather than a
+    substitute (05).
