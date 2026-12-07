@@ -232,3 +232,23 @@ def test_crosscheck_series_can_fall_back_to_manual_inputs(tmp_path):
     )
     got = _ours(conn, "T", "filing_kpis.a|manual_inputs.a")
     assert got["2024Q4"] == 90 and got["2025Q1"] == 100  # XBRL first, the 8-K for the rest
+
+
+def test_da_falls_back_to_depreciation_plus_amortization():
+    """No D&A tag (Microsoft): D&A = depreciation + intangible amortization, both filed; a
+    company's own D&A tag still wins (Netflix)."""
+    from terminal.normalize.build import V, derive
+    from terminal.normalize.concepts import FILED_METRICS
+
+    filed = {m: V.null("not in test") for m in FILED_METRICS}
+    filed |= {
+        "operating_income": V(45_915e6, "filed", "OperatingIncomeLoss"),
+        "depreciation": V(11_100e6, "filed", "Depreciation"),
+        "intangible_amortization": V(1_000e6, "filed", "AmortizationOfIntangibleAssets"),
+    }
+    out = derive(filed, [], "reported")
+    assert out["depreciation_amortization"].value == 12_100e6
+    assert out["depreciation_amortization"].formula == "depreciation + intangible_amortization"
+    assert out["ebitda"].value == 58_015e6
+    filed["depreciation_amortization"] = V(500e6, "filed", "DepreciationDepletionAndAmortization")
+    assert derive(filed, [], "reported")["ebitda"].value == 46_415e6  # the company's own tag wins
