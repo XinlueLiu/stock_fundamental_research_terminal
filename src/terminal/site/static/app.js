@@ -132,20 +132,30 @@ const fundYears = (rng) => (rng === "All" ? null : RANGE_YEARS[rng] || 1);
 // adjusted valuation bases with the engine's formulas (metrics/valuation.py multiples).
 const adjOn = () => (state.x ? state.x.split(",").filter((id) => (D.adjustments || []).some((a) => a.id === id)) : []);
 const adjItems = () => (D.adjustments || []).filter((a) => adjOn().includes(a.id));
-function toggleAdj(id) {
-  const on = new Set(adjOn());
-  if (on.has(id)) on.delete(id); else on.add(id);
+// One switch per label: an item that recurs (Microsoft's OpenAI marks, one entry a quarter)
+// is excluded or kept as a whole. The URL keeps the item ids.
+const adjGroups = () => {
+  const g = new Map();
+  for (const a of D.adjustments || []) g.set(a.label, [...(g.get(a.label) || []), a]);
+  return [...g.entries()].map(([label, items]) => ({ label, items, ids: items.map((a) => a.id) }));
+};
+function toggleAdj(ids) {
+  const on = new Set(adjOn()), all = ids.every((id) => on.has(id));
+  for (const id of ids) if (all) on.delete(id); else on.add(id);
   state.x = [...on].join(","); save(); refresh();
 }
 function adjNote() {
   const items = adjItems();
-  return items.length ? `excluding ${items.map((a) => a.label).join(", ")}` : "as reported";
+  return items.length ? `excluding ${[...new Set(items.map((a) => a.label))].join(", ")}` : "as reported";
 }
 function adjPanel() {
-  const items = D.adjustments || [], on = adjOn();
-  if (!items.length) return null;
-  return h("div", { class: "card adj" }, ...items.map((a) => h("label", { class: `chip${on.includes(a.id) ? " on" : ""}`, title: `${a.item} (${a.period})` },
-    h("b", {}, a.label), h("input", { type: "checkbox", checked: on.includes(a.id), onchange: () => toggleAdj(a.id) }), "exclude")));
+  const groups = adjGroups(), on = adjOn();
+  if (!groups.length) return null;
+  return h("div", { class: "card adj" }, ...groups.map((g) => {
+    const checked = g.ids.every((id) => on.includes(id));
+    return h("label", { class: `chip${checked ? " on" : ""}`, title: g.items.map((a) => `${a.item} (${a.period})`).join("\n") },
+      h("b", {}, g.label), h("input", { type: "checkbox", checked, onchange: () => toggleAdj(g.ids) }), "exclude");
+  }));
 }
 function adjRows(metric, view) {
   const rows = (D.series[metric] || {})[`reported.${view}`] || [], items = adjItems();
@@ -647,14 +657,17 @@ const TOGGLES = {
     ["adj", "SBC adj. FCF", ["fcf_ex_sbc"]], ["adj_ps", "SBC adj. FCF per share", ["fcf_ex_sbc_per_share"]]] },
   "@owner": { title: "Owner EPS", term: "owner_eps", modes: [
     ["owner", "Owner EPS", ["owner_eps"]], ["owner_sbc", "Owner EPS & SBC", ["owner_eps", "sbc_after_tax_per_share"]],
-    ["adj", "SBC adj. owner EPS", ["owner_eps_sbc"]]],
-    note: "Owner EPS = diluted EPS minus after-tax one-offs. SBC adj. = minus SBC after tax at the quarter's own effective tax rate as filed (framework Nov 14 definition, SBC part)." },
+    ["adj", "SBC adj. owner EPS", ["owner_eps_sbc"]], ["full", "+ amortization", ["owner_eps_full"]]],
+    note: "Owner EPS = diluted EPS minus after-tax one-offs. SBC adj. = minus SBC after tax at the quarter's own effective tax rate as filed. + amortization = plus acquired-intangible amortization after tax (framework Nov 14 definition, in full)." },
 };
 const toggleMode = { "@fcf": "fcf_sbc", "@owner": "owner_sbc" };
+// A mode is offered only when the company has the numbers (Netflix tags no amortization).
+const hasValues = (m) => ((D.series[m] || {})[`reported.${state.v}`] || []).some((r) => isNum(r.v));
 function toggleCard(key) {
-  const T = TOGGLES[key], mode = T.modes.find((m) => m[0] === toggleMode[key]) || T.modes[0];
+  const T = TOGGLES[key], modes = T.modes.filter((m) => m[2].every(hasValues));
+  const mode = modes.find((m) => m[0] === toggleMode[key]) || modes[0];
   const segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
-  segEl.replaceChildren(...T.modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
+  segEl.replaceChildren(...modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
   return chartCard({
     id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl, note: T.note,
@@ -841,19 +854,30 @@ function renderFramework() {
   // The bridge is the definition: reported EPS, minus one-offs, = owner EPS, minus stock pay
   // after tax, = owner EPS after SBC. One fiscal year at a time (the card's selector), from the
   // same annual series as the Financials owner-EPS chart, which has the history.
-  const yr = (m) => Object.fromEntries(series(m, "annual", "All").filter((r) => isNum(r.v)).map((r) => [r.p, r.v]));
-  const [rep, own, ownSbc] = ["eps_diluted", "owner_eps", "owner_eps_sbc"].map(yr);
-  const years = Object.keys(own).filter((p) => p in rep && p in ownSbc).sort().map((p) => `FY${p.slice(0, 4)}`);
+  // Fiscal years and the last eight quarters, newest first; a quarter is read from the
+  // quarterly series, a year from the annual one.
+  const vals = (m, view) => Object.fromEntries(series(m, view, "All").filter((r) => isNum(r.v)).map((r) => [r.p, r.v]));
+  const B = Object.fromEntries(["annual", "quarterly"].map((view) => [view,
+    Object.fromEntries(["eps_diluted", "owner_eps", "owner_eps_sbc", "owner_eps_full"].map((m) => [m, vals(m, view)]))]));
+  const has = (view, p) => ["eps_diluted", "owner_eps", "owner_eps_sbc"].every((m) => p in B[view][m]);
+  const years = Object.keys(B.annual.owner_eps).filter((p) => has("annual", p)).sort().map((p) => `FY${p.slice(0, 4)}`);
+  const quarters = Object.keys(B.quarterly.owner_eps).filter((p) => has("quarterly", p)).sort().slice(-8);
+  const pick = (rng) => (rng.startsWith("FY") ? ["annual", `${rng.slice(2)}FY`] : ["quarterly", rng]);
   if (years.length) grid.append(chartCard({
-    id: "fw:owner", title: (rng) => `Owner EPS ${rng}`, term: "owner_eps", ranges: years.slice().reverse(), def: years[years.length - 1],
+    id: "fw:owner", title: (rng) => `Owner EPS ${rng}`, term: "owner_eps", ranges: [...years.slice().reverse(), ...quarters.slice().reverse()], def: years[years.length - 1],
     sub: "What a shareholder actually earns per share",
     after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
       h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "After SBC", "Status", "Source"], qRows, [1, 2, 3, 4, 5, 6]))),
     draw: (el, rng) => {
-      const p = `${rng.slice(2)}FY`, e = rep[p], o = own[p], s = ownSbc[p];
-      plot(el, [{ type: "waterfall", orientation: "v", measure: ["absolute", "relative", "total", "relative", "total"],
-        x: ["Reported<br>EPS", "One-offs", "Owner<br>EPS", "Stock pay<br>(after tax)", "Owner EPS<br>after SBC"], y: [e, o - e, 0, s - o, 0],
-        text: [e, o - e, o, s - o, s].map((v, i) => (i % 2 ? `${v >= 0 ? "+" : "−"}$${fmtN(Math.abs(v))}` : `$${fmtN(v)}`)), textposition: "outside",
+      const [view, p] = pick(rng), V = B[view];
+      const e = V.eps_diluted[p], o = V.owner_eps[p], s = V.owner_eps_sbc[p], f = V.owner_eps_full[p];
+      // The last two steps only when the company tags amortization of acquired intangibles.
+      const steps = [["Reported<br>EPS", "absolute", e], ["One-offs", "relative", o - e], ["Owner<br>EPS", "total", o],
+        ["Stock pay<br>(after tax)", "relative", s - o], ["Owner EPS<br>after SBC", "total", s],
+        ...(isNum(f) ? [["Amortization<br>(after tax)", "relative", f - s], ["Owner EPS<br>(Nov 14)", "total", f]] : [])];
+      plot(el, [{ type: "waterfall", orientation: "v", measure: steps.map((x) => x[1]),
+        x: steps.map((x) => x[0]), y: steps.map((x) => (x[1] === "total" ? 0 : x[2])),
+        text: steps.map(([, k, v]) => (k === "relative" ? `${v >= 0 ? "+" : "−"}$${fmtN(Math.abs(v))}` : `$${fmtN(v)}`)), textposition: "outside",
         connector: { line: { color: css("line") } }, increasing: { marker: { color: css("green") } }, decreasing: { marker: { color: css("red") } },
         totals: { marker: { color: css("accent") } }, hovertemplate: "%{text}<extra></extra>" }],
       { xaxis: { type: "category", tickangle: 0, automargin: true }, yaxis: { tickprefix: "$", gridcolor: css("line") } });
@@ -1215,20 +1239,33 @@ const opFmt = (ax = {}) => ({ div: ax.div || 1, pre: ax.prefix || "", suf: ax.su
 const SRC_TAG = { mgmt: " [mgmt]", derived: "", filed: "" }; // hovers stay value-only (decision 80) but mark management figures
 function opTraces(c, rng) {
   const ends = c.traces.flatMap((t) => t.points.map((p) => parseD(p.end))), last = ends.length ? new Date(Math.max(...ends)) : null;
-  return c.traces.map((t) => {
+  // Quarters a figure stopped being given in: a grey cross on the zero line.
+  const gaps = c.traces.flatMap((t) => opWindow(t.gaps || [], last, rng).map((g) => ({ ...g, name: t.name })));
+  const gapTrace = gaps.length ? [{ type: "scatter", mode: "markers", name: "not disclosed", x: gaps.map((g) => g.p), y: gaps.map(() => 0),
+    marker: { symbol: "x", size: 11, color: css("grey") }, text: gaps.map((g) => g.name), hovertemplate: "%{text}: not disclosed<extra></extra>" }] : [];
+  return [...c.traces.map((t) => {
     const f = opFmt(t.axis === "y2" ? c.y2 : c.y), pts = opWindow(t.points, last, rng);
     const base = { name: t.name, x: pts.map((p) => p.p), y: pts.map((p) => p.v / f.div), yaxis: t.axis === "y2" ? "y2" : "y",
       text: pts.map((p) => SRC_TAG[p.src] ?? ""), hovertemplate: `${t.name} ${f.pre}%{y:,.${f.d}f}${f.suf}%{text}<extra></extra>` };
-    if (t.kind === "bar") return { ...base, type: "bar", marker: { color: css(t.color || "accent") } };
+    // The source tag is for the hover only; Plotly would print a bar's text on the bar.
+    if (t.kind === "bar") return { ...base, type: "bar", textposition: "none", marker: { color: css(t.color || "accent") } };
     return { ...base, type: "scatter", mode: t.kind === "dots" ? "markers" : "lines+markers",
       line: { color: css(t.color || "accent"), dash: t.dash || "solid" }, marker: { size: t.kind === "dots" ? 9 : 5 },
       ...(t.fill && { fill: "tonexty", fillcolor: alpha(css(t.color || "accent"), 0.15) }) };
-  });
+  }), ...gapTrace];
 }
 // Threshold lines from the spec (e.g. a tripwire level), drawn across the plot on their axis.
 const opRefs = (c) => (c.refs || []).map((r) => ({ type: "line", xref: "paper", x0: 0, x1: 1, yref: r.axis === "y2" ? "y2" : "y",
   y0: r.y / opFmt(r.axis === "y2" ? c.y2 : c.y).div, y1: r.y / opFmt(r.axis === "y2" ? c.y2 : c.y).div, line: { color: css(r.color || "red"), dash: "dot", width: 1.5 } }));
-const opAxis = (ax) => { const f = opFmt(ax); return { tickprefix: f.pre, ticksuffix: f.suf, gridcolor: css("line") }; };
+// Percent and multiple axes tick at the axis's own decimals (a single point otherwise gets
+// ticks like 45.681%); dollar axes keep Plotly's ticks ($10B, not $10.0B). `range` (in the
+// axis's units) fixes the axis, e.g. 0-100 for a share.
+const opAxis = (ax = {}) => {
+  const f = opFmt(ax);
+  return { tickprefix: f.pre, ticksuffix: f.suf, gridcolor: css("line"),
+    ...(["%", "x"].includes(f.suf) && { tickformat: `,.${f.d}f` }),
+    ...(Array.isArray(ax.range) && { range: ax.range.map((v) => v / f.div) }) };
+};
 // A stacked chart whose hover is one total line: a hidden trace carries the sum of the parts
 // the legend shows, named after them ("Total" when all are on); re-summed after each legend
 // click (plotly_restyle). A total that is already right is not restyled again, so it cannot loop.
@@ -1256,7 +1293,8 @@ function opDraw(c) {
       traces = traces.map((t) => ({ ...t, hoverinfo: "skip", hovertemplate: null, meta: "part" }));
       traces.push({ type: "scatter", mode: "markers", name: "Total", showlegend: false, x: traces[0].x, y: traces[0].x.map(() => null), marker: { size: 1, opacity: 0 }, meta: "total" });
     }
-    const lay = { showlegend: traces.filter((t) => t.showlegend !== false).length > 1, xaxis: CAT(), barmode: c.stack ? "stack" : "group",
+    // Traces cover different quarters; sort the axis so a short series listed first cannot reorder it.
+    const lay = { showlegend: traces.filter((t) => t.showlegend !== false).length > 1, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "stack" : "group",
       yaxis: opAxis(c.y), shapes: opRefs(c) };
     if (c.y2) lay.yaxis2 = { ...opAxis(c.y2), overlaying: "y", side: "right", showgrid: false };
     plot(el, traces, lay, c.stack_total ? (g) => syncStackTotal(g, opFmt(c.y)) : null);

@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-06: MSFT complete on every tab (`v0.4`)
+
+- Asked (Lue): build MSFT completely (his report lists 5 operating, 3 one-off and 4
+  management-only charts).
+- Done (decisions 89-94): MSFT kpis.yaml (28 XBRL metrics: new and old segments, Azure, M365,
+  Microsoft Cloud, OpenAI revenue / receivable / marks / funding, RPO, amortization), 9 text
+  metrics (filing sentences, quoted), the Sept 2 recast 8-K transcribed by script (183
+  values: FY2025-26 segments, products, restated growth rates), 34 management figures from 6
+  earnings calls (`stated`, [mgmt]), 12 Operations charts; OpenAI marks as adjustments
+  (after-tax amount as filed, one Exclude switch per label); owner EPS Nov 14 definition
+  (`owner_eps_full`); company rounding tolerances; MSFT scenarios (base). Operations charts
+  gained merged series, a next-quarter slot for guidance, disclosure-gap markers, fixed share
+  axes, percent tick formats; bar source tags only in hovers.
+- Checked: recast transcription 36 identities to the dollar (segments and products add to
+  revenue, quarters to years) and FY2026 Q1 = 10-Q XBRL on all 7 figures; old segments add to
+  revenue 40 / 40 quarters; FY2027 Q1 against the 10-Q and Lue's report: Agents and Infra
+  $76,795M (52.8% margin), Azure $33,165M (+48%), OpenAI revenue $10.0B, receivable $7.2B
+  (0.72x), clean EPS $4.89 = non-GAAP, owner EPS $4.66 (report $4.66), M365 gap 13 points;
+  Cloud gross margin series against every 10-Q sentence (FY2024 Q2 year-to-date trap found
+  and fixed); MSFT checks 673 pass, 0 fail; NFLX 1047 pass, 0 fail (unchanged); both
+  companies every tab, console clean, NFLX views unchanged; 177 tests, ruff clean.
+- Left: 05 (bear / bull, server-life chart, peers; data notes).
+
 ## 2026-12-06: v0.4 started; framework to add companies, MSFT first (`v0.4`)
 
 - Asked (Lue): branch v0.4; goal a framework to add new companies; start with Microsoft,

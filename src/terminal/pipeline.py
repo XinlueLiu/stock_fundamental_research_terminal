@@ -70,7 +70,7 @@ def golden_path(paths: Paths, ticker: str) -> Path:
 
 def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     gold = rules.load_golden(golden_path(ctx.paths, ctx.ticker))
-    results = rules.run_all(ctx.conn, ctx.ticker, gold)
+    results = rules.run_all(ctx.conn, ctx.ticker, gold, ctx.company.config.rounding_tolerances)
     results += market.price_checks(ctx.conn, ctx.company)
     results += market.treasury_checks(ctx.conn)
     results += market.marketwatch_checks(
@@ -302,8 +302,12 @@ def archive(
     years = (framework(ctx).get("archive") or {}).get("years", 10)
     since = since or (_today() - timedelta(days=round(365.25 * years)))
     counts = ar.update(client, ctx.conn, ctx.ticker, cik, rows, since)
+    from terminal.metrics import textkpis
+
     cfg = kpis.load_config(ctx.paths.company_dir(ctx.ticker))
     counts["kpis"] = kpis.build(ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik, cfg)
+    tm = cfg.text_metrics if cfg else []
+    counts["text_kpis"] = textkpis.build(ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik, tm)
     counts["network_calls"] = client.network_calls
     counts["cache_hits"] = client.cache_hits
     return counts

@@ -184,6 +184,18 @@ CREATE TABLE IF NOT EXISTS filing_text_facts (
     filed     TEXT NOT NULL,
     PRIMARY KEY (ticker, key, accession)
 );
+-- Figures stated only in a filing's text (metrics/textkpis.py), with the sentence quoted.
+CREATE TABLE IF NOT EXISTS text_kpis (
+    ticker        TEXT NOT NULL,
+    metric        TEXT NOT NULL,
+    fiscal_period TEXT NOT NULL,
+    value         REAL NOT NULL,
+    quote         TEXT NOT NULL,   -- the matched sentence
+    accession     TEXT NOT NULL,
+    form          TEXT NOT NULL,
+    filed         TEXT NOT NULL,
+    PRIMARY KEY (ticker, metric, fiscal_period)
+);
 -- Local filing archive: one row per downloaded document, with its SHA-256. Never dropped:
 -- a filed document does not change, so it is downloaded once.
 CREATE TABLE IF NOT EXISTS archive (

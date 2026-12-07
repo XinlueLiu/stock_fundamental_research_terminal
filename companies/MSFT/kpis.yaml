@@ -1,0 +1,342 @@
+# Operating metrics read from Microsoft's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive MSFT` builds them. Fields as in companies/NFLX/kpis.yaml.
+#
+# Definitions changed over time and each definition is its own series, never joined:
+# - Segments: Productivity and Business Processes / Intelligent Cloud / More Personal
+#   Computing through FY2026; from FY2027 (recast in the Sept 2, 2026 8-K) Agents and Infra
+#   / Devices and Consumer. The FY2027 10-Qs tag the new segments for the current quarter
+#   and the same quarter a year earlier only.
+# - Azure: dollars first disclosed with the FY2027 recast ("Azure", AzureMember); before,
+#   only within "Server products and cloud services".
+# - "Commercial cloud" (to FY2021) and "Microsoft Cloud" (FY2022 on) are separate members.
+ignore_dims:
+  # the older filings tag segment figures with both the segment and "operating segments"
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+metrics:
+  # ---- segments from FY2027 (Agents and Infra, Devices and Consumer) ----
+  ai_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:SalesRevenueNet", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:AgentsAndInfraMember"}
+  ai_cost_of_revenue:
+    concepts: ["us-gaap:CostOfGoodsAndServicesSold"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:AgentsAndInfraMember"}
+  ai_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:AgentsAndInfraMember"}
+  dc_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:DevicesAndConsumerMember"}
+  dc_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:DevicesAndConsumerMember"}
+  # ---- segments through FY2026 ----
+  pbp_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:ProductivityAndBusinessProcessesMember"}
+  pbp_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:ProductivityAndBusinessProcessesMember"}
+  ic_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:IntelligentCloudMember"}
+  ic_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:IntelligentCloudMember"}
+  mpc_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:MorePersonalComputingMember"}
+  mpc_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:MorePersonalComputingMember"}
+  # ---- products ----
+  azure_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "msft:AzureMember"}
+  m365_cloud_revenue:          # FY2027 definition: Microsoft 365 commercial + consumer cloud
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "msft:MicrosoftThreeSixFiveCloudMember"}
+  m365_commercial_revenue:     # FY2023-FY2026: Microsoft 365 commercial products and cloud services
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "msft:MicrosoftThreeSixFiveCommercialProductsAndCloudServicesMember"}
+  server_cloud_revenue:        # through FY2026: Server products and cloud services (incl. Azure)
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "msft:ServerProductsAndCloudServicesMember"}
+  microsoft_cloud_revenue:     # FY2022 on
+    concepts: *rev
+    kind: flow
+    dims: {"msft:ProductsOrServicesSecondaryCategorizationAxis": "msft:MicrosoftCloudMember"}
+  commercial_cloud_revenue:    # to FY2021, the earlier name and definition
+    concepts: *rev
+    kind: flow
+    dims: {"msft:ProductsOrServicesSecondaryCategorizationAxis": "msft:CommercialCloudMember"}
+  # ---- OpenAI (equity-method investee) ----
+  openai_revenue:              # Microsoft's revenue from OpenAI, incl. revenue share
+    concepts: *rev
+    kind: flow
+    dims: &openai {"srt:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis": "msft:OpenAIGlobalLlcMember"}
+  openai_receivable:
+    concepts: ["us-gaap:AccountsReceivableNet"]
+    kind: instant
+    dims: *openai
+  openai_other_income:         # the investment's result in other income (the marks)
+    concepts: ["us-gaap:NonoperatingIncomeExpense"]
+    kind: flow
+    dims: *openai
+  openai_funded:
+    concepts: ["msft:EquityMethodInvestmentsFunded"]
+    kind: instant
+    dims: *openai
+  openai_commitment:
+    concepts: ["msft:EquityMethodInvestmentsTotalFundingCommitments"]
+    kind: instant
+    dims: *openai
+  # ---- backlog, leases, amortization ----
+  rpo_commercial:
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+    dims: {"srt:MajorCustomersAxis": "msft:CommercialCustomersMember"}
+  rpo_total:
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  intangible_amortization:
+    concepts: ["us-gaap:AmortizationOfIntangibleAssets"]
+    kind: flow
+  finance_lease_principal:
+    concepts: ["us-gaap:FinanceLeasePrincipalPayments"]
+    kind: flow
+  depreciation_amortization_other:   # the cash-flow line "Depreciation, amortization, and other"
+    concepts: ["msft:DepreciationAmortizationAndOther"]
+    kind: flow
+
+derived:
+  ai_gross_margin: [[1, ai_revenue], [-1, ai_cost_of_revenue]]
+
+# ---- figures stated only in the text of the filings (metrics/textkpis.py) -------------
+# One series per definition; `first` / `last` bound the definition. Patterns match the
+# sentences as Microsoft writes them (checked against every archived filing, 2026-12-06).
+text_metrics:
+  # Azure, FY2027 definition (earnings release)
+  - id: azure_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2027Q1
+    patterns:
+      - 'Azure revenue (?P<dir>increased|decreased) (?P<azure_growth>\d+)%(?: \((?:up|down) (?P<azure_growth_cc>\d+)% in constant currency\))?'
+  # "Azure and other cloud services", the definition through FY2026 (earnings release)
+  - id: azure_other_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    last: 2026Q4
+    patterns:
+      - 'Azure and other cloud services revenue (?:growth of|increased|grew|(?P<dir>decreased)) (?P<azure_other_growth>\d+)%(?: \((?:up|down) (?P<azure_other_growth_cc>\d+)% in constant currency\))?'
+  # Microsoft 365 commercial cloud, FY2027 definition: the reported (not the adjusted) basis
+  - id: m365_commercial_cloud_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2027Q1
+    patterns:
+      - 'Microsoft 365 commercial cloud revenue[^•]*?increased (?P<m365_commercial_cloud_growth>\d+)% \(up (?P<m365_commercial_cloud_growth_cc>\d+)% in constant currency\) on a reported basis'
+      - 'Microsoft 365 commercial cloud revenue (?P<dir>increased|decreased) (?P<m365_commercial_cloud_growth>\d+)%(?: \((?:up|down) (?P<m365_commercial_cloud_growth_cc>\d+)% in constant currency\))?'
+  # Microsoft 365 commercial seats: FY2027 definition (includes paid GitHub seats), 10-Q / 10-K
+  - id: m365_seat_growth
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    anchor: 'Microsoft 365 commercial seats grew'
+    first: 2027Q1
+    patterns:
+      - 'Microsoft 365 commercial seats grew (?P<m365_seat_growth>\d+)%'
+  # ... and as reported at the time, through FY2026
+  - id: m365_seat_growth_old
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    anchor: '(?:Microsoft|Office) 365 Commercial seats grew|[Ss]eat growth of'
+    last: 2026Q4
+    patterns:
+      - '(?:Microsoft|Office) 365 Commercial seats grew (?P<m365_seat_growth_old>\d+)%'
+      - '[Ss]eat growth of (?P<m365_seat_growth_old>\d+)%'
+  # Microsoft Cloud gross margin % (FY2022 on); "commercial cloud" before
+  - id: ms_cloud_gm
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    anchor: 'Microsoft Cloud gross margin percentage (?:increased|decreased|was)'
+    first: 2022Q1
+    patterns:
+      - 'Microsoft Cloud gross margin percentage (?:increased|decreased|was)(?: slightly| \d+ points?)? to (?P<ms_cloud_gm>\d+)%'
+  - id: commercial_cloud_gm
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    anchor: 'Commercial cloud gross margin percentage (?:increased|decreased)'
+    last: 2021Q4
+    patterns:
+      - 'Commercial cloud gross margin percentage (?:increased|decreased)(?: slightly| \d+ points?)? to (?P<commercial_cloud_gm>\d+)%'
+  # The OpenAI line of the non-GAAP reconciliation: net income and EPS impact, after tax
+  - id: openai_impact
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - 'impacted by net (?P<dir>gains|losses) from investments in OpenAI, which resulted in an? (?:increase|decrease) in net income and diluted earnings per share of \$(?P<openai_ni_impact>[\d.,]+) (?P<openai_ni_impact_unit>million|billion) and \$(?P<openai_eps_impact>[\d.]+)'
+
+# ---- the Operations tab: the charts of Lue's MSFT report (Dec 6, 2026) -----------------
+# Series that changed definition are separate traces; merged lists put the filed XBRL
+# figure first and the recast 8-K transcription (manual:) for earlier quarters.
+charts:
+  - id: segments
+    title: Segments, from FY2027
+    sub: "Agents and Infra vs Devices and Consumer: revenue (bars) and operating margin (lines). FY2025-26 as recast in the Sept 2, 2026 8-K."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: [kpi:ai_revenue, manual:ai_revenue], name: Agents and Infra, kind: bar, color: accent}
+      - {series: [kpi:dc_revenue, manual:dc_revenue], name: Devices and Consumer, kind: bar, color: grey}
+      - {ratio: [[kpi:ai_operating_income, manual:ai_operating_income], [kpi:ai_revenue, manual:ai_revenue]], scale: 100, name: Agents and Infra margin, kind: line, color: green, axis: y2}
+      - {ratio: [[kpi:dc_operating_income, manual:dc_operating_income], [kpi:dc_revenue, manual:dc_revenue]], scale: 100, name: Devices and Consumer margin, kind: line, color: violet, axis: y2}
+    explain:
+      text: "Microsoft's two segments from FY2027: Agents and Infra (Azure, Microsoft 365 cloud, Dynamics, GitHub, security; about 88% of operating income) and Devices and Consumer (Windows OEM, search and advertising, XBOX)."
+      how: ["Revenue and operating income as filed (10-Q XBRL; earlier quarters from the recast 8-K of Sept 2, 2026).", "Operating margin = segment operating income ÷ segment revenue."]
+  - id: azure
+    title: Azure revenue and growth
+    sub: "Dollars (bars, FY2027 definition) and growth vs a year earlier (line, constant currency where Microsoft gives one, else as reported). Dotted: 'Azure and other cloud services', the definition through FY2026. Red: the 35% tripwire (T1)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 35, axis: y2, color: red}]
+    traces:
+      - {series: [kpi:azure_revenue, manual:azure_revenue], name: Azure revenue, kind: bar, color: accent}
+      - {series: [text:azure_growth_cc, manual:azure_growth_cc, text:azure_growth, manual:azure_growth], name: Azure growth, kind: line, color: orange, axis: y2}
+      - {series: [text:azure_other_growth_cc, text:azure_other_growth], name: "Azure and other cloud (old definition)", kind: line, color: orange, dash: dot, axis: y2}
+    explain:
+      text: "Azure is Microsoft's consumption-based cloud platform and AI infrastructure. Dollars were first disclosed with the FY2027 recast; before that, growth was given for 'Azure and other cloud services'."
+      how: ["Revenue: 10-Q XBRL (AzureMember), FY2025-26 from the recast 8-K.", "Growth: as stated in the earnings release and the recast 8-K, in constant currency where given. Microsoft states one rate when both are the same."]
+  - id: m365
+    title: "M365 commercial cloud: growth vs seats"
+    sub: "Revenue growth in constant currency vs paid seat growth; the gap is revenue per seat. Red: seats at 3%; dashed: the gap, with its 8-point line (L2). FY2027 definitions (seats include GitHub); dotted: seats as reported before."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 3, color: red}, {y: 8, color: green}]
+    traces:
+      - {series: [text:m365_seat_growth, manual:m365_seat_growth], name: Seat growth, kind: line, color: grey}
+      - {series: [text:m365_commercial_cloud_growth_cc, manual:m365_commercial_cloud_growth_cc], name: Revenue growth (cc), kind: line, color: accent, fill: true}
+      - {diff: [[text:m365_commercial_cloud_growth_cc, manual:m365_commercial_cloud_growth_cc], [text:m365_seat_growth, manual:m365_seat_growth]], name: Gap (revenue per seat), kind: line, color: green, dash: dash}
+      - {series: text:m365_seat_growth_old, name: Seat growth (old definition), kind: line, color: grey, dash: dot}
+    explain:
+      text: "Microsoft 365 commercial cloud revenue growth against the growth in paid seats. When revenue grows faster than seats, each seat pays more (Copilot, E5, E7)."
+      how: ["Growth rates as stated in the earnings releases (constant currency, reported basis) and the 10-Q / 10-K (seats); FY2026 restated in the recast 8-K.", "Gap = revenue growth − seat growth, in points."]
+  - id: cloud_margin
+    title: Microsoft Cloud gross margin vs capex
+    sub: "Gross margin % (left; red 62% line, T2) against capex ÷ revenue (right): capex including finance leases as Microsoft states it, and cash capex (filed) dotted."
+    y: {suffix: "%", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 62, color: red}]
+    traces:
+      - {series: [text:ms_cloud_gm, manual:ms_cloud_gm], name: Microsoft Cloud gross margin, kind: line, color: accent}
+      - {series: text:commercial_cloud_gm, name: Commercial cloud gross margin (to FY2021), kind: line, color: accent, dash: dot}
+      - {ratio: [manual:capex_incl_finance_leases, core:revenue], scale: 100, name: Capex incl. finance leases / revenue, kind: line, color: orange, axis: y2}
+      - {ratio: [core:capex, core:revenue], scale: 100, name: Cash capex / revenue, kind: line, color: orange, dash: dot, axis: y2}
+    explain:
+      text: "Whether the AI build-out earns its keep: the Microsoft Cloud's gross margin against how much of revenue goes back into capital spending."
+      how: ["Gross margin % as stated in the 10-Q / 10-K (fourth quarters from the earnings call).", "Capex including finance leases: Microsoft's own figure on the call [mgmt]. Cash capex: additions to property and equipment, as filed."]
+  - id: openai
+    title: OpenAI exposure
+    sub: "Microsoft's revenue from OpenAI and the receivable from it (bars), and the receivable in quarters of that revenue (line; red at 1.0, T9). Disclosed from FY2027."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "x", decimals: 2, range: [0, 2]}   # keeps the 1.0 tripwire line in view
+    refs: [{y: 1, axis: y2, color: red}]
+    traces:
+      - {series: kpi:openai_revenue, name: Revenue from OpenAI, kind: bar, color: accent}
+      - {series: kpi:openai_receivable, name: Receivable from OpenAI, kind: bar, color: orange}
+      - {ratio: [kpi:openai_receivable, kpi:openai_revenue], name: Receivable / quarterly revenue, kind: dots, color: red, axis: y2}
+    explain:
+      text: "How much of Microsoft's revenue comes from OpenAI and how much OpenAI owes it. A receivable above one quarter of revenue would mean OpenAI is paying slower."
+      how: ["Revenue (incl. revenue share) and accounts receivable from OpenAI, 10-Q XBRL.", "Receivable ÷ the quarter's revenue from OpenAI."]
+  - id: cash_returns
+    title: FCF vs SBC vs buybacks
+    sub: "Quarterly: does free cash flow stay positive, and do buybacks still cover the dilution from stock pay (T3, T8)?"
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: green}
+      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: violet}
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+    explain:
+      text: "Free cash flow against stock pay and buybacks. When buybacks are smaller than stock pay, the share count does not fall."
+      how: ["FCF = operating cash flow − additions to property and equipment, as filed.", "SBC and buybacks (common stock repurchased) as filed."]
+  - id: openai_marks
+    title: "Net income: reported vs ex OpenAI marks"
+    sub: "GAAP net income and net income without the OpenAI investment marks (Microsoft's non-GAAP), with the after-tax marks as bars. Anthropic results are not disclosed separately."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: text:openai_ni_impact, name: OpenAI marks (after tax), kind: bar, color: orange}
+      - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
+      - {diff: [core:net_income, text:openai_ni_impact], name: Net income ex OpenAI marks, kind: line, color: accent}
+    explain:
+      text: "Microsoft's results include gains and losses on its OpenAI stake, which say nothing about the business. This shows net income with and without them."
+      how: ["Marks: the net income impact Microsoft states in each earnings release (from FY2026 Q2; FY2026 Q1 is in the Exclude switch).", "Ex marks = GAAP net income − marks."]
+  - id: azure_guide
+    title: "Azure growth: guide vs actual"
+    sub: "The constant-currency range Microsoft guided for each quarter (band) and what it reported (dots). FY2026 on the old definition, FY2027 on the new; the FY2027 Q1 range is the adjusted outlook in the recast 8-K."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:azure_guide_low, name: Guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:azure_guide_high, name: Guide high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: [text:azure_growth_cc, text:azure_growth, text:azure_other_growth_cc, text:azure_other_growth], name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Say-do: did Azure land inside the range management guided a quarter earlier?"
+      how: ["Guide: the earnings call (or the recast 8-K's adjusted outlook) a quarter before [mgmt].", "Actual: the earnings release, constant currency where given."]
+  - id: capex_guide
+    title: "Capex: guided vs actual, vs Azure growth"
+    sub: "Capex including finance leases (bars) and the floor Microsoft guided ('over $X', dots); growth of capex vs Azure growth (right). The FY2028 checkpoint: capex growth falling below Azure growth."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:capex_incl_finance_leases, name: Capex incl. finance leases, kind: bar, color: orange}
+      - {series: manual:capex_guide_floor, name: Guided floor, kind: dots, color: red}
+      - {series: core:capex, transform: yoy, name: Cash capex growth, kind: line, color: orange, dash: dot, axis: y2}
+      - {series: [text:azure_growth_cc, text:azure_growth, text:azure_other_growth_cc, text:azure_other_growth], name: Azure growth, kind: line, color: accent, axis: y2}
+    explain:
+      text: "Say-do on spending, and whether capex growth is slowing toward Azure's growth rate."
+      how: ["Capex including finance leases and the guided floors: the earnings calls [mgmt].", "Cash capex growth: additions to property and equipment vs a year earlier, as filed."]
+  - id: copilot
+    title: "Disclosure tracker: Copilot paid seats"
+    sub: "Microsoft 365 Copilot paid seats as disclosed on the calls (millions; 'over' where stated so). A cross marks each quarter the figure was not given (Trend B)."
+    y: {suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:copilot_paid_seats, name: Copilot paid seats, kind: dots, color: accent, mark_gaps: true}
+    explain:
+      text: "A metric management stops giving is information too (Trend B). Copilot seats went 15M → over 20M → over 30M, then were not given for FY2027 Q1."
+      how: "As said on each earnings call [mgmt]."
+  - id: rpo_openai
+    title: Commercial RPO and OpenAI's share
+    sub: "Commercial remaining performance obligation (bars) and the share from OpenAI when management states it (dots, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0, range: [0, 100]}
+    traces:
+      - {series: kpi:rpo_commercial, name: Commercial RPO, kind: bar, color: accent}
+      - {series: manual:openai_rpo_share, name: OpenAI share, kind: dots, color: red, axis: y2}
+    explain:
+      text: "Contracted revenue not yet recognized, and how much of it is OpenAI's."
+      how: ["Commercial RPO: 10-Q / 10-K XBRL.", "OpenAI share: said on the earnings call [mgmt] (about 45% at Dec 31, 2025)."]
+  - id: old_segments
+    title: Segments through FY2026
+    sub: "Productivity and Business Processes, Intelligent Cloud, More Personal Computing: operating income, quarterly, as filed (the definitions before the FY2027 recast)."
+    stack: true
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:pbp_operating_income, name: Productivity and Business Processes, kind: bar, color: accent}
+      - {series: kpi:ic_operating_income, name: Intelligent Cloud, kind: bar, color: teal}
+      - {series: kpi:mpc_operating_income, name: More Personal Computing, kind: bar, color: grey}
+    explain:
+      text: "Microsoft's three segments before FY2027, for the longer history."
+      how: "Segment operating income from each 10-Q / 10-K's XBRL; fourth quarters = fiscal year − nine months."

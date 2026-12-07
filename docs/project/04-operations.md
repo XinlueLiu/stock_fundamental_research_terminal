@@ -134,6 +134,31 @@ On a machine whose database predates the Technicals work (now in every branch), 
 `uv run terminal prices NFLX` once: the `prices` table gains high/low/volume columns, so it
 is rebuilt (from the Tiingo cache, no download).
 
+## Adding a company (v0.4)
+
+For a company that files 10-K / 10-Q with the SEC (non-SEC names such as TCEHY need a manual
+path, not built yet):
+
+1. `uv run terminal add TICKER`: drafts `companies/TICKER/company.yaml` (CIK, name, fiscal
+   year end) and blank judgment files. Never overwrites.
+2. `uv run terminal run TICKER` (fetch, build, filings, the 10-year archive, prices, checks,
+   site; the archive takes minutes the first time).
+3. `uv run terminal onboard TICKER`, then read `data/reports/TICKER-onboarding-<date>.md`:
+   which XBRL concept each metric used, metrics with no values (with leads), fails. Fix in
+   company.yaml with a reason each time: `history_start` (a restated early year, MSFT
+   FY2016), `concept_overrides`, `fact_exclusions`, `rounding_tolerances`, `splits` (with
+   the 8-K). Rebuild (`terminal build`) and re-run until 0 fails.
+4. Operating metrics (optional): `companies/TICKER/kpis.yaml` (see NFLX and MSFT):
+   `metrics` (concept + dimension member from the company's own XBRL; list what it tags with
+   a survey of the archived instances), `text_metrics` (figures stated only in the text,
+   with patterns checked against every archived filing), `charts` (the Operations tab),
+   `glossary`. Then `terminal archive TICKER --offline` and `terminal site`.
+5. Figures not in any filing go in manual_kpis.yaml with source and date: `filed` for an
+   8-K exhibit or release, `stated` for an earnings call ([mgmt]).
+6. One-offs in adjustments.yaml (the Exclude switches); scenarios.yaml only with the
+   owner's stated inputs.
+7. Commit the company folder; the nightly job picks it up from `main`.
+
 ## Git workflow (local first)
 
 Three code branches, plus `publisher` (built site only, pushed nightly by `terminal

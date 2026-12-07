@@ -55,17 +55,18 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **MSFT, to finish (v0.4)**: Operations charts from companies/MSFT/kpis.yaml (segments,
-  Azure, M365, Microsoft Cloud, OpenAI exposure, FCF vs SBC vs buybacks); text facts from
-  the filings with quotes (Azure growth, M365 commercial cloud growth in constant currency,
-  seat growth, Microsoft Cloud gross margin, the OpenAI non-GAAP reconciliation); the
-  Sept 2, 2026 recast 8-K (FY26 quarters under the new segments); management-only figures
-  (guidance, capex incl. finance leases, Copilot seats, OpenAI share of RPO) with source and
-  date; the one-off charts; scenarios from Lue's report. Data gaps found: D&A (Microsoft
-  tags only msft:DepreciationAmortizationAndOther, so EBITDA is blank, decision 88); shares
-  repurchased are tagged yearly only (39 quarters blank: the buyback price chart is sparse).
-
-
+- **MSFT, waiting on Lue**: (1) bear and bull scenarios as year-5 owner EPS (the report
+  gives rules and returns only; decision 94); (2) the "operating margin at the old server
+  life" chart: needs a method. Proposal: depreciation as filed, rescaled by the life change
+  Microsoft disclosed (FY2023 4 -> 6 years; the FY2027 "useful life update" in the recast 8-K),
+  [derived], before building; (3) Google Cloud / AWS growth lines: add GOOGL and AMZN first.
+- **MSFT data notes**: FY2026 Q3 OpenAI impact does not reconcile (-$19M pre-tax in XBRL,
+  -$583M after tax in the release; the stated after-tax figure is used, decision 91); D&A is
+  tagged only as msft:DepreciationAmortizationAndOther (EBITDA blank, decision 88); shares
+  repurchased are tagged yearly only (the buyback price chart is sparse); Anthropic gains are
+  not disclosed separately; the earnings releases in the archive start mid-2023 (release-based
+  series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
+  "increased 1 point" with no level).
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).

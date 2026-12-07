@@ -223,7 +223,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   and the Operations tab from per-company YAML (decision 87); MSFT on the standard tabs
   (history from FY2017, decision 88); two bugs only a second company showed (an uncommitted
   delete locked the database during `terminal run`; the headcount sentence parser).
-- **Next**: MSFT's own charts (segments, Azure, Microsoft Cloud, OpenAI exposure, FCF vs SBC
-  vs buybacks), text facts from the filings (growth rates, seats, Microsoft Cloud gross
-  margin), the Sept 2, 2026 recast 8-K, management-only figures, the one-off charts, the
-  "how to add a company" guide.
+- **MSFT complete on every tab (Dec 6, decisions 89-94)**: 12 Operations charts from XBRL,
+  filing text, the recast 8-K and the earnings calls; the OpenAI marks as one-offs (clean EPS
+  = Microsoft's non-GAAP); owner EPS on the Nov 14 definition; the base scenario. MSFT checks
+  673 pass, 0 fail. Guide: 04 "Adding a company".
+- **Open**: bear / bull scenario inputs, the server-life margin chart (method), peers for
+  the Azure chart (05).

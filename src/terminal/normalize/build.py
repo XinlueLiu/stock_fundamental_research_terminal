@@ -309,6 +309,10 @@ class Builder:
                         "sbc_after_tax_per_share",
                         "owner_net_income_sbc",
                         "owner_eps_sbc",
+                        "amortization_after_tax",
+                        "amortization_after_tax_per_share",
+                        "owner_net_income_full",
+                        "owner_eps_full",
                     ):
                         out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
                     for m, v in out.items():
@@ -568,6 +572,10 @@ def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
             "sbc_after_tax_per_share",
             "owner_net_income_sbc",
             "owner_eps_sbc",
+            "amortization_after_tax",
+            "amortization_after_tax_per_share",
+            "owner_net_income_full",
+            "owner_eps_full",
         ):
             out[m] = V.null(why)
         return
@@ -603,6 +611,62 @@ def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
         "owner_eps - sbc_after_tax_per_share",
         "owner_eps",
         "sbc_after_tax_per_share",
+    )
+    _owner_full(out)
+
+
+def _owner_full(out: dict[str, V]) -> None:
+    """Owner EPS, framework Nov 14 definition: owner EPS after SBC plus the after-tax
+    amortization of acquired intangibles (added back: it is not a cash cost of running the
+    business), at the period's own effective tax rate as filed. A company that tags no
+    amortization gets no value, with the reason (never an assumed zero)."""
+    am, rate = out["intangible_amortization"], out["tax_rate"]
+    names = (
+        "amortization_after_tax",
+        "amortization_after_tax_per_share",
+        "owner_net_income_full",
+        "owner_eps_full",
+    )
+    if am.value is None or rate.value is None:
+        why = (
+            am.null_reason or "input missing: intangible_amortization"
+            if am.value is None
+            else rate.null_reason
+        )
+        for m in names:
+            out[m] = V.null(why or "input missing")
+        return
+    out["amortization_after_tax"] = V(
+        am.value * (1 - rate.value),
+        "derived",
+        None,
+        "intangible_amortization x (1 - tax_rate)",
+        am.refs + rate.refs,
+    )
+    aat = out["amortization_after_tax"]
+    out["amortization_after_tax_per_share"] = _op(
+        aat,
+        out["diluted_shares"],
+        lambda x, y: x / y,
+        "amortization_after_tax / diluted_shares",
+        "amortization_after_tax",
+        "diluted_shares",
+    )
+    out["owner_net_income_full"] = _op(
+        out["owner_net_income_sbc"],
+        aat,
+        lambda x, y: x + y,
+        "owner_net_income_sbc + amortization_after_tax",
+        "owner_net_income_sbc",
+        "amortization_after_tax",
+    )
+    out["owner_eps_full"] = _op(
+        out["owner_eps_sbc"],
+        out["amortization_after_tax_per_share"],
+        lambda x, y: x + y,
+        "owner_eps_sbc + amortization_after_tax_per_share",
+        "owner_eps_sbc",
+        "amortization_after_tax_per_share",
     )
 
 

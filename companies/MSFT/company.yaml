@@ -24,6 +24,12 @@ concept_overrides: {}
 
 fact_exclusions: []
 
+# Figures Microsoft files rounded, so its quarters cannot add to the year within $1M.
+rounding_tolerances:
+  intangible_amortization:
+    usd: 250000000
+    reason: "filed in tenths of a billion ('Intangible assets amortization expense was $1.0 billion', 10-Q note); five rounded values, up to $50M each"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

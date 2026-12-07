@@ -43,8 +43,14 @@ def _q(conn, ticker, view="reported", ptype=None):
     return {(r["fiscal_period"], r["metric"]): r for r in conn.execute(sql, args)}
 
 
-def quarter_sum(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+def quarter_sum(
+    conn: sqlite3.Connection, ticker: str, rounding: dict[str, dict] | None = None
+) -> list[CheckResult]:
+    """Quarters add up to the fiscal year within $1M, or within a metric's `rounding`
+    tolerance from company.yaml where the company states the figure rounded (MSFT gives
+    intangible amortization in tenths of a billion)."""
     rows = _q(conn, ticker)
+    rounding = rounding or {}
     fys = sorted({fp for fp, _ in rows if fp.endswith("FY")})
     out = []
     metrics = [m for m, d in FILED_METRICS.items() if d.kind == "duration" and d.additive]
@@ -73,7 +79,10 @@ def quarter_sum(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
                 )
                 continue
             s = sum(q["value"] for q in qs)
-            ok = abs(s - total["value"]) <= USD_1M
+            r = rounding.get(m)
+            tol = r["usd"] if r else USD_1M
+            ok = abs(s - total["value"]) <= tol
+            why = f"tolerance ${tol / 1e6:,.0f}M: {r['reason']}" if r else "tolerance $1M"
             out.append(
                 CheckResult(
                     "quarter_sum",
@@ -82,19 +91,25 @@ def quarter_sum(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
                     total["value"],
                     s,
                     "pass" if ok else "fail",
-                    "Q1+Q2+Q3+Q4 vs fiscal-year value, tolerance $1M",
+                    f"Q1+Q2+Q3+Q4 vs fiscal-year value, {why}",
                 )
             )
     return out
 
 
-def decumulation(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+def decumulation(
+    conn: sqlite3.Connection, ticker: str, rounding: dict[str, dict] | None = None
+) -> list[CheckResult]:
+    rounding = rounding or {}
     out = []
     for (fp, m), r in sorted(_q(conn, ticker, ptype="Q").items()):
         if r["alt_value"] is None or r["value"] is None:
             continue
-        ok = abs(r["alt_value"] - r["value"]) < 0.5  # exact, in whole dollars
-        detail = "YTD-derived quarter vs tagged 3-month value, exact"
+        rt = rounding.get(m)  # a figure the company files rounded (company.yaml)
+        ok = abs(r["alt_value"] - r["value"]) < (rt["usd"] if rt else 0.5)  # else exact, in dollars
+        detail = "YTD-derived quarter vs tagged 3-month value, " + (
+            f"tolerance ${rt['usd'] / 1e6:,.0f}M: {rt['reason']}" if rt else "exact"
+        )
         status = "pass" if ok else "fail"
         if not ok and r["alt_original_ok"] == 2:
             # Not consistent in either vintage, but an input was restated by a later filing
@@ -354,10 +369,15 @@ def golden(conn: sqlite3.Connection, ticker: str, gold: dict) -> list[CheckResul
     return out
 
 
-def run_all(conn: sqlite3.Connection, ticker: str, gold: dict | None) -> list[CheckResult]:
+def run_all(
+    conn: sqlite3.Connection,
+    ticker: str,
+    gold: dict | None,
+    rounding: dict[str, dict] | None = None,
+) -> list[CheckResult]:
     results = (
-        quarter_sum(conn, ticker)
-        + decumulation(conn, ticker)
+        quarter_sum(conn, ticker, rounding)
+        + decumulation(conn, ticker, rounding)
         + company_reported(conn, ticker)
         + eps_rebuild(conn, ticker)
         + split_continuity(conn, ticker)

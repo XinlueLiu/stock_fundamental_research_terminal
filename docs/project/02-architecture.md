@@ -71,6 +71,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `metrics/framework.py` | Phase 3: owner EPS (and after SBC), quality gates (incl. return on capital, liquidity), spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
 | `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87) |
+| `metrics/textkpis.py` | figures stated only in filing text (growth rates, seats, margin %), per company `text_metrics` in kpis.yaml, each with its quoted sentence (decision 89) |
 | `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core:, ratio, diff, sum, yoy) |
 | `onboard.py` | `terminal add` (draft company files from SEC data) and the onboarding report (decision 86) |
 | `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
@@ -90,7 +91,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 Never dropped: `facts`, `manual_inputs`, `restatements`, `checks_log`, `decisions_log`,
 `archive` (the filing archive's record). Rebuildable (dropped and rebuilt when columns
 change): `quarters`, `periods`, `prices`, `treasury`, `insider_trades`, `filings`,
-`filing_kpis`. Also `splits`, `filing_text_facts`.
+`filing_kpis`, `text_kpis`. Also `splits`, `filing_text_facts`.
 
 Key columns:
 
@@ -137,7 +138,7 @@ means and how the site computes it, from `site/static/glossary.js` via `term()` 
 |---|---|---|
 | Overview | 2 | Exclude switches, price, metrics panel (the Treasury is a row there; its chart is on Valuation) |
 | Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj.); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
-| Operations | 6 | revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships |
+| Operations | 6 | per company, from companies/<T>/kpis.yaml `charts` (decision 87). NFLX: revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships. MSFT (12): segments, Azure, M365 growth vs seats, Cloud gross margin vs capex, OpenAI exposure, FCF vs SBC vs buybacks, net income ex OpenAI marks, Azure guide vs actual, capex guide vs actual, Copilot disclosure tracker, RPO and OpenAI share, old segments |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles (return, EPS growth, exit P/E) and a "Your scenario" tile fed by its calculator (session only); collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
 | Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year; quarters closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |

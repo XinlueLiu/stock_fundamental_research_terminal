@@ -73,7 +73,8 @@ def _ops_db(tmp_path):
             )
     conn.execute(
         "INSERT INTO manual_inputs VALUES "
-        "('T', 'seats', '2026Q2', 5, 'pct', 'est', 'M', 'call', '2026-07-30')"
+        "('T', 'seats', '2026Q2', 5, 'pct', 'stated', 'M', 'call', '2026-07-30'),"
+        "('T', 'guide', '2026Q3', 7, 'pct', 'stated', 'M', 'call', '2026-07-30')"
     )
     conn.commit()
     return conn
@@ -89,7 +90,9 @@ def test_operations_resolves_references_and_transforms(tmp_path):
     assert ratio["2025Q1"].value == 2.0
     assert pool.trace_points({"diff": ["kpi:a", "kpi:b"], "scale": 2})["2026Q2"].value == 156
     manual = pool.trace_points({"series": "manual:seats"})
-    assert manual["2026Q2"].value == 5 and manual["2026Q2"].src == "mgmt"  # a management statement
+    assert manual["2026Q2"].value == 5 and manual["2026Q2"].src == "mgmt"  # said on a call
+    # guidance for the quarter after the last reported one gets that quarter's end
+    assert pool.trace_points({"series": "manual:guide"})["2026Q3"].end == "2026-09-30"
     cfg = kpis.KpiConfig.model_validate(
         {
             "charts": [
@@ -121,3 +124,96 @@ def test_operations_resolves_references_and_transforms(tmp_path):
         g["op:one"] == {"term": "A", "text": "t", "how": "h"}
         and g["margins"]["text"] == "own wording"
     )
+
+
+def test_rounding_tolerance_from_company_yaml(tmp_path):
+    """A figure filed rounded (MSFT amortization, tenths of a billion) passes quarter_sum
+    within the company's stated tolerance, and fails without it."""
+    from terminal.checks import rules
+
+    conn = connect(tmp_path / "r.db")
+    vals = {"2019Q1": 400e6, "2019Q2": 530e6, "2019Q3": 431e6, "2019Q4": 500e6, "2019FY": 1.9e9}
+    for fp, v in vals.items():
+        conn.execute(
+            "INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start, "
+            '"end", value, unit) VALUES (?,?,?,?,?,?,?,?,?)',
+            (
+                "T",
+                "intangible_amortization",
+                "reported",
+                "FY" if "FY" in fp else "Q",
+                fp,
+                "2018-07-01",
+                "2019-06-30",
+                v,
+                "USD",
+            ),
+        )
+    conn.commit()
+    status = lambda res: [r.status for r in res if r.metric == "intangible_amortization"]  # noqa: E731
+    assert status(rules.quarter_sum(conn, "T")) == ["fail"]  # 1,861M vs 1,900M
+    tol = {"intangible_amortization": {"usd": 250e6, "reason": "filed in tenths of a billion"}}
+    res = rules.quarter_sum(conn, "T", tol)
+    assert status(res) == ["pass"] and "tenths of a billion" in res[0].detail
+
+
+def test_adjustment_after_tax_amount_is_used_as_filed():
+    """Microsoft files the OpenAI line after tax only: no tax rate is assumed."""
+    from terminal.judgment.adjustments import Adjustment
+
+    a = Adjustment(
+        id="x",
+        period="2026Q3",
+        item="OpenAI",
+        amount_pretax_musd=-19,
+        amount_after_tax_musd=-583,
+        in_line_items=["net_income"],
+        exclude_from=["owner_eps", "net_income", "eps_diluted"],
+        provenance="[filed]",
+    )
+    assert a.effect_usd("net_income") == -583e6
+    assert a.eps_effect_usd() == -583e6 and a.owner_effect_usd() == -583e6
+
+
+def test_text_metrics_extract_values_signs_units_and_anchor():
+    from terminal.metrics.textkpis import TextMetric, _period, extract
+
+    oa = TextMetric(
+        id="o",
+        patterns=[
+            r"impacted by net (?P<dir>gains|losses) from investments in OpenAI, "
+            r"which resulted in an? "
+            r"(?:increase|decrease) in net income and diluted earnings per share of "
+            r"\$(?P<ni>[\d.,]+) (?P<ni_unit>million|billion) and \$(?P<eps>[\d.]+)"
+        ],
+    )
+    vals, quote = extract(
+        "were impacted by net losses from investments in OpenAI, which resulted in a decrease in "
+        "net income and diluted earnings per share of $3.1 billion and $0.41, respectively.",
+        oa,
+    )
+    assert vals == {"ni": -3.1e9, "eps": -0.41} and quote.startswith("impacted by net losses")
+    gm = TextMetric(
+        id="gm",
+        anchor="Cloud gross margin percentage (?:increased|decreased)",
+        patterns=[
+            r"Cloud gross margin percentage (?:increased|decreased)"
+            r"(?: slightly| \d+ points?)? to (?P<gm>\d+)%"
+        ],
+    )
+    # The quarter's sentence gives no level: the year-to-date sentence must not be taken.
+    ytd = (
+        "Cloud gross margin percentage increased 1 point driven by Azure. Six months: "
+        "Cloud gross margin percentage increased slightly to 73%."
+    )
+    assert extract(ytd, gm) is None
+    assert extract("Cloud gross margin percentage decreased to 66% driven by mix.", gm)[0] == {
+        "gm": 66.0
+    }
+    qs = [("2027Q1", "2026-09-30"), ("2027Q2", "2026-12-31")]
+    assert _period("8-K", "2026-10-28", "2026-10-28", qs, []) == "2027Q1"  # the release after Q1
+    assert _period("10-Q", "2026-09-30", "2026-10-28", qs, []) == "2027Q1"
+    assert _period("10-K", "2026-06-30", "2026-07-29", qs, [("2026FY", "2026-06-30")]) == "2026FY"
+    assert (
+        _period("8-K", "2027-03-30", "2027-03-30", qs, []) is None
+    )  # too long after a quarter end

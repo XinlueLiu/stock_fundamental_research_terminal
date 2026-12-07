@@ -1,0 +1,39 @@
+# Phase 4 valuation inputs (judgment), from Lue's MSFT Phases 1-4 report (Dec 6, 2026).
+# Fields as in companies/NFLX/scenarios.yaml.
+#
+# Only what the report states is entered. Base: owner EPS (framework Nov 14 definition) FY31
+# $33.83 and FY32 $38.32, exit on calendar-2031 owner EPS $36.08 (half each) at 25x. Bear and
+# bull are given in the report as rules and returns (bear: FY28 +12%, 9% after, 5-year
+# accelerator life, 9.8% at 25x; bull: consensus FY28, 18% after, 19.5%), not as year-5 owner
+# EPS; reproducing them needs the report's full model (SBC and amortization paths, the
+# depreciation haircut), so they are left for Lue to enter (05), never back-solved from the
+# returns. The engine's return has no dividends (the report adds $3.92 growing 10%, untaxed):
+# the expected-return breakdown adds the trailing dividend yield.
+as_of: 2026-12-04
+entry_price: 450.00           # [L] the report's price, Dec 4 close (= Tiingo close)
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 17.23            # [derived] TTM owner EPS (Nov 14 definition) to FY27 Q1, from the filings
+  source: "[derived] terminal owner_eps_full, four quarters to 2027Q1 (the report carries ~$17.06 [cf] with an estimated TTM SBC)"
+rules:
+  exit_multiples: [20, 22, 25, 28, 31]   # the report's grid
+  own_history_cap: 31         # [cf] report: 10-year median ~31-32x (does not bind)
+  dead_anchor_cap: 20         # applies only while trend tripwire A is met (it is not)
+  re_rating_test: 22          # the report's re-rating test
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25          # [mine] the report: lowest of history ~31x, the 25x cap, current 26.4x
+    fy_end_owner_eps: 36.08    # [L] calendar-2031 owner EPS: half FY31 $33.83, half FY32 $38.32
+    source: "[L] MSFT Phases 1-4 report, Dec 6 2026, 2.3 and Phase 3 (non-GAAP FY27 $20.30, FY28 $24.60 [cons], +13% a year after)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]

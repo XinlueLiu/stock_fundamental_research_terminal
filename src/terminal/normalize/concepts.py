@@ -95,6 +95,14 @@ FILED_METRICS: dict[str, MetricDef] = {
             ("ShareBasedCompensation",),
         ),
         MetricDef(
+            "intangible_amortization",
+            "Amortization of acquired intangible assets",
+            "duration",
+            "USD",
+            "cashflow",
+            ("AmortizationOfIntangibleAssets",),
+        ),
+        MetricDef(
             "buybacks",
             "Buybacks",
             "duration",
@@ -250,6 +258,10 @@ DERIVED_LABELS = {
     "sbc_after_tax_per_share": "After-tax SBC per diluted share",
     "owner_eps_sbc": "Owner EPS after SBC (owner EPS minus after-tax SBC per share)",
     "owner_net_income_sbc": "Owner net income after SBC (owner net income minus after-tax SBC)",
+    "amortization_after_tax": "Amortization of acquired intangibles after tax",
+    "amortization_after_tax_per_share": "After-tax amortization of acquired intangibles per share",
+    "owner_eps_full": "Owner EPS, Nov 14 definition (after SBC, plus after-tax amortization)",
+    "owner_net_income_full": "Owner net income, Nov 14 definition (after SBC, plus amortization)",
 }
 
 UNITS = {
@@ -270,6 +282,10 @@ UNITS = {
     "sbc_after_tax_per_share": "USD/shares",
     "owner_eps_sbc": "USD/shares",
     "owner_net_income_sbc": "USD",
+    "amortization_after_tax": "USD",
+    "amortization_after_tax_per_share": "USD/shares",
+    "owner_eps_full": "USD/shares",
+    "owner_net_income_full": "USD",
 }
 
 ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.additive} | {
@@ -281,6 +297,8 @@ ADDITIVE = {k for k, v in FILED_METRICS.items() if v.kind == "duration" and v.ad
     "owner_net_income",
     "sbc_after_tax",
     "owner_net_income_sbc",
+    "amortization_after_tax",
+    "owner_net_income_full",
 }
 PER_SHARE = {
     "eps_diluted",
@@ -289,6 +307,8 @@ PER_SHARE = {
     "owner_eps",
     "sbc_after_tax_per_share",
     "owner_eps_sbc",
+    "amortization_after_tax_per_share",
+    "owner_eps_full",
 }
 INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt", "net_cash"}
 

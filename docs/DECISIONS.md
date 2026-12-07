@@ -588,3 +588,42 @@ Each entry: the decision, why, and what would change it.
     tags only its own `msft:DepreciationAmortizationAndOther` ("and other"), which is not in
     companyfacts and is not D&A alone, so EBITDA and EV/EBITDA show "—" rather than a
     substitute (05).
+89. **Figures stated only in filing text, per company** (Dec 6): growth rates, seat growth,
+    margin percentages are not tagged in XBRL. companies/<T>/kpis.yaml `text_metrics` lists
+    patterns read from the archived earnings releases (Ex. 99) or 10-Q / 10-K text
+    (metrics/textkpis.py, table text_kpis); each value keeps the quoted sentence and the
+    accession. A 10-K speaks for the fiscal year, a 10-Q for its quarter, a release for the
+    quarter that ended last before it. `anchor`: only the first sentence that mentions the
+    metric is read, so a quarter whose sentence gives no level stays blank instead of taking
+    the year-to-date sentence (MSFT FY2024 Q2 had taken 73%, a six-month figure). A metric whose
+    definition changed is a separate series (`first` / `last`), never spliced.
+90. **Management statements are `stated`, shown [mgmt]** (Dec 6): figures said on earnings
+    calls (guidance, capex including finance leases, Copilot seats, OpenAI's share of RPO) are
+    on the record but not filed; manual_kpis.yaml status `stated` (new) marks them, the site
+    tags them [mgmt]. Read from microsoft.com investor pages (one-off, read-only, each with its
+    URL and date), never scheduled. Guidance speaks for the next, unreported quarter: the
+    Operations resolver gives that quarter a place on the axis.
+91. **MSFT one-offs: the OpenAI investment marks** (Lue, Dec 6: "MSFT's equivalent of the WBD
+    fee"). adjustments.yaml holds the five quarters Microsoft itself adjusts (FY2026 Q1 to
+    FY2027 Q1), pre-tax from XBRL and after tax as the earnings release states it
+    (`amount_after_tax_musd`, new: used for net income and EPS instead of an assumed tax rate;
+    FY2026 Q3 does not reconcile, -$19M pre-tax vs -$583M after tax, 05). Clean EPS equals
+    Microsoft's non-GAAP EPS ($4.89 FY2027 Q1, $4.13 FY2026 Q1). The site shows one Exclude
+    switch per label, so a recurring item is excluded or kept as a whole.
+92. **Owner EPS, Nov 14 definition, as its own line** (Dec 6): new filed metric
+    `intangible_amortization` (us-gaap AmortizationOfIntangibleAssets) and `owner_eps_full` =
+    owner EPS after SBC + amortization x (1 - the period's filed tax rate) / diluted shares;
+    blank with a reason where no amortization is tagged (NFLX), never an assumed zero. The
+    earlier lines are unchanged (NFLX goldens hold). MSFT FY2027 Q1: $4.66, as in Lue's bridge.
+    Financials owner-EPS card "+ amortization" mode (shown only with data); the Framework bridge
+    adds the step and offers the last eight quarters besides fiscal years.
+93. **Rounding tolerances per company** (Dec 6): Microsoft files intangible amortization in
+    tenths of a billion, so quarters cannot add to the year within $1M. company.yaml
+    `rounding_tolerances` (metric -> usd, reason quoting the filing) widens quarter_sum and the
+    de-cumulation check for that metric only (MSFT: $250M; 22 fails -> 0). Companyfacts carries
+    no precision, so the tolerance is stated, not inferred.
+94. **MSFT scenarios: the base case only** (Dec 6): Lue's report states the base exit (calendar
+    2031 owner EPS $36.08 at 25x) but bear and bull only as rules and returns; they are left for
+    Lue (05), not back-solved. Base owner EPS now = the terminal's TTM owner EPS (Nov 14
+    definition) $17.23 (the report carries ~$17.06 [cf]). Engine at $450: 14.9% a year at 25x
+    without dividends, expected return 15.7% with the trailing yield (report: 15.8%).

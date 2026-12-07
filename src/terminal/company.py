@@ -69,6 +69,9 @@ class CompanyConfig(BaseModel):
     splits: list[Split] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
     fact_exclusions: list[FactExclusion] = Field(default_factory=list)
+    # metric -> {usd, reason}: the quarter_sum tolerance for a figure the company files
+    # rounded (the reason quotes the filing)
+    rounding_tolerances: dict[str, dict] = Field(default_factory=dict)
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}

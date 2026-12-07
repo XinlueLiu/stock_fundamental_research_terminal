@@ -23,6 +23,8 @@ CONVENTION_B_BASE = {
     "owner_eps": "owner_net_income",
     "sbc_after_tax_per_share": "sbc_after_tax",
     "owner_eps_sbc": "owner_net_income_sbc",
+    "amortization_after_tax_per_share": "amortization_after_tax",
+    "owner_eps_full": "owner_net_income_full",
 }
 
 

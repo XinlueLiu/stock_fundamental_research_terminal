@@ -1,3 +1,70 @@
-# One-time items excluded from the clean view (see companies/NFLX/adjustments.yaml
-# for the fields). None yet: every number is as reported.
-[]
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# OpenAI investment marks: the result of Microsoft's investment in OpenAI (equity-method
+# share of losses, gains on OpenAI's recapitalization and dilution), the item Microsoft's
+# own non-GAAP results exclude since FY2026 ("Impact from investments in OpenAI"). Only the
+# quarters Microsoft adjusts are listed; before FY2026 it reported them as ordinary other
+# income (filing_kpis openai_other_income has them from FY2025).
+# amount_pretax_musd: OpenAI's line in other income, XBRL (NonoperatingIncomeExpense,
+#   OpenAIGlobalLlcMember) of the quarter's 10-Q / 10-K [filed].
+# amount_after_tax_musd: the net income impact Microsoft states in its earnings release
+#   (non-GAAP definition) [filed, 8-K Ex. 99.1]. It is used for net income and EPS, so no
+#   tax rate is assumed. FY2026 Q3 does not reconcile to the pre-tax line (-$19M pre-tax,
+#   -$583M after tax): the filings do not explain the difference; the stated after-tax
+#   figure is used, as in Microsoft's own non-GAAP numbers (05).
+- id: msft-2026q1-openai
+  period: 2026Q1
+  item: Net losses from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: -4100
+  amount_after_tax_musd: -3086
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-436133 XBRL (pre-tax, prior-year column); 8-K 0001193125-26-436122 Ex. 99.1 reconciliation table, FY26 Q1 column (net income +$3,086M)"
+  decided: 2026-12-06
+  tags: [filed]
+- id: msft-2026q2-openai
+  period: 2026Q2
+  item: Net gains from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: 10000
+  amount_after_tax_musd: 7600
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-027207 XBRL; 8-K 0001193125-26-027198 Ex. 99.1 ('$7.6 billion and $1.02')"
+  decided: 2026-12-06
+  tags: [filed]
+- id: msft-2026q3-openai
+  period: 2026Q3
+  item: Net losses from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -583
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-191507 XBRL; 8-K 0001193125-26-191457 Ex. 99.1 ('$583 million and $0.08')"
+  notes: "Pre-tax and after-tax do not reconcile in the filings (see header)."
+  decided: 2026-12-06
+  tags: [filed]
+- id: msft-2026q4-openai
+  period: 2026Q4
+  item: Net gains from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: 600
+  amount_after_tax_musd: 480
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001193125-26-323660 XBRL (FY minus nine months); 8-K 0001193125-26-323632 Ex. 99.1 ('$480 million and $0.07')"
+  decided: 2026-12-06
+  tags: [filed]
+- id: msft-2027q1-openai
+  period: 2027Q1
+  item: Net gains from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: 272
+  amount_after_tax_musd: 207
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-436133 XBRL; 8-K 0001193125-26-436122 Ex. 99.1 ('$207 million and $0.03')"
+  decided: 2026-12-06
+  tags: [filed]

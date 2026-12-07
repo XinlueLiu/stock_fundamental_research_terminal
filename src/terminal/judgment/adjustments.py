@@ -8,7 +8,9 @@ Clean values are computed in dependency order: a derived metric's clean value is
 formula applied to its inputs' clean values, minus any adjustment that names the metric
 itself in `exclude_from` (and whose line item feeds it). So with exclude_from [fcf], FCF,
 FCF ex-SBC and both per-share series lose the fee, while operating cash flow keeps it.
-Cash-flow line items carry the pre-tax amount; net income carries the after-tax amount.
+Cash-flow line items carry the pre-tax amount; net income carries the after-tax amount:
+`amount_after_tax_musd` when the company files it (Microsoft's OpenAI line states only the
+net income effect), else the pre-tax amount times (1 - tax_rate).
 """
 
 from __future__ import annotations
@@ -44,6 +46,8 @@ class Adjustment(BaseModel):
     label: str | None = None  # short name for the site's Exclude switches (default: item)
     amount_pretax_musd: float
     tax_rate: float | None = None
+    # The effect on net income as the company files it; used instead of pre-tax x (1 - rate).
+    amount_after_tax_musd: float | None = None
     in_line_items: list[str]
     exclude_from: list[str]
     provenance: str
@@ -67,10 +71,19 @@ class Adjustment(BaseModel):
         if not hits:
             return None
         if hits <= AFTER_TAX_LINE_ITEMS:
-            if self.tax_rate is None:
-                return None
-            return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
+            return self._after_tax(required=False)
         return self.amount_pretax_musd * 1e6
+
+    def _after_tax(self, required: bool, why: str = "") -> float | None:
+        if self.amount_after_tax_musd is not None:
+            return self.amount_after_tax_musd * 1e6
+        if self.tax_rate is None:
+            if required:
+                raise ValueError(
+                    f"adjustment {self.id} needs a tax_rate or amount_after_tax_musd{why}"
+                )
+            return None
+        return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
 
     def eps_effect_usd(self) -> float | None:
         """After-tax effect on net income, to take off diluted EPS (divided by diluted
@@ -78,9 +91,7 @@ class Adjustment(BaseModel):
         net income; raises when it applies but has no tax rate."""
         if "eps_diluted" not in self.exclude_from or "net_income" not in self.in_line_items:
             return None
-        if self.tax_rate is None:
-            raise ValueError(f"adjustment {self.id} needs a tax_rate for EPS")
-        return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
+        return self._after_tax(required=True, why=" for EPS")
 
     def owner_effect_usd(self) -> float | None:
         """After-tax effect on net income, for owner EPS. Applies when the item is listed
@@ -88,6 +99,4 @@ class Adjustment(BaseModel):
         applies but has no tax rate (a gap the not-verified list must show, not a zero)."""
         if "owner_eps" not in self.exclude_from or "net_income" not in self.in_line_items:
             return None
-        if self.tax_rate is None:
-            raise ValueError(f"adjustment {self.id} needs a tax_rate for owner EPS")
-        return self.amount_pretax_musd * (1 - self.tax_rate) * 1e6
+        return self._after_tax(required=True, why=" for owner EPS")

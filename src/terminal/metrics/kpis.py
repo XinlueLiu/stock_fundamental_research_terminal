@@ -25,6 +25,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field
 
+from terminal.metrics.textkpis import TextMetric
 from terminal.sec.xbrl import Fact, parse_instance, precision
 
 
@@ -47,6 +48,7 @@ class KpiConfig(BaseModel):
     member_aliases: dict[str, str] = Field(default_factory=dict)
     metrics: dict[str, Spec] = Field(default_factory=dict)
     derived: dict[str, list[tuple[int, str]]] = Field(default_factory=dict)
+    text_metrics: list[TextMetric] = Field(default_factory=list)  # metrics/textkpis.py
     charts: list[dict] = Field(default_factory=list)  # the Operations tab (metrics/operations.py)
     glossary: dict[str, dict] = Field(default_factory=dict)  # the company's wording for a term
 

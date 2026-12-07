@@ -6,7 +6,8 @@ from datetime import date
 
 from pydantic import BaseModel, field_validator
 
-STATUSES = {"filed", "derived", "est", "cf"}
+# stated: said by management on the record (earnings call, slides), not in a filing; [mgmt]
+STATUSES = {"filed", "derived", "est", "cf", "stated"}
 SOURCE_CLASSES = {"M", "C", "L"}
 
 
