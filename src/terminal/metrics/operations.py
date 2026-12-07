@@ -181,31 +181,51 @@ def _day(iso: str) -> str:
     return f"{d:%b} {d.day}, {d.year}"
 
 
-def _tile(pool: Pool, t: dict) -> dict | None:
-    """One tile: the latest value of a series, formatted, with one line of context.
-    usd_b: dollars in billions; `share_of`: its % of another series in the same quarter;
-    `show_previous`: the value at the quarter end before. days_of [a, b]: a / b x the days in
-    the quarter (a balance in days of the quarter's flow), against `limit_quarters`."""
-    if "days_of" in t:
-        a, b = (pool.raw(r) for r in t["days_of"])
-        common = sorted(set(a) & set(b), key=lambda fp: a[fp].end)
-        if not common or not b[common[-1]].value:
-            return None
-        fp = common[-1]
-        from datetime import date
+def _short(iso: str) -> str:
+    from datetime import date
 
-        days = (date.fromisoformat(pool.ends[fp]) - date.fromisoformat(pool.starts[fp])).days + 1
-        d = a[fp].value / b[fp].value * days
-        limit = t.get("limit_quarters", 1) * days
-        ok = d <= limit
+    d = date.fromisoformat(iso)
+    return f"{d:%b} '{d:%y}"
+
+
+def _days_series(pool: Pool, t: dict) -> dict[str, tuple[str, float, int]]:
+    """days_of [a, b]: a / b x the days in the quarter (a balance as days of the quarter's
+    flow), per quarter where both exist: fp -> (end, days, days in the quarter)."""
+    from datetime import date
+
+    a, b = (pool.raw(r) for r in t["days_of"])
+    out = {}
+    for fp in set(a) & set(b):
+        if b[fp].value and fp in pool.starts:
+            n = (date.fromisoformat(pool.ends[fp]) - date.fromisoformat(pool.starts[fp])).days + 1
+            out[fp] = (a[fp].end, a[fp].value / b[fp].value * n, n)
+    return out
+
+
+def _tile(pool: Pool, t: dict) -> dict | None:
+    """One tile: the latest value large, one line of context, and the trend (the last four
+    quarters, oldest first) so a developing theme shows its direction, not only its level.
+    A series is shown in $ billions; `share_of`: its % of another series that quarter.
+    `days_of` [a, b]: a balance in days of the quarter's flow, against `limit_quarters`."""
+    if "days_of" in t:
+        ser = _days_series(pool, t)
+        if not ser:
+            return None
+        order = sorted(ser, key=lambda fp: ser[fp][0])
+        fp = order[-1]
+        end, d, n = ser[fp]
+        lim = t.get("limit_quarters", 1)
+        ok = d <= lim * n
         return {
             "label": t["label"],
-            "value": f"{d:,.0f} days",
+            "value": f"{d:,.0f} days of billing",
             "status": "up" if ok else "down",
-            "sub": f"tripwire: {t.get('limit_quarters', 1):g} quarter ({limit:,.0f} days) "
-            + ("✓" if ok else "✗"),
+            "sub": f"tripwire: {lim:g} quarter ({lim * n:,.0f} days) " + ("✓" if ok else "✗"),
+            "trend": [
+                {"when": _short(ser[p][0]), "value": f"{ser[p][1]:,.0f} d"} for p in order[-4:]
+            ],
             "period": fp,
-            "as_of": _day(pool.ends[fp]),
+            "as_of": _day(end),
         }
     pts = pool.raw(t["series"])
     if not pts:
@@ -217,6 +237,7 @@ def _tile(pool: Pool, t: dict) -> dict | None:
         "value": _usd_b(pts[fp].value),
         "status": "",
         "sub": "",
+        "trend": [{"when": _short(pts[p].end), "value": _usd_b(pts[p].value)} for p in order[-4:]],
         "period": fp,
         "as_of": _day(pts[fp].end),
     }
@@ -224,9 +245,6 @@ def _tile(pool: Pool, t: dict) -> dict | None:
         base = pool.raw(t["share_of"]).get(fp)
         if base and base.value:
             out["sub"] = f"{pts[fp].value / base.value * 100:.0f}% of revenue"
-    if t.get("show_previous") and len(order) > 1:
-        prev = order[-2]
-        out["sub"] = f"{_day(pts[prev].end)}: {_usd_b(pts[prev].value)}"
     return out
 
 

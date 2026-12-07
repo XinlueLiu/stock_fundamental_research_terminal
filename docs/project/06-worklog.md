@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: OpenAI tiles: plain label and the trend (`v0.4`)
+
+- Asked (Lue): what does "billing owed" / 66 days mean; rename it; this is a developing
+  theme: how is new information added, can we see the trend?
+- Answer: $7.2B unpaid at Sep 30 / $10.0B billed over the 92-day quarter ($109M a day) = 66
+  days: OpenAI pays about two months after it is billed (days sales outstanding). New
+  quarters come from 10-Q XBRL through the nightly archive; earnings-call figures need entry
+  after each call; news belongs to the thesis.
+- Done (decision 97): tile renamed "Unpaid by OpenAI: 66 days of billing"; every tile shows
+  the last four quarters underneath (`trend`), replacing `show_previous`; test updated.
+- Checked: receivable trend "Jun '26 $6.0B -> Sep '26 $7.2B"; revenue and days show one
+  quarter (no trend line yet); console clean; 180 tests, ruff clean.
+
 ## 2026-12-07: MSFT OpenAI exposure as tiles (`v0.4`)
 
 - Asked (Lue): explain the OpenAI exposure chart (left $0-10B, right 0-1.9x, orange and blue

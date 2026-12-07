@@ -264,16 +264,23 @@ def test_tiles_until_enough_history_then_the_chart(tmp_path):
         "tiles_until": {"series": "kpi:a", "quarters": 5},
         "tiles": [
             {"label": "A", "series": "kpi:a", "share_of": "kpi:b"},
-            {"label": "A before", "series": "kpi:a", "show_previous": True},
+            {"label": "A before", "series": "kpi:a"},
             {"label": "Owed", "days_of": ["kpi:b", "kpi:a"], "limit_quarters": 1},
         ],
     }
     out = operations.charts(conn, "T", kpis.KpiConfig.model_validate({"charts": [chart]}))[0]
     t = {x["label"]: x for x in out["tiles"]}
     assert "traces" not in out and t["A"]["value"] == "$0.0B" and t["A"]["sub"] == "220% of revenue"
-    assert t["A before"]["sub"].startswith("Mar 31, 2026")
+    # the trend: the last four quarters, oldest first
+    assert [x["when"] for x in t["A before"]["trend"]] == [
+        "Mar '25",
+        "Jun '25",
+        "Mar '26",
+        "Jun '26",
+    ]
     # 65 / 143 of a 91-day quarter (Apr 1 - Jun 30) = 41 days, under one quarter
-    assert t["Owed"]["value"] == "41 days" and t["Owed"]["status"] == "up"
+    assert t["Owed"]["value"] == "41 days of billing" and t["Owed"]["status"] == "up"
+    assert t["Owed"]["trend"][-1] == {"when": "Jun '26", "value": "41 d"}
     chart["tiles_until"]["quarters"] = 4  # four quarters of history: the chart again
     out = operations.charts(conn, "T", kpis.KpiConfig.model_validate({"charts": [chart]}))[0]
     assert "traces" in out and "tiles" not in out

@@ -645,3 +645,9 @@ Each entry: the decision, why, and what would change it.
     and switches back to the chart by itself. MSFT OpenAI: "$10.0B, 11% of revenue"; "$7.2B,
     Jun 30: $6.0B"; "66 days, tripwire 1 quarter (92 days) ✓" (7.2 / 10.0 x 92 days; the
     report's "~65 days" was rounded). Until four quarters of OpenAI revenue are disclosed.
+97. **Tiles carry their trend** (Lue, Dec 7: this is a developing theme; can we see the
+    trend?). Each tile keeps the latest value large and adds the last four quarters on one line
+    underneath ("Jun '26 $6.0B -> Sep '26 $7.2B"), so the direction shows before the chart
+    returns. New quarters arrive on their own: the figures are 10-Q XBRL, archived by the
+    nightly job. MSFT's third tile renamed "Unpaid by OpenAI: 66 days of billing" (days sales
+    outstanding on Microsoft's OpenAI billing; tripwire T9 at one quarter).

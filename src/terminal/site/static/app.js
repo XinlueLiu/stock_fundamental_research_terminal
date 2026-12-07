@@ -1309,7 +1309,9 @@ function opTiles(c) {
   const head = h("h3", {}, c.term ? term(c.title, `op:${c.id}`) : c.title);
   return h("div", { class: "card" }, head, c.sub ? h("p", { class: "sub" }, c.sub) : "",
     h("div", { class: "tiles" }, c.tiles.map((t) => h("div", { class: "tile", title: `${t.period}, ${t.as_of}` },
-      h("div", { class: "tlab" }, t.label), h("div", { class: `tval ${t.status}` }, t.value), t.sub ? h("div", { class: "tsub" }, t.sub) : ""))));
+      h("div", { class: "tlab" }, t.label), h("div", { class: `tval ${t.status}` }, t.value), t.sub ? h("div", { class: "tsub" }, t.sub) : "",
+      // The last quarters, oldest first: the direction of a developing theme, not only its level.
+      (t.trend || []).length > 1 ? h("div", { class: "tsub trend" }, t.trend.map((x) => `${x.when} ${x.value}`).join(" → ")) : ""))));
 }
 function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
