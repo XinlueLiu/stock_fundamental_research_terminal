@@ -651,3 +651,11 @@ Each entry: the decision, why, and what would change it.
     returns. New quarters arrive on their own: the figures are 10-Q XBRL, archived by the
     nightly job. MSFT's third tile renamed "Unpaid by OpenAI: 66 days of billing" (days sales
     outstanding on Microsoft's OpenAI billing; tripwire T9 at one quarter).
+98. **Adding a company is a written method plus two finding tools** (Lue, Dec 7: "what
+    general information would you give, so it is easier for other stocks?"). MSFT's
+    one-off scripts became commands: `terminal survey` (every dimensioned or
+    company-specific XBRL fact in the archive, with coverage) and `terminal textscan` (a
+    text pattern tried on every archived document before it enters kpis.yaml). The method
+    is docs/project/09-adding-a-company.md (inputs from Lue, source order, the traps MSFT
+    exposed, chart patterns, checks, a session prompt), with a commented template in
+    docs/examples/kpis.yaml. Charts stay configuration, not code.

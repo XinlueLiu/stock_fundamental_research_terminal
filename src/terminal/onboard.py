@@ -257,3 +257,67 @@ def report_markdown(ctx, results) -> tuple[str, str]:
         f"{with_values}/{len(rows)} metrics with values, {len(gappy)} with gaps"
     )
     return "\n".join(lines) + "\n", summary
+
+
+# ---- finding what a company reports (terminal survey / terminal textscan) ---------------
+@dataclass
+class SurveyRow:
+    concept: str
+    dims: tuple[tuple[str, str], ...]
+    periods: int  # distinct periods reported
+    quarters: int  # of which three-month periods
+    first: str
+    last: str
+    latest: float  # the value for the last period, in the latest filing that reports it
+
+
+def survey_facts(
+    docs, match: str | None = None, custom_prefix: str | None = None
+) -> list[SurveyRow]:
+    """What a company tags beyond the plain statements, for writing its kpis.yaml: every
+    fact with a dimension (segment, product, region, customer, investee) and every
+    company-specific concept (`custom_prefix`, e.g. msft:), grouped by concept and
+    dimension members. `docs` are (filed, facts) pairs, oldest first; `match` keeps rows
+    whose concept or members contain it (case-insensitive)."""
+    seen: dict[tuple, dict] = {}
+    for _, facts in docs:
+        for f in facts:
+            custom = custom_prefix and f.concept.startswith(custom_prefix)
+            if not f.dims and not custom:
+                continue
+            key = (f.concept, tuple(sorted((a, str(m)) for a, m in f.dims)))
+            text = (f.concept + " " + " ".join(m for _, m in key[1])).lower()
+            if match and match.lower() not in text:
+                continue
+            row = seen.setdefault(key, {})
+            row[(f.start, f.end)] = f.value  # a later filing overwrites: the latest value
+    out = []
+    for (concept, dims), vals in seen.items():
+        spans = sorted(vals, key=lambda se: se[1])
+        q = sum(1 for s, e in spans if s and 80 <= (e - s).days <= 100)
+        out.append(
+            SurveyRow(
+                concept,
+                dims,
+                len(spans),
+                q,
+                spans[0][1].isoformat(),
+                spans[-1][1].isoformat(),
+                vals[spans[-1]],
+            )
+        )
+    return sorted(out, key=lambda r: (r.dims, r.concept))
+
+
+def text_scan(docs, pattern: str, anchor: str | None = None) -> list[tuple[str, str, str]]:
+    """Test a text_metrics pattern against archived documents before it goes into
+    kpis.yaml: (filed, form, the matched sentence or '-- no match --') per document. With
+    `anchor`, only the first sentence matching it is read (as textkpis does)."""
+    from terminal.metrics.textkpis import TextMetric, extract
+
+    tm = TextMetric(id="scan", patterns=[pattern], anchor=anchor)
+    out = []
+    for filed, form, text in docs:
+        got = extract(text, tm)
+        out.append((filed, form, got[1] if got else "-- no match --"))
+    return out

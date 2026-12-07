@@ -37,6 +37,8 @@ Other environment variables:
 | Command | What it does |
 |---|---|
 | `uv run terminal add MSFT` | start a company: drafts `companies/MSFT/company.yaml` from SEC data (CIK, name, fiscal year end) and blank judgment files; never overwrites (decision 86) |
+| `uv run terminal survey MSFT [--match azure]` | every dimensioned or company-specific fact in the archived 10-Q / 10-K XBRL: concept, member, periods and quarters covered, latest value (the raw material for kpis.yaml) |
+| `uv run terminal textscan MSFT '<regex>' [--docs primary] [--anchor ...]` | test a kpis.yaml `text_metrics` pattern against every archived earnings release (or 10-Q / 10-K): the sentence matched in each, or no match |
 | `uv run terminal onboard MSFT` | the onboarding report: XBRL concept used per metric, periods with no value and why, override leads, all checks → `data/reports/MSFT-onboarding-<date>.md` |
 | `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, then the technical map and the site (`data/site/index.html`), then the quarterly table |
 | `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, technical map per company, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
@@ -141,8 +143,9 @@ is rebuilt (from the Tiingo cache, no download).
 
 ## Adding a company (v0.4)
 
-For a company that files 10-K / 10-Q with the SEC (non-SEC names such as TCEHY need a manual
-path, not built yet):
+The full method (what to ask Lue, source order, traps, chart patterns, a session prompt)
+is [09-adding-a-company.md](09-adding-a-company.md). For a company that files 10-K / 10-Q
+with the SEC (non-SEC names such as TCEHY need a manual path, not built yet):
 
 1. `uv run terminal add TICKER`: drafts `companies/TICKER/company.yaml` (CIK, name, fiscal
    year end) and blank judgment files. Never overwrites.
@@ -153,10 +156,10 @@ path, not built yet):
    company.yaml with a reason each time: `history_start` (a restated early year, MSFT
    FY2016), `concept_overrides`, `fact_exclusions`, `rounding_tolerances`, `splits` (with
    the 8-K). Rebuild (`terminal build`) and re-run until 0 fails.
-4. Operating metrics (optional): `companies/TICKER/kpis.yaml` (see NFLX and MSFT):
-   `metrics` (concept + dimension member from the company's own XBRL; list what it tags with
-   a survey of the archived instances), `text_metrics` (figures stated only in the text,
-   with patterns checked against every archived filing), `charts` (the Operations tab),
+4. Operating metrics (optional): `companies/TICKER/kpis.yaml` (template
+   `docs/examples/kpis.yaml`; see NFLX and MSFT): `metrics` (concept + dimension member
+   from the company's own XBRL, listed by `terminal survey TICKER`), `text_metrics`
+   (figures stated only in the text, each pattern tested with `terminal textscan`), `charts` (the Operations tab),
    `glossary`. Then `terminal archive TICKER --offline` and `terminal site`.
 5. Figures not in any filing go in manual_kpis.yaml with source and date: `filed` for an
    8-K exhibit or release, `stated` for an earnings call ([mgmt]).

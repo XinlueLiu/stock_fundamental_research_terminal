@@ -49,6 +49,8 @@ uv run terminal show NFLX --metric diluted_shares --provenance
 uv run terminal export NFLX --csv     # data/exports/NFLX.csv, long format with provenance
 uv run terminal add MSFT              # start a company: drafts companies/MSFT/ from SEC data
 uv run terminal onboard MSFT          # onboarding report: concept per metric, gaps, checks
+uv run terminal survey MSFT --match azure   # what it tags in XBRL (segments, products...)
+uv run terminal textscan MSFT 'Azure revenue increased (?P<g>\d+)%'   # test a text pattern
 uv run terminal run NFLX              # fetch + build + check + table
 uv run terminal prices NFLX           # daily closes from Tiingo (first run: full history)
 uv run terminal treasury              # FRED DGS10, the 10-year Treasury yield

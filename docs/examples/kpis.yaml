@@ -1,0 +1,112 @@
+# Template for companies/<T>/kpis.yaml: operating metrics and the Operations tab.
+# Copy it, delete what the company does not need. Working examples: companies/NFLX and
+# companies/MSFT. The playbook is docs/project/09-adding-a-company.md.
+#
+# Rules (01, 09):
+# - Every value comes from a filing (XBRL or text), an 8-K exhibit, or an earnings call
+#   (manual_kpis.yaml, status `stated` = [mgmt]). Nothing typed from memory.
+# - A metric whose definition changed is two series (`first` / `last`), never joined.
+# - Find candidates with `terminal survey <T> [--match word]`; test every text pattern with
+#   `terminal textscan <T> '<pattern>'` before it goes in here.
+
+# Dimension pairs to drop before matching (older filings often tag segment figures twice).
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+# A member renamed between filings -> the name used below.
+member_aliases: {}
+#  "abc:OldNameMember": "abc:NewNameMember"
+
+# ---- from the company's XBRL (the filing archive) --------------------------------------
+# kind: flow (a quarter's amount; fourth quarter = year - nine months) | instant (a balance)
+# dims: the axis -> member a fact must carry (copy both from `terminal survey`)
+metrics:
+  segment_a_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "abc:SegmentAMember"}
+  segment_a_operating_income:
+    concepts: ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "abc:SegmentAMember"}
+  product_x_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "abc:ProductXMember"}
+  customer_receivable:          # a balance, e.g. from a related-party note
+    concepts: ["us-gaap:AccountsReceivableNet"]
+    kind: instant
+    dims: {"us-gaap:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis": "abc:InvesteeMember"}
+  members_count:                # not dollars
+    concepts: ["abc:Members"]
+    kind: instant
+    unit: pure
+
+# Sums of metrics above: [[sign, metric], ...]
+derived:
+  segment_a_gross_profit: [[1, segment_a_revenue], [-1, segment_a_cost_of_revenue]]
+
+# ---- figures stated only in the text (metrics/textkpis.py) ------------------------------
+# docs: exhibit99 (earnings releases, 8-K) | primary (the 10-Q / 10-K itself)
+# Named groups become series text:<group>. Special groups: `dir` (decreased / losses makes
+# the numbers negative), `<group>_unit` (million / billion scales <group>).
+# anchor: read only the first sentence matching it (a 10-Q also discusses the year to date).
+text_metrics:
+  - id: product_x_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2025Q1               # the definition's first quarter (fiscal labels)
+    patterns:
+      - 'Product X revenue (?P<dir>increased|decreased) (?P<product_x_growth>\d+)%(?: \((?:up|down) (?P<product_x_growth_cc>\d+)% in constant currency\))?'
+  - id: segment_gm
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    anchor: 'Segment A gross margin percentage (?:increased|decreased|was)'
+    patterns:
+      - 'Segment A gross margin percentage (?:increased|decreased|was)(?: \d+ points?)? to (?P<segment_gm>\d+)%'
+
+# ---- the Operations tab ---------------------------------------------------------------
+# Series references: kpi:<metric> | text:<group> | manual:<metric in manual_kpis.yaml> |
+# core:<standard metric, e.g. revenue, net_income, capex>. A list = the first that has the
+# quarter (filed XBRL first, then a recast 8-K transcription in manual:).
+# A trace is `series:` or one of ratio: [a, b] | diff: [a, b] | sum: [a, b, ...], plus
+# transform: yoy (growth vs a year earlier, %), scale: 100 (a ratio as %).
+# kind: bar | line | dots; color: accent | orange | teal | green | red | grey;
+# axis: y2; dash: dot | dash; fill: true; mark_gaps: true (cross each reported quarter the
+# figure was not given: a metric management stopped disclosing).
+charts:
+  - id: segments
+    title: Segments
+    sub: "Revenue (bars) and operating margin (line, right)."   # one line, what is drawn
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 30, axis: y2, color: red}]   # a tripwire line, only one the owner set
+    stack: true                             # stacked bars
+    traces:
+      - {series: [kpi:segment_a_revenue, manual:segment_a_revenue], name: Segment A, kind: bar, color: accent}
+      - {ratio: [kpi:segment_a_operating_income, kpi:segment_a_revenue], scale: 100, name: Segment A margin, kind: line, color: orange, axis: y2}
+    explain:                                # the box behind the title: what and how
+      text: "What the chart answers, in one or two plain sentences."
+      how: ["Where each number comes from.", "How a derived line is calculated."]
+
+  # Too little history for a chart: tiles until `tiles_until.series` has `quarters` of data;
+  # the card turns into the chart by itself after that (decision 96). Each tile shows the
+  # latest value and its last four quarters (decision 97).
+  - id: customer_exposure
+    title: Customer exposure
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:customer_revenue, name: Revenue from the customer, kind: bar, color: accent}
+    tiles_until: {series: kpi:customer_revenue, quarters: 4}
+    tiles_sub: "Latest quarter, with the quarters before it underneath."
+    tiles:
+      - {label: Revenue from the customer, series: kpi:customer_revenue, share_of: core:revenue}
+      - {label: Receivable, series: kpi:customer_receivable}
+      - {label: Unpaid, days_of: [kpi:customer_receivable, kpi:customer_revenue], limit_quarters: 1}
+
+# The company's wording for a standard term (the boxes on the other tabs).
+glossary: {}
+#  margins:
+#    term: Margins
+#    text: "..."
+#    how: ["...", "..."]

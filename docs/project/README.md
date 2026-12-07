@@ -14,11 +14,12 @@ in order. Everything here is kept current (see "Keeping this folder current" bel
 | [06-worklog.md](06-worklog.md) | Dated log of each work session: what changed and where |
 | [07-code-guidelines.md](07-code-guidelines.md) | How to write and check code here (read before touching `src/`) |
 | [08-mac-setup.md](08-mac-setup.md) | Moving the workspace to a Mac: setup commands, OpenCode, a prompt for a fresh session |
+| [09-adding-a-company.md](09-adding-a-company.md) | The method for adding a company (from MSFT): inputs, sources, traps, chart patterns, checks |
 
 Deeper reference, kept alongside the code (read when you touch that area):
 
 - `docs/BRIEF.md`: the original brief (Phases 0 to 5) Lue wrote.
-- `docs/DECISIONS.md`: every design decision, numbered, with the reason (1 to 97 so far).
+- `docs/DECISIONS.md`: every design decision, numbered, with the reason (1 to 98 so far).
 - `docs/DATA_NOTES.md`: every data quirk found (SEC tags, splits, XBRL concepts, Qualtrim
   definitions).
 - `docs/CHECKS.md`: every check, its tolerance and what a fail or flag means.

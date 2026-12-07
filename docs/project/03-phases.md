@@ -231,5 +231,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   companies/MSFT/crosscheck, `terminal verify` 12/12; every same-definition quarter matches;
   one Qualtrim EPS error found); EBITDA from filed depreciation + amortization (decision 95).
   MSFT checks 695 pass, 0 fail; 179 tests.
+- **Then (Dec 7)**: OpenAI exposure as tiles with their trend (decisions 96-97); the OpenAI
+  marks chart completed (FY2026 Q1). The method written down for the next company:
+  09-adding-a-company.md, `terminal survey` / `textscan`, the kpis.yaml template
+  (decision 98). 182 tests.
 - **Open**: bear / bull scenario inputs, the server-life margin chart (method), peers for
   the Azure chart (05). Not yet on `main` (the hosted site shows NFLX only until a release).

@@ -144,6 +144,85 @@ def onboard(ticker: str):
 
 
 @app.command()
+def survey(
+    ticker: str,
+    match: str = typer.Option(None, help="Only concepts or members containing this text."),
+):
+    """What the company tags in its archived 10-Q / 10-K XBRL beyond the plain statements
+    (segments, products, regions, customers, investees, its own concepts): one line per
+    concept and dimension, with periods covered and the latest value. The raw material for
+    companies/<T>/kpis.yaml. Needs `terminal archive <T>` first."""
+    from terminal.onboard import survey_facts
+    from terminal.sec.archive import docs_of, path_of
+    from terminal.sec.xbrl import parse_instance
+
+    ctx = _ctx(ticker)
+    cik = ctx.company.config.cik
+    docs = [
+        (
+            r["filed"],
+            parse_instance(
+                path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]).read_bytes()
+            ),
+        )
+        for r in docs_of(ctx.conn, ctx.ticker, "xbrl")
+        if path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]).is_file()
+    ]
+    if not docs:
+        typer.echo(
+            f"error: no archived XBRL for {ctx.ticker}: run terminal archive {ctx.ticker}", err=True
+        )
+        raise typer.Exit(2)
+    rows = survey_facts(docs, match, f"{ctx.ticker.lower()}:")
+    for r in rows:
+        dims = (
+            " | ".join(f"{a.split(':')[-1]}={m.split(':')[-1]}" for a, m in r.dims)
+            or "(no dimension)"
+        )
+        typer.echo(
+            f"{r.concept:60.60} {dims:70.70} periods {r.periods:3} quarters {r.quarters:3} "
+            f"{r.first}..{r.last} latest {r.latest:,.0f}"
+            if abs(r.latest) >= 100
+            else f"{r.first}..{r.last} latest {r.latest:g}"  # a percentage or ratio
+        )
+    typer.echo(f"{len(rows)} concept/dimension combinations in {len(docs)} filings.")
+
+
+@app.command()
+def textscan(
+    ticker: str,
+    pattern: str = typer.Argument(..., help="A regular expression, as in kpis.yaml text_metrics."),
+    docs: str = typer.Option(
+        "exhibit99", help="exhibit99 (earnings releases) or primary (10-Q / 10-K)."
+    ),
+    anchor: str = typer.Option(None, help="Read only the first sentence matching this."),
+):
+    """Test a text pattern against every archived document of one kind before it goes into
+    kpis.yaml `text_metrics`: the sentence it matches in each filing, or no match."""
+    from terminal.onboard import text_scan
+    from terminal.sec.archive import docs_of, path_of
+    from terminal.sec.filings import html_text
+
+    ctx = _ctx(ticker)
+    cik = ctx.company.config.cik
+    rows = [
+        (
+            r["filed"],
+            r["form"],
+            html_text(path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]).read_bytes()),
+        )
+        for r in docs_of(ctx.conn, ctx.ticker, docs)
+        if path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]).is_file()
+        and (docs != "primary" or r["form"].startswith("10-"))
+    ]
+    hits = 0
+    for filed, form, quote in text_scan(rows, pattern, anchor):
+        hits += quote != "-- no match --"
+        typer.echo(f"{filed} {form:6} {quote[:160]}")
+    typer.echo(f"{hits} of {len(rows)} documents match.")
+
+
+@app.command()
 def build(ticker: str):
     """Normalize stored facts into quarterly and annual series (reported and clean)."""
     ctx = _ctx(ticker)

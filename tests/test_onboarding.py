@@ -284,3 +284,44 @@ def test_tiles_until_enough_history_then_the_chart(tmp_path):
     chart["tiles_until"]["quarters"] = 4  # four quarters of history: the chart again
     out = operations.charts(conn, "T", kpis.KpiConfig.model_validate({"charts": [chart]}))[0]
     assert "traces" in out and "tiles" not in out
+
+
+def test_survey_groups_dimensioned_and_custom_facts():
+    from terminal.onboard import survey_facts
+    from terminal.sec.xbrl import Fact
+
+    seg = (("us-gaap:StatementBusinessSegmentsAxis", "msft:AgentsAndInfraMember"),)
+    q1 = [
+        Fact("us-gaap:Revenues", 61.0, "USD", date(2025, 7, 1), date(2025, 9, 30), seg),
+        Fact(
+            "us-gaap:Revenues", 900.0, "USD", date(2025, 7, 1), date(2025, 9, 30)
+        ),  # plain: left out
+        Fact("msft:Custom", 1.0, "USD", None, date(2025, 9, 30)),
+    ]
+    q2 = [Fact("us-gaap:Revenues", 64.0, "USD", date(2025, 10, 1), date(2025, 12, 31), seg)]
+    rows = survey_facts([("2025-10-28", q1), ("2026-01-28", q2)], custom_prefix="msft:")
+    by = {r.concept: r for r in rows}
+    assert set(by) == {"us-gaap:Revenues", "msft:Custom"}
+    r = by["us-gaap:Revenues"]
+    assert (r.periods, r.quarters, r.first, r.last, r.latest) == (
+        2,
+        2,
+        "2025-09-30",
+        "2025-12-31",
+        64.0,
+    )
+    assert [x.concept for x in survey_facts([("x", q1)], match="agents")] == ["us-gaap:Revenues"]
+
+
+def test_text_scan_reports_each_document():
+    from terminal.onboard import text_scan
+
+    docs = [
+        ("2026-07-29", "8-K", "Azure and other cloud services revenue increased 43%."),
+        ("2026-10-28", "8-K", "Azure revenue increased 48% and more."),
+    ]
+    got = text_scan(docs, r"Azure revenue increased (?P<g>\d+)%")
+    assert got == [
+        ("2026-07-29", "8-K", "-- no match --"),
+        ("2026-10-28", "8-K", "Azure revenue increased 48%"),
+    ]

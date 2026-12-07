@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: the method for adding a company (`v0.4`)
+
+- Asked (Lue): MSFT looks fine; update the docs and the framework: what general
+  information would make the next stock easier?
+- Done (decision 98): `terminal survey TICKER [--match]` (onboard.py `survey_facts`: every
+  dimensioned or company-specific XBRL fact in the archive, periods / quarters covered,
+  latest value) and `terminal textscan TICKER PATTERN` (`text_scan`: the sentence each
+  archived document matches); docs/project/09-adding-a-company.md (inputs from Lue, source
+  order, MSFT's traps, chart patterns, checks, a session prompt); docs/examples/kpis.yaml
+  (commented template, validates as KpiConfig); 04, 02, 03, README, root README updated.
+- Checked: `survey MSFT --match openai` lists revenue ($10.0B, 1 quarter) and receivable
+  ($7.2B, 2 periods) from OpenAI; `textscan` on the Azure pattern; two tests added. 182
+  tests, ruff clean. No site change.
+
 ## 2026-12-07: what the OpenAI marks are; FY2026 Q1 added (`v0.4`)
 
 - Asked (Lue): only FY2026 Q2 shows meaningful net income from OpenAI; is OpenAI not making
