@@ -1,0 +1,82 @@
+# Cross-check values read from Qualtrim Insights for MSFT, in Lue's own browser session
+# (read only; at Lue's request, 2026-12-06). The quarterly values are the chart data the page
+# itself loads (its chart-flex and kpi-charts endpoints), read in the page, so they are exact
+# rather than read off a tooltip. Qualtrim labels quarters by calendar date; they are keyed
+# here by Microsoft's fiscal quarter (FY ends June 30: Sep 30 = Q1). A cross-check only: no
+# number in the terminal is taken from here. Fields as in companies/NFLX/crosscheck.
+#
+# Result of the full comparison on 2026-12-06 (41 quarters, FY2017 Q1 to FY2027 Q1, by period
+# end date): revenue 41/41, net income 41/41, FCF 40/40, SBC 41/41, FCF - SBC 40/40, dividends
+# 41/41, buybacks 41/41, R&D 41/41, SG&A (ours marketing + G&A) 41/41, diluted EPS 40/41,
+# Agents and Infra and Devices and Consumer revenue 9/9 (including the eight recast quarters
+# we transcribed from the Sept 2, 2026 8-K), commercial RPO 17/17. The one EPS difference is
+# Qualtrim's (see eps_diluted). Known differences in definition (not stored as series):
+# - Cash: Qualtrim's includes short-term investments ($64.64B at Sep 30, 2026 vs our cash and
+#   equivalents $20.28B), as for NFLX.
+# - Debt: Qualtrim's "Debt" equals our long-term debt (non-current) from FY2024 on ($31.09B);
+#   before, it is lower than the filed tag (Jun 30, 2017: $66,740M vs filed $76,073M), not
+#   explained by the filings. Our total debt adds the current portion ($4.39B).
+# - FCF per share: Qualtrim divides by basic weighted shares (FY2027 Q1: $18,633M / 7,426M =
+#   $2.509); we use diluted (7,446M: $2.502).
+# - EV/EBITDA 15.50: Qualtrim's EBITDA adds Microsoft's "depreciation, amortization, and
+#   other"; ours is blank on purpose (decision 88).
+# - P/E (TTM) 23.44 vs ours 23.49: TTM EPS basis (ours: the sum of the four quarters' EPS).
+# Summary panel at the Dec 4 close $450.00, all within rounding of ours: market cap $3.34T,
+# P/S 9.65, P/B 7.10, FCF yield 1.79%, SBC-adjusted FCF yield 1.42%, SBC impact -20.94%,
+# operating margin 47.10%, profit margin 41.17%, quarterly earnings YoY 32.01%, quarterly
+# revenue YoY 18.80%, dividend yield 0.82%.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/MSFT
+read_on: 2026-12-06
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2024Q1: 56517, 2024Q2: 62020, 2024Q3: 61858, 2024Q4: 64727, 2025Q1: 65585, 2025Q2: 69632, 2025Q3: 70066, 2025Q4: 76441, 2026Q1: 77673, 2026Q2: 81273, 2026Q3: 82886, 2026Q4: 90007, 2027Q1: 92279}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    values: {2024Q1: 22291, 2024Q2: 21870, 2024Q3: 21939, 2024Q4: 22036, 2025Q1: 24667, 2025Q2: 24108, 2025Q3: 25824, 2025Q4: 27233, 2026Q1: 27747, 2026Q2: 38458, 2026Q3: 31778, 2026Q4: 35766, 2027Q1: 36629}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    values: {2024Q1: 20666, 2024Q2: 9118, 2024Q3: 20965, 2024Q4: 23322, 2025Q1: 19257, 2025Q2: 6487, 2025Q3: 20299, 2025Q4: 25568, 2026Q1: 25663, 2026Q2: 5882, 2026Q3: 15803, 2026Q4: 19639, 2027Q1: 18633}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2024Q1: 2507, 2024Q2: 2828, 2024Q3: 2703, 2024Q4: 2696, 2025Q1: 2832, 2025Q2: 3089, 2025Q3: 2980, 2025Q4: 3073, 2026Q1: 2983, 2026Q2: 3219, 2026Q3: 3081, 2026Q4: 3122, 2027Q1: 3134}
+  fcf_ex_sbc:
+    ours: quarters.fcf_ex_sbc
+    scale: 1e6
+    values: {2024Q1: 18159, 2024Q2: 6290, 2024Q3: 18262, 2024Q4: 20626, 2025Q1: 16425, 2025Q2: 3398, 2025Q3: 17319, 2025Q4: 22495, 2026Q1: 22680, 2026Q2: 2663, 2026Q3: 12722, 2026Q4: 16517, 2027Q1: 15499}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    note: >-
+      2026Q4: Qualtrim 4.80; Microsoft's release (8-K 0001193125-26-323632 Ex. 99.1) says
+      "Diluted earnings per share was $4.81"; ours 4.8066 (net income / diluted shares).
+    values: {2024Q1: 2.99, 2024Q2: 2.93, 2024Q3: 2.94, 2024Q4: 2.95, 2025Q1: 3.3, 2025Q2: 3.23, 2025Q3: 3.46, 2025Q4: 3.65, 2026Q1: 3.72, 2026Q2: 5.16, 2026Q3: 4.27, 2026Q4: 4.8, 2027Q1: 4.92}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e6
+    values: {2024Q1: 5051, 2024Q2: 5574, 2024Q3: 5572, 2024Q4: 5574, 2025Q1: 5574, 2025Q2: 6170, 2025Q3: 6169, 2025Q4: 6169, 2026Q1: 6169, 2026Q2: 6762, 2026Q3: 6756, 2026Q4: 6758, 2027Q1: 6757}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2024Q1: 4831, 2024Q2: 4000, 2024Q3: 4213, 2024Q4: 4210, 2025Q1: 4107, 2025Q2: 4986, 2025Q3: 4781, 2025Q4: 4546, 2026Q1: 5650, 2026Q2: 7415, 2026Q3: 4627, 2026Q4: 4579, 2027Q1: 4379}
+  tech_dev:
+    ours: quarters.tech_dev
+    scale: 1e6
+    values: {2024Q1: 6659, 2024Q2: 7142, 2024Q3: 7653, 2024Q4: 8056, 2025Q1: 7544, 2025Q2: 7917, 2025Q3: 8198, 2025Q4: 8829, 2026Q1: 8146, 2026Q2: 8504, 2026Q3: 8915, 2026Q4: 9997, 2027Q1: 9047}
+  ai_revenue:
+    ours: filing_kpis.ai_revenue|manual_inputs.ai_revenue
+    scale: 1e6
+    values: {2025Q1: 50476, 2025Q2: 52766, 2025Q3: 54763, 2025Q4: 60778, 2026Q1: 61672, 2026Q2: 64441, 2026Q3: 67438, 2026Q4: 74576, 2027Q1: 76795}
+  dc_revenue:
+    ours: filing_kpis.dc_revenue|manual_inputs.dc_revenue
+    scale: 1e6
+    values: {2025Q1: 15109, 2025Q2: 16866, 2025Q3: 15303, 2025Q4: 15663, 2026Q1: 16001, 2026Q2: 16832, 2026Q3: 15448, 2026Q4: 15431, 2027Q1: 15484}
+  rpo_commercial:
+    ours: filing_kpis.rpo_commercial
+    scale: 1e6
+    values: {2023Q1: 180000, 2023Q2: 189000, 2023Q3: 196000, 2023Q4: 224000, 2024Q1: 212000, 2024Q2: 222000, 2024Q3: 235000, 2024Q4: 269000, 2025Q1: 259000, 2025Q2: 298000, 2025Q3: 315000, 2025Q4: 368000, 2026Q1: 392000, 2026Q2: 625000, 2026Q3: 627000, 2026Q4: 678000, 2027Q1: 677000}

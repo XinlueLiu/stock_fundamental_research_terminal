@@ -3,6 +3,26 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-06: MSFT cross-checked against Qualtrim (`v0.4`)
+
+- Asked (Lue): go to qualtrim.com/app/insights/MSFT and verify our numbers against it.
+- Done: read in Lue's logged-in browser session, read only. The summary panels as text; the
+  quarterly chart data from the endpoints the page itself loads (exact values, not tooltips).
+  Compared 41 quarters by period end date. Stored as
+  companies/MSFT/crosscheck/qualtrim-2026-12-06.yaml (12 series, FY2024 on, keyed by fiscal
+  quarter, with the summary panel and every definition difference in its header);
+  `terminal verify` reads it: 12 of 12 series pass. verify.py series may now be `a|b` (first
+  with a value) and `manual_inputs.<metric>` (test added).
+- Results: revenue, net income, FCF, SBC, FCF - SBC, dividends, buybacks, R&D, SG&A: every
+  quarter matches (40-41 each); segments 9/9 including the eight recast quarters from the
+  8-K; commercial RPO 17/17; diluted EPS 40/41: FY2026 Q4 Qualtrim 4.80, Microsoft's release
+  $4.81, ours 4.8066 (Qualtrim's error). Summary panel within rounding (market cap, P/S, P/B,
+  FCF yields, SBC share, margins, YoY growth, dividend yield). Definition differences: cash
+  (theirs incl. short-term investments), debt (theirs = long-term non-current from FY2024;
+  lower than the filed tag before, unexplained), FCF per share (basic vs our diluted shares),
+  EV/EBITDA (theirs adds "depreciation, amortization, and other"; ours blank), P/E TTM 23.44
+  vs 23.49 (TTM EPS basis).
+
 ## 2026-12-06: MSFT complete on every tab (`v0.4`)
 
 - Asked (Lue): build MSFT completely (his report lists 5 operating, 3 one-off and 4

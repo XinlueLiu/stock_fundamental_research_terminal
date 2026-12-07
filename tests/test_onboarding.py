@@ -217,3 +217,18 @@ def test_text_metrics_extract_values_signs_units_and_anchor():
     assert (
         _period("8-K", "2027-03-30", "2027-03-30", qs, []) is None
     )  # too long after a quarter end
+
+
+def test_crosscheck_series_can_fall_back_to_manual_inputs(tmp_path):
+    """`filing_kpis.x|manual_inputs.x`: the XBRL value, else the transcribed one (MSFT's
+    recast segment quarters live in manual_kpis.yaml)."""
+    from terminal.checks.verify import _ours
+
+    conn = _ops_db(tmp_path)  # filing_kpis a: 2025Q1..2026Q2; manual_inputs seats 2026Q2
+    conn.execute(
+        "INSERT INTO manual_inputs VALUES "
+        "('T', 'a', '2024Q4', 90, 'USD', 'filed', 'M', '8-K', '2026-09-02'),"
+        "('T', 'a', '2025Q1', 999, 'USD', 'filed', 'M', '8-K', '2026-09-02')"
+    )
+    got = _ours(conn, "T", "filing_kpis.a|manual_inputs.a")
+    assert got["2024Q4"] == 90 and got["2025Q1"] == 100  # XBRL first, the 8-K for the rest
