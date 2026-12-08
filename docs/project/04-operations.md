@@ -227,6 +227,11 @@ browser, so `https://www.qualtrim.com/app/insights/<TICKER>` opens on his subscr
   other than the chart's own. Store what is read dated in
   `companies/<T>/crosscheck/qualtrim-<date>.yaml`; it is never an input. Ad-hoc reads with
   Lue's go-ahead only, not a scheduled scrape.
+- Reading the chart data (Lue, Dec 7 2026: allowed): the page loads it from
+  `/api/insights/<T>/chart-flex/<type>/quarter` and `/api/insights/<T>/kpi-charts-flexible?range=quarter`.
+  Read it from the network log (`network.get` with the body); when the log truncates a body,
+  a plain `fetch` GET to the same endpoint inside the page, on Lue's session, is fine. Only
+  the endpoints the page itself uses, a handful per company, nothing else.
 
 ## Publishing
 

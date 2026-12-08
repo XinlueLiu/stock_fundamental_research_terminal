@@ -60,6 +60,14 @@ class FactExclusion(BaseModel):
     decided: str | None = None  # who decided and when, e.g. "Lue, 2026-12-04"
 
 
+class ConceptSum(BaseModel):
+    """A metric filed as separate lines (decision 102): each part is built on its own, then
+    added per period. `reason` names the filing where the parts add to the stated total."""
+
+    concepts: list[str]
+    reason: str
+
+
 class Bridge(BaseModel):
     """One line of a restatement's bridge check: the first-filed fiscal-year value minus
     the restated one should equal the divested business's own revenue (or another figure)
@@ -122,6 +130,13 @@ class CompanyConfig(BaseModel):
     # metric -> {usd, reason}: the quarter_sum tolerance for a figure the company files
     # rounded (the reason quotes the filing)
     rounding_tolerances: dict[str, dict] = Field(default_factory=dict)
+    # metric -> reason: its candidate concepts tag one statement line (the 10-K one tag, the
+    # 10-Qs another), so a quarter may be a YTD difference across them (decision 102). Never
+    # for a tag that changed meaning (SNPS amortization).
+    same_line_concepts: dict[str, str] = Field(default_factory=dict)
+    # metric -> {concepts, reason}: the metric is the sum of lines tagged separately (CDNS
+    # amortization: operating expenses + cost of revenue); blank when a part is missing.
+    concept_sums: dict[str, ConceptSum] = Field(default_factory=dict)
     # fiscal year -> {rate, source}: the tax rate the company applies to its non-GAAP
     # adjustments. Used for after-tax amortization when given (decision 100), because a
     # quarter's filed effective rate can be negative (SNPS FY2025 Q3: -28%).

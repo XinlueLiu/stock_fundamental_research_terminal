@@ -122,6 +122,8 @@ def test_statement_reports_and_letters():
     assert ar.letter_docs(names, "nflx-20261020.htm") == ["ex991_q326.htm", "a-ex99_2.htm"]
     snps = ["d157153d8k.htm", "d157153dex991.htm", "d157153d8k_htm.xml", "index-headers.html"]
     assert ar.letter_docs(snps, "d157153d8k.htm") == ["d157153dex991.htm"]
+    cdns = ["cdns-20261026.htm", "cdns10262026ex9901.htm", "cdns-20261026_htm.xml"]
+    assert ar.letter_docs(cdns, "cdns-20261026.htm") == ["cdns10262026ex9901.htm"]
 
 
 def test_archive_downloads_once_and_verifies(client, conn, tmp_path):

@@ -731,3 +731,27 @@ Each entry: the decision, why, and what would change it.
       composition is not stated).
     - The archive matches print-house exhibit names ("d157153dex991.htm"), so SNPS's 41
       earnings releases are archived (source of the tax rates and guidance).
+
+101. **Fiscal year of a 52/53-week year ending in early January** (lead, Dec 7 2026, adding
+    CDNS). A fiscal year is named for the calendar year it ends in, except a year ending on
+    the Saturday nearest Dec 31 that falls on Jan 1-7: it belongs to the year before, as the
+    company names it (Cadence's fiscal 2020 ended Jan 2, 2021; fiscal 2021 Jan 1, 2022). With
+    the end year, FY2020 was labeled 2021 and the real FY2021 collided with FY2022 and was
+    lost. `normalize/periods.py fy_label`; NFLX, MSFT and SNPS are unchanged (no year ends in
+    early January).
+
+102. **One line, two tags; one metric, two lines** (lead, Dec 7 2026, adding CDNS). Two
+    opt-in company.yaml blocks, each with a reason that cites the filing:
+    - `same_line_concepts` (metric -> reason): the 10-K tags a line with one concept and the
+      10-Qs with another (CDNS R&D: ResearchAndDevelopmentExpenseSoftwareExcluding... in the
+      10-Ks, ResearchAndDevelopmentExpense in the 10-Qs from 2020; same caption "Research and
+      development"). A quarter may then be the YTD difference across the two (Q4 = 10-K year
+      - 10-Q nine months). Opt-in only: across a tag that changed meaning (SNPS amortization)
+      the same subtraction is wrong.
+    - `concept_sums` (metric -> concepts, reason): the metric is filed as separate lines and is
+      their sum per period, blank when a part is missing (CDNS amortization of acquired
+      intangibles = operating-expense line + cost-of-revenue line; equals the release's total
+      in all 11 quarters FY2024-FY2026, e.g. Q3 2026 $33,779k + $46,091k = $79,870k).
+    Also: the archive matches date-style exhibit names ("cdns10262026ex9901.htm"); Cadence's
+    earnings releases and CFO commentaries (the source of its 16.5% non-GAAP tax rate) are
+    archived.

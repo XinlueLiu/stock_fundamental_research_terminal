@@ -201,3 +201,19 @@ section.
 - FY2024 capex: $123,161k in the FY2024 10-K, $139.5M in the FY2025 10-K (latest, used);
   Q4 FY2024 capex is therefore $20.7M, not $4.4M. The filings do not explain the change.
 - Q1 FY2019 diluted EPS is $1.01 as filed (twice); Qualtrim shows $0.82.
+
+## CDNS (2026-12-08)
+
+- Fiscal years: 52/53 weeks ending the Saturday nearest Dec 31 through FY2021 (FY2020 ended
+  Jan 2, 2021; FY2021 Jan 1, 2022), calendar quarters from FY2022 (decision 101).
+- Q4 2025 revenue: FY2025 $5,296.8M (10-K) minus nine months = $1,440.2M (the report
+  derived ~$1,437M from the guide's growth rate; Qualtrim $1,440.1M).
+- Amortization of acquired intangibles = the operating-expense tag + the cost-of-revenue tag
+  (decision 102); the latter is not tagged in the 2017 to Q2 2018 10-Qs (blank).
+- FY2024 G&A restated in the FY2025 10-K: $282.3M -> $274.0M (latest used).
+- Buybacks: the cash-flow line; Qualtrim's FY2017-FY2024 buybacks mix in tax withholding on
+  vesting in some years (crosscheck file).
+- The revolver ($150M drawn at Sept 30, 2026) is tagged LinesOfCreditCurrent and is not in
+  short- or long-term debt.
+- Cadence states no per-item tax on its non-GAAP adjustments, only one "income tax effect"
+  line (it taxes non-GAAP income at 16.5%); one-offs are taxed at 16.5% each.

@@ -65,18 +65,26 @@ class FiscalYear:
         return f"{self.label}FY"
 
 
+def fy_label(end: date) -> int:
+    """The fiscal year a year ending on `end` is named for: the calendar year it ends in,
+    except a 52/53-week year ending on the Saturday nearest Dec 31 that falls in the first
+    days of January, which belongs to the year before (Cadence's fiscal 2020 ended Jan 2,
+    2021)."""
+    return end.year - 1 if end.month == 1 and end.day <= 7 else end.year
+
+
 def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
     """`durations` holds (start, end, form) of anchor-concept duration facts."""
     fys: dict[date, FiscalYear] = {}
     for start, end, form in durations:
         if months(start, end) == 12 and (form or "").startswith("10-K"):
-            fys.setdefault(start, FiscalYear(label=end.year, start=start, end=end))
+            fys.setdefault(start, FiscalYear(label=fy_label(end), start=start, end=end))
     if fys:
         last = max(fys.values(), key=lambda f: f.end)
         open_start = last.end + timedelta(days=1)
         if open_start not in fys and any(s == open_start for s, _, _ in durations):
             fys[open_start] = FiscalYear(
-                label=(open_start + timedelta(days=364)).year, start=open_start, end=None
+                label=fy_label(open_start + timedelta(days=364)), start=open_start, end=None
             )
     for start, end, _ in durations:
         fy = fys.get(start)

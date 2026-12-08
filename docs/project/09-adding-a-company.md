@@ -139,6 +139,18 @@ target.
 - **Restatements and acquisitions**: company.yaml `bases` (decision 99), with a bridge check
   tying first filed minus restated to the divested business.
 
+## 3c. Traps CDNS exposed (decisions 101, 102)
+
+- **52/53-week years ending in early January** are the year before (FY2020 ended Jan 2,
+  2021). Check the onboarding table for a missing year.
+- **One line, two tags** (10-K vs 10-Q concept): `same_line_concepts`, with the caption
+  from both filings. **One metric, two lines** (amortization in opex and in cost of
+  revenue): `concept_sums`; compare with the release's reconciliation total.
+- **Exhibit names** come in three styles; `SELECT kind, count(*) FROM archive` should show
+  exhibit99 rows. If an earnings 8-K was archived without them, delete its archive rows and
+  re-run `terminal archive`.
+- **No per-item non-GAAP tax**: the rate may be only in the CFO commentary's outlook table.
+
 ## 4. Chart patterns (all in kpis.yaml, no code)
 
 | Question | Pattern |

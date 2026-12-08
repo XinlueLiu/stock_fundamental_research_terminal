@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: CDNS added: standard tabs, one-offs, scenarios, Qualtrim (`v0.4`)
+
+- Asked (Lue): a page for CDNS from his Phases 1-4 + 3.5 report (Dec 7). Lue: numbers only
+  as SNPS, Hexagon not a basis break (noted), history from FY2017, in-page Qualtrim reads OK.
+- Done: companies/CDNS (tier 2, EDA group); 52/53-week years ending in early January named
+  for the year before (decision 101: FY2020 had been labeled 2021 and FY2021 lost); R&D
+  across two tags and amortization as the sum of two lines (decision 102); debt tags
+  (concept_overrides); buyback-share rounding tolerance (filed in thousands); exhibit
+  pattern for Cadence's release names; non-GAAP tax 16.5% (FY2024-26, CFO commentary);
+  adjustments.yaml: 51 one-offs FY2024 Q1-FY2026 Q3 from each release's reconciliation;
+  scenarios.yaml from the report; Qualtrim cross-check (9 series).
+- Checked: `terminal check CDNS` 569 pass, 0 fail; verify 0 fail (revenue, net income,
+  EPS, R&D, FCF, SBC, FCF - SBC 39/39; SG&A and buybacks explained in the file). Spot-check
+  vs the Q3 2026 release: revenue $1,633,311k, net income $289,747k, diluted shares
+  275,278k, SBC $144,763k, amortization $79,870k. Returns -1.6% / 3.6% / 6.9% and 15% entry
+  $171.90 = the report's. Owner EPS TTM $5.96 vs the report's $6.52: the GAAP tax charge
+  (~27%) vs Cadence's 16.5% non-GAAP rate; Q3 explained to $0.003 (05, Lue's call).
+  NFLX / MSFT 0 fail, SNPS the 5 known roundings; 194 tests; every CDNS tab light and dark,
+  console clean.
+- Left: Operations charts (proposal to Lue); the tax-basis question; pre-FY2024 one-offs
+  (Q4 2019 tax benefit); revolver not in debt.
+
 ## 2026-12-07: SNPS scenarios from the Dec 7 report, provisional (`v0.4`)
 
 - Asked (Lue): build the scenarios from what we have and the phase research; he updates

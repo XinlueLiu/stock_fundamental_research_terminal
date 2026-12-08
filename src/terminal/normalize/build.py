@@ -61,6 +61,25 @@ class V:
         return V(None, null_reason=reason)
 
 
+def _sum_parts(parts: list[V]) -> V:
+    """A metric filed as separate lines (company.yaml concept_sums): their sum, blank when a
+    part is. The YTD cross-check holds for the sum when it holds for every part."""
+    missing = [p for p in parts if p.value is None]
+    if missing:
+        return V.null("; ".join(f"part missing: {p.null_reason}" for p in missing))
+    alts = [p.alt for p in parts]
+    oks = [p.alt_original_ok for p in parts]
+    return V(
+        sum(p.value for p in parts),
+        "filed" if all(p.status == "filed" for p in parts) else "derived",
+        " + ".join(p.concept or "" for p in parts),
+        " + ".join(p.formula or p.concept or "" for p in parts),
+        [r for p in parts for r in p.refs],
+        alt=sum(alts) if None not in alts else None,
+        alt_original_ok=min(oks) if None not in oks and None not in alts else None,
+    )
+
+
 def _d(s: str | None) -> date | None:
     return date.fromisoformat(s) if s else None
 
@@ -209,8 +228,19 @@ class Builder:
         filing_accn: str | None,
         restatement: Restatement | None = None,
         next_q: Quarter | None = None,
+        cands: tuple[str, ...] | None = None,
     ) -> V:
-        cands = candidates_for(mdef.name, self.cfg.concept_overrides)
+        parts = self.cfg.concept_sums.get(mdef.name)
+        if parts and cands is None:
+            return _sum_parts(
+                [
+                    self.quarter_value(
+                        mdef, fy, q, prev_end, filing_accn, restatement, next_q, (c,)
+                    )
+                    for c in parts.concepts
+                ]
+            )
+        cands = cands or candidates_for(mdef.name, self.cfg.concept_overrides)
         unit = mdef.unit
 
         def get(concept: str, start: date | None, end: date) -> Fact | None:
@@ -294,6 +324,21 @@ class Builder:
                             q4_from_fy_and_9m(a, b), "derived", c, formula, [fyf.ref(), nine.ref()]
                         )
                 reasons.append(f"{c}: no 3-month value")
+        if mdef.additive and q.q > 1 and prev_end and mdef.name in self.cfg.same_line_concepts:
+            # One line, two tags (decision 102): the YTD pair may come from different candidates.
+            ytd = next((f for c in cands if (f := get(c, fy.start, q.end))), None)
+            prev = next((f for c in cands if (f := get(c, fy.start, prev_end))), None)
+            if ytd and prev:
+                a, _ = self._adjusted(mdef, ytd, restatement)
+                b, _ = self._adjusted(mdef, prev, restatement)
+                return V(
+                    a - b,
+                    "derived",
+                    ytd.concept,
+                    f"YTD({fy.start}..{q.end}) {ytd.concept} - YTD({fy.start}..{prev_end}) "
+                    f"{prev.concept} (same line, company.yaml same_line_concepts)",
+                    [ytd.ref(), prev.ref()],
+                )
         if basis_reason and not reasons:
             return V.null(basis_reason)
         return V.null("; ".join(reasons) or basis_reason or "no candidate concept")
@@ -337,10 +382,16 @@ class Builder:
         fy: FiscalYear,
         last_q_value: V | None,
         restatement: Restatement | None = None,
+        cands: tuple[str, ...] | None = None,
     ) -> V:
-        cands = candidates_for(mdef.name, self.cfg.concept_overrides)
         if mdef.kind == "instant":
             return last_q_value or V.null("no Q4 value")
+        parts = self.cfg.concept_sums.get(mdef.name)
+        if parts and cands is None:
+            return _sum_parts(
+                [self.fy_value(mdef, fy, None, restatement, (c,)) for c in parts.concepts]
+            )
+        cands = cands or candidates_for(mdef.name, self.cfg.concept_overrides)
         for c in cands:
             f = self.idx.get(c, mdef.unit, fy.start, fy.end)
             if self._usable(f, restatement):

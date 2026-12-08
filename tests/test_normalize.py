@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from terminal.checks import rules
-from terminal.company import Company, CompanyConfig, ThesisFile
+from terminal.company import Company, CompanyConfig, ConceptSum, ThesisFile
 from terminal.judgment.adjustments import Adjustment
 from terminal.normalize.build import Builder, FactIndex, write
 from terminal.normalize.periods import build_calendar, months
@@ -115,6 +115,65 @@ def test_52_53_week_calendar():
     ]
     fys = build_calendar(d)
     assert [(f.label, f.end) for f in fys] == [(2024, date(2024, 9, 28)), (2025, None)]
+
+
+def test_52_53_week_year_ending_early_january():
+    # Saturday nearest Dec 31 (Cadence): fiscal 2020 ended Jan 2, 2021, fiscal 2021 Jan 1, 2022.
+    d = [
+        (date(2019, 12, 29), date(2021, 1, 2), "10-K"),
+        (date(2021, 1, 3), date(2022, 1, 1), "10-K"),
+        (date(2022, 1, 2), date(2022, 12, 31), "10-K"),
+        (date(2023, 1, 1), date(2023, 4, 1), "10-Q"),
+    ]
+    fys = build_calendar(d)
+    assert [f.label for f in fys] == [2020, 2021, 2022, 2023]
+
+
+def test_same_line_concepts_q4_across_tags(tmp_path):
+    # The 10-Qs tag R&D one way, the 10-K another (CDNS): Q4 = 10-K year - 10-Q nine months,
+    # only when company.yaml says the two tags are one line (decision 102).
+    doc = facts()
+    rd_q = "ResearchAndDevelopmentExpense"
+    rd_k = "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost"
+    filed = ["2023-10-20", "2024-01-20", "2024-04-20"]
+    ytd = [row(FY[0], e, 30 * (i + 1), f"a{i + 1}", filed[i]) for i, e in enumerate(Q_ENDS)]
+    doc["facts"]["us-gaap"][rd_q] = {"units": {"USD": ytd}}
+    doc["facts"]["us-gaap"][rd_k] = {"units": {"USD": [row(*FY, 130, "k1", POST, "10-K")]}}
+
+    def q4(same_line):
+        conn = connect(tmp_path / f"t{same_line}.db")
+        store_facts(conn, "TST", doc)
+        c = company()
+        c.config.concept_overrides = {"tech_dev": [rd_q, rd_k]}
+        c.config.same_line_concepts = {"tech_dev": "test"} if same_line else {}
+        return Builder(FactIndex(conn, "TST"), c).build().values[("reported", "2024Q4", "tech_dev")]
+
+    assert q4(True).value == 40 and q4(True).status == "derived"
+    assert q4(False).value is None
+
+
+def test_concept_sums_add_lines_and_blank_when_a_part_is_missing(tmp_path):
+    # CDNS amortization: operating-expense line + cost-of-revenue line (decision 102).
+    doc = facts()
+    opex, cor = "AmortizationOfIntangibleAssets", "CostOfGoodsAndServicesSoldAmortization"
+    filed = ["2023-10-20", "2024-01-20", "2024-04-20"]
+    doc["facts"]["us-gaap"][opex] = {
+        "units": {
+            "USD": [row(Q_STARTS[i], e, 3, f"a{i + 1}", filed[i]) for i, e in enumerate(Q_ENDS)]
+        }
+    }
+    doc["facts"]["us-gaap"][cor] = {  # not tagged in Q1
+        "units": {"USD": [row(Q_STARTS[i], Q_ENDS[i], 5, f"a{i + 1}", filed[i]) for i in (1, 2)]}
+    }
+    conn = connect(tmp_path / "t.db")
+    store_facts(conn, "TST", doc)
+    c = company()
+    c.config.concept_sums = {
+        "intangible_amortization": ConceptSum(concepts=[opex, cor], reason="t")
+    }
+    res = Builder(FactIndex(conn, "TST"), c).build()
+    assert v(res, "2024Q2", "intangible_amortization").value == 8
+    assert v(res, "2024Q1", "intangible_amortization").value is None
 
 
 def test_decumulation(built):

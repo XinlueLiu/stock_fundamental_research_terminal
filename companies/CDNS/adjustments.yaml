@@ -1,0 +1,580 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on the line items it sits in (charge negative, gain positive);
+# clean = reported - effect. As SNPS (Lue, Dec 7 2026): the items Cadence's own non-GAAP
+# results exclude, so owner EPS is on the basis of his report; amortization is NOT here
+# (owner_eps_full adds it back once) and neither is SBC (decision 100).
+#
+# Source: the "Net Income Reconciliation, Three Months Ended" table of each earnings release
+# (8-K Ex. 99.1), the current-quarter column, read by script from the archived exhibit; Q4
+# from the February release's own three-month column. FY2024 Q1 to FY2026 Q3, as SNPS.
+#
+# Deferred compensation: Cadence's reconciliation puts the plan's asset gains in one line with
+# investment gains, so both the plan's expense line and that combined line are entered (they
+# offset for the plan; SNPS left both out).
+#
+# Tax: Cadence states only one "income tax effect of non-GAAP adjustments" for all items
+# together (it taxes non-GAAP income at its long-term rate), so each item is taxed at that
+# year's non-GAAP rate, 16.5% [filed, CFO commentary]. Whether the July 2025 export settlement
+# (contingent liability) is deductible is not stated; it is taxed at 16.5% by the same rule.
+# Cash flow is as reported.
+- id: cdns-2024q1-acq-costs
+  period: 2024Q1
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -22.086
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000083 Ex. 99.1 (cdns04222024ex9901.htm), Net Income Reconciliation, three months ended March 31, 2024: 22,086 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q1-restructuring
+  period: 2024Q1
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: -0.28
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000083 Ex. 99.1 (cdns04222024ex9901.htm), Net Income Reconciliation, three months ended March 31, 2024: 280 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q1-nqdc-expense
+  period: 2024Q1
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -4.588
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000083 Ex. 99.1 (cdns04222024ex9901.htm), Net Income Reconciliation, three months ended March 31, 2024: 4,588 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q1-investments
+  period: 2024Q1
+  item: "Other income or expense related to investments and non-qualified deferred compensation plan assets*"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 59.986
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000083 Ex. 99.1 (cdns04222024ex9901.htm), Net Income Reconciliation, three months ended March 31, 2024: (59,986) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q2-acq-costs
+  period: 2024Q2
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -20.715
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000150 Ex. 99.1 (cdns07222024ex9901.htm), Net Income Reconciliation, three months ended June 30, 2024: 20,715 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q2-restructuring
+  period: 2024Q2
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: 0.033
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000150 Ex. 99.1 (cdns07222024ex9901.htm), Net Income Reconciliation, three months ended June 30, 2024: (33) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q2-nqdc-expense
+  period: 2024Q2
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -1.697
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000150 Ex. 99.1 (cdns07222024ex9901.htm), Net Income Reconciliation, three months ended June 30, 2024: 1,697 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q2-special-charges
+  period: 2024Q2
+  item: "Special charges"
+  label: Special charges
+  amount_pretax_musd: -1.233
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000150 Ex. 99.1 (cdns07222024ex9901.htm), Net Income Reconciliation, three months ended June 30, 2024: 1,233 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q2-investments
+  period: 2024Q2
+  item: "Other income or expense related to investments and non-qualified deferred compensation plan assets*"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 27.048
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000150 Ex. 99.1 (cdns07222024ex9901.htm), Net Income Reconciliation, three months ended June 30, 2024: (27,048) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q3-acq-costs
+  period: 2024Q3
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -29.284
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000188 Ex. 99.1 (cdns10282024ex9901.htm), Net Income Reconciliation, three months ended September 30, 2024: 29,284 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q3-restructuring
+  period: 2024Q3
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: -24.538
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000188 Ex. 99.1 (cdns10282024ex9901.htm), Net Income Reconciliation, three months ended September 30, 2024: 24,538 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q3-nqdc-expense
+  period: 2024Q3
+  item: "Non-qualified deferred compensation expenses (credits)"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -4.567
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000188 Ex. 99.1 (cdns10282024ex9901.htm), Net Income Reconciliation, three months ended September 30, 2024: 4,567 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q3-investments
+  period: 2024Q3
+  item: "Other income or expense related to investments and non-qualified deferred compensation plan assets*"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: -11.582
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-24-000188 Ex. 99.1 (cdns10282024ex9901.htm), Net Income Reconciliation, three months ended September 30, 2024: 11,582 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q4-acq-costs
+  period: 2024Q4
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -23.477
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000016 Ex. 99.1 (cdns2182025ex9901.htm), Net Income Reconciliation, three months ended December 31, 2024: 23,477 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q4-restructuring
+  period: 2024Q4
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: 1.02
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000016 Ex. 99.1 (cdns2182025ex9901.htm), Net Income Reconciliation, three months ended December 31, 2024: (1,020) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q4-nqdc-expense
+  period: 2024Q4
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -0.293
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000016 Ex. 99.1 (cdns2182025ex9901.htm), Net Income Reconciliation, three months ended December 31, 2024: 293 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q4-special-charges
+  period: 2024Q4
+  item: "Special charges*"
+  label: Special charges
+  amount_pretax_musd: -10.224
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000016 Ex. 99.1 (cdns2182025ex9901.htm), Net Income Reconciliation, three months ended December 31, 2024: 10,224 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2024q4-investments
+  period: 2024Q4
+  item: "Other income or expense related to investments and non-qualified deferred compensation plan assets**"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: -14.654
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2024
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000016 Ex. 99.1 (cdns2182025ex9901.htm), Net Income Reconciliation, three months ended December 31, 2024: 14,654 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q1-acq-costs
+  period: 2025Q1
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -23.105
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000046 Ex. 99.1 (cdns4282025ex9901.htm), Net Income Reconciliation, three months ended March 31, 2025: 23,105 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q1-restructuring
+  period: 2025Q1
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: 0.109
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000046 Ex. 99.1 (cdns4282025ex9901.htm), Net Income Reconciliation, three months ended March 31, 2025: (109) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q1-nqdc-expense
+  period: 2025Q1
+  item: "Non-qualified deferred compensation expenses (credits)"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: 1.573
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000046 Ex. 99.1 (cdns4282025ex9901.htm), Net Income Reconciliation, three months ended March 31, 2025: (1,573) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q1-special-charges
+  period: 2025Q1
+  item: "Special charges"
+  label: Special charges
+  amount_pretax_musd: -1.988
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000046 Ex. 99.1 (cdns4282025ex9901.htm), Net Income Reconciliation, three months ended March 31, 2025: 1,988 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q1-investments
+  period: 2025Q1
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: -3.332
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000046 Ex. 99.1 (cdns4282025ex9901.htm), Net Income Reconciliation, three months ended March 31, 2025: 3,332 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q2-acq-costs
+  period: 2025Q2
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -26.021
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000108 Ex. 99.1 (cdns7282025ex9901.htm), Net Income Reconciliation, three months ended June 30, 2025: 26,021 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q2-restructuring
+  period: 2025Q2
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: -0.047
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000108 Ex. 99.1 (cdns7282025ex9901.htm), Net Income Reconciliation, three months ended June 30, 2025: 47 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q2-nqdc-expense
+  period: 2025Q2
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -7.778
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000108 Ex. 99.1 (cdns7282025ex9901.htm), Net Income Reconciliation, three months ended June 30, 2025: 7,778 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q2-contingent-liability
+  period: 2025Q2
+  item: "Loss related to contingent liability*"
+  label: Loss on contingent liability (export settlement)
+  amount_pretax_musd: -128.545
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000108 Ex. 99.1 (cdns7282025ex9901.htm), Net Income Reconciliation, three months ended June 30, 2025: 128,545 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q2-investments
+  period: 2025Q2
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 46.248
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000108 Ex. 99.1 (cdns7282025ex9901.htm), Net Income Reconciliation, three months ended June 30, 2025: (46,248) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q3-acq-costs
+  period: 2025Q3
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -37.295
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000144 Ex. 99.1 (cdns10272025ex9901.htm), Net Income Reconciliation, three months ended September 30, 2025: 37,295 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q3-restructuring
+  period: 2025Q3
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: -27.394
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000144 Ex. 99.1 (cdns10272025ex9901.htm), Net Income Reconciliation, three months ended September 30, 2025: 27,394 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q3-nqdc-expense
+  period: 2025Q3
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -5.76
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000144 Ex. 99.1 (cdns10272025ex9901.htm), Net Income Reconciliation, three months ended September 30, 2025: 5,760 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q3-fx-acquisition
+  period: 2025Q3
+  item: "Other income or expense related to foreign currency forward exchange contract associated with a pending acquisition"
+  label: FX contract for an acquisition
+  amount_pretax_musd: -18.561
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000144 Ex. 99.1 (cdns10272025ex9901.htm), Net Income Reconciliation, three months ended September 30, 2025: 18,561 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q3-investments
+  period: 2025Q3
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: -8.741
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-25-000144 Ex. 99.1 (cdns10272025ex9901.htm), Net Income Reconciliation, three months ended September 30, 2025: 8,741 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q4-acq-costs
+  period: 2025Q4
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -48.652
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000013 Ex. 99.1 (cdns02172026ex9901.htm), Net Income Reconciliation, three months ended December 31, 2025: 48,652 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q4-restructuring
+  period: 2025Q4
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: -1.862
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000013 Ex. 99.1 (cdns02172026ex9901.htm), Net Income Reconciliation, three months ended December 31, 2025: 1,862 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q4-nqdc-expense
+  period: 2025Q4
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -2.064
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000013 Ex. 99.1 (cdns02172026ex9901.htm), Net Income Reconciliation, three months ended December 31, 2025: 2,064 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q4-fx-acquisition
+  period: 2025Q4
+  item: "Other income or expense related to foreign currency forward exchange contract associated with a pending acquisition"
+  label: FX contract for an acquisition
+  amount_pretax_musd: -10.666
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000013 Ex. 99.1 (cdns02172026ex9901.htm), Net Income Reconciliation, three months ended December 31, 2025: 10,666 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2025q4-investments
+  period: 2025Q4
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 49.111
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2025
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000013 Ex. 99.1 (cdns02172026ex9901.htm), Net Income Reconciliation, three months ended December 31, 2025: (49,111) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q1-acq-costs
+  period: 2026Q1
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -41.258
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000044 Ex. 99.1 (cdns04272026ex9901.htm), Net Income Reconciliation, three months ended March 31, 2026: 41,258 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q1-restructuring
+  period: 2026Q1
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: 0.005
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000044 Ex. 99.1 (cdns04272026ex9901.htm), Net Income Reconciliation, three months ended March 31, 2026: (5) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q1-nqdc-expense
+  period: 2026Q1
+  item: "Non-qualified deferred compensation credits"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: 2.826
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000044 Ex. 99.1 (cdns04272026ex9901.htm), Net Income Reconciliation, three months ended March 31, 2026: (2,826) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q1-fx-acquisition
+  period: 2026Q1
+  item: "Other income or expense related to foreign currency forward exchange contract and settlement associated with an acquisition"
+  label: FX contract for an acquisition
+  amount_pretax_musd: 3.135
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000044 Ex. 99.1 (cdns04272026ex9901.htm), Net Income Reconciliation, three months ended March 31, 2026: (3,135) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q1-investments
+  period: 2026Q1
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 11.177
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000044 Ex. 99.1 (cdns04272026ex9901.htm), Net Income Reconciliation, three months ended March 31, 2026: (11,177) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q2-acq-costs
+  period: 2026Q2
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -32.823
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000089 Ex. 99.1 (cdns07272026ex9901.htm), Net Income Reconciliation, three months ended June 30, 2026: 32,823 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q2-restructuring
+  period: 2026Q2
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: 0.352
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000089 Ex. 99.1 (cdns07272026ex9901.htm), Net Income Reconciliation, three months ended June 30, 2026: (352) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q2-nqdc-expense
+  period: 2026Q2
+  item: "Non-qualified deferred compensation expenses"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: -11.43
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000089 Ex. 99.1 (cdns07272026ex9901.htm), Net Income Reconciliation, three months ended June 30, 2026: 11,430 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q2-investments
+  period: 2026Q2
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 83.496
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000089 Ex. 99.1 (cdns07272026ex9901.htm), Net Income Reconciliation, three months ended June 30, 2026: (83,496) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q3-acq-costs
+  period: 2026Q3
+  item: "Acquisition and integration-related costs"
+  label: Acquisition and integration costs
+  amount_pretax_musd: -25.031
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000116 Ex. 99.1 (cdns10262026ex9901.htm), Net Income Reconciliation, three months ended September 30, 2026: 25,031 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q3-restructuring
+  period: 2026Q3
+  item: "Restructuring"
+  label: Restructuring
+  amount_pretax_musd: -42.159
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000116 Ex. 99.1 (cdns10262026ex9901.htm), Net Income Reconciliation, three months ended September 30, 2026: 42,159 thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q3-nqdc-expense
+  period: 2026Q3
+  item: "Non-qualified deferred compensation expenses (credits)"
+  label: Deferred compensation plan expense
+  amount_pretax_musd: 0.042
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000116 Ex. 99.1 (cdns10262026ex9901.htm), Net Income Reconciliation, three months ended September 30, 2026: (42) thousand"
+  decided: 2026-12-07
+  tags: [filed]
+- id: cdns-2026q3-investments
+  period: 2026Q3
+  item: "Other income or expense related to investments, divestitures and non-qualified deferred compensation plan assets"
+  label: Investment, divestiture and deferred-compensation asset gains
+  amount_pretax_musd: 2.886
+  tax_rate: 0.165           # CFO commentary: 'Non-GAAP Tax Rate 16.5%' for 2026
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000813672-26-000116 Ex. 99.1 (cdns10262026ex9901.htm), Net Income Reconciliation, three months ended September 30, 2026: (2,886) thousand"
+  decided: 2026-12-07
+  tags: [filed]

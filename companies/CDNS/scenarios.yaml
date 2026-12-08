@@ -1,0 +1,50 @@
+# Phase 4 valuation inputs (judgment), from Lue's CDNS Phases 1-4 + 3.5 report, full rerun
+# (Dec 7, 2026). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Only what the report states is entered. FY2031 owner EPS per case, correlated scenarios
+# with sources and uses to FY2032 (report 2.5); weights 20 / 55 / 25 (report 3.1). Exit 25x
+# for every case: the lowest of the 10-year median (~47x, second carry, not usable), the 25x
+# cap and the current multiple (44.5x TTM at $290.14); the 20x dead-anchor cap does not apply
+# yet (one deceleration so far). Owner EPS in the report is non-GAAP EPS - after-tax SBC at
+# Cadence's 16.5% non-GAAP rate; the terminal's owner EPS keeps the GAAP tax charge and is
+# lower (TTM $5.96 vs $6.52; 05).
+as_of: 2026-12-07
+entry_price: 290.14           # [L] the report's price of record, Mon Dec 7 close (Finviz)
+treasury_10y: null            # null -> FRED DGS10 on as_of (the report: ~5.05% [news])
+base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 5.96             # [derived] TTM owner EPS (Nov 14) to 2026Q3, from the filings ($5.956)
+  source: "[derived] terminal owner_eps_full, four quarters to 2026Q3 ($1.558 + $1.459 + $1.452 + $1.487); the report carries ~$6.52 (non-GAAP at 16.5% tax). The report's gate and growth use FY2027 owner EPS $7.87, which the engine's TTM base does not: its owner P/E and FY0->FY31 CAGR differ from the report's on purpose (05)."
+rules:
+  exit_multiples: [20, 22, 25]   # the report's grid (3.1)
+  own_history_cap: null       # [cf] ~47x, second carry, not used (the report)
+  dead_anchor_cap: 20         # applies only while trend tripwire A is met (the report: not yet)
+  re_rating_test: 22          # the report's re-rating test (3.1: base at 22x = 0.9%)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: bear
+    label: Bear
+    probability: 0.20
+    exit_multiple: 25
+    fy_end_owner_eps: 10.69    # [L] report 2.5: revenue 11% -> 7%, margin flat 45%, SBC 9.2% -> 10%
+    source: "[L] CDNS Phases 1-4 + 3.5 report, Dec 7 2026, 2.5 (correlated scenarios, sources and uses)"
+  - id: base
+    label: Base
+    probability: 0.55
+    exit_multiple: 25
+    fy_end_owner_eps: 13.83    # [L] report 2.5: 14/13/12/11/10%, margin 45.6% -> 47.6%, SBC 8.9%
+    source: "[L] CDNS Phases 1-4 + 3.5 report, Dec 7 2026, 2.5 and 3.1 (15% entry ~$172)"
+  - id: bull
+    label: Bull
+    probability: 0.25
+    exit_multiple: 25
+    fy_end_owner_eps: 16.21    # [L] report 2.5: 15% -> 12%, margin 46% -> 50%, SBC 8.7% -> 8.0%
+    source: "[L] CDNS Phases 1-4 + 3.5 report, Dec 7 2026, 2.5"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]

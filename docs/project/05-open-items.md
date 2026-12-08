@@ -70,6 +70,19 @@ Lue reopens them:
 - **MSFT scenario base** (decision 100): `base.owner_eps` $17.23 is the old owner EPS (Nov 14)
   line, which deducted SBC twice; the corrected TTM to FY2027 Q1 is about $18.59. Lue's FY31
   path ($33.83) was built on the same old basis: restate both together (never one alone).
+- **CDNS** (added Dec 8):
+  - Owner EPS tax basis (Lue): the terminal keeps the GAAP tax charge (~27% effective) and
+    taxes one-offs and amortization at 16.5%; Lue's definition taxes all non-GAAP income at
+    Cadence's 16.5%. TTM $5.96 vs $6.52; returns and the 15% entry are unaffected (FY31 EPS
+    is his input), the owner P/E (48.7x vs 44.5x) and the EPS charts are.
+  - Operations charts: proposal waiting for Lue's OK (product groups, China, geography, RPO,
+    revenue timing, inventory, cash taxes, SBC and shares).
+  - One-offs before FY2024 are as reported (as SNPS); Q4 2019 includes a one-time tax
+    benefit (net income $659.7M), so owner EPS that quarter is $2.64.
+  - Debt excludes the revolver ($150M drawn at Sept 30, 2026, LinesOfCreditCurrent).
+  - Amortization blank 2017 Q1-2018 Q2 (the cost-of-revenue line is not tagged then), so
+    owner EPS is blank for those quarters.
+  - The gate / owner P/E use the TTM base (as SNPS); the report uses FY2027 owner EPS $7.87.
 - **SNPS**: `scenarios.yaml` is provisional (Dec 7 report); Lue updates it after the Dec 8
   print. The gate and owner P/E use the TTM base ($9.82, 40.7x) where the report uses FY2027
   owner EPS $14.92 (26.8x): the engine has one FY0 for both the IRR and the gate; a forward
