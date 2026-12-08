@@ -75,6 +75,10 @@ jobs:
             t=$(basename "$dir")
             [ -f "$dir/company.yaml" ] || continue
             uv run terminal fetch "$t" --refresh || status=1
+            # Archive before the build: company concepts (snps:...) are read from the
+            # archived filings, so a new 10-Q (or a newly released company) is built the
+            # same night. Only new filings are downloaded.
+            uv run terminal archive "$t" || status=1
             uv run terminal build "$t" || status=1
           done
           uv run terminal update || status=1

@@ -87,7 +87,7 @@ hosted site from `main` every night at 04:59 UTC (8:59 PM Pacific standard time,
 daylight time; GitHub may start it some minutes late), so the PC can be off. Steps: check
 out `main`, and `publisher` alone (depth 1) into `data/publish`; `uv sync --frozen`;
 restore `data/terminal.db` and `data/cache/` from the Actions cache; for each company
-`fetch --refresh` and `build` (new 10-Q / 10-K numbers arrive by themselves), then
+`fetch --refresh`, `archive` (new filings only; before the build, because company concepts such as `snps:` amortization are read from the archive) and `build` (new 10-Q / 10-K numbers arrive by themselves), then
 `update`, then `publish`; save the cache. With no cache (first run, or 7 days without a
 run) the same steps rebuild everything from SEC, Tiingo and FRED. A failing check still
 publishes (failing values are held back) and marks the run failed. The job sees only what
