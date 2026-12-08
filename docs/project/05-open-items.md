@@ -70,8 +70,7 @@ Lue reopens them:
 - **MSFT scenario base** (decision 100): `base.owner_eps` $17.23 is the old owner EPS (Nov 14)
   line, which deducted SBC twice; the corrected TTM to FY2027 Q1 is about $18.59. Lue's FY31
   path ($33.83) was built on the same old basis: restate both together (never one alone).
-- **SNPS**: `scenarios.yaml` after the Dec 8 print (Lue; no guide-miss case); Qualtrim
-  cross-check; whether time-based revenue holds any Ansys (its growth stays blocked across
+- **SNPS**: `scenarios.yaml` after the Dec 8 print (Lue; no guide-miss case); whether time-based revenue holds any Ansys (its growth stays blocked across
   the acquisition until the 10-K says); Q3 FY2026 buyback price (~$735) reflects the $1B
   ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table needs an
   `IFNULL(start, '')` key like `facts`, because NULL-start instant rows duplicate on every

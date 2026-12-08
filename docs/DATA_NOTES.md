@@ -192,3 +192,12 @@ section.
 - **Volume**: 1934 of 1992 sessions agree within 0.5%; the rest differ by up to ~13%
   (e.g. 2020-01-21: 143.5M vs 127.1M). Vendors count consolidated volume differently;
   report only.
+
+## SNPS: Qualtrim and the capex vintage (2026-12-07)
+
+- Qualtrim joins Synopsys's first-filed and restated figures in FY2023 (Q1 as first filed,
+  incl. Software Integrity; Q4 = first-filed year minus restated nine months). The terminal
+  keeps them apart (decision 99); compare FY2023 only on one basis.
+- FY2024 capex: $123,161k in the FY2024 10-K, $139.5M in the FY2025 10-K (latest, used);
+  Q4 FY2024 capex is therefore $20.7M, not $4.4M. The filings do not explain the change.
+- Q1 FY2019 diluted EPS is $1.01 as filed (twice); Qualtrim shows $0.82.

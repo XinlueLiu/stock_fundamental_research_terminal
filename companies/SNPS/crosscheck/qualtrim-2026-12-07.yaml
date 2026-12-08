@@ -1,0 +1,101 @@
+# Cross-check values read from Qualtrim Insights for SNPS, in Lue's own browser session
+# (read only; at Lue's request, 2026-12-07). The values are the chart data the page itself
+# loads (its chart-flex and kpi-charts-flexible endpoints), read in the page. Qualtrim labels
+# quarters by period end date; Synopsys's fiscal year ends Oct 31 (Jan 31 = Q1). Values in
+# $ millions to 0.1 (EPS in $; backlog in $ billions as Qualtrim shows it). A cross-check only:
+# no number in the terminal is taken from here. Fields as in companies/NFLX/crosscheck.
+#
+# Known differences in definition (decision 99): Qualtrim joins the two accounting bases. Its
+# FY2023 Q1 is as first filed (incl. Software Integrity, $1,361.3M) and its Q4 is the first-
+# filed year minus the restated nine months ($1,599.1M); ours are on the restated basis
+# ($1,233.5M derived; $1,467.4M). The same for FY2023 Q1 / Q4 net income, R&D and SG&A, and
+# FY2023 Q4 EPS. Before FY2023 both are as first filed and match.
+#
+# Result on 2026-12-07 (FY2017 Q1 to FY2026 Q3): net income 39/39, SBC 12/12, EDA 11/11,
+# Design IP 11/11, time-based 11/11, up-front 11/11, maintenance and service 11/11, China
+# 11/11, backlog 11/11; revenue, R&D and SG&A 37/39 (the two FY2023 basis quarters); EPS
+# 37/39 (FY2023 Q4 basis; FY2019 Q1 is Qualtrim's error, see eps_diluted); FCF and FCF - SBC
+# 11/12 (FY2024 capex vintage); Ansys 4/5 (rounding); buybacks match where we have a value.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/SNPS
+read_on: 2026-12-07
+display_decimals: 1
+series:
+  revenue:
+    definition: "FY2023 Q1 and Q4: Qualtrim joins the first-filed and restated bases; ours are restated (decision 99)"
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2017Q1: 652.8, 2017Q2: 680.1, 2017Q3: 695.4, 2017Q4: 696.6, 2018Q1: 769.4, 2018Q2: 776.8, 2018Q3: 779.7, 2018Q4: 795.1, 2019Q1: 820.4, 2019Q2: 836.2, 2019Q3: 853.0, 2019Q4: 851.1, 2020Q1: 834.4, 2020Q2: 861.3, 2020Q3: 964.1, 2020Q4: 1025.4, 2021Q1: 970.3, 2021Q2: 1024.3, 2021Q3: 1057.1, 2021Q4: 1152.4, 2022Q1: 1270.3, 2022Q2: 1279.2, 2022Q3: 1247.8, 2022Q4: 1284.3, 2023Q1: 1361.3, 2023Q2: 1262.7, 2023Q3: 1354.4, 2023Q4: 1599.1, 2024Q1: 1511.0, 2024Q2: 1454.7, 2024Q3: 1525.7, 2024Q4: 1636.0, 2025Q1: 1455.3, 2025Q2: 1604.3, 2025Q3: 1739.7, 2025Q4: 2254.9, 2026Q1: 2408.8, 2026Q2: 2276.0, 2026Q3: 2476.8}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    values: {2017Q1: 86.6, 2017Q2: 53.3, 2017Q3: 116.8, 2017Q4: -120.1, 2018Q1: -3.7, 2018Q2: 102.5, 2018Q3: 79.4, 2018Q4: 254.3, 2019Q1: 153.5, 2019Q2: 118.2, 2019Q3: 99.9, 2019Q4: 160.7, 2020Q1: 104.1, 2020Q2: 109.9, 2020Q3: 252.9, 2020Q4: 197.5, 2021Q1: 162.3, 2021Q2: 195.1, 2021Q3: 198.6, 2021Q4: 201.4, 2022Q1: 313.7, 2022Q2: 294.8, 2022Q3: 222.6, 2022Q4: 153.5, 2023Q1: 271.5, 2023Q2: 272.9, 2023Q3: 336.3, 2023Q4: 349.2, 2024Q1: 449.1, 2024Q2: 292.1, 2024Q3: 408.1, 2024Q4: 1114.1, 2025Q1: 295.7, 2025Q2: 345.3, 2025Q3: 242.5, 2025Q4: 448.7, 2026Q1: 65.0, 2026Q2: 17.1, 2026Q3: 545.8}
+  eps_diluted:
+    note: >-
+      2019Q1: Qualtrim 0.82; Synopsys filed $1.01 (10-Q 0000883241-19-000008 and again
+      0000883241-20-000006; net income $153.5M / 152.7M diluted shares), ours 1.01. FY2023 Q4
+      as for revenue. 2023Q1: ours blank (no three-month EPS on the restated basis).
+    ours: quarters.eps_diluted
+    scale: 1
+    values: {2017Q1: 0.56, 2017Q2: 0.34, 2017Q3: 0.75, 2017Q4: -0.8, 2018Q1: -0.0247, 2018Q2: 0.67, 2018Q3: 0.52, 2018Q4: 1.66, 2019Q1: 0.82, 2019Q2: 0.77, 2019Q3: 0.65, 2019Q4: 1.04, 2020Q1: 0.67, 2020Q2: 0.71, 2020Q3: 1.62, 2020Q4: 1.26, 2021Q1: 1.03, 2021Q2: 1.24, 2021Q3: 1.27, 2021Q4: 1.28, 2022Q1: 1.99, 2022Q2: 1.89, 2022Q3: 1.43, 2022Q4: 0.99, 2023Q1: 1.75, 2023Q2: 1.76, 2023Q3: 2.17, 2023Q4: 2.26, 2024Q1: 2.89, 2024Q2: 1.88, 2024Q3: 2.61, 2024Q4: 7.14, 2025Q1: 1.89, 2025Q2: 2.24, 2025Q3: 1.5, 2025Q4: 2.39, 2026Q1: 0.34, 2026Q2: 0.089, 2026Q3: 2.84}
+  tech_dev:
+    definition: "FY2023 Q1 and Q4: Qualtrim joins the first-filed and restated bases; ours are restated (decision 99)"
+    ours: quarters.tech_dev
+    scale: 1e6
+    values: {2017Q1: 212.6, 2017Q2: 223.0, 2017Q3: 228.7, 2017Q4: 244.5, 2018Q1: 264.4, 2018Q2: 252.1, 2018Q3: 277.4, 2018Q4: 290.9, 2019Q1: 271.3, 2019Q2: 290.3, 2019Q3: 284.8, 2019Q4: 290.5, 2020Q1: 314.3, 2020Q2: 302.6, 2020Q3: 322.6, 2020Q4: 339.6, 2021Q1: 357.5, 2021Q2: 362.3, 2021Q3: 371.1, 2021Q4: 413.9, 2022Q1: 384.0, 2022Q2: 390.0, 2022Q3: 444.8, 2022Q4: 461.6, 2023Q1: 465.3, 2023Q2: 460.5, 2023Q3: 484.5, 2023Q4: 488.5, 2024Q1: 525.5, 2024Q2: 493.1, 2024Q3: 508.9, 2024Q4: 554.8, 2025Q1: 553.2, 2025Q2: 554.0, 2025Q3: 625.3, 2025Q4: 746.8, 2026Q1: 715.0, 2026Q2: 700.1, 2026Q3: 719.7}
+  sga:
+    definition: "FY2023 Q1 and Q4: Qualtrim joins the first-filed and restated bases; ours are restated (decision 99)"
+    ours: quarters.marketing+quarters.g_and_a
+    scale: 1e6
+    values: {2017Q1: 167.4, 2017Q2: 220.6, 2017Q3: 177.8, 2017Q4: 180.2, 2018Q1: 206.9, 2018Q2: 206.0, 2018Q3: 242.3, 2018Q4: 230.4, 2019Q1: 198.0, 2019Q2: 215.0, 2019Q3: 224.5, 2019Q4: 224.6, 2020Q1: 221.2, 2020Q2: 208.1, 2020Q3: 230.0, 2020Q4: 256.3, 2021Q1: 248.1, 2021Q2: 245.4, 2021Q3: 255.3, 2021Q4: 287.4, 2022Q1: 261.5, 2022Q2: 265.5, 2022Q3: 290.7, 2022Q4: 315.9, 2023Q1: 308.1, 2023Q2: 265.3, 2023Q3: 285.5, 2023Q4: 341.1, 2024Q1: 350.1, 2024Q2: 324.5, 2024Q3: 361.9, 2024Q4: 391.3, 2025Q1: 376.3, 2025Q2: 351.5, 2025Q3: 540.0, 2025Q4: 576.0, 2026Q1: 579.1, 2026Q2: 554.4, 2026Q3: 562.9}
+  fcf:
+    definition: "FY2024 Q4: FY2024 capex is $123.2M in the FY2024 10-K and $139.5M in the FY2025 10-K; ours uses the latest filing, Qualtrim the earlier one ($16.3M)"
+    ours: quarters.fcf
+    scale: 1e6
+    values: {2023Q4: 273.0, 2024Q1: -128.2, 2024Q2: 438.2, 2024Q3: 415.4, 2024Q4: 558.4, 2025Q1: -108.2, 2025Q2: 219.8, 2025Q3: 632.4, 2025Q4: 605.2, 2026Q1: 821.5, 2026Q2: 574.7, 2026Q3: 746.3}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2023Q4: 141.3, 2024Q1: 180.7, 2024Q2: 177.8, 2024Q3: 181.5, 2024Q4: 152.3, 2025Q1: 186.5, 2025Q2: 201.7, 2025Q3: 267.7, 2025Q4: 237.4, 2026Q1: 258.7, 2026Q2: 222.3, 2026Q3: 231.6}
+  fcf_ex_sbc:
+    definition: "FY2024 Q4: FY2024 capex is $123.2M in the FY2024 10-K and $139.5M in the FY2025 10-K; ours uses the latest filing, Qualtrim the earlier one ($16.3M)"
+    ours: quarters.fcf_ex_sbc
+    scale: 1e6
+    values: {2023Q4: 131.6, 2024Q1: -308.8, 2024Q2: 260.4, 2024Q3: 233.9, 2024Q4: 406.1, 2025Q1: -294.6, 2025Q2: 18.1, 2025Q3: 364.6, 2025Q4: 367.8, 2026Q1: 562.8, 2026Q2: 352.4, 2026Q3: 514.7}
+  buybacks:
+    note: "Ours is blank in quarters Synopsys bought back nothing and tagged no figure; Qualtrim shows 0"
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2023Q4: 300.0, 2024Q1: 0.0, 2024Q2: 0.0, 2024Q3: 0.0, 2024Q4: 0.0, 2025Q1: 0.0, 2025Q2: 0.0, 2025Q3: 0.0, 2025Q4: 0.0, 2026Q1: 0.0, 2026Q2: 262.5, 2026Q3: 37.5}
+  eda_revenue:
+    ours: filing_kpis.eda_revenue
+    scale: 1e6
+    values: {2024Q1: 970.7, 2024Q2: 1007.7, 2024Q3: 1020.1, 2024Q4: 1073.0, 2025Q1: 978.7, 2025Q2: 1073.1, 2025Q3: 1182.6, 2025Q4: 1135.4, 2026Q1: 1098.8, 2026Q2: 1162.4, 2026Q3: 1282.5}
+  design_ip_revenue:
+    ours: filing_kpis.design_ip_revenue
+    scale: 1e6
+    values: {2024Q1: 525.7, 2024Q2: 399.8, 2024Q3: 463.1, 2024Q4: 517.8, 2025Q1: 435.1, 2025Q2: 482.0, 2025Q3: 427.6, 2025Q4: 407.1, 2026Q1: 407.0, 2026Q2: 454.2, 2026Q3: 473.8}
+  ansys_revenue:
+    note: "2025Q4: ours is the year minus nine months of shares filed to 0.1 point (+-$6M); Qualtrim 667.7 vs ours 663.6 is within that"
+    ours: filing_kpis.ansys_revenue
+    scale: 1e6
+    values: {2025Q3: 88.9, 2025Q4: 667.7, 2026Q1: 885.6, 2026Q2: 652.4, 2026Q3: 711.1}
+  time_based_revenue:
+    ours: filing_kpis.time_based_revenue
+    scale: 1e6
+    values: {2024Q1: 805.1, 2024Q2: 781.7, 2024Q3: 803.1, 2024Q4: 834.4, 2025Q1: 828.2, 2025Q2: 828.3, 2025Q3: 892.4, 2025Q4: 940.7, 2026Q1: 951.5, 2026Q2: 945.6, 2026Q3: 1002.8}
+  upfront_revenue:
+    ours: filing_kpis.upfront_revenue
+    scale: 1e6
+    values: {2024Q1: 442.4, 2024Q2: 396.4, 2024Q3: 442.5, 2024Q4: 520.9, 2025Q1: 368.1, 2025Q2: 510.7, 2025Q3: 516.4, 2025Q4: 615.4, 2026Q1: 741.5, 2026Q2: 546.3, 2026Q3: 665.2}
+  maintenance_service_revenue:
+    ours: filing_kpis.maintenance_service_revenue
+    scale: 1e6
+    values: {2024Q1: 263.6, 2024Q2: 276.6, 2024Q3: 280.1, 2024Q4: 280.7, 2025Q1: 259.0, 2025Q2: 265.3, 2025Q3: 331.0, 2025Q4: 698.8, 2026Q1: 715.7, 2026Q2: 784.1, 2026Q3: 808.8}
+  china_revenue:
+    ours: filing_kpis.china_revenue
+    scale: 1e6
+    values: {2024Q1: 241.1, 2024Q2: 221.8, 2024Q3: 266.7, 2024Q4: 259.9, 2025Q1: 173.9, 2025Q2: 157.5, 2025Q3: 247.3, 2025Q4: 235.6, 2026Q1: 211.1, 2026Q2: 240.4, 2026Q3: 255.5}
+  backlog:
+    ours: filing_kpis.backlog
+    scale: 1e9
+    values: {2024Q1: 8.2, 2024Q2: 7.9, 2024Q3: 7.9, 2024Q4: 8.1, 2025Q1: 7.7, 2025Q2: 8.1, 2025Q3: 10.1, 2025Q4: 11.4, 2026Q1: 11.3, 2026Q2: 11.0, 2026Q3: 10.9}

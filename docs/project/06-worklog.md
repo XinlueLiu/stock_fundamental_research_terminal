@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: SNPS cross-checked against Qualtrim (`v0.4`)
+
+- Asked (Lue): continue (the Qualtrim cross-check after the build).
+- Done: companies/SNPS/crosscheck/qualtrim-2026-12-07.yaml, read only in Lue's session (the
+  chart data the page loads), 17 series FY2017 Q1 to FY2026 Q3; `terminal verify SNPS` 10
+  pass, 22 flag, 0 fail.
+- Result: net income 39/39, SBC 12/12, EDA, Design IP, time-based, up-front, maintenance,
+  China and backlog 11/11 each. Explained differences: Qualtrim joins the two accounting
+  bases in FY2023 (Q1 first filed $1,361.3M vs our restated $1,233.5M; Q4 $1,599.1M vs
+  $1,467.4M; same for R&D, SG&A, EPS); FY2019 Q1 EPS is Qualtrim's error (filed $1.01 twice,
+  theirs $0.82); FY2024 Q4 FCF uses the FY2024 10-K capex ($123.2M) where the FY2025 10-K
+  says $139.5M (ours, latest); Ansys FY2025 Q4 within share rounding; buybacks blank where
+  nothing was bought.
+
 ## 2026-12-07: SNPS one-offs, owner EPS without a second SBC deduction, Operations (`v0.4`)
 
 - Asked (Lue): SNPS has nothing to exclude like MSFT / NFLX? Then: use Synopsys's own tax
