@@ -8,12 +8,13 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 
 | Branch | Role | State |
 |---|---|---|
-| `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.4`'s `06b1b24` on 2026-12-08 (MSFT, SNPS, CDNS; basis breaks, owner EPS without the double SBC, the adding-a-company method; decisions 86-104) |
+| `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.5`'s `cc3d23a` on 2026-12-08 (SNPS rounding tolerances so the nightly run is green; explore on DeepSeek) |
 | `v0.1` | release 0.1, kept | everything through the framework gaps (`d1eb3c0`) |
 | `v0.2` | release 0.2, kept | = `main`: site work, log axis, hosted copy (`a7dbf46`) |
 | `v0.3` | release 0.3, kept | = `main` plus one docs commit (`79055bc`) |
 | `v0.4` | release 0.4, kept | = `main` plus one docs commit: MSFT, SNPS, CDNS and the framework for adding companies |
-| `v0.5` | development: **all new work goes here** | branched from `v0.4` on 2026-12-08 |
+| `v0.5` | release 0.5, kept | = `main` plus one docs commit |
+| `v0.6` | development: **all new work goes here** | branched from `v0.5` on 2026-12-08 |
 | `publisher` | built site only (orphan, one commit), served by Cloudflare Pages | force-pushed nightly by `terminal publish` (decision 66); never merge or branch from it |
 
 Release step (Lue decides when): fast-forward `main` to the development branch (e.g.

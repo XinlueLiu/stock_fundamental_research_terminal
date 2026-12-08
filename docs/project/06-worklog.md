@@ -3,6 +3,11 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: release 0.5 (`v0.5` -> `main`)
+
+- Asked (Lue): release v0.5 (the SNPS rounding fix, so the nightly run is green).
+- Done: `main` fast-forwarded to `cc3d23a`; `v0.6` branched for new work.
+
 ## 2026-12-08: first nightly run with four companies; SNPS rounding tolerances (`v0.5`)
 
 - Seen (Lue): the first run after release 0.4 took ~8 minutes and ended red. Site published
