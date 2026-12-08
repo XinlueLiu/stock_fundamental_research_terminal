@@ -4,9 +4,10 @@
   "default_agent": "lead",
   "agents": {
     // Built-in read-only searcher. Without a model it inherits the parent's (Opus), so
-    // every lookup would cost Opus turns; hy4 is fast and cannot break anything here.
+    // every lookup would cost Opus turns; the coder's DeepSeek model is cheap and read-only
+    // here (Lue, Dec 8: DeepSeek over hy4).
     "explore": {
-      "model": "opencode/hy4-flash-free#high",
+      "model": "opencode/deepseek-v4.1-flash-free#high",
     },
   },
 }
