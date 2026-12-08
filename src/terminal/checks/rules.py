@@ -15,7 +15,7 @@ import yaml
 
 from terminal.judgment.adjustments import DEPENDS_ON
 from terminal.metrics.series import Store, ttm
-from terminal.normalize.concepts import FILED_METRICS
+from terminal.normalize.concepts import FILED_METRICS, candidates_for
 
 USD_1M = 1_000_000.0
 EPS_TOL = 0.01
@@ -34,11 +34,14 @@ class CheckResult:
 
 
 def _q(conn, ticker, view="reported", ptype=None):
-    sql = """SELECT metric, fiscal_period, period_type, value, status, alt_value,
-                    alt_original_ok, start, "end" FROM quarters WHERE ticker=? AND view=?"""
+    sql = """SELECT q.metric, q.fiscal_period, q.period_type, q.value, q.status, q.alt_value,
+                    q.alt_original_ok, q.start, q."end", p.basis
+             FROM quarters q LEFT JOIN periods p
+               ON p.ticker = q.ticker AND p.fiscal_period = q.fiscal_period
+             WHERE q.ticker=? AND q.view=?"""
     args = [ticker, view]
     if ptype:
-        sql += " AND period_type=?"
+        sql += " AND q.period_type=?"
         args.append(ptype)
     return {(r["fiscal_period"], r["metric"]): r for r in conn.execute(sql, args)}
 
@@ -61,6 +64,21 @@ def quarter_sum(
             qs = [rows.get((f"{y}Q{i}", m)) for i in range(1, 5)]
             if all(r is None or r["value"] is None for r in [total, *qs]):
                 continue  # not reported by this company (e.g. no dividends)
+            qb = sorted({q["basis"] or "as_first_filed" for q in qs if q is not None})
+            fb = total["basis"] or "as_first_filed" if total is not None else None
+            if total is not None and (len(qb) > 1 or (qb and fb not in qb)):
+                out.append(
+                    CheckResult(
+                        "quarter_sum",
+                        m,
+                        fy,
+                        None,
+                        None,
+                        "flag",
+                        f"skipped: basis break (FY {fb}, quarters {', '.join(qb)})",
+                    )
+                )
+                continue
             if (
                 total is None
                 or total["value"] is None
@@ -92,6 +110,70 @@ def quarter_sum(
                     s,
                     "pass" if ok else "fail",
                     f"Q1+Q2+Q3+Q4 vs fiscal-year value, {why}",
+                )
+            )
+    return out
+
+
+def restatement_bridge(
+    conn: sqlite3.Connection, ticker: str, bases, tol: float = USD_1M
+) -> list[CheckResult]:
+    """For each company.yaml bridge line: the first-filed fiscal-year value minus the
+    restated one should equal the divested business's own figure (e.g. SIG revenue in the
+    discontinued-operations note). Pass/fail, citing the note."""
+    out = []
+    for r in bases.restatements if bases else []:
+        for b in r.bridge:
+            p = conn.execute(
+                """SELECT start, "end" FROM periods
+                   WHERE ticker=? AND fiscal_period=? AND period_type='FY'""",
+                (ticker, b.period),
+            ).fetchone()
+            restated = conn.execute(
+                """SELECT value FROM quarters WHERE ticker=? AND metric=? AND view='reported'
+                   AND fiscal_period=? AND period_type='FY'""",
+                (ticker, b.metric, b.period),
+            ).fetchone()
+            first = None
+            if p:
+                cands = candidates_for(b.metric, {})
+                for c in cands:
+                    row = conn.execute(
+                        """SELECT value FROM facts
+                           WHERE ticker=? AND concept=? AND start=? AND "end"=?
+                             AND is_original=1""",
+                        (ticker, c, p["start"], p["end"]),
+                    ).fetchone()
+                    if row:
+                        first = row["value"]
+                        break
+            if first is None or restated is None or restated["value"] is None:
+                out.append(
+                    CheckResult(
+                        "restatement_bridge",
+                        b.metric,
+                        b.period,
+                        None,
+                        None,
+                        "fail",
+                        f"first-filed or restated value missing; expected {b.usd / 1e6:,.3f}M "
+                        f"from {b.source}",
+                    )
+                )
+                continue
+            diff = first - restated["value"]
+            ok = abs(diff - b.usd) <= tol
+            out.append(
+                CheckResult(
+                    "restatement_bridge",
+                    b.metric,
+                    b.period,
+                    b.usd,
+                    diff,
+                    "pass" if ok else "fail",
+                    f"first filed {first / 1e6:,.3f}M - restated "
+                    f"{restated['value'] / 1e6:,.3f}M = {diff / 1e6:,.3f}M; {b.source}; "
+                    f"tolerance ${tol / 1e6:,.0f}M",
                 )
             )
     return out
@@ -374,6 +456,7 @@ def run_all(
     ticker: str,
     gold: dict | None,
     rounding: dict[str, dict] | None = None,
+    bases=None,
 ) -> list[CheckResult]:
     results = (
         quarter_sum(conn, ticker, rounding)
@@ -382,6 +465,7 @@ def run_all(
         + eps_rebuild(conn, ticker)
         + split_continuity(conn, ticker)
         + restatements(conn, ticker)
+        + restatement_bridge(conn, ticker, bases)
     )
     if gold:
         results += golden(conn, ticker, gold)

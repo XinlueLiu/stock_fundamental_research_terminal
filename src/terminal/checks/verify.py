@@ -47,7 +47,8 @@ def _quarters(conn, ticker, metric):
     return {
         r["fiscal_period"]: r
         for r in conn.execute(
-            """SELECT q.fiscal_period, q.value, q.start, q."end", p.filing_accn, p.filed
+            """SELECT q.fiscal_period, q.value, q.start, q."end", p.filing_accn, p.filed,
+                      p.basis
                FROM quarters q JOIN periods p
                ON p.ticker=q.ticker AND p.fiscal_period=q.fiscal_period
                WHERE q.ticker=? AND q.metric=? AND q.view='reported' AND q.period_type='Q'
@@ -58,11 +59,15 @@ def _quarters(conn, ticker, metric):
 
 
 def filing_tieout(
-    conn: sqlite3.Connection, cache_dir: Path, ticker: str, cik: str, splits=None
+    conn: sqlite3.Connection, cache_dir: Path, ticker: str, cik: str, splits=None, bases=None
 ) -> list[CheckResult]:
     """Each quarter's value vs the filing that first reported it. Per-share values and share
     counts are on the split-adjusted basis in our store, so a filing's EPS is divided by
-    `splits(filed)`: the product of the split ratios effective after that filing date."""
+    `splits(filed)`: the product of the split ratios effective after that filing date.
+
+    A period on a restated basis whose first filing predates the restatement has no
+    three-month value on that basis in any filing (the restating 10-Q reports the half-year
+    and Q2, not Q1). Those quarters are flagged as skipped, not failed."""
     from terminal.sec.archive import path_of
     from terminal.sec.xbrl import parse_instance, precision
 
@@ -75,6 +80,7 @@ def filing_tieout(
     )
     inst = {r["accession"]: path_of(cache_dir, cik, r["accession"], r["doc"]) for r in rows}
     filed_of = {r["accession"]: r["filed"] for r in rows}
+    first_filing = {r.id: r.first_filing.isoformat() for r in (bases.restatements if bases else [])}
     cache: dict[str, dict] = {}
 
     def facts(acc):
@@ -95,7 +101,7 @@ def filing_tieout(
 
     from datetime import date
 
-    out, n_pass, n_restated, missing = [], 0, 0, 0
+    out, flags, n_pass, n_restated, n_skipped, missing = [], [], 0, 0, 0, 0
     for metric, (concept, kind) in TIEOUT.items():
         tol = {"rel_tol": REL_TOL, "abs_tol": 0.006 if metric == "eps_diluted" else 0.5}
         for fp, r in _quarters(conn, ticker, metric).items():
@@ -121,14 +127,33 @@ def filing_tieout(
             if math.isclose(r["value"], want, **tol):
                 n_pass += 1
                 continue
-            # ours follows the latest filing; a later 10-Q / 10-K may have restated it
+            # ours follows the latest filing; a later 10-Q / 10-K may have restated it.
+            # For a restated period only filings on/after the restatement are on that basis.
+            ff = first_filing.get(r["basis"] or "as_first_filed")
             newer = [
                 (a, v)
                 for a in later
-                if filed_of.get(a, "") > r["filed"] and (v := value_in(a)) is not None
+                if filed_of.get(a, "") > r["filed"]
+                and (ff is None or filed_of.get(a, "") >= ff)
+                and (v := value_in(a)) is not None
             ]
             if newer and math.isclose(r["value"], newer[-1][1], **tol):
                 n_restated += 1
+                continue
+            if ff is not None and filed_of.get(acc, "") < ff:
+                n_skipped += 1
+                flags.append(
+                    CheckResult(
+                        "verify_filing",
+                        metric,
+                        fp,
+                        want,
+                        r["value"],
+                        "flag",
+                        f"skipped: restated basis ({r['basis']}), no filing on or after "
+                        f"{ff} reports this three-month value",
+                    )
+                )
                 continue
             out.append(
                 CheckResult(
@@ -149,6 +174,11 @@ def filing_tieout(
             f"; {n_restated} match a later filing that restated or reclassified them "
             "(ours uses the latest numbers)"
         )
+    if n_skipped:
+        detail += (
+            f"; {n_skipped} restated quarters have no three-month value in a filing on "
+            "that basis (skipped)"
+        )
     if missing:
         detail += f"; {missing} periods predate the archive"
     out.append(
@@ -162,7 +192,7 @@ def filing_tieout(
             detail,
         )
     )
-    return out
+    return out + flags
 
 
 def identities(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:

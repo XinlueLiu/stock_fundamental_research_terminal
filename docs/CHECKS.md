@@ -8,12 +8,13 @@ shares). A **flag** goes in the report for review and holds nothing.
 
 | Check | Rule | Tolerance | On mismatch |
 | --- | --- | --- | --- |
-| quarter_sum | Q1+Q2+Q3+Q4 equals the fiscal-year value, for every additive flow metric plus FCF and FCF ex-SBC | $1M | fail; flag if a quarter or the FY is missing |
+| quarter_sum | Q1+Q2+Q3+Q4 equals the fiscal-year value, for every additive flow metric plus FCF and FCF ex-SBC | $1M | fail; flag if a quarter or the FY is missing, or "basis break" when the FY and its quarters are on different bases (decision 99) |
 | decumulation | Where a quarter has a tagged 3-month value, the YTD difference for the same quarter equals it | exact (whole dollars) | fail |
 | company_reported_fcf | Computed FCF equals the company's own FCF in `manual_kpis.yaml` | $1M | fail |
 | eps_rebuild | Net income / diluted shares equals the reported diluted EPS, where EPS is filed | $0.01 | fail |
 | split_continuity | (1) quarter-on-quarter diluted and cover-page share counts stay within 0.8x to 1.25x (a missed split shows as ~10x); (2) every fact restated across a split equals the original x ratio | 0.1% (+ half a cent for per-share values, which are re-rounded) | fail |
 | restatement | Same period, different value in a later periodic filing (not explained by a split): both are logged in `restatements`, the latest is used | any change | flag |
+| restatement_bridge | For a `bases.restatements` bridge entry: first-filed value minus the restated value equals the divested amount the filing states (`usd`), for the metric and period given | $1M | fail; flag when the metric/period is missing |
 | golden | Frozen values in `tests/golden/<ticker>.yaml`: OCF, capex, FCF, SBC, FCF ex-SBC, diluted shares, per-share (reported and clean), TTM per-share (convention a, reported and clean), annual FCF, and the accession each quarter is built from | money 0.0005 $M; shares 0.0005 M; per-share 0.00005 | fail; stop and show the raw facts, never tune code to the number |
 
 Market data (Phase 2):
@@ -44,6 +45,14 @@ there, the latest values just mix vintages after a reclassification (pass, with 
 it holds in neither but one of the inputs was restated by a later filing, it is a flag
 (the restatement is logged, and quarter_sum still verifies the quarters against the year).
 Otherwise it fails.
+
+Accounting-basis breaks (decision 99): a period at/after a restatement uses only facts
+filed on/after `first_filing`. Where that leaves no 3-month or stated-rate fact for a
+restated quarter (SNPS 2023Q1 cash flow), decumulation, verify_filing and tax_rate_tieout
+report a **flag**, not a fail: the check has nothing on the new basis to compare. A FY
+whose own value and its quarters are on different bases is a `quarter_sum` flag ("basis
+break"), never a mixed sum. `restatement_bridge` verifies the restatement against the
+amount the filing states.
 
 | verify_prices_marketwatch | Tiingo daily OHLCV (split-adjusted with company.yaml) vs the MarketWatch CSVs in `data/technical/<t>/`: one row for dates (holiday placeholder rows listed, not compared) and one per field. Prices within half a cent (MarketWatch shows cents; differences under a cent from Tiingo's sub-cent prints are counted separately in the detail); volume within `verification.tolerance` (0.5%) | flag only (a [news]-class source); skipped when the folder is empty |
 

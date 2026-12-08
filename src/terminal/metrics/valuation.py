@@ -13,6 +13,7 @@ import sqlite3
 from dataclasses import dataclass, field
 from datetime import date
 
+from terminal.metrics import basis
 from terminal.metrics.series import Store, ttm
 from terminal.prices.store import adjusted, load_treasury
 
@@ -35,6 +36,7 @@ class QuarterBasis:
     fiscal_period: str
     filed: date
     values: dict[str, float | None] = field(default_factory=dict)
+    key: tuple | None = None  # comparability key (metrics/basis.py)
 
 
 def quarter_bases(
@@ -43,6 +45,7 @@ def quarter_bases(
     """`clean` is True/False (clean / reported), or a stored view name such as `x:<id>`."""
     view = clean if isinstance(clean, str) else ("clean" if clean else "reported")
     store = Store(conn, ticker)
+    keys = basis.period_keys(conn, ticker)
     filed = {
         r["fiscal_period"]: date.fromisoformat(r["filed"])
         for r in conn.execute(
@@ -51,7 +54,9 @@ def quarter_bases(
             (ticker,),
         )
     }
-    out: dict[str, QuarterBasis] = {fp: QuarterBasis(fp, f) for fp, f in filed.items()}
+    out: dict[str, QuarterBasis] = {
+        fp: QuarterBasis(fp, f, key=keys.get(fp)) for fp, f in filed.items()
+    }
     for m in TTM_METRICS:
         for p in ttm(store, m, view):
             if p.fiscal_period in out:
@@ -69,6 +74,7 @@ def quarter_bases(
                 and pts[i - 4].value
                 and p.value is not None
                 and pts[i - 4].value > 0
+                and basis.comparable(p.key, pts[i - 4].key)
             ):
                 out[p.fiscal_period].values[f"{m}_yoy_q"] = p.value / pts[i - 4].value - 1
     return sorted(out.values(), key=lambda b: b.filed)

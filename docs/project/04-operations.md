@@ -39,7 +39,7 @@ Other environment variables:
 | `uv run terminal add MSFT` | start a company: drafts `companies/MSFT/company.yaml` from SEC data (CIK, name, fiscal year end) and blank judgment files; never overwrites (decision 86) |
 | `uv run terminal survey MSFT [--match azure]` | every dimensioned or company-specific fact in the archived 10-Q / 10-K XBRL: concept, member, periods and quarters covered, latest value (the raw material for kpis.yaml) |
 | `uv run terminal textscan MSFT '<regex>' [--docs primary] [--anchor ...]` | test a kpis.yaml `text_metrics` pattern against every archived earnings release (or 10-Q / 10-K): the sentence matched in each, or no match |
-| `uv run terminal onboard MSFT` | the onboarding report: XBRL concept used per metric, periods with no value and why, override leads, all checks → `data/reports/MSFT-onboarding-<date>.md` |
+| `uv run terminal onboard MSFT` | the onboarding report: XBRL concept used per metric, periods with no value and why, override leads, `bases` and the restatement bridge, all checks → `data/reports/MSFT-onboarding-<date>.md` |
 | `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, then the technical map and the site (`data/site/index.html`), then the quarterly table |
 | `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, technical map per company, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
 | `uv run terminal fetch NFLX [--refresh]` | SEC companyfacts → cache + facts |
@@ -120,7 +120,7 @@ Unregister-ScheduledTask ResearchTerminalNightly -Confirm:$false     # remove it
 ## Tests and lint
 
 ```powershell
-uv run pytest -q        # 179 tests, all offline (frozen SEC fixtures, synthetic prices)
+uv run pytest -q        # 190 tests, all offline (frozen SEC fixtures, synthetic prices)
 uv run ruff check .
 uv run ruff format --check .
 ```
@@ -155,7 +155,10 @@ with the SEC (non-SEC names such as TCEHY need a manual path, not built yet):
    which XBRL concept each metric used, metrics with no values (with leads), fails. Fix in
    company.yaml with a reason each time: `history_start` (a restated early year, MSFT
    FY2016), `concept_overrides`, `fact_exclusions`, `rounding_tolerances`, `splits` (with
-   the 8-K). Rebuild (`terminal build`) and re-run until 0 fails.
+   the 8-K), `bases` (a restatement or a large acquisition; decision 99). Rebuild
+   (`terminal build`) and re-run until 0 fails. For `bases`, the first filing that restates
+   history and the divested amount it states go in `restatements`; `terminal check` then
+   runs `restatement_bridge` and must show it pass (SNPS is the worked example).
 4. Operating metrics (optional): `companies/TICKER/kpis.yaml` (template
    `docs/examples/kpis.yaml`; see NFLX and MSFT): `metrics` (concept + dimension member
    from the company's own XBRL, listed by `terminal survey TICKER`), `text_metrics`

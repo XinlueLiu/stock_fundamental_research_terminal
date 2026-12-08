@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 
 from terminal.company import Company
+from terminal.metrics import basis
 from terminal.prices.store import adjusted
 from terminal.sec import form4
 
@@ -142,6 +143,14 @@ def piotroski(conn: sqlite3.Connection, ticker: str, year: int | None = None) ->
             "tests": [],
         }
     y, p, pp = year, year - 1, year - 2
+    keys = basis.period_keys(conn, ticker)
+    if keys and not basis.comparable(keys.get(f"{y}FY"), keys.get(f"{p}FY")):
+        return {
+            "score": None,
+            "year": year,
+            "reason": f"basis break between FY{p} and FY{y}",
+            "tests": [],
+        }
 
     def g(d, k):
         return d.get(k)

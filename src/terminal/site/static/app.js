@@ -125,6 +125,15 @@ function windowPts(pts, rng) { // pts: [Date, value][]
 const growth = (a, b) => (isNum(a) && isNum(b) && a > 0 ? b / a - 1 : null);
 const cagr = (a, b, y) => (isNum(a) && isNum(b) && a > 0 && b > 0 && y > 0 ? Math.pow(b / a, 1 / y) - 1 : null);
 const fundYears = (rng) => (rng === "All" ? null : RANGE_YEARS[rng] || 1);
+// Comparability keys (docs/DECISIONS.md 99): a growth rate needs the same basis and
+// acquisition footprint at both ends. Exported per point as `k` ("basis|acq:partial").
+const keyBasis = (k) => (k || "as_first_filed").split("|")[0];
+const keyAcq = (k, id) => {
+  const part = (k || "").split("|")[1];
+  const hit = part ? part.split(",").find((x) => x.startsWith(`${id}:`)) : null;
+  return hit ? hit.split(":")[1] : "none";
+};
+const sameKey = (a, b) => (a ?? null) === (b ?? null);
 
 // ---- adjustments: Exclude switches (adjustments.yaml; all off = as reported) ---------
 // Each item ships as its effect (reported minus the view with only that item applied);
@@ -172,7 +181,7 @@ function adjRows(metric, view) {
     return { ...r, v, f: `${r.f || "as filed"} − excluded: ${used.join(", ")}` };
   });
   const lag = view === "annual" ? 1 : 4; // YoY as in metrics/growth.py
-  if (any) out.forEach((r, i) => { r.yoy = i >= lag ? growth(out[i - lag].v, r.v) : null; });
+  if (any) out.forEach((r, i) => { r.yoy = i >= lag && sameKey(r.k, out[i - lag].k) ? growth(out[i - lag].v, r.v) : null; });
   return out;
 }
 const div = (a, b) => (isNum(a) && isNum(b) && b !== 0 ? a / b : null);
@@ -197,16 +206,18 @@ function adjBases(items = adjItems()) { // fiscal period -> adjusted basis value
     for (const a of items) for (const [k, e] of Object.entries(a.bases[fp] || {})) if (isNum(v[k])) v[k] -= e;
     out[fp] = v;
   }
+  const K = D.valuation_keys || {};
   for (const [fp, v] of Object.entries(out)) { // quarterly YoY, as in quarter_bases()
-    const prev = out[`${+fp.slice(0, 4) - 1}${fp.slice(4)}`];
-    for (const m of ["revenue", "net_income"]) v[`${m}_yoy_q`] = prev && isNum(prev[m]) && prev[m] > 0 && isNum(v[m]) ? v[m] / prev[m] - 1 : null;
+    const prevFp = `${+fp.slice(0, 4) - 1}${fp.slice(4)}`, prev = out[prevFp];
+    const ok = sameKey(K[fp], K[prevFp]);
+    for (const m of ["revenue", "net_income"]) v[`${m}_yoy_q`] = ok && prev && isNum(prev[m]) && prev[m] > 0 && isNum(v[m]) ? v[m] / prev[m] - 1 : null;
   }
   return out;
 }
 const VFIELDS = ["price", "market_cap", "enterprise_value", "pe_ttm", "p_fcf_ttm", "ps_ttm", "ev_ebitda_ttm", "pb", "fcf_yield", "sbc_adj_fcf_yield", "treasury_10y", "sbc_adj_fcf_yield_minus_10y"];
 let vhCache = { key: null, v: null };
 function recomputeHistory(R, items) {
-  const B = adjBases(items), out = { date: R.date, basis: R.basis };
+  const B = adjBases(items), out = { date: R.date, basis: R.basis, k: R.k };
   VFIELDS.forEach((f) => (out[f] = []));
   R.date.forEach((_, i) => { const m = multiples(R.price[i], B[R.basis[i]] || {}, R.treasury_10y[i]); VFIELDS.forEach((f) => out[f].push(m[f])); });
   return out;
@@ -434,6 +445,7 @@ function barWithGrowth(el, rows, metric, color, name) {
   const [k, unit] = scale(metric);
   const held = rows.filter((r) => r.held), x = rows.map((r) => r.p);
   const yoy = rows.map((r) => (isNum(r.yoy) ? r.yoy * 100 : null)), cap = yoyScale(yoy);
+  const mk = basisMarkers(rows);
   const onAxis = (v) => (!isNum(v) || !cap ? v : Math.min(Math.max(v, cap[0]), cap[1]));
   const traces = [
     { type: "bar", x, y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
@@ -456,13 +468,18 @@ function barWithGrowth(el, rows, metric, color, name) {
     // of e.g. 23.7-24.4% all read "24%").
     yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: yoySpan(yoy) < 5 ? ".1f" : ".0f", zeroline: true, zerolinecolor: css("line"),
       ...(cap && { range: cap }) },
-    xaxis: CAT() });
+    xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations, ...(mk.shapes.length && { margin: { t: 32 } }) });
   addCagrRow(el, metricCagrSpans(metric));
   // Gaps in the line are periods with no year-earlier value above zero: growth from a loss
-  // (or from nothing) has no meaning, so none is drawn.
+  // (or from nothing) has no meaning, so none is drawn. Across a restatement or acquisition
+  // a rate is not computed either (decision 99).
   if (rows.some((r) => isNum(r.v) && !isNum(r.yoy))) {
+    const lag = state.v === "annual" ? 1 : 4;
+    const crossed = rows.some((r, i) => i >= lag && !sameKey(r.k, rows[i - lag].k));
+    const text = "YoY is blank where there is no year-earlier value above zero."
+      + (crossed ? " Not computed across a restatement or acquisition (marked)." : "");
     const wrap = el.closest(".plotwrap"), band = wrap?.nextElementSibling;
-    (band?.classList.contains("cagr") ? band : wrap)?.after(h("p", { class: "note yoynote" }, "YoY is blank where there is no year-earlier value above zero."));
+    (band?.classList.contains("cagr") ? band : wrap)?.after(h("p", { class: "note yoynote" }, text));
   }
 }
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
@@ -485,7 +502,12 @@ function metricCagrSpans(metric) {
   if (!last || !isNum(last.v)) return []; // no newest value: the latest period is the anchor
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
   const label = (y) => annual ? `${+last.p.slice(0, 4) - y}FY` : `${+last.p.slice(0, 4) - y}Q${last.p.slice(5)}`;
-  return CAGR_YEARS.filter((y) => isNum(byP[label(y)]))
+  // A CAGR over a span that crosses a basis or acquisition break is not computed.
+  const sameSpan = (p) => {
+    const i = rows.findIndex((r) => r.p === p);
+    return i >= 0 && rows.slice(i).every((r) => sameKey(r.k, last.k));
+  };
+  return CAGR_YEARS.filter((y) => isNum(byP[label(y)]) && sameSpan(label(y)))
     .map((y) => ({ y, start: byP[label(y)], end: last.v, span: `${label(y)} → ${last.p}` }));
 }
 // Daily closes: the latest close against the last close on or before the same date N years
@@ -503,6 +525,61 @@ function priceCagrSpans(px) {
 function addCagrRow(el, spans) {
   const row = cagrBand(spans), wrap = el.closest(".plotwrap");
   if (row && wrap) wrap.after(row); // cards are rebuilt on render; expandChart clears the dialog
+}
+
+// A thin dashed marker at a basis or acquisition break, labelled at the top. The marker
+// is only added when its period/date is inside the visible rows or window. `side` puts the
+// label left or right of the line: a restatement and an acquisition can be close on a 10Y
+// axis, and two centred labels drew over each other (seen on SNPS).
+function marker(x, label, side) {
+  const xanchor = side === "left" ? "right" : side === "right" ? "left" : "center";
+  return {
+    shape: { type: "line", xref: "x", x0: x, x1: x, yref: "paper", y0: 0, y1: 1,
+      line: { color: css("muted"), width: 1, dash: "dash" } },
+    annotation: { xref: "x", x, yref: "paper", y: 1, yanchor: "bottom", text: label, xanchor,
+      showarrow: false, font: { size: 10, color: css("muted") }, bgcolor: css("panel") },
+  };
+}
+function basisMarkers(rows) {
+  const B = D.bases, out = { shapes: [], annotations: [] };
+  if (!B || !rows.length) return out;
+  const add = (x, label, side) => {
+    if (x == null) return;
+    const m = marker(x, label, side);
+    out.shapes.push(m.shape);
+    out.annotations.push(m.annotation);
+  };
+  for (const r of B.restatements || []) {
+    const i = rows.findIndex((x, k) => k > 0 && keyBasis(x.k) === r.id && keyBasis(rows[k - 1].k) !== r.id);
+    if (i > 0) add(rows[i].p, `restated: ${r.id.replace(/_/g, " ")}`, "left");
+  }
+  for (const a of B.acquisitions || []) {
+    const i = rows.findIndex((x, k) => k > 0 && keyAcq(x.k, a.id) !== "none" && keyAcq(rows[k - 1].k, a.id) === "none");
+    if (i > 0) add(rows[i].p, a.label, "right");
+  }
+  return out;
+}
+function dateBasisMarkers(dates, idx) {
+  const B = D.bases, out = { shapes: [], annotations: [] };
+  if (!B || !idx.length) return out;
+  const lo = dates[idx[0]], hi = dates[idx[idx.length - 1]];
+  // Plotly widens a date axis to fit annotation text; pin it to the data instead.
+  out.xaxis = { range: [plotDate(lo), plotDate(hi)] };
+  const add = (d, label, side) => {
+    if (d < lo || d > hi) return;
+    const m = marker(d, label, side);
+    out.shapes.push(m.shape);
+    out.annotations.push(m.annotation);
+  };
+  for (const r of B.restatements || []) add(parseD(r.first_filing), `restated: ${r.id.replace(/_/g, " ")}`, "left");
+  for (const a of B.acquisitions || []) add(parseD(a.closed), a.label, "right");
+  return out;
+}
+// Break a level line (margins, multiples) only at a restatement: an acquisition changes
+// what a growth rate means, not a level, so the line runs on across it (decision 99).
+const sameBasis = (a, b) => keyBasis(a) === keyBasis(b);
+function breakAtBasis(rows, ys) {
+  return ys.map((y, i) => (i > 0 && !sameBasis(rows[i].k, rows[i - 1].k) ? null : y));
 }
 
 // ---- chart cards: a range in each card, click to expand ---------------------------------
@@ -679,9 +756,11 @@ function toggleCard(key) {
       if (!rows0.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green", mode[1]); return; }
       const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
+      const mk = basisMarkers(rows0);
       plot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
         marker: { color: css(i ? "violet" : "green") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
-      { showlegend: true, barmode: "group", xaxis: CAT(), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+      { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+        ...(mk.shapes.length && { margin: { t: 32 } }), yaxis: { title: { text: unit }, gridcolor: css("line") } });
       addCagrRow(el, metricCagrSpans(metrics[0])); // the primary metric; the second bar is the SBC comparison
     },
   });
@@ -696,10 +775,12 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
         const rows = series(m, state.v, rng), k = pctOf ? 1 : 1e6;
         const y = rows.map((r) => (!isNum(r.v) ? null : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k));
         return kind === "line"
-          ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y, name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
+          ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y: breakAtBasis(rows, y), name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
           : { type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
       });
-      plot(el, traces, { showlegend: true, barmode: "group", xaxis: CAT(),
+      const mk = basisMarkers(series(Object.keys(metrics)[0], state.v, rng));
+      plot(el, traces, { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+        ...(mk.shapes.length && { margin: { t: 32 } }),
         yaxis: { ticksuffix: pctOf ? "%" : "", gridcolor: css("line"), title: { text: pctOf ? "" : "$M" } } });
     },
   });
@@ -722,7 +803,9 @@ function costsCard() {
       traces.push({ type: "scatter", mode: "markers", name: "Total", x: tot.map((r) => r.p), y: tot.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
         text: tot.map((r) => (isNum(r.yoy) ? `YoY ${fmtPct(r.yoy)}` : "YoY —")),
         marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} · %{text}<extra></extra>" });
-      plot(el, traces, { showlegend: true, barmode: "stack", xaxis: CAT(), yaxis: { title: { text: "$M" }, gridcolor: css("line") } });
+      const mk = basisMarkers(tot);
+      plot(el, traces, { showlegend: true, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+        ...(mk.shapes.length && { margin: { t: 32 } }), yaxis: { title: { text: "$M" }, gridcolor: css("line") } });
       addCagrRow(el, metricCagrSpans("total_costs"));
     },
   });
@@ -766,17 +849,18 @@ function renderValuation() {
     // One window read for the sub line and the draw, so the label and the axis agree.
     const valWindow = (rng) => {
       const idx = windowIdx(rng), ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
-      return { idx, ys, vals, spiky: isSpiky(vals) };
+      const mixed = new Set(idx.map((i) => keyBasis(vh.k?.[i]))).size > 1;
+      return { idx, ys, vals, spiky: isSpiky(vals), mixed };
     };
     grid.append(chartCard({
       id: `val:${k}`, title, term: k,
       sub: (rng) => {
-        const { ys, vals, spiky } = valWindow(rng);
+        const { ys, vals, spiky, mixed } = valWindow(rng);
         const cur = ys.filter(isNum).pop(), med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
-        return `current ${fmtX(cur)} · median ${fmtX(med)} over ${rng === "1D" ? "1M" : rng}${spiky ? " · log scale" : ""}`;
+        return `current ${fmtX(cur)} · median ${fmtX(med)}${mixed ? " (mixed basis)" : ""} over ${rng === "1D" ? "1M" : rng}${spiky ? " · log scale" : ""}`;
       },
       draw: (el, rng) => {
-        const { idx, ys, vals, spiky } = valWindow(rng);
+        const { idx, ys, vals, spiky, mixed } = valWindow(rng);
         const med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
         const lay = { yaxis: { ticksuffix: "x", gridcolor: css("line") }, shapes: [] };
         if (spiky) {
@@ -793,19 +877,28 @@ function renderValuation() {
           lay.yaxis.ticktext = ticks.map((v) => `${v.toLocaleString("en-US")}x`);
         }
         if (isNum(med)) lay.shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: med, y1: med, line: { dash: "dot", color: css("grey") } });
-        plot(el, [{ type: "scatter", mode: "lines", x: idx.map((i) => dates[i]), y: ys, line: { color: css("accent") },
-          customdata: idx.map((i) => vh.basis[i]), hovertemplate: "%{y:.1f}x · basis %{customdata}<extra></extra>" }], lay);
+        const mk = dateBasisMarkers(dates, idx);
+        lay.shapes.push(...mk.shapes);
+        lay.annotations = mk.annotations;
+        if (mk.shapes.length) Object.assign(lay, { margin: { t: 28 }, xaxis: mk.xaxis });
+        // Do not connect the line across a restatement (the multiple is recomputed on the
+        // new basis from the first filing that reports it).
+        const y = ys.map((v, j) => (j > 0 && !sameBasis(vh.k?.[idx[j]], vh.k?.[idx[j - 1]]) ? null : v));
+        plot(el, [{ type: "scatter", mode: "lines", x: idx.map((i) => dates[i]), y, line: { color: css("accent") },
+          customdata: idx.map((i) => vh.basis[i]), hovertemplate: `%{y:.1f}x · basis %{customdata}${mixed ? " · mixed basis" : ""}<extra></extra>` }], lay);
       },
     }));
   }
   grid.append(chartCard({
     id: "val:spread", title: "SBC-adjusted FCF yield vs 10-year Treasury (%)", term: "yield_vs_10y", tall: true, style: "grid-column:1/-1",
     draw: (el, rng) => {
-      const idx = windowIdx(rng);
+      const idx = windowIdx(rng), mk = dateBasisMarkers(dates, idx);
+      const brk = (arr) => arr.map((v, j) => (j > 0 && !sameBasis(vh.k?.[idx[j]], vh.k?.[idx[j - 1]]) ? null : v));
       plot(el, [
-        { type: "scatter", mode: "lines", name: "SBC-adj FCF yield", x: idx.map((i) => dates[i]), y: idx.map((i) => (isNum(vh.sbc_adj_fcf_yield[i]) ? vh.sbc_adj_fcf_yield[i] * 100 : null)), line: { color: css("green") } },
+        { type: "scatter", mode: "lines", name: "SBC-adj FCF yield", x: idx.map((i) => dates[i]), y: brk(idx.map((i) => (isNum(vh.sbc_adj_fcf_yield[i]) ? vh.sbc_adj_fcf_yield[i] * 100 : null))), line: { color: css("green") } },
         { type: "scatter", mode: "lines", name: "10-year Treasury", x: idx.map((i) => dates[i]), y: idx.map((i) => (isNum(vh.treasury_10y[i]) ? vh.treasury_10y[i] * 100 : null)), line: { color: css("grey") } },
-      ], { showlegend: true, yaxis: { ticksuffix: "%", gridcolor: css("line") } });
+      ], { showlegend: true, shapes: mk.shapes, annotations: mk.annotations, ...(mk.shapes.length && { margin: { t: 32 }, xaxis: mk.xaxis }),
+        yaxis: { ticksuffix: "%", gridcolor: css("line") } });
     },
   }));
 }

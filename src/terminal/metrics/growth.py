@@ -29,9 +29,20 @@ def cagr(first: float | None, last: float | None, years: float) -> float | None:
     return (last / first) ** (1 / years) - 1
 
 
-def yoy(values: list[float | None], view: str) -> list[float | None]:
+def yoy(
+    values: list[float | None],
+    view: str,
+    keys: list[tuple | None] | None = None,
+) -> list[float | None]:
+    """Year-over-year growth. `keys` are the comparability keys (metrics/basis.py) of the
+    same points; a pair across a restatement or acquisition gets None, never a rate."""
     lag = YOY_LAG[view]
-    return [growth(values[i - lag], v) if i >= lag else None for i, v in enumerate(values)]
+    return [
+        growth(values[i - lag], v)
+        if i >= lag and (keys is None or (keys[i] is not None and keys[i] == keys[i - lag]))
+        else None
+        for i, v in enumerate(values)
+    ]
 
 
 def _minus_months(d: date, months: int) -> date:

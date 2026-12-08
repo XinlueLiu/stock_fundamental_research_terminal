@@ -68,9 +68,18 @@ def _plain(o):
     return _r(o)
 
 
+def _keystr(key) -> str | None:
+    """A comparability key as a short string the browser can compare with ===."""
+    if key is None:
+        return None
+    b, footprint = key
+    return b + ("|" + ",".join(f"{k}:{v}" for k, v in footprint) if footprint else "")
+
+
 def _series(store, held, metric, view, clean, conv):
     pts = view_series(store, metric, view, clean, conv)
     vals = []
+    keys = []
     rows = []
     for p in pts:
         h = held.get((p.fiscal_period, metric)) or held.get(
@@ -78,6 +87,7 @@ def _series(store, held, metric, view, clean, conv):
         )
         v = None if h else p.value
         vals.append(v)
+        keys.append(_keystr(p.key))
         rows.append(
             {
                 "p": p.fiscal_period,
@@ -87,9 +97,10 @@ def _series(store, held, metric, view, clean, conv):
                 "f": p.formula,
                 "held": h,
                 "null": p.null_reason,
+                "k": _keystr(p.key),
             }
         )
-    for r, g in zip(rows, growth.yoy(vals, view), strict=True):
+    for r, g in zip(rows, growth.yoy(vals, view, keys), strict=True):
         r["yoy"] = _r(g)
     return rows
 
@@ -112,10 +123,12 @@ def company_data(ctx: pipeline.Context) -> dict:
         k = b.close / c if c else 1.0
         prices.append([d.isoformat(), _r(c, 4), _r(b.open / k, 4) if b.open else None])
     h = valuation.history(conn, t) if adj else []
+    vkeys = {b.fiscal_period: _keystr(b.key) for b in valuation.quarter_bases(conn, t)}
     hist = {
         "reported": {
             "date": [x["date"].isoformat() for x in h],
             "basis": [x["basis_quarter"] for x in h],
+            "k": [vkeys.get(x["basis_quarter"]) for x in h],
             **{f: [_r(x.get(f)) for x in h] for f in VALUATION_FIELDS},
         }
     }
@@ -126,6 +139,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         "name": cfg.name,
         "tier": cfg.tier,
         "currency": cfg.currency,
+        "bases": _bases(cfg),
         "labels": {m: label(m) for m in metrics},
         "units": {m: UNITS[m] for m in metrics},
         "per_share": sorted(PER_SHARE),
@@ -149,6 +163,28 @@ def company_data(ctx: pipeline.Context) -> dict:
         **_breadth(ctx),
         **_phase6(ctx),
         "technicals": _technicals(ctx),
+    }
+
+
+def _bases(cfg) -> dict | None:
+    """The restatement and acquisition list the site draws markers from."""
+    b = cfg.bases
+    if not b or not (b.restatements or b.acquisitions):
+        return None
+    return {
+        "restatements": [
+            {
+                "id": r.id,
+                "label": r.label,
+                "first_filing": r.first_filing.isoformat(),
+                "annual_from": r.annual_from,
+                "quarterly_from": r.quarterly_from,
+            }
+            for r in b.restatements
+        ],
+        "acquisitions": [
+            {"id": a.id, "label": a.label, "closed": a.closed.isoformat()} for a in b.acquisitions
+        ],
     }
 
 
@@ -206,6 +242,7 @@ def _adjustments(ctx: pipeline.Context, store: Store, metrics: list[str]) -> dic
             fp: {k: _r(v) for k, v in b.values.items() if not k.endswith("_yoy_q")}
             for fp, b in rep_bases.items()
         },
+        "valuation_keys": {fp: _keystr(b.key) for fp, b in rep_bases.items()},
     }
 
 

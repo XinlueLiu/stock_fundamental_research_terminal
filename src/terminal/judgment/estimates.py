@@ -87,9 +87,12 @@ def view(
     rules: dict,
     price: float | None,
     today: date | None = None,
+    bases=None,
 ) -> dict:
     """Latest consensus per metric and period, the revision trail, cut chains, forward P/E
     and staleness."""
+    from terminal.metrics import basis as basis_mod
+
     today = today or date.today()
     cfg = rules.get("estimates") or {}
     chain_min = cfg.get("cut_chain_min", 2)
@@ -120,7 +123,20 @@ def view(
                 break
         prior = f"{int(period[:4]) - 1}{period[4:]}"
         act = _actual(conn, ticker, metric, prior)
-        yoy = (last["mean"] / act - 1) if act and act > 0 else None
+        # A forward estimate against a prior actual on the other side of a restatement or
+        # acquisition is not like-for-like.
+        acq = bases.acquisitions if bases else []
+        span = conn.execute(
+            """SELECT start, "end" FROM periods
+               WHERE ticker=? AND fiscal_period=? AND period_type='FY'""",
+            (ticker, prior),
+        ).fetchone()
+        cross = basis_mod.period_basis(bases, prior) != basis_mod.period_basis(bases, period)
+        if not cross and span and acq and period.endswith("FY"):
+            s, e = date.fromisoformat(span[0]), date.fromisoformat(span[1])
+            nxt = (s.replace(year=s.year + 1), e.replace(year=e.year + 1))
+            cross = basis_mod.footprint_for(acq, s, e) != basis_mod.footprint_for(acq, *nxt)
+        yoy = (last["mean"] / act - 1) if act and act > 0 and not cross else None
         rows.append(
             {
                 "metric": metric,

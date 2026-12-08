@@ -67,6 +67,10 @@ Lue reopens them:
   not disclosed separately; the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
+- **SNPS**: add `kpis.yaml` and `scenarios.yaml` when Lue's report inputs arrive (Operations
+  and Scenarios currently say there are none); the `restatements` table needs an
+  `IFNULL(start, '')` key like `facts`, because NULL-start instant rows duplicate on every
+  build (values unaffected; decision 99, DATA_NOTES).
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).

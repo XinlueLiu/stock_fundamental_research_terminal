@@ -70,7 +70,13 @@ def golden_path(paths: Paths, ticker: str) -> Path:
 
 def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     gold = rules.load_golden(golden_path(ctx.paths, ctx.ticker))
-    results = rules.run_all(ctx.conn, ctx.ticker, gold, ctx.company.config.rounding_tolerances)
+    results = rules.run_all(
+        ctx.conn,
+        ctx.ticker,
+        gold,
+        ctx.company.config.rounding_tolerances,
+        ctx.company.config.bases,
+    )
     results += market.price_checks(ctx.conn, ctx.company)
     results += market.treasury_checks(ctx.conn)
     results += market.marketwatch_checks(
@@ -81,7 +87,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     )
     results += framework_checks.owner_eps_rebuild(ctx.conn, ctx.ticker)
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
-    results += framework_checks.tax_rate_tieout(ctx.conn, ctx.ticker)
+    results += framework_checks.tax_rate_tieout(ctx.conn, ctx.ticker, ctx.company.config.bases)
     results += exclusion_results(ctx)
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))
     results += framework_checks.golden_phase4(gold, valuation_view(ctx))
@@ -321,7 +327,12 @@ def verification(ctx: Context) -> dict:
     cik = ctx.company.config.cik
     splits = ctx.company.config.splits
     tie = verify.filing_tieout(
-        ctx.conn, ctx.paths.sec_cache, ctx.ticker, cik, lambda d: split_factor(d, splits)
+        ctx.conn,
+        ctx.paths.sec_cache,
+        ctx.ticker,
+        cik,
+        lambda d: split_factor(d, splits),
+        ctx.company.config.bases,
     )
     ident = verify.identities(ctx.conn, ctx.ticker)
     rows = []
@@ -365,7 +376,15 @@ def company_view(ctx: Context, today: date | None = None) -> dict:
     as_of = date.fromisoformat(rows[0]["filed"]) if rows else today
     return {
         "profile": profile.view(ctx.conn, ctx.company, ctx.paths.sec_cache, rules_),
-        "estimates": est.view(ctx.conn, ctx.ticker, ctx.company.estimates, rules_, price, today),
+        "estimates": est.view(
+            ctx.conn,
+            ctx.ticker,
+            ctx.company.estimates,
+            rules_,
+            price,
+            today,
+            ctx.company.config.bases,
+        ),
         "insiders": {
             "summary": form4.summary(rows, max(as_of, today), ins_cfg.get("summary_days", 365)),
             "trades": [

@@ -15,11 +15,12 @@ trace may combine them: `ratio: [a, b]` (a / b), `diff: [a, b]` (a - b), `sum: [
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass
 
+from terminal.metrics import basis, textkpis
 from terminal.metrics import kpis as kpi_mod
-from terminal.metrics import textkpis
 
 
 @dataclass(frozen=True)
@@ -53,12 +54,15 @@ class Pool:
     def __init__(self, conn: sqlite3.Connection, ticker: str):
         self.conn, self.ticker = conn, ticker
         rows = conn.execute(
-            """SELECT fiscal_period, start, "end" FROM periods
+            """SELECT fiscal_period, start, "end", basis, acquisitions FROM periods
                WHERE ticker=? AND period_type='Q'""",
             (ticker,),
         ).fetchall()
         self.ends = {r[0]: r[2] for r in rows}
         self.starts = {r[0]: r[1] for r in rows}
+        self.keys = {
+            r[0]: basis.key(r[3] or "as_first_filed", json.loads(r[4] or "{}")) for r in rows
+        }
         self.reported = set(self.ends)
         # Guidance speaks for the quarter after the last one reported: give it its place.
         if self.ends:
@@ -138,7 +142,10 @@ class Pool:
                     _combined_src([p.src, "derived"]),
                 )
                 for fp, p in pts.items()
-                if _prev_year(fp) in pts and pts[_prev_year(fp)].value > 0
+                if _prev_year(fp) in pts
+                and pts[_prev_year(fp)].value > 0
+                and self.keys.get(fp) is not None
+                and self.keys.get(fp) == self.keys.get(_prev_year(fp))
             }
         scale = t.get("scale", 1)
         return {fp: Pt(p.end, p.value * scale, p.src) for fp, p in pts.items()}

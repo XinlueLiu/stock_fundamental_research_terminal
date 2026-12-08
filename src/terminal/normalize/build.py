@@ -12,8 +12,9 @@ import sqlite3
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 
-from terminal.company import Company, Split
+from terminal.company import Acquisition, Company, Restatement, Split
 from terminal.judgment.adjustments import Adjustment
+from terminal.metrics import basis as basis_mod
 from terminal.normalize.concepts import FILED_METRICS, PER_SHARE, UNITS, MetricDef, candidates_for
 from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
 from terminal.normalize.shares import q4_from_fy_and_9m, split_factor
@@ -117,13 +118,23 @@ class FactIndex:
         return self._by_concept.get(concept, [])
 
 
+@dataclass(frozen=True)
+class PeriodInfo:
+    period_type: str  # Q | FY
+    start: date
+    end: date
+    filing_accn: str | None
+    filed: date | None
+    basis: str  # as_first_filed | a restatement id
+    acquisitions: dict[str, str]  # acquisition id -> none | partial | full
+
+
 @dataclass
 class BuildResult:
     years: list[FiscalYear]
     quarters: list[Quarter]
     values: dict[tuple[str, str, str], V]  # (view, fiscal_period, metric) -> V
-    # fp -> (type, start, end, filing accession, filing date)
-    periods: dict[str, tuple[str, date, date, str | None, date | None]]
+    periods: dict[str, PeriodInfo]
     restatements: list[dict]
 
 
@@ -133,18 +144,50 @@ class Builder:
         self.company = company
         self.cfg = company.config
         self.splits: list[Split] = self.cfg.splits
+        bases = self.cfg.bases
+        self.restatement_list: list[Restatement] = bases.restatements if bases else []
+        self.acquisitions: list[Acquisition] = bases.acquisitions if bases else []
+        # With no bases block the build is exactly as before: latest values everywhere.
+        self.has_bases = bool(self.restatement_list)
+
+    # ---- basis and footprint -------------------------------------------------------
+    def restatement_for(self, fiscal_period: str) -> Restatement | None:
+        return basis_mod.restatement_for(self.cfg.bases, fiscal_period)
+
+    def footprint(self, start: date, end: date) -> dict[str, str]:
+        """Acquisition footprint over a period: none before the close, partial for the
+        period containing it, full after it."""
+        out = {}
+        for a in self.acquisitions:
+            out[a.id] = "none" if end < a.closed else "partial" if start < a.closed else "full"
+        return out
+
+    def _usable(self, f: Fact | None, restatement: Restatement | None) -> bool:
+        """A restated period may only use facts last filed on/after the restatement's first
+        filing; an earlier vintage is on the old basis and is ignored."""
+        if f is None:
+            return False
+        return restatement is None or f.filed >= restatement.first_filing
 
     # ---- helpers -------------------------------------------------------------------
-    def _adjusted(self, mdef: MetricDef, f: Fact) -> tuple[float, str | None]:
-        k = split_factor(f.filed, self.splits)
+    def _adjusted(
+        self, mdef: MetricDef, f: Fact, restatement: Restatement | None = None
+    ) -> tuple[float, str | None]:
+        # In a company with a bases block, as_first_filed periods use the value and filing
+        # date as originally filed; restated periods use the latest value and filing date.
+        # With no bases block, latest values are used everywhere (as before).
+        as_first = restatement is None and self.has_bases
+        value = f.original_value if as_first else f.value
+        filed = f.original_filed if as_first else f.filed
+        k = split_factor(filed, self.splits)
         if k == 1.0 or not (mdef.share_count or mdef.per_share):
-            return f.value, None
+            return value, None
         if mdef.share_count:
-            return f.value * k, f"x{k:g} (filed {f.filed} before split)"
-        return f.value / k, f"/{k:g} (filed {f.filed} before split)"
+            return value * k, f"x{k:g} (filed {filed} before split)"
+        return value / k, f"/{k:g} (filed {filed} before split)"
 
-    def _filed(self, mdef: MetricDef, f: Fact) -> V:
-        val, note = self._adjusted(mdef, f)
+    def _filed(self, mdef: MetricDef, f: Fact, restatement: Restatement | None = None) -> V:
+        val, note = self._adjusted(mdef, f, restatement)
         return V(val, "filed", f.concept, note, [f.ref()])
 
     def calendar(self) -> list[FiscalYear]:
@@ -164,30 +207,40 @@ class Builder:
         q: Quarter,
         prev_end: date | None,
         filing_accn: str | None,
+        restatement: Restatement | None = None,
+        next_q: Quarter | None = None,
     ) -> V:
         cands = candidates_for(mdef.name, self.cfg.concept_overrides)
         unit = mdef.unit
+
+        def get(concept: str, start: date | None, end: date) -> Fact | None:
+            f = self.idx.get(concept, unit, start, end)
+            return f if self._usable(f, restatement) else None
+
+        basis_reason = f"no value on the {restatement.id} basis" if restatement else None
         if mdef.statement == "cover":
             return self._cover(mdef, cands, filing_accn)
         if mdef.kind == "instant":
             for c in cands:
-                f = self.idx.get(c, unit, None, q.end)
+                f = get(c, None, q.end)
                 if f:
-                    return self._filed(mdef, f)
+                    return self._filed(mdef, f, restatement)
+            if basis_reason:
+                return V.null(basis_reason)
             return V.null(f"no instant value at {q.end} for {', '.join(cands)}")
 
         reasons = []
         for c in cands:
-            tagged = self.idx.get(c, unit, q.start, q.end)
+            tagged = get(c, q.start, q.end)
             if mdef.additive:
-                ytd = self.idx.get(c, unit, fy.start, q.end)
-                prev = self.idx.get(c, unit, fy.start, prev_end) if prev_end else None
+                ytd = get(c, fy.start, q.end)
+                prev = get(c, fy.start, prev_end) if prev_end else None
                 derived: V | None = None
                 if q.q > 1 and ytd and prev:
                     # Share counts (e.g. shares repurchased) put both YTD values on the
                     # current split basis first: the 9M can predate a split the FY postdates.
-                    a, na = self._adjusted(mdef, ytd)
-                    b, nb = self._adjusted(mdef, prev)
+                    a, na = self._adjusted(mdef, ytd, restatement)
+                    b, nb = self._adjusted(mdef, prev, restatement)
                     notes = "; ".join(n for n in (na, nb) if n)
                     derived = V(
                         a - b,
@@ -198,7 +251,7 @@ class Builder:
                         [ytd.ref(), prev.ref()],
                     )
                 if tagged:
-                    v = self._filed(mdef, tagged)
+                    v = self._filed(mdef, tagged, restatement)
                     v.alt = derived.value if derived else None
                     if derived:
                         orig_ok = (
@@ -210,23 +263,40 @@ class Builder:
                     return v
                 if derived:
                     return derived
+                # Q1 on a new basis has no earlier YTD to subtract from; the restated
+                # half-year minus the restated Q2 three-month gives it (not per share,
+                # where the two vintages are not additive).
+                if q.q == 1 and restatement and next_q is not None and not mdef.per_share:
+                    h1, q2 = get(c, fy.start, next_q.end), get(c, next_q.start, next_q.end)
+                    if h1 and q2:
+                        a, _ = self._adjusted(mdef, h1, restatement)
+                        b, _ = self._adjusted(mdef, q2, restatement)
+                        return V(
+                            a - b,
+                            "derived",
+                            c,
+                            f"YTD({fy.start}..{next_q.end}) - Q2 3-month",
+                            [h1.ref(), q2.ref()],
+                        )
                 reasons.append(f"{c}: no 3-month value and YTD pair incomplete")
             else:
                 if tagged:
-                    return self._filed(mdef, tagged)
+                    return self._filed(mdef, tagged, restatement)
                 if mdef.share_count and q.q == 4 and fy.end is not None and prev_end:
-                    fyf = self.idx.get(c, unit, fy.start, fy.end)
-                    nine = self.idx.get(c, unit, fy.start, prev_end)
+                    fyf = get(c, fy.start, fy.end)
+                    nine = get(c, fy.start, prev_end)
                     if fyf and nine:
-                        a, na = self._adjusted(mdef, fyf)
-                        b, nb = self._adjusted(mdef, nine)
+                        a, na = self._adjusted(mdef, fyf, restatement)
+                        b, nb = self._adjusted(mdef, nine, restatement)
                         notes = "; ".join(n for n in (na, nb) if n)
                         formula = "4 x FY - 3 x 9M" + (f" [{notes}]" if notes else "")
                         return V(
                             q4_from_fy_and_9m(a, b), "derived", c, formula, [fyf.ref(), nine.ref()]
                         )
                 reasons.append(f"{c}: no 3-month value")
-        return V.null("; ".join(reasons) or "no candidate concept")
+        if basis_reason and not reasons:
+            return V.null(basis_reason)
+        return V.null("; ".join(reasons) or basis_reason or "no candidate concept")
 
     def _cover(self, mdef: MetricDef, cands: tuple[str, ...], accn: str | None) -> V:
         if not accn:
@@ -244,45 +314,71 @@ class Builder:
         return V.null(f"no cover-page shares in filing {accn}")
 
     def filing_for(self, fy: FiscalYear, q: Quarter) -> str | None:
-        """Accession of the 10-Q/10-K that first reported the period ending q.end."""
-        for c in candidates_for("operating_cash_flow", self.cfg.concept_overrides):
-            f = self.idx.get(c, "USD", fy.start, q.end)
-            if f:
-                return f.original_accession
-        return None
+        """Accession of the 10-Q/10-K that first reported the period ending q.end: the
+        earliest original filing among the anchors (year-to-date cash flow, revenue and net
+        income, and the quarter's own revenue and net income). Cash flow alone is not
+        enough: SNPS's FY2017-18 10-Qs lack the operating-cash-flow tag, so its first
+        sighting was a year-later comparative and point-in-time multiples began in 2019."""
+        found = []
+        for metric in ("operating_cash_flow", "revenue", "net_income"):
+            for c in candidates_for(metric, self.cfg.concept_overrides):
+                for start in (fy.start, q.start):
+                    f = self.idx.get(c, "USD", start, q.end)
+                    if f:
+                        found.append((f.original_filed, f.original_accession))
+        return min(found)[1] if found else None
 
     def filed_on(self, accn: str | None) -> date | None:
         return self.idx.filed_dates.get(accn) if accn else None
 
-    def fy_value(self, mdef: MetricDef, fy: FiscalYear, last_q_value: V | None) -> V:
+    def fy_value(
+        self,
+        mdef: MetricDef,
+        fy: FiscalYear,
+        last_q_value: V | None,
+        restatement: Restatement | None = None,
+    ) -> V:
         cands = candidates_for(mdef.name, self.cfg.concept_overrides)
         if mdef.kind == "instant":
             return last_q_value or V.null("no Q4 value")
         for c in cands:
             f = self.idx.get(c, mdef.unit, fy.start, fy.end)
-            if f:
-                return self._filed(mdef, f)
+            if self._usable(f, restatement):
+                return self._filed(mdef, f, restatement)
+        if restatement:
+            return V.null(f"no value on the {restatement.id} basis")
         return V.null(f"no 12-month value for {', '.join(cands)}")
 
     # ---- build ---------------------------------------------------------------------
     def build(self) -> BuildResult:
         years = [fy for fy in self.calendar() if fy.label >= self.cfg.history_start_year]
         values: dict[tuple[str, str, str], V] = {}
-        periods: dict[str, tuple[str, date, date, str | None, date | None]] = {}
+        periods: dict[str, PeriodInfo] = {}
         quarters: list[Quarter] = []
         for fy in years:
             qs = fy.quarters()
             reported_q: dict[str, dict[str, V]] = {}
             for i, q in enumerate(qs):
                 prev_end = qs[i - 1].end if i else None
+                next_q = qs[i + 1] if i + 1 < len(qs) else None
                 accn = self.filing_for(fy, q)
+                rest = self.restatement_for(q.label)
                 filed = {
-                    m: self.quarter_value(d, fy, q, prev_end, accn)
+                    m: self.quarter_value(d, fy, q, prev_end, accn, rest, next_q)
                     for m, d in FILED_METRICS.items()
                 }
                 reported_q[q.label] = filed
-                periods[q.label] = ("Q", q.start, q.end, accn, self.filed_on(accn))
+                periods[q.label] = PeriodInfo(
+                    "Q",
+                    q.start,
+                    q.end,
+                    accn,
+                    self.filed_on(accn),
+                    rest.id if rest else "as_first_filed",
+                    self.footprint(q.start, q.end),
+                )
                 quarters.append(q)
+            fy_rest = self.restatement_for(fy.fiscal_period) if fy.end is not None else None
             for view in self.views():
                 per_q = {}
                 for q in qs:
@@ -293,14 +389,26 @@ class Builder:
                 if fy.end is not None and len(qs) == 4:
                     fp = fy.fiscal_period
                     a = self.filing_for(fy, qs[-1])
-                    periods[fp] = ("FY", fy.start, fy.end, a, self.filed_on(a))
+                    periods[fp] = PeriodInfo(
+                        "FY",
+                        fy.start,
+                        fy.end,
+                        a,
+                        self.filed_on(a),
+                        fy_rest.id if fy_rest else "as_first_filed",
+                        self.footprint(fy.start, fy.end),
+                    )
                     filed_fy = {
-                        m: self.fy_value(d, fy, reported_q[qs[-1].label][m])
+                        m: self.fy_value(d, fy, reported_q[qs[-1].label][m], fy_rest)
                         for m, d in FILED_METRICS.items()
                     }
                     out = derive(filed_fy, self._adjs_fy(fy.label), view)
                     # per-share values (convention a) and the after-SBC amounts, whose
-                    # tax rate is each quarter's own, are the sum of the four quarters
+                    # tax rate is each quarter's own, are the sum of the four quarters.
+                    # When the fiscal year's basis differs from its quarters' (a restated
+                    # annual over first-filed quarters), the sum would cross the break:
+                    # keep the year's own filed/derived value, or say why there is none.
+                    same_basis = all(periods[q.label].basis == periods[fp].basis for q in qs)
                     for m in (
                         "fcf_per_share",
                         "fcf_ex_sbc_per_share",
@@ -314,7 +422,10 @@ class Builder:
                         "owner_net_income_full",
                         "owner_eps_full",
                     ):
-                        out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
+                        if same_basis:
+                            out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
+                        elif out[m].value is None:
+                            out[m] = V.null("basis break")
                     for m, v in out.items():
                         values[(view, fp, m)] = v
         return BuildResult(years, quarters, values, periods, self.restatements(years))
@@ -750,24 +861,34 @@ def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
     conn.execute("DELETE FROM periods WHERE ticker=?", (ticker,))
     conn.executemany(
         """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", filing_accn,
-           filed) VALUES (?,?,?,?,?,?,?)""",
+           filed, basis, acquisitions) VALUES (?,?,?,?,?,?,?,?,?)""",
         [
-            (ticker, fp, t, s.isoformat(), e.isoformat(), a, f.isoformat() if f else None)
-            for fp, (t, s, e, a, f) in result.periods.items()
+            (
+                ticker,
+                fp,
+                p.period_type,
+                p.start.isoformat(),
+                p.end.isoformat(),
+                p.filing_accn,
+                p.filed.isoformat() if p.filed else None,
+                p.basis,
+                json.dumps(p.acquisitions, sort_keys=True),
+            )
+            for fp, p in result.periods.items()
         ],
     )
     rows = []
     for (view, fp, metric), v in result.values.items():
-        ptype, start, end, _, _ = result.periods[fp]
+        p = result.periods[fp]
         rows.append(
             (
                 ticker,
                 metric,
                 view,
-                ptype,
+                p.period_type,
                 fp,
-                start.isoformat(),
-                end.isoformat(),
+                p.start.isoformat(),
+                p.end.isoformat(),
                 v.value,
                 UNITS[metric],
                 v.status,

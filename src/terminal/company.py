@@ -55,6 +55,50 @@ class FactExclusion(BaseModel):
     decided: str | None = None  # who decided and when, e.g. "Lue, 2026-12-04"
 
 
+class Bridge(BaseModel):
+    """One line of a restatement's bridge check: the first-filed fiscal-year value minus
+    the restated one should equal the divested business's own revenue (or another figure)
+    in the discontinued-operations note."""
+
+    metric: str
+    period: str  # e.g. 2022FY
+    usd: float
+    source: str  # the note and line that states the figure
+
+
+class Restatement(BaseModel):
+    """A change of accounting basis (a disposal restated as continuing operations, a
+    segment recast). Periods before `annual_from` / `quarterly_from` stay as first filed;
+    at or after them the build uses only facts whose latest filing is on/after
+    `first_filing`, and tags the period with this `id`."""
+
+    id: str
+    label: str
+    first_filing: date  # filed date of the first filing on this basis
+    annual_from: int  # first fiscal year on this basis
+    quarterly_from: str  # first fiscal quarter on this basis, e.g. 2023Q1
+    reason: str
+    bridge: list[Bridge] = Field(default_factory=list)
+
+
+class Acquisition(BaseModel):
+    """An acquisition closed inside the history. Its closing date sets the footprint of
+    each period: none before it, partial for the period that contains it, full after."""
+
+    id: str
+    label: str
+    closed: date
+    source: str
+
+
+class Bases(BaseModel):
+    """Optional company.yaml block: the restatement and acquisition history. With no
+    block, every period is `as_first_filed` and comparisons are unrestricted (as today)."""
+
+    restatements: list[Restatement] = Field(default_factory=list)
+    acquisitions: list[Acquisition] = Field(default_factory=list)
+
+
 class CompanyConfig(BaseModel):
     ticker: str
     name: str
@@ -69,6 +113,7 @@ class CompanyConfig(BaseModel):
     splits: list[Split] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
     fact_exclusions: list[FactExclusion] = Field(default_factory=list)
+    bases: Bases | None = None  # restatements / acquisitions; see docs/DECISIONS.md 99
     # metric -> {usd, reason}: the quarter_sum tolerance for a figure the company files
     # rounded (the reason quotes the filing)
     rounding_tolerances: dict[str, dict] = Field(default_factory=dict)

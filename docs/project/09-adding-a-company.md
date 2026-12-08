@@ -30,6 +30,7 @@ check TICKER` has 0 fails:
 | Symptom | Fix | MSFT example |
 |---|---|---|
 | The first year's quarters do not add to the year | `history_start` (a restatement mixed with original figures) | FY2016, ASC 606 (decision 88) |
+| A later filing restates earlier periods, or a large acquisition closes inside the history | `bases` (restatements / acquisitions) | SNPS: continuing operations, Ansys (decision 99) |
 | A metric picked the wrong concept | `concept_overrides` | none |
 | One bad fact | `fact_exclusions` | none |
 | Quarters miss the year by a rounding | `rounding_tolerances` (cite the rounded text) | depreciation "$11.1 billion" (decision 93) |
@@ -39,6 +40,43 @@ check TICKER` has 0 fails:
 Then cross-check against a third party (Qualtrim, read-only, Lue's session): store the
 readings as `companies/TICKER/crosscheck/<source>-<date>.yaml` and run `terminal verify
 TICKER`. A difference is explained by a definition (DATA_NOTES), never tuned away.
+
+### 1b. Basis breaks: a restatement or a large acquisition
+
+A later 10-K/10-Q can restate earlier years (a divestiture, a segment recast) and a large
+acquisition makes the year before and the year after different businesses. Neither is a
+growth rate. Put the break in `company.yaml`:
+
+```yaml
+bases:
+  restatements:
+    - id: continuing_ops          # short id, used in the site key
+      label: "Continuing operations"
+      first_filing: 2024-05-24    # the first filing that reports the restated figures
+      annual_from: 2022           # first fiscal year restated
+      quarterly_from: 2023Q1      # first quarter restated
+      reason: "SIG divested; FY2024 10-K Note 3 restates FY2022-FY2023"
+      bridge:                     # what the restatement removed, from the filing
+        - metric: revenue
+          period: 2022FY
+          usd: 465828000
+          source: "FY2024 10-K ..., Note 3, SIG revenue FY2022"
+  acquisitions:
+    - id: ansys
+      label: "Ansys acquired"
+      closed: 2025-07-17
+      source: "8-K, Jul 17 2025"
+```
+
+What the build then does: periods before the break keep the original value and filing date
+(as first filed); periods at/after it use only facts filed on/after `first_filing`; a
+restated Q1 is the restated H1 minus the restated Q2; a restated FY uses its own value;
+a FY or TTM that would mix bases is NULL "basis break", not a sum. Growth, CAGR, estimate
+YoY and valuation medians do not cross a break; the site draws a dashed marker and leaves
+the rate blank. `terminal check` runs `restatement_bridge`: first filed minus restated must
+equal the stated divested amount (SNPS 2022FY $465.828M, 2023FY $524.605M, both pass). If
+the first filing or the amount is not in a filing, leave it out and say so; never infer it
+from the growth you want.
 
 ## 2. Operating metrics: kpis.yaml (template: docs/examples/kpis.yaml)
 

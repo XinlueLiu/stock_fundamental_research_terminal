@@ -65,6 +65,8 @@ CREATE TABLE IF NOT EXISTS periods (
     "end"         TEXT NOT NULL,
     filing_accn   TEXT,              -- the 10-Q / 10-K that first reported the period
     filed         TEXT,              -- its filing date: when the numbers became public
+    basis         TEXT,              -- as_first_filed | a restatement id (company.yaml bases)
+    acquisitions  TEXT,              -- JSON: acquisition id -> none | partial | full
     PRIMARY KEY (ticker, fiscal_period)
 );
 

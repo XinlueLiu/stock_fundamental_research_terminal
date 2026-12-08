@@ -1,0 +1,54 @@
+# Identity and per-company configuration. Drafted by `terminal add SNPS` from
+# SEC data on 2026-12-07; edit by hand. Judgment fields are left empty.
+ticker: SNPS
+name: Synopsys, Inc.   # registrant name as in its 10-K (SEC's ticker list has SYNOPSYS INC)
+cik: "0000883241"
+fiscal_year_end: "10-31"   # [filed] SEC submissions index
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, SNPS Phases 1-4 + 3.5 report, Dec 7 2026
+correlation_group: eda     # [L] same report (SNPS + CDNS)
+coverage_start: 2017Q1   # no golden window: the rules check the whole history
+history_start: 2017        # [L] Lue, Dec 7: from FY2017, as MSFT
+
+# Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
+# check compares these with the split events in the price feed and flags any it misses.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard SNPS`, shows what each metric used).
+concept_overrides: {}
+
+fact_exclusions: []
+
+# Accounting-basis breaks (decision 99). The Software Integrity Group was sold in 2024;
+# the Q2 FY2024 10-Q (filed 2024-05-24) is the first filing that restates earlier periods
+# as continuing operations. FY2017-FY2021 and the FY2022 quarters exist only as first
+# filed (including SIG); FY2022 annual and FY2023 on are restated.
+bases:
+  restatements:
+    - id: continuing_ops
+      label: "Continuing operations (Software Integrity sold Sept 2024; earlier years restated)"
+      first_filing: 2024-05-24
+      annual_from: 2022
+      quarterly_from: 2023Q1
+      reason: "SIG divested; FY2024 10-K Note 3 restates FY2022-FY2023 as continuing operations"
+      bridge:
+        - metric: revenue
+          period: 2022FY
+          usd: 465828000
+          source: "FY2024 10-K 0000883241-24-000024, Note 3 Discontinued Operations, SIG revenue FY2022"
+        - metric: revenue
+          period: 2023FY
+          usd: 524605000
+          source: "same note, SIG revenue FY2023"
+  acquisitions:
+    - id: ansys
+      label: "Ansys acquired"
+      closed: 2025-07-17
+      source: "SNPS 8-K, Jul 17 2025"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

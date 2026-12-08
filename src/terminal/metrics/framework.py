@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import yaml
 
 from terminal.company import Company
+from terminal.metrics import basis as basis_mod
 from terminal.metrics.series import Store, ttm
 
 CONSENSUS_EPS = "consensus_eps_diluted"  # manual_kpis metric for a quarter or FY estimate
@@ -31,6 +33,17 @@ def _latest(points):
 
 def _div(a, b):
     return None if a is None or b in (None, 0) else a / b
+
+
+def _fy_span(conn: sqlite3.Connection, ticker: str, year: int):
+    r = conn.execute(
+        """SELECT start, "end" FROM periods
+           WHERE ticker=? AND fiscal_period=? AND period_type='FY'""",
+        (ticker, f"{year}FY"),
+    ).fetchone()
+    if not r:
+        return None
+    return date.fromisoformat(r[0]), date.fromisoformat(r[1])
 
 
 # ---- owner EPS ---------------------------------------------------------------------------
@@ -58,6 +71,7 @@ class OwnerYear:
     owner_eps: float | None
     missing: list[str] = field(default_factory=list)
     owner_eps_sbc: float | None = None  # sum of quarters; None while a quarter has no SBC
+    basis: str = "as_first_filed"  # basis of the quarters summed (mixed if they differ)
 
     @property
     def estimated(self) -> bool:
@@ -133,7 +147,7 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
             )
         )
     if missing:
-        return OwnerYear(year, qs, None, None, missing)
+        return OwnerYear(year, qs, None, None, missing, basis=_year_basis(own, year))
     return OwnerYear(
         year,
         qs,
@@ -142,7 +156,17 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
         owner_eps_sbc=sum(q.owner_eps_sbc for q in qs)
         if all(q.owner_eps_sbc is not None for q in qs)
         else None,
+        basis=_year_basis(own, year),
     )
+
+
+def _year_basis(own: dict, year: int) -> str:
+    """The basis of the quarters a fiscal year sums. Quarters not yet filed (estimated
+    from consensus) do not decide it; a year with no filed quarter stays as first filed."""
+    seen = {own[f"{year}Q{i}"].basis for i in range(1, 5) if f"{year}Q{i}" in own}
+    if not seen:
+        return "as_first_filed"
+    return next(iter(seen)) if len(seen) == 1 else "mixed"
 
 
 # ---- quality gates ----------------------------------------------------------------------
@@ -265,7 +289,22 @@ def quality_gates(
         y = int(fp[:4])
         cur = owner_eps_year(conn, company, y)
         nxt = _manual(conn, t, CONSENSUS_EPS, f"{y + 1}FY")
-        if cur.owner_eps and nxt and cur.owner_eps > 0:
+        acq = company.config.bases.acquisitions if company.config.bases else []
+        cur_span = _fy_span(conn, t, y)
+        next_span = _fy_span(conn, t, y + 1)
+        if next_span is None and cur_span:
+            next_span = (
+                cur_span[0].replace(year=cur_span[0].year + 1),
+                cur_span[1].replace(year=cur_span[1].year + 1),
+            )
+        cur_fp = basis_mod.footprint_for(acq, *cur_span) if cur_span else {}
+        next_fp = basis_mod.footprint_for(acq, *next_span) if next_span else {}
+        next_basis = basis_mod.period_basis(company.config.bases, f"{y + 1}FY")
+        if cur.basis != next_basis:
+            gdetail = f"not computed across a restatement ({cur.basis} to {next_basis})"
+        elif cur_fp != next_fp:
+            gdetail = "not computed across an acquisition (different footprint)"
+        elif cur.owner_eps and nxt and cur.owner_eps > 0:
             growth = (nxt["value"] / cur.owner_eps - 1) * 100
             gdetail = (
                 f"P/E {pe:.1f}x; FY{y + 1} consensus {nxt['value']:.2f} vs FY{y} owner "
@@ -379,11 +418,14 @@ def buybacks(conn: sqlite3.Connection, ticker: str) -> list[dict]:
 
     dollars, sh = by("buybacks"), by("buyback_shares")
     fcf, fcf_c, dil = by("fcf"), by("fcf", "clean"), by("diluted_shares")
-    fps = [p.fiscal_period for p in store.series("diluted_shares")]
+    shares_pts = store.series("diluted_shares")
+    fps = [p.fiscal_period for p in shares_pts]
+    keys = {p.fiscal_period: p.key for p in shares_pts}
     out = []
     for i, fp in enumerate(fps):
         d, n = dollars.get(fp), sh.get(fp)
         prev = dil.get(fps[i - 4]) if i >= 4 else None
+        yoy_ok = i >= 4 and basis_mod.comparable(keys[fp], keys[fps[i - 4]])
         out.append(
             {
                 "period": fp,
@@ -393,7 +435,9 @@ def buybacks(conn: sqlite3.Connection, ticker: str) -> list[dict]:
                 "pct_fcf": _div(d, fcf.get(fp)) if (fcf.get(fp) or 0) > 0 else None,
                 "pct_fcf_clean": _div(d, fcf_c.get(fp)) if (fcf_c.get(fp) or 0) > 0 else None,
                 "diluted_shares": dil.get(fp),
-                "diluted_shares_yoy": (dil[fp] / prev - 1) if prev and dil.get(fp) else None,
+                "diluted_shares_yoy": (
+                    (dil[fp] / prev - 1) if yoy_ok and prev and dil.get(fp) else None
+                ),
             }
         )
     return out
@@ -411,7 +455,7 @@ def trend_tripwire(conn: sqlite3.Connection, ticker: str, rules: dict) -> dict:
     yoy = [
         (b.fiscal_period, (b.value / a.value - 1) * 100)
         for a, b in zip(pts, pts[4:], strict=False)
-        if a.value > 0
+        if a.value > 0 and basis_mod.comparable(a.key, b.key)
     ]
     window = yoy[-(n + 1) :]
     if len(window) < n + 1:

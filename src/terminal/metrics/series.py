@@ -13,6 +13,7 @@ import sqlite3
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from terminal.metrics import basis
 from terminal.normalize.concepts import ADDITIVE, INSTANT, PER_SHARE
 
 # per-share metric -> (TTM base metric) for convention (b)
@@ -39,6 +40,12 @@ class Point:
     refs: list[str] = field(default_factory=list)
     null_reason: str | None = None
     held: str | None = None  # set when a failed check holds the value back
+    basis: str = "as_first_filed"
+    footprint: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def key(self):
+        return (self.basis, tuple(sorted(self.footprint.items())))
 
 
 class Store:
@@ -48,10 +55,12 @@ class Store:
 
     def series(self, metric: str, view: str = "reported", period_type: str = "Q") -> list[Point]:
         rows = self.conn.execute(
-            """SELECT fiscal_period, start, "end", value, status, formula, input_refs,
-                      null_reason FROM quarters
-               WHERE ticker=? AND metric=? AND view=? AND period_type=?
-               ORDER BY "end" """,
+            """SELECT q.fiscal_period, q.start, q."end", q.value, q.status, q.formula,
+                      q.input_refs, q.null_reason, p.basis, p.acquisitions
+               FROM quarters q LEFT JOIN periods p
+                 ON p.ticker = q.ticker AND p.fiscal_period = q.fiscal_period
+               WHERE q.ticker=? AND q.metric=? AND q.view=? AND q.period_type=?
+               ORDER BY q."end" """,
             (self.ticker, metric, view, period_type),
         ).fetchall()
         return [
@@ -64,6 +73,8 @@ class Store:
                 r["formula"],
                 json.loads(r["input_refs"] or "[]"),
                 r["null_reason"],
+                basis=r["basis"] or "as_first_filed",
+                footprint=json.loads(r["acquisitions"] or "{}"),
             )
             for r in rows
         ]
@@ -100,6 +111,8 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                 else "latest quarter (not additive)",
                 p.refs,
                 p.null_reason,
+                basis=p.basis,
+                footprint=p.footprint,
             )
             for p in q
         ]
@@ -116,6 +129,8 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                         b.end,
                         None,
                         null_reason="TTM base or cover-page shares missing",
+                        basis=b.basis,
+                        footprint=b.footprint,
                     )
                 )
                 continue
@@ -128,12 +143,15 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                     "derived",
                     f"TTM {CONVENTION_B_BASE[metric]} / cover-page shares (convention b)",
                     b.refs + s.refs,
+                    basis=b.basis,
+                    footprint=b.footprint,
                 )
             )
         return out
     for i in range(3, len(q)):
         win = q[i - 3 : i + 1]
         p = q[i]
+        combined = basis.combine([(w.basis, w.footprint) for w in win])
         if not _consecutive(win):
             out.append(
                 Point(
@@ -142,6 +160,19 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                     p.end,
                     None,
                     null_reason="four quarters are not consecutive",
+                    basis=p.basis,
+                    footprint=p.footprint,
+                )
+            )
+        elif combined is None:
+            out.append(
+                Point(
+                    p.fiscal_period,
+                    win[0].start,
+                    p.end,
+                    None,
+                    null_reason="basis break",
+                    basis="mixed",
                 )
             )
         elif any(w.value is None for w in win):
@@ -152,6 +183,8 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                     p.end,
                     None,
                     null_reason="a quarter in the window is missing",
+                    basis=combined[0],
+                    footprint=dict(combined[1]),
                 )
             )
         else:
@@ -169,6 +202,8 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                     "derived",
                     f,
                     [r for w in win for r in w.refs],
+                    basis=combined[0],
+                    footprint=dict(combined[1]),
                 )
             )
     return out

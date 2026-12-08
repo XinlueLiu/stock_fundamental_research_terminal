@@ -179,11 +179,10 @@ def survey(
             " | ".join(f"{a.split(':')[-1]}={m.split(':')[-1]}" for a, m in r.dims)
             or "(no dimension)"
         )
+        latest = f"{r.latest:,.0f}" if abs(r.latest) >= 100 else f"{r.latest:g}"  # % or ratio
         typer.echo(
             f"{r.concept:60.60} {dims:70.70} periods {r.periods:3} quarters {r.quarters:3} "
-            f"{r.first}..{r.last} latest {r.latest:,.0f}"
-            if abs(r.latest) >= 100
-            else f"{r.first}..{r.last} latest {r.latest:g}"  # a percentage or ratio
+            f"{r.first}..{r.last} latest {latest}"
         )
     typer.echo(f"{len(rows)} concept/dimension combinations in {len(docs)} filings.")
 

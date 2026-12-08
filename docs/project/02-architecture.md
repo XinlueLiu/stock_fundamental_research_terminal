@@ -31,7 +31,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 
 | Path | What |
 |---|---|
-| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, fact exclusions (proven mis-tags, quoted), coverage/history start, KPI list |
+| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, fact exclusions (proven mis-tags, quoted), coverage/history start, KPI list, `bases` (restatements and acquisitions, decision 99) |
 | `companies/<T>/adjustments.yaml` | one-time items → the clean view (e.g. NFLX 2026Q1 WBD $2.8B fee) |
 | `companies/<T>/kpis.yaml` | optional: operating metrics from the company's own XBRL (concepts, dimension members, derived sums), the Operations charts, and the company's wording for shared terms |
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
@@ -66,7 +66,8 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `sec/xbrl.py` | XBRL instance parser (dimensions, typed members, precision) |
 | `normalize/periods.py`, `shares.py`, `concepts.py`, `build.py` | fiscal calendar, de-cumulation, split basis, Q4 share derivation, metric→concept map, build quarters |
 | `judgment/` | adjustments (clean view), manual KPIs, estimates, news, thesis (tripwires, premises, not-verified list), position (card, tranches, debates, calendar) |
-| `metrics/series.py`, `growth.py` | quarterly/TTM/annual views, per-share conventions (a)/(b), growth and ranges |
+| `metrics/series.py`, `growth.py` | quarterly/TTM/annual views, per-share conventions (a)/(b), growth and ranges; a TTM or growth rate that would mix bases is NULL "basis break" (decision 99) |
+| `metrics/basis.py` | the comparability key: which restatement covers a period, the acquisition footprint (none / partial / full), key combination and equality; used by every growth, valuation and site path |
 | `metrics/valuation.py` | point-in-time multiples and the valuation snapshot |
 | `metrics/framework.py` | Phase 3: owner EPS (and after SBC), quality gates (incl. return on capital, liquidity), spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
@@ -79,7 +80,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress; at today's price: expected return (decomposed) vs trim / sell-most lines, the Nov 14 gate; sensitivity grid |
 | `prices/` | provider interface, Tiingo, FRED DGS10, price store |
 | `portfolio/` | private holdings models, tax lots and wash-sale windows, portfolio view |
-| `checks/` | rules (Phase 1), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
+| `checks/` | rules (Phase 1, incl. `restatement_bridge`), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
 | `reportgen.py` | Markdown research report with computed numbers filled in, judgment left to write |
 | `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js`; the static site (index.html, app.js, styles.css); builds that leave the PC add `robots.txt` and `_headers` (noindex) |
 | `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the single commit of the orphan `publisher` branch and force-push it there only (decision 66) |
@@ -97,6 +98,9 @@ Key columns:
 
 - `facts`: ticker, concept, unit, start, end, value, form, accession, filed, is_original, is_latest
 - `quarters`: ticker, metric, fiscal_period, start, end, value, provenance, formula, input_refs
+- `periods`: ticker, fiscal_period, period_type, start, end, filing_accn, filed, **basis**
+  (as_first_filed or a restatement id), **acquisitions** (JSON id -> none / partial / full;
+  decision 99)
 - `prices`: ticker, date, open, high, low, close, volume (all raw, as traded), split_factor,
   div_cash, source
 - `archive`: ticker, accession, form, filed, report_date, doc, kind (primary / xbrl /
@@ -145,6 +149,12 @@ means and how the site computes it, from `site/static/glossary.js` via `term()` 
 | Technicals | tech | own range 1M / 6M / 1Y / 2Y / 3Y / 5Y; tiles (trend, momentum, buy zone with reach, ATR; detail on hover); price chart (candles or line, 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price); RSI, MACD, ATR in one row; closed Reference: levels with evidence, earnings reactions, drawdowns (gaps only in the report, decision 78). Dropped by `--no-prices` |
 | Company | 5 | profile (with website), beta, Piotroski, insiders over price, news; no consensus estimates (decision 79) |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |
+
+A company with `bases` (decision 99) exports a comparability key per point (`k`) and a
+`bases` block. The Financials and Valuation charts draw a dashed marker at each basis or
+acquisition break, break the line there, and leave YoY/CAGR blank rather than compare two
+bases; a valuation median that spans a break says "(mixed basis)". A TTM whose four
+quarters mix bases is blank (the gap is the break, not missing data).
 
 Checks, verification and the Qualtrim reconciliation are internal (decision 58): they run
 in `terminal check` / `terminal verify` and write `data/reports/`, but are not on the site

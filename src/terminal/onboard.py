@@ -88,6 +88,22 @@ concept_overrides: {{}}
 
 fact_exclusions: []
 
+# Optional: accounting-basis breaks (a disposal restated as continuing operations, a
+# segment recast) and acquisitions. Leave it out when the history is one basis. Example:
+# bases:
+#   restatements:
+#     - id: continuing_ops
+#       label: "Continuing operations (X sold; earlier years restated)"
+#       first_filing: 2024-05-24
+#       annual_from: 2022
+#       quarterly_from: 2023Q1
+#       reason: "..."
+#       bridge:
+#         - {{metric: revenue, period: 2022FY, usd: 465828000, source: "10-K Note 3"}}
+#   acquisitions:
+#     - {{id: y, label: "Y acquired", closed: 2025-07-17, source: "8-K"}}
+bases: {{}}
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
@@ -220,6 +236,31 @@ def report_markdown(ctx, results) -> tuple[str, str]:
         "",
         f"Checks: {passes} pass, {len(fails)} fail, {len(flags)} flag. Metrics: {with_values} of "
         f"{len(rows)} filed metrics have values; {len(empty)} have none; {len(gappy)} have gaps.",
+    ]
+    bases = cfg.bases
+    if bases and (bases.restatements or bases.acquisitions):
+        lines += ["", "## Bases", ""]
+        for r in bases.restatements:
+            lines.append(
+                f"- **{r.id}** ({r.label}): first filing {r.first_filing}, annual from "
+                f"FY{r.annual_from}, quarterly from {r.quarterly_from}. {r.reason}"
+            )
+            for b in r.bridge:
+                br = next(
+                    (
+                        x
+                        for x in results
+                        if x.check == "restatement_bridge"
+                        and x.metric == b.metric
+                        and x.period == b.period
+                    ),
+                    None,
+                )
+                if br:
+                    lines.append(f"  - bridge {b.metric} {b.period}: {br.status}; {br.detail}")
+        for a in bases.acquisitions:
+            lines.append(f"- Acquisition **{a.id}** ({a.label}) closed {a.closed}: {a.source}")
+    lines += [
         "",
         "## Metrics as built (reported view, quarters and fiscal years)",
         "",

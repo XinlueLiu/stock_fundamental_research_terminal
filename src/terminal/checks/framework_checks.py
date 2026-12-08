@@ -44,24 +44,42 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
 TAX_RATE_TOL = 0.005 + 1e-9  # filings show the rate to the whole percent (10-Q) or 0.1%
 
 
-def tax_rate_tieout(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+def tax_rate_tieout(conn: sqlite3.Connection, ticker: str, bases=None) -> list[CheckResult]:
     """Our effective tax rate (income tax / pre-tax income) against the rate the company
     states in the same filing (EffectiveIncomeTaxRateContinuingOperations) for the same
-    period. It feeds after-tax SBC, so a mismatch fails."""
+    period. It feeds after-tax SBC, so a mismatch fails. A restated quarter whose latest
+    stated rate comes from a filing before the restatement is skipped, not failed."""
     store = Store(conn, ticker)
     filed = {
-        (r["start"], r["end"]): r["value"]
+        (r["start"], r["end"]): (r["value"], r["filed"])
         for r in conn.execute(
-            """SELECT start, "end", value FROM facts WHERE ticker=? AND is_latest=1 AND
-               concept='EffectiveIncomeTaxRateContinuingOperations' AND start IS NOT NULL""",
+            """SELECT start, "end", value, filed FROM facts WHERE ticker=? AND is_latest=1
+               AND concept='EffectiveIncomeTaxRateContinuingOperations' AND start IS NOT NULL""",
             (ticker,),
         )
     }
-    out = []
+    first_filing = {r.id: r.first_filing.isoformat() for r in (bases.restatements if bases else [])}
+    out, flags = [], []
     for pt in ("Q", "FY"):
         for p in store.series("tax_rate", "reported", pt):
-            f = filed.get((p.start.isoformat(), p.end.isoformat()))
-            if p.value is None or f is None:
+            hit = filed.get((p.start.isoformat(), p.end.isoformat()))
+            if p.value is None or hit is None:
+                continue
+            f, filed_on = hit
+            ff = first_filing.get(p.basis)
+            if ff is not None and filed_on < ff:
+                flags.append(
+                    CheckResult(
+                        "tax_rate_tieout",
+                        "tax_rate",
+                        p.fiscal_period,
+                        f,
+                        p.value,
+                        "flag",
+                        f"skipped: restated basis ({p.basis}); the latest stated rate is "
+                        f"from {filed_on}, before the restatement ({ff})",
+                    )
+                )
                 continue
             ok = abs(p.value - f) <= TAX_RATE_TOL
             out.append(
@@ -76,7 +94,7 @@ def tax_rate_tieout(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
                     "(within its rounding, 0.5 points)",
                 )
             )
-    return out
+    return out + flags
 
 
 def buyback_price_range(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:

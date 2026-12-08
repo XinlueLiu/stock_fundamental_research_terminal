@@ -27,6 +27,12 @@ section.
 - **A line can be missing in a quarter.** NFLX bought back no stock in Q1 2021 and the
   10-Q has no buyback line, so `buybacks` 2021Q1 is NULL with a reason, not zero, and the
   FY2021 quarter-sum check for buybacks is flagged as not checked.
+- **`restatements` still keys on `start`.** Unlike `facts` (which uses `IFNULL(start, '')`,
+  above), the insert-only `restatements` table's primary key includes `start` directly.
+  Instant facts have NULL start, so every build appends another copy of the same
+  balance-sheet restatement (MSFT: 10 copies of the 2017-06-30 Assets row). The check
+  report counts each copy, which inflates the restatement flag count; the values are
+  unaffected. The same IFNULL key would fix it; not changed here (decision 99).
 
 ## Prices and Treasury
 
@@ -73,6 +79,32 @@ section.
   not added back, which is the usual convention for this company.
 - **Company-reported FCF** (Q1 2025 to Q1 2026 shareholder letter, 8-K
   0001065280-26-000137 Ex. 99.1) equals OCF - capex to the million.
+
+## SNPS
+
+- **Software Integrity sold; continuing operations.** The Q2 FY2024 10-Q (filed 2024-05-24)
+  is the first filing that restates earlier periods as continuing operations. FY2017-FY2021
+  and the FY2022 quarters exist only as first filed (including SIG); FY2022 annual and
+  FY2023 on are restated (decision 99). The FY2024 10-K (0000883241-24-000024) Note 3
+  states SIG revenue of $465,828,000 for FY2022 and $524,605,000 for FY2023; the
+  `restatement_bridge` check ties both to first-filed minus restated revenue exactly.
+- **What the restatement changes.** FY2022 revenue is the restated $4,615,714,000 while its
+  quarters remain first filed, so `quarter_sum` flags 2022FY "basis break" for every
+  additive metric instead of comparing. FY2023 revenue is the restated $5,318,014,000 and
+  its quarters are restated: 2023Q1 = restated H1 - restated Q2 = $1,233,497,000; 2023Q4 =
+  FY - 9M = $1,467,383,000. The restating 10-Q has no restated 3-month cash flow, so the
+  restated 2023Q1 cash-flow lines cannot be derived and the 2023FY cash-flow `quarter_sum`
+  rows read "FY or a quarter missing; not checked".
+- **TTM gap.** TTM 2023Q1-Q3 is NULL "basis break": each window mixes first-filed 2022
+  quarters with restated 2023 quarters. The site line has a three-quarter gap; the dashed
+  marker at 2023Q4 is the first TTM wholly on the new basis.
+- **Ansys.** Closed 2025-07-17 (8-K), inside FY2025 Q3. Footprint: none through 2025Q2,
+  partial 2025Q3, full from 2025Q4. YoY is blank from 2025Q3 through 2026Q3 because the
+  year-earlier period is on the other side of the close; it returns at 2026Q4 (against
+  2025Q4, both full).
+- 71 distinct restated facts (73 rows: one NULL-start instant fact is duplicated, see
+  the note above); check 525 pass, 5 fail (the known $1k decumulation roundings), 128
+  flag.
 
 ## Phase 5: EDGAR filings
 

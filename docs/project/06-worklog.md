@@ -3,6 +3,44 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: accounting-basis breaks, applied to SNPS (`v0.4`)
+
+- Asked (Lue): a general way to handle a company whose filings change basis (SNPS sold
+  Software Integrity in 2024 and bought Ansys in 2025): do not compare first-filed 2022-23
+  with restated later years, or pre- and post-acquisition years, and show why on the site.
+- Done (decision 99): company.yaml `bases:` (`restatements` with `first_filing` /
+  `annual_from` / `quarterly_from` / `reason` / `bridge`, `acquisitions` with `closed`);
+  `periods.basis` and `periods.acquisitions`; as-first-filed periods use the original value
+  and filing date, restated periods only facts filed after the restatement; restated Q1 =
+  restated H1 - restated Q2; FY and TTM NULL "basis break" instead of a mixed sum;
+  `metrics/basis.py` keys propagated through growth, TTM, valuation, framework, thesis,
+  estimates, operations and the site export; `app.js` breaks lines, suppresses YoY/CAGR
+  and medians across a key change, and marks the break; `restatement_bridge` check;
+  `onboard` prints the bases and bridge. SNPS: 39 quarters, 4,608 values, 71 distinct
+  restated facts (73 rows: one NULL-start instant fact is duplicated).
+- Checked: bridge revenue 2022FY 5,081.542 - 4,615.714 = 465.828M and 2023FY 5,842.619 -
+  5,318.014 = 524.605M, both pass; check 525 pass, 5 fail (the known decumulation $1k
+  roundings: buyback_shares 2017Q2/Q3/2018Q2, intangible_amortization 2017Q3/2020Q3),
+  128 flag; quarter_sum 152 pass, 0 fail, 46 flag. NFLX 1047 pass / 0 fail / 99 flag and
+  MSFT 695 / 0 / 195, with every non-restatement line identical to the Dec 7 reports (the
+  16 extra MSFT restatement flags are duplicate NULL-start rows the insert-only table
+  accumulates on each build, not a value change). 190 tests, ruff clean. Browser: SNPS
+  Financials and Valuation at 2Y and 10Y, light and dark, every tab console clean; the
+  10Y marker labels first overlapped ("restated: contAnsys acquired"), fixed by putting
+  the restatement label left of its line and the acquisition label right of it.
+- Review (lead): level lines and the "(mixed basis)" median now compare the restatement
+  basis only (they broke at the Ansys footprint change; the P/E break also read the key by
+  window index instead of the global index); date axes pinned to the data when a marker is
+  drawn (Plotly stretched them to fit the label, to Aug 2027); `filing_for` takes the
+  earliest original filing among OCF, revenue and net income, so SNPS 2017Q1 is filed
+  2017-02-17 and its P/E history starts Dec 2017 (was Aug 2019). Spot-checked: revenue
+  2023Q1 $1,233,497k (restated H1 2,496,241 - Q2 1,262,744), 2022Q4 $1,284,292k (first-filed
+  FY 5,081,542 - 9M 3,797,250), 2022FY $4,615,714k; y/y blank FY2023 quarters and Q3 FY25 to
+  Q3 FY26; FY2023 annual +15.2% (both continuing ops; the 10-K says 15%).
+- Left: SNPS has no kpis.yaml / scenarios.yaml yet (Operations and Scenarios say so);
+  `restatements` needs an IFNULL(start,'') key like `facts` (pre-existing, not fixed here);
+  the TTM line has a three-quarter gap at 2023Q1-Q3 because those windows mix bases.
+
 ## 2026-12-07: the method for adding a company (`v0.4`)
 
 - Asked (Lue): MSFT looks fine; update the docs and the framework: what general

@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from terminal.company import Company, Decision
+from terminal.metrics import basis
 from terminal.metrics.series import Store, ttm
 
 OPS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
@@ -33,7 +34,7 @@ def _reading(conn: sqlite3.Connection, ticker: str, metric: str, view: str):
     store = Store(conn, ticker)
     if metric.endswith("_yoy"):
         pts = [p for p in store.series(metric[:-4], view) if p.value is not None]
-        if len(pts) < 5 or pts[-5].value <= 0:
+        if len(pts) < 5 or pts[-5].value <= 0 or not basis.comparable(pts[-1].key, pts[-5].key):
             return None, None
         return (pts[-1].value / pts[-5].value - 1) * 100, pts[-1].fiscal_period
     if metric.endswith("_ttm"):

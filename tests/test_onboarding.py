@@ -63,7 +63,11 @@ def _ops_db(tmp_path):
         ("2026Q2", "2026-06-30"),
     ]
     for fp, end in quarters:
-        conn.execute("INSERT INTO periods VALUES ('T', ?, 'Q', ?, ?, NULL, NULL)", (fp, end, end))
+        conn.execute(
+            'INSERT INTO periods (ticker, fiscal_period, period_type, start, "end") '
+            "VALUES ('T', ?, 'Q', ?, ?)",
+            (fp, end, end),
+        )
     for m, vals in {"a": [100, 110, 120, 143], "b": [50, 55, 60, 65]}.items():
         for (fp, end), v in zip(quarters, vals, strict=True):
             conn.execute(

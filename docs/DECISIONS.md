@@ -659,3 +659,43 @@ Each entry: the decision, why, and what would change it.
     is docs/project/09-adding-a-company.md (inputs from Lue, source order, the traps MSFT
     exposed, chart patterns, checks, a session prompt), with a commented template in
     docs/examples/kpis.yaml. Charts stay configuration, not code.
+99. **Accounting-basis breaks: restatements and acquisitions** (Lue, Dec 7: SNPS sold
+    Software Integrity and bought Ansys; its 2022-2023 growth is not like-for-like). A
+    company.yaml `bases:` block now states what the filings changed. `restatements` (id,
+    label, `first_filing`, `annual_from`, `quarterly_from`, reason, optional `bridge`
+    metric/period/usd/source) say that a later filing restates earlier periods; a period
+    before the break stays **as first filed** (`original_value`/`original_filed`), a
+    period at/after it uses only facts filed on/after `first_filing`. A restated Q1 with
+    no three-month fact is the restated H1 minus the restated Q2 (not for per-share
+    values, where the vintages are not additive); a restated FY uses its own filed value,
+    and sum-of-quarters metrics whose FY and quarters differ are NULL "basis break", never
+    a mixed sum. `acquisitions` (id, label, `closed`, source) give every period a
+    footprint: none before the close, partial in the period containing it, full after.
+    The comparability key is (basis id, sorted footprint); growth, CAGR, estimate YoY and
+    valuation medians do not cross a key change. TTM with four quarters on different keys
+    is NULL "basis break". The site exports the key per point (`k`), draws dashed markers
+    at each break, and says "(mixed basis)" on a median that spans one. Checks:
+    `restatement_bridge` ties first-filed minus restated to the divested amount the filing
+    states (SNPS revenue: 2022FY 5,081.542 - 4,615.714 = 465.828M; 2023FY 5,842.619 -
+    5,318.014 = 524.605M, both pass); `quarter_sum` flags a FY basis break; decumulation,
+    verify_filing and tax_rate_tieout skip a restated quarter whose only 3-month/rate fact
+    predates the restatement (flag, not fail). SNPS (`continuing_ops`, first filing
+    2024-05-24, annual_from 2022, quarterly_from 2023Q1; Ansys closed 2025-07-17) builds
+    39 quarters / 4,608 values / 71 distinct restated facts (73 rows: one NULL-start
+    instant fact is duplicated); check 525 pass, 5 fail (the known decumulation $1k
+    roundings), 128 flag. With no `bases` block the build is exactly as before (NFLX/MSFT
+    values unchanged). The `restatements` table's primary key still allows duplicate
+    NULL-start rows on every build (pre-existing; see DATA_NOTES); that only inflates the
+    restatement flag count, not values.
+    Why keep the first-filed years at all (Lue): the price at the time was paid for the
+    whole company, so multiples as first reported are what the market paid, and guidance
+    is graded against results as first reported (say-do); they are not used for growth,
+    margins or tripwires. Levels (margins, multiples) break their line only at a
+    restatement; an acquisition changes what a growth rate means, not a level, so level
+    lines run across it and "(mixed basis)" counts restatement bases only. Ansys closed
+    inside Q3 FY2025, so that quarter is blocked too (Lue listed Q4 FY25 to Q3 FY26); Q4
+    FY2026 vs Q4 FY2025 is the first like-for-like quarter. Found on the way: a period's
+    first filing was read from year-to-date operating cash flow only; SNPS's FY2017-18
+    10-Qs lack that tag, so point-in-time multiples began in Aug 2019. It is now the
+    earliest original filing among cash flow, revenue and net income (YTD and 3-month);
+    NFLX and MSFT dates unchanged (golden tests pass).
