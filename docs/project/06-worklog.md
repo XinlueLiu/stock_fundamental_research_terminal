@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: GAAP tax for owner EPS; quarter labels no longer run together (`v0.4`)
+
+- Asked (Lue): use the GAAP tax charge (decision 103: recorded, no number changes); fix the
+  quarter labels running together on 2Y charts.
+- Done: app.js plot() thins category labels to one per 70px of plot (CAT() max 6); the RSI /
+  MACD / ATR charts use "Jan '26" dates (decision 104).
+- Checked: a script measured every x label on every tab and range of CDNS, SNPS, MSFT,
+  NFLX: none touching (before: 2Y quarter charts, SNPS 3Y / 10Y, the indicator row);
+  console clean.
+
 ## 2026-12-08: CDNS Operations tab (`v0.4`)
 
 - Asked (Lue): "continue building" (the chart list proposed with the CDNS add).

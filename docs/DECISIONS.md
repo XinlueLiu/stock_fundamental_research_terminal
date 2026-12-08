@@ -755,3 +755,17 @@ Each entry: the decision, why, and what would change it.
     Also: the archive matches date-style exhibit names ("cdns10262026ex9901.htm"); Cadence's
     earnings releases and CFO commentaries (the source of its 16.5% non-GAAP tax rate) are
     archived.
+
+103. **Owner EPS keeps the GAAP tax charge** (Lue, Dec 8 2026: "use gaap tax charge"). The
+    terminal's owner EPS starts from clean GAAP net income, so the tax is what the company
+    charged; only the one-offs and amortization are taxed at its non-GAAP rate (decision 100).
+    It does not re-tax all income at the non-GAAP rate the way a company's non-GAAP EPS does.
+    CDNS TTM to Q3 2026: $5.96, against $6.52 in Lue's report on Cadence's 16.5% (GAAP
+    effective ~27%); the report's FY2031 inputs and the returns are unaffected.
+
+104. **Quarter labels thin with the chart's width** (Lue, Dec 8 2026). Plotly shows every
+    category label, so eight "2024Q4" labels ran together in a half-width card (2Y). plot()
+    allows one quarter label per 70px of plot (CAT() still caps at 6); the small Technicals
+    indicator charts use short dates ("Jan '26"). Checked: no touching labels on any tab,
+    range or company at 457px cards (288px indicators).
+

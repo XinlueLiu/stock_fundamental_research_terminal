@@ -7,7 +7,7 @@
 # cap and the current multiple (44.5x TTM at $290.14); the 20x dead-anchor cap does not apply
 # yet (one deceleration so far). Owner EPS in the report is non-GAAP EPS - after-tax SBC at
 # Cadence's 16.5% non-GAAP rate; the terminal's owner EPS keeps the GAAP tax charge and is
-# lower (TTM $5.96 vs $6.52; 05).
+# lower (TTM $5.96 vs $6.52; Lue, Dec 8: keep the GAAP charge, decision 103).
 as_of: 2026-12-07
 entry_price: 290.14           # [L] the report's price of record, Mon Dec 7 close (Finviz)
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report: ~5.05% [news])

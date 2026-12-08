@@ -279,7 +279,8 @@ const DATE_CROSSHAIR = () => ({ showspikes: true, spikemode: "across", spikesnap
 // showTips: false drops Plotly's double-click tip.
 const CONFIG = { displayModeBar: false, responsive: true, showTips: false, doubleClick: "reset" };
 // Category axis for fiscal periods: horizontal labels, thinned so they never overlap.
-const CAT = () => ({ type: "category", tickangle: 0, nticks: 8, automargin: true, linecolor: css("line") });
+// At most 6 labels: eight "2024Q4"-style labels ran together in a half-width card (2Y).
+const CAT = () => ({ type: "category", tickangle: 0, nticks: 6, automargin: true, linecolor: css("line") });
 // Per chart div: { wrap, btn, base: { axis name: range fixed in the layout, or null = autorange },
 // legendClicks: the last two legend entries clicked }.
 // Kept here, not on the div: Plotly already keeps its own state on the div.
@@ -325,6 +326,13 @@ function plot(el, traces, lay = {}, onDraw = null) {
     ...(lay.shapes && { shapes: lay.shapes.map((s) => ({ ...s, x0: plotDate(s.x0), x1: plotDate(s.x1) })) }),
     ...(lay.annotations && { annotations: lay.annotations.map((a) => ({ ...a, x: plotDate(a.x) })) }) });
   if (isDateX(traces, full.xaxis || {})) full.xaxis = { ...DATE_CROSSHAIR(), ...full.xaxis };
+  // Plotly does not thin category labels by width: allow one quarter label ("2024Q4", ~46px)
+  // per 70px of plot, so they never run together in a narrow card.
+  if (full.xaxis?.type === "category") {
+    const m = full.margin || {};
+    const fit = Math.max(2, Math.floor((el.clientWidth - (m.l ?? 48) - (m.r ?? 48)) / 70));
+    full.xaxis = { ...full.xaxis, nticks: Math.min(full.xaxis.nticks || fit, fit) };
+  }
   // Locked y: a drag box can only move the dates, never the value axis. Autorange is set
   // explicitly so a chart reused in the expanded dialog refits when its range changes.
   for (const k of Object.keys(full)) if (/^yaxis\d*$/.test(k)) {
@@ -1223,14 +1231,15 @@ function renderTechnicals() {
     draw: drawTechPrice,
   }));
 
-  // 3. Indicators, one row.
+  // 3. Indicators, one row. Short dates: four "Jan 2026" labels ran together at ~290 px.
+  const smallX = () => ({ gridcolor: css("line"), linecolor: css("line"), tickformat: "%b '%y", nticks: 4 });
   const row = h("div", { class: "grid", style: "grid-column:1/-1;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr))" });
   grid.append(row);
   row.append(chartCard({
     id: "tech:rsi", title: `RSI (${T.config.rsi})`, term: "rsi", ranges: TECH_RANGES, range: techRange, sub: "Below 30 oversold · above 70 overbought",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
       plot(el, [{ type: "scatter", mode: "lines", x, y: col("rsi"), line: { color: css("accent") }, hovertemplate: "RSI %{y:.1f}<extra></extra>" }],
-        { yaxis: { range: [0, 100], gridcolor: css("line") }, shapes: [band(70, "red"), band(30, "green")] }); },
+        { xaxis: smallX(), yaxis: { range: [0, 100], gridcolor: css("line") }, shapes: [band(70, "red"), band(30, "green")] }); },
   }));
   row.append(chartCard({
     id: "tech:macd", title: `MACD (${T.config.macd.join(", ")})`, term: "macd", ranges: TECH_RANGES, range: techRange, sub: "Bars above 0: momentum turning up",
@@ -1239,12 +1248,12 @@ function renderTechnicals() {
         { type: "bar", name: "Histogram", x, y: col("hist"), marker: { color: col("hist").map((v) => css(v >= 0 ? "green" : "red")) }, hovertemplate: "%{y:.2f}<extra>hist</extra>" },
         { type: "scatter", mode: "lines", name: "MACD", x, y: col("macd"), line: { color: css("accent") }, hovertemplate: "%{y:.2f}<extra>MACD</extra>" },
         { type: "scatter", mode: "lines", name: "Signal", x, y: col("signal"), line: { color: css("orange") }, hovertemplate: "%{y:.2f}<extra>signal</extra>" }],
-      { showlegend: true, yaxis: { gridcolor: css("line") } }); },
+      { showlegend: true, xaxis: smallX(), yaxis: { gridcolor: css("line") } }); },
   }));
   row.append(chartCard({
     id: "tech:atr", title: `ATR (${T.config.atr})`, term: "atr", ranges: TECH_RANGES, range: techRange, sub: "A normal day's swing, in dollars",
     draw: (el, r) => { const { x, col } = techWindow(T, r);
-      plot(el, [{ type: "scatter", mode: "lines", x, y: col("atr"), line: { color: css("grey") }, hovertemplate: "$%{y:.2f}<extra></extra>" }], { yaxis: { tickprefix: "$", gridcolor: css("line") } }); },
+      plot(el, [{ type: "scatter", mode: "lines", x, y: col("atr"), line: { color: css("grey") }, hovertemplate: "$%{y:.2f}<extra></extra>" }], { xaxis: smallX(), yaxis: { tickprefix: "$", gridcolor: css("line") } }); },
   }));
 
   // 4. Reference, closed: levels (drawn on the chart), earnings reactions, drawdowns.

@@ -71,10 +71,6 @@ Lue reopens them:
   line, which deducted SBC twice; the corrected TTM to FY2027 Q1 is about $18.59. Lue's FY31
   path ($33.83) was built on the same old basis: restate both together (never one alone).
 - **CDNS** (added Dec 8):
-  - Owner EPS tax basis (Lue): the terminal keeps the GAAP tax charge (~27% effective) and
-    taxes one-offs and amortization at 16.5%; Lue's definition taxes all non-GAAP income at
-    Cadence's 16.5%. TTM $5.96 vs $6.52; returns and the 15% entry are unaffected (FY31 EPS
-    is his input), the owner P/E (48.7x vs 44.5x) and the EPS charts are.
   - One-offs before FY2024 are as reported (as SNPS); Q4 2019 includes a one-time tax
     benefit (net income $659.7M), so owner EPS that quarter is $2.64.
   - Debt excludes the revolver ($150M drawn at Sept 30, 2026, LinesOfCreditCurrent).
