@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: first nightly run with four companies; SNPS rounding tolerances (`v0.5`)
+
+- Seen (Lue): the first run after release 0.4 took ~8 minutes and ended red. Site published
+  with CDNS, MSFT, NFLX, SNPS (08:29 UTC). Downloads: CDNS 458 and SNPS 476 archive
+  documents; MSFT's archive hit one SEC 504 in the archive step and was completed by
+  `update` in the same run (80 filings, 445 documents). Red because of that error and the
+  five known SNPS rounding fails, which would keep every night red.
+- Done: SNPS `rounding_tolerances` for buyback shares and amortization, filed in thousands
+  (all 189 / 219 + 26 facts are whole thousands); `terminal check SNPS` 0 fail.
+
 ## 2026-12-08: release 0.4 (`v0.4` -> `main`)
 
 - Asked (Lue): release v0.4.

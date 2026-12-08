@@ -39,6 +39,16 @@ fact_exclusions:
     reason: "FY2024 10-K: the tag is the operating-expense line 'Amortization of acquired intangible assets' ($9,295k), while its note gives total amortization of $59.3M (snps:AmortizationOfIntangibleAssetsAndCostAmortization); the FY2024 10-Qs used the same us-gaap tag for the total"
     decided: "lead, 2026-12-07 (Lue: amortization added back once and in full)"
 
+# Figures Synopsys files in thousands, so a quarter from year-to-date differences can miss the
+# tagged three-month value by one unit (the five 2017-2020 decumulation fails).
+rounding_tolerances:
+  buyback_shares:   # a share count; the key is in the metric's own unit
+    usd: 1500
+    reason: "filed in thousands of shares: all 189 TreasuryStockSharesAcquired facts are whole thousands, so a YTD difference is off by up to 1,000 shares"
+  intangible_amortization:
+    usd: 1500
+    reason: "filed in thousands of dollars: all 219 AmortizationOfIntangibleAssets and 26 snps:AmortizationOfIntangibleAssetsAndCostAmortization facts are whole thousands"
+
 # Accounting-basis breaks (decision 99). The Software Integrity Group was sold in 2024;
 # the Q2 FY2024 10-Q (filed 2024-05-24) is the first filing that restates earlier periods
 # as continuing operations. FY2017-FY2021 and the FY2022 quarters exist only as first
