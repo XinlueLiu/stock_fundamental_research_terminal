@@ -8,11 +8,12 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 
 | Branch | Role | State |
 |---|---|---|
-| `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.3`'s `1f35b05` on 2026-12-05 (header timestamp, Reset in the title row, instant legend clicks, 2Y default, term explanations; decisions 81-85) |
+| `main` | latest release; the hosted site is built from it nightly (decision 67) | fast-forwarded to `v0.4`'s `06b1b24` on 2026-12-08 (MSFT, SNPS, CDNS; basis breaks, owner EPS without the double SBC, the adding-a-company method; decisions 86-104) |
 | `v0.1` | release 0.1, kept | everything through the framework gaps (`d1eb3c0`) |
 | `v0.2` | release 0.2, kept | = `main`: site work, log axis, hosted copy (`a7dbf46`) |
 | `v0.3` | release 0.3, kept | = `main` plus one docs commit (`79055bc`) |
-| `v0.4` | development: **all new work goes here** | branched from `v0.3` (`79055bc`) on 2026-12-06; goal: a framework to add companies, MSFT first |
+| `v0.4` | release 0.4, kept | = `main` plus one docs commit: MSFT, SNPS, CDNS and the framework for adding companies |
+| `v0.5` | development: **all new work goes here** | branched from `v0.4` on 2026-12-08 |
 | `publisher` | built site only (orphan, one commit), served by Cloudflare Pages | force-pushed nightly by `terminal publish` (decision 66); never merge or branch from it |
 
 Release step (Lue decides when): fast-forward `main` to the development branch (e.g.
@@ -236,4 +237,5 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   09-adding-a-company.md, `terminal survey` / `textscan`, the kpis.yaml template
   (decision 98). 182 tests.
 - **Open**: bear / bull scenario inputs, the server-life margin chart (method), peers for
-  the Azure chart (05). Not yet on `main` (the hosted site shows NFLX only until a release).
+  the Azure chart (05). Released to `main` on 2026-12-08 (the hosted site adds MSFT, SNPS
+  and CDNS from the next nightly run).

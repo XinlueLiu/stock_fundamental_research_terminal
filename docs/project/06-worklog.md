@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: release 0.4 (`v0.4` -> `main`)
+
+- Asked (Lue): release v0.4.
+- Done: `main` fast-forwarded to `06b1b24` (= `v0.4`): MSFT, SNPS, CDNS on every tab, the
+  adding-a-company method (09), decisions 86-104. Before it, the nightly job was fixed to
+  archive before each build (company concepts such as `snps:` amortization come from the
+  archive; otherwise a newly released company or a new 10-Q would be built a night late).
+  `v0.5` branched for new work. Lue pushes `main`, `v0.4`, `v0.5`.
+- Expect: the first nightly run after the push downloads the 10-year filing archives of
+  MSFT, SNPS and CDNS (longer than usual, inside the 60-minute limit). SNPS scenarios are
+  still provisional (Dec 8 print after the close).
+
 ## 2026-12-08: GAAP tax for owner EPS; quarter labels no longer run together (`v0.4`)
 
 - Asked (Lue): use the GAAP tax charge (decision 103: recorded, no number changes); fix the
