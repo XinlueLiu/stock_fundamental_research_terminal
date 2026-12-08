@@ -1077,12 +1077,13 @@ function renderScenarios() {
 
   root.append(scenarioDetails(V, price, annual));
 }
-// 4. Everything else, collapsed: the framework's breakdowns and screens, at today's price.
+// 4. Everything else, open by default (Lue, Dec 8): the framework's breakdowns and screens,
+// at today's price.
 function scenarioDetails(V, price, annual) {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return, tsy = V.treasury, mults = V.rules.exit_multiples;
   const pv = (x, r) => x / Math.pow(1 + r, n);
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
-  const box = h("details", { class: "details", style: "margin-top:16px" },
+  const box = h("details", { class: "details", style: "margin-top:16px", open: true },
     h("summary", {}, "Details: return breakdown, valuation gate, price lines, exit-multiple grids, stress cases"), grid);
   // Charts drawn while closed have no width; resize them when the section opens.
   box.addEventListener("toggle", () => { if (box.open) box.querySelectorAll(".js-plotly-plot").forEach((p) => Plotly.Plots.resize(p)); });

@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: Scenarios details open by default (`v0.4`)
+
+- Asked (Lue): "Details: return breakdown, valuation gate, price lines, exit-multiple grids,
+  stress cases" expanded by default.
+- Done: app.js scenarioDetails, `<details open>`. Checked: open on CDNS, SNPS, MSFT, NFLX;
+  its charts full width (964 px); console clean.
+
 ## 2026-12-08: CDNS added: standard tabs, one-offs, scenarios, Qualtrim (`v0.4`)
 
 - Asked (Lue): a page for CDNS from his Phases 1-4 + 3.5 report (Dec 7). Lue: numbers only
