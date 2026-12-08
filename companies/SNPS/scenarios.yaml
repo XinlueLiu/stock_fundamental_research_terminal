@@ -1,0 +1,53 @@
+# Phase 4 valuation inputs (judgment), from Lue's SNPS Phases 1-4 + 3.5 report (Dec 7, 2026,
+# the day before the Q4 FY2026 print). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Only what the report states is entered. FY2031 owner EPS per case, correlated scenarios
+# with sources and uses (report 2.4): bear $23.83, base $31.78, bull $35.68; weights 25 / 50
+# / 25 (report 3.1). The guide-miss case ($25.67) is left out (Lue, Dec 7: "lets not count
+# guide miss case"). Exit 25x for every case: the lowest of the 10-year median (~38-40x, not
+# usable on its second carry), the 25x cap and the current multiple (report Phase 3).
+# Provisional: Lue updates these after the Dec 8 print (report 3.4 has the pre-computed
+# bands per guide outcome; the band expires at the print).
+#
+# Owner EPS here is the report's definition (non-GAAP EPS - after-tax SBC), which the
+# terminal's owner EPS (Nov 14) matches within the tax convention (decision 100).
+as_of: 2026-12-07
+entry_price: 399.90           # [L] the report's price of record, Dec 7 close (= Tiingo close)
+treasury_10y: null            # null -> FRED DGS10 on as_of (the report: ~5.05% [news])
+base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 9.82             # [derived] TTM owner EPS (Nov 14) to FY2026 Q3, from the filings ($9.815)
+  source: "[derived] terminal owner_eps_full, four quarters to 2026Q3 ($1.905 + $2.653 + $2.408 + $2.849); the report carries ~$9.87 (non-GAAP at 18% tax). The report's gate and growth use FY2027 owner EPS $14.92 (guide-derived), which the engine's TTM base does not: its owner P/E and FY0->FY31 CAGR differ from the report's on purpose (05)."
+rules:
+  exit_multiples: [20, 22, 25]   # the report's grid (3.1)
+  own_history_cap: null       # [cf] ~38-40x, second carry, not used (the report)
+  dead_anchor_cap: 20         # applies only while trend tripwire A is met (the report: it is not)
+  re_rating_test: 22          # the report's re-rating test (3.1: base at 22x = 11.8%)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: bear
+    label: Bear
+    probability: 0.25
+    exit_multiple: 25
+    fy_end_owner_eps: 23.83    # [L] report 2.4: FY27 = guide, then 9% / 8% growth, 45% margin FY30
+    source: "[L] SNPS Phases 1-4 + 3.5 report, Dec 7 2026, 2.4 (correlated scenarios, sources and uses)"
+  - id: base
+    label: Base
+    probability: 0.50
+    exit_multiple: 25
+    fy_end_owner_eps: 31.78    # [L] report 2.4: FY27 = guide, 13.5% / 12% growth, 48% margin FY30
+    source: "[L] SNPS Phases 1-4 + 3.5 report, Dec 7 2026, 2.4 and 3.1 (15% entry ~$395)"
+  - id: bull
+    label: Bull
+    probability: 0.25
+    exit_multiple: 25
+    fy_end_owner_eps: 35.68    # [L] report 2.4: FY27 = guide, 15% / 13% growth, 50% margin FY30
+    source: "[L] SNPS Phases 1-4 + 3.5 report, Dec 7 2026, 2.4"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]

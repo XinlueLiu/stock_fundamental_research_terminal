@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: SNPS scenarios from the Dec 7 report, provisional (`v0.4`)
+
+- Asked (Lue): build the scenarios from what we have and the phase research; he updates
+  them after the Dec 8 print.
+- Done: companies/SNPS/scenarios.yaml: FY2031 owner EPS bear $23.83 / base $31.78 / bull
+  $35.68 [L], weights 25 / 50 / 25, exit 25x each, entry $399.90 [L], 10-year from FRED;
+  no guide-miss case (Lue). Base owner EPS = TTM owner EPS (Nov 14) $9.82 [derived].
+- Checked: returns 8.3% / 14.7% / 17.4% = the report's (3.1); 15% entry $395.01 (report
+  ~$395). Not the report's: owner P/E and the gate use the TTM base (40.7x, fails the 30x
+  cap) where the report uses FY2027 owner EPS $14.92 (26.8x); the engine has one FY0 for
+  both the 5-year IRR and the gate (05). Treasury 5.08% (FRED, Dec 3) vs the report's 5.05%.
+
 ## 2026-12-07: SNPS cross-checked against Qualtrim (`v0.4`)
 
 - Asked (Lue): continue (the Qualtrim cross-check after the build).
