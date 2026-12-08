@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-08: CDNS Operations tab (`v0.4`)
+
+- Asked (Lue): "continue building" (the chart list proposed with the CDNS add).
+- Done: companies/CDNS/kpis.yaml, 11 charts from the 10-Q / 10-K XBRL: product groups
+  (current, FY2024 on; the five-group definition to Q3 2024 as its own chart), China with
+  growth outside China, regions, backlog with the IP-access commitments, revenue timing,
+  product vs services with gross margins, inventory (raw / finished), cash taxes vs the
+  provision, SBC / buybacks / diluted shares, SBC % of revenue. Hexagon noted in the
+  subtitles. Member alias: the FY2023 10-K's "Custom IC Design and Simulation".
+- Left out on purpose: Core EDA growth (shares filed to 1 point move a quarter's growth by
+  up to 2 points, a derived Q4's by up to 10; Q4 2025 computed +8.1%); organic growth (no
+  filed Hexagon figure).
+- Checked vs the Q3 2026 10-Q and Lue's report: China $189.4M / $236.2M / $255.1M (+36% /
+  +96% / +4%), 9M cash taxes $448.7M ($448.6M), backlog $8.2B (+17%), finished goods
+  $124.8M, raw materials $323.0M; growth outside China Q3 +26.0% incl. Hexagon (21.9% less
+  the report's ~$45M estimate = the report's). 11 charts light and dark, console clean.
+
 ## 2026-12-08: Scenarios details open by default (`v0.4`)
 
 - Asked (Lue): "Details: return breakdown, valuation gate, price lines, exit-multiple grids,

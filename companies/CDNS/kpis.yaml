@@ -1,0 +1,297 @@
+# Operating metrics read from Cadence's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive CDNS` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# Definitions changed over time and each definition is its own series, never joined:
+# - Product groups, FY2023 on (current): Core EDA, IP, System Design & Analysis as % of total
+#   revenue, filed to 1 point (dollars = share x revenue [derived], about +-$8M a quarter).
+# - Product groups to Q3 2024: Custom IC Design, Digital IC Design & Signoff, Functional
+#   Verification (incl. emulation and prototyping hardware), IP, System Design & Analysis
+#   (System Interconnect & Analysis to 2020), as % of product and maintenance revenue.
+# Hexagon's Design & Engineering business is included from Feb 23, 2026 (not a basis break,
+# Lue Dec 7); the filings give no figure for it, so no organic series.
+# Lue, Dec 7 2026: numbers only on this tab, no tripwire lines (the decision layer stays out).
+ignore_dims:
+  # the product-group shares also carry the concentration benchmark and type
+  - ["us-gaap:ConcentrationRiskByBenchmarkAxis", "us-gaap:SalesRevenueNetMember"]
+  - ["us-gaap:ConcentrationRiskByTypeAxis", "us-gaap:ProductConcentrationRiskMember"]
+
+member_aliases:
+  # the FY2023 10-K names the group "Custom IC Design and Simulation", in the same five-group
+  # set where the FY2022 10-K and every 10-Q say Custom IC Design
+  "cdns:CustomICDesignAndSimulationMember": "cdns:CustomICDesignMember"
+
+metrics:
+  revenue_total:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+  # ---- product groups (current definition): % of revenue x revenue ----
+  core_eda_revenue:
+    concepts: &share ["cdns:RevenueFromContractsWithCustomersPercentageOfRevenue", "us-gaap:ConcentrationRiskPercentage1"]
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "cdns:CoreEDAMember"}
+  ip_revenue:
+    concepts: *share
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "cdns:SemiconductorIPMember"}
+  sda_revenue:
+    concepts: *share
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "cdns:SystemDesignAndAnalysisMember"}
+  # ---- product and maintenance vs services ----
+  product_maint_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "cdns:ProductandmaintenanceMember"}
+  product_maint_cost:
+    concepts: &cogs ["us-gaap:CostOfGoodsAndServicesSold"]
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "cdns:ProductandmaintenanceMember"}
+  services_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:TechnologyServiceMember"}
+  services_cost:
+    concepts: *cogs
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:TechnologyServiceMember"}
+  # ---- product groups to Q3 2024: % of product and maintenance revenue ----
+  old_custom_ic:
+    concepts: &oldshare ["cdns:PercentageofProductandMaintenanceRevenuebyProductGroup"]
+    kind: flow
+    unit: pure
+    times: product_maint_revenue
+    dims: {"srt:ProductOrServiceAxis": "cdns:CustomICDesignMember"}
+  old_digital_ic:
+    concepts: *oldshare
+    kind: flow
+    unit: pure
+    times: product_maint_revenue
+    dims: {"srt:ProductOrServiceAxis": "cdns:DigitalICDesignandSignoffMember"}
+  old_verification:
+    concepts: *oldshare
+    kind: flow
+    unit: pure
+    times: product_maint_revenue
+    dims: {"srt:ProductOrServiceAxis": "cdns:FunctionalVerificationincludingEmulationandPrototypingHardwareMember"}
+  old_ip:
+    concepts: *oldshare
+    kind: flow
+    unit: pure
+    times: product_maint_revenue
+    dims: {"srt:ProductOrServiceAxis": "cdns:IPMember"}
+  old_sda:
+    concepts: *oldshare
+    kind: flow
+    unit: pure
+    times: product_maint_revenue
+    dims: {"srt:ProductOrServiceAxis": "cdns:SystemDesignAndAnalysisMember"}
+  old_interconnect:
+    concepts: *oldshare
+    kind: flow
+    unit: pure
+    times: product_maint_revenue
+    dims: {"srt:ProductOrServiceAxis": "cdns:SystemInterconnectandAnalysisMember"}
+  # ---- geography ----
+  us_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:US"}
+  china_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:CN"}
+  other_asia_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "cdns:OtherAsiaMember"}
+  japan_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:JP"}
+  emea_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "us-gaap:EMEAMember"}
+  other_americas_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "cdns:OtherAmericaMember"}
+  # ---- revenue timing: % of revenue x revenue ----
+  over_time_revenue:
+    concepts: &timing ["cdns:RevenueFromContractWithCustomerTimingOfGoodsOrServicePercent"]
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"us-gaap:TimingOfTransferOfGoodOrServiceAxis": "us-gaap:TransferredOverTimeMember"}
+  point_in_time_revenue:
+    concepts: *timing
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"us-gaap:TimingOfTransferOfGoodOrServiceAxis": "us-gaap:TransferredAtPointInTimeMember"}
+  # ---- backlog, inventory, cash taxes ----
+  backlog:                     # remaining performance obligations
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  backlog_ip_tbd:              # non-cancellable IP access agreements, products still to be chosen
+    concepts: ["cdns:RevenueRemainingPerformanceObligationAmountNoncancellableIPAccessAgreements"]
+    kind: instant
+  inventory:
+    concepts: ["us-gaap:InventoryNet"]
+    kind: instant
+  inventory_finished:
+    concepts: ["us-gaap:InventoryFinishedGoodsNetOfReserves", "us-gaap:InventoryFinishedGoods"]
+    kind: instant
+  inventory_raw:
+    concepts: ["us-gaap:InventoryRawMaterialsNetOfReserves", "us-gaap:InventoryRawMaterials"]
+    kind: instant
+  cash_taxes:
+    concepts: ["us-gaap:IncomeTaxesPaidNet"]
+    kind: flow
+
+derived:
+  ex_china_revenue: [[1, revenue_total], [-1, china_revenue]]
+  product_maint_gross: [[1, product_maint_revenue], [-1, product_maint_cost]]
+  services_gross: [[1, services_revenue], [-1, services_cost]]
+
+# ---- the Operations tab: Lue's CDNS report (Dec 7, 2026), numbers only -----------------
+charts:
+  - id: groups
+    title: Revenue by product group
+    sub: "Core EDA, IP and System Design & Analysis (share of revenue x revenue; shares filed to 1 point). Includes Hexagon (SD&A) from Feb 23, 2026."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:core_eda_revenue, name: Core EDA, kind: bar, color: accent}
+      - {series: kpi:ip_revenue, name: IP, kind: bar, color: orange}
+      - {series: kpi:sda_revenue, name: System Design & Analysis, kind: bar, color: teal}
+    explain:
+      text: "What Cadence sells: Core EDA (chip-design software and emulation hardware), IP (pre-designed chip blocks) and System Design & Analysis (simulation of whole systems, Hexagon's Design & Engineering business from Feb 2026)."
+      how: ["Each 10-Q / 10-K gives each group's % of revenue, rounded to 1 point; dollars = that share x revenue for the same period, so a quarter can be off by about $8M.", "Fourth quarters = the year's dollars minus nine months', off by up to about $45M.", "No growth line: the rounding moves a quarter's growth by up to 2 points and a fourth quarter's by up to 10. The growth rates Cadence gives on its calls are not in the filings."]
+  - id: groups_old
+    title: Product groups, definition to Q3 2024
+    sub: "The five groups Cadence reported until Q3 2024, as % of product and maintenance revenue x that revenue. Custom IC, Digital IC and Verification together are about what is now Core EDA."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:old_custom_ic, name: Custom IC Design, kind: bar, color: accent}
+      - {series: kpi:old_digital_ic, name: Digital IC Design & Signoff, kind: bar, color: teal}
+      - {series: kpi:old_verification, name: Functional Verification (incl. hardware), kind: bar, color: green}
+      - {series: kpi:old_ip, name: IP, kind: bar, color: orange}
+      - {series: kpi:old_sda, name: System Design & Analysis, kind: bar, color: red}
+      - {series: kpi:old_interconnect, name: System Interconnect & Analysis (to 2020), kind: bar, color: grey}
+    explain:
+      text: "The longer history, on the old definition. It is not joined to the current one."
+      how: ["Each group's % of product and maintenance revenue (10-Q / 10-K), rounded to 1 point, x product and maintenance revenue.", "Fourth quarters = the year's dollars minus nine months', off by up to about $40M."]
+  - id: china
+    title: China revenue
+    sub: "Revenue from China (bars), its share of revenue (line, right) and growth of revenue outside China (dotted, right). Includes Hexagon from Feb 23, 2026."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: kpi:china_revenue, name: China revenue, kind: bar, color: accent}
+      - {ratio: [kpi:china_revenue, core:revenue], scale: 100, name: Share of revenue, kind: line, color: orange, axis: y2}
+      - {series: kpi:ex_china_revenue, transform: yoy, name: Growth outside China, kind: line, color: grey, dash: dot, axis: y2}
+    explain:
+      text: "Revenue from customers in China, exposed to US export controls; and how the rest of the business grows without it."
+      how: ["Revenue by geography, 10-Q / 10-K XBRL (China).", "Outside China = total revenue - China; growth vs the same quarter a year earlier."]
+  - id: geography
+    title: Revenue by region
+    sub: "Quarterly revenue by customer location, as filed."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:us_revenue, name: United States, kind: bar, color: accent}
+      - {series: kpi:other_americas_revenue, name: Other Americas, kind: bar, color: grey}
+      - {series: kpi:china_revenue, name: China, kind: bar, color: red}
+      - {series: kpi:other_asia_revenue, name: Other Asia, kind: bar, color: orange}
+      - {series: kpi:japan_revenue, name: Japan, kind: bar, color: green}
+      - {series: kpi:emea_revenue, name: EMEA, kind: bar, color: teal}
+    explain:
+      text: "Where Cadence's customers are."
+      how: "Revenue by geography, 10-Q / 10-K XBRL."
+  - id: backlog
+    title: Backlog
+    sub: "Remaining performance obligations at each quarter end (bars) and the part under non-cancellable IP access agreements with products still to be chosen (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:backlog, name: Backlog, kind: bar, color: accent}
+      - {series: kpi:backlog_ip_tbd, name: Of which IP access, products to be chosen, kind: line, color: orange}
+    explain:
+      text: "Revenue Cadence has under contract but not yet recognized."
+      how: "Remaining performance obligations and the non-cancellable IP access commitments, 10-Q / 10-K XBRL."
+  - id: timing
+    title: Revenue recognized over time vs at a point in time
+    sub: "Revenue recognized over the contract (software licences, maintenance) and at a point in time (hardware, IP, some licences): share of revenue x revenue, filed to 1 point."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:over_time_revenue, name: Over time, kind: bar, color: accent}
+      - {series: kpi:point_in_time_revenue, name: Point in time, kind: bar, color: orange}
+      - {ratio: [kpi:over_time_revenue, core:revenue], scale: 100, name: Over-time share, kind: line, color: grey, axis: y2}
+    explain:
+      text: "How much of the revenue is the steady, recognized-over-time kind; point-in-time revenue moves with hardware shipments and up-front licences."
+      how: ["The revenue-timing percentages in the 10-Q / 10-K revenue note (to 1 point), x revenue.", "Fourth quarters = the year minus nine months, so their split is the roughest."]
+  - id: product_services
+    title: Product and maintenance vs services
+    sub: "Revenue (bars) and gross margin (lines, right) of product and maintenance and of services, as filed."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:product_maint_revenue, name: Product and maintenance, kind: bar, color: accent}
+      - {series: kpi:services_revenue, name: Services, kind: bar, color: orange}
+      - {ratio: [kpi:product_maint_gross, kpi:product_maint_revenue], scale: 100, name: Product and maintenance margin, kind: line, color: accent, axis: y2}
+      - {ratio: [kpi:services_gross, kpi:services_revenue], scale: 100, name: Services margin, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Software, hardware and maintenance vs design services."
+      how: ["The two revenue and cost-of-revenue lines of the income statement (10-Q / 10-K XBRL).", "Gross margin = (revenue - its cost of revenue) ÷ revenue; cost of revenue includes amortization of acquired technology."]
+  - id: inventory
+    title: Inventory
+    sub: "Finished goods and raw materials at each quarter end (bars), total inventory (line). Mostly emulation and prototyping hardware."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:inventory_raw, name: Raw materials, kind: bar, color: accent}
+      - {series: kpi:inventory_finished, name: Finished goods, kind: bar, color: orange}
+      - {series: kpi:inventory, name: Total inventory, kind: line, color: grey}
+    explain:
+      text: "Hardware built and not yet shipped. A finished-goods build ahead of shipments is what the report watches."
+      how: "Inventory note, 10-Q / 10-K XBRL; work in process (about $1M) is in the total only."
+  - id: cash_taxes
+    title: Cash taxes vs tax expense
+    sub: "Income taxes paid (bars) and the income-statement tax provision (line), quarterly."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:cash_taxes, name: Cash taxes paid, kind: bar, color: accent}
+      - {series: core:income_tax, name: Tax provision, kind: line, color: orange}
+    explain:
+      text: "Taxes paid in cash against the tax charged in the income statement; the gap moves free cash flow."
+      how: ["Income taxes paid, net (cash-flow supplemental disclosure; quarters from year-to-date differences).", "Provision for income taxes, income statement."]
+  - id: sbc_shares
+    title: Stock pay, buybacks and share count
+    sub: "Stock-based compensation and buybacks (bars) and diluted shares (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {div: 1.0e+6, suffix: "M", decimals: 1}
+    traces:
+      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: orange}
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:diluted_shares, name: Diluted shares, kind: line, color: grey, axis: y2}
+    explain:
+      text: "Whether buybacks more than offset the shares issued as pay."
+      how: "Stock-based compensation and repurchases from the cash-flow statement; diluted weighted-average shares from the income statement."
+  - id: sbc
+    title: Stock pay as % of revenue
+    sub: "Stock-based compensation ÷ revenue, quarterly."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {ratio: [core:sbc, core:revenue], scale: 100, name: SBC / revenue, kind: line, color: accent}
+    explain:
+      text: "How much of revenue is paid out as stock instead of cash."
+      how: "Stock-based compensation (cash-flow statement) ÷ revenue, both as filed."
