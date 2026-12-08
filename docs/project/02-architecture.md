@@ -59,7 +59,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `pipeline.py` | the steps the CLI runs (fetch, build, prices, treasury, filings, archive, verification, check) |
 | `cli.py` | Typer CLI (`terminal ...`), see 04-operations.md |
 | `sec/client.py` | EDGAR client: User-Agent, 10 req/s, disk cache |
-| `sec/facts.py` | companyfacts → facts table |
+| `sec/facts.py` | companyfacts → facts table; company-specific concepts named in concept_overrides loaded from the archived instances (decision 100) |
 | `sec/filings.py` | submissions index, archive keys, document fetch |
 | `sec/form4.py` | Form 4 XML → insider trades |
 | `sec/archive.py` | Phase 6 local filing archive (download once, SHA-256, verify) |
@@ -71,7 +71,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `metrics/valuation.py` | point-in-time multiples and the valuation snapshot |
 | `metrics/framework.py` | Phase 3: owner EPS (and after SBC), quality gates (incl. return on capital, liquidity), spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
-| `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87) |
+| `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87); `times` turns a filed share into dollars (decision 100) |
 | `metrics/textkpis.py` | figures stated only in filing text (growth rates, seats, margin %), per company `text_metrics` in kpis.yaml, each with its quoted sentence (decision 89) |
 | `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core: / text:, merged lists, ratio, diff, sum, yoy), or tiles while a chart has too little history (decision 96) |
 | `onboard.py` | `terminal add` (draft company files from SEC data), the onboarding report (decision 86), and `terminal survey` / `textscan` (what a company tags and states, for its kpis.yaml; decision 98) |

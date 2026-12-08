@@ -35,6 +35,10 @@ class Spec(BaseModel):
     dims: dict[str, str] = Field(default_factory=dict)  # axis -> member the fact must carry
     unit: str = "USD"
     label: str | None = None
+    # A share filed as a ratio (e.g. a product group's % of revenue) times another metric of
+    # the same period, before the quarter derivation: SNPS EDA $ = EDA share x revenue, so
+    # Q4 is the year's dollars minus nine months' dollars, never a difference of shares.
+    times: str | None = None
 
     @property
     def dim_key(self) -> tuple[tuple[str, str], ...]:
@@ -119,6 +123,32 @@ def collect(docs: list[tuple[str, str, list[Fact]]], cfg: KpiConfig) -> dict[str
             else:  # changed: keep the value as first reported
                 first = prev.first_value if prev.first_value is not None else prev.value
             out[m][(s, e)] = Obs(f.value, f.concept, acc, filed, first, p)
+    return out
+
+
+def apply_times(obs: dict[str, dict[tuple, Obs]], cfg: KpiConfig) -> dict[str, dict[tuple, Obs]]:
+    """`times`: the share x the other metric over the same span, for every span both have.
+    The share is filed to 0.1 point, so the product can be off by 0.05% of the other metric:
+    that is its recorded precision (shown as rounding in the checks)."""
+    import math
+
+    out = dict(obs)
+    for m, spec in cfg.metrics.items():
+        if not spec.times:
+            continue
+        base = obs[spec.times]
+        out[m] = {
+            k: Obs(
+                o.value * base[k].value,
+                f"{o.concept} x {base[k].concept}",
+                o.accession,
+                o.filed,
+                None if o.first_value is None else o.first_value * base[k].value,
+                -math.log10(abs(base[k].value) * 1e-3) if base[k].value else -99.0,
+            )
+            for k, o in obs[m].items()
+            if k in base
+        }
     return out
 
 
@@ -231,7 +261,7 @@ def build(
         p = path_of(cache_dir, cik, r["accession"], r["doc"])
         if p.is_file():
             docs.append((r["accession"], r["filed"], parse_instance(p.read_bytes())))
-    rows = derive(collect(docs, cfg), quarters(conn, ticker), cfg)
+    rows = derive(apply_times(collect(docs, cfg), cfg), quarters(conn, ticker), cfg)
     conn.execute("DELETE FROM filing_kpis WHERE ticker=?", (ticker,))
     conn.executemany(
         """INSERT INTO filing_kpis (ticker, metric, fiscal_period, start, "end", value, unit,

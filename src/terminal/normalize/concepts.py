@@ -264,12 +264,12 @@ DERIVED_LABELS = {
     "tax_rate": "Effective tax rate (income tax / pre-tax income, as reported)",
     "sbc_after_tax": "SBC after tax (SBC x (1 - effective tax rate))",
     "sbc_after_tax_per_share": "After-tax SBC per diluted share",
-    "owner_eps_sbc": "Owner EPS after SBC (owner EPS minus after-tax SBC per share)",
-    "owner_net_income_sbc": "Owner net income after SBC (owner net income minus after-tax SBC)",
+    "owner_eps_sbc": "Owner EPS minus after-tax SBC again (SBC counted twice; decision 100)",
+    "owner_net_income_sbc": "Owner net income minus after-tax SBC again (decision 100)",
     "amortization_after_tax": "Amortization of acquired intangibles after tax",
     "amortization_after_tax_per_share": "After-tax amortization of acquired intangibles per share",
-    "owner_eps_full": "Owner EPS, Nov 14 definition (after SBC, plus after-tax amortization)",
-    "owner_net_income_full": "Owner net income, Nov 14 definition (after SBC, plus amortization)",
+    "owner_eps_full": "Owner EPS, Nov 14 definition (owner EPS plus after-tax amortization)",
+    "owner_net_income_full": "Owner net income, Nov 14 definition (plus after-tax amortization)",
 }
 
 UNITS = {

@@ -1,0 +1,173 @@
+# Operating metrics read from Synopsys's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive SNPS` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# Definitions changed over time and each definition is its own series, never joined:
+# - Product groups: EDA throughout; "IP & System Integration" (to FY2022) -> "Design IP"
+#   (FY2023 on); "Ansys" (simulation and analysis) from the acquisition (Jul 17, 2025).
+#   Shares are filed to 0.1 point; dollars = share x revenue of the same period [derived].
+# - Segments: Design Automation / Design IP as restated in the FY2024 10-K (FY2022 on).
+#   Earlier segments (Semiconductor & System Design, Software Integrity, Silicon IP) are
+#   not shown: different definitions, and Software Integrity was sold in 2024.
+# Growth is not computed across the restatement or the Ansys acquisition (decision 99).
+# Lue, Dec 7 2026: numbers only on this tab, no tripwire lines (the decision layer stays out).
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  # FY2024 on, the product-group shares also carry the concentration benchmark and type
+  - ["us-gaap:ConcentrationRiskByBenchmarkAxis", "us-gaap:SalesRevenueNetMember"]
+  - ["us-gaap:ConcentrationRiskByTypeAxis", "us-gaap:ProductConcentrationRiskMember"]
+
+member_aliases:
+  "snps:DesignIPMember": "snps:DesignIPProductGroupMember"   # same group, renamed in FY2025
+
+metrics:
+  revenue_total:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+  # ---- product groups: share of revenue x revenue ----
+  eda_revenue:
+    concepts: &share ["us-gaap:ConcentrationRiskPercentage1"]
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "snps:ElectronicDesignAutomationMember"}
+  design_ip_revenue:
+    concepts: *share
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "snps:DesignIPProductGroupMember"}
+  ip_si_revenue:               # to FY2022: IP & System Integration
+    concepts: *share
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "snps:IPAndSystemsIntegrationMember"}
+  ansys_revenue:
+    concepts: *share
+    kind: flow
+    unit: pure
+    times: revenue_total
+    dims: {"srt:ProductOrServiceAxis": "snps:AnsysProductGroupMember"}
+  # ---- segments (FY2024 10-K definitions) ----
+  da_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "snps:DesignAutomationSegmentMember"}
+  da_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "snps:DesignAutomationSegmentMember"}
+  ip_seg_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "snps:DesignIPSegmentMember"}
+  ip_seg_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "snps:DesignIPSegmentMember"}
+  # ---- revenue by type (income statement) ----
+  time_based_revenue:          # "Time-based products"
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:LicenseAndMaintenanceMember"}
+  upfront_revenue:             # "Upfront products"
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:LicenseMember"}
+  maintenance_service_revenue: # "Maintenance and service"
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:TechnologyServiceMember"}
+  # ---- backlog and China ----
+  backlog:                     # remaining performance obligations
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  china_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:CN"}
+
+# ---- the Operations tab: Lue's SNPS report (Dec 7, 2026), numbers only ----------------
+charts:
+  - id: eda
+    title: EDA revenue and growth
+    sub: "EDA revenue (bars; share of revenue x revenue, as filed) and growth vs a year earlier (line). Ansys is a separate product group, so EDA growth runs across the acquisition; not across the 2024 restatement."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: kpi:eda_revenue, name: EDA revenue, kind: bar, color: accent}
+      # EDA holds no Ansys (Ansys is its own product group), so the acquisition does not
+      # break its growth; the 2024 restatement still does.
+      - {series: kpi:eda_revenue, transform: yoy, unaffected_by: [ansys], name: EDA growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Electronic design automation: Synopsys's chip-design software, the core of the business. Its growth rate is the report's central number."
+      how: ["Each 10-Q / 10-K gives EDA as a % of revenue (to 0.1 point); dollars = that share x revenue for the same period, so a quarter can be off by about $1-2M.", "Fourth quarters = the year's dollars minus nine months'."]
+  - id: groups
+    title: Revenue by product group
+    sub: "EDA, Ansys (simulation and analysis, from July 2025) and Design IP; IP & System Integration was the IP group's name and scope to FY2022."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:eda_revenue, name: EDA, kind: bar, color: accent}
+      - {series: kpi:ansys_revenue, name: Ansys, kind: bar, color: teal}
+      - {series: kpi:design_ip_revenue, name: Design IP, kind: bar, color: orange}
+      - {series: kpi:ip_si_revenue, name: IP & System Integration (to FY2022), kind: bar, color: grey}
+    explain:
+      text: "What Synopsys sells, by product group."
+      how: "Each group's % of revenue as filed x revenue for the same period."
+  - id: segments
+    title: Segments
+    sub: "Revenue (bars) and operating margin (lines, right) of Design Automation (EDA and Ansys) and Design IP, as restated in the FY2024 10-K."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:da_revenue, name: Design Automation revenue, kind: bar, color: accent}
+      - {series: kpi:ip_seg_revenue, name: Design IP revenue, kind: bar, color: orange}
+      - {ratio: [kpi:da_operating_income, kpi:da_revenue], scale: 100, name: Design Automation margin, kind: line, color: accent, axis: y2}
+      - {ratio: [kpi:ip_seg_operating_income, kpi:ip_seg_revenue], scale: 100, name: Design IP margin, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Synopsys's two reporting segments. Segment operating income is management's measure: before stock pay, amortization and one-offs."
+      how: ["Segment revenue and operating income from the segment note (10-Q / 10-K XBRL).", "Margin = segment operating income ÷ segment revenue."]
+  - id: types
+    title: Revenue by type
+    sub: "Time-based licences (recognized over the term), up-front licences (recognized at delivery, incl. Ansys term licences and hardware) and maintenance and service; the line is time-based growth (right)."
+    stack: true
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: kpi:time_based_revenue, name: Time-based products, kind: bar, color: accent}
+      - {series: kpi:upfront_revenue, name: Upfront products, kind: bar, color: orange}
+      - {series: kpi:maintenance_service_revenue, name: Maintenance and service, kind: bar, color: teal}
+      - {series: kpi:time_based_revenue, transform: yoy, name: Time-based growth, kind: line, color: grey, axis: y2}
+    explain:
+      text: "How the revenue is earned. Time-based licences are the steady, recognized-over-time core; up-front revenue moves with hardware shipments and licence renewals."
+      how: "The three revenue lines of the income statement (10-Q / 10-K XBRL)."
+  - id: backlog
+    title: Backlog
+    sub: "Remaining performance obligations at each quarter end: contracted revenue not yet recognized."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:backlog, name: Backlog, kind: bar, color: accent}
+    explain:
+      text: "Revenue Synopsys has under contract but not yet recognized."
+      how: "Remaining performance obligations, 10-Q / 10-K XBRL."
+  - id: sbc
+    title: Stock pay as % of revenue
+    sub: "Stock-based compensation ÷ revenue, quarterly."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {ratio: [core:sbc, core:revenue], scale: 100, name: SBC / revenue, kind: line, color: accent}
+    explain:
+      text: "How much of revenue is paid out as stock instead of cash."
+      how: "Stock-based compensation (cash-flow statement) ÷ revenue, both as filed."
+  - id: china
+    title: China revenue
+    sub: "Revenue from China (bars) and its share of revenue (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: kpi:china_revenue, name: China revenue, kind: bar, color: accent}
+      - {ratio: [kpi:china_revenue, core:revenue], scale: 100, name: Share of revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Revenue from customers in China, exposed to US export controls."
+      how: "Revenue by geography, 10-Q / 10-K XBRL (China). Share = China ÷ total revenue."

@@ -699,3 +699,35 @@ Each entry: the decision, why, and what would change it.
     10-Qs lack that tag, so point-in-time multiples began in Aug 2019. It is now the
     earliest original filing among cash flow, revenue and net income (YTD and 3-month);
     NFLX and MSFT dates unchanged (golden tests pass).
+100. **Owner EPS: SBC is not deducted twice; SNPS one-offs at the company's own tax rate**
+    (Lue, Dec 7). Framework 4.2.2: owner EPS = non-GAAP EPS - after-tax SBC + after-tax
+    amortization, and "subtracting [SBC] again is a double count" where adjusted EPS already
+    expenses it. The terminal starts from GAAP EPS (SBC expensed), so `owner_eps_full` (the
+    Nov 14 line) is now owner EPS (clean GAAP) + after-tax amortization, not the after-SBC
+    line + amortization (decisions 49 and 92 superseded on this point; `owner_eps_sbc` stays
+    in the store for reference, off the site). Effects: MSFT FY2027 Q1 $4.66 -> $5.00 (Lue's
+    Dec 6 bridge took SBC off Microsoft's non-GAAP EPS, which already expenses it; the MSFT
+    scenario base, $17.23 from the old line, is left for Lue to restate with its FY31 path);
+    SNPS matches Lue's non-GAAP - SBC x 0.82 within the tax convention (Q1-Q3 FY2026 $2.653 /
+    $2.408 / $2.849 vs $2.658 / $2.401 / $2.922; TTM $9.815 vs $9.87). Also:
+    - company.yaml `non_gaap_tax_rates` (fiscal year -> rate, source): the rate a company
+      applies to its non-GAAP items, used for after-tax amortization and (Lue: "use its own
+      tax rate") the SNPS one-offs; SNPS FY2024 15%, FY2025 16%, FY2026 18.0%, quoted from
+      its releases. Filed quarterly effective rates run -28% to +20% and cannot be applied
+      item by item.
+    - SNPS adjustments.yaml: acquisition and divestiture costs (FY2024-FY2026), restructuring
+      (FY2026), divestiture and building gains (FY2025 Q2 and Q4, FY2026 Q3), discontinued
+      operations net of tax (FY2024-FY2025, incl. the $868.8M pre-tax SIG gain); amortization
+      is not an adjustment (added once by the Nov 14 line). Cash flow stays as reported.
+    - concept_overrides may name a company-specific concept (`snps:...`): the build loads its
+      undimensioned facts from the archived 10-Q / 10-K instances (companyfacts carries
+      us-gaap and dei only). SNPS total amortization: from the FY2024 10-K the us-gaap tag is
+      only the opex line ($155M of ~$403M in Q3 FY2026); one fact excluded where the tag's
+      two meanings met (Q4 FY2023 -$31.0M -> blank with reason).
+    - kpis.yaml `times` (a filed share x another metric before the quarter derivation; SNPS
+      EDA, Design IP, Ansys dollars) and trace `unaffected_by` (an acquisition a series holds
+      none of by definition does not block its growth; EDA: Ansys is its own product group;
+      the restatement still blocks). Time-based revenue stays blocked across Ansys (its
+      composition is not stated).
+    - The archive matches print-house exhibit names ("d157153dex991.htm"), so SNPS's 41
+      earnings releases are archived (source of the tax rates and guidance).

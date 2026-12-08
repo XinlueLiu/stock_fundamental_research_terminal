@@ -86,7 +86,9 @@ def statement_reports(filing_summary: bytes) -> list[str]:
     return out
 
 
-EX99 = re.compile(r"(?:^|[_\-.])ex-?99", re.I)
+# "ex99_1.htm", "msft-ex99_1.htm", and the print-house style "d157153dex991.htm" (SNPS:
+# filing number + "d" + exhibit), where no separator precedes "ex".
+EX99 = re.compile(r"(?:^|[_\-.]|\dd)ex-?99", re.I)
 
 
 def letter_docs(names: list[str], primary: str) -> list[str]:

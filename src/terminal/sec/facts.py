@@ -86,3 +86,54 @@ def _refresh_flags(conn: sqlite3.Connection, ticker: str) -> None:
         """.format(forms=",".join("?" * len(PERIODIC_FORMS))),
         (ticker, *PERIODIC_FORMS, ticker),
     )
+
+
+def store_archive_facts(
+    conn: sqlite3.Connection, ticker: str, cik: str, cache_dir, concepts
+) -> int:
+    """Company-specific concepts (e.g. `snps:...`) named in concept_overrides are not in
+    companyfacts (it carries us-gaap and dei only). Load their undimensioned facts from the
+    archived 10-Q / 10-K XBRL instances into `facts` (taxonomy = the prefix, concept = the
+    prefixed name), so the build treats them like any filed fact: original and latest by
+    filing date. Returns the number of facts seen."""
+    from terminal.sec.archive import docs_of, path_of
+    from terminal.sec.xbrl import parse_instance
+
+    wanted = {c for c in concepts if ":" in c}
+    if not wanted:
+        return 0
+    rows = []
+    for r in docs_of(conn, ticker, "xbrl"):
+        if r["form"] not in PERIODIC_FORMS:
+            continue
+        p = path_of(cache_dir, cik, r["accession"], r["doc"])
+        if not p.is_file():
+            continue
+        for f in parse_instance(p.read_bytes()):
+            if f.concept in wanted and not f.dims:
+                rows.append(
+                    (
+                        ticker,
+                        f.concept.split(":")[0],
+                        f.concept,
+                        f.unit,
+                        f.start.isoformat() if f.start else None,
+                        f.end.isoformat(),
+                        f.value,
+                        r["form"],
+                        r["accession"],
+                        r["filed"],
+                        None,
+                        None,
+                        None,
+                    )
+                )
+    conn.executemany(
+        """INSERT OR IGNORE INTO facts
+           (ticker, taxonomy, concept, unit, start, "end", value, form, accession, filed,
+            fy, fp, frame) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        rows,
+    )
+    _refresh_flags(conn, ticker)
+    conn.commit()
+    return len(rows)

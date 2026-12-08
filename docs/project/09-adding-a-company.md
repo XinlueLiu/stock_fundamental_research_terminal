@@ -122,6 +122,23 @@ target.
   figure management stopped giving: `mark_gaps: true`. A series with under four quarters:
   tiles (`tiles_until`, decision 96).
 
+## 3b. Traps SNPS exposed (decisions 99, 100)
+
+- **Owner EPS**: read the company's non-GAAP reconciliation. The terminal adds after-tax
+  amortization once to clean GAAP EPS; SBC is already expensed there, never deduct it again.
+  One-offs go in adjustments.yaml; amortization does not.
+- **Tax on one-offs**: use the company's own non-GAAP rate (`non_gaap_tax_rates`, quoted from
+  the release) when quarterly effective rates swing; never a rate picked to match.
+- **A us-gaap tag can change meaning** between filings (SNPS amortization: total, then the
+  opex line only). Compare each period with the note's class sum; use the company's own
+  concept via `concept_overrides`; exclude the one fact where the two meanings meet.
+- **Exhibit names**: print-house names ("d123456dex991.htm") are matched; check that
+  `terminal textscan` sees the releases before relying on them.
+- **Shares x revenue**: a filed % of revenue becomes dollars with `times:`; a series that
+  holds none of an acquisition (its own product group) can say `unaffected_by:`.
+- **Restatements and acquisitions**: company.yaml `bases` (decision 99), with a bridge check
+  tying first filed minus restated to the divested business.
+
 ## 4. Chart patterns (all in kpis.yaml, no code)
 
 | Question | Pattern |

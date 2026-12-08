@@ -60,7 +60,8 @@ class OwnerQuarter:
     # tax rate; None for estimated quarters (no SBC estimate is made)
     tax_rate: float | None = None
     sbc_after_tax_ps: float | None = None
-    owner_eps_sbc: float | None = None
+    owner_eps_sbc: float | None = None  # SBC deducted twice: reference only (decision 100)
+    owner_eps_full: float | None = None  # plus after-tax amortization (Nov 14 definition)
 
 
 @dataclass
@@ -71,6 +72,7 @@ class OwnerYear:
     owner_eps: float | None
     missing: list[str] = field(default_factory=list)
     owner_eps_sbc: float | None = None  # sum of quarters; None while a quarter has no SBC
+    owner_eps_full: float | None = None  # sum of quarters; None while one has no amortization
     basis: str = "as_first_filed"  # basis of the quarters summed (mixed if they differ)
 
     @property
@@ -99,6 +101,7 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
     sbc_ps = {p.fiscal_period: p.value for p in store.series("sbc_after_tax_per_share")}
     rate = {p.fiscal_period: p.value for p in store.series("tax_rate")}
     own_sbc = {p.fiscal_period: p.value for p in store.series("owner_eps_sbc")}
+    own_full = {p.fiscal_period: p.value for p in store.series("owner_eps_full")}
     shares = _latest(store.series("diluted_shares"))
     qs: list[OwnerQuarter] = []
     missing = []
@@ -117,6 +120,7 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
                     tax_rate=rate.get(fp),
                     sbc_after_tax_ps=sbc_ps.get(fp),
                     owner_eps_sbc=own_sbc.get(fp),
+                    owner_eps_full=own_full.get(fp),
                 )
             )
             continue
@@ -155,6 +159,9 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
         sum(q.owner_eps for q in qs),
         owner_eps_sbc=sum(q.owner_eps_sbc for q in qs)
         if all(q.owner_eps_sbc is not None for q in qs)
+        else None,
+        owner_eps_full=sum(q.owner_eps_full for q in qs)
+        if qs and all(q.owner_eps_full is not None for q in qs)
         else None,
         basis=_year_basis(own, year),
     )

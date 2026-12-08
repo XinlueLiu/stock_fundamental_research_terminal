@@ -379,10 +379,16 @@ class Builder:
                 )
                 quarters.append(q)
             fy_rest = self.restatement_for(fy.fiscal_period) if fy.end is not None else None
+            ngr = self.cfg.non_gaap_tax_rates.get(fy.label)
+            amort_rate = (
+                V(ngr.rate, "filed", None, f"non-GAAP tax rate FY{fy.label}", [ngr.source])
+                if ngr
+                else None
+            )
             for view in self.views():
                 per_q = {}
                 for q in qs:
-                    out = derive(reported_q[q.label], self._adjs(q.label), view)
+                    out = derive(reported_q[q.label], self._adjs(q.label), view, amort_rate)
                     per_q[q.label] = out
                     for m, v in out.items():
                         values[(view, q.label, m)] = v
@@ -402,7 +408,7 @@ class Builder:
                         m: self.fy_value(d, fy, reported_q[qs[-1].label][m], fy_rest)
                         for m, d in FILED_METRICS.items()
                     }
-                    out = derive(filed_fy, self._adjs_fy(fy.label), view)
+                    out = derive(filed_fy, self._adjs_fy(fy.label), view, amort_rate)
                     # per-share values (convention a) and the after-SBC amounts, whose
                     # tax rate is each quarter's own, are the sum of the four quarters.
                     # When the fiscal year's basis differs from its quarters' (a restated
@@ -520,7 +526,9 @@ def _apply(v: V, metric: str, adjs: list[Adjustment], view: str) -> V:
     )
 
 
-def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, V]:
+def derive(
+    filed: dict[str, V], adjs: list[Adjustment], view: str, amort_rate: V | None = None
+) -> dict[str, V]:
     out = {m: _apply(v, m, adjs, view) for m, v in filed.items()}
     sub = lambda x, y: x - y  # noqa: E731
     add = lambda x, y: x + y  # noqa: E731
@@ -620,7 +628,7 @@ def derive(filed: dict[str, V], adjs: list[Adjustment], view: str) -> dict[str, 
     # Owner EPS removes one-offs from the figures as filed, in every view (its definition);
     # starting from the adjusted net income / EPS would remove them twice.
     _owner(out, adjs, _as_filed(filed, out))
-    _owner_sbc(out, filed)
+    _owner_sbc(out, filed, amort_rate)
     return out
 
 
@@ -666,7 +674,7 @@ def _apply_eps(eps: V, shares: V, adjs: list[Adjustment], view: str) -> V:
     )
 
 
-def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
+def _owner_sbc(out: dict[str, V], filed: dict[str, V], amort_rate: V | None = None) -> None:
     """Owner EPS after SBC (framework Nov 14 definition, SBC part): owner EPS minus SBC
     after tax per diluted share. The tax rate is the period's own effective rate as
     reported: provision for income taxes / income before income taxes, from the filing
@@ -737,15 +745,16 @@ def _owner_sbc(out: dict[str, V], filed: dict[str, V]) -> None:
         "owner_eps",
         "sbc_after_tax_per_share",
     )
-    _owner_full(out)
+    _owner_full(out, amort_rate)
 
 
-def _owner_full(out: dict[str, V]) -> None:
-    """Owner EPS, framework Nov 14 definition: owner EPS after SBC plus the after-tax
-    amortization of acquired intangibles (added back: it is not a cash cost of running the
-    business), at the period's own effective tax rate as filed. A company that tags no
-    amortization gets no value, with the reason (never an assumed zero)."""
-    am, rate = out["intangible_amortization"], out["tax_rate"]
+def _owner_full(out: dict[str, V], amort_rate: V | None = None) -> None:
+    """Owner EPS, framework Nov 14 definition: owner EPS (GAAP, so SBC is already expensed)
+    plus the after-tax amortization of acquired intangibles (added back: it is not a cash
+    cost of running the business), at the company's non-GAAP tax rate for the year when
+    company.yaml gives one, else the period's own effective rate as filed (decision 100).
+    A company that tags no amortization gets no value, with the reason (never a zero)."""
+    am, rate = out["intangible_amortization"], amort_rate or out["tax_rate"]
     names = (
         "amortization_after_tax",
         "amortization_after_tax_per_share",
@@ -777,20 +786,22 @@ def _owner_full(out: dict[str, V]) -> None:
         "amortization_after_tax",
         "diluted_shares",
     )
+    # On owner EPS (GAAP, SBC already expensed), not on the after-SBC line: subtracting SBC
+    # again is the double count framework 4.2.2 forbids (decision 100).
     out["owner_net_income_full"] = _op(
-        out["owner_net_income_sbc"],
+        out["owner_net_income"],
         aat,
         lambda x, y: x + y,
-        "owner_net_income_sbc + amortization_after_tax",
-        "owner_net_income_sbc",
+        "owner_net_income + amortization_after_tax",
+        "owner_net_income",
         "amortization_after_tax",
     )
     out["owner_eps_full"] = _op(
-        out["owner_eps_sbc"],
+        out["owner_eps"],
         out["amortization_after_tax_per_share"],
         lambda x, y: x + y,
-        "owner_eps_sbc + amortization_after_tax_per_share",
-        "owner_eps_sbc",
+        "owner_eps + amortization_after_tax_per_share",
+        "owner_eps",
         "amortization_after_tax_per_share",
     )
 

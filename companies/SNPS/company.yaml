@@ -17,9 +17,27 @@ splits: []
 
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
 # (the onboarding report, `terminal onboard SNPS`, shows what each metric used).
-concept_overrides: {}
+concept_overrides:
+  # Total amortization of acquired intangibles. From the FY2024 10-K on, the us-gaap tag
+  # holds only the operating-expense line ($155M of ~$400M in Q3 FY2026); the total, the
+  # sum of the four intangible classes in the note, is Synopsys's own concept. Earlier
+  # filings tag the total as us-gaap (equal to the class sum in every 10-K, FY2014-FY2023).
+  intangible_amortization: ["snps:AmortizationOfIntangibleAssetsAndCostAmortization", "AmortizationOfIntangibleAssets"]
 
-fact_exclusions: []
+fact_exclusions:
+  # The us-gaap amortization tag changed meaning at the FY2024 10-K: the FY2024 10-Qs tag
+  # the total (FY2023 nine months $40.3M on the continuing basis), the 10-Ks from Dec 2024
+  # tag only the operating-expense line ($9.3M for FY2023; the total, $59.3M, moved to
+  # snps:AmortizationOfIntangibleAssetsAndCostAmortization). FY minus nine months across the
+  # two meanings gave Q4 FY2023 -$31.0M. Without it Q4 FY2023 has no value on the restated
+  # basis (shown blank with the reason), never a mixed difference.
+  - concept: AmortizationOfIntangibleAssets
+    start: 2022-11-01
+    end: 2023-10-31
+    value: 9295000
+    accessions: [0000883241-24-000024, 0000883241-25-000028]
+    reason: "FY2024 10-K: the tag is the operating-expense line 'Amortization of acquired intangible assets' ($9,295k), while its note gives total amortization of $59.3M (snps:AmortizationOfIntangibleAssetsAndCostAmortization); the FY2024 10-Qs used the same us-gaap tag for the total"
+    decided: "lead, 2026-12-07 (Lue: amortization added back once and in full)"
 
 # Accounting-basis breaks (decision 99). The Software Integrity Group was sold in 2024;
 # the Q2 FY2024 10-Q (filed 2024-05-24) is the first filing that restates earlier periods
@@ -47,6 +65,13 @@ bases:
       label: "Ansys acquired"
       closed: 2025-07-17
       source: "SNPS 8-K, Jul 17 2025"
+
+# The tax rate Synopsys applies to its non-GAAP adjustments, per fiscal year [filed]: used
+# for after-tax amortization (Lue, Dec 7: "use its own tax rate"; decision 100).
+non_gaap_tax_rates:
+  2024: {rate: 0.15, source: "earnings release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'"}
+  2025: {rate: 0.16, source: "earnings release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'"}
+  2026: {rate: 0.18, source: "earnings release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)"}
 
 kpis: []
 

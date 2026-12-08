@@ -737,8 +737,10 @@ const TOGGLES = {
     ["adj", "SBC adj. FCF", ["fcf_ex_sbc"]], ["adj_ps", "SBC adj. FCF per share", ["fcf_ex_sbc_per_share"]]] },
   "@owner": { title: "Owner EPS", term: "owner_eps", modes: [
     ["owner", "Owner EPS", ["owner_eps"]], ["owner_sbc", "Owner EPS & SBC", ["owner_eps", "sbc_after_tax_per_share"]],
-    ["adj", "SBC adj. owner EPS", ["owner_eps_sbc"]], ["full", "+ amortization", ["owner_eps_full"]]],
-    note: "Owner EPS = diluted EPS minus after-tax one-offs. SBC adj. = minus SBC after tax at the quarter's own effective tax rate as filed. + amortization = plus acquired-intangible amortization after tax (framework Nov 14 definition, in full)." },
+    ["full", "+ amortization", ["owner_eps_full"]]],
+    // No "minus SBC" mode: diluted EPS already has stock pay expensed, so taking it off again
+    // is the double count framework 4.2.2 forbids (decision 100).
+    note: "Owner EPS = diluted EPS minus after-tax one-offs; stock pay is already expensed in it (shown alongside for scale). + amortization = plus acquired-intangible amortization after tax (framework Nov 14 definition, in full)." },
 };
 const toggleMode = { "@fcf": "fcf_sbc", "@owner": "owner_sbc" };
 // A mode is offered only when the company has the numbers (Netflix tags no amortization).
@@ -929,7 +931,7 @@ function renderFramework() {
     stat(term("Quality gates", "quality_gates"), `${count("pass")} / ${F.gates.length} pass`, gateLine, count("fail") ? "down" : "up"),
     stat(term("Growth trend", "growth_trend"), tr.decelerating ? "Slowing" : "Steady", rd.length ? `${tr.metric} YoY ${rd[0][1].toFixed(1)}% → ${rd[rd.length - 1][1].toFixed(1)}%` : "",
       tr.status === "met" ? "down" : "", `Tripwire A: ${tr.quarters} straight decelerations totalling ≥ ${tr.threshold} points${isNum(tr.total_points) ? ` (here ${tr.total_points.toFixed(1)})` : ""}: ${tr.status}`),
-    fy ? stat(term(`Owner EPS FY${fy.year}`, "owner_eps"), `$${fmtN(fy.owner_eps)}`, isNum(fy.owner_eps_sbc) ? `$${fmtN(fy.owner_eps_sbc)} after SBC` : "") : null,
+    fy ? stat(term(`Owner EPS FY${fy.year}`, "owner_eps"), `$${fmtN(fy.owner_eps)}`, isNum(fy.owner_eps_full) ? `$${fmtN(fy.owner_eps_full)} + amortization` : "") : null,
     stat(term("Buybacks, last 4 quarters", "buybacks"), isNum(spent4) ? fmtMoney(spent4) : "—", isNum(sharesYoy) ? `diluted shares ${fmtPct(sharesYoy)} YoY` : "")));
 
   const grid = h("div", { class: "grid", style: "margin-top:16px" }); root.append(grid);
@@ -945,17 +947,16 @@ function renderFramework() {
   // 3. Owner EPS: the bridge for one fiscal year; the recent quarters (tax rate, status,
   // source) in a closed section.
   const qRows = F.owner_years.flatMap((y) => y.quarters.map((q) => [q.fiscal_period, fmtN(q.eps, 3), q.one_offs ? (q.one_offs > 0 ? "−" : "+") + fmtN(Math.abs(q.one_offs), 3) : "",
-    h("b", {}, fmtN(q.owner_eps, 3)), isNum(q.tax_rate) ? fmtPct(q.tax_rate, 1, false) : "—", isNum(q.sbc_after_tax_ps) ? `−${fmtN(q.sbc_after_tax_ps, 3)}` : "—",
-    h("b", {}, isNum(q.owner_eps_sbc) ? fmtN(q.owner_eps_sbc, 3) : "—"), pill(q.status), q.status === "est" ? q.source : ""]));
-  // The bridge is the definition: reported EPS, minus one-offs, = owner EPS, minus stock pay
-  // after tax, = owner EPS after SBC. One fiscal year at a time (the card's selector), from the
+    h("b", {}, fmtN(q.owner_eps, 3)), isNum(q.tax_rate) ? fmtPct(q.tax_rate, 1, false) : "—", pill(q.status), q.status === "est" ? q.source : ""]));
+  // The bridge is the definition: reported EPS, minus one-offs, = owner EPS (stock pay is
+  // already expensed), plus amortization after tax where tagged. One fiscal year at a time (the card's selector), from the
   // same annual series as the Financials owner-EPS chart, which has the history.
   // Fiscal years and the last eight quarters, newest first; a quarter is read from the
   // quarterly series, a year from the annual one.
   const vals = (m, view) => Object.fromEntries(series(m, view, "All").filter((r) => isNum(r.v)).map((r) => [r.p, r.v]));
   const B = Object.fromEntries(["annual", "quarterly"].map((view) => [view,
-    Object.fromEntries(["eps_diluted", "owner_eps", "owner_eps_sbc", "owner_eps_full"].map((m) => [m, vals(m, view)]))]));
-  const has = (view, p) => ["eps_diluted", "owner_eps", "owner_eps_sbc"].every((m) => p in B[view][m]);
+    Object.fromEntries(["eps_diluted", "owner_eps", "owner_eps_full"].map((m) => [m, vals(m, view)]))]));
+  const has = (view, p) => ["eps_diluted", "owner_eps"].every((m) => p in B[view][m]);
   const years = Object.keys(B.annual.owner_eps).filter((p) => has("annual", p)).sort().map((p) => `FY${p.slice(0, 4)}`);
   const quarters = Object.keys(B.quarterly.owner_eps).filter((p) => has("quarterly", p)).sort().slice(-8);
   const pick = (rng) => (rng.startsWith("FY") ? ["annual", `${rng.slice(2)}FY`] : ["quarterly", rng]);
@@ -963,14 +964,13 @@ function renderFramework() {
     id: "fw:owner", title: (rng) => `Owner EPS ${rng}`, term: "owner_eps", ranges: [...years.slice().reverse(), ...quarters.slice().reverse()], def: years[years.length - 1],
     sub: "What a shareholder actually earns per share",
     after: h("details", { class: "details" }, h("summary", {}, "Quarters"),
-      h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "SBC after tax / sh", "After SBC", "Status", "Source"], qRows, [1, 2, 3, 4, 5, 6]))),
+      h("div", { class: "scroll" }, table(["Period", "EPS", "One-offs", "Owner EPS", "Tax rate", "Status", "Source"], qRows, [1, 2, 3, 4]))),
     draw: (el, rng) => {
       const [view, p] = pick(rng), V = B[view];
-      const e = V.eps_diluted[p], o = V.owner_eps[p], s = V.owner_eps_sbc[p], f = V.owner_eps_full[p];
+      const e = V.eps_diluted[p], o = V.owner_eps[p], f = V.owner_eps_full[p];
       // The last two steps only when the company tags amortization of acquired intangibles.
       const steps = [["Reported<br>EPS", "absolute", e], ["One-offs", "relative", o - e], ["Owner<br>EPS", "total", o],
-        ["Stock pay<br>(after tax)", "relative", s - o], ["Owner EPS<br>after SBC", "total", s],
-        ...(isNum(f) ? [["Amortization<br>(after tax)", "relative", f - s], ["Owner EPS<br>(Nov 14)", "total", f]] : [])];
+        ...(isNum(f) ? [["Amortization<br>(after tax)", "relative", f - o], ["Owner EPS<br>(Nov 14)", "total", f]] : [])];
       plot(el, [{ type: "waterfall", orientation: "v", measure: steps.map((x) => x[1]),
         x: steps.map((x) => x[0]), y: steps.map((x) => (x[1] === "total" ? 0 : x[2])),
         text: steps.map(([, k, v]) => (k === "relative" ? `${v >= 0 ? "+" : "−"}$${fmtN(Math.abs(v))}` : `$${fmtN(v)}`)), textposition: "outside",

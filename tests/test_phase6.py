@@ -120,6 +120,8 @@ def test_statement_reports_and_letters():
     assert ar.statement_reports((FIX / "FilingSummary.xml").read_bytes()) == ["R2.htm", "R4.htm"]
     names = ["nflx-20261020.htm", "ex991_q326.htm", "a-ex99_2.htm", "nflx.xsd", "exhibit10.htm"]
     assert ar.letter_docs(names, "nflx-20261020.htm") == ["ex991_q326.htm", "a-ex99_2.htm"]
+    snps = ["d157153d8k.htm", "d157153dex991.htm", "d157153d8k_htm.xml", "index-headers.html"]
+    assert ar.letter_docs(snps, "d157153d8k.htm") == ["d157153dex991.htm"]
 
 
 def test_archive_downloads_once_and_verifies(client, conn, tmp_path):

@@ -329,3 +329,46 @@ def test_text_scan_reports_each_document():
         ("2026-07-29", "8-K", "-- no match --"),
         ("2026-10-28", "8-K", "Azure revenue increased 48%"),
     ]
+
+
+def test_times_turns_a_share_into_dollars_before_the_quarter_derivation():
+    """SNPS EDA: share of revenue x revenue for each span, then Q4 = FY - 9M in dollars."""
+    q3, fy = (date(2025, 5, 1), date(2025, 7, 31)), (date(2024, 11, 1), date(2025, 10, 31))
+    cfg = kpis.KpiConfig.model_validate(
+        {
+            "metrics": {
+                "rev": {"concepts": ["r"], "kind": "flow"},
+                "eda": {"concepts": ["p"], "kind": "flow", "unit": "pure", "times": "rev"},
+            }
+        }
+    )
+    obs = {
+        "rev": {q3: kpis.Obs(1739.7, "r", "a", "f"), fy: kpis.Obs(7054.2, "r", "a", "f")},
+        "eda": {
+            q3: kpis.Obs(0.68, "p", "a", "f"),
+            fy: kpis.Obs(0.62, "p", "a", "f"),
+            (date(2024, 11, 1), date(2025, 1, 31)): kpis.Obs(0.67, "p", "a", "f"),
+        },
+    }
+    out = kpis.apply_times(obs, cfg)["eda"]
+    assert set(out) == {q3, fy}  # no revenue for the Q1 span: no dollars
+    assert abs(out[fy].value - 4373.604) < 1e-6 and out[q3].concept == "p x r"
+
+
+def test_owner_eps_full_adds_amortization_to_owner_eps_once():
+    """Decision 100: GAAP EPS already expenses SBC, so the Nov 14 line is owner EPS plus
+    after-tax amortization, at the company's non-GAAP rate when given."""
+    from terminal.normalize.build import V, _owner_full
+
+    out = {
+        "intangible_amortization": V(400.0),
+        "tax_rate": V(-0.28),
+        "diluted_shares": V(200.0),
+        "owner_net_income": V(1000.0),
+        "owner_eps": V(5.0),
+        "owner_net_income_sbc": V(800.0),
+        "owner_eps_sbc": V(4.0),
+    }
+    _owner_full(out, V(0.18))
+    assert out["owner_eps_full"].value == 5.0 + 400 * 0.82 / 200  # not from owner_eps_sbc
+    assert out["owner_net_income_full"].value == 1000 + 400 * 0.82

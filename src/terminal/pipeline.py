@@ -44,7 +44,17 @@ def build(ctx: Context) -> dict:
 
     n_manual = load_manual_inputs(ctx.conn, ctx.company)
     n_manual += load_into_manual_inputs(ctx.conn, ctx.ticker, ctx.company.estimates)
-    idx = FactIndex(ctx.conn, ctx.ticker, ctx.company.config.fact_exclusions)
+    from terminal.sec.facts import store_archive_facts
+
+    cfg = ctx.company.config
+    store_archive_facts(  # company-specific concepts in concept_overrides (decision 100)
+        ctx.conn,
+        ctx.ticker,
+        cfg.cik,
+        ctx.paths.sec_cache,
+        [c for cands in cfg.concept_overrides.values() for c in cands],
+    )
+    idx = FactIndex(ctx.conn, ctx.ticker, cfg.fact_exclusions)
     result = Builder(idx, ctx.company).build()
     n = write(ctx.conn, ctx.ticker, result)
     from terminal.judgment.thesis import load_decisions

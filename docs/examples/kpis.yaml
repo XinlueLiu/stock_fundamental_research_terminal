@@ -37,6 +37,12 @@ metrics:
     concepts: ["us-gaap:AccountsReceivableNet"]
     kind: instant
     dims: {"us-gaap:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis": "abc:InvesteeMember"}
+  product_y_revenue:            # a filed % of revenue x revenue, per span, then the quarters
+    concepts: ["us-gaap:ConcentrationRiskPercentage1"]
+    kind: flow
+    unit: pure
+    times: segment_a_revenue      # any metric above (SNPS: revenue_total)
+    dims: {"srt:ProductOrServiceAxis": "abc:ProductYMember"}
   members_count:                # not dollars
     concepts: ["abc:Members"]
     kind: instant
@@ -74,6 +80,8 @@ text_metrics:
 # kind: bar | line | dots; color: accent | orange | teal | green | red | grey;
 # axis: y2; dash: dot | dash; fill: true; mark_gaps: true (cross each reported quarter the
 # figure was not given: a metric management stopped disclosing).
+# unaffected_by: [acquisition id] on a yoy trace: the series holds none of that acquisition
+# by its filed definition, so growth runs across it (a restatement still blocks; decision 99).
 charts:
   - id: segments
     title: Segments

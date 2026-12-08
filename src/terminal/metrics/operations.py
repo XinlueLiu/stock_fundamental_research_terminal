@@ -135,6 +135,17 @@ class Pool:
                 v = vs[0] / vs[1] if op == "ratio" else vs[0] - vs[1] if op == "diff" else sum(vs)
                 pts[fp] = Pt(parts[0][fp].end, v, _combined_src(p[fp].src for p in parts))
         if t.get("transform") == "yoy":
+            # `unaffected_by`: acquisitions the series contains none of by its filed
+            # definition (SNPS EDA: Ansys is its own product group), so their footprint does
+            # not block the comparison; a restatement still does (decision 99).
+            skip = set(t.get("unaffected_by", []))
+
+            def k(fp):
+                key = self.keys.get(fp)
+                return (
+                    None if key is None else (key[0], tuple(x for x in key[1] if x[0] not in skip))
+                )
+
             pts = {
                 fp: Pt(
                     p.end,
@@ -144,8 +155,8 @@ class Pool:
                 for fp, p in pts.items()
                 if _prev_year(fp) in pts
                 and pts[_prev_year(fp)].value > 0
-                and self.keys.get(fp) is not None
-                and self.keys.get(fp) == self.keys.get(_prev_year(fp))
+                and k(fp) is not None
+                and k(fp) == k(_prev_year(fp))
             }
         scale = t.get("scale", 1)
         return {fp: Pt(p.end, p.value * scale, p.src) for fp, p in pts.items()}

@@ -3,6 +3,30 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-07: SNPS one-offs, owner EPS without a second SBC deduction, Operations (`v0.4`)
+
+- Asked (Lue): SNPS has nothing to exclude like MSFT / NFLX? Then: use Synopsys's own tax
+  rate; continue building SNPS; fix the SBC double count for every company.
+- Done (decision 100): adjustments.yaml (acquisition/divestiture costs, restructuring,
+  divestiture and building gains, discontinued operations), all [filed] with accessions;
+  company.yaml `non_gaap_tax_rates` (15% / 16% / 18.0%), `concept_overrides` with the
+  snps: total-amortization concept (sec/facts.py `store_archive_facts`), one fact
+  exclusion; `owner_eps_full` = owner EPS + after-tax amortization (build.py `_owner_full`),
+  the after-SBC line off the site (Financials owner-EPS card, Framework tile, bridge and
+  quarter table); kpis.yaml with 7 Operations charts (EDA, product groups, segments, revenue
+  by type, backlog, SBC %, China; no tripwire lines, Lue); kpis `times`, trace
+  `unaffected_by`; archive EX99 pattern for print-house names (41 SNPS releases fetched).
+- Checked against Lue's Dec 7 report: EDA $979.4 / 1,073.3 / 1,183.0 / 1,138.9 (FY2025) and
+  1,098.4 / 1,160.8 / 1,283.0M (FY2026; his Q1 $1,102M is H1 - Q2, within his +-2-4M);
+  EDA growth Q2 / Q3 FY2026 8.2% / 8.5%; time-based growth 14.9 / 14.2 / 12.4%; Q3 mix
+  40.5 / 26.9 / 32.7%; segment margins 45.2% / 26.5%; China $240.4M / $255.5M; backlog
+  $10.9B; owner EPS (Nov 14) Q1-Q3 FY2026 $2.653 / $2.408 / $2.849 vs his $2.658 / $2.401 /
+  $2.922, TTM $9.815 vs $9.87 (gap: GAAP tax vs 18%). MSFT owner EPS (Nov 14) FY2027 Q1
+  $4.999 (was $4.66). Checks: NFLX and MSFT 0 fail; SNPS 5 (the $1k roundings). 192 tests,
+  ruff clean; browser: SNPS Operations, Framework, Financials switches, console clean.
+- Left (05): MSFT scenario base on the old line; SNPS scenarios after the Dec 8 print;
+  Qualtrim cross-check; time-based composition; the ASR distorts Q3 FY2026 buyback price.
+
 ## 2026-12-07: accounting-basis breaks, applied to SNPS (`v0.4`)
 
 - Asked (Lue): a general way to handle a company whose filings change basis (SNPS sold

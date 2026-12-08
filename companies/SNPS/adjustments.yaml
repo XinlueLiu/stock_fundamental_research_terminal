@@ -1,3 +1,268 @@
-# One-time items excluded from the clean view (fields as in
-# companies/NFLX/adjustments.yaml). None yet: every number is as reported.
-[]
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on the line items it sits in (charge negative, gain positive);
+# clean = reported - effect. Lue, Dec 7 2026: the items Synopsys's own non-GAAP results
+# exclude, so owner EPS is on the same basis as his report (amortization is NOT here:
+# owner_eps_full adds it back once, decision 92).
+#
+# Tax (Lue, Dec 7: "use its own tax rate"): pre-tax items are taxed at the non-GAAP rate
+# Synopsys adopted for that fiscal year [filed, earnings release]: FY2024 15%, FY2025 16%,
+# FY2026 18.0%. The filed effective rates swing from -28% to +20% a quarter and cannot be
+# applied item by item. Discontinued operations are filed net of tax.
+#
+# Not entered: smaller items Synopsys also lists (gain/loss on strategic investments,
+# bridge-financing amortization in interest), the deferred-compensation plan (its gain in
+# other income and its expense in opex net to zero), and acquisition costs before FY2024
+# (smaller deals; the history before Ansys is left as reported). Cash flow is as reported.
+
+# ---- acquisition and divestiture costs (mostly Ansys), operating expenses ----
+- id: snps-2024q1-acq-costs
+  period: 2024Q1
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -30.9
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-25-000014 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2024q2-acq-costs
+  period: 2024Q2
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -19.2
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-25-000017 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2024q3-acq-costs
+  period: 2024Q3
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -41.7
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-25-000024 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2024q4-acq-costs
+  period: 2024Q4
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -46.9
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-K 0000883241-25-000028 (FY2024) minus 9M"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2025q1-acq-costs
+  period: 2025Q1
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -60.7
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000014 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2025q2-acq-costs
+  period: 2025Q2
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -39.6
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000018 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2025q3-acq-costs
+  period: 2025Q3
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -118.4
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000025 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2025q4-acq-costs
+  period: 2025Q4
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -36.1
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-K 0000883241-25-000028 (FY2025 254.8) minus 9M (218.7)"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2026q1-acq-costs
+  period: 2026Q1
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -15.6
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000014"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2026q2-acq-costs
+  period: 2026Q2
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -23.6
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000018"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2026q3-acq-costs
+  period: 2026Q3
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -22.9
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000025"
+  decided: 2026-12-07
+  tags: [filed]
+# ---- restructuring (fiscal 2026 plan), operating expenses ----
+- id: snps-2026q1-restructuring
+  period: 2026Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -118.3
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-26-000014"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2026q2-restructuring
+  period: 2026Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -115.9
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-26-000018"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2026q3-restructuring
+  period: 2026Q3
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -2.2
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-26-000025"
+  decided: 2026-12-07
+  tags: [filed]
+# ---- gains on divestitures and sales, other income (expense), net ----
+- id: snps-2025q2-building
+  period: 2025Q2
+  item: "Gain on sale of an office building"
+  label: Gains on divestitures and sales
+  amount_pretax_musd: 51.4
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000883241-25-000028 Note 18 and note text: 'pre-tax gain on sale of $51.4 million ... second quarter of fiscal 2025'"
+  decided: 2026-12-07
+  tags: [filed]
+- id: snps-2025q4-regulatory-divestitures
+  period: 2025Q4
+  item: "Gain on the Regulatory Divestitures (Optical Solutions, PowerArtist; Ansys approval)"
+  label: Gains on divestitures and sales
+  amount_pretax_musd: 548.9
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000883241-25-000028: 'On October 17, 2025, we completed the Regulatory Divestitures ... pre-tax gain on sale of $548.9 million, which was included in other income (expense), net'"
+  decided: 2026-12-07
+  tags: [filed]
+  notes: "Its $32.6M divestiture expenses are in the Q4 FY2025 acquisition and divestiture costs."
+- id: snps-2026q3-processor-ip
+  period: 2026Q3
+  item: "Gain on sale of the Processor IP business (Jun 1, 2026)"
+  label: Gains on divestitures and sales
+  amount_pretax_musd: 425.4
+  tax_rate: 0.18           # release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000883241-26-000025 Note 18: 'Gain on divestitures $425,406' (three months ended July 31, 2026)"
+  decided: 2026-12-07
+  tags: [filed]
+# ---- discontinued operations (Software Integrity, sold Sept 30, 2024), net of tax ----
+- id: snps-2024q1-discontinued
+  period: 2024Q1
+  item: "Income (loss) from discontinued operations, net of tax"
+  label: Discontinued operations (Software Integrity)
+  amount_pretax_musd: 11.7
+  amount_after_tax_musd: 11.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, 10-Q 0000883241-25-000014 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+- id: snps-2024q2-discontinued
+  period: 2024Q2
+  item: "Income (loss) from discontinued operations, net of tax"
+  label: Discontinued operations (Software Integrity)
+  amount_pretax_musd: -7.0
+  amount_after_tax_musd: -7.0
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, 10-Q 0000883241-25-000017 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+- id: snps-2024q3-discontinued
+  period: 2024Q3
+  item: "Income (loss) from discontinued operations, net of tax"
+  label: Discontinued operations (Software Integrity)
+  amount_pretax_musd: -17.8
+  amount_after_tax_musd: -17.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, 10-Q 0000883241-25-000024 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+- id: snps-2024q4-discontinued
+  period: 2024Q4
+  item: "Income (loss) from discontinued operations, net of tax"
+  label: Discontinued operations (Software Integrity)
+  amount_pretax_musd: 834.9
+  amount_after_tax_musd: 834.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, 10-K 0000883241-25-000028 FY2024 821.7 minus 9M -13.2"
+  decided: 2026-12-07
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). Includes the $868.8M pre-tax gain on the sale."
+- id: snps-2025q2-discontinued
+  period: 2025Q2
+  item: "Income (loss) from discontinued operations, net of tax"
+  label: Discontinued operations (Software Integrity)
+  amount_pretax_musd: -3.9
+  amount_after_tax_musd: -3.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, 10-Q 0000883241-26-000018 (prior-year column)"
+  decided: 2026-12-07
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."

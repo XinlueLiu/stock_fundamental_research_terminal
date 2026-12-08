@@ -40,6 +40,11 @@ class Overlap(BaseModel):
     note: str | None = None
 
 
+class NonGaapTaxRate(BaseModel):
+    rate: float
+    source: str
+
+
 class FactExclusion(BaseModel):
     """A filed XBRL fact proven to be mis-tagged, left out of the build. Every filing that
     reports `value` for `concept` over start..end is excluded (a 10-K/A repeats its 10-K);
@@ -117,6 +122,10 @@ class CompanyConfig(BaseModel):
     # metric -> {usd, reason}: the quarter_sum tolerance for a figure the company files
     # rounded (the reason quotes the filing)
     rounding_tolerances: dict[str, dict] = Field(default_factory=dict)
+    # fiscal year -> {rate, source}: the tax rate the company applies to its non-GAAP
+    # adjustments. Used for after-tax amortization when given (decision 100), because a
+    # quarter's filed effective rate can be negative (SNPS FY2025 Q3: -28%).
+    non_gaap_tax_rates: dict[int, NonGaapTaxRate] = Field(default_factory=dict)
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}
