@@ -240,3 +240,6 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
 - **Open**: bear / bull scenario inputs, the server-life margin chart (method), peers for
   the Azure chart (05). Released to `main` on 2026-12-08 (the hosted site adds MSFT, SNPS
   and CDNS from the next nightly run).
+- **AMZN (Dec 11, `v0.6`)**: standard tabs, checks 754 pass / 0 fail (local run); one-offs
+  (decision 105) and the audit's eight scenarios. Open: tier, thesis, operating charts,
+  cross-check, the $227.80 entry price (05).

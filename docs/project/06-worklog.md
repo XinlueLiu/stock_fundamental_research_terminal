@@ -3,6 +3,34 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-11: AMZN one-offs and the audit's eight scenarios (`claude/amzn-adjustments-scenarios`, off `v0.6`)
+
+- Asked (Lue): build AMZN from his AMZN research (Oct 29 valuation audit, pasted into a
+  local session), checking its numbers against the filings; the local session stopped on a
+  usage limit and the work was finished in a cloud session from what Lue pushed to `v0.6`
+  (`e982c81`).
+- Done (local session, in `e982c81`): AMZN on the standard tabs; checks 754 pass, 0 fail,
+  96 flags (rounding tolerances for whole-million filing, 2015-2020); the 2022 20-for-1 split;
+  `tech_dev` from Amazon's own concepts; the headcount parser reads "full-time and part-time
+  employees". `adjustments.yaml`: other income (expense), net taken out of owner EPS every
+  quarter 2015Q1-2026Q3 (Rivian, Anthropic and other marks; XBRL
+  OtherNonoperatingIncomeExpense, Q4 = year minus nine months), the 2026 energy-contract
+  fair value gains (Q1 $48M, Q2 $551M, Q3 $91M, in "Technology and infrastructure") and the
+  Q2 2026 tariff refunds ($640M, cost of sales); tax per item, decision 105. Owner EPS TTM to
+  2026Q3 $7.23 ($1.865 + $1.640 + $1.793 + $1.934). `scenarios.yaml`: the audit's eight
+  section-3 cases (FY2031 owner EPS, 25x exit, no probabilities).
+- Done (this session): reviewed both files; docs (05, decision 105, this entry).
+- Checked (cloud): all 50 adjustments and the scenario file load through the models (no
+  duplicate ids; three exclude switches by label: investment marks, energy-contract marks,
+  tariff refunds). The IRR at 25x from $227.80 reproduces the audit's return for every case
+  (base 14.7%, MS path 17.2%, AWS leverage 17.1%, street capex 15.4%, Leo 15.0%, ads slower
+  13.8%, AWS slows 8.4%, AI-lab stress 3.6%). 195 tests, ruff clean. Not re-run in the cloud:
+  `terminal run / check AMZN` (data.sec.gov is blocked there and the Tiingo key is not
+  visible); the 0-fail check is the local run of Dec 11.
+- Left (05): the audit's $227.80 entry price, the 5% cost of new debt after the Dec 4
+  convertible, the tax rates, tier, operating KPIs and charts (step 2 of 09 waits on Lue's OK),
+  thesis and tripwires, a Qualtrim cross-check, a site tour of the AMZN tabs.
+
 ## 2026-12-11: Company tab: SNPS headcount, SNPS / CDNS website (`v0.6`)
 
 - Asked (Lue): after a tour of the hosted site, fix two blanks on the Company tab: the SNPS

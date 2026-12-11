@@ -86,6 +86,22 @@ Lue reopens them:
   ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table needs an
   `IFNULL(start, '')` key like `facts`, because NULL-start instant rows duplicate on every
   build (values unaffected; decision 99, DATA_NOTES).
+- **AMZN** (added Dec 11, from Lue's Oct 29 valuation audit):
+  - Entry price $227.80 is the audit's, kept because every return in the audit is computed
+    from it (the engine reproduces all eight at 25x). It is not a Tiingo close near the
+    audit date (Oct 29 $243.79, Oct 30 $240.35), and no daily high-low range since
+    Sep 1 includes it; the nearest 2026 closes are Jun 25 $227.01 and Jul 29 $226.65.
+    Lue: where it came from, or re-base `as_of` / `entry_price` (the returns then change).
+  - The audit's "5% cost of new debt": Amazon issued $13B of 0.75% convertible notes due
+    2030 on Dec 4 (8-K; conversion $341.23, capped call to $524.96). Inputs left as written.
+  - Tax on one-offs (decision 105): 21% from 2018 is the audit's rate; 35% for 2015-2017 is
+    the statutory rate then, chosen by the session. Lue may change either.
+  - Owner EPS keeps Amazon's GAAP tax on the rest (decision 103), so Q3 2026 is $1.93 here
+    against the audit's $1.99 ((operating income + net interest) x 79%); the TTM base is
+    $7.23 against the audit's FY26 $7.82 (Q4 at the guide midpoint).
+  - Scenarios: no probabilities (null, no weighted IRR); the audit names no bear / bull.
+  - Not done yet: tier (null), thesis and tripwires, operating KPIs and charts (09 step 2:
+    proposal first), Qualtrim cross-check, site tour of the AMZN tabs.
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).

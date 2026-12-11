@@ -769,3 +769,14 @@ Each entry: the decision, why, and what would change it.
     indicator charts use short dates ("Jan '26"). Checked: no touching labels on any tab,
     range or company at 457px cards (288px indicators).
 
+105. **AMZN one-offs: all of other income, taxed per item** (lead, Dec 11 2026, adding AMZN;
+    Lue may change the rates, 05). Lue's AMZN audit defines owner EPS as (operating income +
+    net interest) x (1 - 21%) / diluted shares with operating one-offs stripped, so the whole
+    "Other income (expense), net" line (equity marks: Rivian 2021-2022, Anthropic from 2025;
+    warrants, FX) is an adjustment every quarter, generated from XBRL
+    OtherNonoperatingIncomeExpense (Q4 = 10-K year minus the Q3 10-Q nine months); interest
+    stays in. Operating one-offs only where a 10-Q states them (energy-contract fair value
+    gains 2026; the Q2 2026 tariff refunds). Amazon files no non-GAAP tax rate, so each item
+    carries `tax_rate`: 21% from 2018 (the audit's rate) and 35% for 2015-2017 (the federal
+    statutory rate before the 2017 tax act), never Amazon's effective rate, which swings with
+    the marks. The rest of the income keeps the GAAP tax (decision 103).
