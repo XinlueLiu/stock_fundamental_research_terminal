@@ -27,7 +27,11 @@ lives, what is left.
   13.8%, AWS slows 8.4%, AI-lab stress 3.6%). 195 tests, ruff clean. Not re-run in the cloud:
   `terminal run / check AMZN` (data.sec.gov is blocked there and the Tiingo key is not
   visible); the 0-fail check is the local run of Dec 11.
-- Left (05): the audit's $227.80 entry price, the 5% cost of new debt after the Dec 4
+- Then (Lue, Dec 11): entry re-based from the audit's $227.80 to the Dec 11 close $252.39
+  (`as_of` 2026-12-11; same FY2031 owner EPS). Returns at 25x: base 12.4% (audit 14.7%), MS
+  path 14.8%, AWS leverage 14.7%, street capex 13.0%, Leo 12.6%, ads slower 11.5%, AWS slows
+  6.2%, AI-lab stress 1.5%.
+- Left (05): the 5% cost of new debt after the Dec 4
   convertible, the tax rates, tier, operating KPIs and charts (step 2 of 09 waits on Lue's OK),
   thesis and tripwires, a Qualtrim cross-check, a site tour of the AMZN tabs.
 

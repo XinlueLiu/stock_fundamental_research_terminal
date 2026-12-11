@@ -14,10 +14,15 @@
 # audit's open "Q3 one-offs"); the Dec 4 8-K ($13B 0.75% convertible notes due 2030,
 # conversion $341.23, capped call to $524.96), which bears on the audit's "5% cost of new
 # debt" - the inputs are left as written (05).
-as_of: 2026-10-29
-entry_price: 227.80           # [L] the audit's price. Not a Tiingo close: Oct 29 closed $243.79, Oct 30 $240.35 (05)
+# Entry re-based to the Dec 11 close (Lue, Dec 11: the audit's numbers are often stale and
+# prices are to be checked). The audit's $227.80 was not a traded price near its date (Oct 29
+# closed $243.79); its returns at 25x from $227.80 were base 14.7%, MS path 17.2%, AWS
+# leverage 17.1%, street capex 15.4%, Leo 15.0%, ads slower 13.8%, AWS slows 8.4%, AI-lab
+# stress 3.6%. The FY2031 owner EPS of each case is the audit's, unchanged.
+as_of: 2026-12-11
+entry_price: 252.39           # [L] Lue, Dec 11: that day's close (= the Tiingo close in terminal.db)
 treasury_10y: null            # null -> FRED DGS10 on as_of
-base_year: 2026               # five years from the audit (FY26 -> FY31)
+base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5
 base:
   owner_eps: 7.23             # [derived] TTM owner EPS to 2026Q3, from the filings ($1.865 + $1.640 + $1.793 + $1.934)
