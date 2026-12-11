@@ -82,4 +82,5 @@ non_gaap_tax_rates:
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
-profile: {}
+profile:
+  website: https://www.cadence.com   # [filed] FY2025 10-K 0000813672-26-000016, Item 1 (names no separate investor URL)

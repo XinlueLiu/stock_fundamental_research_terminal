@@ -86,4 +86,5 @@ non_gaap_tax_rates:
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
-profile: {}
+profile:
+  website: https://investor.synopsys.com/overview/default.aspx   # [filed] FY2025 10-K 0000883241-25-000028, Item 1

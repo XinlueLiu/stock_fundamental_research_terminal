@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-11: Company tab: SNPS headcount, SNPS / CDNS website (`v0.6`)
+
+- Asked (Lue): after a tour of the hosted site, fix two blanks on the Company tab: the SNPS
+  headcount ("— run terminal filings") and the CDNS / SNPS website ("— company.yaml profile").
+- Done: the headcount parser (`sec/filings.py` HEADCOUNT) also reads Synopsys's wording, "As
+  of fiscal 2025 year-end, Synopsys had approximately 28,000 employees" (a fiscal year-end
+  instead of a date, the company's name instead of "we"); app.js shows "fiscal 2025
+  year-end" as the date. Website in `profile` of companies/SNPS and CDNS company.yaml, each
+  from the company's FY2025 10-K, Item 1 (Synopsys: its investor page; Cadence names only
+  www.cadence.com).
+- Checked: `terminal filings SNPS` stores 28,000 (10-K 0000883241-25-000028); NFLX / MSFT /
+  CDNS headcounts unchanged; Company tab for all four in light and dark; console clean on all
+  36 tabs; `terminal check SNPS` 0 fail; 195 tests, ruff clean.
+- Note: the Website row always says [L] (app.js), though these two URLs are from filings.
+  The hosted site picks the fix up from the nightly run after `main` is released.
+
 ## 2026-12-08: release 0.5 (`v0.5` -> `main`)
 
 - Asked (Lue): release v0.5 (the SNPS rounding fix, so the nightly run is green).

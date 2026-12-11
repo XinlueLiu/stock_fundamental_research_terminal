@@ -1283,7 +1283,7 @@ function renderCompany() {
       kv("CEO", P.ceo.length ? P.ceo.map((c) => `${c.insider} (${c.role})`).join("; ") : null, "Form 4 titles"),
       kv("Industry", P.industry ? `${P.industry} (SIC ${P.sic})` : null, "EDGAR"),
       kv("Exchange", (P.exchanges || []).join(", ") || null),
-      kv("Headcount", hc ? `${fmtN(hc.value, 0)} (${hc.text.match(/^As of ([^,]+, \d{4})/)?.[1] || hc.filed})` : null, hc ? hc.source : "run terminal filings"),
+      kv("Headcount", hc ? `${fmtN(hc.value, 0)} (${hc.text.match(/^(?:As of|At) ([A-Z][a-z]+ \d{1,2}, \d{4}|fiscal \d{4} year-end)/)?.[1] || hc.filed})` : null, hc ? hc.source : "run terminal filings"),
       kv(term("Beta", "beta"), isNum(b.value) ? `${b.value.toFixed(2)} vs ${b.benchmark}, ${b.months} months` : `— (${b.reason})`),
       kv(term("Piotroski", "piotroski"), isNum(pio.score) ? `${pio.score} / 9 (FY${pio.year})` : `— (${pio.reason || "no data"})`),
       kv("Website", man.website ? h("a", { href: man.website, target: "_blank", rel: "noopener" }, man.website) : null, man.website ? "[L]" : "company.yaml profile"),

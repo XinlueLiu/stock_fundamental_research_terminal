@@ -118,8 +118,10 @@ def filing_url(cik: str, accession: str) -> str:
 # ---- text facts from the 10-K ---------------------------------------------------------------
 HEADCOUNT = re.compile(
     # "we had approximately 14,000 full-time employees" (Netflix); "we employed
-    # approximately 223,000 people on a full-time basis" (Microsoft)
-    r"(?:As of|At)\s+([A-Z][a-z]+ \d{1,2}, \d{4}),?\s+we (?:had|employed) "
+    # approximately 223,000 people on a full-time basis" (Microsoft); "As of fiscal 2025
+    # year-end, Synopsys had approximately 28,000 employees" (Synopsys names itself)
+    r"(?:As of|At)\s+([A-Z][a-z]+ \d{1,2}, \d{4}|fiscal \d{4} year-end),?\s+"
+    r"(?:we|[A-Z][a-z]+) (?:had|employed) "
     r"(?:approximately |about )?([\d,]+)\s+(?:full-time\s+)?"
     r"(?:employees|people(?: on a full-time basis)?)",
 )

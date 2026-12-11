@@ -92,6 +92,14 @@ def test_headcount_sentence_parser():
     )
     n, text = headcount(ms)
     assert n == 223_000 and text.endswith("on a full-time basis.")
+    # Synopsys's wording (FY2025 10-K): a fiscal year-end, not a date, and its own name
+    sn = (
+        b"<p>As of fiscal 2025 year-end, Synopsys had approximately 28,000 employees, with"
+        b" about 23% in the United States</p>"
+    )
+    n, text = headcount(sn)
+    assert n == 28_000
+    assert text == "As of fiscal 2025 year-end, Synopsys had approximately 28,000 employees."
 
 
 # ---- estimates ------------------------------------------------------------------------------
