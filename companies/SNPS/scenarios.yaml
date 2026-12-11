@@ -6,8 +6,10 @@
 # / 25 (report 3.1). The guide-miss case ($25.67) is left out (Lue, Dec 7: "lets not count
 # guide miss case"). Exit 25x for every case: the lowest of the 10-year median (~38-40x, not
 # usable on its second carry), the 25x cap and the current multiple (report Phase 3).
-# Provisional: Lue updates these after the Dec 8 print (report 3.4 has the pre-computed
-# bands per guide outcome; the band expires at the print).
+# Kept after the Dec 8 print (Lue, Dec 11). The FY2027 guide in the Q4 FY2026 release
+# (8-K 0001193125-26-491035) holds the report's FY27 anchor: non-GAAP EPS $19.04-19.12, SBC
+# $960-980M, 18% tax, 191M shares -> owner EPS $19.08 - $970M x 0.82 / 191M = $14.92, the
+# report's figure. Revenue $11.10-11.20B, "consistent with guidance provided at Investor Day".
 #
 # Owner EPS here is the report's definition (non-GAAP EPS - after-tax SBC), which the
 # terminal's owner EPS (Nov 14) matches within the tax convention (decision 100).

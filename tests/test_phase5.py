@@ -100,6 +100,12 @@ def test_headcount_sentence_parser():
     n, text = headcount(sn)
     assert n == 28_000
     assert text == "As of fiscal 2025 year-end, Synopsys had approximately 28,000 employees."
+    # Amazon's wording (FY2025 10-K): part-time staff counted in the same figure
+    am = (
+        b"<p>As of December 31, 2025, we employed approximately 1,576,000 full-time and"
+        b" part-time employees.</p>"
+    )
+    assert headcount(am)[0] == 1_576_000
 
 
 # ---- estimates ------------------------------------------------------------------------------

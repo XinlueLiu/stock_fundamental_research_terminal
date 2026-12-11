@@ -77,8 +77,9 @@ Lue reopens them:
   - Amortization blank 2017 Q1-2018 Q2 (the cost-of-revenue line is not tagged then), so
     owner EPS is blank for those quarters.
   - The gate / owner P/E use the TTM base (as SNPS); the report uses FY2027 owner EPS $7.87.
-- **SNPS**: `scenarios.yaml` is provisional (Dec 7 report); Lue updates it after the Dec 8
-  print. The gate and owner P/E use the TTM base ($9.82, 40.7x) where the report uses FY2027
+- **SNPS**: `scenarios.yaml` keeps the Dec 7 numbers (Lue, Dec 11; the Dec 8 FY2027 guide
+  gives the report's $14.92 FY27 owner EPS). Q4 FY2026 reaches the site with the 10-K (by
+  Dec 30): then `terminal fetch SNPS --refresh` and `build SNPS` (`update` does not). The gate and owner P/E use the TTM base ($9.82, 40.7x) where the report uses FY2027
   owner EPS $14.92 (26.8x): the engine has one FY0 for both the IRR and the gate; a forward
   base for the gate would be a new field (Lue's call). Whether time-based revenue holds any Ansys (its growth stays blocked across
   the acquisition until the 10-K says); Q3 FY2026 buyback price (~$735) reflects the $1B

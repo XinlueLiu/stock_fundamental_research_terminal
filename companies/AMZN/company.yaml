@@ -1,0 +1,99 @@
+# Identity and per-company configuration. Drafted by `terminal add AMZN` from
+# SEC data on 2026-12-11; edit by hand. Judgment fields are left empty.
+ticker: AMZN
+name: AMAZON COM INC
+cik: "0001018724"
+fiscal_year_end: "12-31"   # [filed] SEC submissions index
+currency: USD
+taxonomy: us-gaap
+tier: null                 # yours (framework Layer 1); the AMZN audit (Oct 29) does not state it
+correlation_group: ai-capex-megacaps   # [L] Lue, MSFT Phases 1-4 report, Dec 6 2026 (MSFT, AMZN, META)
+coverage_start: 2015Q1   # no golden window: the rules check the whole history
+history_start: 2015        # fiscal years built (10-year charts need eleven)
+
+# Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
+# check compares these with the split events in the price feed and flags any it misses.
+splits:
+  - ratio: 20
+    # Charter amendment effective 2022-05-27 (holders of record that day); split-adjusted
+    # trading began 2022-06-06, so the 2022-06-03 bar is the last pre-split close (the same
+    # rule as NFLX: the effective date is the last day on the old basis). No filing was made
+    # between the two dates.
+    effective: 2022-06-03
+    source: "[filed] 8-K 0001104659-22-065872 (filed 2022-05-27, Item 5.03: '20-for-1 split'; 'Trading is expected to begin on a split-adjusted basis on June 6, 2022')"
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard AMZN`, shows what each metric used).
+concept_overrides:
+  # Amazon's own line items (not us-gaap, so only in the archived filings' XBRL): "Technology
+  # and content" through the FY2022 10-K / Q1 2023 10-Q, then "Technology and infrastructure"
+  # (renamed with prior periods recast from Dec 2021; the later name wins where both exist).
+  tech_dev: ["amzn:TechnologyAndInfrastructureExpense", "amzn:TechnologyAndContentExpense"]
+
+fact_exclusions: []
+
+# Amazon files in whole millions and rounds each statement (three months, year to date) on
+# its own, so a quarter derived as YTD minus earlier quarters, or four quarters against the
+# year, can miss the tagged figure by $1-2M. Seen in the 2015-2020 filings only (terminal
+# check AMZN, 2026-12-11: 34 fails, none over $2M); listed per metric.
+rounding_tolerances:
+  revenue:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  cost_of_revenue:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  marketing:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  g_and_a:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  operating_income:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  pretax_income:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  income_tax:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  net_income:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  sbc:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  capex:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+  tech_dev:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2016-2020)"
+  operating_cash_flow:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (2019Q2, 2020Q2: $1M)"
+  depreciation_amortization:
+    usd: 2500000
+    reason: "filed in whole millions, each period rounded on its own (at most $2M, 2015-2020)"
+
+# Optional: accounting-basis breaks (a disposal restated as continuing operations, a
+# segment recast) and acquisitions. Leave it out when the history is one basis. Example:
+# bases:
+#   restatements:
+#     - id: continuing_ops
+#       label: "Continuing operations (X sold; earlier years restated)"
+#       first_filing: 2024-05-24
+#       annual_from: 2022
+#       quarterly_from: 2023Q1
+#       reason: "..."
+#       bridge:
+#         - {metric: revenue, period: 2022FY, usd: 465828000, source: "10-K Note 3"}
+#   acquisitions:
+#     - {id: y, label: "Y acquired", closed: 2025-07-17, source: "8-K"}
+bases: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

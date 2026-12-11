@@ -1,0 +1,86 @@
+# Phase 4 valuation inputs (judgment), from Lue's AMZN valuation audit (Oct 29, 2026,
+# "AMZN - Valuation Audit with Sourced Inputs (Q3 2026, $227.80)", which supersedes the
+# numbers in AMZN-Phases-1-4-Q3-2026 and the analyst-reports review). Fields as in
+# companies/NFLX/scenarios.yaml.
+#
+# Only what the audit states is entered: the FY2031 owner EPS of each correlated-driver case
+# in its section 3 table, all exited at 25x (min of own median and 25x; every year's P/E is
+# above 25x, so the cap binds). The audit gives no probabilities (null: no weighted IRR) and
+# names no bear / bull; its downside cases are "AWS slows from 2028" and "AI-lab stress".
+# Owner EPS in the audit is (operating income + net interest) x (1 - 21%) / diluted shares,
+# one-offs stripped; the terminal's owner EPS removes the same items (adjustments.yaml) but
+# keeps Amazon's own tax on the rest, so Q3 2026 is $1.93 here vs the audit's $1.99.
+# Checked Dec 11 against the filings since: Q3 2026 10-Q (energy-contract gain $91M, the
+# audit's open "Q3 one-offs"); the Dec 4 8-K ($13B 0.75% convertible notes due 2030,
+# conversion $341.23, capped call to $524.96), which bears on the audit's "5% cost of new
+# debt" - the inputs are left as written (05).
+as_of: 2026-10-29
+entry_price: 227.80           # [L] the audit's price. Not a Tiingo close: Oct 29 closed $243.79, Oct 30 $240.35 (05)
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years from the audit (FY26 -> FY31)
+horizon_years: 5
+base:
+  owner_eps: 7.23             # [derived] TTM owner EPS to 2026Q3, from the filings ($1.865 + $1.640 + $1.793 + $1.934)
+  source: "[derived] terminal owner_eps, four quarters to 2026Q3. The audit's FY26 base is $7.82 with Q4 at the guide midpoint (operating income $31.0B) [est]; its gate uses NTM owner P/E 25.5x."
+rules:
+  exit_multiples: [20, 22, 25]   # the audit's grid (section 3)
+  own_history_cap: null       # [cf] GAAP P/E 22.5-58x 2021-2025 (Argus, CFRA in the audit): above 25x every year
+  dead_anchor_cap: 20         # needs two quarters of decelerating organic growth; not triggered (the audit)
+  re_rating_test: 22
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 18.08    # [L] audit 3: AWS 36/36/25/20/17%, ads 17/15/13/12/11%, retail 9-7%, capex $304/304/290/275/260B
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (base 14.7% at 25x, 15% entry $225)"
+  - id: ms_path
+    label: MS path
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 20.17    # [L] AWS 47/42/27/21/18%, capex $355/365B (Morgan Stanley's path)
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (17.2% at 25x)"
+  - id: aws_leverage
+    label: AWS leverage
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 20.08    # [L] AWS pre-D&A margin +1 pt a year
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (17.1% at 25x)"
+  - id: street_capex
+    label: Street capex
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 18.64    # [L] capex at the street's $280B, same growth
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (15.4% at 25x)"
+  - id: leo
+    label: Leo capitalized
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 18.31    # [L] Leo capitalization +$3B a year (moved out of base: no source)
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (15.0% at 25x)"
+  - id: ads_slower
+    label: Ads slower
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 17.40    # [L] ads 14/12/10/9/8%
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (13.8% at 25x)"
+  - id: aws_slows
+    label: AWS slows 2028
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 13.63    # [L] AWS slows from 2028, capex cut lags
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (8.4% at 25x)"
+  - id: ai_lab_stress
+    label: AI-lab stress
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 10.88    # [L] the audit's AI-lab stress case
+    source: "[L] AMZN valuation audit, Oct 29 2026, section 3 (3.6% at 25x)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]
