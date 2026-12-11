@@ -241,5 +241,6 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   the Azure chart (05). Released to `main` on 2026-12-08 (the hosted site adds MSFT, SNPS
   and CDNS from the next nightly run).
 - **AMZN (Dec 11, `v0.6`)**: standard tabs, checks 754 pass / 0 fail (local run); one-offs
-  (decision 105) and the audit's eight scenarios. Open: tier, thesis, operating charts,
-  cross-check (05); entry re-based to the Dec 11 close $252.39.
+  (decision 105) and the audit's eight scenarios. Open: tier, thesis, cross-check (05);
+  entry re-based to the Dec 11 close $252.39. Seven operating charts in `kpis.yaml`, member
+  names to confirm locally.

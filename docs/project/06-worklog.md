@@ -3,6 +3,26 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-11: AMZN operating charts (`v0.6`)
+
+- Asked (Lue): the seven AMZN charts proposed in the chat ("looks good"); also which KPIs
+  Qualtrim shows for AMZN and whether the terminal cross-checks against it.
+- Done: `companies/AMZN/kpis.yaml` with 14 XBRL metrics and seven charts: segments (sales
+  and margins), AWS revenue and growth, net sales by business line, advertising vs online
+  stores growth (gap shaded), capex ÷ net sales vs AWS margin, backlog (remaining
+  performance obligations), net income vs owner net income with other income as bars. No
+  code change; the marks chart uses `core:owner_net_income` (decision 105) rather than a
+  new tax step. No tripwire lines (none set by Lue).
+- Checked (cloud): the file loads through `KpiConfig`; every reference names a metric in
+  the file or a core series; colours are the site's. Not checked: the member names against
+  Amazon's XBRL (no archive in the cloud). 195 tests, ruff clean.
+- Qualtrim (Lue's Chrome, read only, no sign-in asked): company charts are revenue by
+  segment, AWS operating margin, revenue by geography, AWS customer commitments; plus the
+  standard ones. Cross-checks: `terminal verify` compares stored Qualtrim readings
+  (`companies/<T>/crosscheck/`) for NFLX, MSFT, CDNS and SNPS; none for AMZN yet.
+- Left (05): confirm the members locally and look at the tab; geography chart if Lue wants
+  it; the AMZN Qualtrim readings.
+
 ## 2026-12-11: AMZN one-offs and the audit's eight scenarios (`claude/amzn-adjustments-scenarios`, off `v0.6`)
 
 - Asked (Lue): build AMZN from his AMZN research (Oct 29 valuation audit, pasted into a

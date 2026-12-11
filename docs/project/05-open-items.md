@@ -99,8 +99,17 @@ Lue reopens them:
     against the audit's $1.99 ((operating income + net interest) x 79%); the TTM base is
     $7.23 against the audit's FY26 $7.82 (Q4 at the guide midpoint).
   - Scenarios: no probabilities (null, no weighted IRR); the audit names no bear / bull.
-  - Not done yet: tier (null), thesis and tripwires, operating KPIs and charts (09 step 2:
-    proposal first), Qualtrim cross-check, site tour of the AMZN tabs.
+  - Operating charts (Lue OK'd seven on Dec 11): `companies/AMZN/kpis.yaml`, written in
+    the cloud without the filing archive. To confirm locally: the member names
+    (`terminal survey AMZN --match Segment`, `--match Member`), that the backlog is tagged
+    as plain `RevenueRemainingPerformanceObligation` (no text fallback written: no archive
+    to test a pattern on), then `terminal run AMZN` and a look at the Operations tab.
+  - Qualtrim's AMZN insights page (read Dec 11, Lue's Chrome) has four company charts:
+    revenue by segment, AWS operating margin, revenue by geography, AWS customer
+    commitments. Geography is the one we lack (idea, needs Lue's OK). No AMZN readings are
+    stored, so `terminal verify AMZN` has nothing to compare yet.
+  - Not done yet: tier (null), thesis and tripwires, Qualtrim cross-check readings, site
+    tour of the AMZN tabs.
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).

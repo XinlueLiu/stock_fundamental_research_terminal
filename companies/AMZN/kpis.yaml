@@ -1,0 +1,163 @@
+# Operating metrics read from Amazon's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive AMZN` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# The seven charts Lue approved on Dec 11, 2026. Written in the cloud, where the filing
+# archive cannot be fetched (data.sec.gov refuses the proxy), so the member names below are
+# Amazon's usual ones and still to confirm: run `uv run terminal survey AMZN --match Segment`
+# and `--match Member` locally, fix any name that differs, then `uv run terminal run AMZN`.
+# A chart whose series find no facts is simply left off the Operations tab.
+#
+# No tripwire lines (`refs`): the audit's tripwires are not in the repo, and a line goes in
+# only when Lue sets it.
+ignore_dims:
+  # older filings tag segment figures with both the segment and "operating segments"
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  # ---- segments: North America, International, AWS ----
+  na_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:SalesRevenueNet", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:NorthAmericaSegmentMember"}
+  na_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:NorthAmericaSegmentMember"}
+  intl_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:InternationalSegmentMember"}
+  intl_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:InternationalSegmentMember"}
+  aws_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:AmazonWebServicesSegmentMember"}
+  aws_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:AmazonWebServicesSegmentMember"}
+  # ---- net sales by business line (the revenue note; AWS is the segment above) ----
+  online_stores_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "amzn:OnlineStoresMember"}
+  physical_stores_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "amzn:PhysicalStoresMember"}
+  seller_services_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "amzn:ThirdPartySellerServicesMember"}
+  advertising_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "amzn:AdvertisingServicesMember"}
+  subscription_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "amzn:SubscriptionServicesMember"}
+  other_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "amzn:OtherProductsAndServicesMember"}
+  # ---- backlog and the investment marks ----
+  rpo_total:                   # remaining performance obligations, mostly AWS contracts
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  other_income:                # "Other income (expense), net": mostly the marks on Rivian and Anthropic
+    concepts: ["us-gaap:OtherNonoperatingIncomeExpense"]
+    kind: flow
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: segments
+    title: Segments
+    sub: "North America, International and AWS: net sales (bars) and operating margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:na_revenue, name: North America, kind: bar, color: accent}
+      - {series: kpi:intl_revenue, name: International, kind: bar, color: grey}
+      - {series: kpi:aws_revenue, name: AWS, kind: bar, color: orange}
+      - {ratio: [kpi:na_operating_income, kpi:na_revenue], scale: 100, name: North America margin, kind: line, color: teal, axis: y2}
+      - {ratio: [kpi:intl_operating_income, kpi:intl_revenue], scale: 100, name: International margin, kind: line, color: violet, axis: y2}
+      - {ratio: [kpi:aws_operating_income, kpi:aws_revenue], scale: 100, name: AWS margin, kind: line, color: red, axis: y2}
+    explain:
+      text: "Amazon's three segments. North America and International are the stores (first- and third-party sales, advertising, subscriptions); AWS is the cloud business, a fraction of sales but most of the operating income."
+      how: ["Net sales and operating income by segment as filed (10-Q / 10-K XBRL); fourth quarters = year − nine months.", "Operating margin = segment operating income ÷ segment net sales."]
+  - id: aws
+    title: AWS revenue and growth
+    sub: "AWS net sales (bars) and growth vs the same quarter a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:aws_revenue, name: AWS net sales, kind: bar, color: orange}
+      - {series: kpi:aws_revenue, transform: yoy, name: AWS growth, kind: line, color: accent, axis: y2}
+    explain:
+      text: "The earnings engine: is AWS growth speeding up or slowing as the AI capacity comes online?"
+      how: ["AWS segment net sales as filed.", "Growth = this quarter ÷ the same quarter a year earlier − 1, as reported (Amazon's growth ex currency is not used here)."]
+  - id: business_lines
+    title: Net sales by business line
+    sub: "Online stores, physical stores, third-party seller services, advertising, subscriptions, AWS and other, stacked."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:online_stores_revenue, name: Online stores, kind: bar, color: accent}
+      - {series: kpi:physical_stores_revenue, name: Physical stores, kind: bar, color: teal}
+      - {series: kpi:seller_services_revenue, name: Third-party seller services, kind: bar, color: green}
+      - {series: kpi:advertising_revenue, name: Advertising, kind: bar, color: red}
+      - {series: kpi:subscription_revenue, name: Subscriptions, kind: bar, color: violet}
+      - {series: kpi:aws_revenue, name: AWS, kind: bar, color: orange}
+      - {series: kpi:other_revenue, name: Other, kind: bar, color: grey}
+    explain:
+      text: "Where the sales come from. Seller services, advertising, subscriptions and AWS are the higher-margin lines; online and physical stores are first-party retail."
+      how: "Net sales by groups of similar products and services, the revenue note of each 10-Q / 10-K (XBRL); AWS is the segment figure."
+  - id: ads_vs_stores
+    title: "Advertising vs online stores: growth"
+    sub: "Growth vs a year earlier: online stores (grey) and advertising (red); the shaded gap is how much faster ads grow than the retail they ride on."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:online_stores_revenue, transform: yoy, name: Online stores growth, kind: line, color: grey}
+      - {series: kpi:advertising_revenue, transform: yoy, name: Advertising growth, kind: line, color: red, fill: true}
+    explain:
+      text: "Advertising is the high-return layer on the store. A gap that stays wide means each shopping visit is monetized more; a closing gap means ads are maturing toward retail's pace."
+      how: "Growth = the quarter's net sales ÷ the same quarter a year earlier − 1, as reported, for each business line (10-Q / 10-K XBRL)."
+  - id: capex_vs_aws_margin
+    title: Capex intensity vs AWS margin
+    sub: "Cash capex ÷ total net sales (orange) against the AWS operating margin (red): does the build-out keep its margin?"
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {ratio: [core:capex, core:revenue], scale: 100, name: Capex / net sales, kind: line, color: orange}
+      - {ratio: [kpi:aws_operating_income, kpi:aws_revenue], scale: 100, name: AWS operating margin, kind: line, color: red}
+    explain:
+      text: "Whether the AI build-out earns its keep: the share of sales going back into property and equipment against the margin of the business it is mostly for."
+      how: ["Capex: purchases of property and equipment, as filed (cash; finance leases not included).", "AWS operating margin = AWS operating income ÷ AWS net sales."]
+  - id: backlog
+    title: Backlog (remaining performance obligations)
+    sub: "Contracted revenue not yet recognized, at each quarter end, mostly AWS commitments."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: kpi:rpo_total, name: Remaining performance obligations, kind: bar, color: accent}
+    explain:
+      text: "AWS customer commitments: what customers have signed for and not yet used. The bull case leans on it; it does not show what the capacity behind it will earn."
+      how: "Remaining performance obligations, 10-Q / 10-K XBRL (the figure Amazon states in its revenue note)."
+  - id: investment_marks
+    title: "Net income: reported vs owner net income"
+    sub: "Bars: other income (expense), mostly the marks on Amazon's stakes in Rivian and Anthropic, before tax. Lines: net income as filed, and owner net income without the one-offs in adjustments.yaml."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:other_income, name: Other income (expense), before tax, kind: bar, color: orange}
+      - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
+      - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
+    explain:
+      text: "The bars are not cash the business earns: they are mostly accounting gains and losses on Amazon's investments, which swing net income from quarter to quarter. Owner net income takes them out (decision 105)."
+      how: ["Other income (expense), net: the income statement line, as filed (before tax).", "Owner net income = net income − the after-tax one-offs in adjustments.yaml: all of other income (21% tax from 2018, 35% before), plus the 2026 energy-contract gains and the Q2 2026 tariff refund."]
+
+glossary: {}
