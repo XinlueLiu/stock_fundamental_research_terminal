@@ -1,0 +1,77 @@
+# Phase 4 valuation inputs (judgment), from Lue's GOOGL Phases 1-4 report (Nov 22, 2026, at
+# $265.29, the Nov 20 close). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Only what the report states is entered: the 2031 owner ("core") EPS of each case (2.7, 3.2),
+# whose drivers move together in the report's own model (kept locally by Lue). The report gives
+# no probabilities (null: no weighted IRR). The consensus path's 2031 EPS is not printed in the
+# report; it is carried forward from the report's stated rule (2027 $14.89, then $18.20, then
+# +12% a year): $18.20 x 1.12^3 = $25.57 [derived]. Lue to confirm that $18.20 is 2028.
+#
+# Two differences from the report's returns, both small and opposite in sign:
+# - the report exits on TTM EPS at Q3 2031; the engine exits on FY2031 EPS (a little higher);
+# - the report adds dividends; the engine's IRR has none (the expected-return breakdown adds the
+#   trailing yield).
+# So at the report's own $265.29 the engine gives base 9.5% at 20x (report 9.2%), bear -2.5%
+# (-2.2%), bull 15.1% (14.6%), consensus path 14.0% (13.6%), video risk 4.4% (4.3%).
+#
+# Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
+# are to be checked). The 2031 owner EPS of each case is the report's, unchanged.
+#
+# Exit multiple: the report's base applies the 20x decelerating-business cap because Google
+# Services (83% of segment profit) decelerated two quarters running (16.0% -> 14.5% -> 10.6%),
+# the same as Lue's Oct 29 choice. Open for Lue (05): read at company level, total revenue
+# accelerated four quarters running (18% -> 25%) on Cloud, and the exit would be the current
+# multiple (24.5x at the report's price; 24.8x at $268.85 on TTM owner EPS $10.85). The grid
+# shows both; the scenarios carry the report's 20x until Lue decides.
+as_of: 2026-12-11
+entry_price: 268.85           # [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome ($271.98 Dec 10 close - $3.13); check against the Tiingo close in terminal.db after `terminal run GOOGL`
+treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.05% on Nov 19)
+base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 10.85            # [derived] TTM owner EPS to 2026Q3: GAAP net income less the equity-security gain (loss) at 21%, over diluted shares ($2.671 + $2.730 + $2.759 + $2.693)
+  source: "[derived] four quarters to 2026Q3 from the 10-Qs / 10-K (net income, EquitySecuritiesFvNiGainLoss, diluted shares; Q4 2025 shares from net income / EPS). The report: $10.83, the sum of the rounded quarters."
+rules:
+  exit_multiples: [18, 20, 22, 24.5]   # the report's grid (18x: the re-rating test and the video-risk case)
+  own_history_cap: 27.5       # [cf] report: 10-year median TTM P/E ~27.5x (GuruFocus, Oct 28; not rechecked); does not bind
+  dead_anchor_cap: 20         # the engine applies it only while its trend tripwire is met (company level); the scenarios state 20x directly
+  re_rating_test: 18          # one tier lower (report: base 7.0% at 18x)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 22]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 20          # [L] the report: the 20x decelerating cap as written (open: 20x vs 24.5x, see the header)
+    fy_end_owner_eps: 20.90    # [L] Search 9/9/8%, core Cloud 55/30/22/17/14/12%, TPU systems $81B in 2027, Services margin 42.4% flat, capex $340/360B then $350-320B, funding 55% debt / 45% equity
+    source: "[L] GOOGL Phases 1-4 report, Nov 22 2026, 2.7 (2027 $13.95; 9.2% at 20x, 15% entry $205 at $265.29)"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 11.70    # [L] Search 4-6%, core Cloud fades to 6%, TPU $55B -> $50B, Cloud margin 30% -> 26%, Services margin -2.5 pts, central costs +30%
+    source: "[L] GOOGL Phases 1-4 report, Nov 22 2026, 2.7 (2027 $11.76; -2.2% at 20x)"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 26.83    # [L] Search 10-11%, Cloud 60/38/28%, TPU $90B rising, Cloud margin to 40%, central costs +20%
+    source: "[L] GOOGL Phases 1-4 report, Nov 22 2026, 2.7 (2027 $14.98; 14.6% at 20x)"
+  - id: consensus_path
+    label: Consensus path
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 25.57    # [derived] the report's rule: $14.89 (2027 consensus), $18.20, then +12% a year
+    source: "[L] GOOGL Phases 1-4 report, Nov 22 2026, 3.2 (13.6% at 20x); 2031 EPS carried forward from the stated rule"
+  - id: video_risk
+    label: Video risk
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 16.42    # [L] Lue's stated view: Search 9/8/6/5/4% as agents take commercial queries from 2029, Services margin -1.5 pts, Cloud air pocket 2028-29, TPU -10% in 2028, capex ~$280B 2029-30
+    source: "[L] GOOGL Phases 1-4 report, Nov 22 2026, 3.2 (2027 $13.53; 4.3% at 20x)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [18, 20]

@@ -244,3 +244,7 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   (decision 105) and the audit's eight scenarios. Open: tier, thesis, cross-check (05);
   entry re-based to the Dec 11 close $252.39. Eight operating charts in `kpis.yaml`, member
   names to confirm locally; Qualtrim readings stored (verify to run locally).
+- **GOOGL (Dec 11, `v0.6`, cloud)**: company.yaml (tier 2, AI-capex group, the 2022
+  split), one-offs (decision 106), the report's five scenarios re-based to the Dec 11 close
+  $268.85, Qualtrim readings. Not yet run (no SEC access in the cloud): `terminal add / run /
+  onboard GOOGL` on Lue's Mac. Operations charts wait for Lue's OK; exit-multiple reading open.

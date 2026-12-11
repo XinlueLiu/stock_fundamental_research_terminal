@@ -780,3 +780,14 @@ Each entry: the decision, why, and what would change it.
     carries `tax_rate`: 21% from 2018 (the audit's rate) and 35% for 2015-2017 (the federal
     statutory rate before the 2017 tax act), never Amazon's effective rate, which swings with
     the marks. The rest of the income keeps the GAAP tax (decision 103).
+
+106. **GOOGL one-offs: the equity-security marks only, at 21%** (lead, Dec 11 2026, adding
+    GOOGL; Lue may change the rate, 05). Lue's GOOGL report (Nov 22, 2.3): Alphabet reports
+    GAAP only, GAAP already expenses SBC and acquired-intangible amortization is immaterial,
+    so owner EPS = GAAP EPS less the gain (loss) on equity securities after tax. One
+    adjustment a quarter from XBRL `EquitySecuritiesFvNiGainLoss` (Q4 = 10-K year minus the
+    Q3 10-Q nine months), from 2018Q1, when ASU 2016-01 moved unrealized marks into net
+    income (before it the line was tens of millions). Interest, FX, debt-security gains and
+    fines stay in (the report treats fines as recurring legal cost). Alphabet states no
+    after-tax amount or non-GAAP rate, so `tax_rate` is the report's 21%. TTM to Q3 2026:
+    $10.85 (report $10.83, the sum of rounded quarters).

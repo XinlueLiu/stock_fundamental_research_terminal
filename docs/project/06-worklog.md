@@ -3,6 +3,30 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-11: GOOGL added: one-offs, scenarios, Qualtrim readings (`v0.6`, cloud)
+
+- Asked (Lue): GOOGL next, the same way as AMZN, from his Nov 22 Phases 1-4 report (pasted
+  in the chat), checking prices and numbers against current data.
+- Done: `companies/GOOGL/`: company.yaml from `terminal add`'s template with SEC's
+  submissions data (CIK 0001652044), tier 2 and the AI-capex group from the report, the
+  20-for-1 split (8-K 0001193125-22-167375, effective 2022-07-15); blank judgment files.
+  `adjustments.yaml`: the gain (loss) on equity securities every quarter 2018Q1-2026Q3 (35
+  items, XBRL EquitySecuritiesFvNiGainLoss, Q4 = year minus nine months, 21%; decision 106).
+  `scenarios.yaml`: the report's base, bear, bull, consensus path and video-risk cases
+  (2031 owner EPS), exit 20x as the report, entry re-based to the Dec 11 close $268.85.
+  `crosscheck/qualtrim-2026-12-11.yaml`: 10 series 2016Q1-2026Q3 from the page's chart data
+  in Lue's Chrome; segments, Cloud margin and backlog as comments until the charts exist.
+- Checked: the SEC equity-mark facts read twice (WebFetch and the JSON in Lue's Chrome);
+  each year's three 10-Q quarters add to the nine months; Q4 2025 to Q3 2026 match the
+  report (2,302 / 36,915 / 99,031 / -8,664); TTM owner EPS $10.85 from net income, the marks
+  and diluted shares (report $10.83). Dec 10 close $271.98 from a published session summary;
+  Qualtrim's quote $268.85 = $271.98 - $3.13. Engine IRRs at $268.85, 20x: base 9.2%, bear
+  -2.7%, bull 14.8%, consensus path 13.7%, video risk 4.1% (report at $265.29: 9.2 / -2.2 /
+  14.6 / 13.6 / 4.3). Files load through the models; 195 tests, ruff clean.
+- Not checked: nothing built (no SEC access in the cloud); the report's other figures were
+  used only where named above.
+- Left (05): the Mac run, the exit-multiple reading, the chart list, repo visibility.
+
 ## 2026-12-11: AMZN net sales by country and Qualtrim readings (`v0.6`)
 
 - Asked (Lue): "Add both": a geography chart and AMZN's Qualtrim readings for `verify`.
