@@ -242,5 +242,5 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   and CDNS from the next nightly run).
 - **AMZN (Dec 11, `v0.6`)**: standard tabs, checks 754 pass / 0 fail (local run); one-offs
   (decision 105) and the audit's eight scenarios. Open: tier, thesis, cross-check (05);
-  entry re-based to the Dec 11 close $252.39. Seven operating charts in `kpis.yaml`, member
-  names to confirm locally.
+  entry re-based to the Dec 11 close $252.39. Eight operating charts in `kpis.yaml`, member
+  names to confirm locally; Qualtrim readings stored (verify to run locally).

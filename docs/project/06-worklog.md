@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-11: AMZN net sales by country and Qualtrim readings (`v0.6`)
+
+- Asked (Lue): "Add both": a geography chart and AMZN's Qualtrim readings for `verify`.
+- Done: chart 8, net sales by country (US, Germany, UK, Japan, rest of world, stacked;
+  US share of net sales on the right), five metrics on `srt:StatementGeographicalAxis`.
+  `companies/AMZN/crosscheck/qualtrim-2026-12-11.yaml`: 19 series read from the page's
+  chart-flex and kpi-charts-flexible data in Lue's Chrome (read only, no sign-in asked):
+  revenue, net income, FCF, SBC, FCF − SBC, diluted EPS, buybacks, tech and
+  infrastructure, marketing + G&A, AWS, North America, International, the six other
+  business lines, and "AWS customer commitments" against our RPO; the summary panel and
+  AWS margin as comments.
+- Checked: Qualtrim's business lines and segments each add up to its revenue (2023Q1,
+  2025Q3, 2026Q3); its FCF − SBC equals FCF minus SBC every quarter; the file loads
+  through `load_crosschecks`. Qualtrim's "Revenue by Geography" is the two store segments,
+  not countries (corrected in 05). 195 tests, ruff clean.
+- Left (05): `terminal verify AMZN` and the member names, on Lue's Mac.
+
 ## 2026-12-11: AMZN operating charts (`v0.6`)
 
 - Asked (Lue): the seven AMZN charts proposed in the chat ("looks good"); also which KPIs

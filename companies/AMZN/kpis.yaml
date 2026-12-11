@@ -1,7 +1,7 @@
 # Operating metrics read from Amazon's own 10-Q / 10-K XBRL (the filing archive), as
 # `terminal archive AMZN` builds them. Fields as in docs/examples/kpis.yaml.
 #
-# The seven charts Lue approved on Dec 11, 2026. Written in the cloud, where the filing
+# The seven charts Lue approved on Dec 11, 2026, plus net sales by country (Lue, Dec 11). Written in the cloud, where the filing
 # archive cannot be fetched (data.sec.gov refuses the proxy), so the member names below are
 # Amazon's usual ones and still to confirm: run `uv run terminal survey AMZN --match Segment`
 # and `--match Member` locally, fix any name that differs, then `uv run terminal run AMZN`.
@@ -66,6 +66,27 @@ metrics:
     concepts: *rev
     kind: flow
     dims: {"srt:ProductOrServiceAxis": "amzn:OtherProductsAndServicesMember"}
+  # ---- net sales by country (the segment note's "net sales attributed to countries") ----
+  revenue_us:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:US"}
+  revenue_de:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:DE"}
+  revenue_uk:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:GB"}
+  revenue_jp:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "country:JP"}
+  revenue_row:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:StatementGeographicalAxis": "amzn:RestOfWorldMember"}
   # ---- backlog and the investment marks ----
   rpo_total:                   # remaining performance obligations, mostly AWS contracts
     concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
@@ -139,6 +160,22 @@ charts:
     explain:
       text: "Whether the AI build-out earns its keep: the share of sales going back into property and equipment against the margin of the business it is mostly for."
       how: ["Capex: purchases of property and equipment, as filed (cash; finance leases not included).", "AWS operating margin = AWS operating income ÷ AWS net sales."]
+  - id: geography
+    title: Net sales by country
+    sub: "The United States, Germany, the United Kingdom, Japan and the rest of the world (bars, stacked); the US share of total net sales (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:revenue_us, name: United States, kind: bar, color: accent}
+      - {series: kpi:revenue_de, name: Germany, kind: bar, color: teal}
+      - {series: kpi:revenue_uk, name: United Kingdom, kind: bar, color: green}
+      - {series: kpi:revenue_jp, name: Japan, kind: bar, color: violet}
+      - {series: kpi:revenue_row, name: Rest of world, kind: bar, color: grey}
+      - {ratio: [kpi:revenue_us, core:revenue], scale: 100, name: US share of net sales, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Where Amazon's customers are, AWS included (sales are attributed by where the customer is). The North America and International segments on the first chart split the stores only."
+      how: ["Net sales attributed to countries, as filed in the segment note (10-Q / 10-K XBRL).", "US share = US net sales ÷ total net sales."]
   - id: backlog
     title: Backlog (remaining performance obligations)
     sub: "Contracted revenue not yet recognized, at each quarter end, mostly AWS commitments."

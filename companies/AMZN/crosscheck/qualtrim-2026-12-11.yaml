@@ -1,0 +1,108 @@
+# Cross-check values read from Qualtrim Insights for AMZN, in Lue's own browser session
+# (read only; at Lue's request, 2026-12-11). The quarterly values are the chart data the page
+# itself loads (its chart-flex and kpi-charts-flexible endpoints), read in the page, so they
+# are exact rather than read off a tooltip. Amazon's fiscal year is the calendar year, so
+# Qualtrim's quarter dates map directly. A cross-check only: no number in the terminal is
+# taken from here. Fields as in companies/NFLX/crosscheck.
+#
+# Read in the cloud session, where the terminal's AMZN data cannot be built (no SEC access),
+# so `terminal verify AMZN` has not been run against it yet: run it locally.
+#
+# Qualtrim's own consistency (checked when read): the seven business lines and the three
+# segments each add up to total revenue in 2026Q3 ($201,944M).
+# Qualtrim names to ours:
+# - "Revenue by Geography" is Amazon's North America and International segments (not
+#   countries); compared with our na_revenue / intl_revenue.
+# - "AWS Customer Commitments" compared with our rpo_total (remaining performance
+#   obligations); a difference may be AWS-only vs total.
+# - SG&A compared with our marketing + G&A; R&D with our technology and infrastructure.
+# Not stored as series (no stored series of ours to compare): AWS operating margin, quarterly
+# 2021Q1-2026Q3: 30.8, 28.3, 30.3, 29.8, 35.3, 29.0, 26.3, 24.3, 24.0, 24.2, 30.3, 29.6, 37.6,
+# 35.5, 38.1, 36.9, 39.5, 32.9, 34.6, 35.0, 37.7, 39.4, 38.7 (%).
+# Summary panel at the Dec 11 close $252.39: market cap $2.73T, P/E TTM 20.13 (NTM 24.16),
+# P/S 3.42, EV/EBITDA 11.42, P/B 4.44, FCF yield -1.72% (FCF per share -$4.34), SBC-adjusted
+# FCF yield -2.45%, SBC impact 42.38%, profit margin 16.90%, operating margin 13.09%,
+# quarterly earnings YoY -2.37%, quarterly revenue YoY 12.09%, cash $114.23B, debt
+# $173.13B.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/AMZN
+read_on: 2026-12-11
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2020Q3: 96145, 2020Q4: 125555, 2021Q1: 108518, 2021Q2: 113080, 2021Q3: 110812, 2021Q4: 137412, 2022Q1: 116444, 2022Q2: 121234, 2022Q3: 127101, 2022Q4: 149204, 2023Q1: 127358, 2023Q2: 134383, 2023Q3: 143083, 2023Q4: 169961, 2024Q1: 143313, 2024Q2: 147977, 2024Q3: 158877, 2024Q4: 187792, 2025Q1: 155667, 2025Q2: 167702, 2025Q3: 180169, 2025Q4: 213386, 2026Q1: 181519, 2026Q2: 200606, 2026Q3: 201944}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    values: {2020Q3: 6331, 2020Q4: 7222, 2021Q1: 8107, 2021Q2: 7778, 2021Q3: 3156, 2021Q4: 14323, 2022Q1: -3844, 2022Q2: -2028, 2022Q3: 2872, 2022Q4: 278, 2023Q1: 3172, 2023Q2: 6750, 2023Q3: 9879, 2023Q4: 10624, 2024Q1: 10431, 2024Q2: 13485, 2024Q3: 15328, 2024Q4: 20004, 2025Q1: 17127, 2025Q2: 18164, 2025Q3: 21187, 2025Q4: 21192, 2026Q1: 30255, 2026Q2: 62647, 2026Q3: 20685}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    values: {2020Q3: 901, 2020Q4: 15608, 2021Q1: -7869, 2021Q2: -1573, 2021Q3: -8435, 2021Q4: 3151, 2022Q1: -17741, 2022Q2: -6759, 2022Q3: -4974, 2022Q4: 12581, 2023Q1: -9419, 2023Q2: 5021, 2023Q3: 8738, 2023Q4: 27877, 2024Q1: 4064, 2024Q2: 7661, 2024Q3: 3351, 2024Q4: 17802, 2025Q1: -8004, 2025Q2: 332, 2025Q3: 430, 2025Q4: 14937, 2026Q1: -18171, 2026Q2: -8821, 2026Q3: -34837}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2020Q3: 2288, 2020Q4: 2562, 2021Q1: 2306, 2021Q2: 3591, 2021Q3: 3180, 2021Q4: 3680, 2022Q1: 3250, 2022Q2: 5209, 2022Q3: 5556, 2022Q4: 5606, 2023Q1: 4748, 2023Q2: 7127, 2023Q3: 5829, 2023Q4: 6319, 2024Q1: 4961, 2024Q2: 6722, 2024Q3: 5333, 2024Q4: 4995, 2025Q1: 3689, 2025Q2: 6534, 2025Q3: 4847, 2025Q4: 4397, 2026Q1: 4032, 2026Q2: 6038, 2026Q3: 5406}
+  fcf_ex_sbc:
+    ours: quarters.fcf_ex_sbc
+    scale: 1e6
+    values: {2020Q3: -1387, 2020Q4: 13046, 2021Q1: -10175, 2021Q2: -5164, 2021Q3: -11615, 2021Q4: -529, 2022Q1: -20991, 2022Q2: -11968, 2022Q3: -10530, 2022Q4: 6975, 2023Q1: -14167, 2023Q2: -2106, 2023Q3: 2909, 2023Q4: 21558, 2024Q1: -897, 2024Q2: 939, 2024Q3: -1982, 2024Q4: 12807, 2025Q1: -11693, 2025Q2: -6202, 2025Q3: -4417, 2025Q4: 10540, 2026Q1: -22203, 2026Q2: -14859, 2026Q3: -40243}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    note: Split-adjusted (20-for-1, June 2022) on Qualtrim, as ours.
+    values: {2020Q3: 0.62, 2020Q4: 0.7, 2021Q1: 0.79, 2021Q2: 0.76, 2021Q3: 0.31, 2021Q4: 1.39, 2022Q1: -0.38, 2022Q2: -0.2, 2022Q3: 0.28, 2022Q4: 0.03, 2023Q1: 0.31, 2023Q2: 0.65, 2023Q3: 0.94, 2023Q4: 1, 2024Q1: 0.98, 2024Q2: 1.26, 2024Q3: 1.43, 2024Q4: 1.86, 2025Q1: 1.59, 2025Q2: 1.68, 2025Q3: 1.95, 2025Q4: 1.95, 2026Q1: 2.78, 2026Q2: 5.75, 2026Q3: 1.89}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2020Q3: 0, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 0, 2021Q4: 0, 2022Q1: 2666, 2022Q2: 3334, 2022Q3: 0, 2022Q4: 0, 2023Q1: 0, 2023Q2: 0, 2023Q3: 0, 2023Q4: 0, 2024Q1: 0, 2024Q2: 0, 2024Q3: 0, 2024Q4: 0, 2025Q1: 0, 2025Q2: 0, 2025Q3: 0, 2025Q4: 0, 2026Q1: 0, 2026Q2: 0, 2026Q3: 0}
+  tech_dev:
+    ours: quarters.tech_dev
+    scale: 1e6
+    values: {2020Q3: 10976, 2020Q4: 12049, 2021Q1: 12488, 2021Q2: 13871, 2021Q3: 14380, 2021Q4: 15313, 2022Q1: 14842, 2022Q2: 18072, 2022Q3: 19485, 2022Q4: 20814, 2023Q1: 20450, 2023Q2: 21931, 2023Q3: 21203, 2023Q4: 22038, 2024Q1: 20424, 2024Q2: 22304, 2024Q3: 22245, 2024Q4: 23571, 2025Q1: 22994, 2025Q2: 27166, 2025Q3: 28962, 2025Q4: 29399, 2026Q1: 29567, 2026Q2: 33158, 2026Q3: 34814}
+  sga:
+    ours: quarters.marketing+quarters.g_and_a
+    scale: 1e6
+    values: {2020Q3: 7102, 2020Q4: 9371, 2021Q1: 8194, 2021Q2: 9682, 2021Q3: 10163, 2021Q4: 13335, 2022Q1: 10914, 2022Q2: 12989, 2022Q3: 14075, 2022Q4: 16151, 2023Q1: 13215, 2023Q2: 13947, 2023Q3: 13112, 2023Q4: 15912, 2024Q1: 12404, 2024Q2: 13553, 2024Q3: 13322, 2024Q4: 15987, 2025Q1: 12391, 2025Q2: 14381, 2025Q3: 14561, 2025Q4: 16968, 2026Q1: 12901, 2026Q2: 14486, 2026Q3: 14350}
+  aws_revenue:
+    ours: filing_kpis.aws_revenue
+    scale: 1e6
+    values: {2020Q3: 11601, 2020Q4: 12742, 2021Q1: 13503, 2021Q2: 14809, 2021Q3: 16110, 2021Q4: 17780, 2022Q1: 18441, 2022Q2: 19739, 2022Q3: 20538, 2022Q4: 21378, 2023Q1: 21354, 2023Q2: 22140, 2023Q3: 23059, 2023Q4: 24204, 2024Q1: 25037, 2024Q2: 26281, 2024Q3: 27452, 2024Q4: 28786, 2025Q1: 29267, 2025Q2: 30873, 2025Q3: 33006, 2025Q4: 35579, 2026Q1: 37587, 2026Q2: 42232, 2026Q3: 45984}
+  na_revenue:
+    ours: filing_kpis.na_revenue
+    scale: 1e6
+    values: {2021Q1: 64366, 2021Q2: 67550, 2021Q3: 65557, 2021Q4: 82360, 2022Q1: 69244, 2022Q2: 74430, 2022Q3: 78843, 2022Q4: 93363, 2023Q1: 76881, 2023Q2: 82546, 2023Q3: 87887, 2023Q4: 105514, 2024Q1: 86341, 2024Q2: 90033, 2024Q3: 95537, 2024Q4: 115586, 2025Q1: 92887, 2025Q2: 100068, 2025Q3: 106267, 2025Q4: 127083, 2026Q1: 104143, 2026Q2: 116177, 2026Q3: 112852}
+  intl_revenue:
+    ours: filing_kpis.intl_revenue
+    scale: 1e6
+    values: {2021Q1: 30649, 2021Q2: 30721, 2021Q3: 29145, 2021Q4: 37272, 2022Q1: 28759, 2022Q2: 27065, 2022Q3: 27720, 2022Q4: 34463, 2023Q1: 29123, 2023Q2: 29697, 2023Q3: 32137, 2023Q4: 40243, 2024Q1: 31935, 2024Q2: 31663, 2024Q3: 35888, 2024Q4: 43420, 2025Q1: 33513, 2025Q2: 36761, 2025Q3: 40896, 2025Q4: 50724, 2026Q1: 39789, 2026Q2: 42197, 2026Q3: 43108}
+  online_stores_revenue:
+    ours: filing_kpis.online_stores_revenue
+    scale: 1e6
+    values: {2020Q3: 48350, 2020Q4: 66451, 2021Q1: 52901, 2021Q2: 53157, 2021Q3: 49942, 2021Q4: 66075, 2022Q1: 51129, 2022Q2: 50855, 2022Q3: 53489, 2022Q4: 64531, 2023Q1: 51096, 2023Q2: 52966, 2023Q3: 57267, 2023Q4: 70543, 2024Q1: 54670, 2024Q2: 55392, 2024Q3: 61411, 2024Q4: 75556, 2025Q1: 57407, 2025Q2: 61485, 2025Q3: 67407, 2025Q4: 82988, 2026Q1: 64254, 2026Q2: 70432, 2026Q3: 68470}
+  physical_stores_revenue:
+    ours: filing_kpis.physical_stores_revenue
+    scale: 1e6
+    values: {2020Q3: 3788, 2020Q4: 4022, 2021Q1: 3920, 2021Q2: 4198, 2021Q3: 4269, 2021Q4: 4688, 2022Q1: 4591, 2022Q2: 4721, 2022Q3: 4694, 2022Q4: 4957, 2023Q1: 4895, 2023Q2: 5024, 2023Q3: 4959, 2023Q4: 5152, 2024Q1: 5202, 2024Q2: 5206, 2024Q3: 5228, 2024Q4: 5579, 2025Q1: 5533, 2025Q2: 5595, 2025Q3: 5578, 2025Q4: 5855, 2026Q1: 5785, 2026Q2: 5794, 2026Q3: 5710}
+  seller_services_revenue:
+    ours: filing_kpis.seller_services_revenue
+    scale: 1e6
+    values: {2020Q3: 20436, 2020Q4: 27327, 2021Q1: 23709, 2021Q2: 25085, 2021Q3: 24252, 2021Q4: 30320, 2022Q1: 25335, 2022Q2: 27376, 2022Q3: 28666, 2022Q4: 36339, 2023Q1: 29820, 2023Q2: 32332, 2023Q3: 34342, 2023Q4: 43559, 2024Q1: 34596, 2024Q2: 36201, 2024Q3: 37864, 2024Q4: 47485, 2025Q1: 36512, 2025Q2: 40348, 2025Q3: 42486, 2025Q4: 52816, 2026Q1: 41578, 2026Q2: 46780, 2026Q3: 46492}
+  advertising_revenue:
+    ours: filing_kpis.advertising_revenue
+    scale: 1e6
+    values: {2020Q3: 4982, 2020Q4: 7350, 2021Q1: 6381, 2021Q2: 7451, 2021Q3: 7612, 2021Q4: 9716, 2022Q1: 7877, 2022Q2: 8757, 2022Q3: 9548, 2022Q4: 11557, 2023Q1: 9509, 2023Q2: 10683, 2023Q3: 12060, 2023Q4: 14654, 2024Q1: 11824, 2024Q2: 12771, 2024Q3: 14331, 2024Q4: 17288, 2025Q1: 13921, 2025Q2: 15694, 2025Q3: 17703, 2025Q4: 21317, 2026Q1: 17243, 2026Q2: 19809, 2026Q3: 19637}
+  subscription_revenue:
+    ours: filing_kpis.subscription_revenue
+    scale: 1e6
+    values: {2020Q3: 6572, 2020Q4: 7061, 2021Q1: 7580, 2021Q2: 7917, 2021Q3: 8148, 2021Q4: 8123, 2022Q1: 8410, 2022Q2: 8716, 2022Q3: 8903, 2022Q4: 9189, 2023Q1: 9657, 2023Q2: 9894, 2023Q3: 10170, 2023Q4: 10488, 2024Q1: 10722, 2024Q2: 10866, 2024Q3: 11278, 2024Q4: 11508, 2025Q1: 11715, 2025Q2: 12208, 2025Q3: 12574, 2025Q4: 13122, 2026Q1: 13427, 2026Q2: 13730, 2026Q3: 14006}
+  other_revenue:
+    ours: filing_kpis.other_revenue
+    scale: 1e6
+    values: {2020Q3: 416, 2020Q4: 602, 2021Q1: 524, 2021Q2: 463, 2021Q3: 479, 2021Q4: 710, 2022Q1: 661, 2022Q2: 1070, 2022Q3: 1263, 2022Q4: 1253, 2023Q1: 1027, 2023Q2: 1344, 2023Q3: 1226, 2023Q4: 1361, 2024Q1: 1262, 2024Q2: 1260, 2024Q3: 1313, 2024Q4: 1590, 2025Q1: 1312, 2025Q2: 1499, 2025Q3: 1415, 2025Q4: 1709, 2026Q1: 1645, 2026Q2: 1829, 2026Q3: 1645}
+  rpo_total:
+    ours: filing_kpis.rpo_total
+    scale: 1e6
+    note: Qualtrim's "AWS Customer Commitments".
+    values: {2021Q1: 52900, 2021Q2: 60700, 2021Q3: 66300, 2021Q4: 80400, 2022Q1: 88900, 2022Q2: 100100, 2022Q3: 104300, 2022Q4: 110400, 2023Q1: 122000, 2023Q2: 132100, 2023Q3: 133000, 2023Q4: 155700, 2024Q1: 157700, 2024Q2: 156600, 2024Q3: 164000, 2024Q4: 177000, 2025Q1: 189000, 2025Q2: 195000, 2025Q3: 200000, 2025Q4: 244000, 2026Q1: 364000, 2026Q2: 496000, 2026Q3: 578000}

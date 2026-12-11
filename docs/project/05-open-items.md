@@ -104,12 +104,17 @@ Lue reopens them:
     (`terminal survey AMZN --match Segment`, `--match Member`), that the backlog is tagged
     as plain `RevenueRemainingPerformanceObligation` (no text fallback written: no archive
     to test a pattern on), then `terminal run AMZN` and a look at the Operations tab.
-  - Qualtrim's AMZN insights page (read Dec 11, Lue's Chrome) has four company charts:
-    revenue by segment, AWS operating margin, revenue by geography, AWS customer
-    commitments. Geography is the one we lack (idea, needs Lue's OK). No AMZN readings are
-    stored, so `terminal verify AMZN` has nothing to compare yet.
-  - Not done yet: tier (null), thesis and tripwires, Qualtrim cross-check readings, site
-    tour of the AMZN tabs.
+  - Net sales by country (Lue, Dec 11: "Add both"): an eighth chart, members
+    `country:US/DE/GB/JP` and `amzn:RestOfWorldMember` on `srt:StatementGeographicalAxis`,
+    also to confirm with `terminal survey AMZN --match Geographical`. If Amazon tags the
+    countries in the 10-K only, the chart shows years' fourth quarters only: then drop it
+    or switch it to tiles.
+  - Qualtrim readings stored (`crosscheck/qualtrim-2026-12-11.yaml`, 19 series, 2020Q3 to
+    2026Q3, read from the page's chart data in Lue's Chrome). Run `terminal verify AMZN`
+    locally; explain any difference by a definition (DATA_NOTES), never tune. Qualtrim's
+    "Revenue by Geography" turned out to be the North America / International segments.
+  - Not done yet: tier (null), thesis and tripwires, the local verify run, site tour of the
+    AMZN tabs.
 - **One summary box for the chart legend and the CAGR band** (idea, not decided): try on one
   Financials chart first and show Lue light and dark screenshots.
 - **Treasury cross-check on Lue's PC**: DGS10 against Treasury.gov (blocked in the cloud).
