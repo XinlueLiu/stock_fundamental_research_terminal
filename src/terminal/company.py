@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from terminal.judgment.adjustments import Adjustment
 from terminal.judgment.estimates import EstimateSnapshot
@@ -117,8 +117,13 @@ class CompanyConfig(BaseModel):
     name: str
     cik: str
     fiscal_year_end: str  # MM-DD, informational; periods are keyed by dates in the facts
-    currency: str = "USD"
-    taxonomy: str = "us-gaap"
+    currency: str = "USD"  # the currency the filings report in (TWD for TSMC)
+    taxonomy: str = "us-gaap"  # us-gaap | ifrs-full (a 20-F filer; decision 109)
+    # A filer reporting in another currency (decision 109): its figures are translated to
+    # US$ with this FRED daily series (units of `currency` per US$, e.g. DEXTAUS), and its
+    # per-share figures are per ADR: `adr_ratio` ordinary shares make one ADR.
+    fx_series: str | None = None
+    adr_ratio: float | None = None
     tier: int | None = None
     correlation_group: str | None = None
     coverage_start: str  # first fiscal quarter of the verified (golden) window, e.g. 2021Q4
@@ -145,6 +150,16 @@ class CompanyConfig(BaseModel):
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}
     overlaps: list[Overlap] = Field(default_factory=list)  # correlation with other holdings
+
+    @model_validator(mode="after")
+    def _foreign_filer(self) -> CompanyConfig:
+        if self.currency != "USD" and not self.fx_series:
+            raise ValueError(f"currency {self.currency} needs fx_series (a FRED series)")
+        if self.taxonomy not in ("us-gaap", "ifrs-full"):
+            raise ValueError(f"taxonomy must be us-gaap or ifrs-full, not {self.taxonomy}")
+        if self.adr_ratio is not None and self.adr_ratio <= 0:
+            raise ValueError("adr_ratio must be positive")
+        return self
 
     @property
     def coverage_start_year(self) -> int:

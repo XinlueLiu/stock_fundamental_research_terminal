@@ -55,6 +55,11 @@ Lue reopens them:
 
 ## B. Next work, not started
 
+- **TSM quarters (Dec 12)**: TSMC's 20-F has inline XBRL (fiscal years) but its quarterly
+  6-K results carry none, so the quarters are empty until a source is chosen with Lue: a
+  typed quarterly file from the earnings releases, tied to the 20-F years by the checks,
+  or Taiwan's MOPS XBRL. Then companies/TSM (decision 109; adjustments in NT$ millions).
+
 - **MSFT, waiting on Lue**: (1) bear and bull scenarios as year-5 owner EPS (the report
   gives rules and returns only; decision 94); (2) the "operating margin at the old server
   life" chart: needs a method. Proposal: depreciation as filed, rescaled by the life change

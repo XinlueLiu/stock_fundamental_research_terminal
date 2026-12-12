@@ -64,7 +64,8 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `sec/form4.py` | Form 4 XML → insider trades |
 | `sec/archive.py` | Phase 6 local filing archive (download once, SHA-256, verify) |
 | `sec/xbrl.py` | XBRL instance parser (dimensions, typed members, precision) |
-| `normalize/periods.py`, `shares.py`, `concepts.py`, `build.py` | fiscal calendar, de-cumulation, split basis, Q4 share derivation, metric→concept map, build quarters |
+| `normalize/periods.py`, `shares.py`, `concepts.py`, `build.py` | fiscal calendar, de-cumulation, split basis, Q4 share derivation, metric→concept map (us-gaap and IFRS), build quarters |
+| `normalize/fx.py` | a foreign filer's values from its currency to US$ per ADR, at FRED daily rates (decision 109) |
 | `judgment/` | adjustments (clean view), manual KPIs, estimates, news, thesis (tripwires, premises, not-verified list), position (card, tranches, debates, calendar) |
 | `metrics/series.py`, `growth.py` | quarterly/TTM/annual views, per-share conventions (a)/(b), growth and ranges; a TTM or growth rate that would mix bases is NULL "basis break" (decision 99) |
 | `metrics/basis.py` | the comparability key: which restatement covers a period, the acquisition footprint (none / partial / full), key combination and equality; used by every growth, valuation and site path |

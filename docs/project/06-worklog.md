@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: foreign filers, step 1 of TSM (`v0.6`, cloud)
+
+- Asked (Lue): add TSM. TSMC files a 20-F under IFRS in NT$; the ADR is 5 shares. Lue
+  chose full support and the Fed's daily NT$ rate (decision 109).
+- Done: IFRS concept map (`concepts.IFRS_CANDIDATES`); `ifrs-full` facts and 20-F / 6-K
+  forms read; 20-F years get calendar quarters; `normalize/fx.py` translates to US$ per
+  ADR before writing; `fetch` loads the FRED series; `company.yaml` gains `fx_series` and
+  `adr_ratio` (checked: another currency needs a series). `eps_rebuild` also checks
+  translated EPS. Tests: tests/test_foreign_filer.py (9).
+- Found: TSMC's quarterly 6-K reports carry no XBRL (the Q1 2026 results 6-K is HTML and
+  slides; the 2025 20-F has inline XBRL). Built today, TSM would have fiscal years and
+  empty quarters. A source for the quarters is Lue's choice (05).
+- Checked: 205 tests, ruff clean. Not run against TSMC's real facts (no SEC API here).
+
 ## 2026-12-12: site renamed Zentrinsic (`v0.6`)
 
 - Asked (Lue): change the name from "Research Terminal" to "Zentrinsic".

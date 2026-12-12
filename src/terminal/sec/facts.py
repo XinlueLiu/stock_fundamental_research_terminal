@@ -12,7 +12,20 @@ COMPANYFACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 # Only periodic reports feed the series. Other forms that carry XBRL (the proxy's
 # pay-versus-performance table, for one) repeat financials rounded to millions and would
 # otherwise become the "latest" value. They stay in `facts` but never get a flag.
-PERIODIC_FORMS = ("10-K", "10-K/A", "10-Q", "10-Q/A", "10-KT", "10-KT/A")
+PERIODIC_FORMS = (
+    "10-K",
+    "10-K/A",
+    "10-Q",
+    "10-Q/A",
+    "10-KT",
+    "10-KT/A",
+    # A foreign private issuer (decision 109): the 20-F annual report, and the 6-K that
+    # carries its quarterly statements (in companyfacts only if furnished with XBRL).
+    "20-F",
+    "20-F/A",
+    "6-K",
+    "6-K/A",
+)
 
 
 def companyfacts_key(cik: str) -> str:
@@ -24,7 +37,9 @@ def fetch_companyfacts(client: SecClient, cik: str, refresh: bool = False) -> di
     return client.get_json(COMPANYFACTS_URL.format(cik=cik10), companyfacts_key(cik), refresh)
 
 
-def iter_facts(payload: dict[str, Any], taxonomies: tuple[str, ...] = ("us-gaap", "dei")):
+def iter_facts(
+    payload: dict[str, Any], taxonomies: tuple[str, ...] = ("us-gaap", "ifrs-full", "dei")
+):
     for taxonomy in taxonomies:
         for concept, body in payload.get("facts", {}).get(taxonomy, {}).items():
             for unit, rows in body.get("units", {}).items():

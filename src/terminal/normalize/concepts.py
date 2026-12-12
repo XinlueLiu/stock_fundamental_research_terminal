@@ -321,10 +321,58 @@ PER_SHARE = {
 INSTANT = {k for k, v in FILED_METRICS.items() if v.kind == "instant"} | {"total_debt", "net_cash"}
 
 
-def candidates_for(metric: str, overrides: dict[str, list[str]]) -> tuple[str, ...]:
+# IFRS filers (20-F, `taxonomy: ifrs-full` in company.yaml; decision 109): the ifrs-full
+# element for each metric. The first candidate with a value wins, as for US GAAP. Metrics
+# with no common IFRS element are left out (blank unless company.yaml concept_overrides
+# names the company's own concept). Acquired-intangible amortization is left out on
+# purpose: IFRS "amortisation" covers software and licences, which owner EPS keeps as a cost.
+IFRS_CANDIDATES: dict[str, tuple[str, ...]] = {
+    "revenue": ("Revenue",),
+    "operating_income": ("ProfitLossFromOperatingActivities",),
+    "net_income": ("ProfitLossAttributableToOwnersOfParent",),
+    "pretax_income": ("ProfitLossBeforeTax",),
+    "income_tax": ("IncomeTaxExpenseContinuingOperations",),
+    "eps_diluted": ("DilutedEarningsLossPerShare",),
+    "operating_cash_flow": ("CashFlowsFromUsedInOperatingActivities",),
+    "capex": ("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",),
+    "sbc": ("AdjustmentsForSharebasedPayments",),
+    "depreciation": ("AdjustmentsForDepreciationExpense", "DepreciationExpense"),
+    "buybacks": ("PaymentsToAcquireOrRedeemEntitysShares",),
+    "diluted_shares": ("AdjustedWeightedAverageShares",),
+    "cash": ("CashAndCashEquivalents",),
+    "long_term_debt": ("NoncurrentPortionOfNoncurrentBondsIssued", "LongtermBorrowings"),
+    "short_term_debt": ("ShorttermBorrowings", "CurrentPortionOfLongtermBorrowings"),
+    "cost_of_revenue": ("CostOfSales",),
+    "marketing": ("SellingExpense", "DistributionCosts"),
+    "tech_dev": ("ResearchAndDevelopmentExpense",),
+    "g_and_a": ("AdministrativeExpense",),
+    "depreciation_amortization": (
+        "AdjustmentsForDepreciationAndAmortisationExpense",
+        "DepreciationAndAmortisationExpense",
+    ),
+    "dividends": ("DividendsPaidClassifiedAsFinancingActivities",),
+    "total_assets": ("Assets",),
+    "current_assets": ("CurrentAssets",),
+    "current_liabilities": ("CurrentLiabilities",),
+    "stockholders_equity": ("EquityAttributableToOwnersOfParent",),
+    "shares_outstanding": ("EntityCommonStockSharesOutstanding",),  # dei, as for US filers
+}
+
+
+def candidates_for(
+    metric: str, overrides: dict[str, list[str]], taxonomy: str = "us-gaap"
+) -> tuple[str, ...]:
     if metric in overrides:
         return tuple(overrides[metric])
+    if taxonomy == "ifrs-full":
+        return IFRS_CANDIDATES.get(metric, ())
     return FILED_METRICS[metric].candidates
+
+
+def fact_unit(unit: str, currency: str) -> str:
+    """The unit a metric's facts carry for a company filing in `currency`: "USD" ->
+    "TWD", "USD/shares" -> "TWD/shares"; shares and ratios are unchanged."""
+    return unit.replace("USD", currency) if currency != "USD" else unit
 
 
 def label(metric: str) -> str:

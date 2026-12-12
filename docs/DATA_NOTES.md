@@ -34,6 +34,14 @@ section.
   report counts each copy, which inflates the restatement flag count; the values are
   unaffected. The same IFNULL key would fix it; not changed here (decision 99).
 
+## Foreign filers (TSM, 2026-12-12)
+
+- TSMC (CIK 1046179) files a 20-F with inline XBRL in `ifrs-full`, NT$ (the 2025 20-F
+  package has the usual R pages). Its quarterly results 6-K (Q1 2026, Apr 16) is an HTML
+  release and slides with no XBRL; the monthly revenue 6-Ks have none either.
+- Rates: FRED DEXTAUS (Fed H.10 noon buying rate, NT$ per US$, daily). TSMC's own US$
+  figures use its own rate, so they differ slightly from ours (decision 109).
+
 ## Prices and Treasury
 
 - **Tiingo** returns raw (unadjusted) open and close plus `splitFactor` on each split's

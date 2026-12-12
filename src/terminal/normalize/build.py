@@ -15,11 +15,34 @@ from datetime import UTC, date, datetime
 from terminal.company import Acquisition, Company, Restatement, Split
 from terminal.judgment.adjustments import Adjustment
 from terminal.metrics import basis as basis_mod
-from terminal.normalize.concepts import FILED_METRICS, PER_SHARE, UNITS, MetricDef, candidates_for
+from terminal.normalize.concepts import (
+    FILED_METRICS,
+    PER_SHARE,
+    UNITS,
+    MetricDef,
+    candidates_for,
+    fact_unit,
+)
 from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
 from terminal.normalize.shares import q4_from_fy_and_9m, split_factor
 
 ANCHORS = ("revenue", "operating_cash_flow")
+# Fiscal-year values that are the sum of the four quarters, not a filed annual figure:
+# per-share values (convention a) and the after-SBC amounts, whose tax rate is each
+# quarter's own.
+FY_FROM_QUARTERS = (
+    "fcf_per_share",
+    "fcf_ex_sbc_per_share",
+    "owner_eps",
+    "sbc_after_tax",
+    "sbc_after_tax_per_share",
+    "owner_net_income_sbc",
+    "owner_eps_sbc",
+    "amortization_after_tax",
+    "amortization_after_tax_per_share",
+    "owner_net_income_full",
+    "owner_eps_full",
+)
 
 
 @dataclass(frozen=True)
@@ -169,6 +192,15 @@ class Builder:
         # With no bases block the build is exactly as before: latest values everywhere.
         self.has_bases = bool(self.restatement_list)
 
+    def cands(self, metric: str) -> tuple[str, ...]:
+        """The metric's candidate concepts in the company's taxonomy (decision 109)."""
+        return candidates_for(metric, self.cfg.concept_overrides, self.cfg.taxonomy)
+
+    def unit(self, mdef: MetricDef) -> str:
+        """The unit the metric's facts carry: the filing currency (NT$ for TSMC). The build
+        stays in that currency; pipeline.build translates to US$ before writing."""
+        return fact_unit(mdef.unit, self.cfg.currency)
+
     # ---- basis and footprint -------------------------------------------------------
     def restatement_for(self, fiscal_period: str) -> Restatement | None:
         return basis_mod.restatement_for(self.cfg.bases, fiscal_period)
@@ -212,7 +244,7 @@ class Builder:
     def calendar(self) -> list[FiscalYear]:
         durations = []
         for m in ANCHORS:
-            for c in candidates_for(m, self.cfg.concept_overrides):
+            for c in self.cands(m):
                 durations += [
                     (f.start, f.end, f.form) for f in self.idx.of_concept(c) if f.start is not None
                 ]
@@ -240,8 +272,8 @@ class Builder:
                     for c in parts.concepts
                 ]
             )
-        cands = cands or candidates_for(mdef.name, self.cfg.concept_overrides)
-        unit = mdef.unit
+        cands = cands or self.cands(mdef.name)
+        unit = self.unit(mdef)
 
         def get(concept: str, start: date | None, end: date) -> Fact | None:
             f = self.idx.get(concept, unit, start, end)
@@ -366,9 +398,10 @@ class Builder:
         sighting was a year-later comparative and point-in-time multiples began in 2019."""
         found = []
         for metric in ("operating_cash_flow", "revenue", "net_income"):
-            for c in candidates_for(metric, self.cfg.concept_overrides):
+            money = fact_unit("USD", self.cfg.currency)
+            for c in self.cands(metric):
                 for start in (fy.start, q.start):
-                    f = self.idx.get(c, "USD", start, q.end)
+                    f = self.idx.get(c, money, start, q.end)
                     if f:
                         found.append((f.original_filed, f.original_accession))
         return min(found)[1] if found else None
@@ -391,9 +424,9 @@ class Builder:
             return _sum_parts(
                 [self.fy_value(mdef, fy, None, restatement, (c,)) for c in parts.concepts]
             )
-        cands = cands or candidates_for(mdef.name, self.cfg.concept_overrides)
+        cands = cands or self.cands(mdef.name)
         for c in cands:
-            f = self.idx.get(c, mdef.unit, fy.start, fy.end)
+            f = self.idx.get(c, self.unit(mdef), fy.start, fy.end)
             if self._usable(f, restatement):
                 return self._filed(mdef, f, restatement)
         if restatement:
@@ -466,19 +499,7 @@ class Builder:
                     # annual over first-filed quarters), the sum would cross the break:
                     # keep the year's own filed/derived value, or say why there is none.
                     same_basis = all(periods[q.label].basis == periods[fp].basis for q in qs)
-                    for m in (
-                        "fcf_per_share",
-                        "fcf_ex_sbc_per_share",
-                        "owner_eps",
-                        "sbc_after_tax",
-                        "sbc_after_tax_per_share",
-                        "owner_net_income_sbc",
-                        "owner_eps_sbc",
-                        "amortization_after_tax",
-                        "amortization_after_tax_per_share",
-                        "owner_net_income_full",
-                        "owner_eps_full",
-                    ):
+                    for m in FY_FROM_QUARTERS:
                         if same_basis:
                             out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
                         elif out[m].value is None:
@@ -505,9 +526,9 @@ class Builder:
         first = years[0].start
         out = []
         for m, d in FILED_METRICS.items():
-            for c in candidates_for(m, self.cfg.concept_overrides):
+            for c in self.cands(m):
                 for f in self.idx.of_concept(c):
-                    if f.unit != d.unit or f.end < first or f.value == f.original_value:
+                    if f.unit != self.unit(d) or f.end < first or f.value == f.original_value:
                         continue
                     kind = "restatement"
                     if (d.share_count or d.per_share) and f.original_value:

@@ -16,6 +16,7 @@ import yaml
 from terminal.judgment.adjustments import DEPENDS_ON
 from terminal.metrics.series import Store, ttm
 from terminal.normalize.concepts import FILED_METRICS, candidates_for
+from terminal.normalize.fx import is_translated
 
 USD_1M = 1_000_000.0
 EPS_TOL = 0.01
@@ -35,7 +36,7 @@ class CheckResult:
 
 def _q(conn, ticker, view="reported", ptype=None):
     sql = """SELECT q.metric, q.fiscal_period, q.period_type, q.value, q.status, q.alt_value,
-                    q.alt_original_ok, q.start, q."end", p.basis
+                    q.alt_original_ok, q.start, q."end", q.formula, p.basis
              FROM quarters q LEFT JOIN periods p
                ON p.ticker = q.ticker AND p.fiscal_period = q.fiscal_period
              WHERE q.ticker=? AND q.view=?"""
@@ -266,7 +267,9 @@ def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
     rows = _q(conn, ticker)
     out = []
     for (fp, m), r in sorted(rows.items()):
-        if m != "eps_diluted" or r["status"] != "filed" or r["value"] is None:
+        # a filed EPS, or one translated from a filed EPS (a 20-F filer, decision 109)
+        filed = r["status"] == "filed" or is_translated(r["formula"])
+        if m != "eps_diluted" or not filed or r["value"] is None:
             continue
         ni, sh = rows.get((fp, "net_income")), rows.get((fp, "diluted_shares"))
         if not ni or not sh or ni["value"] is None or not sh["value"]:

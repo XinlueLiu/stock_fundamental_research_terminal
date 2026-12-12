@@ -805,3 +805,23 @@ Each entry: the decision, why, and what would change it.
     only as an EPS effect ($0.11, $0.05) and gross-margin points: after tax = EPS effect x
     the quarter's diluted shares, pre-tax = that / (1 - FY2026's 17.0% effective rate),
     tagged [derived, est] with the rounding they carry. FY2026 owner EPS: $8.81 (GAAP $8.98).
+
+109. **Foreign filers: IFRS 20-F facts, built in the filing currency, shown in US$ per ADR**
+    (Lue, Dec 12 2026, adding TSM: "Full support", "Fed daily rate"). A company with
+    `currency` other than USD sets `taxonomy: ifrs-full`, `fx_series` (a FRED daily series,
+    units of the currency per US$; DEXTAUS for NT$) and `adr_ratio` (shares per ADR; 5 for
+    TSM). `fetch` also loads the series into the `treasury` table. The build runs as for a
+    10-K filer, in the filing currency: concepts from `IFRS_CANDIDATES`, units in that
+    currency, 20-F and 6-K counted as periodic forms. A 20-F year with no quarterly facts
+    gets its calendar quarters (empty) rather than one 12-month quarter. Then, before
+    anything is written, every value is translated (normalize/fx.py): quarter flows at the
+    quarter's average daily rate, balances at the rate on the period end (within 7 days),
+    per-share figures x `adr_ratio` / rate, share counts / `adr_ratio`, ratios unchanged.
+    A fiscal year's additive flows use the quarters' effective rate (translated quarters /
+    filing-currency quarters), so the quarters still add up to the year and `quarter_sum`
+    still catches a filing-currency mismatch; a year with a quarter missing uses the
+    year's average rate; owner EPS and the other quarter-summed figures are the sum of the
+    translated quarters. Each value says the rate in its formula ("-> US$ at 31.2034 ...")
+    and cites `fx:SERIES:start..end`; its status becomes `derived`. TSMC's own US$ figures
+    are a cross-check, not the source. `adjustments.yaml` amounts for such a company are
+    in the filing currency (millions), because owner EPS is derived before translation.

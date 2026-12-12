@@ -36,7 +36,25 @@ def fetch(ctx: Context, refresh: bool = False, client: SecClient | None = None) 
     client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
     payload = fetch_companyfacts(client, ctx.company.config.cik, refresh=refresh)
     counts = store_facts(ctx.conn, ctx.ticker, payload)
-    return {**counts, "network_calls": client.network_calls, "cache_hits": client.cache_hits}
+    out = {**counts, "network_calls": client.network_calls, "cache_hits": client.cache_hits}
+    if ctx.company.config.fx_series:
+        out["fx"] = fx_rates(ctx, refresh=refresh)
+    return out
+
+
+def fx_rates(ctx: Context, refresh: bool = False, transport=None) -> dict:
+    """The FRED daily exchange rate a foreign filer is translated with (decision 109),
+    stored beside the Treasury series (same table, own series id)."""
+    from terminal.prices import treasury as tr
+    from terminal.prices.store import save_treasury
+
+    series = ctx.company.config.fx_series
+    text, net = tr.fetch_csv(
+        ctx.paths.data / "cache" / "fred", series=series, refresh=refresh, transport=transport
+    )
+    rows = tr.parse(text, series)
+    save_treasury(ctx.conn, series, rows, "FRED")
+    return {"series": series, "rows": len(rows), "last": rows[-1] if rows else None}
 
 
 def build(ctx: Context) -> dict:
@@ -56,6 +74,8 @@ def build(ctx: Context) -> dict:
     )
     idx = FactIndex(ctx.conn, ctx.ticker, cfg.fact_exclusions)
     result = Builder(idx, ctx.company).build()
+    if cfg.currency != "USD":
+        result = _translated(ctx, result)
     n = write(ctx.conn, ctx.ticker, result)
     from terminal.judgment.thesis import load_decisions
 
@@ -66,6 +86,21 @@ def build(ctx: Context) -> dict:
         "manual_inputs": n_manual,
         "restatements": len(result.restatements),
     }
+
+
+def _translated(ctx: Context, result):
+    """A foreign filer's build in US$ per ADR (decision 109). The rates come from `fetch`."""
+    from terminal.normalize.fx import Rates, translate
+    from terminal.prices.store import load_treasury
+
+    cfg = ctx.company.config
+    rows = load_treasury(ctx.conn, cfg.fx_series)
+    if not rows:
+        raise RuntimeError(
+            f"{ctx.ticker} reports in {cfg.currency}: no {cfg.fx_series} rates stored; "
+            f"run `terminal fetch {ctx.ticker}` first"
+        )
+    return translate(result, Rates.of(cfg.fx_series, rows), cfg.currency, cfg.adr_ratio)
 
 
 def framework(ctx: Context) -> dict:

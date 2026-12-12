@@ -254,3 +254,6 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   re-based to the filed FY2026 owner EPS $8.81 and the Dec 11 close $338.65, Qualtrim
   readings. Not yet run: `terminal add / run / onboard AAPL` on Lue's Mac. Eight Operations
   charts (kpis.yaml), Dec 12.
+- **TSM (Dec 12, `v0.6`, cloud, in progress)**: the terminal reads an IFRS 20-F filer and
+  shows it in US$ per ADR at the Fed's daily NT$ rate (decision 109). Open: a source for
+  TSMC's quarters (its 6-Ks carry no XBRL), then the company files (05).

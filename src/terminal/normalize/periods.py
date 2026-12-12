@@ -1,7 +1,7 @@
 """Fiscal calendar and de-cumulation.
 
 Periods are identified by start and end dates, never by the fy / fp fields (those describe
-the filing). A fiscal year is any 12-month duration reported in a 10-K for an anchor
+the filing). A fiscal year is any 12-month duration reported in a 10-K or 20-F for an anchor
 concept; the open year starts the day after the last fiscal year end. Year-to-date facts
 share the fiscal year's start date; their end dates are the quarter ends.
 """
@@ -76,9 +76,12 @@ def fy_label(end: date) -> int:
 def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
     """`durations` holds (start, end, form) of anchor-concept duration facts."""
     fys: dict[date, FiscalYear] = {}
+    annual_only: set[date] = set()  # years seen in a 20-F (decision 109)
     for start, end, form in durations:
-        if months(start, end) == 12 and (form or "").startswith("10-K"):
+        if months(start, end) == 12 and (form or "").startswith(("10-K", "20-F")):
             fys.setdefault(start, FiscalYear(label=fy_label(end), start=start, end=end))
+            if (form or "").startswith("20-F"):
+                annual_only.add(start)
     if fys:
         last = max(fys.values(), key=lambda f: f.end)
         open_start = last.end + timedelta(days=1)
@@ -91,5 +94,23 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
         if fy is not None and months(start, end) in (3, 6, 9) and end not in fy.ytd_ends:
             fy.ytd_ends.append(end)
     for fy in fys.values():
+        if fy.start in annual_only and not fy.ytd_ends and fy.end is not None:
+            # A 20-F filer files no quarters in XBRL. Its quarters are the calendar quarters
+            # of a year that runs whole months (TSMC: January-December), so they exist, with
+            # no values until quarterly figures are loaded, instead of one 12-month "Q1".
+            fy.ytd_ends = _month_quarter_ends(fy.start, fy.end)
         fy.ytd_ends.sort()
     return sorted(fys.values(), key=lambda f: f.start)
+
+
+def _month_quarter_ends(start: date, end: date) -> list[date]:
+    """The 3-, 6- and 9-month ends of a fiscal year that starts on the first of a month and
+    ends on the last day of a month; empty for any other year (a 52/53-week year)."""
+    if start.day != 1 or (end + timedelta(days=1)).day != 1:
+        return []
+    out = []
+    for k in (3, 6, 9):
+        m = start.month - 1 + k
+        first_next = date(start.year + m // 12, m % 12 + 1, 1)
+        out.append(first_next - timedelta(days=1))
+    return out

@@ -151,6 +151,16 @@ target.
   re-run `terminal archive`.
 - **No per-item non-GAAP tax**: the rate may be only in the CFO commentary's outlook table.
 
+## 3d. A foreign filer (20-F, IFRS, ADR; decision 109)
+
+- company.yaml: `currency` (TWD), `taxonomy: ifrs-full`, `fx_series` (the FRED daily
+  series in units of that currency per US$, DEXTAUS for NT$) and `adr_ratio` (shares per
+  ADR). Without `fx_series` the config is refused.
+- Everything shows in US$ per ADR; each value's formula gives the rate. adjustments.yaml
+  amounts stay in the filing currency (millions).
+- A 20-F filer's quarterly 6-Ks usually carry no XBRL: check `onboard` for empty quarters
+  before promising quarterly charts.
+
 ## 4. Chart patterns (all in kpis.yaml, no code)
 
 | Question | Pattern |
