@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM against Qualtrim (`v0.6`)
+
+- Asked (Lue): did we check TSM (and the others) against Qualtrim; any differences; which
+  KPIs Qualtrim has that we don't.
+- Done: read qualtrim.com/app/insights/TSM in Lue's Chrome (read only, the chart data the
+  page loads) and FRED DEXTAUS there; compared with filed_quarters.yaml at each quarter's
+  rate and the FCF Lue's Mac run printed. Findings in DATA_NOTES (Foreign filers):
+  Qualtrim uses one rate (33.06) for all history; in NT$ everything matches except
+  Qualtrim's FCF for 2023Q4 and 2026Q3, which don't add up to TSMC's own statements.
+- Qualtrim KPI charts vs ours (titles read the same day): TSM - Qualtrim has Q4 geography
+  (management-report regions) and NT$ platform amounts; AAPL, AMZN, NFLX, CDNS - nothing
+  we lack; GOOGL - Waymo weekly paid rides; MSFT - 365 consumer subscribers; SNPS -
+  operating margin by segment, recurring revenue %, revenue by region (we have China only).
+
 ## 2026-12-12: TSM home-market insider lines, restatement rows once (`v0.6`)
 
 - Asked (Lue's Mac run after the 2021-2024 lines: 261 pass, 0 fail, 76 flags, then the

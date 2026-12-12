@@ -51,6 +51,17 @@ section.
   them.
 - Rates: FRED DEXTAUS (Fed H.10 noon buying rate, NT$ per US$, daily). TSMC's own US$
   figures use its own rate, so they differ slightly from ours (decision 109).
+- Qualtrim (read 2026-12-12 in Lue's browser, read only, Insights chart data): every TSM
+  US$ figure is translated at one rate, NT$33.06 per US$ for every quarter back to 1997
+  (revenue / Qualtrim revenue = 33.059-33.060 in all 23 quarters 2021Q1-2026Q3), not each
+  quarter's rate. So its US$ history is low by up to 18% (2021, rate ~28) and high when
+  the rate was above 33. In NT$ revenue, net income and EPS match ours in every Q1-Q3
+  quarter. Free cash flow in NT$ is within NT$3.5B except 2023Q4 (Qualtrim's 2023 is
+  NT$55B above TSMC's full year) and 2026Q3 (NT$34B above, its nine months NT$30B above
+  TSMC's nine-month statement); ours ties to TSMC's statements. Node and platform mix
+  match every quarter (within rounding). Qualtrim has SBC (~US$5-14M a quarter, which we
+  leave untyped), Q4 geography in the management report's regions, and platform revenue
+  in NT$ amounts. No crosscheck file: `verify` would compare its flat-rate US$ figures.
 
 ## Prices and Treasury
 
