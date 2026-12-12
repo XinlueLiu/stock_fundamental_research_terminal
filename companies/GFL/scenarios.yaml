@@ -30,8 +30,8 @@
 # (management's claim, Bull). The engine holds one value for every case, so this is Central:
 # C$3.5B / 1.40 / 468.5M = US$5.34 a share, as the write-up's own sensitivity grid uses. Bear
 # reads about US$2.3 a share high and Bull about US$4.6 low against the write-up (05).
-as_of: 2026-12-08
-entry_price: 41.05            # [cf] Dec 8 close, NYSE official close (FinancialContent, read Dec 12); the Dec 11 close was not found; replace with the Tiingo close in terminal.db after `terminal run GFL`
+as_of: 2026-12-11
+entry_price: 41.13            # [cf] Dec 11 close (Tiingo, in terminal.db from Lue's Mac run, Dec 12: "close $41.13"); was the Dec 8 close $41.05 before the run
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (calendar years); FY0 is the 2027 figure (header)
 horizon_years: 5

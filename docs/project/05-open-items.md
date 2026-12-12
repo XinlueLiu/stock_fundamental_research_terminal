@@ -831,6 +831,8 @@ Lue reopens them:
   5. **Margin premise**: as reported, the USA margin fell in Q3 2026 (33.8% vs 36.1%); the
      "+115 bp underlying" is management's. Lue to set the status.
   6. **Tripwires T1-T7** and a typed quarterly ledger (decision 144) are open.
+  7. **Run fixes (Dec 12)**: re-run `terminal run GFL` for decision 170 (expect 9 pass, 0
+     fail). Typing the quarters (decision 171) would add the quarter checks.
 
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)
 

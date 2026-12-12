@@ -379,6 +379,35 @@ def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str
     return {k: v for k, (_, v) in best.items()}
 
 
+# IFRS filers tag no numerator for common shareholders; they tag what comes off profit
+# attributable to the parent before it (decision 170: GFL's preferred share dividends,
+# C$80.3M in 2024 and C$50.4M in 2025). Read in the filing currency against the same
+# period's profit attributable to owners of the parent, so the share left for ordinary
+# shareholders needs no exchange rate.
+IFRS_NUMERATOR_DEDUCTIONS = ("AdjustmentToProfitLossForPreferenceShareDividends",)
+IFRS_PROFIT_TO_PARENT = "ProfitLossAttributableToOwnersOfParent"
+
+
+def ifrs_common_shares(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
+    """(start, end) -> profit for ordinary shareholders / profit attributable to the parent,
+    both as filed in the same currency, where a deduction before common is tagged."""
+    concepts = (IFRS_PROFIT_TO_PARENT, *IFRS_NUMERATOR_DEDUCTIONS)
+    rows: dict[tuple[str, str, str], dict[str, float]] = {}
+    for r in conn.execute(
+        f"""SELECT concept, unit, start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+            AND start IS NOT NULL AND concept IN ({",".join("?" * len(concepts))})""",
+        (ticker, *concepts),
+    ):
+        rows.setdefault((r["unit"], r["start"], r["end"]), {})[r["concept"]] = r["value"]
+    out = {}
+    for (_, start, end), c in rows.items():
+        profit = c.get(IFRS_PROFIT_TO_PARENT)
+        cut = sum(c.get(d) or 0.0 for d in IFRS_NUMERATOR_DEDUCTIONS)
+        if profit and cut:
+            out[(start, end)] = (profit - cut) / profit
+    return out
+
+
 def eps_rebuild(
     conn: sqlite3.Connection,
     ticker: str,
@@ -399,6 +428,7 @@ def eps_rebuild(
     rows = _q(conn, ticker)
     rounding = rounding or {}
     nums = eps_numerators(conn, ticker)
+    common_share = ifrs_common_shares(conn, ticker)
     in_diluted_eps = in_diluted_eps or {}
     out = []
     for (fp, m), r in sorted(rows.items()):
@@ -411,6 +441,9 @@ def eps_rebuild(
             continue
         num = nums.get((r["start"], r["end"]))
         what = "net income" if num is None else "net income to common stockholders (filed)"
+        if num is None and (r["start"], r["end"]) in common_share:
+            num = ni["value"] * common_share[(r["start"], r["end"])]
+            what = "net income less preference share dividends (filed, filing currency)"
         if num is None and in_diluted_eps.get(fp):
             num = ni["value"] - in_diluted_eps[fp]
             what = "net income less the part out of diluted EPS (adjustments.yaml)"

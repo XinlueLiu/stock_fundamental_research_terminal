@@ -14,6 +14,17 @@ lives, what is left.
   the SPGI and CNSWF fixes (SPGI-CNSWF-fixes.patch).
 - Left (05): rerun `terminal run QCOM && terminal check QCOM` on the Mac; review the flags.
 
+## 2026-12-12: GFL run fixes (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, the Mac run): 2 fails (eps_rebuild 2024FY and 2025FY) and 7 passes;
+  fix at the source and say why so few checks ran.
+- Done: the EPS rebuild takes tagged IFRS preferred share dividends off profit to the parent
+  (decision 170, test in tests/test_gfl_kpis.py); why only fiscal-year checks run, and the
+  entry price moved to the run's Dec 11 close $41.13 (decision 171).
+- Checked: GFL's 40-F XBRL for profit to the parent, diluted EPS and the preferred dividend
+  tag (companyconcept and companyfacts, read Dec 12); both years tie within $0.01.
+- Not checked: `terminal run GFL` with the fix (no SEC access here).
+- Left (05): the Mac re-run; typed quarters.
 ## 2026-12-12: AXON after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run: 570 pass, 13 fail, 112 flag): fix AXON's fails at

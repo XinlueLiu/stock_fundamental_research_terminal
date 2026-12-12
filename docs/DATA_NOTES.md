@@ -666,3 +666,6 @@ keeps a company's first-filed numbers in most places but not all; the difference
   proxies carry a revised FY2021 net income (-$56.3M) never pushed to the quarters; Q1
   2023's stated tax rate predates the FY2024 10-K's revision (decision 176). Intangible
   amortization is filed to $0.1M (decision 177).
+- GFL's diluted EPS divides profit to the parent less preferred share dividends, tagged
+  AdjustmentToProfitLossForPreferenceShareDividends (C$92.2M / 80.3M / 50.4M, 2023-2025);
+  no numerator for ordinary shareholders is tagged (decision 170).

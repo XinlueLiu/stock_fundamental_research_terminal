@@ -149,3 +149,58 @@ def test_company_files_load():
     assert [s.fy_end_owner_eps for s in sf.scenarios] == [2.55, 1.53, 3.48]
     assert {s.exit_multiple for s in sf.scenarios} == {22}
     assert sf.base.non_core_per_share == pytest.approx(3500 / 1.40 / 468.5, abs=0.005)
+
+
+def test_eps_rebuild_takes_preferred_dividends_off_profit_to_the_parent(tmp_path):
+    """Lue's Dec 12 Mac run (decision 170): GFL tags no numerator for common shareholders,
+    only the preferred share dividends that come off profit attributable to the parent (C$80.3M
+    in 2024, C$50.4M in 2025, 40-F 0001104659-26-016748). Net income alone missed diluted EPS
+    by $0.155 (2024) and $0.096 (2025) a share; with the dividends taken off, in C$ and so at
+    no exchange rate, both tie within $0.01."""
+    from terminal.checks import rules
+
+    conn = store.connect(tmp_path / "t.db")
+    years = {  # fiscal year -> (profit to parent C$, preferred dividends C$, diluted EPS C$,
+        # the run's US$ rate (C$ EPS / US$ EPS), diluted shares from the run)
+        "2024FY": ("2024-01-01", "2024-12-31", -722.7e6, 80.3e6, -2.11, 1.36986, 380.85e6),
+        "2025FY": ("2025-01-01", "2025-12-31", 3834.1e6, 50.4e6, 9.99, 1.39727, 378.70e6),
+    }
+    for fp, (s, e, ni, pref, eps, rate, sh) in years.items():
+        conn.execute(
+            'INSERT INTO periods (ticker, fiscal_period, period_type, start, "end") '
+            "VALUES ('GFL', ?, 'FY', ?, ?)",
+            (fp, s, e),
+        )
+        for m, v, unit in (
+            ("eps_diluted", eps / rate, "USD/shares"),
+            ("net_income", ni / rate, "USD"),
+            ("diluted_shares", sh, "shares"),
+        ):
+            conn.execute(
+                "INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start, "
+                '"end", value, unit, status, input_refs) VALUES '
+                "('GFL', ?, 'reported', 'FY', ?, ?, ?, ?, ?, 'filed', '[]')",
+                (m, fp, s, e, v, unit),
+            )
+        for concept, v in (
+            ("ProfitLossAttributableToOwnersOfParent", ni),
+            ("AdjustmentToProfitLossForPreferenceShareDividends", pref),
+        ):
+            conn.execute(
+                'INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form, '
+                "accession, filed, is_original, is_latest) VALUES ('GFL', 'ifrs-full', ?, "
+                "'CAD', ?, ?, ?, '40-F', '0001104659-26-016748', '2026-02-18', 1, 1)",
+                (concept, s, e, v),
+            )
+    conn.commit()
+    eps = {r.period: r for r in rules.eps_rebuild(conn, "GFL")}
+    assert {p: r.status for p, r in eps.items()} == {"2024FY": "pass", "2025FY": "pass"}
+    assert eps["2024FY"].actual == pytest.approx(-1.5389, abs=0.0005)
+    assert eps["2025FY"].actual == pytest.approx(7.1509, abs=0.0005)
+    assert "preference share dividends" in eps["2025FY"].detail
+    # without the tagged dividends, both fail as on the Mac
+    conn.execute("DELETE FROM facts WHERE concept LIKE 'Adjustment%'")
+    assert {r.period: r.status for r in rules.eps_rebuild(conn, "GFL")} == {
+        "2024FY": "fail",
+        "2025FY": "fail",
+    }

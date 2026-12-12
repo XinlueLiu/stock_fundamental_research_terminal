@@ -1522,3 +1522,21 @@ Each entry: the decision, why, and what would change it.
     that is a mapping is computed as a trace first (operations.py `trace_points`). Plain
     references work as before. Tencent's five charts keep every series in RMB as filed or
     use core figures only in ratios or as a share count, so no exchange rate enters them.
+170. **IFRS EPS numerator: profit to the parent less tagged preferred share dividends
+    (GFL)** (Claude, Dec 12 2026, fixing Lue's Dec 12 GFL run; for Lue's review). GFL tags no
+    numerator for ordinary shareholders, only ifrs-full
+    AdjustmentToProfitLossForPreferenceShareDividends (C$92.2M 2023, C$80.3M 2024, C$50.4M
+    2025, 40-F 0001104659-26-016748). Diluted EPS (C$-2.11, C$9.99) divides what is left after
+    them, so `eps_rebuild` on net income alone failed by $0.155 and $0.096 a share. Where no
+    numerator is tagged, the check now takes the share of profit attributable to the parent
+    left after the tagged deductions, both read in the filing currency, so no exchange rate
+    enters (2024 US$-1.539 vs -1.540; 2025 US$7.151 vs 7.150). A tagged numerator still ranks
+    first, so BN and the other filers are unchanged. Owner EPS is not changed (GFL's
+    scenarios use owner FCF, and the Series A preferred converted on Nov 12, 2026).
+171. **GFL checks run per fiscal year only; entry at the run's Dec 11 close** (Claude, Dec 12
+    2026). GFL's quarters are neither in XBRL (6-Ks) nor typed (decision 144), so the
+    quarter checks (quarter sums, year-to-date to quarter) have nothing to run on; what runs
+    is per fiscal year over 2022-2025 (EPS rebuild, share-count steps, restatements), hence 7
+    passes, now 9 with no fails. Typing the quarters from the releases (decision 124) would
+    add the quarter checks; left to Lue (05). scenarios.yaml entry is now the Dec 11 close
+    $41.13 from the run's price feed (was the Dec 8 close $41.05).
