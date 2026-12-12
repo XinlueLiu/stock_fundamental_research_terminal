@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from terminal.company import load_company
-from terminal.metrics.kpis import collect, load_config
+from terminal.metrics.kpis import collect, derive, load_config
 from terminal.normalize.concepts import DERIVED_LABELS, FILED_METRICS
 from terminal.sec.xbrl import Fact
 from terminal.valuation.scenarios import load_scenarios
@@ -46,7 +46,9 @@ def test_every_chart_series_is_defined():
     core = set(FILED_METRICS) | set(DERIVED_LABELS)
     for c in cfg.charts:
         for t in c["traces"]:
-            for ref in [t.get("series")] + list(t.get("ratio") or []):
+            series = t.get("series")
+            refs = (series if isinstance(series, list) else [series]) + list(t.get("ratio") or [])
+            for ref in refs:
                 if not ref:
                     continue
                 kind, name = ref.split(":", 1)
@@ -74,3 +76,24 @@ def test_revenue_lines_match_their_members():
     assert got["client_incentives"][(start, end)].value == 4.0e9
     assert got["us_revenue"][(start, end)].value == 5.0e9
     assert got["international_revenue"] == {}
+
+
+def test_old_untagged_lines_join_the_dimensioned_series():
+    """Before the FY2017 10-K each line has its own tag and no dimension; client incentives
+    are filed positive there and negative later, so the old series is turned negative."""
+    cfg = load_config(DIR)
+    s, e = date(2016, 10, 1), date(2016, 12, 31)
+    facts = [
+        Fact("v:ServiceFees", 1918e6, "USD", s, e),
+        Fact("v:DataProcessingFees", 1892e6, "USD", s, e),
+        Fact("v:InternationalTransactionRevenues", 1489e6, "USD", s, e),
+        Fact("us-gaap:OtherSalesRevenueNet", 203e6, "USD", s, e),
+        Fact("v:ClientIncentives", 1041e6, "USD", s, e),
+    ]
+    obs = collect([("0001403161-17-000011", "2017-02-01", facts)], cfg)
+    rows = {r["metric"]: r["value"] for r in derive(obs, [("2017Q1", s, e)], cfg)}
+    assert rows["gross_revenue_old"] == pytest.approx(5502e6)
+    assert rows["client_incentives_old"] == pytest.approx(-1041e6)
+    # net operating revenues in that 10-Q: $4,461M
+    assert rows["gross_revenue_old"] + rows["client_incentives_old"] == pytest.approx(4461e6)
+    assert "service_revenue" not in rows  # the dimensioned series stays empty

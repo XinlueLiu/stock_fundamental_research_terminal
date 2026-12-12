@@ -27,6 +27,16 @@ splits: []
 # in class A equivalents), and class A diluted EPS x those shares = GAAP net income (FY2026:
 # $12.32 x 1,907M = $23,504M, 8-K Ex. 99.1 0001403161-26-000126). The build reads them from
 # the archived filing instances.
+#
+# intangible_amortization stays on the default AmortizationOfIntangibleAssets: Visa's tag is
+# "amortization expense related to finite-lived intangible assets" ($105M FY2026, $78M FY2025,
+# $79M FY2024; 10-K 0001403161-26-000134, intangible assets note). Visa's non-GAAP adds back
+# more, $229M pre-tax in FY2026, because its "acquired intangible assets" also include
+# acquired technology, which sits in property, equipment and technology (Q4 FY2026 release,
+# 0001403161-26-000126: "technology and customer relationships ... acquired in connection
+# with business combinations executed beginning in fiscal 2019"). So owner_eps_full adds
+# back less than Visa does (about $0.04 of its $0.09 a share in FY2026): understated, not
+# overstated, and owner EPS itself is unaffected (05).
 concept_overrides:
   eps_diluted:
     - "us-gaap:EarningsPerShareDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
@@ -44,8 +54,9 @@ market_cap_shares:
 fact_exclusions: []
 
 # Visa Europe: acquisition of 100% of Visa Europe completed June 21, 2016 (fiscal Q3 2016).
-# ASC 606: adopted in fiscal 2019; whether prior years were restated is not checked yet (05),
-# so no basis change is declared.
+# ASC 606: adopted Oct 1, 2018 (fiscal 2019) without restating earlier years: the FY2019
+# filings tag figures "calculated under previous guidance" (modified retrospective). No
+# basis change is declared (MA precedent); FY2019 growth compares across it.
 bases:
   acquisitions:
     - id: visa_europe

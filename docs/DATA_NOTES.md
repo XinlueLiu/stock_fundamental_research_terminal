@@ -293,6 +293,12 @@ section.
   quarterly split) are used. FY2018 non-GAAP tax rate: 20.0% as first stated, 20.3% recast.
 - The Q1-Q3 FY2019 10-Qs have no non-GAAP table; FY2019 quarters come from the FY2020 10-Qs'
   prior-year columns and Q4 from the FY2020 10-K less nine months.
-- AmortizationOfIntangibleAssets FY2026 is $105M, while the release adds back $229M pre-tax
-  ($163M after tax) of acquired-intangible amortization: the tag may not be the same line
-  (05).
+- AmortizationOfIntangibleAssets is the intangible note's finite-lived amortization ($105M
+  FY2026); the release's acquired-intangible amortization ($229M pre-tax, $163M after tax)
+  also counts acquired technology, carried in property, equipment and technology (05).
+- Revenue lines: one tag per line with no dimension through FY2017 Q3 (v:ServiceFees,
+  v:DataProcessingFees, v:InternationalTransactionRevenues, us-gaap:OtherSalesRevenueNet,
+  v:ClientIncentives as a positive number; v:OtherRevenueNet in the 10-Ks); us-gaap:Revenues
+  by ProductOrServiceAxis member from the FY2017 10-K; RevenueFromContractWithCustomer
+  ExcludingAssessedTax from Q1 FY2019, with client incentives negative. ASC 606 adopted
+  Oct 1, 2018, modified retrospective.

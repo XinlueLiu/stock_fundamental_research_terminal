@@ -1,11 +1,17 @@
 # Operating metrics read from Visa's own 10-Q / 10-K XBRL (the filing archive), as
 # `terminal archive V` builds them. Fields as in docs/examples/kpis.yaml.
 #
-# The six Operations charts Lue approved on Dec 12, 2026. Written in the cloud, where the
-# archive cannot be fetched. The member names were read from the FY2026 10-K
-# (0001403161-26-000134) only; earlier filings may name them differently. Confirm with
-# `uv run terminal survey V --match Revenue` (add any older names to member_aliases), then
-# `uv run terminal run V`. A chart whose series find no facts is left off the Operations tab.
+# The six Operations charts Lue approved on Dec 12, 2026. Names checked against Lue's
+# `terminal survey V --match Revenue` (Dec 12) and the Q1 FY2017 10-Q (0001403161-17-000011):
+# - From Q1 FY2019 (ASC 606): RevenueFromContractWithCustomerExcludingAssessedTax by member.
+# - FY2017 10-K to FY2020: us-gaap:Revenues by the same members (the second candidate).
+# - Before: one concept per line with no dimension (v:ServiceFees, v:DataProcessingFees,
+#   v:InternationalTransactionRevenues, us-gaap:OtherSalesRevenueNet in the 10-Qs and
+#   v:OtherRevenueNet in the 10-Ks, v:ClientIncentives filed as a positive number). Those are
+#   the `_old` metrics; each chart takes the dimensioned series first, the old one where it
+#   has no quarter.
+# ASC 606 was adopted Oct 1, 2018 without restating earlier years (the FY2019 filings show
+# figures "calculated under previous guidance"), so FY2019 growth compares across it.
 #
 # Reference line (`refs`): Lue's own, from his Nov 2 Visa run: value-added services growth
 # below 15% in constant currency for two quarters is a thesis-breaker (thesis.yaml). The
@@ -36,7 +42,7 @@ metrics:
     concepts: *rev
     kind: flow
     dims: {"srt:ProductOrServiceAxis": "v:ClientIncentivesMember"}
-  # ---- value-added services (the revenue note's category split, from FY2025) ----
+  # ---- value-added services (the revenue note's category split: quarters from FY2024) ----
   value_added_services_revenue:
     concepts: *rev
     kind: flow
@@ -51,10 +57,30 @@ metrics:
     kind: flow
     dims: {"srt:StatementGeographicalAxis": "us-gaap:NonUsMember"}
 
+  # ---- the same lines before the FY2017 10-K: no dimension (see the top) ----
+  service_revenue_old:
+    concepts: ["v:ServiceFees"]
+    kind: flow
+  data_processing_revenue_old:
+    concepts: ["v:DataProcessingFees"]
+    kind: flow
+  international_transaction_revenue_old:
+    concepts: ["v:InternationalTransactionRevenues"]
+    kind: flow
+  other_revenue_old:
+    concepts: ["us-gaap:OtherSalesRevenueNet", "v:OtherRevenueNet"]
+    kind: flow
+  client_incentives_paid_old:   # filed as a positive amount (a debit)
+    concepts: ["v:ClientIncentives"]
+    kind: flow
+
 # Gross revenue = the four revenue lines before client incentives (the revenue note's
-# subtotal). Net revenue = gross revenue - client incentives.
+# subtotal). Net revenue = gross revenue + client incentives (filed as a negative number).
+# The old client incentives are turned negative so the two series join.
 derived:
   gross_revenue: [[1, service_revenue], [1, data_processing_revenue], [1, international_transaction_revenue], [1, other_revenue]]
+  gross_revenue_old: [[1, service_revenue_old], [1, data_processing_revenue_old], [1, international_transaction_revenue_old], [1, other_revenue_old]]
+  client_incentives_old: [[-1, client_incentives_paid_old]]
 
 text_metrics: []
 
@@ -65,24 +91,24 @@ charts:
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     stack: true
     traces:
-      - {series: kpi:service_revenue, name: Service, kind: bar, color: accent}
-      - {series: kpi:data_processing_revenue, name: Data processing, kind: bar, color: teal}
-      - {series: kpi:international_transaction_revenue, name: International transaction, kind: bar, color: orange}
-      - {series: kpi:other_revenue, name: Other, kind: bar, color: grey}
+      - {series: [kpi:service_revenue, kpi:service_revenue_old], name: Service, kind: bar, color: accent}
+      - {series: [kpi:data_processing_revenue, kpi:data_processing_revenue_old], name: Data processing, kind: bar, color: teal}
+      - {series: [kpi:international_transaction_revenue, kpi:international_transaction_revenue_old], name: International transaction, kind: bar, color: orange}
+      - {series: [kpi:other_revenue, kpi:other_revenue_old], name: Other, kind: bar, color: grey}
       - {series: core:revenue, name: Net revenue, kind: line, color: green}
     explain:
       text: "What Visa charges before it pays banks and merchants back, line by line, and what is left after client incentives. The gap between the bars and the line is the incentives."
-      how: ["Service, data processing, international transaction and other revenue from the revenue note of each 10-Q and 10-K (XBRL).", "Net revenue as filed: gross revenue − client incentives."]
+      how: ["Service, data processing, international transaction and other revenue from the income statement and revenue note of each 10-Q and 10-K (XBRL); before the FY2017 10-K each line has its own tag.", "Net revenue as filed: gross revenue − client incentives.", "From FY2019 under ASC 606; earlier years were not restated."]
   - id: incentives_vs_gross
     title: Client incentives vs gross revenue
     sub: "Growth vs a year earlier: client incentives and gross revenue."
     y: {suffix: "%", decimals: 0}
     traces:
-      - {series: kpi:client_incentives, transform: yoy, name: Client incentives growth, kind: line, color: red}
-      - {series: kpi:gross_revenue, transform: yoy, name: Gross revenue growth, kind: line, color: accent}
+      - {series: [kpi:client_incentives, kpi:client_incentives_old], transform: yoy, name: Client incentives growth, kind: line, color: red}
+      - {series: [kpi:gross_revenue, kpi:gross_revenue_old], transform: yoy, name: Gross revenue growth, kind: line, color: accent}
     explain:
       text: "Client incentives are what Visa pays issuers and merchants to win and keep volume. Lue's thesis-breaker: incentives growing 3 points or more faster than gross revenue for two quarters running."
-      how: ["Client incentives and the four gross revenue lines from the revenue note (XBRL).", "Each line is the quarter vs the same quarter a year earlier, in US$."]
+      how: ["Client incentives and the four gross revenue lines from the income statement and revenue note (XBRL).", "Each line is the quarter vs the same quarter a year earlier, in US$. FY2019 compares ASC 606 figures with ASC 605 ones (not restated)."]
   - id: value_added_services
     title: Value-added services
     sub: "Value-added services revenue (bars) and its growth vs a year earlier (line, right)."
@@ -94,7 +120,7 @@ charts:
       - {series: kpi:value_added_services_revenue, transform: yoy, name: Growth, kind: line, color: orange, axis: y2}
     explain:
       text: "Visa's second engine: fraud, risk, issuing and advisory services sold on top of the network. Lue's thesis-breaker: growth below 15% in constant currency for two quarters running (the red line)."
-      how: ["Value-added services revenue from the revenue note's category split (XBRL), which Visa began in FY2025.", "Growth is in US$ vs the same quarter a year earlier; Visa's constant-currency figure is in the release only."]
+      how: ["Value-added services revenue from the revenue note's category split (XBRL), which Visa began in FY2025 with FY2024 quarters for comparison.", "Growth is in US$ vs the same quarter a year earlier; Visa's constant-currency figure is in the release only."]
   - id: us_vs_international
     title: U.S. vs international revenue
     sub: "Net revenue by geography (stacked bars) and the international share (line, right)."
@@ -107,7 +133,7 @@ charts:
       - {ratio: [kpi:international_revenue, core:revenue], scale: 100, name: International share, kind: line, color: grey, axis: y2}
     explain:
       text: "How much of Visa rests on the U.S., where the regulatory risk (the Credit Card Competition Act, the DOJ debit case) sits."
-      how: ["U.S. and international net revenue from the revenue note (XBRL).", "International share = international ÷ net revenue."]
+      how: ["U.S. and international net revenue from the revenue note (XBRL), filed by quarter from FY2019 (years from FY2017).", "International share = international ÷ net revenue."]
   - id: ocf_vs_income
     title: Operating cash flow vs net income
     sub: "Operating cash flow (bars) and net income (line)."

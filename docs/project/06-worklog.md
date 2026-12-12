@@ -57,6 +57,20 @@ lives, what is left.
 - Left (05): realized carry, deployment and fee-bearing capital by strategy not charted
   (no consistent source); FRE margin left out (fee revenues restated).
 
+## 2026-12-12: V charts back to FY2016; amortization tag checked (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): the survey output after the charts; Lue's Mac run of V: 549 pass,
+  0 fail, 19 flag. The coordinator asked to extend the charts to the older names and check
+  the amortization tag.
+- Done: kpis.yaml reads the revenue lines' older tags (no dimension before the FY2017 10-K,
+  from the Q1 FY2017 10-Q's statement; client incentives negated to join), so the line,
+  incentive and gross-revenue charts start in FY2016. The Q1 FY2017 lines add to the filed
+  $4,461M net revenue (tests/test_visa.py). Amortization: the tag is finite-lived intangibles
+  only ($105M FY2026), Visa's add-back also counts acquired technology ($229M); kept,
+  documented (company.yaml, 05). ASC 606: modified retrospective (company.yaml).
+- Not checked: the old tags against every FY2016-FY2017 filing (the Q1 FY2017 10-Q only).
+- Left: `terminal run V` on Lue's Mac.
+
 ## 2026-12-12: V Operations charts (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "build those operation charts" ("yes ok build them"); Lue's Mac run of

@@ -317,22 +317,26 @@ Lue reopens them:
     conversion rates). Severance appears in FY2025 ($168M after tax) and FY2026 ($438M): the
     report asks whether it recurs (owner EPS about $12.64 if it does). Lue to confirm both
     stay out.
-  - Amortization: FY2026 AmortizationOfIntangibleAssets is $105M against the release's
-    $229M acquired-intangible amortization; check the tag after `terminal onboard V` before
-    trusting owner_eps_full. Non-GAAP tax rates FY2021-FY2025 not collected.
+  - Amortization (checked Dec 12): the AmortizationOfIntangibleAssets tag is the
+    intangible note's finite-lived amortization ($105M FY2026); Visa's non-GAAP adds back
+    $229M, which also counts acquired technology (in property, equipment and technology).
+    owner_eps_full therefore adds back about $0.04 of Visa's $0.09 a share: kept as the
+    understated figure. Lue to decide whether to type Visa's own amount instead. Non-GAAP
+    tax rates FY2021-FY2025 not collected.
   - The FY2018 recast's equity-investment gains ($98M pre-tax, $73M after tax) have no
     quarterly split and stay in owner EPS. TCJA items are placed in Q1 FY2018.
-  - ASC 606 (adopted fiscal 2019): whether prior years were restated is not checked.
+  - ASC 606 (Oct 1, 2018): modified retrospective, earlier years not restated (the FY2019
+    filings' "previous guidance" figures); no basis change declared, as for MA.
   - Correlation group: the report reads V alongside MA; Lue to set the group (e.g.
     `payments` for both).
   - Operations charts: the six Lue approved on Dec 12 are in kpis.yaml (revenue by line
     against net revenue; client incentives growth against gross revenue growth; value-added
     services with the 15% line; U.S. against international; operating cash flow against net
-    income; buybacks and dividends against operating cash flow). Members read from the
-    FY2026 10-K only: confirm with `terminal survey V --match Revenue` and add older names
-    to member_aliases. Client incentives' sign as filed is not checked (the growth line is
-    the same either way). Value-added services starts in FY2025; growth is in US$, the
-    thesis-breaker is in constant currency (release only). Payments volume is not in XBRL.
+    income; buybacks and dividends against operating cash flow). The revenue lines reach back
+    to FY2016 through the older names (Lue's survey, Dec 12, and the Q1 FY2017 10-Q);
+    geography is quarterly from FY2019 only, value-added services from FY2024. Value-added
+    services growth is in US$; the thesis-breaker is in constant currency (release only).
+    Payments volume is not in XBRL.
   - Entry $429.40 is the Dec 11 close (stockanalysis.com); check against Tiingo after
     `terminal run V`. own_history_cap 31 is the report's ten-year median, not rechecked.
   - Not done: Qualtrim readings (moved to the check of all companies against Qualtrim);
