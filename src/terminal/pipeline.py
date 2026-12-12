@@ -522,7 +522,9 @@ def breadth_check_results(ctx: Context, gold: dict | None, today: date | None = 
     comp = company_view(ctx, today)
     pos = position_view(ctx, today, comp)
     pf, lf = models.load(ctx.paths.portfolio)
-    out = breadth_checks.insider_checks(ctx.conn, ctx.ticker, form4.trades(ctx.conn, ctx.ticker))
+    out = breadth_checks.insider_checks(
+        ctx.conn, ctx.ticker, form4.trades(ctx.conn, ctx.ticker), ctx.company.config.adr_ratio
+    )
     out += breadth_checks.estimate_checks(ctx.company, comp["estimates"])
     out += breadth_checks.lot_checks(lf, pf, [ctx.ticker], lambda t: splits_of(ctx.conn, t), today)
     out += breadth_checks.staleness(ctx.conn, ctx.company)

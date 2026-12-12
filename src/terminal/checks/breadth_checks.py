@@ -14,7 +14,19 @@ from terminal.sec.form4 import OPEN_MARKET
 INSIDER_PRICE_TOL = 0.10  # a Form 4 price is the day's weighted average; closes can differ
 
 
-def insider_checks(conn: sqlite3.Connection, ticker: str, trades: list[dict]) -> list[CheckResult]:
+def per_adr(trade: dict, adr_ratio: float | None) -> float:
+    """Shares per quoted unit for a Form 4 line. An ADR issuer's insiders mostly report
+    ordinary shares (TSMC: US$70.14 a share against a $340 ADR, 5 shares each); a line whose
+    security is the depositary share is already per ADR."""
+    title = (trade.get("security") or "").lower()
+    if not adr_ratio or "depositary" in title or "ads" in title.split() or "adr" in title:
+        return 1.0
+    return adr_ratio
+
+
+def insider_checks(
+    conn: sqlite3.Connection, ticker: str, trades: list[dict], adr_ratio: float | None = None
+) -> list[CheckResult]:
     out = []
     bad = [
         t
@@ -56,7 +68,7 @@ def insider_checks(conn: sqlite3.Connection, ticker: str, trades: list[dict]) ->
         if c is None:
             continue
         n += 1
-        if abs(t["price_adj"] / c - 1) > INSIDER_PRICE_TOL:
+        if abs(t["price_adj"] * per_adr(t, adr_ratio) / c - 1) > INSIDER_PRICE_TOL:
             off.append((t, c))
     for t, c in off[:20]:
         out.append(
@@ -68,7 +80,8 @@ def insider_checks(conn: sqlite3.Connection, ticker: str, trades: list[dict]) ->
                 t["price_adj"],
                 "flag",
                 f"{t['insider']} {t['accession']}: Form 4 price "
-                f"{t['price_adj']:.2f} vs close {c:.2f} (split-adjusted)",
+                f"{t['price_adj']:.2f} x {per_adr(t, adr_ratio):g} vs close {c:.2f} "
+                "(split-adjusted)",
             )
         )
     if not off:
@@ -81,7 +94,7 @@ def insider_checks(conn: sqlite3.Connection, ticker: str, trades: list[dict]) ->
                 n,
                 "pass",
                 f"{n} open-market lines within {INSIDER_PRICE_TOL:.0%} of the "
-                "day's split-adjusted close",
+                "day's split-adjusted close" + (" (per ADR)" if adr_ratio else ""),
             )
         )
     return out

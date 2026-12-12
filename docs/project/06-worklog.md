@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM insider prices per ADR (`v0.6`)
+
+- Asked (Lue's flag list after the 2025 year was typed): 20 `insider_price` flags, each
+  "Form 4 price 70.14 vs close ~340".
+- Done: TSMC's insiders report ordinary shares, the close is per ADR; the check now
+  compares the price times `adr_ratio` unless the line's security is the depositary share
+  (`checks/breadth_checks.py`). Tests: tests/test_insider_adr.py.
+- Left: the 8 `quarter_sum` flags a year for 2021-2024 (a 20-F year line companyfacts does
+  not carry, so its Q4 is blank) and 34 restatement flags from accession
+  0001193125-21-301021 (a 2021 filing repeating the first half): waiting on Lue's query.
+
 ## 2026-12-12: TSM 2025 year typed (`v0.6`)
 
 - Asked (Lue's Mac queries, via the coordinator): the 2025 20-F (filed 2026-04-16) is in
