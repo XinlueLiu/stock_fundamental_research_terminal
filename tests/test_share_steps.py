@@ -1,16 +1,27 @@
-"""KKR's two Mac-run check fails (Dec 12 2026), fixed at the source: a $1,000 decumulation gap
-from figures filed in thousands, and the share step at the May 31, 2022 reorganization
-(decision 166), which is neither a split nor an acquisition."""
+"""Declared share steps (decision 166) and thousands rounding in decumulation (decision 119).
+The figures are KKR's from its Dec 12 2026 Mac run, kept as a fixture after KKR was removed
+from the terminal: a share step at a May 31, 2022 reorganization, which is neither a split
+nor an acquisition, and a $1,000 gap from figures filed in thousands."""
 
 from __future__ import annotations
 
-from pathlib import Path
+import datetime as dt
 
 from terminal.checks.rules import decumulation, split_continuity
-from terminal.company import load_company
+from terminal.company import Bases, ShareStep
 from terminal.store import connect
 
-DIR = Path(__file__).resolve().parents[1] / "companies" / "KKR"
+BASES = Bases(
+    share_steps=[
+        ShareStep(
+            id="kkr_holdings_reorganization",
+            label="Reorganization: holding partnership units become common stock",
+            date=dt.date(2022, 5, 31),
+            source="test fixture",
+        )
+    ]
+)
+ROUNDING = {"default": {"unit_usd": 1000, "reason": "statements in thousands"}}
 
 
 def _shares_db(tmp_path):
@@ -36,7 +47,7 @@ def _shares_db(tmp_path):
 
 def test_reorganization_share_step_is_flagged_not_failed(tmp_path):
     conn = _shares_db(tmp_path)
-    bases = load_company(DIR).config.bases
+    bases = BASES
     rows = {r.period: r for r in split_continuity(conn, "KKR", bases)}
     assert rows["2022Q2"].status == "flag"
     assert "kkr_holdings_reorganization" in rows["2022Q2"].detail
@@ -47,7 +58,7 @@ def test_reorganization_share_step_is_flagged_not_failed(tmp_path):
 
 def test_share_step_counts_only_between_its_two_points(tmp_path):
     conn = _shares_db(tmp_path)
-    bases = load_company(DIR).config.bases.model_copy(deep=True)
+    bases = BASES.model_copy(deep=True)
     bases.share_steps[0].date = bases.share_steps[0].date.replace(year=2021)
     # dated outside the 2022Q1 -> 2022Q2 window, it does not excuse that step
     assert {r.period: r.status for r in split_continuity(conn, "KKR", bases)}["2022Q2"] == "fail"
@@ -62,7 +73,7 @@ def test_sbc_one_thousand_gap_passes_only_within_thousands_rounding(tmp_path):
                '2024-07-01','2024-09-30',?,?,'USD')""",
             (metric, value, alt),
         )
-    rounding = load_company(DIR).config.rounding_tolerances
+    rounding = ROUNDING
     rows = {r.metric: r for r in decumulation(conn, "KKR", rounding)}
     assert rows["sbc"].status == "pass"
     assert rows["revenue"].status == "fail"  # a $2M gap is not rounding

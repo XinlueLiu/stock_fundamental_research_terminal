@@ -1705,3 +1705,10 @@ Each entry: the decision, why, and what would change it.
     the consolidated scenario now uses. At $560.72: 1.8% at 22x (was 2.3%), 4.4% at 25x (was
     4.9%), -0.2% at 20x, -3.4% at 17x. When the FX step re-bases owner EPS, the FY2031 figure
     is recomputed the same way (base x 1.046^5) and Lue is told.
+
+191. **KKR removed from the terminal** (Lue, Dec 12 2026: "lets delete kkr tab and related
+    information"). companies/KKR/ and its KPI tests are gone, so the site, the nightly job and
+    every all-company command skip it. The declared share step (decision 166) and thousands
+    rounding (decision 119) stay as general features; their tests now live in
+    tests/test_share_steps.py with KKR's figures as a fixture. Decisions 132-133, 166-167 and
+    the DATA_NOTES entries stay as the record.

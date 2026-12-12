@@ -317,7 +317,7 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   2024Q4-2026Q3 (manual_kpis.yaml), the write-up's base case at 18x from the Dec 10 close
   $87.98 (base FY2026 owner EPS $5.69, ANI less after-tax equity pay), eight Operations
   charts (segments, FRE, management fees, per share, AUM, capital raised and invested,
-  uncalled commitments, adjusted shares). Not run yet (05).
+  uncalled commitments, adjusted shares). Removed Dec 12 at Lue's ask (decision 191).
 - **CNSWF (Dec 12, `v0.6`, cloud)**: the terminal takes a company with nothing on EDGAR
   (decision 121: `cik: null`, every figure typed from the company's own releases) and a debt
   line that moves between layouts (decision 122). Constellation Software: company.yaml

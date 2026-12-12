@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: KKR removed (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): delete the KKR tab and related information.
+- Done: removed companies/KKR/ and tests/test_kkr_kpis.py; the share-step and rounding tests
+  moved to tests/test_share_steps.py with inline fixtures; KKR's open items dropped (decision 191).
+- Checked: 597 tests pass, ruff clean.
+- Left: on the Mac, the local database still holds KKR rows (harmless; the site lists only
+  companies with a folder).
+
 ## 2026-12-12: BRK-B FY2031 owner EPS (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): use $27.8 for 2031.
