@@ -27,6 +27,23 @@ lives, what is left.
   field in_diluted_eps_musd, used by eps_rebuild and owner EPS (decision 156). Tests in
   tests/test_intc.py.
 - Left (05): rerun `terminal run INTC && terminal check INTC` on the Mac.
+## 2026-12-12: SPGI run fixes (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the main chat): SPGI's first Mac run had 11 fails; fix them at
+  the source.
+- Done: six `fact_exclusions` in `companies/SPGI/company.yaml`, each quoting the filing
+  (buybacks bought in Q3 2018 and Q4 2019 but paid the next quarter; the "$3 million"
+  tagged as 3.0M shares; the Q2 2019 cost-of-revenue quarter superseded by a $7M
+  reclassification in the six months; the Q2 and Q3 2021 10-Qs' 2021 rates tagged on the
+  2020 quarters); a 100,000-share rounding tolerance for buyback shares; `tax_rate_tieout`
+  honors exclusions and `split_continuity` flags a step at a declared acquisition
+  (decisions 154-155, CHECKS.md). `tests/test_spgi_checks.py` builds the 2018-2019
+  quarters from the filed facts.
+- Checked: each fact and sentence in the filings (Lue's Chrome): Q3 2018 10-Q, Q1 2019 and
+  Q2 2019 10-Q income statements, Q1 2020 10-Q and FY2020 10-K buyback notes, Q2 and Q3 2021
+  10-Q tax notes; all 168 buyback share facts are whole hundred thousands.
+- Not checked: the Mac re-run (no SEC access here); the 88 flags.
+- Left (05): re-run `terminal run SPGI` and `check SPGI`.
 
 ## 2026-12-12: BRK-B after the Mac run (`v0.6`, cloud)
 

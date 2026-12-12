@@ -1368,3 +1368,26 @@ Each entry: the decision, why, and what would change it.
     (with the exchangeable partnership units) is excluded so no Q4 is derived against the
     year's count (without them); FY2023 buyback shares get a 10M tolerance for the two
     pre-split quarters filed in whole millions.
+
+154. **A share-count step at a declared acquisition is flagged, not failed** (Claude, Dec 12
+    2026, fixing SPGI's Mac run at Lue's ask; for Lue's review). S&P Global's cover-page
+    count went from 241.1M (2021Q4) to 339.9M (2022Q1) with the all-stock IHS Markit merger
+    (closed Feb 28, 2022), and `split_continuity` failed it as a missed split. A step
+    outside 0.8x-1.25x between two periods whose footprint (company.yaml `bases`
+    acquisitions, decision 99) differs is now a flag naming the acquisition, so it goes to
+    the review list without holding the share counts. A step with no declared acquisition
+    still fails. Restated split facts are checked as before.
+
+155. **Mis-tagged facts, proven by the filing's own text, are left out, and the tax tie-out
+    honors it** (Claude, Dec 12 2026, fixing SPGI's Mac run at Lue's ask; for Lue's
+    review). S&P Global tagged shares bought in one quarter and paid for in the next as
+    that quarter's buyback cash (Q3 2018 $6M, Q4 2019 $3M), the same "$3 million" as 3.0
+    million shares (Q4 2019), and in its Q2 and Q3 2021 10-Qs the 2021 year-to-date tax
+    rate on the 2020 quarter (24.3% and 22.8% against the 21.7% the text gives for each).
+    Each is a `fact_exclusions` line quoting the sentence (decision 52's mechanism); the
+    quarter then comes from the year-to-date figures. `tax_rate_tieout` read the stated
+    rate straight from the latest fact, so it now passes over an excluded value for the
+    latest other filing's rate for that period. The Q2 2019 cost-of-revenue three-month
+    value is left out under decision 112 (a $7M reclassification into Q1 in the six-month
+    figures, never re-filed for Q1). Share counts filed in tenths of a million get a
+    100,000-share rounding tolerance per figure (the CDNS precedent).

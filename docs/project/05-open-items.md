@@ -550,9 +550,11 @@ Lue reopens them:
     company.yaml and leave out the 2025 Q2 and Q3 three-month D&A values instead (the
     company.yaml comment says how), so 2025 carries accretion like 2026.
   - No Qualtrim crosscheck file yet (needs Lue's Chrome).
-- **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; nothing run yet):
-  - Run on Lue's Mac: `terminal add SPGI` (keeps the files), `run SPGI`, `onboard`, `check`,
-    `verify` (no crosscheck file yet), `survey SPGI --match Revenue` to confirm the members.
+- **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; first Mac run Dec 12:
+  613 pass, 11 fail, 88 flag; the 11 fixed at the source, decisions 154-155):
+  - Re-run on Lue's Mac: `terminal run SPGI`, `check SPGI`; expected 0 fails (2022Q1 share
+    count now a flag). Then `onboard`, `verify` (no crosscheck file yet), `survey SPGI
+    --match Revenue` to confirm the members. The 88 flags are not reviewed yet.
     Expected: TTM and growth blank for 2026Q3 (Mobility restatement; restated Q1-Q2 2026 are
     not filed), filled again with the FY2026 10-K. 2025Q4 segment operating profit is the
     FY2025 10-K less the recast nine months (a few million off); the Operations chart says so.

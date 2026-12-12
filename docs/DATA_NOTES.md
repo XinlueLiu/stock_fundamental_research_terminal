@@ -447,6 +447,11 @@ section.
   "non-GAAP adjustments"; stock pay stays in. 2022Q1-2023Q4 releases print pro forma figures
   for IHS Markit beside the GAAP ones; Q2 2026 printed only pro forma (Mobility out). OSTTRA
   (50% with CME, sold Oct 2025) was equity income inside operating profit.
+- XBRL slips (decision 155): buybacks bought late in a quarter and settled in the next are
+  tagged as the earlier quarter's cash (Q3 2018 $6M, Q4 2019 $3M, the latter also as 3.0M
+  shares); the Q2 and Q3 2021 10-Qs tag the 2021 year-to-date tax rate on the 2020 quarter;
+  operating-related expenses for Q1 2019 moved $7M from selling and general in the Q2 2019
+  six months. Buyback share counts are filed in tenths of a million.
 
 ## Qualtrim cross-check, all companies (2026-12-12)
 

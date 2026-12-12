@@ -10,6 +10,7 @@ from terminal.company import Company
 from terminal.metrics import framework as fw
 from terminal.metrics.series import Store
 from terminal.prices.store import adjusted
+from terminal.sec.facts import PERIODIC_FORMS
 
 
 def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
@@ -48,20 +49,35 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
 TAX_RATE_TOL = 0.005 + 1e-9  # filings show the rate to the whole percent (10-Q) or 0.1%
 
 
-def tax_rate_tieout(conn: sqlite3.Connection, ticker: str, bases=None) -> list[CheckResult]:
+TAX_RATE_CONCEPT = "EffectiveIncomeTaxRateContinuingOperations"
+
+
+def tax_rate_tieout(
+    conn: sqlite3.Connection, ticker: str, bases=None, exclusions=None
+) -> list[CheckResult]:
     """Our effective tax rate (income tax / pre-tax income) against the rate the company
     states in the same filing (EffectiveIncomeTaxRateContinuingOperations) for the same
     period. It feeds after-tax SBC, so a mismatch fails. A restated quarter whose latest
-    stated rate comes from a filing before the restatement is skipped, not failed."""
+    stated rate comes from a filing before the restatement is skipped, not failed.
+
+    A stated rate that company.yaml `fact_exclusions` lists as mis-tagged is passed over
+    for the latest other filing's rate for that period (decision 155: S&P Global's Q2 and
+    Q3 2021 10-Qs tag the 2021 year-to-date rate on the 2020 quarter)."""
     store = Store(conn, ticker)
-    filed = {
-        (r["start"], r["end"]): (r["value"], r["filed"])
-        for r in conn.execute(
-            """SELECT start, "end", value, filed FROM facts WHERE ticker=? AND is_latest=1
-               AND concept='EffectiveIncomeTaxRateContinuingOperations' AND start IS NOT NULL""",
-            (ticker,),
-        )
+    skip = {
+        (str(e.start) if e.start else None, str(e.end), e.value)
+        for e in (exclusions or [])
+        if e.concept == TAX_RATE_CONCEPT
     }
+    filed: dict[tuple, tuple] = {}
+    for r in conn.execute(
+        f"""SELECT start, "end", value, filed FROM facts WHERE ticker=? AND concept=?
+           AND start IS NOT NULL AND form IN ({",".join("?" * len(PERIODIC_FORMS))})
+           ORDER BY filed, accession, id""",  # the order is_latest ranks by
+        (ticker, TAX_RATE_CONCEPT, *PERIODIC_FORMS),
+    ):
+        if (r["start"], r["end"], r["value"]) not in skip:
+            filed[(r["start"], r["end"])] = (r["value"], r["filed"])  # the latest wins
     first_filing = {r.id: r.first_filing.isoformat() for r in (bases.restatements if bases else [])}
     out, flags = [], []
     for pt in ("Q", "FY"):

@@ -398,15 +398,23 @@ def split_continuity(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]
         for a, b in zip(pts, pts[1:], strict=False):
             ratio = b.value / a.value
             ok = 0.8 <= ratio <= 1.25
+            status = "pass" if ok else "fail"
+            detail = f"quarter-on-quarter ratio {ratio:.4f}; a split step would be near 10x"
+            # A share-funded acquisition declared in company.yaml `bases` and closed between
+            # the two points steps the count up without a split (decision 154: S&P Global's
+            # shares went from 241.1M to 339.9M with the all-stock IHS Markit merger in
+            # 2022Q1). Flagged for review, not held.
+            moved = sorted(
+                k
+                for k in set(a.footprint) | set(b.footprint)
+                if a.footprint.get(k) != b.footprint.get(k)
+            )
+            if not ok and moved:
+                status = "flag"
+                detail += f"; acquisition break ({', '.join(moved)}), not a split"
             out.append(
                 CheckResult(
-                    "split_continuity",
-                    m,
-                    b.fiscal_period,
-                    a.value,
-                    b.value,
-                    "pass" if ok else "fail",
-                    f"quarter-on-quarter ratio {ratio:.4f}; a split step would be near 10x",
+                    "split_continuity", m, b.fiscal_period, a.value, b.value, status, detail
                 )
             )
     for r in conn.execute(

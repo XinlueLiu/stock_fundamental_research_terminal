@@ -23,13 +23,87 @@ splits: []
 # amortization, 1 + 10 + 32 + 154 + 2). Capitalized software is depreciated, not in that line.
 concept_overrides: {}
 
-fact_exclusions: []
+# Filed facts left out of the build (decisions 112 and 155), each proven by the filing's own
+# text. The build then takes the quarter from the year-to-date figures.
+fact_exclusions:
+  - concept: PaymentsForRepurchaseOfCommonStock
+    start: 2018-07-01
+    end: 2018-09-30
+    value: 6000000
+    accessions: ["0000064040-18-000183 (10-Q Q3 2018)"]
+    reason: >-
+      Shares bought in Q3 2018 but paid for in October, not Q3 cash: "During the third
+      quarter of 2018, we repurchased shares for approximately $6 million, which settled in
+      October 2018. Cash used for financing activities only reflects those shares which
+      settled during the nine months ended September 30, 2018 resulting in $1,108 million of
+      cash used to repurchase shares." Q3 cash is 9M $1,108M - H1 $1,100M = $8M.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: PaymentsForRepurchaseOfCommonStock
+    start: 2019-10-01
+    end: 2019-12-31
+    value: 3000000
+    accessions: ["0000064040-21-000063 (10-K 2020)"]
+    reason: >-
+      Shares bought in Q4 2019 and paid for in 2020, not Q4 2019 cash: "During the fourth
+      quarter of 2019, we repurchased shares for $3 million, which settled in the first
+      quarter of 2020, resulting in $1,164 million of cash used to repurchase shares." Q4
+      2019 cash is FY $1,240M - 9M $1,144M = $96M.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: StockRepurchasedDuringPeriodShares
+    start: 2019-10-01
+    end: 2019-12-31
+    value: 3000000
+    accessions: ["0000064040-20-000119 (10-Q Q1 2020)", "0000064040-20-000144", "0000064040-20-000188"]
+    reason: >-
+      The same "$3 million" sentence tagged as 3.0 million shares (Q1 2020 10-Q: "During the
+      fourth quarter of 2019, we repurchased shares for $3 million, which settled in the
+      first quarter of 2020"). The FY2019 10-K gives 5.9 million shares for the year against
+      5.4 million for nine months, so Q4 is 0.5 million.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: CostOfRevenue
+    start: 2019-04-01
+    end: 2019-06-30
+    value: 452000000
+    accessions: ["0000064040-19-000162 (10-Q Q2 2019)"]
+    reason: >-
+      The Q2 2019 10-Q's six months ($898M operating-related expenses) carry a $7M
+      reclassification from selling and general expenses into Q1 ("Certain prior-year amounts
+      have been reclassified to conform with current presentation"; six-month selling and
+      general $755M = Q1 $375M less $7M + Q2 $387M), and no filing re-files Q1 2019 on that
+      basis (the 2020 10-Qs recast it again, to $473M). Q2 is six months less Q1 as filed,
+      $459M, carrying the change, the AAPL precedent (decision 112).
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2020-04-01
+    end: 2020-06-30
+    value: 0.243
+    accessions: ["0000064040-21-000155 (10-Q Q2 2021)"]
+    reason: >-
+      Mis-tagged: the Q2 2021 10-Q puts the 2021 six-month rate on the 2020 quarter. Its text:
+      "The effective income tax rate was 25.1% and 24.3% for the three and six months ended
+      June 30, 2021, respectively, and 21.7% and 21.6% for the three and six months ended
+      June 30, 2020". The Q2 2020 10-Q's 21.7% is used instead.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2020-07-01
+    end: 2020-09-30
+    value: 0.228
+    accessions: ["0001628280-21-020543 (10-Q Q3 2021)"]
+    reason: >-
+      Mis-tagged: the Q3 2021 10-Q puts the 2021 nine-month rate on the 2020 quarter. Its
+      text: "The effective income tax rate was 19.9% and 22.8% for the three and nine months
+      ended September 30, 2021, respectively, and 21.7% and 21.6% for the three and nine
+      months ended September 30, 2020". The Q3 2020 10-Q's 21.7% is used instead.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
 
 # SPGI files its statements in whole millions.
 rounding_tolerances:
   default:
     unit_usd: 1000000
     reason: "S&P Global files its statements in whole millions (10-Q and 10-K: 'dollars in millions') [filed]"
+  buyback_shares:   # a share count; the key is in the metric's own unit
+    usd: 150000
+    reason: "filed in tenths of a million shares: all 168 TreasuryStockSharesAcquired and StockRepurchasedDuringPeriodShares facts (2016-2026) are whole hundred thousands, so a YTD difference is off by up to 100,000 shares (2016Q2: 3.5M - 2.2M = 1.3M against 1.4M tagged)"
 
 # Two changes of footprint (decision 99):
 # - IHS Markit merger closed Feb 28, 2022 (all-stock): revenue and costs step up from 2022Q1.
