@@ -1135,3 +1135,15 @@ Each entry: the decision, why, and what would change it.
     column of its non-IFRS reconciliation, operating-profit row) and `notes_payable_current`
     (CurrentPortionOfNoncurrentBondsIssued), which company.yaml `concept_sums` adds to current
     borrowings. TSM, BN, CNSWF and SAFRY are unchanged (they type year-to-date columns).
+
+125. **A per-share value held flat beside the multiple: `base.non_core_per_share` (Tencent)**
+    (Claude, Dec 12 2026, adding TCEHY at Lue's ask; for Lue's review). Lue values Tencent as
+    a core business on a multiple plus its listed and unlisted stakes, valued separately
+    (listed at fair value less 25%, unlisted at book less 50%) and held flat over the
+    horizon. scenarios.yaml `base.non_core_per_share` (US$ per share, optional, default 0)
+    is added to every exit price: exit = multiple x owner EPS + the value. Today's multiple
+    and the gate use price less the value; implied growth, the sensitivity grid, the price
+    lines, stress, the re-rating test and the Scenarios tab use the same exit. The run's
+    notes say so when it is set. With it unset every company is unchanged (tests pass as
+    before). For Tencent the owner EPS used is Lue's core owner EPS (owner EPS less the
+    non-IFRS share of associates' profit), so the stakes are not counted twice.

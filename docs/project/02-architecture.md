@@ -37,7 +37,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
 | `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
-| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout`) |
+| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout`, `base.non_core_per_share` held flat in every exit, decision 125) |
 | `companies/<T>/estimates.yaml` | dated consensus snapshots (NFLX: waiting on Lue) |
 | `companies/<T>/news.yaml` | optional manual news |
 | `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |

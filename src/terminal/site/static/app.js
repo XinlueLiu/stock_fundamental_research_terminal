@@ -1040,6 +1040,8 @@ function renderScenarios() {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return;
   const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
   const pay = isNum(V.dividend_payout) ? V.dividend_payout : 0;
+  // value a share outside owner EPS, held flat and added to every exit price (decision 125)
+  const NC = isNum(V.non_core_per_share) ? V.non_core_per_share : 0;
   // Dividends a share for years 1..yrs: payout x owner EPS on a constant-growth path from e0 to eN
   // (a straight line when either is not positive), as the engine's eps_path and dividends.
   const divPath = (e0, eN, yrs) => {
@@ -1060,7 +1062,7 @@ function renderScenarios() {
     return (lo + hi) / 2;
   };
   const annual = (p, m, eps, yrs = n, e0 = V.eps0, divs = null) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0
-    ? irrAt(p, m * eps, divs || divPath(e0, eps, yrs), yrs) : null);
+    ? irrAt(p, m * eps + NC, divs || divPath(e0, eps, yrs), yrs) : null);
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
     const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
@@ -1075,7 +1077,7 @@ function renderScenarios() {
   };
   const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
   const myDivs = divPath(mine.eps0, myEps, mine.years);
-  const myP5 = isNum(myEps) ? myEps * mine.pe : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs);
+  const myP5 = isNum(myEps) ? myEps * mine.pe + NC : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs);
   const maxPrice = isNum(myP5) ? pvAt(myP5, mine.target, myDivs, mine.years) : null;
 
   const tile = (label, r, g, m, extra, cls = "tile") => h("div", { class: cls },
@@ -1131,8 +1133,8 @@ function scenarioDetails(V, price, annual, pvAt) {
     const e5 = base.fy_end_owner_eps, pv = (x, r) => pvAt(x, r, base.dividends || [], n);
     grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
       table(["Exit P/E", `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
-        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5, tr))}`,
-          isNum(tsy) ? `$${fmtN(pv(m * e5, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5, tsy))}` : "—"]), [1, 2, 3])));
+        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5 + NC, tr))}`,
+          isNum(tsy) ? `$${fmtN(pv(m * e5 + NC, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5 + NC, tsy))}` : "—"]), [1, 2, 3])));
   }
   grid.append(chartCard({
     id: "sc:irr", title: `Return / yr by exit P/E, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",

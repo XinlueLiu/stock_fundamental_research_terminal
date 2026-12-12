@@ -135,3 +135,25 @@ def test_phase4_golden(nflx):
         "stress_eps_flat_18x",
         "base_fy31_owner_eps",
     }
+
+
+def test_non_core_per_share_is_held_flat_in_every_exit(nflx):
+    """Decision 125: exit price = multiple x owner EPS + non_core_per_share; 0 is unchanged."""
+    ctx = nflx["ctx"]
+    fw = pipeline.framework(ctx)
+    plain = run(ctx.conn, ctx.company, _sf(), fw)
+    base = {"owner_eps": 2.0, "revenue_musd": 40_000, "diluted_shares_m": 4_000}
+    v = run(ctx.conn, ctx.company, _sf(base={**base, "non_core_per_share": 10.0}), fw)
+    s = {x["id"]: x for x in v["scenarios"]}
+    assert v["non_core_per_share"] == 10.0 and plain["non_core_per_share"] == 0.0
+    assert s["bear"]["irr"] == pytest.approx(irr(50, 16 * 3.0 + 10, 5))
+    assert v["lines"]["18"]["trim"] == pytest.approx((72 + 10) / 1.07**5)
+    st = {x["id"]: x for x in v["stress"]}
+    assert st["flat"]["irr"]["18"] == pytest.approx(irr(50, 18 * 2.0 + 10, 5))
+    assert any("held flat" in n for n in v["notes"])
+    assert not any("held flat" in n for n in plain["notes"])
+    # implied growth: the stakes carry part of the price, so less EPS growth is needed
+    g = implied_growth(50, 0.10, 20, 2.0, 5, non_core=10.0)
+    assert 20 * 2.0 * (1 + g) ** 5 + 10 == pytest.approx(50 * 1.1**5)
+    assert implied_growth(50, 0.10, 20, 2.0, 5) == implied_growth(50, 0.10, 20, 2.0, 5, 0, 0)
+    assert implied_growth(50, 0.10, 20, 2.0, 5, non_core=1000.0) is None
