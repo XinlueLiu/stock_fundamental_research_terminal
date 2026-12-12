@@ -434,9 +434,12 @@ Lue reopens them:
     against Tiingo after `terminal run ROAD`.
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
     Qualtrim readings; Lue's position and sizing stay out of the public repository.
-- **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up; nothing run yet):
-  - Run on Lue's Mac: `terminal run MLM`, `onboard`, `check`, `verify` (no crosscheck file
-    yet). Read in the onboarding report what each metric used; NetIncomeLoss includes
+- **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up):
+  - Lue's Mac run Dec 12 (17:41Z): 399 pass, 44 fail, 271 flag. The 25 fails printed were
+    decumulations off one filed unit, now covered by decision 168. The other 19 fails and the
+    271 flags are only in the Mac's report (data/reports/MLM-checks-latest.md), not read
+    here; rerun `terminal run MLM && terminal check MLM` and read its summary table.
+  - `onboard` and `verify` (no crosscheck file yet). Read in the onboarding report what each metric used; NetIncomeLoss includes
     discontinued operations, which adjustments.yaml takes out.
   - Restatement: annual_from 2024, not 2023 (decision 134); add the bridge (divested revenue
     for FY2024 from the 2025 10-K discontinued operations note) so `restatement_bridge` runs.

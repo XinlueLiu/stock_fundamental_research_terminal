@@ -1451,3 +1451,17 @@ Each entry: the decision, why, and what would change it.
     rounded to $1K. company.yaml gives a `default` entry of `unit_usd: 1000` (decision 119),
     which allows $1,500 in decumulation and $2,500 in quarter_sum for every dollar metric. A
     gap of $2,000 or more still fails.
+
+168. **A rounding unit that changes over the years: `unit_usd_from` (MLM)** (Claude, Dec 12
+    2026, fixing MLM's Mac-run fails at Lue's ask; for Lue's review). Martin Marietta filed in
+    $ thousands through the Q3 2019 10-Q, in $ millions to one decimal from the FY2019 10-K
+    through the FY2023 10-K, and in whole millions from the Q1 2024 10-Q (statement headers).
+    Lue's Dec 12 run failed 25 decumulations by exactly one such unit ($1K in 2016-2017, $0.1M
+    in 2020-2022, $1M in 2024-2026). One `unit_usd` would either leave the old years failing
+    or allow a million on figures filed to the thousand, so a `rounding_tolerances` entry may
+    give `unit_usd_from`: the first fiscal period filed at each unit, mapped to the unit
+    (company.yaml quotes the filings). A check's period takes the coarsest unit in force from
+    Q1 of its year to that quarter (a fiscal year: to Q4), since its year-to-date figures were
+    filed earlier that year; then half a unit per rounded figure, as decision 119. Before the
+    first step, or for a period that is not a quarter or year, the plain check stands.
+    Entries with `usd` or `unit_usd` are unchanged.

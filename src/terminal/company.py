@@ -178,7 +178,8 @@ class CompanyConfig(BaseModel):
     # limits it to those fiscal periods (e.g. ["2015FY"], for a one-off gap in old filings).
     # `unit_usd` in place of `usd` gives the unit the company rounds to (1e6: whole millions):
     # half a unit per rounded figure compared (decumulation 3, quarter_sum 5). A `default`
-    # entry covers every dollar metric without its own (decision 119).
+    # entry covers every dollar metric without its own (decision 119). `unit_usd_from`
+    # ({first fiscal period: unit}) is for a company whose precision changed (decision 168).
     rounding_tolerances: dict[str, dict] = Field(default_factory=dict)
     # metric -> reason: its candidate concepts tag one statement line (the 10-K one tag, the
     # 10-Qs another), so a quarter may be a YTD difference across them (decision 102). Never

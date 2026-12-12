@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: MLM after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run: 399 pass, 44 fail, 271 flag): fix MLM's fails.
+- Done: the 25 printed fails were decumulations off exactly one filed unit; MLM filed in
+  thousands to Q3 2019, $0.1M from the FY2019 10-K to FY2023, whole millions from Q1 2024.
+  `rounding_tolerances` entries may now give `unit_usd_from` (decision 168, checks/rules.py,
+  tests in test_normalize.py and test_mlm_text.py); MLM's company.yaml cites the headers.
+  594 tests pass, ruff clean.
+- Left (05): the other 19 fails and the 271 flags are only in the Mac's report; rerun MLM
+  and read the report's summary table.
 ## 2026-12-12: KKR after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run: 199 pass, 2 fail, 32 flag): fix KKR's two fails at

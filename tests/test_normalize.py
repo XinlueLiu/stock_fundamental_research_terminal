@@ -383,3 +383,15 @@ def test_quarter_sum_default_unit_tolerance(built):
                     AND fiscal_period='2024Q1' AND view='reported'""")  # now $3M: too far
     bad = [r for r in rules.quarter_sum(conn, "TST", rnd) if r.status == "fail"]
     assert {r.metric for r in bad} >= {"capex"}
+
+
+def test_unit_tolerance_can_change_with_the_period():
+    # decision 168: a company that moved from thousands to whole millions; before the first
+    # step, or for a period that is not a quarter or year, the plain check stands
+    rnd = {"default": {"unit_usd_from": {"2016Q1": 1000, "2020Q3": 1e6}, "reason": "r"}}
+    assert rules._tolerance(rnd, "revenue", "2015Q4", figures=3) is None
+    assert rules._tolerance(rnd, "revenue", "2020Q2", figures=3)["usd"] == 1500
+    assert rules._tolerance(rnd, "revenue", "2020Q3", figures=3)["usd"] == 1.5e6
+    # Q1-Q2 in thousands, Q3-Q4 in millions: the year's sum takes the coarser
+    assert rules._tolerance(rnd, "revenue", "2020FY", figures=5)["usd"] == 2.5e6
+    assert rules._tolerance(rnd, "revenue", "2020H1") is None

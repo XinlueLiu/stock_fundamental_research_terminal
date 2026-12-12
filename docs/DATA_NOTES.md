@@ -550,7 +550,10 @@ keeps a company's first-filed numbers in most places but not all; the difference
   gross profit per ton. The 2026 figures carry inventory markup charges ($0.84 a ton in Q2).
 - The Q3 2026 inventory step-up differs between the release's footnotes ($43M) and its
   adjusted EBITDA reconciliation ($38M); the reconciliation is used.
-- MLM files in millions: the default $1M rounding tolerance applies.
+- MLM changed the precision it files at twice: $ thousands through the Q3 2019 10-Q, $ millions
+  to one decimal from the FY2019 10-K through the FY2023 10-K, whole millions from the Q1 2024
+  10-Q (statement headers, read Dec 12). Lue's Dec 12 run failed 25 decumulations by exactly
+  one such unit; company.yaml `rounding_tolerances.default.unit_usd_from` (decision 168).
 
 ## INTC (2026-12-12)
 

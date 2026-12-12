@@ -65,7 +65,8 @@ def _tolerance(
     ["2015FY"]) holds only there, so a one-off gap in old filings doesn't loosen the rest.
 
     An entry gives either `usd` (a fixed tolerance) or `unit_usd`, the unit the company
-    rounds the figure to (1e6: whole millions); the tolerance is then half a unit for each
+    rounds the figure to (1e6: whole millions), or `unit_usd_from` where the unit changed
+    over the years (decision 168); the tolerance is then half a unit for each
     rounded figure the check compares (`figures`). The `default` entry covers every dollar
     metric that has none of its own (a company that files all its figures in whole
     millions); share counts and per-share figures keep their own checks."""
@@ -74,9 +75,36 @@ def _tolerance(
         r = rounding.get("default")
     if r is None or (r.get("periods") and period not in r["periods"]):
         return None
+    if "unit_usd_from" in r:
+        unit = _unit_in_force(r["unit_usd_from"], period)
+        return None if unit is None else {**r, "usd": unit / 2 * figures}
     if "unit_usd" in r:
         return {**r, "usd": r["unit_usd"] / 2 * figures}
     return r
+
+
+def _unit_in_force(steps: dict, period: str) -> float | None:
+    """`unit_usd_from` maps the first fiscal period a company filed at a precision to that
+    unit ({"2015Q1": 1000, "2019Q4": 100000, "2024Q1": 1000000}: MLM, decision 168). A
+    quarter's checks compare year-to-date figures filed earlier in the same year, so the
+    coarsest unit in force from Q1 to that quarter applies (the fiscal year: Q1 to Q4).
+    Before the first step, or for a period that isn't a quarter or year, there is none."""
+
+    def key(p: str) -> tuple[int, int] | None:
+        if len(p) == 6 and p[:4].isdigit() and p[4:] in ("Q1", "Q2", "Q3", "Q4", "FY"):
+            return int(p[:4]), 4 if p[4:] == "FY" else int(p[5])
+        return None
+
+    k = key(period)
+    starts = sorted((key(str(p)), float(u)) for p, u in steps.items())
+    if k is None or not starts or any(s is None for s, _ in starts):
+        return None
+    units = []
+    for q in range(1, k[1] + 1):
+        before = [u for s, u in starts if s <= (k[0], q)]
+        if before:
+            units.append(before[-1])
+    return max(units) if units else None
 
 
 def _sum_tolerance(rounding: dict[str, dict], metric: str, period: str) -> dict | None:

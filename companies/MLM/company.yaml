@@ -25,6 +25,22 @@ concept_overrides: {}
 
 fact_exclusions: []
 
+# Martin Marietta changed the precision it files at twice (statement headers, read Dec 12):
+# "$ in Thousands" through the Q3 2019 10-Q (Q2 2018 0001564590-18-017737, Q2 2019
+# 0001564590-19-027408: revenue $1,279,468K); "$ in Millions" to one decimal from the FY2019
+# 10-K (0001564590-20-005784: revenue $4,739.1M) through the FY2023 10-K
+# (0000950170-24-019275: $6,777.2M); whole millions from the Q1 2024 10-Q
+# (0000950170-24-050478: $1,251M). Lue's Dec 12 run failed 25 decumulations by exactly one
+# such unit: $1K in 2016-2017, $0.1M in 2020-2022, $1M in 2024-2026. `unit_usd_from` gives
+# each unit from the first period filed at it; half a unit per rounded figure (decision 168).
+rounding_tolerances:
+  default:
+    unit_usd_from:
+      "2015Q1": 1000
+      "2019Q4": 100000
+      "2024Q1": 1000000
+    reason: "filed in $ thousands to Q3 2019, $0.1M from the FY2019 10-K to FY2023, whole millions from Q1 2024 (statement headers) [filed]"
+
 bases:
   # The Quikrete asset exchange (announced Aug 3, 2025, closed Feb 23, 2026): the Midlothian
   # cement plant, its terminals and the Texas ready mixed concrete plants went to Quikrete for

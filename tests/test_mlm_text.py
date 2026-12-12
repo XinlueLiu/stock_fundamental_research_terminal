@@ -88,3 +88,31 @@ def test_adjustments_load_and_tie_to_the_releases():
     # every item comes out of owner EPS and diluted EPS and sits in net income
     for a in adj:
         assert a.eps_effect_usd() is not None and a.owner_effect_usd() is not None
+
+
+def test_mlm_rounding_follows_the_precision_filed_each_year():
+    # decision 168: thousands to Q3 2019, $0.1M from the FY2019 10-K, whole millions from 2024
+    from terminal.checks import rules
+    from terminal.company import load_company
+
+    rnd = load_company(ROOT / "companies" / "MLM").config.rounding_tolerances
+    tol = {
+        p: rules._tolerance(rnd, "revenue", p, figures=3)["usd"]
+        for p in ["2016Q2", "2019Q3", "2019Q4", "2020Q2", "2023Q4", "2024Q2", "2026Q3"]
+    }
+    assert tol == {
+        "2016Q2": 1500,
+        "2019Q3": 1500,
+        "2019Q4": 150000,
+        "2020Q2": 150000,
+        "2023Q4": 150000,
+        "2024Q2": 1.5e6,
+        "2026Q3": 1.5e6,
+    }
+    # the run's fails: one unit each, now inside the tolerance; two units would still fail
+    assert abs(122052000 - 122053000) < tol["2016Q2"] < 2000
+    assert abs(890100000 - 890200000) < tol["2020Q2"] < 200000
+    assert abs(1247000000 - 1246000000) < tol["2024Q2"] < 2e6
+    # the fiscal year takes the coarsest unit filed that year (FY2019: the 10-K's $0.1M)
+    assert rules._tolerance(rnd, "revenue", "2019FY", figures=5)["usd"] == 250000
+    assert rules._tolerance(rnd, "diluted_shares", "2019FY") is None
