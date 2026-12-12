@@ -55,10 +55,9 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **CNSWF, waiting on Lue and the Mac (Dec 12)**: (1) Operations charts proposed in
-  `companies/CNSWF/kpis.yaml` (revenue by type with the recurring share, organic growth,
-  FCFA2S, acquisitions vs FCFA2S, the membership-liability charge vs net income, net debt):
-  build after Lue's OK; (2) no scenarios.yaml: the Constellation research so far is the
+- **CNSWF, waiting on Lue and the Mac (Dec 12)**: (1) done Dec 12: six Operations charts
+  built in `companies/CNSWF/kpis.yaml` with Lue's OK (tests/test_cnswf_charts.py); no
+  tripwire lines, since the research gives no thresholds for these measures; (2) no scenarios.yaml: the Constellation research so far is the
   management score (Nov 15), with no owner EPS, cases or exit multiple; the Phase 4 inputs
   come from Lue (decision 94, nothing back-solved); (3) owner earnings: whether the
   membership-liability revaluation and the Q3 2025 US$260M Asseco charge come out (the

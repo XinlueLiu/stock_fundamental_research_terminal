@@ -50,6 +50,19 @@ lives, what is left.
   tests/test_kkr_checks.py. SPGI-CNSWF-fixes.patch applied first (SPGI's acquisition step).
 - Left: Lue reruns `terminal run KKR` and `check` on the Mac (expect 0 fails), then
   `onboard` and `verify`; the choices in 05 are unchanged.
+## 2026-12-12: CNSWF Operations charts (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): build the six Constellation charts proposed in kpis.yaml.
+- Done: companies/CNSWF/kpis.yaml: revenue by type (stacked) with maintenance and other
+  recurring as a share of revenue; organic growth as reported and adjusted for currency
+  against total revenue growth; FCFA2S and FCFA2S per share; acquisitions vs FCFA2S; net
+  income against the IRGA/TSS membership liability charge; debt (including the liability),
+  cash and net debt. All read manual_kpis.yaml and the core figures already built, so no new
+  code and no new decision. tests/test_cnswf_charts.py builds every chart and checks Q3 2026
+  against the release.
+- Left (05): rerun `terminal run CNSWF && terminal check CNSWF && terminal dashboard` on the
+  Mac and look at the charts; no tripwire lines until the research gives thresholds.
+
 ## 2026-12-12: CEG run fixes (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, after the Mac run): "so i did those. what should i do now?"; CEG had 7

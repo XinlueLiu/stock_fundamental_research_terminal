@@ -1,16 +1,85 @@
-# Operations charts for CNSWF. Fields as in docs/examples/kpis.yaml.
+# Operations charts for CNSWF. Fields as in docs/examples/kpis.yaml. Proposed Dec 12, 2026 and
+# built the same day with Lue's OK. tests/test_cnswf_charts.py builds every chart.
 #
-# Proposed Dec 12, 2026 and waiting for Lue's OK (05); the data is in manual_kpis.yaml and
-# filed_quarters.yaml:
-# - revenue by type, with the recurring (maintenance) share;
-# - organic growth, as reported and adjusted for currency;
-# - FCFA2S by quarter and per share;
-# - acquisitions against FCFA2S (how much of the cash it makes goes back into buying
-#   businesses);
-# - the membership liability charge against net income;
-# - net debt (debt and the membership liability less cash).
+# Constellation files on SEDAR+, not EDGAR, so there are no `kpi:` series: the charts read
+# manual_kpis.yaml (revenue by type, FCFA2S, the membership liability charge, acquisitions,
+# organic growth, typed from the quarterly releases) and the core figures built from
+# filed_quarters.yaml (revenue, net income, debt, cash, shares). 2024Q1 to 2026Q3.
+# Not drafted: no tripwire lines, because the research so far gives no thresholds for these
+# measures (05).
 ignore_dims: []
 member_aliases: {}
 metrics: {}
 derived: {}
-charts: []
+
+charts:
+  - id: revenue_by_type
+    title: Revenue by type
+    sub: "Revenue by type (bars, stacked) and maintenance and other recurring revenue as a share of revenue (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:rev_maintenance, name: Maintenance and other recurring, kind: bar, color: accent}
+      - {series: manual:rev_professional_services, name: Professional services, kind: bar, color: teal}
+      - {series: manual:rev_license, name: License, kind: bar, color: grey}
+      - {series: manual:rev_hardware, name: Hardware and other, kind: bar, color: violet}
+      - {ratio: [manual:rev_maintenance, core:revenue], scale: 100, name: Recurring share, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Constellation buys small vertical-market software businesses and keeps them. Most of what they earn is maintenance and other recurring fees, which customers pay year after year; the line shows how much of revenue that is."
+      how: ["The four revenue lines of the income statement in Constellation's quarterly releases; they add to revenue within US$2M.", "Q4: the year less the nine months.", "Recurring share: maintenance and other recurring revenue ÷ revenue."]
+  - id: organic_growth
+    title: Organic growth
+    sub: "Organic revenue growth vs a year earlier, as reported and adjusted for currency (lines), and total revenue growth (bars)."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:revenue, transform: yoy, name: Total revenue growth, kind: bar, color: grey}
+      - {series: manual:organic_growth, name: Organic growth, kind: line, color: accent}
+      - {series: manual:organic_growth_fx, name: Organic growth adjusted for currency, kind: line, color: orange}
+    explain:
+      text: "How fast the businesses Constellation already owned grew, against total growth, which also counts the businesses it bought. The gap between the bars and the lines is growth bought through acquisitions."
+      how: ["Organic growth as Constellation's releases state it (MD&A), for the quarter; the releases give it for the current period only, so 2024's first three quarters have none.", "Total revenue growth: revenue vs the same quarter a year earlier."]
+  - id: fcfa2s
+    title: Free cash flow available to shareholders
+    sub: "FCFA2S each quarter (bars) and per share (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {prefix: "$", decimals: 2}
+    traces:
+      - {series: manual:fcfa2s, name: FCFA2S, kind: bar, color: accent}
+      - {ratio: [manual:fcfa2s, core:diluted_shares], name: Per share, kind: line, color: orange, axis: y2}
+    explain:
+      text: "FCFA2S is Constellation's own measure of the cash its owners earn: cash from operations less, among other items, interest, lease payments, capital spending and what is paid to the minority holders of the IRGA/TSS units. It is the cash Constellation has to buy more businesses with."
+      how: ["As stated in Constellation's quarterly releases, which reconcile it to cash from operations (a non-IFRS measure). The annual release states Q4.", "Per share: FCFA2S ÷ 21.19M shares, Constellation's count since 2021."]
+  - id: acquisitions_vs_fcfa2s
+    title: Acquisitions vs FCFA2S
+    sub: "Cash paid for acquisitions and FCFA2S each quarter (bars) and acquisitions ÷ FCFA2S (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:acquisitions, name: Acquisitions, kind: bar, color: accent}
+      - {series: manual:fcfa2s, name: FCFA2S, kind: bar, color: grey}
+      - {ratio: [manual:acquisitions, manual:fcfa2s], scale: 100, name: Acquisitions ÷ FCFA2S, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How much of the cash Constellation makes goes back into buying businesses. Above 100% it spends more than it makes, from cash on hand or borrowing; below it, the rest is left for dividends, debt and cash."
+      how: ["Acquisitions: acquisition of businesses, net of cash acquired, from the cash flow statement in Constellation's quarterly releases; Q4 is the year less the nine months.", "One quarter is lumpy; read the line over several quarters."]
+  - id: membership_liability_charge
+    title: Membership liability charge vs net income
+    sub: "Net income (bars) and the IRGA/TSS membership liability revaluation charge (line; a credit when negative)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: core:net_income, name: Net income, kind: bar, color: accent}
+      - {series: manual:irga_charge, name: Membership liability charge, kind: line, color: red}
+    explain:
+      text: "Constellation must buy back the minority holders' interests in two units (IRGA and TSS) and carries that obligation at fair value. Each change in that value goes through the income statement, though no cash leaves, which is one reason net income swings more than FCFA2S."
+      how: ["Net income as printed in Constellation's quarterly releases (Q4: the year less the nine months).", "The charge is the revaluation line of the income statement; negative is a credit.", "Q3 2025's net income also carries a US$260M non-cash charge on Asseco (adjustments.yaml)."]
+  - id: net_debt
+    title: Net debt
+    sub: "Debt including the membership liability (bars), cash (bars) and net debt (line), at quarter end."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: core:total_debt, name: Debt and membership liability, kind: bar, color: grey}
+      - {series: core:cash, name: Cash, kind: bar, color: teal}
+      - {diff: [core:total_debt, core:cash], name: Net debt, kind: line, color: orange}
+    explain:
+      text: "What Constellation owes less the cash it holds. Debt here includes the IRGA/TSS membership liability and debt without recourse to Constellation, borrowed by businesses it consolidates."
+      how: ["Debt with and without recourse plus the membership liability, current and non-current, from the balance sheet in Constellation's quarterly releases (the 2025 and earlier releases count the liability inside debt with recourse; decision 122).", "Net debt: that total less cash."]

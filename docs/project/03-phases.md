@@ -324,8 +324,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   (tier 1, from 2024), 2024Q1-2026Q3 typed from eight results releases, revenue by type,
   FCFA2S, the membership-liability charge, acquisitions and organic growth in
   manual_kpis.yaml. No scenarios: Lue's research so far is the management score only, with no
-  valuation inputs (05). Operations charts proposed, waiting for Lue's OK. Not yet run on
-  Lue's Mac; Tiingo's CNSWF coverage to check (05).
+  valuation inputs (05). Six Operations charts built with Lue's OK (revenue by type with
+  the recurring share, organic growth, FCFA2S and per share, acquisitions vs FCFA2S, the
+  membership-liability charge vs net income, net debt). Run on Lue's Mac Dec 12; the EPS
+  fails fixed (decision 160), rerun to come (05).
 - **WM (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 1, from
   2016, Stericycle acquisition as a basis break), WM's own non-GAAP items as one-offs for
   every quarter 2016Q1-2026Q3 (92 items, each quarter ties to adjusted net income; decision
