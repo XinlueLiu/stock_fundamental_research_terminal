@@ -1,0 +1,14 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The report's falsifiers (Dec 11, 2026): Broadcom's share of Google TPU volume below ~50% in
+# 2028; FY2028 AI revenue below ~$180B or FY2029 AI revenue flat or down; any loss, liability
+# or customer default on the residual value guarantees (~$50B expected by end FY2027); semis
+# operating margin below ~55% for two quarters while AI revenue grows; software revenue growth
+# below ~5% with ARR flat or falling, or ARR no longer disclosed; two of the four FY2027 XPU
+# customers skipping a next-generation XPU for merchant GPUs. Tripwires for a held position:
+# AI revenue below the quarterly guide two quarters running; semis operating margin < 55% for
+# two quarters; RVG balance above $50B or any payment. Semis operating margin is on the
+# Operations tab (segment note); AI revenue is the release text; ARR and the RVG balance are
+# said on the calls only, not stored (05).
+premises: []
+debates: []
+tripwires: []

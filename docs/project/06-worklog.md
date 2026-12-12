@@ -3,6 +3,27 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: AVGO added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the AVGO Phases 1-4 + 3.5 write-up
+  (Dec 11, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/AVGO/` (company, adjustments, scenarios, thesis, kpis, decisions,
+  estimates). One-offs for all 40 quarters FY2017-FY2026 from the releases' GAAP-to-non-GAAP
+  reconciliations (183 items); the write-up's bear / base / bull / guide-miss FY2031 owner EPS
+  ($19.63 / $38.54 / $50.57 / $30.37; 25/50/25, guide-miss 0) at 22x from the Dec 11 close
+  $350.80, base FY2026 owner EPS $10.75 [derived]; eight Operations charts (segments, segment
+  profit, AI revenue, RPO, revenue type, working capital, stock pay vs FCF, capital return).
+  tests/test_avgo_text.py tests the AI revenue pattern on the sentences read.
+- Checked: FY2026 figures against the Q4 release (revenue $106,531M, GAAP net income $45,466M,
+  non-GAAP $57,903M, EPS $9.31 / $11.72, amortization $7,948M, SBC $8,328M): all equal the
+  write-up. Each quarter's items against its release (sums equal non-GAAP net income in all
+  40). XBRL concepts, segment members and RPO in companyfacts and the Q3 FY2026 10-Q instance.
+  The price: the write-up's $322.66 was the Dec 10 close.
+- Not checked: `terminal run / check / verify AVGO` (no SEC access here); the FY2026 10-K (not
+  filed yet); Qualtrim readings.
+- Left (05): run on the Mac; Lue's choices (F1-F3, chip-designer fit, correlation group, the
+  owner EPS basis of the cases).
+
 ## 2026-12-12: ROAD added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the ROAD Phases 1-4 + 3.5

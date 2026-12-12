@@ -358,6 +358,28 @@ Lue reopens them:
     and FCF ex-SBC 2017Q4-2018Q4 (the FY2019 recast of operating cash flow, a definition),
     SBC 2023Q2-Q3 (Qualtrim slip). Any other flag needs a look.
   - Not done: thesis-breakers (they read release figures; after the charts); probabilities (null).
+- **AVGO** (added Dec 12, cloud, from Lue's Dec 11 Phases 1-4 + 3.5 write-up; nothing run yet):
+  - Run on Lue's Mac: `terminal add AVGO` (if not yet listed), `run`, `onboard`, `check`,
+    `survey`, `verify` (no crosscheck file yet). Expect early gaps: FY2017 quarters come from
+    FY2018 comparatives of Broadcom Limited filings; if the onboarding report shows gaps,
+    move history_start to 2018.
+  - Owner EPS: compare 2026FY owner_eps_full with the scenarios base $10.75 [derived] and put
+    the engine's figure in. The write-up's $10.30 (non-GAAP EPS less after-tax SBC) is a
+    different basis (scenarios.yaml header). Lue's choice: keep the write-up's FY2027-FY2031
+    cases as written (now) or re-run them from $10.75.
+  - Price: entry $350.80 is the Dec 11 close (Nasdaq.com recap), up 8.7% from the write-up's
+    $322.66. Check against Tiingo after `run`; the write-up's returns are all lower now.
+  - Lue's choices from the write-up: F1 trailing vs forward owner P/E for the gate; F2
+    whether the pre-AI median caps the exit (high teens) or stays null as now; F3 whether the
+    PEG ceiling (~$400) caps the buy line; whether AVGO fits the Nov 24 stance on chip
+    designers; correlation group ai-capex-megacaps (now) and whether the AI-capex group
+    exception extends to a supplier.
+  - Operations: confirm members with `terminal survey AVGO --match Segment` and `--match
+    Member`, then `terminal textscan AVGO` for the AI revenue sentence on every release from
+    Q1 FY2025. Segment series may start in FY2019.
+  - FY2026 10-K (due about late Dec 2026): recheck FY2026 segment figures and the Q4 tax items.
+  - Not done: thesis tripwires (in comments only); Qualtrim readings; Lue's position and
+    sizing stay out of the public repository.
 - **ROAD** (added Dec 12, cloud, from Lue's Nov 7 Phases 1-4 + 3.5 write-up; nothing run yet):
   - Run on Lue's Mac: `terminal run ROAD`, `onboard`, `check`, `verify` (no crosscheck file
     yet, so verify has nothing to compare). Early quarters: FY2018 Q1-Q2 come only from the

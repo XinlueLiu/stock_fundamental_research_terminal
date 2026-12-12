@@ -298,4 +298,12 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   one-offs (four quarters), the write-up's three cases at 20x from the Dec 11 close $76.14
   (base FY2026 owner EPS $2.65), eight Operations charts (backlog, organic vs acquired growth,
   margins, acquisitions vs cash flow, debt, stock pay, EPS). Not run yet (05).
+- **AVGO (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 2,
+  from FY2017, fiscal years end near Nov 1, ten-for-one split July 2024, Brocade, CA,
+  Symantec enterprise and VMware declared as acquisition breaks, non-GAAP tax rates per
+  year), the GAAP-to-non-GAAP one-offs for all 40 quarters (183 items, each quarter
+  reconciles to the release), the write-up's cases at 22x from the Dec 11 close $350.80
+  (base FY2026 owner EPS $10.75 on decision 100, the write-up's $10.30 is non-GAAP less SBC),
+  eight Operations charts (segments, segment profit, AI revenue, RPO, revenue type, working
+  capital, stock pay vs FCF, capital return). Not run yet (05).
 

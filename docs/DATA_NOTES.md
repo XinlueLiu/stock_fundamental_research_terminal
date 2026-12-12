@@ -319,6 +319,36 @@ section.
 - Capex is gross purchases of property, plant and equipment; ROAD also sells used equipment
   (proceeds not netted), so FCF here is lower than a net-capex FCF.
 
+## AVGO (2026-12-12)
+
+- Two registrants: Broadcom Inc. (CIK 0001730168) from its April 2018 redomiciliation; before
+  that Broadcom Limited (CIK 0001649338). companyfacts for 0001730168 carry the FY2017
+  comparatives, so coverage starts 2017Q1 with no second CIK.
+- Net income: NetIncomeLoss through FY2024 (to Nov 3, 2024), then ProfitLoss only; FY2024 both
+  $5,895M. Before FY2019 ProfitLoss includes the noncontrolling interest (FY2018 $12,610M vs
+  $12,259M to Broadcom), so NetIncomeLoss is listed first.
+- Equity: StockholdersEquity ends Nov 2019; the noncontrolling-interest total follows.
+  Dividends: preferred dividends were paid Sept 2019 to Sept 2022 (8.00% mandatory
+  convertible), so PaymentsOfDividendsCommonStock first (FY2020 $5,235M common of $5,534M).
+- Ten-for-one split effective July 12, 2024 (8-K 0001730168-24-000095).
+- Rounding: every USD fact in the Q3 FY2026 10-Q instance is a whole million (807 facts), so
+  the default tolerance is unit_usd $1M (decision 119, as for META): sums of filed lines can be
+  $1M off.
+- One-offs: every quarter FY2017-FY2026 (40) has its GAAP-to-non-GAAP reconciliation from the
+  release in adjustments.yaml (183 items). The item sums plus GAAP net income equal the
+  release's non-GAAP net income in all 40 quarters. Amortization and SBC are not one-offs.
+  Discrete tax items are after tax with no pretax amount (AAPL State Aid precedent): the TCJA
+  (FY2018, three quarters, Q2 and Q4 derived from the cumulative figures), the
+  redomiciliation benefit (Q2 FY2018), the IP-transfer tax charge (Q3 FY2024, $4.5B) and a
+  statute-of-limitations release (Q4 FY2025, $2.1B).
+- Non-GAAP tax rate per year (company.yaml) = the year's non-GAAP provision / non-GAAP pretax
+  income from the Q4 release, used for after-tax amortization. 16% for FY2026.
+- Segments: Semiconductor solutions and Infrastructure software from the FY2019 10-K (the CA
+  acquisition); FY2018 10-Qs used four older segments. AI revenue is not tagged: it is read
+  from each release's CEO quote from Q1 FY2025 (Q4 FY2025 states growth, not dollars).
+- Remaining performance obligations jump from $45.0B (Q1 FY2026) to $164.6B (Q2 FY2026) with
+  a long-term custom AI accelerator contract.
+
 ## Qualtrim cross-check, all companies (2026-12-12)
 
 Read in Lue's Chrome from the chart data Qualtrim's page loads, compared with SEC companyfacts

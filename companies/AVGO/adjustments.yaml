@@ -1,0 +1,2049 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on the line items it sits in (charge negative, gain positive);
+# clean = reported - effect. As SNPS and CDNS: the items Broadcom's own non-GAAP results
+# exclude, so owner EPS sits on the basis of Lue's report. Amortization of acquisition-related
+# intangibles is NOT here (owner_eps_full adds it back once) and neither is stock-based
+# compensation, which stays an expense (decision 100).
+#
+# Source: the "Net income on GAAP basis -> Net income on non-GAAP basis" reconciliation of each
+# earnings release (8-K Ex. 99.1), current-quarter column, FY2017 Q1 to FY2026 Q4 (40
+# quarters; FY2017 and Q1 FY2018 under Broadcom Limited, CIK 0001649338). Read on sec.gov in
+# Lue's Chrome on Dec 12, 2026. Every quarter's items, amortization, SBC and the non-GAAP tax
+# line add to the release's non-GAAP net income exactly (checked by script).
+#
+# Line placement, from each release's own line reconciliations: purchase accounting,
+# restructuring (FY2017-Q2 FY2023 "restructuring, impairment and disposal charges"),
+# acquisition-related costs and litigation settlements are in operating income; debt-related
+# costs (interest), debt extinguishment, investment gains and losses, gains on asset and
+# business sales, the indemnification lapse, the excise tax benefit and "other" are below it
+# (other income, net, or interest).
+#
+# Tax: Broadcom states one "non-GAAP tax reconciling adjustments" line for all items together.
+# Each pre-tax item is taxed at that fiscal year's non-GAAP rate (company.yaml
+# non_gaap_tax_rates: the year's non-GAAP provision / non-GAAP pre-tax income, from the Q4
+# release). The rest of the tax line (the gap between GAAP and non-GAAP tax) is not an item,
+# except the discrete tax items the filings name with an amount, entered tax-only (pre-tax 0,
+# AAPL State Aid precedent): TCJA (Q1, Q2 and a Q4 true-up FY2018), the Redomiciliation
+# benefit (Q2 FY2018), the IP-transfer provision (Q3 FY2024, $4.5B) and the statute-lapse
+# benefit (Q4 FY2025, $2.1B). Not entered: FY2019's $113M TCJA expense (no quarter given).
+#
+# Discontinued operations (FY2017-FY2020, and FY2024: the end-user computing business sold
+# July 2024) are entered after tax as stated, so owner EPS is continuing operations.
+#
+# FY2017 to Q1 FY2018: the release reconciles total net income, which includes the LP units'
+# noncontrolling interest (about 5%); NetIncomeLoss is net income to ordinary shares. The items
+# are entered in full (the release's figures), so those quarters' clean net income is a few
+# percent off; the redomiciliation (Apr 4, 2018) ended the noncontrolling interest.
+- id: avgo-2017q1-paacct-rev
+  period: 2017Q1
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -10
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: 10"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q1-restructuring
+  period: 2017Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -52
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: 52"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q1-acq-costs
+  period: 2017Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -38
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: 38"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q1-debt-costs
+  period: 2017Q1
+  item: "Debt-related costs (interest expense)"
+  label: Debt-related costs
+  amount_pretax_musd: -1
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q1-debt-extinguishment
+  period: 2017Q1
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -159
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: 159"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q1-asset-disposition
+  period: 2017Q1
+  item: "Gain on disposition of assets (other income)"
+  label: Asset sale gain
+  amount_pretax_musd: 23
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: -23"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q1-discontinued
+  period: 2017Q1
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-065723 Ex. 99.1 (d351392dex991.htm, 2017-03-01), net income reconciliation, current-quarter column: 5"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q2-paacct-rev
+  period: 2017Q2
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -11
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-191183 Ex. 99.1 (d392782dex991.htm, 2017-06-01), net income reconciliation, current-quarter column: 11"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q2-paacct-inv
+  period: 2017Q2
+  item: "Purchase accounting effect on inventory"
+  label: Purchase accounting (inventory)
+  amount_pretax_musd: -1
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-191183 Ex. 99.1 (d392782dex991.htm, 2017-06-01), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q2-restructuring
+  period: 2017Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -37
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-191183 Ex. 99.1 (d392782dex991.htm, 2017-06-01), net income reconciliation, current-quarter column: 37"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q2-acq-costs
+  period: 2017Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -33
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-191183 Ex. 99.1 (d392782dex991.htm, 2017-06-01), net income reconciliation, current-quarter column: 33"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q2-discontinued
+  period: 2017Q2
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-191183 Ex. 99.1 (d392782dex991.htm, 2017-06-01), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q3-paacct-rev
+  period: 2017Q3
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -4
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-266828 Ex. 99.1 (d438731dex991.htm, 2017-08-24), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q3-paacct-inv
+  period: 2017Q3
+  item: "Purchase accounting effect on inventory"
+  label: Purchase accounting (inventory)
+  amount_pretax_musd: -1
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-266828 Ex. 99.1 (d438731dex991.htm, 2017-08-24), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q3-restructuring
+  period: 2017Q3
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -33
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-266828 Ex. 99.1 (d438731dex991.htm, 2017-08-24), net income reconciliation, current-quarter column: 33"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q3-acq-costs
+  period: 2017Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -26
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-266828 Ex. 99.1 (d438731dex991.htm, 2017-08-24), net income reconciliation, current-quarter column: 26"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q3-discontinued
+  period: 2017Q3
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-266828 Ex. 99.1 (d438731dex991.htm, 2017-08-24), net income reconciliation, current-quarter column: 2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q4-paacct-rev
+  period: 2017Q4
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -4
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-362829 Ex. 99.1 (d506851dex991.htm, 2017-12-06), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q4-paacct-inv
+  period: 2017Q4
+  item: "Purchase accounting effect on inventory"
+  label: Purchase accounting (inventory)
+  amount_pretax_musd: -2
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-362829 Ex. 99.1 (d506851dex991.htm, 2017-12-06), net income reconciliation, current-quarter column: 2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q4-restructuring
+  period: 2017Q4
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -58
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-362829 Ex. 99.1 (d506851dex991.htm, 2017-12-06), net income reconciliation, current-quarter column: 58"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q4-acq-costs
+  period: 2017Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -13
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-362829 Ex. 99.1 (d506851dex991.htm, 2017-12-06), net income reconciliation, current-quarter column: 13"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q4-debt-extinguishment
+  period: 2017Q4
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -7
+  tax_rate: 0.045          # FY2017 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-362829 Ex. 99.1 (d506851dex991.htm, 2017-12-06), net income reconciliation, current-quarter column: 7"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2017q4-discontinued
+  period: 2017Q4
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-17-362829 Ex. 99.1 (d506851dex991.htm, 2017-12-06), net income reconciliation, current-quarter column: -5"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-paacct-rev
+  period: 2018Q1
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -4
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-084031 Ex. 99.1 (d552102dex991.htm, 2018-03-15), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-paacct-inv
+  period: 2018Q1
+  item: "Purchase accounting effect on inventory"
+  label: Purchase accounting (inventory)
+  amount_pretax_musd: -70
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-084031 Ex. 99.1 (d552102dex991.htm, 2018-03-15), net income reconciliation, current-quarter column: 70"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-restructuring
+  period: 2018Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -145
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-084031 Ex. 99.1 (d552102dex991.htm, 2018-03-15), net income reconciliation, current-quarter column: 145"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-acq-costs
+  period: 2018Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -56
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-084031 Ex. 99.1 (d552102dex991.htm, 2018-03-15), net income reconciliation, current-quarter column: 56"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-debt-costs
+  period: 2018Q1
+  item: "Debt-related costs (interest expense)"
+  label: Debt-related costs
+  amount_pretax_musd: -32
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-084031 Ex. 99.1 (d552102dex991.htm, 2018-03-15), net income reconciliation, current-quarter column: 32"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-discontinued
+  period: 2018Q1
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -15
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-084031 Ex. 99.1 (d552102dex991.htm, 2018-03-15), net income reconciliation, current-quarter column: 15"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q1-tcja
+  period: 2018Q1
+  item: "Provisional income tax benefit, U.S. Tax Cuts and Jobs Act"
+  label: Tax reform benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5810
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001649338-18-000027 (Q1 FY2018), income taxes: 'we recorded a total provisional benefit of $5,810 million'; release 8-K 0001193125-18-084031 names the TCJA benefit as the driver of the $5,786M GAAP tax benefit"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q2-paacct-rev
+  period: 2018Q2
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -3
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-186769 Ex. 99.1 (d589424dex991.htm, 2018-06-07), net income reconciliation, current-quarter column: 3"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q2-restructuring
+  period: 2018Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -55
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-186769 Ex. 99.1 (d589424dex991.htm, 2018-06-07), net income reconciliation, current-quarter column: 55"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q2-acq-costs
+  period: 2018Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -68
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-186769 Ex. 99.1 (d589424dex991.htm, 2018-06-07), net income reconciliation, current-quarter column: 68"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q2-acq-asset-sales
+  period: 2018Q2
+  item: "(Gains) losses on acquisition-related asset sales (other income)"
+  label: Acquisition asset sales
+  amount_pretax_musd: 4
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-186769 Ex. 99.1 (d589424dex991.htm, 2018-06-07), net income reconciliation, current-quarter column: -4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q2-discontinued
+  period: 2018Q2
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-186769 Ex. 99.1 (d589424dex991.htm, 2018-06-07), net income reconciliation, current-quarter column: 3"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q2-tcja
+  period: 2018Q2
+  item: "Provisional income tax benefit, U.S. Tax Cuts and Jobs Act (second quarter)"
+  label: Tax reform benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1493
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] 10-Q 0001730168-18-000019 (Q2 FY2018): total provisional benefit $7,303M for two quarters less Q1's $5,810M (the 10-Q: 'a $1,494 million reduction of the Transition Tax')"
+  decided: 2026-12-12
+  tags: [derived]
+- id: avgo-2018q2-redomiciliation
+  period: 2018Q2
+  item: "Remeasurement of withholding taxes on undistributed earnings, Redomiciliation Transaction"
+  label: Redomiciliation tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1162
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001730168-18-000019 (Q2 FY2018): '$1,162 million from the remeasurement of withholding taxes on undistributed earnings'; FY2018 10-K 0001730168-18-000084: 'income tax benefit of $1,162 million primarily as a result of the Redomiciliation Transaction'"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q3-paacct-rev
+  period: 2018Q3
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -3
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-18-000036 Ex. 99.1 (avgo-08052018x8kxex99.htm, 2018-09-06), net income reconciliation, current-quarter column: 3"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q3-restructuring
+  period: 2018Q3
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -21
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-18-000036 Ex. 99.1 (avgo-08052018x8kxex99.htm, 2018-09-06), net income reconciliation, current-quarter column: 21"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q3-acq-costs
+  period: 2018Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -28
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-18-000036 Ex. 99.1 (avgo-08052018x8kxex99.htm, 2018-09-06), net income reconciliation, current-quarter column: 28"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q3-acq-asset-sales
+  period: 2018Q3
+  item: "(Gains) losses on acquisition-related asset sales (other income)"
+  label: Acquisition asset sales
+  amount_pretax_musd: -1
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-18-000036 Ex. 99.1 (avgo-08052018x8kxex99.htm, 2018-09-06), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q3-discontinued
+  period: 2018Q3
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-18-000036 Ex. 99.1 (avgo-08052018x8kxex99.htm, 2018-09-06), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q4-paacct-rev
+  period: 2018Q4
+  item: "Purchase accounting effect on revenue"
+  label: Purchase accounting (revenue)
+  amount_pretax_musd: -4
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-343743 Ex. 99.1 (d665420dex991.htm, 2018-12-06), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q4-restructuring
+  period: 2018Q4
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -18
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-343743 Ex. 99.1 (d665420dex991.htm, 2018-12-06), net income reconciliation, current-quarter column: 18"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q4-litigation
+  period: 2018Q4
+  item: "Litigation settlements"
+  label: Litigation settlements
+  amount_pretax_musd: -14
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-343743 Ex. 99.1 (d665420dex991.htm, 2018-12-06), net income reconciliation, current-quarter column: 14"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q4-acq-costs
+  period: 2018Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -28
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-343743 Ex. 99.1 (d665420dex991.htm, 2018-12-06), net income reconciliation, current-quarter column: 28"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q4-investment-impairment
+  period: 2018Q4
+  item: "Impairment on investment"
+  label: Investment impairment
+  amount_pretax_musd: -106
+  tax_rate: 0.058          # FY2018 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-343743 Ex. 99.1 (d665420dex991.htm, 2018-12-06), net income reconciliation, current-quarter column: 106"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2018q4-tcja
+  period: 2018Q4
+  item: "Tax Cuts and Jobs Act true-up (fourth quarter)"
+  label: Tax reform true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -25
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2018 10-K 0001730168-18-000084: 'income tax benefit of $7,278 million during fiscal year 2018' less $7,303M through Q3 (10-Q 0001730168-18-000039)"
+  decided: 2026-12-12
+  tags: [derived]
+- id: avgo-2019q1-restructuring
+  period: 2019Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -629
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-074832 Ex. 99.1 (d642515dex991.htm, 2019-03-14), net income reconciliation, current-quarter column: 629"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q1-acq-costs
+  period: 2019Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -94
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-074832 Ex. 99.1 (d642515dex991.htm, 2019-03-14), net income reconciliation, current-quarter column: 94"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q1-investments
+  period: 2019Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 27
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-074832 Ex. 99.1 (d642515dex991.htm, 2019-03-14), net income reconciliation, current-quarter column: -27"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q1-discontinued
+  period: 2019Q1
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-074832 Ex. 99.1 (d642515dex991.htm, 2019-03-14), net income reconciliation, current-quarter column: 10"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q2-restructuring
+  period: 2019Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -86
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-172516 Ex. 99.1 (d763344dex991.htm, 2019-06-13), net income reconciliation, current-quarter column: 86"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q2-acq-costs
+  period: 2019Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -50
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-172516 Ex. 99.1 (d763344dex991.htm, 2019-06-13), net income reconciliation, current-quarter column: 50"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q2-debt-costs
+  period: 2019Q2
+  item: "Debt-related costs (interest expense)"
+  label: Debt-related costs
+  amount_pretax_musd: -26
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-172516 Ex. 99.1 (d763344dex991.htm, 2019-06-13), net income reconciliation, current-quarter column: 26"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q2-investments
+  period: 2019Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 40
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-172516 Ex. 99.1 (d763344dex991.htm, 2019-06-13), net income reconciliation, current-quarter column: -40"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q2-discontinued
+  period: 2019Q2
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-172516 Ex. 99.1 (d763344dex991.htm, 2019-06-13), net income reconciliation, current-quarter column: 2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q3-restructuring
+  period: 2019Q3
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -51
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-243919 Ex. 99.1 (d800073dex991.htm, 2019-09-12), net income reconciliation, current-quarter column: 51"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q3-acq-costs
+  period: 2019Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -59
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-243919 Ex. 99.1 (d800073dex991.htm, 2019-09-12), net income reconciliation, current-quarter column: 59"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q3-debt-costs
+  period: 2019Q3
+  item: "Debt-related costs (interest expense)"
+  label: Debt-related costs
+  amount_pretax_musd: -2
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-243919 Ex. 99.1 (d800073dex991.htm, 2019-09-12), net income reconciliation, current-quarter column: 2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q3-investments
+  period: 2019Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 28
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-243919 Ex. 99.1 (d800073dex991.htm, 2019-09-12), net income reconciliation, current-quarter column: -28"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q4-restructuring
+  period: 2019Q4
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -47
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-312797 Ex. 99.1 (d845915dex991.htm, 2019-12-12), net income reconciliation, current-quarter column: 47"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q4-acq-costs
+  period: 2019Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -72
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-312797 Ex. 99.1 (d845915dex991.htm, 2019-12-12), net income reconciliation, current-quarter column: 72"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q4-debt-costs
+  period: 2019Q4
+  item: "Debt-related costs (interest expense)"
+  label: Debt-related costs
+  amount_pretax_musd: -26
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-312797 Ex. 99.1 (d845915dex991.htm, 2019-12-12), net income reconciliation, current-quarter column: 26"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2019q4-investments
+  period: 2019Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 50
+  tax_rate: 0.11          # FY2019 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-312797 Ex. 99.1 (d845915dex991.htm, 2019-12-12), net income reconciliation, current-quarter column: -50"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-paacct-inv
+  period: 2020Q1
+  item: "Purchase accounting effect on inventory"
+  label: Purchase accounting (inventory)
+  amount_pretax_musd: -11
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: 11"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-restructuring
+  period: 2020Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -65
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: 65"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-litigation
+  period: 2020Q1
+  item: "Litigation settlements"
+  label: Litigation settlements
+  amount_pretax_musd: -13
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: 13"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-acq-costs
+  period: 2020Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -179
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: 179"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-debt-costs
+  period: 2020Q1
+  item: "Debt-related costs (interest expense)"
+  label: Debt-related costs
+  amount_pretax_musd: -5
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: 5"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-investments
+  period: 2020Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -18
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: 18"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q1-discontinued
+  period: 2020Q1
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-20-071608 Ex. 99.1 (d859221dex991.htm, 2020-03-12), net income reconciliation, current-quarter column: -5"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-restructuring
+  period: 2020Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -61
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: 61"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-litigation
+  period: 2020Q2
+  item: "Litigation settlements"
+  label: Litigation settlements
+  amount_pretax_musd: -29
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: 29"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-acq-costs
+  period: 2020Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -102
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: 102"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-debt-extinguishment
+  period: 2020Q2
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -93
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: 93"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-indemnification-lapse
+  period: 2020Q2
+  item: "Gain from lapse of indemnification (other income)"
+  label: Indemnification lapse gain
+  amount_pretax_musd: 116
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: -116"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-investments
+  period: 2020Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 8
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: -8"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q2-discontinued
+  period: 2020Q2
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000099 Ex. 99.1 (avgo-05032020x8kxex99.htm, 2020-06-04), net income reconciliation, current-quarter column: 5"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-restructuring
+  period: 2020Q3
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -67
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: 67"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-litigation
+  period: 2020Q3
+  item: "Litigation settlements"
+  label: Litigation settlements
+  amount_pretax_musd: -21
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: 21"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-acq-costs
+  period: 2020Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -67
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: 67"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-debt-extinguishment
+  period: 2020Q3
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -55
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: 55"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-investments
+  period: 2020Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 31
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: -31"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-business-sale
+  period: 2020Q3
+  item: "Gain from sale of business (other income)"
+  label: Business sale gain
+  amount_pretax_musd: 23
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: -23"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q3-discontinued
+  period: 2020Q3
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000154 Ex. 99.1 (avgo-08022020x8kxex99.htm, 2020-09-03), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q4-restructuring
+  period: 2020Q4
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -40
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000201 Ex. 99.1 (avgo-11012020x8kxex99.htm, 2020-12-10), net income reconciliation, current-quarter column: 40"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q4-acq-costs
+  period: 2020Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -63
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000201 Ex. 99.1 (avgo-11012020x8kxex99.htm, 2020-12-10), net income reconciliation, current-quarter column: 63"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q4-debt-extinguishment
+  period: 2020Q4
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -16
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000201 Ex. 99.1 (avgo-11012020x8kxex99.htm, 2020-12-10), net income reconciliation, current-quarter column: 16"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2020q4-investments
+  period: 2020Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 10
+  tax_rate: 0.12          # FY2020 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-20-000201 Ex. 99.1 (avgo-11012020x8kxex99.htm, 2020-12-10), net income reconciliation, current-quarter column: -10"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q1-restructuring
+  period: 2021Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -86
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000026 Ex. 99.1 (avgo-01312021x8kxex99.htm, 2021-03-04), net income reconciliation, current-quarter column: 86"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q1-acq-costs
+  period: 2021Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -43
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000026 Ex. 99.1 (avgo-01312021x8kxex99.htm, 2021-03-04), net income reconciliation, current-quarter column: 43"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q1-debt-extinguishment
+  period: 2021Q1
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -172
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000026 Ex. 99.1 (avgo-01312021x8kxex99.htm, 2021-03-04), net income reconciliation, current-quarter column: 172"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q1-investments
+  period: 2021Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 119
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000026 Ex. 99.1 (avgo-01312021x8kxex99.htm, 2021-03-04), net income reconciliation, current-quarter column: -119"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q2-restructuring
+  period: 2021Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -26
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000110 Ex. 99.1 (avgo-05022021x8kxex99.htm, 2021-06-03), net income reconciliation, current-quarter column: 26"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q2-acq-costs
+  period: 2021Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -28
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000110 Ex. 99.1 (avgo-05022021x8kxex99.htm, 2021-06-03), net income reconciliation, current-quarter column: 28"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q2-debt-extinguishment
+  period: 2021Q2
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -50
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000110 Ex. 99.1 (avgo-05022021x8kxex99.htm, 2021-06-03), net income reconciliation, current-quarter column: 50"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q2-investments
+  period: 2021Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -25
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000110 Ex. 99.1 (avgo-05022021x8kxex99.htm, 2021-06-03), net income reconciliation, current-quarter column: 25"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q3-restructuring
+  period: 2021Q3
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -27
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000121 Ex. 99.1 (avgo-08012021x8kxex99.htm, 2021-09-02), net income reconciliation, current-quarter column: 27"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q3-litigation
+  period: 2021Q3
+  item: "Litigation settlements"
+  label: Litigation settlements
+  amount_pretax_musd: -1
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000121 Ex. 99.1 (avgo-08012021x8kxex99.htm, 2021-09-02), net income reconciliation, current-quarter column: 1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q3-acq-costs
+  period: 2021Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -26
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000121 Ex. 99.1 (avgo-08012021x8kxex99.htm, 2021-09-02), net income reconciliation, current-quarter column: 26"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q3-investments
+  period: 2021Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -4
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000121 Ex. 99.1 (avgo-08012021x8kxex99.htm, 2021-09-02), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q4-restructuring
+  period: 2021Q4
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -26
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000148 Ex. 99.1 (avgo-10312021x8kxex99.htm, 2021-12-09), net income reconciliation, current-quarter column: 26"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q4-acq-costs
+  period: 2021Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -20
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000148 Ex. 99.1 (avgo-10312021x8kxex99.htm, 2021-12-09), net income reconciliation, current-quarter column: 20"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q4-debt-extinguishment
+  period: 2021Q4
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -23
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000148 Ex. 99.1 (avgo-10312021x8kxex99.htm, 2021-12-09), net income reconciliation, current-quarter column: 23"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q4-investments
+  period: 2021Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 9
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000148 Ex. 99.1 (avgo-10312021x8kxex99.htm, 2021-12-09), net income reconciliation, current-quarter column: -9"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2021q4-business-sale
+  period: 2021Q4
+  item: "Gain from sale of business (other income)"
+  label: Business sale gain
+  amount_pretax_musd: 8
+  tax_rate: 0.12          # FY2021 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-21-000148 Ex. 99.1 (avgo-10312021x8kxex99.htm, 2021-12-09), net income reconciliation, current-quarter column: -8"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q1-restructuring
+  period: 2022Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -19
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000015 Ex. 99.1 (avgo-01302022x8kxex99.htm, 2022-03-03), net income reconciliation, current-quarter column: 19"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q1-acq-costs
+  period: 2022Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -15
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000015 Ex. 99.1 (avgo-01302022x8kxex99.htm, 2022-03-03), net income reconciliation, current-quarter column: 15"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q1-investments
+  period: 2022Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -16
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000015 Ex. 99.1 (avgo-01302022x8kxex99.htm, 2022-03-03), net income reconciliation, current-quarter column: 16"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q2-restructuring
+  period: 2022Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -19
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-22-160304 Ex. 99.1 (d262320dex991.htm, 2022-05-26), net income reconciliation, current-quarter column: 19"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q2-acq-costs
+  period: 2022Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -35
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-22-160304 Ex. 99.1 (d262320dex991.htm, 2022-05-26), net income reconciliation, current-quarter column: 35"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q2-debt-extinguishment
+  period: 2022Q2
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -112
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-22-160304 Ex. 99.1 (d262320dex991.htm, 2022-05-26), net income reconciliation, current-quarter column: 112"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q2-investments
+  period: 2022Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -99
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-22-160304 Ex. 99.1 (d262320dex991.htm, 2022-05-26), net income reconciliation, current-quarter column: 99"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q3-restructuring
+  period: 2022Q3
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -8
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000091 Ex. 99.1 (avgo-07312022x8kxex99.htm, 2022-09-01), net income reconciliation, current-quarter column: 8"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q3-acq-costs
+  period: 2022Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -17
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000091 Ex. 99.1 (avgo-07312022x8kxex99.htm, 2022-09-01), net income reconciliation, current-quarter column: 17"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q3-investments
+  period: 2022Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -25
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000091 Ex. 99.1 (avgo-07312022x8kxex99.htm, 2022-09-01), net income reconciliation, current-quarter column: 25"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q3-other
+  period: 2022Q3
+  item: "Other (other income)"
+  label: Other
+  amount_pretax_musd: 5
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000091 Ex. 99.1 (avgo-07312022x8kxex99.htm, 2022-09-01), net income reconciliation, current-quarter column: -5"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q4-restructuring
+  period: 2022Q4
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -16
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000110 Ex. 99.1 (avgo-10302022x8kxex99.htm, 2022-12-08), net income reconciliation, current-quarter column: 16"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q4-acq-costs
+  period: 2022Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -48
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000110 Ex. 99.1 (avgo-10302022x8kxex99.htm, 2022-12-08), net income reconciliation, current-quarter column: 48"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2022q4-investments
+  period: 2022Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -29
+  tax_rate: 0.12          # FY2022 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-22-000110 Ex. 99.1 (avgo-10302022x8kxex99.htm, 2022-12-08), net income reconciliation, current-quarter column: 29"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q1-restructuring
+  period: 2023Q1
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -12
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000004 Ex. 99.1 (avgo-01292023x8kxex99.htm, 2023-03-02), net income reconciliation, current-quarter column: 12"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q1-acq-costs
+  period: 2023Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -41
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000004 Ex. 99.1 (avgo-01292023x8kxex99.htm, 2023-03-02), net income reconciliation, current-quarter column: 41"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q1-investments
+  period: 2023Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 44
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000004 Ex. 99.1 (avgo-01292023x8kxex99.htm, 2023-03-02), net income reconciliation, current-quarter column: -44"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q2-restructuring
+  period: 2023Q2
+  item: "Restructuring, impairment and disposal charges"
+  label: Restructuring
+  amount_pretax_musd: -9
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000062 Ex. 99.1 (avgo-04302023x8kxex99.htm, 2023-06-01), net income reconciliation, current-quarter column: 9"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q2-acq-costs
+  period: 2023Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -93
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000062 Ex. 99.1 (avgo-04302023x8kxex99.htm, 2023-06-01), net income reconciliation, current-quarter column: 93"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q2-investments
+  period: 2023Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -11
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000062 Ex. 99.1 (avgo-04302023x8kxex99.htm, 2023-06-01), net income reconciliation, current-quarter column: 11"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q3-restructuring
+  period: 2023Q3
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -213
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000074 Ex. 99.1 (avgo-07302023x8kxex99.htm, 2023-08-31), net income reconciliation, current-quarter column: 213"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q3-acq-costs
+  period: 2023Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -49
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000074 Ex. 99.1 (avgo-07302023x8kxex99.htm, 2023-08-31), net income reconciliation, current-quarter column: 49"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q3-investments
+  period: 2023Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 2
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000074 Ex. 99.1 (avgo-07302023x8kxex99.htm, 2023-08-31), net income reconciliation, current-quarter column: -2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q4-restructuring
+  period: 2023Q4
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -14
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000093 Ex. 99.1 (avgo-10292023x8kxex99.htm, 2023-12-07), net income reconciliation, current-quarter column: 14"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q4-acq-costs
+  period: 2023Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -69
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000093 Ex. 99.1 (avgo-10292023x8kxex99.htm, 2023-12-07), net income reconciliation, current-quarter column: 69"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q4-investments
+  period: 2023Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -24
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000093 Ex. 99.1 (avgo-10292023x8kxex99.htm, 2023-12-07), net income reconciliation, current-quarter column: 24"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2023q4-other
+  period: 2023Q4
+  item: "Other (other income)"
+  label: Other
+  amount_pretax_musd: 1
+  tax_rate: 0.125          # FY2023 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-23-000093 Ex. 99.1 (avgo-10292023x8kxex99.htm, 2023-12-07), net income reconciliation, current-quarter column: -1"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q1-restructuring
+  period: 2024Q1
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -712
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000012 Ex. 99.1 (avgo-02042024x8kxex99.htm, 2024-03-07), net income reconciliation, current-quarter column: 712"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q1-acq-costs
+  period: 2024Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -292
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000012 Ex. 99.1 (avgo-02042024x8kxex99.htm, 2024-03-07), net income reconciliation, current-quarter column: 292"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q1-investments
+  period: 2024Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 33
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000012 Ex. 99.1 (avgo-02042024x8kxex99.htm, 2024-03-07), net income reconciliation, current-quarter column: -33"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q1-discontinued
+  period: 2024Q1
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 51
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000012 Ex. 99.1 (avgo-02042024x8kxex99.htm, 2024-03-07), net income reconciliation, current-quarter column: -51"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q2-restructuring
+  period: 2024Q2
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -345
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000077 Ex. 99.1 (avgo-05052024x8kxex99.htm, 2024-06-12), net income reconciliation, current-quarter column: 345"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q2-acq-costs
+  period: 2024Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -90
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000077 Ex. 99.1 (avgo-05052024x8kxex99.htm, 2024-06-12), net income reconciliation, current-quarter column: 90"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q2-debt-extinguishment
+  period: 2024Q2
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -22
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000077 Ex. 99.1 (avgo-05052024x8kxex99.htm, 2024-06-12), net income reconciliation, current-quarter column: 22"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q2-investments
+  period: 2024Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -9
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000077 Ex. 99.1 (avgo-05052024x8kxex99.htm, 2024-06-12), net income reconciliation, current-quarter column: 9"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q3-restructuring
+  period: 2024Q3
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -361
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000095 Ex. 99.1 (avgo-08042024x8kxex99.htm, 2024-09-05), net income reconciliation, current-quarter column: 361"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q3-acq-costs
+  period: 2024Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -81
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000095 Ex. 99.1 (avgo-08042024x8kxex99.htm, 2024-09-05), net income reconciliation, current-quarter column: 81"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q3-debt-extinguishment
+  period: 2024Q3
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -83
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000095 Ex. 99.1 (avgo-08042024x8kxex99.htm, 2024-09-05), net income reconciliation, current-quarter column: 83"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q3-investments
+  period: 2024Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -6
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000095 Ex. 99.1 (avgo-08042024x8kxex99.htm, 2024-09-05), net income reconciliation, current-quarter column: 6"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q3-discontinued
+  period: 2024Q3
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -443
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000095 Ex. 99.1 (avgo-08042024x8kxex99.htm, 2024-09-05), net income reconciliation, current-quarter column: 443"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q3-ip-transfer-tax
+  period: 2024Q3
+  item: "One-time discrete non-cash tax provision, intra-group transfer of IP rights to the U.S."
+  label: IP transfer tax charge
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -4500
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000095 Ex. 99.1 (Sep 5, 2024), footnote: 'a one-time discrete non-cash tax provision of $4.5 billion from the impact of an intra-group transfer of certain IP rights to the United States'"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q4-restructuring
+  period: 2024Q4
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -369
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000125 Ex. 99.1 (avgo-11032024x8kxex99.htm, 2024-12-12), net income reconciliation, current-quarter column: 369"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q4-acq-costs
+  period: 2024Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -86
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000125 Ex. 99.1 (avgo-11032024x8kxex99.htm, 2024-12-12), net income reconciliation, current-quarter column: 86"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q4-debt-extinguishment
+  period: 2024Q4
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -52
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000125 Ex. 99.1 (avgo-11032024x8kxex99.htm, 2024-12-12), net income reconciliation, current-quarter column: 52"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q4-investments
+  period: 2024Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -30
+  tax_rate: 0.1325          # FY2024 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000125 Ex. 99.1 (avgo-11032024x8kxex99.htm, 2024-12-12), net income reconciliation, current-quarter column: 30"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2024q4-discontinued
+  period: 2024Q4
+  item: "(Income) loss from discontinued operations, net of income taxes"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 119
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-24-000125 Ex. 99.1 (avgo-11032024x8kxex99.htm, 2024-12-12), net income reconciliation, current-quarter column: -119"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q1-restructuring
+  period: 2025Q1
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -186
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000009 Ex. 99.1 (avgo-02022025x8kxex99.htm, 2025-03-06), net income reconciliation, current-quarter column: 186"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q1-acq-costs
+  period: 2025Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -107
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000009 Ex. 99.1 (avgo-02022025x8kxex99.htm, 2025-03-06), net income reconciliation, current-quarter column: 107"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q1-debt-extinguishment
+  period: 2025Q1
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -65
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000009 Ex. 99.1 (avgo-02022025x8kxex99.htm, 2025-03-06), net income reconciliation, current-quarter column: 65"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q1-investments
+  period: 2025Q1
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -4
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000009 Ex. 99.1 (avgo-02022025x8kxex99.htm, 2025-03-06), net income reconciliation, current-quarter column: 4"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q1-other
+  period: 2025Q1
+  item: "Other (other income)"
+  label: Other
+  amount_pretax_musd: 31
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000009 Ex. 99.1 (avgo-02022025x8kxex99.htm, 2025-03-06), net income reconciliation, current-quarter column: -31"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q2-restructuring
+  period: 2025Q2
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -114
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000061 Ex. 99.1 (avgo-05042025x8kxex99.htm, 2025-06-05), net income reconciliation, current-quarter column: 114"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q2-acq-costs
+  period: 2025Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -90
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000061 Ex. 99.1 (avgo-05042025x8kxex99.htm, 2025-06-05), net income reconciliation, current-quarter column: 90"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q2-investments
+  period: 2025Q2
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -9
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000061 Ex. 99.1 (avgo-05042025x8kxex99.htm, 2025-06-05), net income reconciliation, current-quarter column: 9"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q2-other
+  period: 2025Q2
+  item: "Other (other income)"
+  label: Other
+  amount_pretax_musd: 3
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000061 Ex. 99.1 (avgo-05042025x8kxex99.htm, 2025-06-05), net income reconciliation, current-quarter column: -3"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q3-restructuring
+  period: 2025Q3
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -213
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000094 Ex. 99.1 (avgo-08032025x8kxex99.htm, 2025-09-04), net income reconciliation, current-quarter column: 213"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q3-acq-costs
+  period: 2025Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -7
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000094 Ex. 99.1 (avgo-08032025x8kxex99.htm, 2025-09-04), net income reconciliation, current-quarter column: 7"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q3-debt-extinguishment
+  period: 2025Q3
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -53
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000094 Ex. 99.1 (avgo-08032025x8kxex99.htm, 2025-09-04), net income reconciliation, current-quarter column: 53"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q3-investments
+  period: 2025Q3
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -10
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000094 Ex. 99.1 (avgo-08032025x8kxex99.htm, 2025-09-04), net income reconciliation, current-quarter column: 10"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q3-business-sale
+  period: 2025Q3
+  item: "Gain from sale of business (other income)"
+  label: Business sale gain
+  amount_pretax_musd: 163
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000094 Ex. 99.1 (avgo-08032025x8kxex99.htm, 2025-09-04), net income reconciliation, current-quarter column: -163"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q3-other
+  period: 2025Q3
+  item: "Other (other income)"
+  label: Other
+  amount_pretax_musd: -19
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000094 Ex. 99.1 (avgo-08032025x8kxex99.htm, 2025-09-04), net income reconciliation, current-quarter column: 19"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q4-restructuring
+  period: 2025Q4
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -154
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000116 Ex. 99.1 (avgo-11022025x8kxex99.htm, 2025-12-11), net income reconciliation, current-quarter column: 154"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q4-acq-costs
+  period: 2025Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -12
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000116 Ex. 99.1 (avgo-11022025x8kxex99.htm, 2025-12-11), net income reconciliation, current-quarter column: 12"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q4-debt-extinguishment
+  period: 2025Q4
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -20
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000116 Ex. 99.1 (avgo-11022025x8kxex99.htm, 2025-12-11), net income reconciliation, current-quarter column: 20"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q4-investments
+  period: 2025Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: 6
+  tax_rate: 0.14          # FY2025 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000116 Ex. 99.1 (avgo-11022025x8kxex99.htm, 2025-12-11), net income reconciliation, current-quarter column: -6"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2025q4-statute-lapse
+  period: 2025Q4
+  item: "One-time discrete non-cash tax benefit, lapses of statutes of limitations"
+  label: Statute lapse tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2100
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-25-000116 Ex. 99.1 (Dec 11, 2025), footnote: 'a one-time discrete non-cash tax benefit of $2.1 billion from the impact of lapses of statutes of limitations'"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q1-restructuring
+  period: 2026Q1
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -116
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000011 Ex. 99.1 (avgo-02012026x8kxex99.htm, 2026-03-04), net income reconciliation, current-quarter column: 116"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q1-acq-costs
+  period: 2026Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -2
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000011 Ex. 99.1 (avgo-02012026x8kxex99.htm, 2026-03-04), net income reconciliation, current-quarter column: 2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q1-debt-extinguishment
+  period: 2026Q1
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -55
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000011 Ex. 99.1 (avgo-02012026x8kxex99.htm, 2026-03-04), net income reconciliation, current-quarter column: 55"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q1-excise-tax
+  period: 2026Q1
+  item: "Excise tax benefit (other income)"
+  label: Excise tax benefit
+  amount_pretax_musd: 315
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000011 Ex. 99.1 (avgo-02012026x8kxex99.htm, 2026-03-04), net income reconciliation, current-quarter column: -315"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q2-restructuring
+  period: 2026Q2
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -81
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000051 Ex. 99.1 (avgo-05032026x8kxex99.htm, 2026-06-03), net income reconciliation, current-quarter column: 81"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q2-debt-extinguishment
+  period: 2026Q2
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -31
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000051 Ex. 99.1 (avgo-05032026x8kxex99.htm, 2026-06-03), net income reconciliation, current-quarter column: 31"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q3-restructuring
+  period: 2026Q3
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -115
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000076 Ex. 99.1 (avgo-08022026x8kxex99.htm, 2026-09-02), net income reconciliation, current-quarter column: 115"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q3-debt-extinguishment
+  period: 2026Q3
+  item: "Loss on debt extinguishment"
+  label: Debt extinguishment
+  amount_pretax_musd: -75
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000076 Ex. 99.1 (avgo-08022026x8kxex99.htm, 2026-09-02), net income reconciliation, current-quarter column: 75"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q4-restructuring
+  period: 2026Q4
+  item: "Restructuring and other charges"
+  label: Restructuring
+  amount_pretax_musd: -68
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000089 Ex. 99.1 (avgo-11012026x8kxex99.htm, 2026-12-09), net income reconciliation, current-quarter column: 68"
+  decided: 2026-12-12
+  tags: [filed]
+- id: avgo-2026q4-investments
+  period: 2026Q4
+  item: "(Gains) losses on investments"
+  label: Investment gains/losses
+  amount_pretax_musd: -173
+  tax_rate: 0.16          # FY2026 non-GAAP rate (company.yaml non_gaap_tax_rates)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001730168-26-000089 Ex. 99.1 (avgo-11012026x8kxex99.htm, 2026-12-09), net income reconciliation, current-quarter column: 173"
+  decided: 2026-12-12
+  tags: [filed]

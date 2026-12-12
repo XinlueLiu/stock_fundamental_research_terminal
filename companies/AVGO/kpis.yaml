@@ -1,0 +1,198 @@
+# Operating metrics read from Broadcom's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive AVGO` builds them, and from its earnings releases' text. Fields as in
+# docs/examples/kpis.yaml.
+#
+# Written in the cloud, where the filing archive cannot be fetched (data.sec.gov refuses the
+# proxy). The member names below were read in Broadcom's filed XBRL instances in Lue's Chrome
+# (FY2019 10-K 0001730168-19-000144 and Q3 FY2026 10-Q 0001730168-26-000080, Dec 12, 2026):
+# - segments (us-gaap:StatementBusinessSegmentsAxis): avgo:SemiconductorSolutionsMember and
+#   avgo:InfrastructureSoftwareMember on revenue and operating income in both; the FY2019
+#   10-K also tags avgo:UnallocatedExpensesMember, the Q3 FY2026 10-Q a total member
+#   (avgo:SemiconductorSolutionsAndInfrastructureSoftwareMember), so unallocated expenses
+#   are derived (total operating income less the two segments). The two-segment view starts
+#   with the CA acquisition (FY2019 10-K, FY2017-FY2018 comparatives); FY2018 10-Qs used
+#   the older four segments, so quarterly segment series may start in FY2019.
+#   Q3 FY2026 check: semis revenue $20,839M, operating income $12,770M (61%); software
+#   $8,752M, $7,325M (84%).
+# - revenue type (srt:ProductOrServiceAxis): us-gaap:ProductMember and
+#   avgo:SubscriptionsandServicesMember, in both filings.
+# - remaining performance obligations: us-gaap:RevenueRemainingPerformanceObligation, no
+#   dimension, from Q2 FY2021 ($6.1B) to Q3 FY2026 ($179.2B; $45.0B at Q1 FY2026, $164.6B at
+#   Q2 FY2026 after a long-term custom AI accelerator contract, per the Q3 10-Q).
+# Still to confirm locally: `uv run terminal survey AVGO --match Segment` (and `--match
+# Member`), then `uv run terminal run AVGO`. A chart whose series find no facts is left off
+# the Operations tab.
+#
+# AI revenue: Broadcom does not tag it; it is in each release's CEO quote, worded differently
+# each quarter. The sentences were read in Lue's Chrome (Dec 12) in the releases of Q4 FY2024
+# to Q4 FY2026, and tests/test_avgo_text.py tests the patterns on them. They take the
+# quarter's figure only: the guidance sentences ("we expect AI semiconductor revenue of $26.0
+# billion") have no "Q<n>" in front. Found: Q1 FY2025
+# $4.1B (+77%), Q2 "over $4.4B" (+46%), Q3 $5.2B (+63%), Q4 growth only (+74%, no dollar
+# figure), Q1 FY2026 $8.4B (+106%), Q2 $10.8B (+143%), Q3 $16.7B (+221%), Q4 $22.3B (+245%).
+# FY2024 releases give the year only ($12.2B), so the series starts in FY2025.
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  # ---- segments: Semiconductor solutions, Infrastructure software ----
+  semis_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "avgo:SemiconductorSolutionsMember"}
+  semis_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "avgo:SemiconductorSolutionsMember"}
+  software_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "avgo:InfrastructureSoftwareMember"}
+  software_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "avgo:InfrastructureSoftwareMember"}
+  operating_income_total:
+    concepts: *oi
+    kind: flow
+  # ---- revenue type (the revenue note) ----
+  product_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:ProductMember"}
+  subscription_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "avgo:SubscriptionsandServicesMember"}
+  # ---- backlog and working capital ----
+  rpo:                           # remaining performance obligations
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  inventory:
+    concepts: ["us-gaap:InventoryNet"]
+    kind: instant
+  receivables:
+    concepts: ["us-gaap:AccountsReceivableNetCurrent"]
+    kind: instant
+
+# Sums of metrics above: [[sign, metric], ...]
+derived:
+  # Unallocated expenses: amortization of acquired intangibles, SBC, restructuring and other
+  # costs Broadcom does not charge to the segments (a negative number).
+  unallocated_expenses: [[1, operating_income_total], [-1, semis_operating_income], [-1, software_operating_income]]
+
+# ---- figures stated only in the earnings release ---------------------------------------
+text_metrics:
+  - id: ai_revenue
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2025Q1
+    patterns:
+      - '(?:In )?Q\d,? AI (?:semiconductor )?revenue of \$(?P<ai_revenue>\d+(?:\.\d+)?) (?P<ai_revenue_unit>billion) (?:grew|increased) (?P<ai_revenue_yoy>\d+)%'
+      - 'Q\d semiconductor revenue from AI of \$(?P<ai_revenue>\d+(?:\.\d+)?) (?P<ai_revenue_unit>billion) grew (?P<ai_revenue_yoy>\d+)%'
+      - 'Q\d AI revenue (?:grew|growth accelerated to) (?P<ai_revenue_yoy>\d+)% year-over-year to (?:over )?\$(?P<ai_revenue>\d+(?:\.\d+)?) (?P<ai_revenue_unit>billion)'
+      - 'AI semiconductor revenue increasing (?P<ai_revenue_yoy>\d+)% year-over-year'
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: segments
+    title: Segments
+    sub: "Semiconductor solutions and Infrastructure software: revenue (bars) and each segment's operating margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    refs: [{y: 55, axis: y2, color: red}]
+    traces:
+      - {series: kpi:semis_revenue, name: Semiconductor solutions, kind: bar, color: accent}
+      - {series: kpi:software_revenue, name: Infrastructure software, kind: bar, color: teal}
+      - {ratio: [kpi:semis_operating_income, kpi:semis_revenue], scale: 100, name: Semis margin, kind: line, color: orange, axis: y2}
+      - {ratio: [kpi:software_operating_income, kpi:software_revenue], scale: 100, name: Software margin, kind: line, color: violet, axis: y2}
+    explain:
+      text: "Chips are 70% of FY2026 revenue and growing with AI; software (mostly VMware since Nov 2023) is 30% at an 80%+ margin. Lue's falsifier: semis operating margin under ~55% (red line) for two quarters while AI revenue still grows. Q3 FY2026: semis 61%, software 84%."
+      how: ["Revenue and operating income by segment as filed in the segment note (10-Q / 10-K XBRL); fourth quarters = year − nine months.", "Margin = segment operating income ÷ segment revenue. Segment profit excludes amortization, SBC and restructuring (unallocated, next chart)."]
+  - id: segment_profit
+    title: Segment operating income
+    sub: "Operating income by segment (bars) and the costs Broadcom does not allocate (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    refs: [{y: 0, color: grey}]
+    traces:
+      - {series: kpi:semis_operating_income, name: Semiconductor solutions, kind: bar, color: accent}
+      - {series: kpi:software_operating_income, name: Infrastructure software, kind: bar, color: teal}
+      - {series: kpi:unallocated_expenses, name: Unallocated, kind: line, color: red}
+    explain:
+      text: "Where the profit comes from. The report puts software at ~37% of FY2026 non-GAAP operating income; the unallocated line is mostly amortization of acquired intangibles and SBC (about $4B a quarter in FY2026)."
+      how: ["Segment operating income as filed (segment note, 10-Q / 10-K XBRL).", "Unallocated = total operating income − the two segments [derived]."]
+  - id: ai_revenue
+    title: AI semiconductor revenue
+    sub: "AI revenue as stated in each earnings release (bars) and its growth vs a year earlier (line, right). Q4 FY2025: growth only."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: text:ai_revenue, name: AI revenue, kind: bar, color: accent}
+      - {series: text:ai_revenue_yoy, name: Growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Custom accelerators (XPUs, ~75% of Q4) and AI networking. $22.3B in Q4 FY2026; the Q1 FY2027 guide is $26.0B and the FY2027 framing $125B. Lue's tripwire: AI revenue below the quarterly guide two quarters running."
+      how: ["The figure in the CEO quote of each earnings release (8-K Ex. 99.1), from Q1 FY2025; guidance sentences are not read.", "Not tagged in XBRL and not in the 10-Q. Q2 FY2025 is 'over $4.4 billion'; Q4 FY2025 gives growth (74%) without the dollar figure."]
+  - id: rpo
+    title: Remaining performance obligations
+    sub: "Contracted revenue not yet recognized, at each quarter end (10-Q / 10-K)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: kpi:rpo, name: RPO, kind: bar, color: accent}
+    explain:
+      text: "The jump in Q2 FY2026 ($45B to $165B) is a long-term custom AI accelerator contract; about a quarter of the $179B at Q3 is due within 12 months. Most of it is years out, so it shows commitment, not next year's revenue."
+      how: "RevenueRemainingPerformanceObligation as filed (10-Q / 10-K XBRL), from Q2 FY2021."
+  - id: revenue_type
+    title: Products vs subscriptions and services
+    sub: "Revenue by type (bars) and subscriptions and services as a share of revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:product_revenue, name: Products, kind: bar, color: accent}
+      - {series: kpi:subscription_revenue, name: Subscriptions and services, kind: bar, color: teal}
+      - {ratio: [kpi:subscription_revenue, core:revenue], scale: 100, name: Recurring share, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The recurring part: software subscriptions and support. It rose with CA, Symantec and VMware, and now falls as a share because chip revenue grows faster."
+      how: "Revenue disaggregated by type as filed (revenue note, 10-Q / 10-K XBRL); share = subscriptions and services ÷ total revenue."
+  - id: working_capital
+    title: Receivables and inventory
+    sub: "Accounts receivable and inventory at quarter end (bars) and revenue (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:receivables, name: Receivables, kind: bar, color: accent}
+      - {series: kpi:inventory, name: Inventory, kind: bar, color: grey}
+      - {series: core:revenue, name: Revenue (quarter), kind: line, color: orange}
+    explain:
+      text: "The report's bomb checklist: in FY2026 receivables rose 179% and inventory 153% against revenue +97% (DSO 36 to 51 days). Balances growing faster than sales for long would mean cash lagging profit."
+      how: "AccountsReceivableNetCurrent and InventoryNet as filed (balance sheet, 10-Q / 10-K XBRL); revenue as reported for the quarter."
+  - id: sbc_fcf
+    title: Stock pay vs free cash flow
+    sub: "SBC (bars), free cash flow (line) and SBC as a share of FCF (line, right); red: the 15% screen."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 15, axis: y2, color: red}]
+    traces:
+      - {series: core:sbc, name: SBC, kind: bar, color: grey}
+      - {series: core:fcf, name: FCF, kind: line, color: accent}
+      - {ratio: [core:sbc, core:fcf], scale: 100, name: SBC / FCF, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The report's Layer 2 check: SBC under 15% of FCF. FY2026 was 18.4% (FY2025 28.1%); it passes on forecast FCF."
+      how: "SBC and FCF (operating cash flow − capex) as reported, per quarter."
+  - id: capital_return
+    title: Dividends and buybacks
+    sub: "Dividends and buybacks paid (bars) and free cash flow (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: core:dividends, name: Dividends, kind: bar, color: accent}
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: teal}
+      - {series: core:fcf, name: FCF, kind: line, color: orange}
+    explain:
+      text: "Broadcom pays out about half of FCF as dividends ($0.72 a quarter from Dec 2026) and buys back stock with part of the rest; a $20B buyback runs to Dec 2027. After big deals (VMware) cash went to debt first."
+      how: "Dividends to common holders and share repurchases as filed (cash flow statement, 10-Q / 10-K XBRL)."
+
+glossary: {}

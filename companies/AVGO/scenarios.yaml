@@ -1,0 +1,79 @@
+# Phase 4 valuation inputs (judgment), from Lue's AVGO Phases 1-4 + 3.5 run (Dec 11, 2026,
+# after the Q4 FY2026 print, at the Dec 10 close $322.66). Fields as in
+# companies/NFLX/scenarios.yaml.
+#
+# Checked Dec 12 against the filings (Q4 FY2026 8-K 0001730168-26-000089 Ex. 99.1): FY2026
+# revenue $106,531M, GAAP net income $45,466M, GAAP diluted EPS $9.31, non-GAAP net income
+# $57,903M and EPS $11.72 on 4,941M non-GAAP diluted shares (4,883M GAAP), amortization
+# $7,948M, SBC $8,328M, operating cash flow $47,239M, FCF $45,281M; Q4 AI semiconductor revenue
+# $22.3B; Q1 FY2027 guide revenue ~$38.7B, AI $26.0B; dividend $0.72 a quarter. All = the
+# report. The report's "Other, net (140) [derived residual]" is two filed lines: the excise
+# tax benefit (315) and Q4's investment losses 173 (adjustments.yaml).
+#
+# Price: the report's $322.66 was the Dec 10 close. Broadcom rose 8.7% on Dec 11 to $350.80
+# (below). At $350.80 every return in the report is lower; the engine recomputes them.
+#
+# Owner EPS here is the terminal's (decision 100): GAAP EPS plus after-tax amortization, less
+# the after-tax one-offs in adjustments.yaml; SBC stays an expense. FY2026 about $10.75
+# [derived: ($45,466M + $337M one-offs + $7,948M x 0.84) / 4,883M]. The report's base, $10.30
+# = non-GAAP EPS $11.72 - after-tax SBC $1.42, differs for two reasons: non-GAAP EPS uses
+# 4,941M shares (it drops SBC's dilution) where GAAP uses 4,883M, and Broadcom's non-GAAP tax
+# line ($4,240M) is $1.57B more than 16% of the added-back items. Its FY2027-FY2031 cases grow
+# from its own basis; they are entered as written [L], not rescaled (decision 94); Lue to say
+# whether to re-run them on the terminal's basis (05).
+#
+# Exit multiple: the report does not use the 10-year median (roll-up history, VMware, the
+# zero-rate era, then a business change to AI semis; Oct 28 amendment) and takes 20x / 22x /
+# 25x with 22x as base, 25x upside only. Framework question F2: if the pre-AI history counts,
+# the median owner multiple was probably high teens [est, not pulled], 18x in the report's
+# grid. So own_history_cap stays null until Lue answers F2 (05).
+#
+# Weights: the report's weighted case is 25/50/25 bear/base/bull; guide-miss is a test path
+# shown beside them (probability 0 so the weighted return is still computed).
+as_of: 2026-12-11
+entry_price: 350.80           # [cf] Dec 11, 2026 close, up 8.7% (Nasdaq.com / Motley Fool market recap, Dec 11, 2026); check against the Tiingo close in terminal.db after `terminal run AVGO`
+treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.01%, Dec 4 close)
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 10.75            # [derived] FY2026 (TTM to 2026Q4) owner EPS on the terminal's definition; replace with the engine's figure after `terminal run AVGO`
+  dividend_payout: 0.27       # [filed/derived] $0.72 a quarter (raised 11%, Dec 9, 2026) x 4 = $2.88 / $10.75 (TSM precedent: the latest declared dividend)
+  source: "[derived] 8-K Ex. 99.1 0001730168-26-000089 (Q4 FY2026) and adjustments.yaml; the report's base is $10.30 (non-GAAP less after-tax SBC)"
+rules:
+  exit_multiples: [18, 20, 22, 25]
+  own_history_cap: null       # the report declines the median (F2); high teens [est] if the pre-AI history counts
+  dead_anchor_cap: null       # growth accelerated through FY2026: two decelerating quarters needed for the 20x cap
+  re_rating_test: 20          # the report's stress multiple ("22x -> 20x: base return 22.1% -> 19.8%")
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 22]
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.50
+    exit_multiple: 22          # [L] the report's base
+    fy_end_owner_eps: 38.54    # [L] AI revenue $125B FY27 -> $286B FY31, software +12% then +5-8%, semis op margin 61% -> 58%, tax 16%
+    source: "[L] AVGO Phases 1-4, Dec 11, 2026, 2.5 scenarios: FY2027 $18.06, FY2028 $28.07, FY2031 $38.54 (CAGR FY28-31 11.1%), from $10.30"
+  - id: bear
+    label: Bear
+    probability: 0.25
+    exit_multiple: 22
+    fy_end_owner_eps: 19.63    # [L] AI revenue 115, 165, 150, 150, 158 ($B), semis op margin 60% -> 54%, tax 17%
+    source: "[L] AVGO Phases 1-4, Dec 11, 2026, 2.5: FY2027 $16.45, FY2028 $20.57, FY2031 $19.63"
+  - id: bull
+    label: Bull
+    probability: 0.25
+    exit_multiple: 22
+    fy_end_owner_eps: 50.57    # [L] AI revenue 130 -> 350 ($B), software +8-13%, semis margin 61% flat
+    source: "[L] AVGO Phases 1-4, Dec 11, 2026, 2.5: FY2027 $18.68, FY2028 $31.49, FY2031 $50.57"
+  - id: guide_miss
+    label: Guide miss
+    probability: 0.0           # a test path, not in the report's 25/50/25 weights
+    exit_multiple: 22
+    fy_end_owner_eps: 30.37    # [L] FY2028 AI revenue ~$180B (not ~$230B), then slow growth
+    source: "[L] AVGO Phases 1-4, Dec 11, 2026, 2.5: FY2027 $18.06, FY2028 $23.97, FY2031 $30.37"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_20, label: "EPS -20%", eps_change: -0.20}
+stress_multiples: [20, 22]

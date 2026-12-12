@@ -1,0 +1,84 @@
+ticker: AVGO
+name: Broadcom Inc.
+cik: "0001730168"
+fiscal_year_end: "11-01"   # [filed] SEC submissions index (1101); 52/53-week year ending the Sunday closest to Oct 31 (FY2026 ended Nov 1, 2026)
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, AVGO Phases 1-4 + 3.5 report, Dec 11 2026 ("Tier 2 (strong but conditional)")
+correlation_group: ai-capex-megacaps   # [L] same report places it in the AI-capex group as a supplier; whether the documented ~20% exception covers a supplier is Lue's call (05)
+coverage_start: 2017Q1   # no golden window: the rules check the whole history
+history_start: 2017        # fiscal years built. Broadcom Inc. (CIK 0001730168) files from FY2018; its 10-Ks and 10-Qs carry FY2017 as comparatives. FY2016 is only under Broadcom Limited (CIK 0001649338), which the terminal does not read.
+
+# Ten-for-one forward split, completed July 12, 2024; trading split-adjusted from July 15.
+splits:
+  - ratio: 10
+    effective: 2024-07-12
+    source: "[filed] Q3 FY2024 earnings release, 8-K 0001730168-24-000095 Ex. 99.1: 'On July 12, 2024, the Company completed a ten-for-one forward stock split'; XBRL StockholdersEquityNoteStockSplitConversionRatio1 = 10 (2024-07-12)"
+
+concept_overrides:
+  # Net income: NetIncomeLoss through FY2024, ProfitLoss from the FY2025 10-Qs (the FY2024
+  # 10-K 0001730168-24-000139 tags FY2024 $5,895M under both). ProfitLoss also includes the
+  # LP units' noncontrolling interest to Q2 FY2018 (FY2018 $12,610M vs $12,259M to
+  # shareholders), so NetIncomeLoss comes first.
+  net_income: ["NetIncomeLoss", "ProfitLoss"]
+  # Equity: StockholdersEquity through Nov 3, 2019; then only the total including the
+  # (by then nil) noncontrolling interest.
+  stockholders_equity: ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
+  # Shares bought back: StockRepurchasedAndRetiredDuringPeriodShares, May 2018 onward (no
+  # TreasuryStockSharesAcquired; Broadcom retires what it buys).
+  buyback_shares: ["StockRepurchasedAndRetiredDuringPeriodShares"]
+  # Dividends to common holders: PaymentsOfDividends also carried the 8.00% mandatory
+  # convertible preferred dividends (Sept 2019 to Sept 2022; FY2020 $5,534M vs $5,235M to
+  # common, FY2020 10-K).
+  dividends: ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"]
+  # Current debt: DebtCurrent (commercial paper plus the current portion of term debt) from
+  # Nov 2024; before that only LongTermDebtCurrent. No ShortTermBorrowings tag.
+  short_term_debt: ["DebtCurrent", "LongTermDebtCurrent"]
+
+fact_exclusions: []
+
+# Broadcom files every dollar figure in whole millions, so YTD differences and quarter sums
+# can miss by $1M (META precedent, decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole millions: all 807 USD facts in the Q3 FY2026 10-Q instance (0001730168-26-000080) are whole millions [filed]"
+
+# Acquisitions large enough to break the history (8-K Item 2.01 filing dates).
+bases:
+  acquisitions:
+    - id: brocade
+      label: "Brocade acquired"
+      closed: 2017-11-17
+      source: "Broadcom Limited 8-K 0001193125-17-347059 (CIK 0001649338), Item 2.01, Nov 17 2017"
+    - id: ca
+      label: "CA Technologies acquired"
+      closed: 2018-11-05
+      source: "8-K 0001193125-18-317917, Item 2.01, Nov 5 2018"
+    - id: symantec_enterprise
+      label: "Symantec Enterprise Security acquired"
+      closed: 2019-11-04
+      source: "8-K 0001193125-19-282605, Item 2.01, Nov 4 2019"
+    - id: vmware
+      label: "VMware acquired"
+      closed: 2023-11-22
+      source: "8-K 0001140361-23-054354, Item 2.01, Nov 22 2023"
+
+# The tax rate Broadcom's non-GAAP results apply, per fiscal year: the non-GAAP provision /
+# non-GAAP pre-tax income in that year's Q4 release (fiscal-year column) [derived from filed
+# figures]. Used for the after-tax amortization (owner_eps_full) and the one-offs.
+non_gaap_tax_rates:
+  2017: {rate: 0.045, source: "8-K 0001193125-17-362829 Ex. 99.1 (Dec 6, 2017), FY2017: non-GAAP provision $342M / pre-tax $7,597M = 4.5%"}
+  2018: {rate: 0.058, source: "8-K 0001193125-18-343743 Ex. 99.1 (Dec 6, 2018), FY2018: $578M / $9,969M = 5.8%"}
+  2019: {rate: 0.11, source: "8-K 0001193125-19-312797 Ex. 99.1 (Dec 12, 2019), FY2019: $1,168M / $10,620M = 11.0%"}
+  2020: {rate: 0.12, source: "8-K 0001730168-20-000201 Ex. 99.1 (Dec 10, 2020), FY2020: $1,363M / $11,356M = 12.0%"}
+  2021: {rate: 0.12, source: "8-K 0001730168-21-000148 Ex. 99.1 (Dec 9, 2021), FY2021: $1,715M / $14,293M = 12.0%"}
+  2022: {rate: 0.12, source: "8-K 0001730168-22-000110 Ex. 99.1 (Dec 8, 2022), FY2022: $2,253M / $18,779M = 12.0%"}
+  2023: {rate: 0.125, source: "8-K 0001730168-23-000093 Ex. 99.1 (Dec 7, 2023), FY2023: $2,625M / $21,003M = 12.5%"}
+  2024: {rate: 0.1325, source: "8-K 0001730168-24-000125 Ex. 99.1 (Dec 12, 2024), FY2024: $3,625M / $27,358M = 13.25%"}
+  2025: {rate: 0.14, source: "8-K 0001730168-25-000116 Ex. 99.1 (Dec 11, 2025), FY2025: $5,491M / $39,219M = 14.0%"}
+  2026: {rate: 0.16, source: "8-K 0001730168-26-000089 Ex. 99.1 (Dec 9, 2026), FY2026: $11,029M / $68,932M = 16.0% (the Q1 FY2027 guide also says 16%)"}
+
+kpis: []
+
+profile: {}
