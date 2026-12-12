@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM revenue by region, every quarter (`v0.6`, main fast-forwarded)
+
+- Asked (Lue, "Add the chart", after the Qualtrim comparison listed Q4 geography as missing).
+- Done: typed the Net Revenue by Geography table of 12 TSMC quarterly management reports
+  (1Q and 3Q, 2021-2026; current and previous-quarter columns) into
+  `companies/TSM/manual_kpis.yaml` as `region_*` (stated, whole percent, 115 values); new
+  chart `report_regions` (stacked bars) after `customer_regions`. Year-ago columns
+  cross-checked (11 quarters agree); test: tests/test_tsm_mix.py (each quarter 99-101).
+  DATA_NOTES (Foreign filers). Also `ruff format` on one line of tests/test_phase3.py.
+- Left: the headquarters chart (`customer_regions`) still has no fourth quarters (the 20-F
+  revenue note, 05).
+
 ## 2026-12-12: GOOGL deploy checks (`v0.6`, main fast-forwarded)
 
 - Asked (Lue, "how to fix them?", the nightly deploy's 7 GOOGL fails, run 48943356979).

@@ -6,7 +6,8 @@
 #   the quarter's average NT$ rate (decision 109);
 # - manual: the revenue mix in manual_kpis.yaml, typed from the revenue note of TSMC's reviewed
 #   quarterly statements (Q1-Q3, exact) and, for fourth quarters, the management reports'
-#   rounded percentages (the 20-F's revenue note is not read yet, 05).
+#   rounded percentages (the 20-F's revenue note is not read yet, 05); and revenue by region
+#   as the management reports state it, every quarter (rounded to whole percent).
 # Shares are computed in NT$, so they carry no exchange-rate effect.
 # Proposed and built Dec 12, 2026 (Lue asked for all charts for the earlier companies). Not
 # yet built: wafer shipments, the US$ revenue guide vs actual, monthly revenue and the top-10
@@ -62,6 +63,20 @@ charts:
     explain:
       text: "Who buys: mostly US chip designers (Nvidia, Apple, AMD, Broadcom, Qualcomm). China's share shows the effect of US export controls. It is where the customer is headquartered, not where the chips are shipped."
       how: ["Revenue by geography ÷ net revenue, from the revenue note of the reviewed quarterly statements (Q1-Q3).", "Fourth quarters are blank: the management report uses different regions (North America, Asia Pacific), so the two are not mixed."]
+  - id: report_regions
+    title: Revenue by region
+    sub: "Share of net revenue by region, as TSMC's quarterly report states it (bars, stacked); every quarter."
+    y: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:region_north_america, name: North America, kind: bar, color: accent}
+      - {series: manual:region_asia_pacific, name: Asia Pacific, kind: bar, color: teal}
+      - {series: manual:region_china, name: China, kind: bar, color: red}
+      - {series: manual:region_japan, name: Japan, kind: bar, color: violet}
+      - {series: manual:region_emea, name: Europe, Middle East and Africa, kind: bar, color: green}
+    explain:
+      text: "The same question as the chart above, in the regions TSMC uses when it reports each quarter, so fourth quarters are included. North America went from about two thirds of revenue in 2021 to almost four fifths in 2026; China fell from 16% in Q2 2024 to 5%."
+      how: ["The Net Revenue by Geography table of TSMC's quarterly management reports, which rounds to whole percent, so a quarter can add to 99 or 101 (all of these add to 100).", "The report calls them customers based in each region; it has no Taiwan line, so the five regions do not line up with the headquarters split above."]
   - id: revenue_margins
     title: Revenue and margins
     sub: "Revenue in US$ (bars); gross and operating margin (lines, right)."

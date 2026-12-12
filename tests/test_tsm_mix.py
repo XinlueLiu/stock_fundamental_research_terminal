@@ -61,6 +61,24 @@ def test_fourth_quarters_are_marked_as_rounded_with_how_to_settle():
             assert BY[p][m]["status"] == "stated" and BY[p][m].get("settle")
 
 
+REGIONS = [
+    "region_north_america",
+    "region_asia_pacific",
+    "region_china",
+    "region_japan",
+    "region_emea",
+]
+
+
+@pytest.mark.parametrize("period", QUARTERS)
+def test_report_regions_every_quarter_add_to_100(period):
+    got = BY[period]
+    assert set(REGIONS) <= set(got), f"{period}: missing {set(REGIONS) - set(got)}"
+    # whole percents TSMC rounded: a quarter may add to 99-101
+    assert sum(got[m]["value"] for m in REGIONS) == pytest.approx(100, abs=1)
+    assert {got[m]["status"] for m in REGIONS} == {"stated"}
+
+
 def test_every_chart_series_has_values():
     cfg = load_config(DIR)
     assert cfg is not None and cfg.charts

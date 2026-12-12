@@ -253,7 +253,7 @@ def test_eps_rebuilds_divide_what_is_left_for_common_stockholders(tmp_path):
                 (m, fp, s, e, v, st, refs),
             )
     conn.execute(
-        "INSERT INTO facts (ticker, taxonomy, concept, unit, start, \"end\", value, form, "
+        'INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form, '
         "accession, filed, is_original, is_latest) VALUES ('G', 'us-gaap', ?, 'USD', "
         "'2026-07-01', '2026-09-30', 26170e6, '10-Q', 'a', '2026-10-30', 1, 1)",
         (rules.EPS_NUMERATOR,),

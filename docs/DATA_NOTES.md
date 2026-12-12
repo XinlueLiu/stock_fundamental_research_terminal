@@ -62,6 +62,13 @@ section.
   match every quarter (within rounding). Qualtrim has SBC (~US$5-14M a quarter, which we
   leave untyped), Q4 geography in the management report's regions, and platform revenue
   in NT$ amounts. No crosscheck file: `verify` would compare its flat-rate US$ figures.
+- Revenue by region (chart `report_regions`, typed 2026-12-12): the Net Revenue by Geography
+  table of TSMC's quarterly management reports (North America, Asia Pacific, China, Japan,
+  EMEA; "customers based in" each), whole percents, every quarter 2021Q1-2026Q3 from the 1Q
+  and 3Q reports' current and previous-quarter columns. The 11 quarters that also appear in a
+  year-ago column agree with it; every quarter adds to 100. Kept apart from the revenue
+  note's headquarters split (`geo_*`, Q1-Q3 only): the report has no Taiwan line, so the
+  regions do not line up. 2026Q3 matches Qualtrim (79/10/5/3/3).
 
 ## Prices and Treasury
 
