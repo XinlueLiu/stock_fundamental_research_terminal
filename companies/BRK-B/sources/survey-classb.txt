@@ -1,0 +1,33 @@
+brka:NumberOfSharesExchangedToAcquireNoncontrollingInterest  ConsolidatedEntitiesAxis=ParentCompanyMember | BusinessAcquisitionAxis periods   1 quarters   0 2024-10-31..2024-10-31 latest 923,123
+us-gaap:EarningsPerShareBasic                                RestatementAxis=RestatementAdjustmentMember | StatementClassOfStockAxi periods   5 quarters   3 2022-03-31..2022-09-30 latest 0.07
+us-gaap:EarningsPerShareBasic                                RestatementAxis=ScenarioPreviouslyReportedMember | StatementClassOfSto periods   5 quarters   3 2022-03-31..2022-09-30 latest -18.58
+brka:NumberOfSharesExchangedToAcquireNoncontrollingInterest  BusinessAcquisitionAxis=BerkshireHathawayEnergyCompanyAcquisitionMembe periods   2 quarters   0 2024-09-30..2024-10-31 latest 2,291,631
+brka:ValueOfSharesExchangedToAcquireNoncontrollingInterest   BusinessAcquisitionAxis=BerkshireHathawayEnergyCompanyAcquisitionMembe periods   2 quarters   0 2024-09-30..2024-10-31 latest 1,045,000,000
+brka:NumberOfSharesExchangedToAcquireNoncontrollingInterest  BusinessAcquisitionAxis=BerkshireHathawayEnergyCompanyMember | Stateme periods   1 quarters   0 2024-10-31..2024-10-31 latest 2,291,631
+brka:ValueOfSharesExchangedToAcquireNoncontrollingInterest   BusinessAcquisitionAxis=BerkshireHathawayEnergyCompanyMember | Stateme periods   1 quarters   0 2024-10-31..2024-10-31 latest 1,045,000,000
+us-gaap:TreasuryStockSharesAcquired                          BusinessAcquisitionAxis=WplgIncMember | StatementClassOfStockAxis=Comm periods   2 quarters   0 2014-06-30..2014-12-31 latest 1,278
+us-gaap:EarningsPerShareBasic                                StatementClassOfStockAxis=EquivalentClassBMember                       periods  61 quarters  30 2015-12-31..2026-09-30 latest 26.92
+us-gaap:WeightedAverageNumberOfSharesOutstandingBasic        StatementClassOfStockAxis=EquivalentClassBMember                       periods  59 quarters  29 2015-12-31..2026-09-30 latest 2,150,404,500
+brka:CommonStockVotingRightsNumberSharesPerClassOfStock      StatementClassOfStockAxis=CommonClassBMember                           periods  40 quarters   0 2016-12-31..2026-09-30 latest 0.0001
+brka:ConversionOfSharesFromOneClassToAnotherAndExercisesByAc StatementClassOfStockAxis=CommonClassBMember                           periods  12 quarters   3 2014-12-31..2019-03-31 latest 6,616,673
+brka:ConversionOfSharesFromOneClassToAnotherAndExercisesOfRe StatementClassOfStockAxis=CommonClassBMember                           periods   6 quarters   0 2017-12-31..2020-12-31 latest 61,176,000
+brka:ConversionOfSharesFromOneClassToAnotherClassOfStock     StatementClassOfStockAxis=CommonClassBMember                           periods   3 quarters   1 2020-03-31..2020-09-30 latest 59,541,000
+brka:ConversionOfSharesFromOneClassToAnotherClassOfStockIssu StatementClassOfStockAxis=CommonClassBMember                           periods   1 quarters   1 2021-03-31..2021-03-31 latest 1,344,000
+brka:ConversionOfSharesFromOneClassToAnotherClassOfStockOuts StatementClassOfStockAxis=CommonClassBMember                           periods   1 quarters   1 2021-03-31..2021-03-31 latest 1,344,000
+brka:DistributionRightsComparedToClassACommonShares          StatementClassOfStockAxis=CommonClassBMember                           periods   7 quarters   2 2016-12-31..2018-06-30 latest 0.000667
+brka:EconomicEquivalentPercentageOfClassBCommonShareToClassA StatementClassOfStockAxis=CommonClassBMember                           periods   5 quarters   1 2018-09-30..2019-09-30 latest 0.000667
+brka:NumberOfSharesObtainableFromConvertingOneShareFromOneCl StatementClassOfStockAxis=CommonClassBMember                           periods  40 quarters   0 2016-12-31..2026-09-30 latest 1,500
+dei:EntityCommonStockSharesOutstanding                       StatementClassOfStockAxis=CommonClassBMember                           periods  40 quarters   0 2017-02-16..2026-10-28 latest 1,403,805,594
+us-gaap:CommonStockParOrStatedValuePerShare                  StatementClassOfStockAxis=CommonClassBMember                           periods  40 quarters   0 2016-12-31..2026-09-30 latest 0.0033
+us-gaap:CommonStockSharesAuthorized                          StatementClassOfStockAxis=CommonClassBMember                           periods  40 quarters   0 2016-12-31..2026-09-30 latest 3,225,000,000
+us-gaap:CommonStockSharesIssued                              StatementClassOfStockAxis=CommonClassBMember                           periods  43 quarters   0 2013-12-31..2026-09-30 latest 1,642,687,852
+us-gaap:CommonStockSharesOutstanding                         StatementClassOfStockAxis=CommonClassBMember                           periods  43 quarters   0 2013-12-31..2026-09-30 latest 1,405,974,025
+us-gaap:ConversionOfStockSharesConverted1                    StatementClassOfStockAxis=CommonClassBMember                           periods  21 quarters   5 2020-12-31..2026-09-30 latest 43,806,000
+us-gaap:ConversionOfStockSharesIssued1                       StatementClassOfStockAxis=CommonClassBMember                           periods  23 quarters   5 2020-12-31..2026-09-30 latest 43,806,000
+us-gaap:EarningsPerShareBasic                                StatementClassOfStockAxis=CommonClassBMember                           periods   3 quarters   0 2014-12-31..2016-12-31 latest 9.76
+us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued   StatementClassOfStockAxis=CommonClassBMember                           periods   2 quarters   0 2024-09-30..2024-12-31 latest 2,291,631
+us-gaap:TreasuryStockCommonShares                            StatementClassOfStockAxis=CommonClassBMember                           periods  17 quarters   0 2020-12-31..2026-09-30 latest 236,713,827
+us-gaap:TreasuryStockShares                                  StatementClassOfStockAxis=CommonClassBMember                           periods  29 quarters   0 2013-12-31..2023-03-31 latest 214,432,140
+us-gaap:TreasuryStockSharesAcquired                          StatementClassOfStockAxis=CommonClassBMember                           periods  26 quarters   6 2014-12-31..2026-09-30 latest 21,414,614
+us-gaap:WeightedAverageNumberOfSharesOutstandingBasic        StatementClassOfStockAxis=CommonClassBMember                           periods   4 quarters   2 2017-09-30..2018-09-30 latest 1,360,940,890
+32 concept/dimension combinations in 40 filings.
