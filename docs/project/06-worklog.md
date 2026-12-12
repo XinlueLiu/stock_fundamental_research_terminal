@@ -3,16 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
-## 2026-12-12: TSM insider prices per ADR (`v0.6`)
+## 2026-12-12: TSM insider prices per ADR, 2021-2024 lines (`v0.6`)
 
 - Asked (Lue's flag list after the 2025 year was typed): 20 `insider_price` flags, each
   "Form 4 price 70.14 vs close ~340".
 - Done: TSMC's insiders report ordinary shares, the close is per ADR; the check now
   compares the price times `adr_ratio` unless the line's security is the depositary share
   (`checks/breadth_checks.py`). Tests: tests/test_insider_adr.py.
-- Left: the 8 `quarter_sum` flags a year for 2021-2024 (a 20-F year line companyfacts does
-  not carry, so its Q4 is blank) and 34 restatement flags from accession
-  0001193125-21-301021 (a 2021 filing repeating the first half): waiting on Lue's query.
+- Then (Lue's query): the 8 `quarter_sum` flags a year for 2021-2024 were sbc, depreciation,
+  buybacks, marketing, g_and_a, depreciation_amortization, fcf_ex_sbc and ebitda: the 20-F
+  years in companyfacts lack those lines, so Q4 was blank. Typed as partial 20-F years
+  (marketing, G&A, depreciation, amortization, treasury purchases) from TSMC's 2022Q4 and
+  2024Q4 consolidated statements; sbc stays untyped (and so fcf_ex_sbc). Tests check each
+  year is at least the nine months.
+- Restatement flags from accession 0001193125-21-301021 (a 6-K of 2021-10-18 with XBRL):
+  first-half 2021 restated by TSMC (income tax NT$2.94B lower, profit NT$2.93B higher,
+  current liabilities NT$11.8B higher, equity NT$11.9B lower, EPS 10.57 -> 10.68); the
+  rest is that filing rounding to NT$0.1M. The latest is used; no change.
 
 ## 2026-12-12: TSM 2025 year typed (`v0.6`)
 

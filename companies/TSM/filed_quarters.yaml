@@ -131,6 +131,20 @@ reports:
       capex: 603639699
       dividends_paid: 194477853
       treasury_purchase: 0
+  - period: 2021FY
+    form: 20-F
+    end: 2021-12-31
+    filed: 2022-02-15
+    source: https://www.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q4%20Consolidated%20Financial%20Statements_E.pdf
+    annual_note: >-
+      only the lines companyfacts lacks for 2021 (the 20-F's other lines are in SEC XBRL),
+      from TSMC's 2022Q4 consolidated statements, prior-year column
+    year_to_date:
+      marketing: 7558591
+      ga: 36929588
+      depreciation: 414187700
+      amortization: 8207169
+      treasury_purchase: 0
   - period: 2022Q1
     end: 2022-03-31
     filed: 2022-05-15
@@ -251,6 +265,20 @@ reports:
       capex: 745827757
       dividends_paid: 213925639
       treasury_purchase: 871566
+  - period: 2022FY
+    form: 20-F
+    end: 2022-12-31
+    filed: 2023-02-15
+    source: https://www.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q4%20Consolidated%20Financial%20Statements_E.pdf
+    annual_note: >-
+      only the lines companyfacts lacks for 2022 (the 20-F's other lines are in SEC XBRL),
+      from TSMC's 2022Q4 consolidated statements, current-year column
+    year_to_date:
+      marketing: 9920446
+      ga: 53524898
+      depreciation: 428498179
+      amortization: 8756094
+      treasury_purchase: 871566
   - period: 2023Q1
     end: 2023-03-31
     filed: 2023-05-15
@@ -370,6 +398,20 @@ reports:
       amortization: 6888324
       capex: 779656605
       dividends_paid: 213925639
+      treasury_purchase: 0
+  - period: 2023FY
+    form: 20-F
+    end: 2023-12-31
+    filed: 2024-02-15
+    source: https://www.sec.gov/Archives/edgar/data/1046179/000104617925000019/tsmc2024q4consolidatedfina.htm
+    annual_note: >-
+      only the lines companyfacts lacks for 2023 (the 20-F's other lines are in SEC XBRL),
+      from TSMC's 2024Q4 consolidated statements, prior-year column
+    year_to_date:
+      marketing: 10590705
+      ga: 60872841
+      depreciation: 522932671
+      amortization: 9258250
       treasury_purchase: 0
   - period: 2024Q1
     end: 2024-03-31
@@ -499,6 +541,20 @@ reports:
       amortization: 6876767
       capex: 594058374
       dividends_paid: 259320708
+      treasury_purchase: 3089177
+  - period: 2024FY
+    form: 20-F
+    end: 2024-12-31
+    filed: 2025-02-15
+    source: https://www.sec.gov/Archives/edgar/data/1046179/000104617925000019/tsmc2024q4consolidatedfina.htm
+    annual_note: >-
+      only the lines companyfacts lacks for 2024 (the 20-F's other lines are in SEC XBRL),
+      from TSMC's 2024Q4 consolidated statements, current-year column
+    year_to_date:
+      marketing: 13143524
+      ga: 83744968
+      depreciation: 653610486
+      amortization: 9186149
       treasury_purchase: 3089177
   - period: 2025Q1
     end: 2025-03-31

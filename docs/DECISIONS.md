@@ -858,7 +858,10 @@ Each entry: the decision, why, and what would change it.
     facts, for a year companyfacts lacks: TSMC's 2025 20-F (Apr 16 2026) reached
     companyfacts with one fact and no 2025 figures, so 2025 is typed from the 2025
     statements (diluted shares from the unconsolidated statements' EPS note). Q4 2025 then
-    comes out as TSMC released it (revenue NT$1,046,090,421K, EPS NT$19.50).
+    comes out as TSMC released it (revenue NT$1,046,090,421K, EPS NT$19.50). The 2021-2024
+    20-F years in companyfacts lack marketing, G&A, depreciation, amortization and treasury
+    purchases; those lines alone are typed as partial 20-F years from TSMC's Q4
+    consolidated statements, so their Q4s build.
 
 111. **Dividends count in every return** (Lue, Dec 12 2026: "Add dividends", after asking
     why TSM's 15% price was $307 against the report's ~$350). Supersedes "no dividends" in

@@ -179,6 +179,17 @@ def test_the_typed_2025_year_gives_the_q4_tsmc_released():
         assert fy[k] >= nine[k], k
 
 
+@pytest.mark.parametrize("year", [2021, 2022, 2023, 2024])
+def test_typed_year_lines_are_at_least_the_nine_months(year):
+    """2021-2024: the lines companyfacts lacks (marketing, G&A, depreciation, amortization,
+    treasury purchases) as the year; each is at least the nine months, Q4 within reason."""
+    fy, nine = YEARS[f"{year}FY"]["year_to_date"], BY[f"{year}Q3"]["year_to_date"]
+    for k, v in fy.items():
+        assert v >= nine.get(k, 0), (year, k)
+        if nine.get(k):
+            assert (v - nine[k]) / (nine[k] / 3) < 2, (year, k)  # Q4 under twice a quarter
+
+
 def test_the_typed_year_is_a_20f_year():
     rows = rows_of({"reports": [YEARS["2025FY"]]}, "TSM", "TWD", "12-31")
     rev = next(r for r in rows if r[2] == "Revenue")
