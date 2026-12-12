@@ -214,6 +214,12 @@ Lue reopens them:
     members and the text patterns, then the dashboard. Qualtrim's FCF leaves
     finance-lease principal in (Meta's own FCF takes it out); 2025Q4 dividends read $1,338M
     on Qualtrim and $1,328M in companyfacts.
+  - Capex vintage (Qualtrim check Dec 12, from Lue's run output): the terminal's 2022Q4 capex
+    $8,798M is the FY2022 total as restated in the FY2024 10-K ($31,186M) less the nine months
+    as first filed ($22,388M), mixing two vintages (first-filed throughout would be $9,043M);
+    2023Q2 is the restated half less the restated Q1. Check after the rerun whether the
+    decumulation should take the year and the nine months from the same filing; 2020Q4 and
+    2023Q4 look the same.
   - Operations charts (built Dec 12 after Lue's OK; loaded and tested on an empty store):
     segments with the Family of Apps margin; Reality Labs loss; advertising revenue and
     growth with Lue's 15% line; ad impressions vs price per ad (release text from Q1 2022,
@@ -242,8 +248,16 @@ Lue reopens them:
     sale, the 6.50% mandatory convertible preferred) are not modelled in the share count.
 - **MA** (added Dec 12, cloud, from Lue's Nov 2026 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac (Dec 12): run 398 pass / 0 fail / 106 flags, verify against Qualtrim
-    2 pass / 79 flags / 0 fail. Check that owner EPS matches MA's adjusted EPS each quarter
-    (e.g. 2026Q3 $5.31, TTM $19.71).
+    2 pass / 79 flags / 0 fail; the Qualtrim file now has 8 series (revenue and net
+    income added Dec 12) and definitions for FCF and EBITDA, so rerun `terminal verify MA`.
+    Check that owner EPS matches MA's adjusted EPS each quarter (e.g. 2026Q3 $5.31, TTM
+    $19.71).
+  - FCF and capitalized software (Lue to decide, Qualtrim check Dec 12): MA's capex in the
+    terminal is property and equipment only, but MA also spends about $150-240M a quarter on
+    capitalized software (PaymentsToAcquireSoftware: 2023Q1-2026Q3 $242M, 153, 130, 192, 221,
+    181, 163, 155, 198, 169, 181, 178, 181, 187, 106), so MA's FCF may be about $0.7B a year
+    higher than a capex-including-software FCF. Qualtrim takes software out in 2018-2022 and
+    2026Q3 only. If Lue wants it out, it is a company.yaml change (a capex sum), then rerun.
   - Owner EPS bridge: the report takes after-tax stock pay ($0.59) off MA's adjusted EPS,
     which already expenses it (a double count, decision 100). Its FY2031 cases ($29.42 /
     $36.90 / $41.97) grow from that $19.80, so each is likely about $1 low [est]. Entered
@@ -339,8 +353,18 @@ Lue reopens them:
     Payments volume is not in XBRL.
   - Entry $429.40 is the Dec 11 close (stockanalysis.com); check against Tiingo after
     `terminal run V`. own_history_cap 31 is the report's ten-year median, not rechecked.
-  - Not done: Qualtrim readings (moved to the check of all companies against Qualtrim);
-    thesis-breakers (they read release figures; after the charts); probabilities (null).
+  - Qualtrim readings stored Dec 12 (`crosscheck/qualtrim-2026-12-12.yaml`, 8 series,
+    FY2016Q1-FY2026Q4, EPS in cents): `terminal verify V` after the run. Expected flags: FCF
+    and FCF ex-SBC 2017Q4-2018Q4 (the FY2019 recast of operating cash flow, a definition),
+    SBC 2023Q2-Q3 (Qualtrim slip). Any other flag needs a look.
+  - Not done: thesis-breakers (they read release figures; after the charts); probabilities (null).
+- **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
+  and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
+  2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /
+  5,899, in the published Dec 11 data) and 2016Q4 (Qualtrim 3,693, terminal 0): check which
+  quarter the filings put the $400M in. AAPL FCF 2016Q3-Q4 and 2017Q3-Q4 and dividends
+  FY2016-2017Q2 differ (re-filed facts, decision 112); look on the next AAPL run. Run
+  `terminal verify` for every ticker on the Mac (the cloud cannot build the data).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

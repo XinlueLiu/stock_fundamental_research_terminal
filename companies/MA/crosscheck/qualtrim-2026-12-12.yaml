@@ -7,7 +7,7 @@
 #
 # Checked by hand against the earnings releases (8-K Ex. 99.1, 2016Q1-2026Q3): Qualtrim's
 # quarterly revenue, net income and diluted EPS match every quarter. Revenue and net income
-# were compared, not stored here; the EPS series is. Qualtrim's EPS is GAAP, so the litigation
+# were first compared by hand and are now stored too (Dec 12). Qualtrim's EPS is GAAP, so the litigation
 # and equity-investment quarters (adjustments.yaml) differ from MA's adjusted EPS.
 #
 # Operating readings (not stored as series; they go with the Operations charts, which wait for
@@ -29,6 +29,16 @@ source: Qualtrim Insights, https://www.qualtrim.com/app/insights/MA
 read_on: 2026-12-12
 display_decimals: 0
 series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    note: "Net revenue; matches the releases every quarter (added Dec 12)."
+    values: {2016Q1: 2446, 2016Q2: 2694, 2016Q3: 2880, 2016Q4: 2756, 2017Q1: 2734, 2017Q2: 3053, 2017Q3: 3398, 2017Q4: 3312, 2018Q1: 3580, 2018Q2: 3665, 2018Q3: 3898, 2018Q4: 3807, 2019Q1: 3889, 2019Q2: 4113, 2019Q3: 4467, 2019Q4: 4414, 2020Q1: 4009, 2020Q2: 3335, 2020Q3: 3837, 2020Q4: 4120, 2021Q1: 4155, 2021Q2: 4528, 2021Q3: 4985, 2021Q4: 5216, 2022Q1: 5167, 2022Q2: 5497, 2022Q3: 5756, 2022Q4: 5817, 2023Q1: 5748, 2023Q2: 6269, 2023Q3: 6533, 2023Q4: 6548, 2024Q1: 6348, 2024Q2: 6961, 2024Q3: 7369, 2024Q4: 7489, 2025Q1: 7250, 2025Q2: 8133, 2025Q3: 8602, 2025Q4: 8806, 2026Q1: 8398, 2026Q2: 9277, 2026Q3: 9807}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    note: "GAAP net income; matches the releases every quarter (added Dec 12)."
+    values: {2016Q1: 959, 2016Q2: 983, 2016Q3: 1184, 2016Q4: 933, 2017Q1: 1081, 2017Q2: 1177, 2017Q3: 1430, 2017Q4: 227, 2018Q1: 1492, 2018Q2: 1569, 2018Q3: 1899, 2018Q4: 899, 2019Q1: 1862, 2019Q2: 2048, 2019Q3: 2108, 2019Q4: 2100, 2020Q1: 1693, 2020Q2: 1420, 2020Q3: 1513, 2020Q4: 1785, 2021Q1: 1828, 2021Q2: 2066, 2021Q3: 2414, 2021Q4: 2379, 2022Q1: 2631, 2022Q2: 2275, 2022Q3: 2499, 2022Q4: 2525, 2023Q1: 2361, 2023Q2: 2845, 2023Q3: 3198, 2023Q4: 2791, 2024Q1: 3011, 2024Q2: 3258, 2024Q3: 3263, 2024Q4: 3342, 2025Q1: 3280, 2025Q2: 3701, 2025Q3: 3927, 2025Q4: 4060, 2026Q1: 3882, 2026Q2: 4388, 2026Q3: 4628}
   eps_diluted:
     ours: quarters.eps_diluted
     scale: 1
@@ -37,11 +47,12 @@ series:
   sbc:
     ours: quarters.sbc
     scale: 1e6
-    note: "Share-based compensation from the cash flow statement (quarters derived from YTD)."
+    note: "Share-based compensation from the cash flow statement (quarters derived from YTD). 2016Q1-Q3: Qualtrim 10/31/25 against 32/42/36 from the 10-Qs, likely a Qualtrim data error."
     values: {2016Q1: 10, 2016Q2: 31, 2016Q3: 25, 2016Q4: 35, 2017Q1: 39, 2017Q2: 49, 2017Q3: 49, 2017Q4: 39, 2018Q1: 43, 2018Q2: 55, 2018Q3: 55, 2018Q4: 43, 2019Q1: 57, 2019Q2: 73, 2019Q3: 77, 2019Q4: 43, 2020Q1: 52, 2020Q2: 75, 2020Q3: 75, 2020Q4: 52, 2021Q1: 65, 2021Q2: 87, 2021Q3: 89, 2021Q4: 32, 2022Q1: 74, 2022Q2: 101, 2022Q3: 98, 2022Q4: 22, 2023Q1: 108, 2023Q2: 135, 2023Q3: 131, 2023Q4: 86, 2024Q1: 108, 2024Q2: 155, 2024Q3: 155, 2024Q4: 108, 2025Q1: 129, 2025Q2: 179, 2025Q3: 177, 2025Q4: 112, 2026Q1: 136, 2026Q2: 190, 2026Q3: 199}
   fcf:
     ours: quarters.fcf
     scale: 1e6
+    definition: "Qualtrim's capex also takes out capitalized software (PaymentsToAcquireSoftware) in 2018-2022 and 2026Q3 (e.g. 2022Q1-Q4 $148/132/166/209M; 2026Q3 $106M), so its FCF is lower there; 2016-2017 differ by other amounts. The terminal's MA capex is property and equipment only, while MA spends about $150-240M a quarter on software (open item: Lue to decide whether FCF should take it out)."
     values: {2016Q1: 933, 2016Q2: 953, 2016Q3: 1326, 2016Q4: 890, 2017Q1: 651, 2017Q2: 1220, 2017Q3: 1622, 2017Q4: 1639, 2018Q1: 909, 2018Q2: 1364, 2018Q3: 2237, 2018Q4: 1209, 2019Q1: 1170, 2019Q2: 1354, 2019Q3: 2223, 2019Q4: 2795, 2020Q1: 1650, 2020Q2: 1275, 2020Q3: 1489, 2020Q4: 2102, 2021Q1: 1319, 2021Q2: 2075, 2021Q3: 2294, 2021Q4: 2961, 2022Q1: 1488, 2022Q2: 2270, 2022Q3: 3579, 2022Q4: 2761, 2023Q1: 1809, 2023Q2: 2618, 2023Q3: 3129, 2023Q4: 4053, 2024Q1: 1515, 2024Q2: 3023, 2024Q3: 5029, 2024Q4: 4739, 2025Q1: 2221, 2025Q2: 4563, 2025Q3: 5485, 2025Q4: 4890, 2026Q1: 2845, 2026Q2: 3482, 2026Q3: 4759}
   buybacks:
     ours: quarters.buybacks
@@ -54,5 +65,5 @@ series:
   ebitda:
     ours: quarters.ebitda
     scale: 1e6
-    note: "Qualtrim's EBITDA; our ebitda is operating income plus D&A, so expect small gaps where Qualtrim uses another base."
+    definition: "Qualtrim's EBITDA is not operating income plus D&A: it differs in nearly every quarter, in both directions, consistent with non-operating items (investment gains and losses, interest) in its base. Ours is operating income plus D&A."
     values: {2016Q1: 1452, 2016Q2: 1480, 2016Q3: 1749, 2016Q4: 1433, 2017Q1: 1609, 2017Q2: 1778, 2017Q3: 2085, 2017Q4: 1641, 2018Q1: 1966, 2018Q2: 2085, 2018Q3: 2423, 2018Q4: 1375, 2019Q1: 2366, 2019Q2: 2692, 2019Q3: 2734, 2019Q4: 2685, 2020Q1: 2200, 2020Q2: 1936, 2020Q3: 2161, 2020Q4: 2423, 2021Q1: 2460, 2021Q2: 2770, 2021Q3: 3114, 2021Q4: 3120, 2022Q1: 3075, 2022Q2: 3101, 2022Q3: 3377, 2022Q4: 3400, 2023Q1: 3176, 2023Q2: 4040, 2023Q3: 4123, 2023Q4: 3674, 2024Q1: 3924, 2024Q2: 4317, 2024Q3: 4250, 2024Q4: 4306, 2025Q1: 4488, 2025Q2: 5148, 2025Q3: 5475, 2025Q4: 5381, 2026Q1: 5296, 2026Q2: 6013, 2026Q3: 6317}

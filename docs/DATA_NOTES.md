@@ -302,3 +302,24 @@ section.
   by ProductOrServiceAxis member from the FY2017 10-K; RevenueFromContractWithCustomer
   ExcludingAssessedTax from Q1 FY2019, with client incentives negative. ASC 606 adopted
   Oct 1, 2018, modified retrospective.
+
+## Qualtrim cross-check, all companies (2026-12-12)
+
+Read in Lue's Chrome from the chart data Qualtrim's page loads, compared with SEC companyfacts
+(earliest-filed figures), the published Dec 11 data and Lue's Dec 12 run output. Qualtrim
+keeps a company's first-filed numbers in most places but not all; the differences found:
+
+- Recasts. Qualtrim keeps first-filed cash flows for V (the FY2019 filings recast FY2017-FY2018
+  operating cash flow: FY2017 $9,208M to $9,317M, FY2018 $12,713M to $12,941M) while the
+  terminal has the recast; for META it shows 2016 as recast in 2017 (ASU 2016-09) while the
+  terminal keeps 2016 as first filed.
+- Capex. MA: Qualtrim also takes out capitalized software in 2018-2022 and 2026Q3; the terminal
+  never does (05). META: Meta restated FY2020, FY2022 and H1 2023 capex later; the terminal's
+  2022Q4 mixes the restated year with the first-filed nine months (05).
+- EBITDA. Qualtrim's EBITDA is not operating income plus D&A for MA or V (MA differs in both
+  directions nearly every quarter; V's 2016Q3 is $673M); stored as a definition for MA, not
+  stored for V.
+- Qualtrim slips: V SBC 2023Q2-Q3 (214 and 184; the 10-Qs say 223 and 191, which Qualtrim
+  shows again for 2025Q3-Q4); MA SBC 2016Q1-Q3 (10/31/25 against 32/42/36); SNPS EPS 2019Q1.
+- Cash. Qualtrim's cash includes investment securities for V (not stored).
+- TSM: no reading file, Qualtrim translates all history at one rate (above).

@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: every company checked against Qualtrim (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "verify each company we have with qualtrim data", after the Mac run of
+  all 13 (0 verify fails; flags: AAPL 14, AMZN 4, BAM 25, CDNS 31, GOOGL 8, MA 79, META 25,
+  NFLX 23, SNPS 22).
+- Done: read Qualtrim's chart data in Lue's Chrome (the page's own chart-flex calls, a few per
+  company) and compared each stored reading with the published Dec 11 data, Lue's run output
+  and SEC companyfacts. New `companies/V/crosscheck/qualtrim-2026-12-12.yaml` (8 series,
+  FY2016Q1-FY2026Q4; EPS in cents so display_decimals 0 still checks to the cent). MA: revenue
+  and net income added; FCF and EBITDA carry a `definition` (capitalized software; Qualtrim's
+  EBITDA base); SBC 2016Q1-Q3 noted. META: notes for the 2016 recast and the restated-capex
+  quarters. DATA_NOTES: one section for what Qualtrim does differently.
+- Checked: V revenue, net income, dividends and buybacks match SEC every quarter; V FCF gap is
+  the FY2019 operating cash flow recast (companyfacts vintages). MA's FCF gap is
+  PaymentsToAcquireSoftware exactly in the quarters checked (2021Q4-2022Q4, 2026Q3). AMZN,
+  MSFT, NFLX, CDNS and SNPS readings match apart from definitions already stated. TSM stays
+  without a file.
+- Not checked: `terminal verify` itself (no SEC access here); BAM and BN beyond their files
+  (their threads own them).
+- Left (05): MA capitalized software in FCF (Lue); META mixed-vintage 2022Q4 capex; GOOGL
+  2025 buyback quarters; AAPL 2016-2017 FCF and dividends; rerun verify on the Mac.
+
 ## 2026-12-12: META rounding tolerance from the filed precision; Operations charts built (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): ran every company on the Mac, then "build those operation charts and

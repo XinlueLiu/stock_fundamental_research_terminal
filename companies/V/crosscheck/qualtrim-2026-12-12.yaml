@@ -1,0 +1,59 @@
+# Cross-check values read from Qualtrim Insights for V, in Lue's own Chrome session (read
+# only): the chart data the page itself loads, read on Dec 12, 2026 (data to fiscal 2026Q4,
+# the Sep 2026 quarter). A cross-check only: no number in the terminal is taken from here.
+#
+# Fiscal labels: Visa's year ends Sep 30, so Qualtrim's calendar quarter ending Dec is our
+# fiscal Q1 of the next year, Mar Q2, Jun Q3, Sep Q4 (Qualtrim's Dec 2015 = 2016Q1).
+#
+# Read in the cloud session, where the terminal's V data cannot be built (no SEC access), so
+# `terminal verify V` has not been run against this file yet: run it locally. Checked here
+# against SEC companyfacts (earliest-filed figures) and Lue's Dec 12 run output: revenue, net
+# income, dividends paid and buybacks match every quarter from 2016Q1; SBC differs in two
+# quarters and FCF in five (notes on those series).
+#
+# EPS is stored in cents (scale 0.01) so the file-wide display_decimals 0 still checks it to
+# the cent. Qualtrim's EPS is GAAP class A diluted EPS (as-converted), Visa's own figure.
+#
+# Not stored: EBITDA (Qualtrim's base is not operating income plus D&A, e.g. 2016Q3 673,
+# the Visa Europe charge quarter) and cash (Qualtrim's cash includes investment securities).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/V
+read_on: 2026-12-12
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2016Q1: 3565, 2016Q2: 3626, 2016Q3: 3630, 2016Q4: 4261, 2017Q1: 4461, 2017Q2: 4477, 2017Q3: 4565, 2017Q4: 4855, 2018Q1: 4862, 2018Q2: 5073, 2018Q3: 5240, 2018Q4: 5434, 2019Q1: 5506, 2019Q2: 5494, 2019Q3: 5840, 2019Q4: 6137, 2020Q1: 6054, 2020Q2: 5854, 2020Q3: 4837, 2020Q4: 5101, 2021Q1: 5687, 2021Q2: 5729, 2021Q3: 6130, 2021Q4: 6559, 2022Q1: 7059, 2022Q2: 7189, 2022Q3: 7275, 2022Q4: 7787, 2023Q1: 7936, 2023Q2: 7985, 2023Q3: 8123, 2023Q4: 8609, 2024Q1: 8634, 2024Q2: 8775, 2024Q3: 8900, 2024Q4: 9617, 2025Q1: 9510, 2025Q2: 9594, 2025Q3: 10172, 2025Q4: 10724, 2026Q1: 10901, 2026Q2: 11230, 2026Q3: 11633, 2026Q4: 12139}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2016Q1: 1941, 2016Q2: 1707, 2016Q3: 412, 2016Q4: 1931, 2017Q1: 2070, 2017Q2: 430, 2017Q3: 2059, 2017Q4: 2140, 2018Q1: 2522, 2018Q2: 2605, 2018Q3: 2329, 2018Q4: 2845, 2019Q1: 2977, 2019Q2: 2977, 2019Q3: 3101, 2019Q4: 3025, 2020Q1: 3272, 2020Q2: 3084, 2020Q3: 2373, 2020Q4: 2137, 2021Q1: 3126, 2021Q2: 3026, 2021Q3: 2575, 2021Q4: 3584, 2022Q1: 3959, 2022Q2: 3647, 2022Q3: 3411, 2022Q4: 3940, 2023Q1: 4179, 2023Q2: 4257, 2023Q3: 4156, 2023Q4: 4681, 2024Q1: 4890, 2024Q2: 4663, 2024Q3: 4872, 2024Q4: 5318, 2025Q1: 5119, 2025Q2: 4577, 2025Q3: 5272, 2025Q4: 5090, 2026Q1: 5853, 2026Q2: 6021, 2026Q3: 5628, 2026Q4: 6002}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    note: "GAAP class A diluted EPS in cents (decision 117 basis)."
+    values: {2016Q1: 80, 2016Q2: 71, 2016Q3: 17, 2016Q4: 79, 2017Q1: 86, 2017Q2: 18, 2017Q3: 86, 2017Q4: 90, 2018Q1: 107, 2018Q2: 111, 2018Q3: 100, 2018Q4: 123, 2019Q1: 130, 2019Q2: 131, 2019Q3: 137, 2019Q4: 134, 2020Q1: 146, 2020Q2: 138, 2020Q3: 107, 2020Q4: 97, 2021Q1: 142, 2021Q2: 138, 2021Q3: 118, 2021Q4: 165, 2022Q1: 183, 2022Q2: 170, 2022Q3: 160, 2022Q4: 186, 2023Q1: 199, 2023Q2: 203, 2023Q3: 200, 2023Q4: 227, 2024Q1: 239, 2024Q2: 229, 2024Q3: 240, 2024Q4: 265, 2025Q1: 258, 2025Q2: 232, 2025Q3: 269, 2025Q4: 262, 2026Q1: 303, 2026Q2: 314, 2026Q3: 297, 2026Q4: 316}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    definition: "Qualtrim keeps Visa's first-filed operating cash flow; the FY2019 10-K and 10-Qs recast FY2017-FY2018 operating cash flow (FY2017 9,208 to 9,317; FY2018 12,713 to 12,941, $M) and the terminal uses the recast figures, so 2017Q4-2018Q4 differ by that recast."
+    values: {2016Q1: 1853, 2016Q2: 716, 2016Q3: 171, 2016Q4: 2311, 2017Q1: 2337, 2017Q2: 250, 2017Q3: 3342, 2017Q4: 2572, 2018Q1: 2621, 2018Q2: 2607, 2018Q3: 3468, 2018Q4: 3299, 2019Q1: 3137, 2019Q2: 1908, 2019Q3: 3190, 2019Q4: 3793, 2020Q1: 3684, 2020Q2: 1251, 2020Q3: 2841, 2020Q4: 1928, 2021Q1: 3353, 2021Q2: 3171, 2021Q3: 4235, 2021Q4: 3763, 2022Q1: 4059, 2022Q2: 3222, 2022Q3: 5017, 2022Q4: 5581, 2023Q1: 3922, 2023Q2: 3650, 2023Q3: 5502, 2023Q4: 6622, 2024Q1: 3347, 2024Q2: 4257, 2024Q3: 4734, 2024Q4: 6355, 2025Q1: 5051, 2025Q2: 4368, 2025Q3: 6309, 2025Q4: 5849, 2026Q1: 6402, 2026Q2: 2625, 2026Q3: 6137, 2026Q4: 6893}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    note: "2023Q2 and 2023Q3: Qualtrim 214 and 184 against 223 and 191 in the 10-Qs and in the terminal; 223 and 191 are Visa's 2025Q3 and 2025Q4 figures, so likely a Qualtrim data slip."
+    values: {2016Q1: 39, 2016Q2: 58, 2016Q3: 55, 2016Q4: 69, 2017Q1: 45, 2017Q2: 71, 2017Q3: 67, 2017Q4: 52, 2018Q1: 68, 2018Q2: 85, 2018Q3: 89, 2018Q4: 85, 2019Q1: 100, 2019Q2: 111, 2019Q3: 110, 2019Q4: 86, 2020Q1: 116, 2020Q2: 99, 2020Q3: 107, 2020Q4: 94, 2021Q1: 122, 2021Q2: 153, 2021Q3: 159, 2021Q4: 108, 2022Q1: 128, 2022Q2: 190, 2022Q3: 152, 2022Q4: 132, 2023Q1: 177, 2023Q2: 214, 2023Q3: 184, 2023Q4: 174, 2024Q1: 209, 2024Q2: 242, 2024Q3: 211, 2024Q4: 188, 2025Q1: 224, 2025Q2: 259, 2025Q3: 223, 2025Q4: 191, 2026Q1: 231, 2026Q2: 275, 2026Q3: 222, 2026Q4: 200}
+  fcf_ex_sbc:
+    ours: quarters.fcf_ex_sbc
+    scale: 1e+06
+    note: "Qualtrim's Adjusted Free Cash Flow (FCF less SBC); carries the FCF recast and the two SBC quarters above."
+    definition: "Qualtrim keeps Visa's first-filed operating cash flow; the FY2019 10-K and 10-Qs recast FY2017-FY2018 operating cash flow (FY2017 9,208 to 9,317; FY2018 12,713 to 12,941, $M) and the terminal uses the recast figures, so 2017Q4-2018Q4 differ by that recast."
+    values: {2016Q1: 1814, 2016Q2: 658, 2016Q3: 116, 2016Q4: 2242, 2017Q1: 2292, 2017Q2: 179, 2017Q3: 3275, 2017Q4: 2520, 2018Q1: 2553, 2018Q2: 2522, 2018Q3: 3379, 2018Q4: 3214, 2019Q1: 3037, 2019Q2: 1797, 2019Q3: 3080, 2019Q4: 3707, 2020Q1: 3568, 2020Q2: 1152, 2020Q3: 2734, 2020Q4: 1834, 2021Q1: 3231, 2021Q2: 3018, 2021Q3: 4076, 2021Q4: 3655, 2022Q1: 3931, 2022Q2: 3032, 2022Q3: 4865, 2022Q4: 5449, 2023Q1: 3745, 2023Q2: 3436, 2023Q3: 5318, 2023Q4: 6448, 2024Q1: 3138, 2024Q2: 4015, 2024Q3: 4523, 2024Q4: 6167, 2025Q1: 4827, 2025Q2: 4109, 2025Q3: 6086, 2025Q4: 5658, 2026Q1: 6171, 2026Q2: 2350, 2026Q3: 5915, 2026Q4: 6693}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2016Q1: 2015, 2016Q2: 1750, 2016Q3: 1705, 2016Q4: 1687, 2017Q1: 1893, 2017Q2: 1576, 2017Q3: 1701, 2017Q4: 1721, 2018Q1: 1778, 2018Q2: 2072, 2018Q3: 1754, 2018Q4: 1588, 2019Q1: 2393, 2019Q2: 1938, 2019Q3: 2149, 2019Q4: 2127, 2020Q1: 2370, 2020Q2: 3133, 2020Q3: 1069, 2020Q4: 1542, 2021Q1: 1796, 2021Q2: 1713, 2021Q3: 2200, 2021Q4: 2967, 2022Q1: 4104, 2022Q2: 2949, 2022Q3: 2433, 2022Q4: 2103, 2023Q1: 3115, 2023Q2: 2194, 2023Q3: 3041, 2023Q4: 3751, 2024Q1: 3580, 2024Q2: 2758, 2024Q3: 4527, 2024Q4: 5848, 2025Q1: 4011, 2025Q2: 4596, 2025Q3: 4782, 2025Q4: 4927, 2026Q1: 3725, 2026Q2: 7900, 2026Q3: 4805, 2026Q4: 4021}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e+06
+    values: {2016Q1: 340, 2016Q2: 336, 2016Q3: 335, 2016Q4: 339, 2017Q1: 399, 2017Q2: 396, 2017Q3: 394, 2017Q4: 390, 2018Q1: 458, 2018Q2: 490, 2018Q3: 487, 2018Q4: 483, 2019Q1: 572, 2019Q2: 569, 2019Q3: 565, 2019Q4: 563, 2020Q1: 671, 2020Q2: 668, 2020Q3: 663, 2020Q4: 662, 2021Q1: 703, 2021Q2: 701, 2021Q3: 698, 2021Q4: 696, 2022Q1: 809, 2022Q2: 802, 2022Q3: 798, 2022Q4: 794, 2023Q1: 945, 2023Q2: 941, 2023Q3: 937, 2023Q4: 928, 2024Q1: 1060, 2024Q2: 1060, 2024Q3: 1056, 2024Q4: 1041, 2025Q1: 1170, 2025Q2: 1164, 2025Q3: 1154, 2025Q4: 1146, 2026Q1: 1293, 2026Q2: 1286, 2026Q3: 1273, 2026Q4: 1260}
