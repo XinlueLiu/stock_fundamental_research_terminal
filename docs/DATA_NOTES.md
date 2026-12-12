@@ -39,6 +39,14 @@ section.
 - TSMC (CIK 1046179) files a 20-F with inline XBRL in `ifrs-full`, NT$ (the 2025 20-F
   package has the usual R pages). Its quarterly results 6-K (Q1 2026, Apr 16) is an HTML
   release and slides with no XBRL; the monthly revenue 6-Ks have none either.
+- Quarters (decision 110): `companies/TSM/filed_quarters.yaml`, typed from TSMC's
+  quarterly consolidated financial reports (reviewed, NT$ thousands), 2021Q1 to 2026Q3.
+  TSMC's 2022 reports restated H1 2021 cost of revenue (Q1 -64,211K, Q2 +37,317K); both
+  vintages are typed. Revenue mix from each report's revenue note; 2021 from the 2022
+  reports' prior-year columns, 2024Q1 from the Chinese edition, 2024Q2/Q3 and 2025Q1 from
+  the next year's prior-year columns. Q4 mix: the quarterly management reports, rounded %.
+- Depreciation: TSMC tags depreciation and amortization separately; `concept_sums` adds
+  them.
 - Rates: FRED DEXTAUS (Fed H.10 noon buying rate, NT$ per US$, daily). TSMC's own US$
   figures use its own rate, so they differ slightly from ours (decision 109).
 

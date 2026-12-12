@@ -1,0 +1,132 @@
+"""Quarterly figures typed from a company's own reports (decision 110).
+
+A 20-F filer's quarterly 6-K reports usually carry no XBRL (TSMC's are an HTML release and
+slides), so companyfacts has its fiscal years only. `companies/<T>/filed_quarters.yaml`
+holds the quarters, typed from the company's reviewed quarterly statements, and this module
+loads them into `facts` as 6-K facts in the company's IFRS concepts, so the build treats
+them like any filed fact: three-month and year-to-date durations, balances at the quarter
+end, Q4 as the 20-F year less the nine months.
+
+Rows from this file carry `frame = 'typed'`. They are replaced as a set on every build, so a
+corrected figure in the file replaces the old one (companyfacts rows are never changed).
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from datetime import date, timedelta
+from pathlib import Path
+
+import yaml
+
+from terminal.normalize.concepts import fact_unit
+from terminal.sec.facts import _refresh_flags
+
+TYPED = "typed"
+
+# file key -> (IFRS concept, unit kind)
+CONCEPTS: dict[str, tuple[str, str]] = {
+    "cash": ("CashAndCashEquivalents", "money"),
+    "current_assets": ("CurrentAssets", "money"),
+    "total_assets": ("Assets", "money"),
+    "short_term_loans": ("ShorttermBorrowings", "money"),
+    "current_portion_lt": ("CurrentPortionOfLongtermBorrowings", "money"),
+    "current_liabilities": ("CurrentLiabilities", "money"),
+    "bonds_payable": ("NoncurrentPortionOfNoncurrentBondsIssued", "money"),
+    "lt_bank_loans": ("LongtermBorrowings", "money"),
+    "equity_parent": ("EquityAttributableToOwnersOfParent", "money"),
+    "revenue": ("Revenue", "money"),
+    "cost_of_revenue": ("CostOfSales", "money"),
+    "rd": ("ResearchAndDevelopmentExpense", "money"),
+    "ga": ("AdministrativeExpense", "money"),
+    "marketing": ("SellingExpense", "money"),
+    "operating_income": ("ProfitLossFromOperatingActivities", "money"),
+    "pretax_income": ("ProfitLossBeforeTax", "money"),
+    "income_tax": ("IncomeTaxExpenseContinuingOperations", "money"),
+    "ni_parent": ("ProfitLossAttributableToOwnersOfParent", "money"),
+    "diluted_eps": ("DilutedEarningsLossPerShare", "per_share"),
+    "diluted_shares": ("AdjustedWeightedAverageShares", "shares"),
+    "cfo": ("CashFlowsFromUsedInOperatingActivities", "money"),
+    "depreciation": ("AdjustmentsForDepreciationExpense", "money"),
+    "amortization": ("AdjustmentsForAmortisationExpense", "money"),
+    "capex": ("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "money"),
+    "dividends_paid": ("DividendsPaidClassifiedAsFinancingActivities", "money"),
+    "treasury_purchase": ("PaymentsToAcquireOrRedeemEntitysShares", "money"),
+}
+
+
+def _first_of_month(d: date, months_back: int) -> date:
+    m = d.month - 1 - months_back
+    return date(d.year + m // 12, m % 12 + 1, 1)
+
+
+def _fy_start(end: date, fiscal_year_end: str) -> date:
+    """The first day of the fiscal year that `end` falls in (a year of whole months)."""
+    mm, dd = (int(x) for x in fiscal_year_end.split("-"))
+    fye = date(end.year, mm, dd)
+    if fye >= end:
+        fye = date(end.year - 1, mm, dd)
+    return fye + timedelta(days=1)
+
+
+def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list[tuple]:
+    """Fact rows (as `facts` columns) for every figure in a filed_quarters document."""
+    scale = float(doc.get("scale", 1))
+    units = {
+        "money": fact_unit("USD", currency),
+        "per_share": fact_unit("USD/shares", currency),
+        "shares": "shares",
+    }
+    out = []
+    for r in doc.get("reports", []):
+        end = date.fromisoformat(str(r["end"]))
+        accession = str(r.get("accession") or f"{TYPED}:{ticker}:{r['period']}")
+        filed = str(r["filed"])
+        spans = {
+            "instant": None,
+            "three_months": _first_of_month(end, 2),
+            "year_to_date": _fy_start(end, fiscal_year_end),
+        }
+        for block, start in spans.items():
+            for key, value in (r.get(block) or {}).items():
+                if key not in CONCEPTS:
+                    raise ValueError(f"filed_quarters {r['period']}: unknown figure {key!r}")
+                concept, kind = CONCEPTS[key]
+                v = float(value) * (scale if kind in ("money", "shares") else 1.0)
+                out.append(
+                    (
+                        ticker,
+                        "ifrs-full",
+                        concept,
+                        units[kind],
+                        start.isoformat() if start else None,
+                        end.isoformat(),
+                        v,
+                        "6-K",
+                        accession,
+                        filed,
+                        None,
+                        None,
+                        TYPED,
+                    )
+                )
+    return out
+
+
+def store_typed_facts(
+    conn: sqlite3.Connection, ticker: str, path: Path, currency: str, fiscal_year_end: str
+) -> int:
+    """Replace this company's typed facts with the file's. Returns the number of facts."""
+    conn.execute("DELETE FROM facts WHERE ticker=? AND frame=?", (ticker, TYPED))
+    rows = []
+    if path.is_file():
+        rows = rows_of(yaml.safe_load(path.read_text()) or {}, ticker, currency, fiscal_year_end)
+    conn.executemany(
+        """INSERT OR IGNORE INTO facts
+           (ticker, taxonomy, concept, unit, start, "end", value, form, accession, filed,
+            fy, fp, frame) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        rows,
+    )
+    _refresh_flags(conn, ticker)
+    conn.commit()
+    return len(rows)

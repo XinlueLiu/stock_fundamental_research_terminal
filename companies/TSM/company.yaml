@@ -1,0 +1,47 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session, where
+# `terminal add` cannot reach SEC: name, CIK and fiscal year end from TSMC's 20-F for 2025
+# (filed Apr 16, 2026, accession 0001628280-26-025362) and its 6-Ks; edit by hand.
+# `terminal add TSM` leaves this file as it is (it never overwrites).
+#
+# TSMC is a foreign private issuer (decision 109): it files a 20-F each year with inline XBRL
+# in ifrs-full, in NT$ thousands, and reports quarters by 6-K without XBRL. The quarters come
+# from filed_quarters.yaml, typed from TSMC's reviewed quarterly consolidated statements
+# (decision 110). Everything is built in NT$ and translated to US$ per ADR on the way out:
+# quarters at the quarter's average rate, balances at the period-end rate (FRED DEXTAUS),
+# per-share figures x 5 (one ADR = five common shares).
+ticker: TSM
+name: Taiwan Semiconductor Manufacturing Company Limited
+cik: "0001046179"
+fiscal_year_end: "12-31"   # [filed] calendar year (20-F)
+currency: TWD              # [filed] the 20-F and the quarterly statements are in NT$ thousands
+taxonomy: ifrs-full        # [filed] 20-F inline XBRL (EX-101), IFRS as issued by the IASB
+fx_series: DEXTAUS         # Lue, Dec 12: the Fed's daily noon buying rate (NT$ per US$)
+adr_ratio: 5               # [filed] 20-F cover: each ADS represents five common shares
+tier: 2                    # [L] Lue, TSM Phases 1-4 report, Nov 24 2026 (Tier 2)
+correlation_group: null    # Lue to set (05)
+coverage_start: 2021Q1     # the first quarter in filed_quarters.yaml
+history_start: 2021        # fiscal years built (the typed quarters start in 2021)
+
+# No stock splits inside the history (the ADR ratio has been 5 since 1997) [filed].
+splits: []
+
+# None yet. The IFRS default candidates (normalize/concepts.py) are the concepts TSMC's
+# quarterly statements use, as typed in filed_quarters.yaml. Not yet checked against the
+# 20-F's own XBRL (the cloud cannot reach data.sec.gov): `uv run terminal onboard TSM` shows
+# what each metric used, and a 20-F concept that differs goes here (05).
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+# Depreciation and amortization are two lines in TSMC's cash flow statement (decision 102).
+concept_sums:
+  depreciation_amortization:
+    concepts: ["AdjustmentsForDepreciationExpense", "AdjustmentsForAmortisationExpense"]
+    reason: "two lines of the operating section of the cash flow statement, e.g. nine months to Sep 30, 2026: depreciation NT$577,300,259K and amortization NT$6,891,921K (TSMC 2026Q3 reviewed consolidated statements)"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

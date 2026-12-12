@@ -72,6 +72,15 @@ def build(ctx: Context) -> dict:
         ctx.paths.sec_cache,
         [c for cands in cfg.concept_overrides.values() for c in cands],
     )
+    from terminal.sec.typed import store_typed_facts
+
+    store_typed_facts(  # quarters typed from reports without XBRL (TSMC; decision 110)
+        ctx.conn,
+        ctx.ticker,
+        ctx.paths.company_dir(ctx.ticker) / "filed_quarters.yaml",
+        cfg.currency,
+        cfg.fiscal_year_end,
+    )
     idx = FactIndex(ctx.conn, ctx.ticker, cfg.fact_exclusions)
     result = Builder(idx, ctx.company).build()
     if cfg.currency != "USD":

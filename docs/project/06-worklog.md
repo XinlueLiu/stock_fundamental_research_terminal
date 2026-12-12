@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM onboarded (`v0.6`, cloud)
+
+- Asked (Lue): add TSM like AMZN, GOOGL and AAPL; quarters typed from 2021.
+- Done: `sec/typed.py` and `companies/TSM/filed_quarters.yaml` (decision 110), 2021Q1 to
+  2026Q3 plus two 2021 restatements; company.yaml (TWD, ifrs-full, DEXTAUS, 5 shares per
+  ADR, depreciation as a concept sum); adjustments.yaml (Q2 2026 VIS disposal gain,
+  NT$63,202M pre-tax, out of owner EPS); scenarios.yaml (the report's cases, Dec 11 close
+  $330.97, owner EPS $16.98 [est]); seven Operations charts; revenue mix in
+  manual_kpis.yaml. Tests: tests/test_tsm_quarters.py, tests/test_tsm_mix.py.
+- Checked: a trial build in a scratch home with a flat test rate passes every check
+  (0 fail); Q2 2026 owner EPS matches the hand figure; all seven charts draw. Not run
+  against SEC's real 20-F facts (05).
+
 ## 2026-12-12: foreign filers, step 1 of TSM (`v0.6`, cloud)
 
 - Asked (Lue): add TSM. TSMC files a 20-F under IFRS in NT$; the ADR is 5 shares. Lue

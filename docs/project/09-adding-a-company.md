@@ -160,6 +160,10 @@ target.
   amounts stay in the filing currency (millions).
 - A 20-F filer's quarterly 6-Ks usually carry no XBRL: check `onboard` for empty quarters
   before promising quarterly charts.
+- If the quarters have no XBRL, type them: `filed_quarters.yaml` (decision 110), from the
+  company's reviewed quarterly statements, three-month and year-to-date columns, with a
+  `comparative_of` entry for any prior-year figure a later report restated. The checks tie
+  them to the 20-F years. See companies/TSM.
 
 ## 4. Chart patterns (all in kpis.yaml, no code)
 

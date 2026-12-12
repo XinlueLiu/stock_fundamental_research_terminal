@@ -61,6 +61,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `sec/client.py` | EDGAR client: User-Agent, 10 req/s, disk cache |
 | `sec/facts.py` | companyfacts → facts table; company-specific concepts named in concept_overrides loaded from the archived instances (decision 100) |
 | `sec/filings.py` | submissions index, archive keys, document fetch |
+| `sec/typed.py` | a company's `filed_quarters.yaml` (quarters typed from its filed statements) → facts, `frame = 'typed'` (decision 110) |
 | `sec/form4.py` | Form 4 XML → insider trades |
 | `sec/archive.py` | Phase 6 local filing archive (download once, SHA-256, verify) |
 | `sec/xbrl.py` | XBRL instance parser (dimensions, typed members, precision) |

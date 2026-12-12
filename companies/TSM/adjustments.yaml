@@ -1,0 +1,27 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# TSMC's GAAP (IFRS) EPS is close to owner EPS: stock pay is about 0.03% of revenue (its large
+# employee profit sharing is cash and already expensed), and amortization is licenses and
+# software, not acquired intangibles. One item is excluded.
+#
+# Amounts are in NT$ millions, not US$: TSM is a foreign filer (decision 109), and owner
+# figures are derived in NT$ before they are translated (the field names keep "musd").
+#
+# 1. Gain on disposal of the Vanguard International Semiconductor (VIS) associate stake
+#    (Q2 2026). Note 13 of the 2026Q2 reviewed statements: NT$63,202,285K in "other gains
+#    and losses, net". The statements state no tax on the gain; the after-tax amount uses
+#    the research's 12% [est] (Taiwan's alternative minimum tax on securities gains), not
+#    Q2's 18.0% effective rate. At 18.0% it would be NT$51,826M, 0.4 NT$ per share lower.
+- id: tsm-2026q2-vis-gain
+  period: 2026Q2
+  item: Gain on disposal of the VIS associate stake
+  label: VIS stake gain
+  amount_pretax_musd: 63202
+  amount_after_tax_musd: 55618
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] TSMC 2026Q2 reviewed consolidated statements, Note 13 (disposal of investments accounted for using the equity method): gain NT$63,202,285K in other gains and losses, net; after tax at 12% [est]"
+  notes: "NT$ millions. Pre-tax income only (other gains and losses sit below operating income). Tax rate 12% is an estimate (Taiwan AMT on securities gains)."
+  decided: 2026-12-12
+  tags: [filed, est]
+  settle: "Replace the 12% when the 2026 20-F's tax note states the tax on the gain."

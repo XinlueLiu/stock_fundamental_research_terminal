@@ -1,0 +1,113 @@
+# Operations charts for TSM. Fields as in docs/examples/kpis.yaml.
+#
+# TSMC files no quarterly XBRL (its quarters are 6-Ks), and the filing archive reads 10-K and
+# 10-Q documents only, so no `kpi:` series here. The charts read:
+# - core: the quarters built from filed_quarters.yaml (decision 110), translated to US$ per
+#   the quarter's average NT$ rate (decision 109);
+# - manual: the revenue mix in manual_kpis.yaml, typed from the revenue note of TSMC's reviewed
+#   quarterly statements (Q1-Q3, exact) and, for fourth quarters, the management reports'
+#   rounded percentages (the 20-F's revenue note is not read yet, 05).
+# Shares are computed in NT$, so they carry no exchange-rate effect.
+# Proposed and built Dec 12, 2026 (Lue asked for all charts for the earlier companies). Not
+# yet built: wafer shipments, the US$ revenue guide vs actual, monthly revenue and the top-10
+# customer share; each needs another typed source (05).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: platform_mix
+    title: Revenue by platform
+    sub: "Share of net revenue by end market (bars, stacked)."
+    y: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:mix_hpc, name: High performance computing, kind: bar, color: accent}
+      - {series: manual:mix_smartphone, name: Smartphone, kind: bar, color: orange}
+      - {series: manual:mix_iot, name: Internet of things, kind: bar, color: teal}
+      - {series: manual:mix_automotive, name: Automotive, kind: bar, color: green}
+      - {series: manual:mix_dce, name: Digital consumer electronics, kind: bar, color: violet}
+      - {series: manual:mix_other_platforms, name: Others, kind: bar, color: grey}
+    explain:
+      text: "What TSMC's customers build with its chips. High performance computing (AI accelerators, server and PC processors) went from about a third of revenue in 2021 to about two thirds in 2026; smartphones, once the largest, are now about a fifth. The AI build-out is the business."
+      how: ["Q1-Q3 of each year: revenue by platform ÷ net revenue, from the revenue note of TSMC's reviewed quarterly consolidated statements (NT$, exact).", "Fourth quarters: the platform percentages in TSMC's quarterly management report, which TSMC rounds to whole percent."]
+  - id: node_mix
+    title: Revenue by technology node
+    sub: "Share of wafer revenue by process node (bars, stacked); 7nm and below together (line)."
+    y: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:node_2nm, name: 2nm, kind: bar, color: red}
+      - {series: manual:node_3nm, name: 3nm, kind: bar, color: accent}
+      - {series: manual:node_5nm, name: 5nm, kind: bar, color: teal}
+      - {series: manual:node_7nm, name: 7nm, kind: bar, color: violet}
+      - {series: manual:node_16_20nm, name: 10-20nm, kind: bar, color: green}
+      - {series: manual:node_28nm_up, name: 28nm and above, kind: bar, color: grey}
+      - {series: manual:node_advanced, name: 7nm and below, kind: line, color: orange}
+    explain:
+      text: "How fast customers move to the newest processes, where TSMC has no real competitor and prices highest. Each new node (3nm from 2023, 2nm from 2026) takes share within a few quarters; 28nm and older, where rivals compete, keeps shrinking."
+      how: ["Q1-Q3: wafer revenue by resolution ÷ wafer revenue (excludes other revenue such as packaging and masks), from the revenue note of the reviewed quarterly statements. 10-20nm adds the 10nm, 16nm and 20nm lines.", "Fourth quarters: the management report's percentages (rounded to whole percent)."]
+  - id: customer_regions
+    title: Revenue by customer headquarters
+    sub: "Share of net revenue by where customers are headquartered (lines); first three quarters of each year."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:geo_us, name: United States, kind: line, color: accent}
+      - {series: manual:geo_china, name: China, kind: line, color: red}
+      - {series: manual:geo_taiwan, name: Taiwan, kind: line, color: teal}
+      - {series: manual:geo_japan, name: Japan, kind: line, color: violet}
+      - {series: manual:geo_emea, name: Europe, Middle East and Africa, kind: line, color: green}
+      - {series: manual:geo_other, name: Others, kind: line, color: grey}
+    explain:
+      text: "Who buys: mostly US chip designers (Nvidia, Apple, AMD, Broadcom, Qualcomm). China's share shows the effect of US export controls. It is where the customer is headquartered, not where the chips are shipped."
+      how: ["Revenue by geography ÷ net revenue, from the revenue note of the reviewed quarterly statements (Q1-Q3).", "Fourth quarters are blank: the management report uses different regions (North America, Asia Pacific), so the two are not mixed."]
+  - id: revenue_margins
+    title: Revenue and margins
+    sub: "Revenue in US$ (bars); gross and operating margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:revenue, name: Revenue, kind: bar, color: accent}
+      - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Gross margin, kind: line, color: orange, axis: y2}
+      - {ratio: [core:operating_income, core:revenue], scale: 100, name: Operating margin, kind: line, color: teal, axis: y2}
+    explain:
+      text: "TSMC's pricing power shows in its margins: gross margin went from about 53% in early 2024 to about 66% in 2026 on price increases and full factories, while new overseas fabs and each new node dilute it for a while. Management's long-term floor is 56%."
+      how: ["Net revenue, gross profit and operating income from the reviewed quarterly statements (filed_quarters.yaml); fourth quarters = the 20-F year less nine months.", "Revenue translated to US$ at the quarter's average NT$ rate (FRED DEXTAUS); margins are the same in either currency."]
+  - id: capex_depreciation
+    title: Capex vs depreciation
+    sub: "Purchases of property, plant and equipment and depreciation and amortization (bars); capex ÷ depreciation (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "x", decimals: 1}
+    traces:
+      - {series: core:capex, name: Capex, kind: bar, color: accent}
+      - {series: core:depreciation_amortization, name: Depreciation and amortization, kind: bar, color: grey}
+      - {ratio: [core:capex, core:depreciation_amortization], name: Capex ÷ depreciation, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How much TSMC is building ahead of today's depreciation. Since 2021 capex has run at between about one and three times depreciation (about 2.2x in the first nine months of 2026): the higher it runs, the bigger the depreciation still to come, which weighs on margins if demand slows."
+      how: ["Acquisition of property, plant and equipment, and depreciation and amortization, from the cash flow statement of the reviewed quarterly statements (Q2 and Q3 are the half-year and nine-month figures less the earlier quarters).", "Translated to US$ at the quarter's average NT$ rate."]
+  - id: cash_returns
+    title: Free cash flow, net income and dividends
+    sub: "Free cash flow and dividends paid (bars); net income and owner net income (lines)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends paid, kind: bar, color: grey}
+      - {series: core:net_income, name: Net income (IFRS), kind: line, color: teal}
+      - {series: core:owner_net_income, name: Owner net income, kind: line, color: orange}
+    explain:
+      text: "Whether earnings turn into cash. During a build-out like 2025-2026, free cash flow runs at about half of net income: that is the growth capex, not leakage. Dividends are paid every quarter."
+      how: ["Free cash flow = operating cash flow − purchases of property, plant and equipment; dividends paid from the financing section.", "Owner net income = net income attributable to the parent without the Q2 2026 VIS stake gain (adjustments.yaml)."]
+  - id: rd
+    title: R&D intensity
+    sub: "Research and development (bars) and as a share of revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:tech_dev, name: Research and development, kind: bar, color: accent}
+      - {ratio: [core:tech_dev, core:revenue], scale: 100, name: R&D ÷ revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "What TSMC spends to stay a node ahead. The amount keeps rising; the share falls when revenue grows faster than the R&D budget."
+      how: ["Research and development expenses as filed in the reviewed quarterly statements.", "Share = R&D ÷ net revenue of the same quarter."]
+
+glossary: {}

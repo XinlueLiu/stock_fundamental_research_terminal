@@ -825,3 +825,23 @@ Each entry: the decision, why, and what would change it.
     and cites `fx:SERIES:start..end`; its status becomes `derived`. TSMC's own US$ figures
     are a cross-check, not the source. `adjustments.yaml` amounts for such a company are
     in the filing currency (millions), because owner EPS is derived before translation.
+
+110. **Quarters typed from the filed statements when the 6-Ks carry no XBRL**
+    (Lue, Dec 12 2026, TSM: "Typed file from 2021"). `companies/<T>/filed_quarters.yaml`
+    holds the reviewed quarterly consolidated statements as filed (TSMC's quarterly
+    financial reports, NT$ thousands, `scale: 1000`): for each report the three-month and
+    year-to-date columns of the income statement and cash flow, and the balance sheet.
+    `sec/typed.py` loads it on every build as 6-K `ifrs-full` facts with
+    `frame = 'typed'`, replacing the whole set each time, so the file is the record and the
+    builder de-cumulates and checks it like any 10-Q filer. Q4 is the 20-F year less nine
+    months, as for a 10-K filer; the 20-F years still come from SEC XBRL, so `quarter_sum`
+    ties the typed quarters to the filed years. Filed dates are the report dates when known,
+    else the 6-K month (estimated). A later report that restates a prior-year comparative is
+    typed as its own entry (`comparative_of`, a later filed date, accession
+    `typed:T:PERIOD:prior-year`), so the latest value wins and the original stays; TSMC's
+    2022 reports restated H1 2021 cost of revenue by NT$26.9M, and without those entries
+    2021Q3 failed the de-cumulation check. The revenue mix (platform, node, geography) is
+    in `manual_kpis.yaml`: Q1 to Q3 derived from each report's revenue note (shares to two
+    decimals, adding to the filed revenue), Q4 the management report's rounded percentages
+    [stated]; no Q4 geography. 2021 shares come from the 2022 reports' prior-year columns.
+
