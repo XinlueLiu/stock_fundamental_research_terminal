@@ -571,6 +571,12 @@ Lue reopens them:
     DATA_NOTES); Lue's position and sizing stay out of the public repository.
 - **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up; a
   scaffold: SEC could not be reached in that session, so no Berkshire filing was read):
+  - Mac run Dec 12: 243 pass, 2 fail (quarter_sum revenue FY2016 and FY2020), 86 flag;
+    diluted shares blank in every quarter. Next on the Mac: the sources commands in the
+    worklog entry "BRK-B after the Mac run" (textscan --full of the MD&A after-tax table,
+    onboard, survey ClassB / CommonClass, revenue facts of every vintage for 2016 and 2020),
+    pushed to companies/BRK-B/sources/; then the fails, tags, one-offs, owner EPS and KPIs
+    are built from them (decision 158).
   - Run on Lue's Mac: `terminal run BRK-B`, `onboard BRK-B`, `survey BRK-B --match ClassB`,
     `check BRK-B`. The class B EPS and share candidates in company.yaml are the expected tags,
     not yet seen; blank eps_diluted or diluted_shares means the names need correcting (there

@@ -1284,3 +1284,17 @@ Each entry: the decision, why, and what would change it.
     entered as non_core_per_share (decision 125). The entry price is the Dec 11 close
     $394.08 [cf], 33% above the write-up's $297.21, so the write-up's returns do not carry
     over. Tier 3 (the write-up: the stricter of Tier 2 franchise and Tier 3 financials).
+158. **`terminal textscan --full` prints the whole match with its filing** (Claude, Dec 12
+    2026, for BRK-B; for Lue's review). Berkshire's after-tax earnings by segment, the
+    investment and derivative gains, and FX on its non-USD notes are only in the MD&A table
+    ("after deducting income taxes"), not in XBRL, and the cloud session cannot reach SEC.
+    `--full` prints, for every archived filing that matches, the filed date, form,
+    accession, period end and the whole match (the old output cuts it to 160 characters and
+    gives no accession), so Lue's Mac can write the table text from all 43 quarters to
+    companies/BRK-B/sources/ and the one-offs and Operations KPIs are transcribed from the
+    filings themselves, each row citing its accession. Nothing is parsed automatically: the
+    table's columns change across 2016-2026, and a reader that guessed them could tune
+    itself to the figures. The two BRK-B quarter_sum revenue fails (FY2016 quarters
+    $223,604M vs FY $215,114M; FY2020 $245,510M vs $245,579M) stay as fails, with no
+    tolerance or restatement entry, until the raw revenue facts of every vintage are seen
+    (CLAUDE.md rule 8: show the raw facts, never tune).

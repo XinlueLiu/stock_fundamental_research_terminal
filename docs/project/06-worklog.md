@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run of AVGO ... BRK-B): fix the two BRK-B revenue
+  fails at the source and finish the one-offs, owner EPS base and Operations charts as far
+  as the run output allows.
+- Done: `terminal textscan --full` (decision 158) so the MD&A after-tax table can be
+  written from every archived filing; test in tests/test_cli.py.
+- Read from the run (243 pass, 2 fail, 86 flag): close $560.72 on Dec 11 matches
+  scenarios.yaml; diluted shares are blank in every quarter, so the class B share and EPS
+  candidates in company.yaml did not match any tag; OCF is blank for 2016.
+- Not done, and why: the revenue fails, the class B tags, the investment-gain one-offs,
+  the owner EPS re-base and the Operations KPIs all need the filings' own figures, which
+  the run output does not print and this session cannot fetch. Left (05): the Mac commands
+  that write them to companies/BRK-B/sources/.
+
 ## 2026-12-12: AXON added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the AXON Phases 1-4 + 3.5 full

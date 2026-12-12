@@ -195,6 +195,11 @@ def textscan(
         "exhibit99", help="exhibit99 (earnings releases) or primary (10-Q / 10-K)."
     ),
     anchor: str = typer.Option(None, help="Read only the first sentence matching this."),
+    full: bool = typer.Option(
+        False,
+        help="Print the whole match with each filing's accession and report date, not the "
+        "first 160 characters (to transcribe a table from every filing; decision 158).",
+    ),
 ):
     """Test a text pattern against every archived document of one kind before it goes into
     kpis.yaml `text_metrics`: the sentence it matches in each filing, or no match."""
@@ -204,20 +209,20 @@ def textscan(
 
     ctx = _ctx(ticker)
     cik = _sec_cik(ctx)
-    rows = [
-        (
-            r["filed"],
-            r["form"],
-            html_text(path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]).read_bytes()),
-        )
+    found = [
+        (r, path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]))
         for r in docs_of(ctx.conn, ctx.ticker, docs)
-        if path_of(ctx.paths.sec_cache, cik, r["accession"], r["doc"]).is_file()
-        and (docs != "primary" or r["form"].startswith("10-"))
+        if docs != "primary" or r["form"].startswith("10-")
     ]
+    found = [(r, p) for r, p in found if p.is_file()]
+    rows = [(r["filed"], r["form"], html_text(p.read_bytes())) for r, p in found]
     hits = 0
-    for filed, form, quote in text_scan(rows, pattern, anchor):
+    for (r, _), (filed, form, quote) in zip(found, text_scan(rows, pattern, anchor), strict=True):
         hits += quote != "-- no match --"
-        typer.echo(f"{filed} {form:6} {quote[:160]}")
+        if full:
+            typer.echo(f"{filed} {form:6} {r['accession']} {r['report_date']} {quote}")
+        else:
+            typer.echo(f"{filed} {form:6} {quote[:160]}")
     typer.echo(f"{hits} of {len(rows)} documents match.")
 
 
