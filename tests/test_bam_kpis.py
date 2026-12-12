@@ -1,0 +1,104 @@
+"""BAM's release measures (companies/BAM/manual_kpis.yaml): each year's quarters add to the
+releases' twelve-month figures, every chart series has values, the charts draw through
+2026Q3 on a store with filed quarters to 2026Q3, and the company files load. Also the scoped
+operating-cash-flow tolerance (BAM's own 2025 figures differ by $7M)."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from pathlib import Path
+
+import pytest
+import yaml
+
+from terminal import store
+from terminal.checks.rules import _tolerance
+from terminal.company import load_company
+from terminal.metrics import operations
+from terminal.metrics.kpis import load_config
+from terminal.normalize.build import load_manual_inputs
+
+DIR = Path(__file__).resolve().parent.parent / "companies" / "BAM"
+KPIS = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())
+BY: dict[str, dict[str, float]] = defaultdict(dict)
+for k in KPIS:
+    BY[k["period"]][k["metric"]] = k["value"]
+
+QUARTERS = [f"{y}Q{q}" for y in (2024, 2025) for q in range(1, 5)] + ["2026Q1", "2026Q2", "2026Q3"]
+
+
+@pytest.mark.parametrize(
+    ("year", "metric", "total", "tol"),
+    [
+        # twelve-month columns of the Q4 2025 release (Feb 4, 2026)
+        (2024, "fre", 2456, 0.5),
+        (2025, "fre", 2995, 0.5),
+        (2024, "de", 2363, 0.5),
+        (2025, "de", 2695, 0.5),
+        (2024, "fre_ps", 1.51, 0.015),
+        (2025, "fre_ps", 1.84, 0.015),
+        (2024, "de_ps", 1.45, 0.015),
+        (2025, "de_ps", 1.65, 0.015),
+    ],
+)
+def test_quarters_add_to_the_year(year, metric, total, tol):
+    assert sum(BY[f"{year}Q{q}"][metric] for q in range(1, 5)) == pytest.approx(total, abs=tol)
+
+
+@pytest.mark.parametrize(
+    ("period", "fre_ltm", "de_ltm"),
+    [("2026Q1", 3069, 2743), ("2026Q2", 3201, 2837), ("2026Q3", 3311, 2939)],
+)
+def test_ltm_columns_match_the_quarters(period, fre_ltm, de_ltm):
+    window = QUARTERS[QUARTERS.index(period) - 3 : QUARTERS.index(period) + 1]
+    assert sum(BY[p]["fre"] for p in window) == pytest.approx(fre_ltm, abs=0.5)
+    assert sum(BY[p]["de"] for p in window) == pytest.approx(de_ltm, abs=0.5)
+
+
+def test_every_chart_series_has_values():
+    cfg = load_config(DIR)
+    assert cfg is not None and len(cfg.charts) == 7
+    manual = {k["metric"] for k in KPIS}
+    for c in cfg.charts:
+        for t in c["traces"]:
+            for ref in [t.get("series")] + list(t.get("ratio") or []):
+                if ref:
+                    assert ref.startswith("manual:") and ref.split(":", 1)[1] in manual, ref
+
+
+def test_charts_reach_the_last_released_quarter(tmp_path):
+    conn = store.connect(tmp_path / "t.db")
+    co = load_company(DIR)
+    load_manual_inputs(conn, co)
+    ends = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
+    for p in QUARTERS:
+        y, q = p[:4], int(p[-1])
+        conn.execute(
+            """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", basis)
+               VALUES ('BAM', ?, 'Q', ?, ?, 'filed')""",
+            (p, f"{y}-{3 * q - 2:02d}-01", f"{y}-{ends[q]}"),
+        )
+    charts = {c["id"]: c for c in operations.charts(conn, "BAM", load_config(DIR))}
+    assert set(charts) == {
+        "fre",
+        "per_share",
+        "fbc",
+        "fundraising",
+        "uncalled",
+        "dividend",
+        "corporate_debt",
+    }
+    bars = charts["fre"]["traces"][0]
+    assert [p["p"] for p in bars["points"]] == QUARTERS
+    assert bars["points"][-1]["end"] == "2026-09-30"
+
+
+def test_company_files_load_and_ocf_tolerance_is_scoped():
+    co = load_company(DIR)
+    assert (co.config.ticker, co.config.taxonomy) == ("BAM", "us-gaap")
+    assert len(co.manual_kpis) == len(KPIS)
+    rt = co.config.rounding_tolerances
+    assert _tolerance(rt, "operating_cash_flow", "2025Q3")["usd"] == 7.5e6
+    assert _tolerance(rt, "operating_cash_flow", "2025FY") is not None
+    assert _tolerance(rt, "operating_cash_flow", "2026Q3") is None
+    assert _tolerance(rt, "operating_cash_flow", "2025Q2") is None

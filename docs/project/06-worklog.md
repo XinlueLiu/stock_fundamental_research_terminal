@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BAM Operations charts, 2025 operating cash flow check (`v0.6`, cloud)
+
+- Asked (Lue, "yes ok build them", after the Mac run: BAM 79 pass, 2 fail, 44 flag).
+- Found: the two fails (quarter_sum 2025FY and decumulation 2025Q3, operating cash flow,
+  $7M) are BAM's own filings: nine months 2025 $1,395M less Q3 $745M is $650M, but six months
+  is filed as $643M, and every later filing repeats both sides. Not our bug, not a later
+  revision. Kept the filed figures; a $7.5M tolerance for 2025Q3 and 2025FY only
+  (company.yaml), for operating cash flow and the two FCF lines.
+- Done: `companies/BAM/manual_kpis.yaml` typed from seven quarterly releases (FRE and DE with
+  per-share, 2024Q1-2026Q3; fee-bearing capital, fundraising, uncalled commitments, dividend
+  declared, corporate borrowings, 2025Q1-2026Q3) and seven charts in `kpis.yaml`; test:
+  tests/test_bam_kpis.py (quarters add to the releases' twelve-month figures).
+- Left (05): realized carry, deployment and fee-bearing capital by strategy not charted
+  (no consistent source); FRE margin left out (fee revenues restated).
+
 ## 2026-12-12: V Operations charts (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "build those operation charts" ("yes ok build them"); Lue's Mac run of

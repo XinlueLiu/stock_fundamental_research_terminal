@@ -180,11 +180,14 @@ Lue reopens them:
     differ from the 10-Qs, listed in the file). Check that revenue reads total revenues
     (Q3 2026 $2,149M) and net income reads the amount to common ($2,645M, not $2,999M), and
     that no facts of the old BAM Ltd (the 25% holder) load for 2024.
-  - Operations charts (proposed, not built): FRE and FRE margin; DE per share against FRE
-    per share; fee-bearing capital by strategy; capital raised and deployed; uncalled
-    commitments not yet earning fees; dividend against DE and corporate borrowings;
-    realized carry. They come from the 8-K release tables (manual_kpis), not XBRL.
-    Waiting for Lue's OK.
+  - Operations charts: seven built Dec 12 from the quarterly releases (manual_kpis.yaml).
+    Not charted: realized carry (only Q3 2026 states it; 2025 releases give accrued carry
+    net of BN), capital deployed (Q1 2026 says "deployed or committed", Q2-Q3 "invested"),
+    fee-bearing capital by strategy (supplemental package only), FRE margin (2026 releases
+    restate 2025 fee revenues, and their Q3 and nine-month columns disagree). Lue to say if
+    any is worth typing from the supplemental packages. No tripwire lines yet (Lue's).
+  - 2025 operating cash flow: BAM's filings differ by $7M (9M less Q3 $650M vs H1 $643M);
+    excused for 2025Q3 and 2025FY only. Revisit if the FY2026 10-K restates 2025.
   - Scenarios: only the report's base case ($3.39 FY2031) and an ex-carry case ($3.14) are
     entered, at 22x. Bear, history-anchored and management-like FY2031 EPS: Lue to give.
     Probabilities null. Base owner EPS $1.79 is the report's DE-based figure (9M DE per

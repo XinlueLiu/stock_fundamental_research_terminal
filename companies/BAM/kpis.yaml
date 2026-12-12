@@ -1,0 +1,91 @@
+# Operations charts for BAM. Fields as in docs/examples/kpis.yaml.
+#
+# BAM's measures (fee-related earnings, distributable earnings, fee-bearing capital,
+# fundraising) are in its quarterly press releases, not in XBRL, so every series here reads
+# manual_kpis.yaml (typed from the releases, Dec 12, 2026). Lue's OK: Dec 12 ("yes ok build
+# them"). Proposed but not built, for want of a consistent source (05): realized carry, capital
+# deployed, fee-bearing capital by strategy, and FRE margin (fee revenues were restated).
+# No tripwire lines: the report's tripwires are Lue's to set here.
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: fre
+    title: Fee-related earnings
+    sub: "Fee-related earnings each quarter (bars) and growth vs a year earlier (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:fre, name: Fee-related earnings, kind: bar, color: accent}
+      - {series: manual:fre, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "What BAM earns from the fees its funds pay, less the cost of running the business. It is the steady core of BAM's earnings and grows with fee-bearing capital."
+      how: ["Fee-related earnings as stated in BAM's quarterly press releases (8-K Ex. 99.1); 2024 from the 2025 releases' prior-year columns (the predecessor)."]
+  - id: per_share
+    title: DE and FRE per share
+    sub: "Distributable earnings per share (bars), fee-related earnings per share (line) and DE ÷ FRE (line, right)."
+    y: {prefix: "$", decimals: 2}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:de_ps, name: DE per share, kind: bar, color: accent}
+      - {series: manual:fre_ps, name: FRE per share, kind: line, color: teal}
+      - {ratio: [manual:de, manual:fre], scale: 100, name: DE ÷ FRE, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Distributable earnings are what BAM pays its dividend from: fee-related earnings plus realized carry and other income, less interest and cash taxes. DE ÷ FRE shows how much of the fee earnings reaches shareholders; it falls as corporate borrowing costs rise."
+      how: ["Both per-share figures as stated in BAM's quarterly press releases.", "DE ÷ FRE from the dollar amounts (not the rounded per-share figures)."]
+  - id: fbc
+    title: Fee-bearing capital
+    sub: "Fee-bearing capital at quarter end (bars) and growth vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:fbc, name: Fee-bearing capital, kind: bar, color: accent}
+      - {series: manual:fbc, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The capital BAM charges fees on. Fee-related earnings follow it with a lag."
+      how: ["The releases' headline figure, rounded to $1 billion."]
+  - id: fundraising
+    title: Capital raised
+    sub: "Capital raised each quarter (bars)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: manual:capital_raised, name: Capital raised, kind: bar, color: accent}
+    explain:
+      text: "New money committed to BAM's funds in the quarter. Lumpy: flagship funds close in large steps (Q2 2026, $77B)."
+      how: ["The releases' headline figure, rounded to $1 billion."]
+  - id: uncalled
+    title: Uncalled commitments
+    sub: "Uncalled fund commitments at quarter end (bars) and the part not yet earning fees (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: manual:uncalled, name: Uncalled commitments, kind: bar, color: grey}
+      - {series: manual:uncalled_not_earning, name: Not yet earning fees, kind: line, color: orange}
+    explain:
+      text: "Money investors have promised but BAM has not yet drawn. The part not yet earning fees starts paying when it is invested; BAM puts it at about 1% a year in fees ($68B, about $680M, at Q3 2026)."
+      how: ["Both from the releases' text, rounded to $1 billion. Q1 2025 does not state the part not earning fees."]
+  - id: dividend
+    title: Dividend vs DE
+    sub: "Quarterly dividend declared (bars), DE per share (line) and dividend ÷ DE per share (line, right)."
+    y: {prefix: "$", decimals: 2}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:dividend_declared, name: Dividend declared, kind: bar, color: accent}
+      - {series: manual:de_ps, name: DE per share, kind: line, color: teal}
+      - {ratio: [manual:dividend_declared, manual:de_ps], scale: 100, name: Dividend ÷ DE per share, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How much of each quarter's distributable earnings the dividend takes. Above 100% the dividend is not covered by the quarter's DE."
+      how: ["The dividend declared with each quarter's results (paid the next quarter), from the releases' text.", "Ratio on the rounded per-share figures, so plus or minus about 2 points."]
+  - id: corporate_debt
+    title: Corporate borrowings
+    sub: "Corporate borrowings at quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:corp_borrowings, name: Corporate borrowings, kind: bar, color: grey}
+    explain:
+      text: "Debt at BAM itself: none at the end of 2024, $2.5B at the end of 2025 and $3.5B from Q2 2026."
+      how: ["Corporate borrowings from the balance sheet in BAM's quarterly releases."]
+
+# The company's wording for a standard term (the boxes on the other tabs).
+glossary: {}

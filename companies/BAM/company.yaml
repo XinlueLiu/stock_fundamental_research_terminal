@@ -33,6 +33,26 @@ splits: []
 # holder, a different entity), exclude them here rather than mix the two.
 concept_overrides: {}
 
+# BAM's own 2025 operating cash flow does not add up, by $7M, in any vintage (read Dec 12 in
+# each filing's cash flow statement): nine months $1,395M less Q3 $745M is $650M (Q3 2025 10-Q
+# 0001628280-25-050749, repeated in the Q3 2026 10-Q), but six months is $643M ($114M + $529M;
+# Q2 2025 10-Q 0001937926-25-000025, repeated in the Q2 2026 10-Q). No filing restates either
+# side, so we keep the filed figures and excuse the $7M in those two periods only. (Q1 2025 was
+# first filed as $265M and restated to $114M by the Q2 2025 10-Q; that one is consistent.)
+rounding_tolerances:
+  operating_cash_flow:
+    usd: 7500000
+    periods: ["2025Q3", "2025FY"]
+    reason: "BAM's filings: 9M 2025 less Q3 is $650M, H1 filed $643M; no filing restates either ($7M)"
+  fcf:
+    usd: 7500000
+    periods: ["2025Q3", "2025FY"]
+    reason: "operating cash flow: 9M 2025 less Q3 is $650M, H1 filed $643M ($7M)"
+  fcf_ex_sbc:
+    usd: 7500000
+    periods: ["2025Q3", "2025FY"]
+    reason: "operating cash flow: 9M 2025 less Q3 is $650M, H1 filed $643M ($7M)"
+
 fact_exclusions: []
 
 # Oaktree: BAM bought the remaining interest and consolidated Oaktree from July 31, 2026
