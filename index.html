@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zentrinsic</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="plotly.min.js"></script>
+  <script src="data/manifest.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <span>Zentrinsic</span>
+    </div>
+    <label class="company">
+      <span class="sr">Company</span>
+      <select id="ticker"></select>
+    </label>
+    <div class="quote" id="quote"></div>
+    <button class="theme" id="theme" title="Toggle light / dark">◐</button>
+  </header>
+
+  <nav class="tabs">
+    <div class="tablist" id="tabs"></div>
+    <div class="seg small" id="view" aria-label="Fundamentals view"></div>
+  </nav>
+
+  <main>
+    <section id="tab-overview" class="tab"></section>
+    <section id="tab-financials" class="tab"></section>
+    <section id="tab-operations" class="tab"></section>
+    <section id="tab-valuation" class="tab"></section>
+    <section id="tab-scenarios" class="tab"></section>
+    <section id="tab-framework" class="tab"></section>
+    <section id="tab-technicals" class="tab"></section>
+    <section id="tab-company" class="tab"></section>
+    <section id="tab-position" class="tab"></section>
+  </main>
+
+  <dialog id="expand">
+    <div class="expandhead">
+      <h3 id="expand-title"></h3>
+      <div class="cardtools"><div class="seg small" id="expand-range" aria-label="Range"></div></div>
+      <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+    </div>
+    <p id="expand-sub" class="sub"></p>
+    <div id="expand-chart" class="chart expand"></div>
+  </dialog>
+
+  <!-- One box for every term explanation; "auto" closes it on a click outside or Esc. -->
+  <div id="termpop" popover="auto" role="dialog" aria-label="Term"></div>
+
+  <footer id="footer"></footer>
+  <script src="glossary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
