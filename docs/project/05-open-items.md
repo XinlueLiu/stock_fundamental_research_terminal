@@ -254,9 +254,9 @@ Lue reopens them:
     user geography; GAAP vs owner net income. Members read in the FY2021 / FY2023 10-K and
     Q3 2022 / Q3 2026 10-Q XBRL; text patterns tried on ten releases and two 10-Qs. A chart
     whose series find no facts is left off the tab: check on the Mac that all twelve show.
-  - Exit multiple: 22x on both cases, the report's choice; the rule gives 22.2x at $687.34
-    (min of the report's 24.5x median [cf, approximate], 25x and the current 22.2x). Lue to
-    confirm. Probabilities null (the report gives only 50/50, 60/40, 70/30 blends).
+  - Exit multiple: 22x on both cases, the report's choice, confirmed by Lue Dec 12 ("keep
+    22") over the rule's 22.2x at $687.34 (min of the report's 24.5x median [cf,
+    approximate], 25x and the current 22.2x). Probabilities null (the report gives only 50/50, 60/40, 70/30 blends).
   - Base owner EPS $30.95 is the last four filed quarters (the report's $30.1-30.4 is calendar
     2026 with Q4 consensus).
   - One-offs: Q2 2026 after-tax at the quarter's 15.5% rate [est]; Q3 2026 after-tax from the

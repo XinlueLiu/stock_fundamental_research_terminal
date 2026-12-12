@@ -25,7 +25,8 @@
 # chose 22x for its base (the zero-rate years 2016-21 lift the median; reported growth slowed
 # three quarters running, 33% -> 28% -> 26%, so the 20x decelerating cap is in play, though
 # constant-currency growth is flat), 20x as the decelerating case and 24.5x as upside only.
-# Both scenarios carry 22x; the grid keeps 20x and 24.5x.
+# Both scenarios carry 22x, confirmed by Lue on Dec 12 ("keep 22") as the exception to the
+# rule's 22.2x; the grid keeps 20x and 24.5x.
 as_of: 2026-12-11
 entry_price: 687.34           # [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (+$38.00, +5.85%); check against the Tiingo close in terminal.db after `terminal run META`
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report used ~5.10%, Oct 15)
@@ -47,7 +48,7 @@ scenarios:
   - id: a_depressed_base
     label: "A: depressed base"
     probability: null
-    exit_multiple: 22          # [L] the report's chosen base exit; the rule gives 22.2x at $687.34
+    exit_multiple: 22          # [L] the report's chosen base exit, kept by Lue Dec 12; the rule gives 22.2x at $687.34
     fy_end_owner_eps: 54.02    # [L] revenue $307B (2027) -> $524B (2031), operating margin ~32-33%, capex plateaus ~$185-200B, buybacks resume 2028; 2027 owner EPS $33.14 (consensus ~$33.9)
     source: "[L] META Phases 1-4 report, Nov 2 2026, Phase 2 (13.0% CAGR 2027-31; 14.2% at 22x at $606.73)"
   - id: b_new_run_rate

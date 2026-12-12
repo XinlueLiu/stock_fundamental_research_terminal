@@ -471,8 +471,8 @@ lives, what is left.
   charge, 42% without, 49% a year earlier) and Q3 2025 FoA operating income ($24,967M).
 - Not checked: the other 45 fails in Lue's run log (not seen here; the coordinator's note says
   all rounding); the charts against built data (no SEC access here).
-- Left (05): rerun META on the Mac; exit multiple, older one-offs and youth litigation for
-  Lue. Qualtrim checks for the other companies are not part of this entry.
+- Lue kept 22x as META's exit multiple for both cases (Dec 12, "keep 22"; scenarios.yaml).
+- Left (05): rerun META on the Mac; older one-offs and youth litigation for Lue. Qualtrim checks for the other companies are not part of this entry.
 
 ## 2026-12-12: BN Operations charts on, Q1 EPS check fixed (`v0.6`, cloud)
 
