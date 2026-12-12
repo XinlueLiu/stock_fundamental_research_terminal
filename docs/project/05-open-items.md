@@ -383,11 +383,11 @@ Lue reopens them:
     and FCF ex-SBC 2017Q4-2018Q4 (the FY2019 recast of operating cash flow, a definition),
     SBC 2023Q2-Q3 (Qualtrim slip). Any other flag needs a look.
   - Not done: thesis-breakers (they read release figures; after the charts); probabilities (null).
-- **AVGO** (added Dec 12, cloud, from Lue's Dec 11 Phases 1-4 + 3.5 write-up; nothing run yet):
-  - Run on Lue's Mac: `terminal add AVGO` (if not yet listed), `run`, `onboard`, `check`,
-    `survey`, `verify` (no crosscheck file yet). Expect early gaps: FY2017 quarters come from
-    FY2018 comparatives of Broadcom Limited filings; if the onboarding report shows gaps,
-    move history_start to 2018.
+- **AVGO** (added Dec 12, cloud, from Lue's Dec 11 Phases 1-4 + 3.5 write-up):
+  - Mac run Dec 12: 511 pass, 27 fail, 42 flag. All 27 traced to the filings and fixed in the
+    cloud (decisions 150, 151; DATA_NOTES AVGO); re-run `terminal run AVGO && terminal check
+    AVGO` to confirm 0 fails, then `onboard`, `survey`, `verify` (no crosscheck file yet). The
+    42 flags are not read yet.
   - Owner EPS: compare 2026FY owner_eps_full with the scenarios base $10.75 [derived] and put
     the engine's figure in. The write-up's $10.30 (non-GAAP EPS less after-tax SBC) is a
     different basis (scenarios.yaml header). Lue's choice: keep the write-up's FY2027-FY2031

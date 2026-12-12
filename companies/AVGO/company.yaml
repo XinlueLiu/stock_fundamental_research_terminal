@@ -35,7 +35,76 @@ concept_overrides:
   # Nov 2024; before that only LongTermDebtCurrent. No ShortTermBorrowings tag.
   short_term_debt: ["DebtCurrent", "LongTermDebtCurrent"]
 
-fact_exclusions: []
+# Three filed figures that do not combine with the rest (Lue's Mac run, Dec 12, 2026):
+# - FY2017 restated for ASU 2017-07 (pension cost presentation) in the FY2019 10-K: operating
+#   income $2,383M -> $2,371M, R&D +$10M, SG&A +$2M, other income +$12M. Broadcom never
+#   re-filed the FY2017 quarters (the 10-Q comparatives stop at FY2018), so the year keeps its
+#   first-filed figures and stays on its quarters' basis (decision 151). FY2018 onwards is
+#   restated in quarters and years alike.
+# - Q2 FY2018 three months of AmortizationOfIntangibleAssets ($67M) is the operating-expense
+#   line only; that 10-Q shows $765M more in cost of products sold. The Q2 FY2019 10-Q re-files
+#   the first half of FY2018 as $1,894M (first filed $406M), so Q2 = $1,894M - Q1 $1,058M
+#   (decision 112, as for Apple's dividends).
+# - Nine months FY2017 diluted shares (442M, Q3 FY2018 10-Q comparatives) count the
+#   exchangeable partnership units with net income before the noncontrolling interest
+#   ($1,223M); the FY2018 10-K's FY2017 figure (421M) leaves them out ($1,692M). 4 x FY - 3 x
+#   9M across the two gives 358M for Q4, so Q4 FY2017 diluted shares stay blank; the filed Q4
+#   EPS ($1.25 before the split) stands.
+fact_exclusions:
+  - concept: OperatingIncomeLoss
+    start: 2016-10-31
+    end: 2017-10-29
+    value: 2371000000
+    first_filed: true              # keeps $2,383M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
+    reason: &asu "FY2019 10-K, selected financial data note 5: 'During fiscal year 2019, we adopted Accounting Standards Update 2017-07 ... gross margin and operating expenses have been restated for prior fiscal years presented'. FY2017 quarters were never re-filed on that basis."
+    decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: OperatingExpenses
+    start: 2016-10-31
+    end: 2017-10-29
+    value: 6138000000
+    first_filed: true              # keeps $6,126M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
+    reason: *asu
+    decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2016-10-31
+    end: 2017-10-29
+    value: 3302000000
+    first_filed: true              # keeps $3,292M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
+    reason: *asu
+    decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: SellingGeneralAndAdministrativeExpense
+    start: 2016-10-31
+    end: 2017-10-29
+    value: 789000000
+    first_filed: true              # keeps $787M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
+    reason: *asu
+    decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: OtherNonoperatingIncomeExpense
+    start: 2016-10-31
+    end: 2017-10-29
+    value: 74000000
+    first_filed: true              # keeps $62M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
+    reason: *asu
+    decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2018-02-05
+    end: 2018-05-06
+    value: 67000000
+    accessions: ["0001730168-18-000019 (10-Q Q2 FY2018)"]
+    reason: "Q2 FY2018 10-Q income statement: 'Amortization of acquisition-related intangible assets 67' under operating expenses, with 765 more in cost of products sold; the Q2 FY2019 10-Q (0001730168-19-000101) re-files six months FY2018 as $1,894M against $406M first filed, and no later filing gives the three months"
+    decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: WeightedAverageNumberOfDilutedSharesOutstanding
+    start: 2016-10-31
+    end: 2017-07-30
+    value: 442000000
+    accessions: ["0001730168-18-000039 (10-Q Q3 FY2018)"]
+    reason: "nine months FY2017 diluted shares include the exchangeable limited partnership units (numerator $1,223M, net income before the noncontrolling interest); the FY2018 10-K's FY2017 diluted shares (421M) do not (numerator $1,692M), so no Q4 can be derived from the pair"
+    decided: "Claude, 2026-12-12 (Lue's Mac run: eps_rebuild 2017Q4)"
 
 # Broadcom files every dollar figure in whole millions, so YTD differences and quarter sums
 # can miss by $1M (META precedent, decision 119).
@@ -43,6 +112,10 @@ rounding_tolerances:
   default:
     unit_usd: 1000000
     reason: "filed in whole millions: all 807 USD facts in the Q3 FY2026 10-Q instance (0001730168-26-000080) are whole millions [filed]"
+  buyback_shares:   # a share count; the key is in the metric's own unit
+    usd: 10000000
+    periods: ["2023FY"]
+    reason: "Q1 and Q2 FY2023 repurchased shares were filed before the July 2024 split in whole millions (2 and 5), so x10 each is good to 5M; the nine months and the year were filed after it (90M, 91M) [filed]"
 
 # Acquisitions large enough to break the history (8-K Item 2.01 filing dates).
 bases:

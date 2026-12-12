@@ -1343,3 +1343,28 @@ Each entry: the decision, why, and what would change it.
     $223,604M vs FY $215,114M; FY2020 $245,510M vs $245,579M) stay as fails, with no
     tolerance or restatement entry, until the raw revenue facts of every vintage are seen
     (CLAUDE.md rule 8: show the raw facts, never tune).
+150. **Diluted EPS numerator: the basic figure to common stockholders where only basic is
+    filed** (Claude, Dec 12 2026, from Lue's Mac run of AVGO: 19 eps_rebuild and
+    owner_eps_rebuild fails, FY2020-FY2022). While Broadcom's 8.00% mandatory convertible preferred was
+    outstanding (Sept 2019 to Sept 2022) it tagged NetIncomeLossAvailableToCommonStockholdersBasic
+    for every quarter and year but the diluted line only where the preferred was dilutive
+    (Q3 FY2021, Q3 FY2022). The preferred was anti-dilutive in the others, so basic is the
+    diluted numerator: Q1 FY2020 $311M = net income $385M - preferred dividends $74M, and
+    $311M / 420M diluted shares = the filed $0.74 (before the split). The basic line is the
+    last candidate in EPS_NUMERATORS (decision 113); a filed diluted line still wins, so a
+    company whose diluted numerator differs (convertible interest added back) is read as
+    before. tests/test_avgo_filings.py.
+151. **AVGO FY2017: the restated year's operating lines kept as first filed** (Claude, Dec 12
+    2026, from Lue's Mac run of AVGO). Broadcom's FY2019 10-K restated FY2017 for ASU 2017-07
+    (pension cost presentation: operating income $2,383M -> $2,371M, operating expenses
+    +$12M, R&D +$10M, SG&A +$2M, other income +$12M); no filing re-files FY2017's quarters,
+    so the year no longer equals its quarters (quarter_sum failed by $12M). The five restated
+    year figures are fact_exclusions with `first_filed: true` (decision 136's mechanism), so
+    FY2017 stays on its quarters' basis. Chosen over a bases restatement, which would cut
+    every FY2018 fact filed before the FY2019 10-Qs (the FY2018 quarter-end balance sheets
+    have no later filing), and over leaving FY2017 operating income blank. The same run's
+    other causes needed no new rule: the Q2 FY2018 amortization line that covered operating
+    expenses only is excluded as in decision 112; the nine-month FY2017 diluted share count
+    (with the exchangeable partnership units) is excluded so no Q4 is derived against the
+    year's count (without them); FY2023 buyback shares get a 10M tolerance for the two
+    pre-split quarters filed in whole millions.

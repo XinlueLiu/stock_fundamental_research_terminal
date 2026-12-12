@@ -394,6 +394,13 @@ section.
   from each release's CEO quote from Q1 FY2025 (Q4 FY2025 states growth, not dollars).
 - Remaining performance obligations jump from $45.0B (Q1 FY2026) to $164.6B (Q2 FY2026) with
   a long-term custom AI accelerator contract.
+- Mac run fixes (Dec 12): FY2017 keeps its first-filed operating lines (ASU 2017-07 restated
+  the year in the FY2019 10-K, never its quarters; decision 151); Q2 FY2018 amortization is the
+  re-filed half year less Q1 ($836M; the first-filed $67M was the operating-expense part only);
+  Q4 FY2017 diluted shares stay blank (the nine months count the exchangeable partnership
+  units, the year does not); diluted EPS checks divide the basic figure to common while the
+  preferred was anti-dilutive (decision 150); FY2023 buyback shares allow 10M for the two
+  pre-split quarters filed in whole millions.
 
 ## ISRG (2026-12-12)
 

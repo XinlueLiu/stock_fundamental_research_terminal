@@ -325,6 +325,11 @@ EPS_NUMERATORS = (
     EPS_NUMERATOR,
     "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntityIncludingDilutiveEffects",
     "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity",
+    # Basic is the diluted numerator where a company tags only basic: Broadcom while its
+    # mandatory convertible preferred (anti-dilutive) was outstanding, FY2020-FY2022
+    # (decision 150). A company whose diluted numerator differs tags the diluted line,
+    # which ranks first.
+    "NetIncomeLossAvailableToCommonStockholdersBasic",
 )
 
 

@@ -261,6 +261,20 @@ lives, what is left.
   on every release; Qualtrim readings; the report's ~50x own-history median.
 - Left (05): run on the Mac; Lue's choices (tariff refunds, litigation, the 20x dead-anchor
   cap, thesis tripwires, the passed-ideas entry).
+## 2026-12-12: AVGO check fails fixed (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): ran AVGO on the Mac (511 pass, 27 fail, 42 flag); the main chat
+  asked for causes at the source, not looser tolerances.
+- Done: every fail traced in Broadcom's filings. 19 EPS / owner EPS fails (FY2020-FY2022): the
+  preferred-era numerator is tagged basic only; eps_numerators now falls back to it (decision 150). FY2017
+  operating lines: restated by the FY2019 10-K (ASU 2017-07) with no restated quarters;
+  fact_exclusions with `first_filed: true` keep the first-filed year (decisions 136, 151). FY2018
+  amortization, D&A, EBITDA: Q2's $67M is the operating-expense part; excluded (decision
+  112). Q4 FY2017 diluted shares (2 EPS fails): nine months and year on different bases; the
+  nine months excluded. FY2023 buyback shares: a 10M tolerance for two pre-split quarters in whole
+  millions. tests/test_avgo_filings.py.
+- Not checked: the Mac re-run (no SEC access here); the 42 flags.
+
 ## 2026-12-12: AVGO added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the AVGO Phases 1-4 + 3.5 write-up
