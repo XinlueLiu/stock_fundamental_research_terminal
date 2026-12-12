@@ -4,7 +4,9 @@ Every share count and per-share value is expressed on the current share basis. A
 basis is decided by its filing date: a filing made before a split's effective date reports
 pre-split numbers, so share counts are multiplied (and per-share values divided) by the
 ratio of every split it predates. Filings made after a split already restate earlier
-periods; the split-continuity check verifies that restated = original x ratio.
+periods; the split-continuity check verifies that restated = original x ratio. A later
+filing that repeats a first-filed number unchanged has not restated it, so the number keeps
+its first filing's basis (decision 152).
 """
 
 from __future__ import annotations
@@ -20,6 +22,17 @@ def split_factor(filed: date, splits: list[Split]) -> float:
         if filed < s.effective:
             f *= s.ratio
     return f
+
+
+def basis_date(value: float, filed: date, f) -> date:
+    """The filing date that decides `value`'s share basis. A later filing that repeats the
+    first-filed number unchanged has not restated it, so the number is on the first filing's
+    basis (decision 152: Intuitive's 2021 10-K, filed after the October 2021 split, repeats
+    2020's quarterly EPS as first filed, beside a restated full year). `f` is the fact, with
+    `original_value` and `original_filed`."""
+    if f.original_filed is not None and value == f.original_value:
+        return min(filed, f.original_filed)
+    return filed
 
 
 def q4_from_fy_and_9m(fy_value: float, nine_month_value: float) -> float:

@@ -24,7 +24,7 @@ from terminal.normalize.concepts import (
     fact_unit,
 )
 from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
-from terminal.normalize.shares import q4_from_fy_and_9m, split_factor
+from terminal.normalize.shares import basis_date, q4_from_fy_and_9m, split_factor
 
 ANCHORS = ("revenue", "operating_cash_flow")
 # Fiscal-year values that are the sum of the four quarters, not a filed annual figure:
@@ -251,7 +251,7 @@ class Builder:
         # With no bases block, latest values are used everywhere (as before).
         as_first = restatement is None and self.has_bases
         value = f.original_value if as_first else f.value
-        filed = f.original_filed if as_first else f.filed
+        filed = basis_date(value, f.original_filed if as_first else f.filed, f)
         k = split_factor(filed, self.splits)
         if k == 1.0 or not (mdef.share_count or mdef.per_share):
             return value, None

@@ -400,6 +400,14 @@ section.
 - Revenue by category: Intuitive's member is `isrg:InstrumentsandAccessoriesMember` (lowercase
   "and"), with `isrg:SystemsMember` and `isrg:ServicesMember`; not in the 2017 schema, so the
   split starts with ASC 606 (2018). Geography uses the standard Domestic / Foreign members.
+- ASC 606 on the full retrospective method: the 2018 10-K restates FY2016 (revenue $2,706.5M
+  vs $2,704.4M first filed) but no 2016 quarter, and the 2018 10-Qs restate 2017's quarters.
+  History starts in 2017 (decision 153). Cost of revenue moved from CostOfRevenue to
+  CostOfGoodsAndServicesSold in the Q3 2018 10-Q, and only the new tag carries Q3, nine
+  months and FY2017 as restated.
+- The FY2021 10-K (filed Feb 3, 2022, after the Oct 2021 3-for-1 split) repeats 2020's
+  quarterly diluted EPS as first filed ($2.62, $0.57, $2.60, $3.02) beside a split-adjusted
+  FY2020 ($2.94). Decision 152: an unchanged repeat keeps its first filing's share basis.
 - The releases' "intangible asset charges" include in-process R&D and similar charges; for
   2017-2021 they exceed AmortizationOfIntangibleAssets as tagged (2019Q1 $30.2M vs $10.0M).
 - The release reconciliation carries one tax line at ISRG's calculated non-GAAP rate (2016:

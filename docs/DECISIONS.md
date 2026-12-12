@@ -1284,6 +1284,29 @@ Each entry: the decision, why, and what would change it.
     entered as non_core_per_share (decision 125). The entry price is the Dec 11 close
     $394.08 [cf], 33% above the write-up's $297.21, so the write-up's returns do not carry
     over. Tier 3 (the write-up: the stricter of Tier 2 franchise and Tier 3 financials).
+152. **A later filing that repeats a first-filed number unchanged keeps its first filing's
+    share basis** (Claude, Dec 12 2026, for ISRG after Lue's Mac run). Intuitive's FY2021
+    10-K (filed Feb 3, 2022, after the Oct 4, 2021 3-for-1 split) repeats 2020's quarterly
+    diluted EPS as first filed ($2.62, $0.57, $2.60, $3.02) beside a split-adjusted FY2020
+    ($2.94); the Q3 2021 10-Q had already restated Q3 2020 to $0.87. The build took the
+    10-K's filing date as the basis, so it applied no split and eps_rebuild failed 2020Q1-Q4
+    by 3x. `basis_date` in normalize/shares.py: when the latest value equals the original
+    value, the basis is the earlier of the two filing dates. A restated number (any change)
+    keeps its own filing date, so nothing that was restated is affected. Test:
+    tests/test_normalize.py::test_unrestated_repeat_after_split_keeps_first_basis.
+153. **ISRG: history from 2017, cost of revenue from CostOfGoodsAndServicesSold first, and a
+    2017Q3 buyback-shares tolerance** (Claude, Dec 12 2026, after Lue's Mac run). ASC 606 was
+    adopted on the full retrospective method (not modified, as first written): the 2018 10-K
+    restates FY2016 (revenue $2,706.5M, net income $738.3M) but no 2016 quarter is restated
+    (first filed: $594.5M + $670.1M + $682.9M + $756.9M = $2,704.4M), so history_start and
+    coverage_start move to 2017, as MSFT did (decision 88). Cost of revenue: the Q3 2018 10-Q
+    switched to CostOfGoodsAndServicesSold and restates 2017's Q3 and nine months only under
+    it (FY2017 $936.2M vs $934.8M under CostOfRevenue), so the new tag goes first. Buyback
+    shares 2017Q3: the six-month figure (2.4M) is pre-split and filed to 0.1M, so x3 its
+    rounding is 0.3M; the 10-Q says no shares were repurchased in Q3, so the tolerance is
+    0.3M for that one quarter. Fixes all 15 of the run's fails (four 2016 quarter sums, two
+    2017 quarter sums, one decumulation, eight EPS rebuilds with decision 152); to confirm
+    with a rerun on the Mac.
 156. **A one-off can say how much of it the company already took out of diluted EPS**
     (Claude, Dec 12 2026, for INTC after Lue's Mac run). Intel's Q3 2026 diluted EPS
     ($0.60) is $3,200M / 5,307M shares: net income attributable to Intel ($3,320M) less the

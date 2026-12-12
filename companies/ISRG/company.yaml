@@ -10,8 +10,14 @@ currency: USD
 taxonomy: us-gaap
 tier: 1                    # [L] Lue, ISRG Phases 1-4 + 3.5, Nov 20 2026 ("Tier 1, narrowly")
 correlation_group: "medtech / US procedure volume"   # [L] same report
-coverage_start: 2016Q1     # no golden window: the rules check the whole history
-history_start: 2016        # fiscal years built (10-year charts need eleven)
+coverage_start: 2017Q1     # no golden window: the rules check the whole history
+# FY2016 is left out (decision 153, the MSFT precedent of decision 88): ISRG adopted ASC 606
+# on the full retrospective method, so companyfacts holds FY2016 as restated in the 2018
+# 10-K (revenue $2,706.5M, net income $738.3M, 0001035267-19-000012) but its quarters only
+# as first filed (revenue $594.5M + $670.1M + $682.9M + $756.9M = $2,704.4M). Lue's Dec 12 run:
+# quarter_sum failed on 2016 revenue, net income, gross profit and total costs. FY2017 on is
+# on one basis (the 2018 10-Qs restate 2017's quarters).
+history_start: 2017        # fiscal years built (10-year charts need eleven)
 
 # Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
 # check compares these with the split events in the price feed and flags any it misses.
@@ -35,12 +41,19 @@ splits:
 # intangible_amortization: the default AmortizationOfIntangibleAssets is ISRG's cash-flow
 # line "Amortization of intangible assets", acquired intangibles only (2016-2026 quarters
 # match the releases' amortization line, e.g. 2026Q2 $24.0M after the ab medica purchase).
-concept_overrides: {}
+# Cost of revenue: ISRG tagged CostOfRevenue to Q2 2018 and CostOfGoodsAndServicesSold from
+# the Q3 2018 10-Q, which restates Q3 and nine months 2017 for ASC 606 only under the new tag
+# (Q3 $239.7M vs $239.3M first filed; FY2017 $936.2M in the 2018 10-K vs $934.8M). The new tag
+# first, so 2017's quarters and year are on one basis (decision 153; Lue's Dec 12 run failed
+# quarter_sum on 2017 cost of revenue and gross profit by $2.1M).
+concept_overrides:
+  cost_of_revenue: ["CostOfGoodsAndServicesSold", "CostOfRevenue"]
 
 fact_exclusions: []
 
-# ASC 606 adopted Jan 1, 2018 on the modified retrospective method (prior years not
-# restated), so no basis change is declared. To confirm with `terminal onboard ISRG`.
+# ASC 606 adopted Jan 1, 2018 on the full retrospective method: the 2018 10-Qs and 10-K
+# restate 2017 and FY2016. FY2016 is outside the history (above), so 2017 on is one basis
+# and no break is declared (decision 153).
 bases: {}
 
 # ISRG files every dollar figure to $0.1M (decimals -5: revenue $3,048.7M, amortization
@@ -50,6 +63,16 @@ rounding_tolerances:
   default:
     unit_usd: 100000
     reason: "filed to $0.1M (decimals -5): Q3 2026 10-Q revenue $3,048.7M, AmortizationOfIntangibleAssets 2016Q1 $5,100,000 [filed]"
+  # Shares repurchased are filed to 0.1M. The six-month 2017 figure (2.4M, July 2017 10-Q)
+  # predates the Oct 2017 3-for-1 split, so on today's basis it is 7.2M with a unit of 0.3M;
+  # nine months (7.3M, the "initial delivery of approximately 7.3 million shares" under the
+  # ASR, Oct 2017 10-Q) is post-split. Q3 2017 had no repurchases ("There were no shares
+  # repurchased during the three month periods ended September 30, 2017"), so the derived Q3
+  # is rounding only (decision 153; Lue's Dec 12 run: 0.3M vs 0 tagged).
+  buyback_shares:
+    unit_usd: 300000
+    periods: ["2017Q3"]
+    reason: "shares repurchased filed to 0.1M (2.4M six months 2017, pre-split, x3 = 7.2M; 7.3M nine months, post-split); the 10-Q 0001035267-17-000147 states none in Q3 2017 [filed]"
 
 # The rate ISRG applies to its non-GAAP adjustments, implied by its releases: the year's
 # "other tax adjustments" lines (2016: the tax adjustment line) over the year's pre-tax

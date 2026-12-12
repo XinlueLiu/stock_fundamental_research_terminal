@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ISRG after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run): fix ISRG's 15 check fails at the source.
+- Done: eps_rebuild and owner_eps_rebuild 2020Q1-Q4: the FY2021 10-K repeats 2020's
+  quarterly EPS unsplit; a repeat that equals the first-filed value now keeps the first
+  filing's split basis (decision 152, normalize/shares.py, test in tests/test_normalize.py).
+  quarter_sum 2016FY (revenue, net income, gross profit, total costs): ASC 606 full
+  retrospective restated FY2016 but not its quarters; history starts in 2017 (decision 153).
+  quarter_sum 2017FY cost of revenue and gross profit: the CostOfGoodsAndServicesSold tag
+  goes first (decision 153). decumulation buyback_shares 2017Q3: a 0.3M tolerance for that
+  quarter (decision 153).
+- Left (05): rerun `terminal run ISRG && terminal check ISRG && terminal verify ISRG` on the
+  Mac; the companyfacts figures give a 2017Q3 buyback residual of 0.1M, not the run's 0.3M.
+
 ## 2026-12-12: INTC after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run): fix INTC's four check fails at the source.

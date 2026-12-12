@@ -7,8 +7,9 @@
 #   srt:ProductOrServiceAxis = isrg:InstrumentsandAccessoriesMember (lowercase "and"),
 #   isrg:SystemsMember and isrg:ServicesMember (revenue note: US I&A 1,247.9, systems 505.5,
 #   services 309.6; OUS 549.5 / 263.6 / 172.6, $M). These members are in the 2020 schema and
-#   not in the 2017 one, so the split starts with ASC 606 (2018); the first quarter the archive
-#   holds, and which revenue concept carries it, are to confirm with
+#   not in the 2017 one, so the split starts with ASC 606 (adopted 2018, full retrospective, so
+#   2017 may carry it as restated); the first quarter the archive holds, and which revenue
+#   concept carries it, are to confirm with
 #   `uv run terminal survey ISRG --match InstrumentsandAccessories`.
 # - US / outside the US: us-gaap:GeographicDistributionAxis with
 #   us-gaap:GeographicDistributionDomesticMember / GeographicDistributionForeignMember.

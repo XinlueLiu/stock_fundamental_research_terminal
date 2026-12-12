@@ -462,9 +462,12 @@ Lue reopens them:
     rechecked: 71.118M shares at Oct 30, the $3.36 dividend, the ~27x 10-year median P/E.
   - Not done: thesis tripwires (listed in thesis.yaml); Qualtrim readings; Lue's position and
     sizing stay out of the public repository.
-- **ISRG** (added Dec 12, cloud, from Lue's Nov 20 Phases 1-4 + 3.5 write-up; nothing run yet):
-  - Run on Lue's Mac: `terminal run ISRG`, `onboard`, `check`, `verify` (no crosscheck file
-    yet). `terminal survey ISRG --match InstrumentsandAccessories` to confirm which revenue
+- **ISRG** (added Dec 12, cloud, from Lue's Nov 20 Phases 1-4 + 3.5 write-up; first Mac run
+  Dec 12: 596 pass, 15 fail, 81 flag; fails fixed by decisions 152-153, not yet rerun):
+  - Rerun on Lue's Mac: `terminal run ISRG && terminal check ISRG && terminal verify ISRG`
+    (no crosscheck file yet). History now starts in 2017 (decision 153). The 2017Q3
+    buyback-shares tolerance is 0.3M; companyfacts gives a 0.1M residual, the run 0.3M, so
+    if it still fails, read the 2017 StockRepurchasedDuringPeriodShares vintages. `terminal survey ISRG --match InstrumentsandAccessories` to confirm which revenue
     concept carries the I&A / systems / services split and from which quarter (the members
     are in the 2020 schema, not the 2017 one: expect 2018 onward).
   - Owner EPS: compare 2026 9M owner EPS with ~$6.83 (engine method) and the report's ~$6.78;

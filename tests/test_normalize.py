@@ -230,6 +230,24 @@ def test_q4_diluted_shares_split_adjusted(built):
     assert q4.value == q4_from_fy_and_9m(202, 200) == 208
 
 
+def _shares_rows(doc):
+    return doc["facts"]["us-gaap"]["WeightedAverageNumberOfDilutedSharesOutstanding"]["units"][
+        "shares"
+    ]
+
+
+def test_unrestated_repeat_after_split_keeps_first_basis(built):
+    """A post-split filing that repeats the pre-split number unchanged has not restated it
+    (decision 152, Intuitive's 2021 10-K): still x2. A restated repeat is taken as is."""
+    doc = facts()
+    rows = _shares_rows(doc)
+    rows.append(row(Q_STARTS[0], Q_ENDS[0], 100, "k1", POST, "10-K"))  # Q1 repeated as filed
+    rows.append(row(Q_STARTS[1], Q_ENDS[1], 200, "k1", POST, "10-K"))  # Q2 restated (x2)
+    _, res = built(doc)
+    assert v(res, "2024Q1", "diluted_shares").value == 200
+    assert v(res, "2024Q2", "diluted_shares").value == 200
+
+
 def test_split_factor():
     from terminal.company import Split
 

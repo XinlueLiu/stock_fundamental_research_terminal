@@ -6,7 +6,9 @@
 # phantom awards at the Intuitive-Fosun joint venture) and acquired-intangible amortization
 # (which owner_eps_full adds back once), are listed here. Checked Dec 12, 2026: for all 43
 # quarters GAAP net income + every reconciling line = the release's non-GAAP net income
-# (to $0.1M), and tests/test_isrg.py rebuilds each reconciliation from this file.
+# (to $0.1M), and tests/test_isrg.py rebuilds each reconciliation from this file. The 2016
+# entries are outside the built history (history_start 2017, decision 153); they stay for
+# that test and for the year's tax rate.
 #
 # - Litigation charges (SG&A): product-liability claims 2016-2018, antitrust and other cases
 #   later, the $450M antitrust settlement in 2026Q3 ($347M after tax, as the release states).
