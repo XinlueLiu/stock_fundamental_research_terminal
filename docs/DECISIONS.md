@@ -1540,3 +1540,15 @@ Each entry: the decision, why, and what would change it.
     passes, now 9 with no fails. Typing the quarters from the releases (decision 124) would
     add the quarter checks; left to Lue (05). scenarios.yaml entry is now the Dec 11 close
     $41.13 from the run's price feed (was the Dec 8 close $41.05).
+182. **The filing tie-out reads a restating filing under the concept the build used**
+    (Claude, Dec 12 2026, for ISRG after Lue's second Mac run). verify_filing compares each
+    quarter with its first filing under one fixed concept per metric, and accepts a
+    difference only when a later filing holds our number. It looked for that later number
+    under the same fixed concept, so a period restated only under a new tag could never
+    match: Intuitive's Q3 2017 cost of revenue is $239.3M under CostOfRevenue in the first
+    10-Q (0001035267-17-000147) and $239.7M under CostOfGoodsAndServicesSold in the Q3 2018
+    10-Q, which ours uses (decision 153). Later filings are now read under the concept the
+    build stored for the quarter first, then the fixed one. The check is not looser: a pass
+    still needs a later filing that holds our exact number, and it counts as "restated or
+    reclassified" in the summary. Test: tests/test_phase6.py
+    ::test_tieout_reads_a_restating_filing_under_the_concept_the_build_used.

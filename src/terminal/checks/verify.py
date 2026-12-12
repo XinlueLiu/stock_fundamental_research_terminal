@@ -47,8 +47,8 @@ def _quarters(conn, ticker, metric):
     return {
         r["fiscal_period"]: r
         for r in conn.execute(
-            """SELECT q.fiscal_period, q.value, q.start, q."end", p.filing_accn, p.filed,
-                      p.basis
+            """SELECT q.fiscal_period, q.value, q.start, q."end", q.concept, p.filing_accn,
+                      p.filed, p.basis
                FROM quarters q JOIN periods p
                ON p.ticker=q.ticker AND p.fiscal_period=q.fiscal_period
                WHERE q.ticker=? AND q.metric=? AND q.view='reported' AND q.period_type='Q'
@@ -67,7 +67,12 @@ def filing_tieout(
 
     A period on a restated basis whose first filing predates the restatement has no
     three-month value on that basis in any filing (the restating 10-Q reports the half-year
-    and Q2, not Q1). Those quarters are flagged as skipped, not failed."""
+    and Q2, not Q1). Those quarters are flagged as skipped, not failed.
+
+    A later filing is read under the concept the build used as well as the tie-out's own
+    (decision 182): when a company moves a line to a new tag and restates the period only
+    under it (Intuitive's Q3 2018 10-Q: CostOfGoodsAndServicesSold for Q3 2017, the first
+    filing's CostOfRevenue), the restating filing is the one that holds our number."""
     from terminal.sec.archive import path_of
     from terminal.sec.xbrl import parse_instance, precision
 
@@ -110,10 +115,15 @@ def filing_tieout(
                 missing += 1
                 continue
             s, e = date.fromisoformat(r["start"]), date.fromisoformat(r["end"])
-            key = (concept, None if kind == "instant" else s, e)
+            span = (None if kind == "instant" else s, e)
+            key = (concept, *span)
+            used = r["concept"]
+            if used and ":" not in used:
+                used = f"{concept.split(':')[0]}:{used}"
+            restated_keys = ([(used, *span)] if used and used != concept else []) + [key]
 
-            def value_in(a, key=key, metric=metric):
-                f = facts(a).get(key)
+            def value_in(a, keys=(key,), metric=metric):
+                f = next((f for k in keys if (f := facts(a).get(k)) is not None), None)
                 if f is None:
                     return None
                 v = f.value
@@ -135,7 +145,7 @@ def filing_tieout(
                 for a in later
                 if filed_of.get(a, "") > r["filed"]
                 and (ff is None or filed_of.get(a, "") >= ff)
-                and (v := value_in(a)) is not None
+                and (v := value_in(a, restated_keys)) is not None
             ]
             if newer and math.isclose(r["value"], newer[-1][1], **tol):
                 n_restated += 1

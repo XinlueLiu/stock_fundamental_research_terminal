@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ISRG verify after the second Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the rerun: 550 pass, 2 fail, 81 flag): fix the verify_filing
+  fail on cost of revenue 2017Q3 and its summary, by recording the restatement, not by
+  loosening the check.
+- Done: verify_filing reads later filings under the concept the build used as well as its
+  own (decision 182), so the Q3 2018 10-Q's restated $239.7M under
+  CostOfGoodsAndServicesSold counts as a restatement; the summary fail followed from it.
+  Test in tests/test_phase6.py.
+- Left (05): rerun `terminal run ISRG && terminal check ISRG && terminal verify ISRG`.
+
 ## 2026-12-12: QCOM after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run): fix QCOM's two check fails (594 pass, 91 flag).

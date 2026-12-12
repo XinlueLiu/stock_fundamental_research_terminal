@@ -378,3 +378,52 @@ def test_nflx_session_runs_verification(nflx):
     assert res and not any(r.status == "fail" for r in res)
     rev = [r for r in res if r.check == "verify_crosscheck" and r.metric == "revenue"]
     assert rev and rev[-1].period is None
+
+
+def test_tieout_reads_a_restating_filing_under_the_concept_the_build_used(
+    conn, tmp_path, monkeypatch
+):
+    """Decision 182: a period restated only under a new tag (Intuitive's Q3 2018 10-Q files
+    Q3 2017 cost of revenue as CostOfGoodsAndServicesSold, $239.7M; the first filing had
+    CostOfRevenue $239.3M) ties out to the restating filing, not as a fail."""
+    s, e = date(2017, 7, 1), date(2017, 9, 30)
+    first, restating = "0001035267-17-000147", "0001035267-18-000150"
+    inst = {
+        first: [Fact("us-gaap:CostOfRevenue", 239_300_000.0, "USD", s, e, (), "-5")],
+        restating: [
+            Fact("us-gaap:CostOfGoodsAndServicesSold", 239_700_000.0, "USD", s, e, (), "-5")
+        ],
+    }
+    for acc, filed in ((first, "2017-10-20"), (restating, "2018-10-19")):
+        doc = f"{acc}.xml"
+        p = ar.path_of(tmp_path, "1035267", acc, doc)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(acc.encode())
+        conn.execute(
+            "INSERT INTO archive VALUES ('ISRG', ?, '10-Q', ?, NULL, ?, 'xbrl', '', 0, '', 1)",
+            (acc, filed, doc),
+        )
+    monkeypatch.setattr("terminal.sec.xbrl.parse_instance", lambda body: inst[body.decode()])
+    conn.execute(
+        """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end",
+           filing_accn, filed, basis) VALUES ('ISRG', '2017Q3', 'Q', ?, ?, ?, '2017-10-20',
+           'as_first_filed')""",
+        (s.isoformat(), e.isoformat(), first),
+    )
+
+    def run(concept):
+        conn.execute("DELETE FROM quarters")
+        conn.execute(
+            """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
+               "end", value, unit, concept) VALUES ('ISRG', 'cost_of_revenue', 'reported',
+               'Q', '2017Q3', ?, ?, 239700000.0, 'USD', ?)""",
+            (s.isoformat(), e.isoformat(), concept),
+        )
+        return verify.filing_tieout(conn, tmp_path, "ISRG", "1035267")
+
+    out = run("CostOfGoodsAndServicesSold")
+    assert [r.status for r in out] == ["pass"]
+    assert "1 match a later filing" in out[0].detail
+    # without the concept the build used, no later filing holds our number: still a fail
+    out = run("CostOfRevenue")
+    assert [r.status for r in out] == ["fail", "fail"]
