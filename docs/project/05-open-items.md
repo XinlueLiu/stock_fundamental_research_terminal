@@ -296,6 +296,43 @@ Lue reopens them:
   - Entry $41.62 is the Dec 11 close from market coverage; check against Tiingo after
     `terminal run BN`. history_start 2023 (the 2021 and 2022 spin-offs) for Lue to confirm.
   - Not done: thesis and the report's other scorecard items (N3-N5, N7, N8).
+- **V** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 run; nothing run yet):
+  - Run on Lue's Mac: `terminal add V` (keeps the files here), `run`, `onboard`, then fix
+    company.yaml until `terminal check V` has 0 fails. First check that the class A EPS and
+    diluted shares load from the archive (decision 117): FY2026 EPS $12.32, 1,907M shares,
+    and that owner EPS is $13.19 for FY2026 ($23,504M + $1,647M items / 1,907M).
+  - Owner EPS bridge: the report takes after-tax stock pay ($0.40) off Visa's non-GAAP EPS,
+    which already expenses it (a double count, decision 100). Its FY2031 cases ($20.07 /
+    $23.69 / $25.69) grow from $12.87, so each is likely about 3% low. Entered as written;
+    Lue to re-run the cases from $13.19 (or $13.27 with amortization added back).
+  - Litigation provisions are out of owner EPS in 17 of 44 quarters ($10M to $992M a
+    quarter; most are U.S. covered litigation borne by class B holders through lower
+    conversion rates). Severance appears in FY2025 ($168M after tax) and FY2026 ($438M): the
+    report asks whether it recurs (owner EPS about $12.64 if it does). Lue to confirm both
+    stay out.
+  - Amortization: FY2026 AmortizationOfIntangibleAssets is $105M against the release's
+    $229M acquired-intangible amortization; check the tag after `terminal onboard V` before
+    trusting owner_eps_full. Non-GAAP tax rates FY2021-FY2025 not collected.
+  - The FY2018 recast's equity-investment gains ($98M pre-tax, $73M after tax) have no
+    quarterly split and stay in owner EPS. TCJA items are placed in Q1 FY2018.
+  - ASC 606 (adopted fiscal 2019): whether prior years were restated is not checked.
+  - Correlation group: the report reads V alongside MA; Lue to set the group (e.g.
+    `payments` for both).
+  - Operations charts (proposed, not built): net revenue by line (service, data processing,
+    international transaction, other) with client incentives as a negative bar; client
+    incentives growth against gross revenue growth (the first thesis-breaker); value-added
+    services revenue and growth with the 15% line (the third, where the 10-Q names the
+    member); U.S. against international revenue; operating cash flow against net income;
+    buybacks and dividends against operating cash flow. Members read from the FY2026 10-K
+    (srt:ProductOrServiceAxis: ServiceMember, v:DataProcessingRevenuesMember,
+    v:InternationalTransactionRevenuesMember, ServiceOtherMember, v:ClientIncentivesMember,
+    v:ValueAddedServicesMember; srt:StatementGeographicalAxis country:US and NonUsMember);
+    older filings not checked: confirm with `terminal survey V --match Revenue`. Payments
+    volume is not in XBRL (manual_kpis from the releases). Waiting for Lue's OK.
+  - Entry $429.40 is the Dec 11 close (stockanalysis.com); check against Tiingo after
+    `terminal run V`. own_history_cap 31 is the report's ten-year median, not rechecked.
+  - Not done: Qualtrim readings (Lue's Chrome was disconnected; `crosscheck/` is empty);
+    thesis-breakers (they read release figures; after the charts); probabilities (null).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

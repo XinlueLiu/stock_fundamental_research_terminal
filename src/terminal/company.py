@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -67,6 +68,16 @@ class ConceptSum(BaseModel):
     added per period. `reason` names the filing where the parts add to the stated total."""
 
     concepts: list[str]
+    reason: str
+
+
+class MarketCapShares(BaseModel):
+    """The share count behind market cap when the cover page counts each class apart and
+    the classes convert at different rates (decision 117). `basis: diluted` takes the
+    quarter's diluted weighted-average shares, which the company states on an as-converted
+    basis; `reason` names the filing that says so."""
+
+    basis: Literal["diluted"]
     reason: str
 
 
@@ -149,6 +160,8 @@ class CompanyConfig(BaseModel):
     # adjustments. Used for after-tax amortization when given (decision 100), because a
     # quarter's filed effective rate can be negative (SNPS FY2025 Q3: -28%).
     non_gaap_tax_rates: dict[int, NonGaapTaxRate] = Field(default_factory=dict)
+    # Market-cap shares from diluted shares instead of the cover page (decision 117, Visa).
+    market_cap_shares: MarketCapShares | None = None
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}

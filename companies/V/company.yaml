@@ -1,0 +1,68 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 by hand from SEC filings
+# (CIK 0001403161: Visa Inc., fiscal year end September 30, NYSE), read in the cloud session
+# where `terminal add` cannot reach SEC; edit by hand. `terminal add V` leaves this file as it
+# is (it never overwrites).
+ticker: V
+name: Visa Inc.
+cik: "0001403161"
+fiscal_year_end: "09-30"   # [filed] fiscal year ends September 30 (FY2026 = Oct 2025-Sep 2026)
+currency: USD
+taxonomy: us-gaap
+tier: 1                    # [L] Lue, Visa Phases 1-4 run, Nov 2, 2026
+correlation_group: null    # the report names none; Lue to set (05)
+coverage_start: 2016Q1   # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# Stock splits inside the history. The 4-for-1 split of March 2015 is before the history and
+# is not listed; none since.
+splits: []
+
+# Share classes (decision 117). Visa has class A common (traded) and class B-1, B-2, B-3 and
+# C common, which convert into class A at rates that change as U.S. covered litigation is
+# paid (the B classes) or as Visa Europe's retrospective responsibility plan releases (C,
+# and the series A/B/C preferred before their conversion). Every 10-K and 10-Q from FY2016
+# Q1 to FY2026 tags diluted EPS and diluted weighted-average shares only with
+# StatementClassOfStockAxis = CommonClassAMember, never without a dimension, so companyfacts
+# has no undimensioned figure. Class A diluted shares are stated "as-converted" (all classes
+# in class A equivalents), and class A diluted EPS x those shares = GAAP net income (FY2026:
+# $12.32 x 1,907M = $23,504M, 8-K Ex. 99.1 0001403161-26-000126). The build reads them from
+# the archived filing instances.
+concept_overrides:
+  eps_diluted:
+    - "us-gaap:EarningsPerShareDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
+  diluted_shares:
+    - "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
+
+# The cover page counts each class apart (FY2026 10-K 0001403161-26-000134: class A
+# 1,724,473,215; B-1 2,180,148; B-2 486,669; B-3 60,589,871; C 9,080,220), and the classes
+# convert at different rates, so the cover's class A count understates the company. Market
+# cap uses the quarter's as-converted diluted shares instead (decision 117).
+market_cap_shares:
+  basis: diluted
+  reason: "Visa states class A diluted weighted-average shares on an as-converted basis (10-K FY2026 0001403161-26-000134, earnings per share note); the cover page counts each class apart"
+
+fact_exclusions: []
+
+# Visa Europe: acquisition of 100% of Visa Europe completed June 21, 2016 (fiscal Q3 2016).
+# ASC 606: adopted in fiscal 2019; whether prior years were restated is not checked yet (05),
+# so no basis change is declared.
+bases:
+  acquisitions:
+    - id: visa_europe
+      label: "Visa Europe acquired"
+      closed: 2016-06-21
+      source: "[filed] 8-K 0001193125-16-627003, Item 2.01: 'On June 21, 2016 ... the Company completed its acquisition of 100% of the share capital of Visa Europe'"
+
+# The tax rate Visa applies to its non-GAAP adjustments, per fiscal year [filed]: used for
+# after-tax amortization (decision 100). FY2021-FY2025 not collected yet (05).
+non_gaap_tax_rates:
+  2017: {rate: 0.299, source: "FY2017 Q4 earnings release, non-GAAP effective income tax rate 29.9%"}
+  2018: {rate: 0.203, source: "FY2020 10-K, non-GAAP reconciliation (FY2018 recast; the FY2018 10-K first stated 20.0%)"}
+  2019: {rate: 0.189, source: "FY2020 10-K, non-GAAP reconciliation (FY2019 recast)"}
+  2020: {rate: 0.186, source: "FY2020 10-K, non-GAAP reconciliation"}
+  2026: {rate: 0.179, source: "8-K Ex. 99.1 0001403161-26-000126 (Oct 27, 2026): FY2026 non-GAAP effective income tax rate 17.9%"}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

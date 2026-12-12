@@ -1,0 +1,1344 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Visa's own non-GAAP items, quarter by quarter, FY2016 Q1 to FY2026 Q4, with the amounts as
+# printed in its reconciliations (pre-tax, and after-tax effect on GAAP net income): the
+# earnings releases (8-K Ex. 99.1) for FY2016-FY2017 and from Q3 FY2021; the 10-Q and 10-K
+# MD&A tables for FY2018 to Q2 FY2021 (the FY2018 releases' tables are images). Sign: the
+# item's effect on GAAP (a gain is positive, a charge negative); clean = reported - effect.
+# FY2026 check: items after tax -$1,647M; GAAP net income $23,504M + $1,647M + acquired-
+# intangible amortization $163M after tax = non-GAAP $25,314M (8-K 0001403161-26-000126).
+#
+# - Litigation provisions (operating expenses): U.S. covered litigation (the interchange MDL)
+#   and other matters. Visa excludes them every year; they recur (17 of 44 quarters). Most of
+#   the U.S. covered litigation is funded by the escrow and economically borne by the class B
+#   holders through lower conversion rates, which is why Visa excludes it (Lue to confirm the
+#   treatment, 05).
+# - Gains (losses) on equity investments (non-operating): from FY2019, when Visa began
+#   excluding them. The FY2018 recast's $98M pre-tax ($73M after tax) gain has no quarterly
+#   split and is left in (05).
+# - Acquisition-related costs (operating expenses), severance (FY2016, FY2025, FY2026: twice
+#   in two years, the report asks whether it recurs), lease consolidation, the indirect taxes
+#   matter, charitable contributions of Visa shares, the 2022 Russia charges.
+# - Tax items: deferred tax remeasurements and the Tax Cuts and Jobs Act. Tax lines only, so
+#   pre-tax 0 (AAPL State Aid precedent).
+# - FY2016: the Visa Europe acquisition (put option revaluation, currency forwards and euro
+#   deposits hedging the purchase price, the framework agreement loss, deal costs).
+#
+# Stock pay stays a cost (Visa expenses it; non-GAAP keeps it). Amortization of acquired
+# intangibles, which Visa's non-GAAP adds back, is not an item here: owner_eps_full adds it
+# from the filed AmortizationOfIntangibleAssets (decision 100).
+# Quarters with no item: FY2017 Q1, Q3, Q4; FY2018 Q2.
+- id: v-2016q1-ve-put
+  period: 2016Q1
+  item: "Visa Europe put option revaluation gain"
+  label: Visa Europe put option
+  amount_pretax_musd: 255
+  amount_after_tax_musd: 255
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-441825"
+  decided: 2026-12-12
+  notes: "Non-operating; no tax effect."
+  tags: [filed]
+
+- id: v-2016q2-fx-forwards
+  period: 2016Q2
+  item: "Net unrealized gains on currency forward contracts (Visa Europe purchase price)"
+  label: Currency forwards (Visa Europe)
+  amount_pretax_musd: 116
+  amount_after_tax_musd: 81
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-550256"
+  decided: 2026-12-12
+  notes: "Non-operating. After-tax $81M from the Q2 release; pre-tax = six months less Q1 (none) per the Q3 release's nine-month column ($74M gain, $27M tax, $47M after tax) less Q3."
+  tags: [filed]
+
+- id: v-2016q3-acquisition
+  period: 2016Q3
+  item: "Visa Europe acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -152
+  amount_after_tax_musd: -96
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-653695"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2016q3-ve-framework
+  period: 2016Q3
+  item: "Visa Europe framework agreement loss"
+  label: Visa Europe framework agreement loss
+  amount_pretax_musd: -1877
+  amount_after_tax_musd: -1184
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-653695"
+  decided: 2026-12-12
+  notes: "Operating expense: the loss on settling the pre-existing framework agreement at the acquisition."
+  tags: [filed]
+
+- id: v-2016q3-fx-forwards
+  period: 2016Q3
+  item: "Net losses on currency forward contracts"
+  label: Currency forwards (Visa Europe)
+  amount_pretax_musd: -42
+  amount_after_tax_musd: -34
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-653695"
+  decided: 2026-12-12
+  notes: "Non-operating."
+  tags: [filed]
+
+- id: v-2016q3-euro-deposits
+  period: 2016Q3
+  item: "Foreign exchange gain on euro deposits (Visa Europe purchase price)"
+  label: Euro deposits FX gain (Visa Europe)
+  amount_pretax_musd: 145
+  amount_after_tax_musd: 91
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-653695"
+  decided: 2026-12-12
+  notes: "Non-operating."
+  tags: [filed]
+
+- id: v-2016q4-severance
+  period: 2016Q4
+  item: "Severance"
+  label: Severance
+  amount_pretax_musd: -110
+  amount_after_tax_musd: -72
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-16-000053"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2016q4-tax
+  period: 2016Q4
+  item: "Remeasurement of U.K. deferred tax liability (rate change)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 88
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-16-000053"
+  decided: 2026-12-12
+  notes: "Tax line only, pre-tax 0."
+  tags: [filed]
+
+- id: v-2017q2-tax
+  period: 2017Q2
+  item: "Elimination of deferred tax balances (Visa Europe intangibles; U.K. entity reorganization)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1515
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-17-000026"
+  decided: 2026-12-12
+  notes: "Tax line only. GAAP EPS $0.18, adjusted $0.86."
+  tags: [filed]
+
+- id: v-2017q2-charity
+  period: 2017Q2
+  item: "Charitable contribution (donated Visa shares)"
+  label: Charitable contribution
+  amount_pretax_musd: -192
+  amount_after_tax_musd: -121
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-17-000026"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2018q1-tax
+  period: 2018Q1
+  item: "Remeasurement of deferred tax balances (Tax Cuts and Jobs Act)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1133
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2018 10-K, Item 7 non-GAAP reconciliation; FY2020 10-K recast"
+  decided: 2026-12-12
+  notes: "Tax line only. Enacted Dec 22, 2017; the full-year figure is placed in Q1, the quarter of enactment."
+  tags: [filed]
+
+- id: v-2018q1-tax-2
+  period: 2018Q1
+  item: "Transition tax on foreign earnings (Tax Cuts and Jobs Act)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1147
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2018 10-K, Item 7 non-GAAP reconciliation; FY2020 10-K recast"
+  decided: 2026-12-12
+  notes: "Tax line only; full-year figure placed in Q1, as above."
+  tags: [filed]
+
+- id: v-2018q3-litigation
+  period: 2018Q3
+  item: "Litigation provision (U.S. covered litigation)"
+  label: Litigation provisions
+  amount_pretax_musd: -600
+  amount_after_tax_musd: -463
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2018 10-K, Item 7 non-GAAP reconciliation; Q3 FY2018 10-Q"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2018q4-charity
+  period: 2018Q4
+  item: "Charitable contribution (donated Visa shares): the expense"
+  label: Charitable contribution
+  amount_pretax_musd: -195
+  amount_after_tax_musd: -144
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2018 10-K, Item 7 non-GAAP reconciliation (not in the 10-Qs)"
+  decided: 2026-12-12
+  notes: "Operating expense $195M with the $51M tax benefit of the whole contribution. With the gain below, net effect on net income +$49M as in the 10-K's row (49)."
+  tags: [filed]
+
+- id: v-2018q4-charity-gain
+  period: 2018Q4
+  item: "Gain on the donated equity securities (charitable contribution)"
+  label: Charitable contribution
+  amount_pretax_musd: 193
+  amount_after_tax_musd: 193
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2018 10-K, Item 7 non-GAAP reconciliation (not in the 10-Qs)"
+  decided: 2026-12-12
+  notes: "Non-operating, no tax. See the item above."
+  tags: [filed]
+
+- id: v-2019q1-equity
+  period: 2019Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 FY2020 10-Q, MD&A non-GAAP reconciliation (prior-year column)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2019q2-equity
+  period: 2019Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 84
+  amount_after_tax_musd: 65
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 FY2020 10-Q, MD&A non-GAAP reconciliation (prior-year three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2019q3-equity
+  period: 2019Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 9
+  amount_after_tax_musd: 6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 FY2020 10-Q, MD&A non-GAAP reconciliation (prior-year three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2019q3-acquisition
+  period: 2019Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 FY2020 10-Q, MD&A non-GAAP reconciliation (prior-year three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2019q4-equity
+  period: 2019Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 42
+  amount_after_tax_musd: 33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full-year FY2019 column less the Q3 FY2020 10-Q prior-year nine months"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2019q4-acquisition
+  period: 2019Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full-year FY2019 column less the Q3 FY2020 10-Q prior-year nine months"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2019q4-litigation
+  period: 2019Q4
+  item: "Litigation provision (U.S. covered litigation)"
+  label: Litigation provisions
+  amount_pretax_musd: -370
+  amount_after_tax_musd: -287
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full-year FY2019 column less the Q3 FY2020 10-Q prior-year nine months"
+  decided: 2026-12-12
+  notes: "The Q1-Q3 FY2019 10-Qs show no non-GAAP table; the provision sits in Q4 (EPS $1.34 GAAP, $1.47 non-GAAP)."
+  tags: [filed]
+
+- id: v-2020q1-equity
+  period: 2020Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 13
+  amount_after_tax_musd: 10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 FY2020 10-Q, MD&A non-GAAP reconciliation"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q1-acquisition
+  period: 2020Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 FY2020 10-Q, MD&A non-GAAP reconciliation"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q2-equity
+  period: 2020Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 FY2020 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q2-acquisition
+  period: 2020Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 FY2020 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q3-equity
+  period: 2020Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 51
+  amount_after_tax_musd: 40
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 FY2020 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q3-acquisition
+  period: 2020Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 FY2020 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q4-equity
+  period: 2020Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 30
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full year less the Q3 FY2020 10-Q nine months"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q4-acquisition
+  period: 2020Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full year less the Q3 FY2020 10-Q nine months"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2020q4-tax
+  period: 2020Q4
+  item: "Remeasurement of deferred tax balances (U.K. rate change)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -329
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full year less the Q3 FY2020 10-Q nine months"
+  decided: 2026-12-12
+  notes: "Tax line only."
+  tags: [filed]
+
+- id: v-2020q4-tax-2
+  period: 2020Q4
+  item: "Resolution of a tax item"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2020 10-K full year less the Q3 FY2020 10-Q nine months"
+  decided: 2026-12-12
+  notes: "Tax line only."
+  tags: [filed]
+
+- id: v-2021q1-equity
+  period: 2021Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 16
+  amount_after_tax_musd: 12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 FY2021 10-Q, MD&A non-GAAP reconciliation"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q1-acquisition
+  period: 2021Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 FY2021 10-Q, MD&A non-GAAP reconciliation"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q2-equity
+  period: 2021Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 156
+  amount_after_tax_musd: 121
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 FY2021 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q2-acquisition
+  period: 2021Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 FY2021 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q2-indirect-tax
+  period: 2021Q2
+  item: "Indirect taxes matter"
+  label: Indirect taxes
+  amount_pretax_musd: -152
+  amount_after_tax_musd: -112
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 FY2021 10-Q, MD&A non-GAAP reconciliation (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q3-equity
+  period: 2021Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 439
+  amount_after_tax_musd: 340
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-21-000038"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q3-acquisition
+  period: 2021Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-21-000038"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q3-tax
+  period: 2021Q3
+  item: "Remeasurement of deferred tax balances (U.K. rate change)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1007
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-21-000038"
+  decided: 2026-12-12
+  notes: "Tax line only."
+  tags: [filed]
+
+- id: v-2021q4-equity
+  period: 2021Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 101
+  amount_after_tax_musd: 80
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-21-000056"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2021q4-acquisition
+  period: 2021Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-21-000056"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q1-equity
+  period: 2022Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 231
+  amount_after_tax_musd: 189
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000009"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q1-acquisition
+  period: 2022Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000009"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q1-litigation
+  period: 2022Q1
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -145
+  amount_after_tax_musd: -113
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000009"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q2-equity
+  period: 2022Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -127
+  amount_after_tax_musd: -99
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000023"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q2-acquisition
+  period: 2022Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -20
+  amount_after_tax_musd: -18
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000023"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q2-russia
+  period: 2022Q2
+  item: "Charges related to the suspension of operations in Russia"
+  label: Russia charges
+  amount_pretax_musd: -60
+  amount_after_tax_musd: -56
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000023"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q3-equity
+  period: 2022Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -246
+  amount_after_tax_musd: -192
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000055"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q3-acquisition
+  period: 2022Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -12
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000055"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q3-litigation
+  period: 2022Q3
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -716
+  amount_after_tax_musd: -557
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000055"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q4-equity
+  period: 2022Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -122
+  amount_after_tax_musd: -95
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000076"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2022q4-acquisition
+  period: 2022Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -25
+  amount_after_tax_musd: -22
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-22-000076"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q1-equity
+  period: 2023Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -106
+  amount_after_tax_musd: -82
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000010"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q1-acquisition
+  period: 2023Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -23
+  amount_after_tax_musd: -21
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000010"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q1-litigation
+  period: 2023Q1
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -341
+  amount_after_tax_musd: -265
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000010"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q2-equity
+  period: 2023Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -90
+  amount_after_tax_musd: -71
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000027"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q2-acquisition
+  period: 2023Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -22
+  amount_after_tax_musd: -20
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000027"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q3-equity
+  period: 2023Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 85
+  amount_after_tax_musd: 67
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000069"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q3-acquisition
+  period: 2023Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -24
+  amount_after_tax_musd: -23
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000069"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q3-litigation
+  period: 2023Q3
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -456
+  amount_after_tax_musd: -355
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000069"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q4-equity
+  period: 2023Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 7
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000092"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q4-acquisition
+  period: 2023Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -21
+  amount_after_tax_musd: -19
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000092"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2023q4-litigation
+  period: 2023Q4
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -109
+  amount_after_tax_musd: -85
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-23-000092"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q1-equity
+  period: 2024Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 4
+  amount_after_tax_musd: 3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000013"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q1-acquisition
+  period: 2024Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -21
+  amount_after_tax_musd: -20
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000013"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q2-equity
+  period: 2024Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -23
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000027"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q2-acquisition
+  period: 2024Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -26
+  amount_after_tax_musd: -25
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000027"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q2-litigation
+  period: 2024Q2
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -424
+  amount_after_tax_musd: -329
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000027"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q2-lease
+  period: 2024Q2
+  item: "Lease consolidation costs"
+  label: Lease consolidation
+  amount_pretax_musd: -57
+  amount_after_tax_musd: -44
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000027"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q3-equity
+  period: 2024Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -22
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000040"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q3-acquisition
+  period: 2024Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -28
+  amount_after_tax_musd: -25
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000040"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q3-litigation
+  period: 2024Q3
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000040"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q3-indirect-tax
+  period: 2024Q3
+  item: "Indirect taxes matter (reversal of an accrual)"
+  label: Indirect taxes
+  amount_pretax_musd: 118
+  amount_after_tax_musd: 89
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000040"
+  decided: 2026-12-12
+  notes: "A credit: raised operating income."
+  tags: [filed]
+
+- id: v-2024q3-charity
+  period: 2024Q3
+  item: "Charitable contribution (donated Visa shares)"
+  label: Charitable contribution
+  amount_pretax_musd: -67
+  amount_after_tax_musd: -41
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000040"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q4-equity
+  period: 2024Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -46
+  amount_after_tax_musd: -45
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000053"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2024q4-acquisition
+  period: 2024Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -29
+  amount_after_tax_musd: -26
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-24-000053"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q1-equity
+  period: 2025Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -75
+  amount_after_tax_musd: -58
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000016"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q1-acquisition
+  period: 2025Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -34
+  amount_after_tax_musd: -32
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000016"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q1-severance
+  period: 2025Q1
+  item: "Severance"
+  label: Severance
+  amount_pretax_musd: -213
+  amount_after_tax_musd: -168
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000016"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q1-lease
+  period: 2025Q1
+  item: "Lease consolidation costs"
+  label: Lease consolidation
+  amount_pretax_musd: -39
+  amount_after_tax_musd: -30
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000016"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q1-litigation
+  period: 2025Q1
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -21
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000016"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q2-equity
+  period: 2025Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -23
+  amount_after_tax_musd: -18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000035"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q2-acquisition
+  period: 2025Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -32
+  amount_after_tax_musd: -29
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000035"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q2-litigation
+  period: 2025Q2
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -992
+  amount_after_tax_musd: -770
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000035"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q3-equity
+  period: 2025Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -35
+  amount_after_tax_musd: -28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000051"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q3-acquisition
+  period: 2025Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -18
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000051"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q3-litigation
+  period: 2025Q3
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -615
+  amount_after_tax_musd: -476
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000051"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q4-equity
+  period: 2025Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 46
+  amount_after_tax_musd: 36
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000077"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q4-acquisition
+  period: 2025Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -11
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000077"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2025q4-litigation
+  period: 2025Q4
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -899
+  amount_after_tax_musd: -697
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-25-000077"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q1-equity
+  period: 2026Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000044"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q1-acquisition
+  period: 2026Q1
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -11
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000044"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q1-litigation
+  period: 2026Q1
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -707
+  amount_after_tax_musd: -548
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000044"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q1-tax
+  period: 2026Q1
+  item: "Deferred tax benefit (remeasurement of deferred tax balances)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 333
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000044"
+  decided: 2026-12-12
+  notes: "Tax line only."
+  tags: [filed]
+
+- id: v-2026q2-equity
+  period: 2026Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000077"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q2-acquisition
+  period: 2026Q2
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -36
+  amount_after_tax_musd: -30
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000077"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q2-litigation
+  period: 2026Q2
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -311
+  amount_after_tax_musd: -242
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000077"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q3-equity
+  period: 2026Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000103"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q3-acquisition
+  period: 2026Q3
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -14
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000103"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q3-litigation
+  period: 2026Q3
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -237
+  amount_after_tax_musd: -183
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000103"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q3-tax
+  period: 2026Q3
+  item: "Deferred tax benefit (remeasurement of deferred tax balances)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000103"
+  decided: 2026-12-12
+  notes: "Tax line only."
+  tags: [filed]
+
+- id: v-2026q3-severance
+  period: 2026Q3
+  item: "Severance"
+  label: Severance
+  amount_pretax_musd: -563
+  amount_after_tax_musd: -438
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000103"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q4-equity
+  period: 2026Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment marks
+  amount_pretax_musd: 155
+  amount_after_tax_musd: 121
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000126"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q4-acquisition
+  period: 2026Q4
+  item: "Acquisition-related costs"
+  label: Acquisition-related costs
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -12
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000126"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q4-litigation
+  period: 2026Q4
+  item: "Litigation provision (U.S. covered litigation and other)"
+  label: Litigation provisions
+  amount_pretax_musd: -469
+  amount_after_tax_musd: -365
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000126"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: v-2026q4-tax
+  period: 2026Q4
+  item: "Deferred tax expense (remeasurement of deferred tax balances)"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -37
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000126"
+  decided: 2026-12-12
+  notes: "Tax line only."
+  tags: [filed]
+
+- id: v-2026q4-charity
+  period: 2026Q4
+  item: "Charitable contribution (donated Visa shares)"
+  label: Charitable contribution
+  amount_pretax_musd: -282
+  amount_after_tax_musd: -215
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001403161-26-000126"
+  decided: 2026-12-12
+  tags: [filed]

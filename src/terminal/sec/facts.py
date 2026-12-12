@@ -107,18 +107,42 @@ def _refresh_flags(conn: sqlite3.Connection, ticker: str) -> None:
     )
 
 
+def archive_concept(name: str) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """Split a concept_overrides entry into the instance concept and the dimensions its
+    facts must carry, exactly. `us-gaap:X[axis=member]` is the figure for one member, for a
+    company that files EPS only by share class (Visa's class A, decision 117); no brackets
+    means the undimensioned fact."""
+    if not name.endswith("]") or "[" not in name:
+        return name, ()
+    concept, inner = name[:-1].split("[", 1)
+    dims = []
+    for part in inner.split(","):
+        axis, sep, member = part.strip().partition("=")
+        if not sep or not axis or not member:
+            raise ValueError(f"concept_overrides entry {name!r}: write [axis=member, ...]")
+        dims.append((axis.strip(), member.strip()))
+    return concept, tuple(sorted(dims))
+
+
+def archive_unit(unit: str) -> str:
+    """An instance's unit as companyfacts writes it: a divide unit's measures come out of
+    the instance space-joined (`USD shares`), companyfacts has `USD/shares`."""
+    return "/".join(unit.split())
+
+
 def store_archive_facts(
     conn: sqlite3.Connection, ticker: str, cik: str, cache_dir, concepts
 ) -> int:
-    """Company-specific concepts (e.g. `snps:...`) named in concept_overrides are not in
-    companyfacts (it carries us-gaap and dei only). Load their undimensioned facts from the
-    archived 10-Q / 10-K XBRL instances into `facts` (taxonomy = the prefix, concept = the
-    prefixed name), so the build treats them like any filed fact: original and latest by
-    filing date. Returns the number of facts seen."""
+    """Concepts named in concept_overrides with a prefix are not in companyfacts, which
+    carries undimensioned us-gaap and dei facts only: company-specific ones (`snps:...`) and
+    a standard concept for one dimension member (`us-gaap:X[axis=member]`, decision 117).
+    Load their facts from the archived 10-Q / 10-K XBRL instances into `facts` (taxonomy =
+    the prefix, concept = the entry as written), so the build treats them like any filed
+    fact: original and latest by filing date. Returns the number of facts seen."""
     from terminal.sec.archive import docs_of, path_of
     from terminal.sec.xbrl import parse_instance
 
-    wanted = {c for c in concepts if ":" in c}
+    wanted = {archive_concept(c): c for c in concepts if ":" in c}
     if not wanted:
         return 0
     rows = []
@@ -129,24 +153,26 @@ def store_archive_facts(
         if not p.is_file():
             continue
         for f in parse_instance(p.read_bytes()):
-            if f.concept in wanted and not f.dims:
-                rows.append(
-                    (
-                        ticker,
-                        f.concept.split(":")[0],
-                        f.concept,
-                        f.unit,
-                        f.start.isoformat() if f.start else None,
-                        f.end.isoformat(),
-                        f.value,
-                        r["form"],
-                        r["accession"],
-                        r["filed"],
-                        None,
-                        None,
-                        None,
-                    )
+            name = wanted.get((f.concept, f.dims))
+            if name is None:
+                continue
+            rows.append(
+                (
+                    ticker,
+                    f.concept.split(":")[0],
+                    name,
+                    archive_unit(f.unit),
+                    f.start.isoformat() if f.start else None,
+                    f.end.isoformat(),
+                    f.value,
+                    r["form"],
+                    r["accession"],
+                    r["filed"],
+                    None,
+                    None,
+                    None,
                 )
+            )
     conn.executemany(
         """INSERT OR IGNORE INTO facts
            (ticker, taxonomy, concept, unit, start, "end", value, form, accession, filed,

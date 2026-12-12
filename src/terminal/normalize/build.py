@@ -390,6 +390,25 @@ class Builder:
                 return V.null(f"{len(hits)} cover-page values in {accn} (share classes?)")
         return V.null(f"no cover-page shares in filing {accn}")
 
+    def _market_cap_shares(self, filed: dict[str, V]) -> None:
+        """company.yaml market_cap_shares (decision 117): shares_outstanding becomes the
+        period's diluted weighted-average shares, which the company states as converted,
+        where the cover page counts each class apart. The fiscal year's value is Q4's."""
+        mcs = self.cfg.market_cap_shares
+        if mcs is None:
+            return
+        d = filed["diluted_shares"]
+        if d.value is None:
+            filed["shares_outstanding"] = V.null(f"diluted_shares missing ({d.null_reason})")
+            return
+        filed["shares_outstanding"] = V(
+            d.value,
+            "derived",
+            d.concept,
+            f"diluted_shares (company.yaml market_cap_shares: {mcs.reason})",
+            d.refs,
+        )
+
     def filing_for(self, fy: FiscalYear, q: Quarter) -> str | None:
         """Accession of the 10-Q/10-K that first reported the period ending q.end: the
         earliest original filing among the anchors (year-to-date cash flow, revenue and net
@@ -451,6 +470,7 @@ class Builder:
                     m: self.quarter_value(d, fy, q, prev_end, accn, rest, next_q)
                     for m, d in FILED_METRICS.items()
                 }
+                self._market_cap_shares(filed)
                 reported_q[q.label] = filed
                 periods[q.label] = PeriodInfo(
                     "Q",

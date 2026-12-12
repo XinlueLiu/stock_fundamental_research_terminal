@@ -282,4 +282,11 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   ex-carry cases at the rule's 15.6x from the Dec 11 close $41.62, Qualtrim readings. Not
   yet run: `terminal add / run / onboard BN` on Lue's Mac; five Operations charts drafted in
   `companies/BN/proposed/kpis.yaml`, waiting for Lue's OK (05).
+- **V (Dec 12, `v0.6`, cloud)**: concept_overrides may name one dimension member, read from
+  the archived instances, and market cap may use as-converted diluted shares (decision 117:
+  Visa tags EPS and shares only for class A). company.yaml (tier 1, from FY2016, Visa
+  Europe acquisition), Visa's own non-GAAP items as one-offs for every quarter FY2016-FY2026
+  (108 items), the report's three cases at 25x from the Dec 11 close $429.40, base owner EPS
+  $13.19. Not yet run: `terminal add / run / onboard V` on Lue's Mac; Operations charts and
+  Qualtrim readings wait (05).
 

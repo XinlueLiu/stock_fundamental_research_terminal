@@ -1,0 +1,13 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The report's thesis-breakers, any two consecutive quarters: client incentives growing 3
+# points or more faster than gross revenue; U.S. payments volume growth below 5% constant
+# currency while international holds; value-added services growth below 15% constant
+# currency. Single-event breaker: the Credit Card Competition Act signed into law (full
+# re-underwrite within 30 days). Dead-anchor flag: Q1 and Q2 FY2027 both decelerate in
+# constant-currency net revenue growth -> 20x cap. They read figures from the earnings
+# releases (payments volume, client incentives, value-added services) that are not stored
+# metrics yet; they wait on the Operations charts (05). The report notes Visa stops its
+# monthly operating-driver disclosure after Q1 FY2027.
+premises: []
+debates: []
+tripwires: []

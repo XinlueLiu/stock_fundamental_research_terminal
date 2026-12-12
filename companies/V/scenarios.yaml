@@ -1,0 +1,72 @@
+# Phase 4 valuation inputs (judgment), from Lue's Visa Phases 1-4 run (Nov 2, 2026, after the
+# FY2026 Q4 print, at the Nov 2 close $425.51). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is GAAP EPS less Visa's one-off items (adjustments.yaml): FY2026 $13.19
+# [derived: ($23,504M + $1,647M) / 1,907M diluted shares]. Visa's non-GAAP EPS $13.27 also adds
+# back acquired-intangible amortization ($163M after tax, $0.09); the terminal adds that in
+# owner_eps_full instead (decision 100).
+#
+# Checked Dec 12 against the filings: FY2026 net revenue $45,903M, GAAP net income $23,504M,
+# class A diluted EPS $12.32, non-GAAP $13.27 on 1,907M diluted shares, non-GAAP tax rate
+# 17.9%, operating cash flow $23,728M, capex $1,671M, stock pay $928M, buybacks $20,451M,
+# dividends paid $5,112M, quarterly dividend $0.780 (8-K Ex. 99.1 0001403161-26-000126) = the
+# report. BioCatch: agreed Aug 3, 2026 for $2.4B cash, expected to close by the end of fiscal
+# Q2 2027 (same release).
+#
+# The report's FY2031 owner EPS (bear $20.07, base $23.69, bull $25.69) are entered as
+# written [L]. Its FY2026 base, $12.87 = non-GAAP $13.27 - after-tax SBC $0.40, takes stock
+# pay off a non-GAAP EPS that already expenses it: a double count (framework 4.2.2, decision
+# 100). Its cases grow from that base, so each FY2031 figure is likely about 3% low (about
+# $0.6-0.8). Not corrected here (decision 94: no back-solving); Lue to re-run the cases (05).
+#
+# Exit multiple: the rule min(10-year median, 25x, current) gives 25x. The report reads Visa's
+# 10-year median trailing GAAP P/E as ~32x (~31x on owner EPS) [cf: FullRatio, TickerLeague,
+# VCP Scanner; not rechecked]; current is 32.6x on FY2026 owner EPS $13.19 at $429.40
+# [derived]. Base 25x, 22x as stress (the report: "22x vs 25x is ~2.5 pts of IRR").
+# The report's dead-anchor flag: if Q1 and Q2 FY2027 both decelerate in constant-currency net
+# revenue growth, the 20x cap applies. Not triggered yet, so dead_anchor_cap is null.
+#
+# Returns include dividends at a constant payout of owner EPS (decision 111). The report gives
+# base ~7.5% at $425.51 and 25x trailing; at $429.40 the engine's method gives base 7.6%,
+# bear 4.1%, bull 9.3% at 25x (4.9% / 1.5% / 6.6% at 22x) [derived, checked by hand].
+as_of: 2026-12-11
+entry_price: 429.40           # [cf] Dec 11, 2026 close (stockanalysis.com price history, read in Lue's Chrome Dec 12); check against the Tiingo close in terminal.db after `terminal run V`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 13.19            # [derived] FY2026 (Sep 30, 2026): GAAP net income $23,504M plus one-off items $1,647M after tax, / 1,907M diluted shares
+  dividend_payout: 0.24       # [filed/derived] $0.780 a quarter (raised 16%, Oct 27, 2026) x 4 = $3.12 / $13.19 (TSM precedent: the latest declared dividend)
+  source: "[derived] 8-K Ex. 99.1 0001403161-26-000126 (Q4 FY2026) and adjustments.yaml; equals the terminal's FY2026 owner EPS"
+rules:
+  exit_multiples: [20, 22, 25, 30, 35]
+  own_history_cap: 31         # [cf] the report: 10-year median trailing P/E ~32x GAAP, ~31x owner basis; not rechecked
+  dead_anchor_cap: null       # the report's 20x applies only if Q1 and Q2 FY2027 both decelerate (thesis.yaml)
+  re_rating_test: 22          # the report's stress multiple
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25          # [L] the report's base (min of ~31x median and 25x)
+    fy_end_owner_eps: 23.69    # [L] owner EPS +12% in FY2027, then +13% a year
+    source: "[L] Visa Phases 1-4, Nov 2, 2026, Phase 2 table: FY2031 $23.69 (FY2027 $14.43; CAGR FY27-31 13.2%) from $12.87"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 20.07    # [L] +10% in FY2027, then +9% a year
+    source: "[L] Visa Phases 1-4, Nov 2, 2026, Phase 2 table: FY2031 $20.07 (FY2027 $14.17) from $12.87"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 25.69    # [L] +13% in FY2027, then +15% a year
+    source: "[L] Visa Phases 1-4, Nov 2, 2026, Phase 2 table: FY2031 $25.69 (FY2027 $14.57) from $12.87"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]

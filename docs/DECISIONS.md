@@ -954,3 +954,19 @@ Each entry: the decision, why, and what would change it.
     median; current multiple at $41.62); the report's 17x is in the grid until Lue records
     it as an exception.
 
+117. **Class-tagged EPS and shares; market cap from as-converted diluted shares (Visa)**
+    (Claude, Dec 12 2026, adding V at Lue's ask; for Lue's review). Visa tags diluted EPS and
+    diluted weighted-average shares only with `StatementClassOfStockAxis = CommonClassAMember`
+    in every 10-K and 10-Q from FY2016, so companyfacts holds no undimensioned figure. A
+    `concept_overrides` entry may now name one dimension member,
+    `us-gaap:X[axis=member, ...]`: the archive loader stores the filed instances' facts for
+    that concept and member under the entry as written (units read as `USD/shares`), and
+    the build reads them like any other candidate. Visa's class A diluted shares are stated
+    as converted (all classes in class A equivalents) and class A diluted EPS x those shares
+    = GAAP net income, so they stand for the company. The cover page counts each class
+    apart, and the classes convert at different, changing rates, so company.yaml
+    `market_cap_shares: {basis: diluted, reason}` makes `shares_outstanding` the period's
+    diluted shares (the fiscal year's is Q4's). Market cap is then on weighted-average
+    diluted shares, slightly above the period-end count while Visa buys back. Visa's own
+    one-offs are taken from its non-GAAP reconciliations, as for MA (decision 115);
+    acquired-intangible amortization is added back by `owner_eps_full`, not as an item.

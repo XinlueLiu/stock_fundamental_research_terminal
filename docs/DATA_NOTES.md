@@ -272,3 +272,23 @@ section.
 - Split: 3-for-2, record Oct 3, 2025, post-split from Oct 10, 2025. Dividend $0.07 a quarter
   after the split ($0.09 before, as Qualtrim lists it).
 
+
+## V (2026-12-12)
+
+- Share classes: class A (traded), B-1, B-2, B-3 and C common. The B classes convert into
+  class A at rates that fall as U.S. covered litigation is paid from the escrow; C (and the
+  former series A/B/C preferred) at rates tied to Visa Europe's retrospective responsibility
+  plan. Diluted EPS and diluted shares are tagged only for class A (as converted), FY2016 Q1
+  to FY2026; the cover page lists every class apart (FY2026 10-K: class A 1,724,473,215;
+  B-1 2,180,148; B-2 486,669; B-3 60,589,871; C 9,080,220). Decision 117.
+- Fiscal year ends September 30: FY2026 Q1 is Oct-Dec 2025.
+- Non-GAAP: Visa adds back litigation provisions, equity-investment marks (from FY2019),
+  acquisition-related costs, acquired-intangible amortization and discrete items, and keeps
+  stock pay as a cost. The FY2018 releases' reconciliation tables are images; the FY2018
+  10-K table and the FY2020 10-K's recast (which added FY2018 equity gains of $98M, no
+  quarterly split) are used. FY2018 non-GAAP tax rate: 20.0% as first stated, 20.3% recast.
+- The Q1-Q3 FY2019 10-Qs have no non-GAAP table; FY2019 quarters come from the FY2020 10-Qs'
+  prior-year columns and Q4 from the FY2020 10-K less nine months.
+- AmortizationOfIntangibleAssets FY2026 is $105M, while the release adds back $229M pre-tax
+  ($163M after tax) of acquired-intangible amortization: the tag may not be the same line
+  (05).

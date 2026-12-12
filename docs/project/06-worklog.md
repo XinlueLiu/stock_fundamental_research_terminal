@@ -3,6 +3,30 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: V added: class-tagged EPS and shares, one-offs, scenarios (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, "based on our framework, add the attached stocks respectively", with
+  the Visa Phases 1-4 run of Nov 2; "still in 0.6"). Lue, Dec 11: the report's prices and
+  numbers are to be checked.
+- Done: decision 117: a `concept_overrides` entry may name one dimension member
+  (`us-gaap:X[axis=member]`), loaded from the archived filing instances, and company.yaml
+  `market_cap_shares: {basis: diluted}` takes market-cap shares from as-converted diluted
+  shares (tests/test_share_classes.py). `companies/V/`: company.yaml (CIK 0001403161, FY
+  ends Sep 30, tier 1, from FY2016, class A EPS and diluted shares, Visa Europe acquisition
+  June 21, 2016, non-GAAP tax rates FY2017-2020 and FY2026); adjustments.yaml (Visa's own
+  non-GAAP items, 108 in 40 quarters FY2016-FY2026); scenarios.yaml (entry $429.40, the
+  Dec 11 close [cf]; base owner EPS $13.19 FY2026; payout 0.24 from the $0.78 dividend; the
+  report's three FY2031 cases at 25x, 22x as stress); blank thesis, decisions, estimates.
+- Checked: the FY2026 Q4 release against the report (revenue, GAAP and non-GAAP EPS, cash
+  flow, buybacks, dividend); FY2026 items sum to $1,647M after tax, and with $163M
+  amortization give non-GAAP $25,314M; class A EPS x diluted shares = net income in the
+  filings read; the Dec 11 close; BioCatch terms. 353 tests, ruff clean.
+- Not checked: no data built here (no SEC access in the cloud); the Dec 11 close against
+  Tiingo; Qualtrim (Lue's Chrome disconnected mid-session); revenue-line members before
+  FY2026; the amortization tag.
+- Left (05): run on Lue's Mac; the cases' SBC double count; litigation and severance
+  treatment; the chart list; correlation group; Qualtrim readings.
+
 ## 2026-12-12: BN added: 40-F path, distributable earnings, scenarios, Qualtrim readings (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, "based on our framework, add the attached stocks respectively", with
