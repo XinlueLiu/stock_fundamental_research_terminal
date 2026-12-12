@@ -922,3 +922,16 @@ Each entry: the decision, why, and what would change it.
     figure, not the GAAP owner EPS, because BAM guides and pays on DE; the two are shown
     side by side once the charts exist. Exit 22x as the report has it, below the rule's 25x
     (fewer than four years of trading, no ten-year median).
+
+115. **MA: owner EPS is Mastercard's adjusted EPS; acquired-intangible amortization left
+    blank** (Claude, Dec 12 2026, adding MA at Lue's ask; for Lue's review). Every quarterly
+    release 2016Q1-2026Q3 reconciles GAAP to adjusted net income; its items are entered as
+    one-offs with the amounts as printed (pre-tax, and after-tax on net income): litigation
+    provisions, gains and losses on equity investments, restructuring, the 2017 Tax Act and
+    discrete tax items, the 2017 Venezuela charge, the 2021 indirect tax matter, the 2022
+    Russia items. Each quarter ties within $1M, so the terminal's owner EPS equals MA's
+    adjusted EPS. Litigation recurs (28 of 43 quarters); it is out because MA treats it so and the
+    report's bridge starts there; Lue may put it back as a running cost. Stock pay stays in
+    (not subtracted again, decision 100). `intangible_amortization` has no candidate concept:
+    MA's AmortizationOfIntangibleAssets includes capitalized software and the filings do not
+    state the acquired part, so `owner_eps_full` is blank rather than overstated.

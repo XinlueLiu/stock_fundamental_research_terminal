@@ -1,0 +1,40 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0001141391: Mastercard Incorporated, fiscal year end 12-31, NYSE),
+# read in the cloud session where `terminal add` cannot reach SEC; edit by hand. `terminal add
+# MA` leaves this file as it is (it never overwrites).
+ticker: MA
+name: Mastercard Incorporated
+cik: "0001141391"
+fiscal_year_end: "12-31"   # [filed] calendar year
+currency: USD
+taxonomy: us-gaap
+tier: 1                    # [L] Lue, MA Phases 1-4 report, Nov 2026 ("Tier 1 retained")
+correlation_group: null    # the report names none; Lue to set (05)
+coverage_start: 2016Q1   # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# Stock splits inside the history. The 10-for-1 split of January 2014 is before the history
+# and is not listed; none since.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard MA`, shows what each metric used).
+# intangible_amortization: MA's AmortizationOfIntangibleAssets is all finite-lived
+# amortization, capitalized software included ($760M in 2025, $523M 2024, $457M 2023, 10-K
+# intangible assets note); the filings do not state the acquired-intangible part. Read as
+# is, owner_eps_full would add back software amortization, a real running cost. Left blank
+# (no candidate concept) until Lue settles an amount (05, decision 115). D&A still reads
+# DepreciationDepletionAndAmortization.
+concept_overrides:
+  intangible_amortization: []
+
+fact_exclusions: []
+
+# ASC 606 adopted Jan 1, 2018 on the modified retrospective method (Q1 2018 10-Q
+# 0001141391-18-000056): prior years were not restated, so no basis change is declared.
+bases: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

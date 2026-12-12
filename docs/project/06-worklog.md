@@ -26,6 +26,22 @@ lives, what is left.
 - Left (05): run on Lue's Mac; the chart list waits for Lue's OK; the exit multiple; the
   older one-offs; thesis-breakers.
 
+## 2026-12-12: MA added (`v0.6`, cloud)
+
+- Asked (Lue, "based on our framework, add the attached stocks respectively", with the
+  Nov 2026 MA Phases 1-4 report; "still in 0.6").
+- Checked first: the Q3 2026 release figures in the report match the 8-K (revenue, operating
+  income, GAAP and adjusted EPS, 9M cash flow, buybacks, dividends). ASC 606 was adopted on
+  the modified retrospective method (no basis change). The dividend rose to $1.00 a quarter
+  on Dec 1, 2026.
+- Done: `companies/MA/` (company.yaml; 70 one-off items from all 43 quarterly releases,
+  2016Q1-2026Q3, each quarter tying GAAP to adjusted net income within $1M, decision 115;
+  intangible_amortization left blank; the report's three cases at 25x from the Dec 11 close
+  $661.33, base 7.6% and 15% entry $478 in the engine; thesis / decisions / estimates empty;
+  Qualtrim readings in `crosscheck/qualtrim-2026-12-12.yaml`, read in Lue's Chrome).
+- Left (05): run on Lue's Mac; the report's SBC double count; litigation treatment; the
+  Operations chart list waits for Lue's OK.
+
 ## 2026-12-12: BAM added (`v0.6`, cloud)
 
 - Asked (Lue, "based on our framework, add the attached stocks respectively", with the

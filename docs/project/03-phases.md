@@ -271,3 +271,8 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   Dec 11 close $687.34 (base TTM owner EPS $30.95), Qualtrim readings. Not yet run: `terminal
   add / run / onboard META` on Lue's Mac; twelve Operations charts drafted, waiting for Lue's
   OK (05).
+- **MA (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 1, from
+  2016), MA's own adjusted-EPS items as one-offs for every quarter 2016-2026 (litigation,
+  equity-investment marks, restructuring, tax; decision 115), the report's three cases at
+  25x from the Dec 11 close $661.33, Qualtrim readings. Not yet run: `terminal add / run /
+  onboard MA` on Lue's Mac; Operations charts wait for Lue's OK (05).

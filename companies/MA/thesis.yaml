@@ -1,0 +1,8 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The report's thesis-breakers (net revenue growth vs GDV growth; rebates and incentives vs
+# gross revenue; OCF below 90% of net income for a year; a US credit routing mandate) read
+# figures from the earnings releases that are not stored metrics yet. They wait on the
+# Operations charts (05).
+premises: []
+debates: []
+tripwires: []

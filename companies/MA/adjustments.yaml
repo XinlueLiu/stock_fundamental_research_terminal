@@ -1,0 +1,859 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Mastercard's own adjusted EPS is the owner EPS here (decision 115). Every quarter's earnings
+# release (8-K Ex. 99.1, 2016Q1-2026Q3) reconciles GAAP to adjusted net income, and these are
+# its items, with the amounts as printed: pre-tax effect and after-tax effect on GAAP net
+# income. For each quarter GAAP net income less the items equals the release's adjusted net
+# income within $1M (checked Dec 12, 2026 for all 43 quarters).
+#
+# - Litigation provisions (operating expenses): merchant and interchange cases, the 2018 EC
+#   fine. MA excludes them every year; they recur (Lue to confirm the treatment, 05).
+# - Gains (losses) on equity investments (other income, below operating income): marks on
+#   MA's equity stakes, from 2019 when MA began excluding them.
+# - Tax items: the 2017 Tax Act charge and its later true-ups, one 2018 discrete benefit.
+#   Tax lines only, so pre-tax 0 (AAPL State Aid precedent).
+# - Restructuring (Q3 2024, Q1 2026), the 2017 Venezuela charge, the 2021 indirect tax
+#   matter and the 2022 Russia items: operating expenses.
+#
+# Stock pay stays a cost (MA expenses it; adjusted EPS keeps it). Amortization of acquired
+# intangibles is not added back: MA does not split it from capitalized software (company.yaml).
+# Quarters with no item: 2016Q1, 2016Q3, 2017Q2, 2017Q3.
+- id: ma-2016q2-litigation
+  period: 2016Q2
+  item: "Litigation provisions (U.K. merchant litigation)"
+  label: Litigation provisions
+  amount_pretax_musd: -107
+  amount_after_tax_musd: -78
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-16-000204, non-GAAP reconciliation (GAAP net income $983M, adjusted $1,061M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2016q4-litigation
+  period: 2016Q4
+  item: "Litigation provisions (U.K. merchant litigation)"
+  label: Litigation provisions
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-17-000007, non-GAAP reconciliation (GAAP net income $933M, adjusted $940M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2017q1-litigation
+  period: 2017Q1
+  item: "Litigation provisions (Canadian merchant litigation)"
+  label: Litigation provisions
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -10
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-17-000060, non-GAAP reconciliation (GAAP net income $1,081M, adjusted $1,091M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2017q4-tax
+  period: 2017Q4
+  item: "Discrete income tax item (Tax Cuts and Jobs Act)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -873
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000005, non-GAAP reconciliation (GAAP net income $227M, adjusted $1,208M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2017q4-venezuela
+  period: 2017Q4
+  item: "Venezuela charge (deconsolidation of Venezuelan subsidiaries)"
+  label: Venezuela charge
+  amount_pretax_musd: -167
+  amount_after_tax_musd: -108
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000005, non-GAAP reconciliation (GAAP net income $227M, adjusted $1,208M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2018q1-litigation
+  period: 2018Q1
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -117
+  amount_after_tax_musd: -89
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000054, non-GAAP reconciliation (GAAP net income $1,492M, adjusted $1,581M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2018q2-litigation
+  period: 2018Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -225
+  amount_after_tax_musd: -175
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000109, non-GAAP reconciliation (GAAP net income $1,569M, adjusted $1,744M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2018q3-litigation
+  period: 2018Q3
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -29
+  amount_after_tax_musd: -22
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000125, non-GAAP reconciliation (GAAP net income $1,899M, adjusted $1,856M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2018q3-tax
+  period: 2018Q3
+  item: "Discrete income tax item (discrete tax benefit)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 65
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000125, non-GAAP reconciliation (GAAP net income $1,899M, adjusted $1,856M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2018q4-litigation
+  period: 2018Q4
+  item: "Litigation provisions (includes the $654M European Commission fine)"
+  label: Litigation provisions
+  amount_pretax_musd: -757
+  amount_after_tax_musd: -772
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000005, non-GAAP reconciliation (GAAP net income $899M, adjusted $1,611M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2018q4-tax
+  period: 2018Q4
+  item: "Discrete income tax item (Tax Act, net benefit)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 59
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000005, non-GAAP reconciliation (GAAP net income $899M, adjusted $1,611M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2019q1-tax
+  period: 2019Q1
+  item: "Discrete income tax item (Tax Act)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 30
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000074, non-GAAP reconciliation (GAAP net income $1,862M, adjusted $1,833M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2019q2-equity-investments
+  period: 2019Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 143
+  amount_after_tax_musd: 111
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000126, non-GAAP reconciliation (GAAP net income $2,048M, adjusted $1,937M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2019q3-equity-investments
+  period: 2019Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -100
+  amount_after_tax_musd: -84
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000148, non-GAAP reconciliation (GAAP net income $2,108M, adjusted $2,191M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2019q4-equity-investments
+  period: 2019Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 119
+  amount_after_tax_musd: 92
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000022, non-GAAP reconciliation (GAAP net income $2,100M, adjusted $1,981M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2019q4-tax
+  period: 2019Q4
+  item: "Discrete income tax item (Tax Act, foreign tax credits)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000022, non-GAAP reconciliation (GAAP net income $2,100M, adjusted $1,981M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q1-equity-investments
+  period: 2020Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -174
+  amount_after_tax_musd: -146
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000089, non-GAAP reconciliation (GAAP net income $1,693M, adjusted $1,844M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q1-litigation
+  period: 2020Q1
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000089, non-GAAP reconciliation (GAAP net income $1,693M, adjusted $1,844M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q2-equity-investments
+  period: 2020Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 75
+  amount_after_tax_musd: 67
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000163, non-GAAP reconciliation (GAAP net income $1,420M, adjusted $1,370M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q2-litigation
+  period: 2020Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -22
+  amount_after_tax_musd: -17
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000163, non-GAAP reconciliation (GAAP net income $1,420M, adjusted $1,370M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q3-equity-investments
+  period: 2020Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -91
+  amount_after_tax_musd: -92
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000201, non-GAAP reconciliation (GAAP net income $1,513M, adjusted $1,605M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q4-equity-investments
+  period: 2020Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 220
+  amount_after_tax_musd: 186
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000012, non-GAAP reconciliation (GAAP net income $1,785M, adjusted $1,644M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2020q4-litigation
+  period: 2020Q4
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -45
+  amount_after_tax_musd: -45
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000012, non-GAAP reconciliation (GAAP net income $1,785M, adjusted $1,644M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2021q1-equity-investments
+  period: 2021Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 94
+  amount_after_tax_musd: 87
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000088, non-GAAP reconciliation (GAAP net income $1,828M, adjusted $1,741M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2021q2-equity-investments
+  period: 2021Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 243
+  amount_after_tax_musd: 182
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000154, non-GAAP reconciliation (GAAP net income $2,066M, adjusted $1,937M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2021q2-litigation
+  period: 2021Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -67
+  amount_after_tax_musd: -52
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000154, non-GAAP reconciliation (GAAP net income $2,066M, adjusted $1,937M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2021q3-equity-investments
+  period: 2021Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 197
+  amount_after_tax_musd: 163
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000180, non-GAAP reconciliation (GAAP net income $2,414M, adjusted $2,341M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2021q3-litigation
+  period: 2021Q3
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -22
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000180, non-GAAP reconciliation (GAAP net income $2,414M, adjusted $2,341M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2021q3-indirect-tax
+  period: 2021Q3
+  item: "Indirect tax matter, operating expenses part"
+  label: Indirect tax matter
+  amount_pretax_musd: -82
+  amount_after_tax_musd: -64
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000180, non-GAAP reconciliation (GAAP net income $2,414M, adjusted $2,341M); the release states -$82M operating expenses and -$6M interest, -$69M after tax in total: the after-tax split is pro rata [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ma-2021q3-indirect-tax-interest
+  period: 2021Q3
+  item: "Indirect tax matter, interest part"
+  label: Indirect tax matter
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000180, non-GAAP reconciliation (GAAP net income $2,414M, adjusted $2,341M); the release states -$82M operating expenses and -$6M interest, -$69M after tax in total: the after-tax split is pro rata [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ma-2021q4-equity-investments
+  period: 2021Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 111
+  amount_after_tax_musd: 65
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000006, non-GAAP reconciliation (GAAP net income $2,379M, adjusted $2,314M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q1-equity-investments
+  period: 2022Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -76
+  amount_after_tax_musd: -67
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000086, non-GAAP reconciliation (GAAP net income $2,631M, adjusted $2,702M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q1-russia
+  period: 2022Q1
+  item: "Russia-related items (suspension of operations in Russia) (+$30M revenue, -$34M operating expenses)"
+  label: Russia-related
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000086, non-GAAP reconciliation (GAAP net income $2,631M, adjusted $2,702M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q2-equity-investments
+  period: 2022Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -117
+  amount_after_tax_musd: -113
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000148, non-GAAP reconciliation (GAAP net income $2,275M, adjusted $2,497M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q2-litigation
+  period: 2022Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -133
+  amount_after_tax_musd: -89
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000148, non-GAAP reconciliation (GAAP net income $2,275M, adjusted $2,497M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q2-russia
+  period: 2022Q2
+  item: "Russia-related items (suspension of operations in Russia) (+$6M revenue, -$33M operating expenses; the release's footnote nets them to -$26M)"
+  label: Russia-related
+  amount_pretax_musd: -26
+  amount_after_tax_musd: -20
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000148, non-GAAP reconciliation (GAAP net income $2,275M, adjusted $2,497M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q3-equity-investments
+  period: 2022Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 60
+  amount_after_tax_musd: 66
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000161, non-GAAP reconciliation (GAAP net income $2,499M, adjusted $2,595M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q3-litigation
+  period: 2022Q3
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -208
+  amount_after_tax_musd: -162
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000161, non-GAAP reconciliation (GAAP net income $2,499M, adjusted $2,595M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q4-equity-investments
+  period: 2022Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000008, non-GAAP reconciliation (GAAP net income $2,525M, adjusted $2,548M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2022q4-litigation
+  period: 2022Q4
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -12
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000008, non-GAAP reconciliation (GAAP net income $2,525M, adjusted $2,548M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q1-equity-investments
+  period: 2023Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -212
+  amount_after_tax_musd: -176
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000057, non-GAAP reconciliation (GAAP net income $2,361M, adjusted $2,678M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q1-litigation
+  period: 2023Q1
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -211
+  amount_after_tax_musd: -140
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000057, non-GAAP reconciliation (GAAP net income $2,361M, adjusted $2,678M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q2-equity-investments
+  period: 2023Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 123
+  amount_after_tax_musd: 118
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000129, non-GAAP reconciliation (GAAP net income $2,845M, adjusted $2,742M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q2-litigation
+  period: 2023Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -20
+  amount_after_tax_musd: -15
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000129, non-GAAP reconciliation (GAAP net income $2,845M, adjusted $2,742M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q3-equity-investments
+  period: 2023Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000155, non-GAAP reconciliation (GAAP net income $3,198M, adjusted $3,202M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q4-equity-investments
+  period: 2023Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 34
+  amount_after_tax_musd: 27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000011, non-GAAP reconciliation (GAAP net income $2,791M, adjusted $2,985M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q4-litigation
+  period: 2023Q4
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -308
+  amount_after_tax_musd: -221
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000011, non-GAAP reconciliation (GAAP net income $2,791M, adjusted $2,985M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q1-equity-investments
+  period: 2024Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 6
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000085, non-GAAP reconciliation (GAAP net income $3,011M, adjusted $3,093M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q1-litigation
+  period: 2024Q1
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -126
+  amount_after_tax_musd: -87
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000085, non-GAAP reconciliation (GAAP net income $3,011M, adjusted $3,093M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q2-equity-investments
+  period: 2024Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000159, non-GAAP reconciliation (GAAP net income $3,258M, adjusted $3,341M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q2-litigation
+  period: 2024Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -98
+  amount_after_tax_musd: -73
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000159, non-GAAP reconciliation (GAAP net income $3,258M, adjusted $3,341M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q3-equity-investments
+  period: 2024Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -62
+  amount_after_tax_musd: -63
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000200, non-GAAP reconciliation (GAAP net income $3,263M, adjusted $3,593M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q3-litigation
+  period: 2024Q3
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -176
+  amount_after_tax_musd: -120
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000200, non-GAAP reconciliation (GAAP net income $3,263M, adjusted $3,593M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q3-restructuring
+  period: 2024Q3
+  item: "Restructuring charge"
+  label: Restructuring
+  amount_pretax_musd: -190
+  amount_after_tax_musd: -147
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000200, non-GAAP reconciliation (GAAP net income $3,263M, adjusted $3,593M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q4-equity-investments
+  period: 2024Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 40
+  amount_after_tax_musd: 42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000003, non-GAAP reconciliation (GAAP net income $3,342M, adjusted $3,513M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2024q4-litigation
+  period: 2024Q4
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -280
+  amount_after_tax_musd: -214
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000003, non-GAAP reconciliation (GAAP net income $3,342M, adjusted $3,513M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q1-equity-investments
+  period: 2025Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -29
+  amount_after_tax_musd: -25
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000088, non-GAAP reconciliation (GAAP net income $3,280M, adjusted $3,406M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q1-litigation
+  period: 2025Q1
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -151
+  amount_after_tax_musd: -102
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000088, non-GAAP reconciliation (GAAP net income $3,280M, adjusted $3,406M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q2-equity-investments
+  period: 2025Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 4
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000170, non-GAAP reconciliation (GAAP net income $3,701M, adjusted $3,769M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q2-litigation
+  period: 2025Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -96
+  amount_after_tax_musd: -73
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000170, non-GAAP reconciliation (GAAP net income $3,701M, adjusted $3,769M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q3-equity-investments
+  period: 2025Q3
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 41
+  amount_after_tax_musd: 31
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000191, non-GAAP reconciliation (GAAP net income $3,927M, adjusted $3,961M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q3-litigation
+  period: 2025Q3
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -83
+  amount_after_tax_musd: -65
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000191, non-GAAP reconciliation (GAAP net income $3,927M, adjusted $3,961M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q4-equity-investments
+  period: 2025Q4
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -104
+  amount_after_tax_musd: -101
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000003, non-GAAP reconciliation (GAAP net income $4,060M, adjusted $4,278M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2025q4-litigation
+  period: 2025Q4
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -174
+  amount_after_tax_musd: -117
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000003, non-GAAP reconciliation (GAAP net income $4,060M, adjusted $4,278M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2026q1-equity-investments
+  period: 2026Q1
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -66
+  amount_after_tax_musd: -63
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000029, non-GAAP reconciliation (GAAP net income $3,882M, adjusted $4,103M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2026q1-restructuring
+  period: 2026Q1
+  item: "Restructuring charge"
+  label: Restructuring
+  amount_pretax_musd: -202
+  amount_after_tax_musd: -158
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000029, non-GAAP reconciliation (GAAP net income $3,882M, adjusted $4,103M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2026q2-equity-investments
+  period: 2026Q2
+  item: "Gains (losses) on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000081, non-GAAP reconciliation (GAAP net income $4,388M, adjusted $4,453M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2026q2-litigation
+  period: 2026Q2
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -82
+  amount_after_tax_musd: -59
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000081, non-GAAP reconciliation (GAAP net income $4,388M, adjusted $4,453M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2026q3-equity-investments
+  period: 2026Q3
+  item: "Gains (losses) on equity investments (after-tax effect as printed: a $5M pre-tax loss with a $29M tax benefit)"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: -5
+  amount_after_tax_musd: 24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000122, non-GAAP reconciliation (GAAP net income $4,628M, adjusted $4,653M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2026q3-litigation
+  period: 2026Q3
+  item: "Litigation provisions"
+  label: Litigation provisions
+  amount_pretax_musd: -74
+  amount_after_tax_musd: -49
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000122, non-GAAP reconciliation (GAAP net income $4,628M, adjusted $4,653M)"
+  decided: 2026-12-12
+  tags: [filed]

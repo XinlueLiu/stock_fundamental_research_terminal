@@ -233,6 +233,36 @@ Lue reopens them:
     beyond what is announced; a 2027 capex guide over $210B with no new revenue line
     quantified); the capital-structure items (Class C from Jan 19, 2027, the $25B forward
     sale, the 6.50% mandatory convertible preferred) are not modelled in the share count.
+- **MA** (added Dec 12, cloud, from Lue's Nov 2026 Phases 1-4 report; nothing run yet):
+  - Run on Lue's Mac: `terminal add MA`, `run`, `onboard`, then fix company.yaml until
+    `terminal check MA` has 0 fails; `terminal verify MA` against
+    `crosscheck/qualtrim-2026-12-12.yaml` (6 series, 2016Q1-2026Q3). Check that owner EPS
+    matches MA's adjusted EPS each quarter (e.g. 2026Q3 $5.31, TTM $19.71).
+  - Owner EPS bridge: the report takes after-tax stock pay ($0.59) off MA's adjusted EPS,
+    which already expenses it (a double count, decision 100). Its FY2031 cases ($29.42 /
+    $36.90 / $41.97) grow from that $19.80, so each is likely about $1 low [est]. Entered
+    as written; Lue to re-run the cases from the FY2026 owner EPS (now $20.06 [est]).
+  - Litigation provisions are out of owner EPS in 28 quarters (MA excludes them every year;
+    $6M to $757M a quarter). Lue to confirm they stay out, or to treat them as a running
+    cost (decision 115).
+  - intangible_amortization is blank (MA's tag includes capitalized software: $760M in
+    2025), so owner_eps_full is blank. The report's ~$300M acquired part is unverified;
+    Lue to give an amount or keep it blank.
+  - Operations charts (proposed, not built): payment network vs value-added services
+    revenue and the services share; assessments by type (domestic, cross-border,
+    transaction processing); rebates and incentives against gross revenue; net revenue
+    growth against GDV growth; GDV, cross-border and switched-transaction growth; operating
+    cash flow against net income; buybacks and dividends against operating cash flow and
+    new debt; reported against adjusted EPS. From the 10-Q revenue note and the release
+    tables (manual_kpis where not XBRL). Waiting for Lue's OK.
+  - Base FY2026 owner EPS $20.06 includes Q4 consensus $5.11; replace with the filed figure
+    after the Jan 28, 2027 print. Payout 0.20 from the $1.00 quarterly dividend declared
+    Dec 1, 2026.
+  - Entry $661.33 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
+    `terminal run MA`. own_history_cap 35 is the report's ten-year median, not rechecked.
+    Tier 1; correlation_group: the report names none (null).
+  - Not done: thesis and the report's thesis-breakers (they read release figures; after
+    the charts); probabilities (null).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

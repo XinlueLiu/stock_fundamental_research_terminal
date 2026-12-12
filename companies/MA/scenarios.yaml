@@ -1,0 +1,68 @@
+# Phase 4 valuation inputs (judgment), from Lue's MA Phases 1-4 report (Nov 2026, after the Q3
+# print, at the Oct 30 close $638.01). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is MA's adjusted EPS: GAAP less litigation, equity-investment marks,
+# restructuring and tax items (adjustments.yaml, decision 115). The terminal's owner EPS
+# computes the same figure.
+#
+# Checked Dec 12 against the filings: Q3 2026 net revenue $9,807M, operating income $5,862M,
+# GAAP EPS $5.28, adjusted $5.31, 9M operating cash flow $11,859M, buybacks $11,893M,
+# dividends $2,311M (Q3 2026 8-K Ex. 99.1, 0001141391-26-000122) = the report.
+#
+# The report's FY2031 owner EPS (bear $29.42, base $36.90, bull $41.97) are entered as
+# written [L]. Its FY2026 bridge ($20.12 adjusted - $0.59 SBC + $0.27 amortization = $19.80)
+# takes stock pay off an adjusted EPS that already expenses it: a double count (framework
+# 4.2.2, decision 100). Its cases grow from that base, so each FY2031 figure is likely about
+# $1 low [est: after-tax SBC ~$520M growing 10% a year / ~796M FY2031 shares]. Not corrected
+# here (decision 94: no back-solving); Lue to re-run the cases (05). The $0.27 amortization
+# add-back rests on an unverified ~$300M estimate (company.yaml).
+#
+# Returns differ from the report's in method and price, not inputs. At $638.01 and 25x the
+# report gives base 8.3%; the engine at $661.33 gives base 7.6% (15% entry $478 at 25x, $423
+# at 22x), with dividends at a constant payout of owner EPS (decision 111).
+#
+# Exit multiple: the rule min(10-year median, 25x, current) gives 25x. The report reads MA's
+# 10-year median trailing P/E as ~35-38x [cf, not rechecked]; current is 33.6x on TTM owner
+# EPS $19.71 [derived]. Base 25x, 22x as stress (Lue's choice in the report); 30x and 35x
+# shown for reference only.
+as_of: 2026-12-11
+entry_price: 661.33           # [cf] Dec 11 close (Qualtrim quote read in Lue's Chrome, Dec 12); check against the Tiingo close in terminal.db after `terminal run MA`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 20.06            # [est] FY2026: nine months' adjusted EPS as released ($4.60 + $5.04 + $5.31 = $14.95) plus Q4 consensus $5.11 [C, Qualtrim Dec 12, 22 analysts]
+  dividend_payout: 0.20       # [filed/derived] $1.00 a quarter declared Dec 1, 2026 (from $0.87; payable Feb 9, 2027) x 4 = $4.00 / $20.06 (TSM precedent: the latest declared dividend)
+  source: "[est] Q1-Q3 2026 8-K Ex. 99.1 adjusted diluted EPS; Q4 is consensus (MA reports Q4 on Jan 28, 2027). Replace with the filed FY2026 owner EPS after the 10-K."
+rules:
+  exit_multiples: [20, 22, 25, 30, 35]
+  own_history_cap: 35         # [cf] the report: 10-year median trailing P/E ~35-38x (GuruFocus 37.8x); not rechecked
+  dead_anchor_cap: null       # the report does not apply it
+  re_rating_test: 22          # the report's stress multiple
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25          # [L] the report's base (min of median and 25x)
+    fy_end_owner_eps: 36.90    # [L] revenue +12% falling to +9%, margin +30bp a year, shares -2% a year
+    source: "[L] MA Phases 1-4, Nov 2026, Phase 2 forecast table: FY2031 $36.90 (FY2027 $22.76; CAGR 13.3% from $19.80)"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 29.42    # [L] revenue +8% falling to +6%, margin flat, shares -1.5% a year
+    source: "[L] MA Phases 1-4, Nov 2026, Phase 2 forecast table: FY2031 $29.42 (FY2027 $21.68; CAGR 8.2%)"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 41.97    # [L] revenue +13% falling to +11%, margin +50bp a year, shares -2.5% a year
+    source: "[L] MA Phases 1-4, Nov 2026, Phase 2 forecast table: FY2031 $41.97 (FY2027 $23.18; CAGR 16.2%)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]
