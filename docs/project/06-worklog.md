@@ -15,6 +15,7 @@ lives, what is left.
   matches Qualtrim; FY2016 Q1-Q3 differ because Q1-Q2 were never re-filed). Decision 112;
   `tests/test_aapl_dividends.py` builds the filed facts. `main` fast-forwarded to `v0.6`.
 - Left: GOOGL's seven fails in the same run are the GOOGL task's. Not rerun in CI from here.
+
 ## 2026-12-12: TSM against Qualtrim (`v0.6`)
 
 - Asked (Lue): did we check TSM (and the others) against Qualtrim; any differences; which
