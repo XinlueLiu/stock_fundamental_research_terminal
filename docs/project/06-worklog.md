@@ -65,6 +65,32 @@ lives, what is left.
 - Not done: scenarios (no valuation inputs in the research), Qualtrim readings (no Chrome
   here), the Mac run (no SEC or Tiingo access here), charts (wait for Lue's OK).
 - Left (05): CNSWF items 1-7.
+## 2026-12-12: SPGI added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the SPGI Phases 1-4 write-up
+  (Nov 2, 2026, after the Q3 print); the files are often out of date, so check prices and
+  numbers.
+- Done: `companies/SPGI/` (company, adjustments, scenarios, thesis, kpis, decisions,
+  estimates). IHS Markit (Feb 28, 2022) declared as an acquisition break; the Mobility
+  spin-off (July 1, 2026) as a restatement from 2026Q3 / FY2026, the first quarter the 10-Q
+  restates; 43 one-off entries (each quarter's net non-GAAP adjustments, 2016Q1-2026Q3, plus
+  Mobility's 2026Q3 discontinued operations); the write-up's base case only (FY2031 owner EPS
+  $30.58 at 22x) from the Dec 11 close $459.89, base FY2026 owner EPS $17.83 (guide
+  midpoint); six Operations charts (Ratings transaction vs non-transaction, Indices revenue
+  types, Ratings and Indices margins from XBRL; cash conversion, capital return, EPS).
+- Checked: the write-up's Q3 2026 figures against the Q3 2026 release and 10-Q (revenue
+  $3,678M, GAAP EPS $4.45, adjusted $4.58, FY2026 guide, segment revenue and operating
+  profit, revenue by type, 9M FCF $3,299M, SBC $127M); the 43 releases' reconciliations tie
+  GAAP net income + adjustments + deal-related amortization to adjusted net income within
+  $1M (2022Q2: $12M, a pro forma divestitures line); the XBRL members and dimensions of the
+  revenue-type and segment facts in every 10-Q and 10-K 2016-2026 (Lue's Chrome); one chart
+  value each: Ratings Q3 2026 transaction $677M and non-transaction $594M, Indices
+  asset-linked $375M, Ratings and Indices operating profit $834M and $388M (10-Q
+  0000064040-26-000058); the Dec 11 close on Yahoo Finance's price history.
+- Not checked: `terminal run / check / verify SPGI` (no SEC access here); Qualtrim readings;
+  the itemized non-GAAP lines (entered as one net figure a quarter).
+- Left (05): run on the Mac; Lue's choices (bear and bull FY2031 figures, the stock-pay double
+  count, dead-anchor 20x on Feb 9, correlation group, splitting the one-off items).
 
 ## 2026-12-12: ROAD added (`v0.6`, cloud)
 

@@ -1,0 +1,8 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The write-up's thesis-breakers: Ratings non-transaction revenue falling two quarters in a
+# row; index licensing fee cuts; Capital IQ sale proceeds going into M&A instead of buybacks;
+# adjusted leverage above 3x. Ratings non-transaction revenue is on the Operations tab
+# (kpis.yaml); the others are not stored metrics. Tripwires wait on Lue (05).
+premises: []
+debates: []
+tripwires: []

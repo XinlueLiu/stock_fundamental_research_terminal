@@ -1,0 +1,141 @@
+# Operating KPIs and the Operations tab (format: docs/examples/kpis.yaml; DATA_NOTES, SPGI).
+#
+# What S&P Global's XBRL supports cleanly (surveyed Dec 12, 2026 across the 44 10-Q / 10-K
+# filings 2016-2026):
+# - Revenue by type within each segment (srt:ProductOrServiceAxis x segment) from 2018 (ASC
+#   606): Ratings transaction ("non-subscription / transaction") vs non-transaction; Indices
+#   asset-linked fees, sales-usage royalties and subscription. Always gross of intersegment
+#   revenue (= the release's segment figures: Q3 2026 Ratings $677M + $594M = $1,271M; Indices
+#   $375M + $92M + $87M = $554M). Until the FY2024 10-K these facts carry
+#   srt:ConsolidationItemsAxis = OperatingSegments; from then (ASU 2023-07) they carry
+#   ReportableLegalEntities, with the same gross values (Q2 2024 Ratings non-transaction $509M
+#   both ways). The alias below joins the two.
+# - Segment operating profit (us-gaap:OperatingIncomeLoss x segment, OperatingSegments) from
+#   2016.
+# Not used: segment revenue totals. From the FY2024 10-K the OperatingSegments member carries
+# revenue from outside customers only and ReportableLegalEntities the gross figure, while the
+# older filings use OperatingSegments for the gross figure, and later 10-Ks re-file the old
+# years: a fourth quarter would mix the two (Ratings' intersegment royalty is ~$200M a year).
+# The segment totals here are the sums of the revenue types instead. Market Intelligence and
+# Energy are not charted: renamed (Platts -> Commodity Insights -> Energy), merged with IHS
+# Markit in 2022 and recast in the Q3 2026 10-Q (451 Research and Maritime & Trade moved from
+# Market Intelligence to Energy), with the recast only for the three and nine months.
+ignore_dims: []
+
+member_aliases:
+  "srt:ReportableLegalEntitiesMember": "us-gaap:OperatingSegmentsMember"
+
+metrics:
+  ratings_transaction:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:NonSubscriptionTransactionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
+  ratings_non_transaction:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:NonTransactionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
+  indices_asset_linked:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:AssetLinkedFeesMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
+  indices_royalties:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:SalesUsageBasedRoyaltiesMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
+  indices_subscription:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:SubscriptionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
+  ratings_operating_profit:
+    concepts: ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
+  indices_operating_profit:
+    concepts: ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
+
+derived:
+  ratings_revenue: [[1, ratings_transaction], [1, ratings_non_transaction]]
+  indices_revenue: [[1, indices_asset_linked], [1, indices_royalties], [1, indices_subscription]]
+
+text_metrics: []
+
+charts:
+  - id: ratings_mix
+    title: Ratings, transaction vs non-transaction
+    sub: "Ratings revenue from new debt ratings (transaction) and from surveillance, frequent-issuer and other fees (non-transaction), bars stacked; growth of each vs a year earlier (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    refs: [{y: 0, axis: y2, color: red}]
+    traces:
+      - {series: kpi:ratings_transaction, name: Transaction, kind: bar, color: accent}
+      - {series: kpi:ratings_non_transaction, name: Non-transaction, kind: bar, color: grey}
+      - {series: kpi:ratings_transaction, transform: yoy, name: Transaction growth, kind: line, color: orange, axis: y2}
+      - {series: kpi:ratings_non_transaction, transform: yoy, name: Non-transaction growth, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Transaction revenue follows bond and loan issuance and swings with markets; non-transaction revenue (annual surveillance fees, fees for issuers' rating programs and the royalty Market Intelligence pays for ratings data) is the recurring base. The write-up's thesis-breaker: non-transaction revenue falling for two quarters in a row."
+      how: ["Ratings revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), gross of the intersegment royalty, from 2018; fourth quarters = year − nine months.", "Growth vs the same quarter a year earlier, in US dollars."]
+  - id: indices_mix
+    title: Indices revenue by type
+    sub: "Asset-linked fees, sales-usage royalties and subscription revenue (bars, stacked); asset-linked fee growth vs a year earlier (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:indices_asset_linked, name: Asset-linked fees, kind: bar, color: accent}
+      - {series: kpi:indices_royalties, name: Sales-usage royalties, kind: bar, color: orange}
+      - {series: kpi:indices_subscription, name: Subscription, kind: bar, color: grey}
+      - {series: kpi:indices_asset_linked, transform: yoy, name: Asset-linked growth, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Asset-linked fees are basis points on the money in ETFs, mutual funds and other products tracking S&P Dow Jones indices, so they move with markets and fund inflows. Sales-usage royalties are mostly exchange-traded derivatives volume; subscriptions are index data. The write-up's thesis-breaker here is fee cuts on index licensing."
+      how: ["Indices revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), from 2018; fourth quarters = year − nine months."]
+  - id: segment_margins
+    title: Ratings and Indices operating margin
+    sub: "Segment operating profit ÷ segment revenue (both as filed, GAAP, one-off items included)."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {ratio: [kpi:ratings_operating_profit, kpi:ratings_revenue], scale: 100, name: Ratings, kind: line, color: accent}
+      - {ratio: [kpi:indices_operating_profit, kpi:indices_revenue], scale: 100, name: Indices, kind: line, color: orange}
+    explain:
+      text: "The two franchise segments. Margins here are GAAP: the release's adjusted segment margins also leave out the segment's one-off items and deal-related amortization."
+      how: ["Segment operating profit (XBRL segment note) ÷ the sum of the segment's revenue types (gross of intersegment revenue, as in the release).", "The Q3 2026 10-Q recast the segments for the three and nine months only (Ratings Q3 2025 $819M → $818M, Indices $317M → $313M), so 2025Q4 = the FY2025 10-K's year less the recast nine months: a few million off for each."]
+  - id: cash_conversion
+    title: Cash conversion
+    sub: "Operating cash flow and net income (bars); operating cash flow ÷ net income (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: bar, color: accent}
+      - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
+      - {ratio: [core:operating_cash_flow, core:net_income], scale: 100, name: Cash conversion, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Whether earnings turn into cash. GAAP net income carries the one-off gains (J.D. Power 2016, the 2022 merger divestitures, Fincentric 2026), which make single quarters' ratios swing."
+      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income."]
+  - id: capital_return
+    title: Buybacks, dividends and debt
+    sub: "Buybacks and dividends paid (bars, stacked) and operating cash flow (line); total debt (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends, kind: bar, color: grey}
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: line, color: teal}
+      - {series: core:total_debt, name: Total debt, kind: line, color: red, axis: y2}
+    explain:
+      text: "S&P Global returns most free cash flow and some disposal proceeds: repurchases were $4.1B in nine months of 2026 (Q3 2026 10-Q), and the release expects more than $7B for the year. The write-up's thesis-breaker: Capital IQ sale proceeds going into acquisitions rather than buybacks, or adjusted leverage above 3x (2.1x per the write-up)."
+      how: ["Repurchases of common stock and dividends paid from the financing section; operating cash flow as filed.", "Total debt = short-term + long-term debt at each quarter end."]
+  - id: eps
+    title: Reported vs adjusted EPS
+    sub: "Diluted EPS as reported and owner EPS (S&P Global's adjusted EPS)."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
+      - {ratio: [core:owner_net_income_full, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "The gap is deal-related amortization (about $0.50 a quarter since the IHS Markit merger) and the release's non-GAAP adjustments: restructuring, merger and disposition costs, and gains on businesses sold."
+      how: ["Diluted EPS as filed (from 2026Q3 continuing operations, Mobility out).", "Owner EPS = owner net income with deal-related amortization added back after tax ÷ diluted shares; the one-off items are each quarter's release reconciliation (adjustments.yaml)."]
+
+glossary: {}

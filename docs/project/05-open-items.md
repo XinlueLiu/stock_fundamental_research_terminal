@@ -496,6 +496,28 @@ Lue reopens them:
     Stericycle integration costs excluded every quarter, as WM does; `correlation_group`
     `physical-moat-waste` should match GFL's spelling.
   - No Qualtrim crosscheck file yet (needs Lue's Chrome).
+- **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; nothing run yet):
+  - Run on Lue's Mac: `terminal add SPGI` (keeps the files), `run SPGI`, `onboard`, `check`,
+    `verify` (no crosscheck file yet), `survey SPGI --match Revenue` to confirm the members.
+    Expected: TTM and growth blank for 2026Q3 (Mobility restatement; restated Q1-Q2 2026 are
+    not filed), filled again with the FY2026 10-K. 2025Q4 segment operating profit is the
+    FY2025 10-K less the recast nine months (a few million off); the Operations chart says so.
+  - Owner EPS: owner_eps_full is S&P Global's adjusted EPS. Compare 2026Q3 owner_eps_full
+    with the release's $4.58; the gap is the tax rate on amortization (the release's
+    after-tax amortization implies ~25%, the effective rate is ~25%).
+  - Lue's choices: (1) the write-up's owner EPS takes stock pay off an adjusted EPS that
+    already expenses it (~$0.45 in FY2026; FY2031 likely ~$0.8 low), suggest re-running the
+    base on adjusted EPS ($17.83 FY2026); (2) bear and bull FY2031 owner EPS (the write-up
+    gives only growth rates); (3) the 20x dead-anchor cap if Q4 2026 organic growth prints
+    near the guided ~3% on Feb 9, 2027 (the write-up's default: apply it); (4) correlation
+    group (null); (5) whether to split each quarter's net one-off figure into its itemized
+    lines (restructuring, legal, merger costs, disposal gains), as for MA.
+  - Entry $459.89 is the Dec 11 close from Yahoo Finance's price history; check against Tiingo
+    after `terminal run SPGI`.
+  - Not done: thesis tripwires (Ratings non-transaction two quarters down reads the Operations
+    chart; fee cuts, Capital IQ proceeds and leverage are events or release figures);
+    Qualtrim readings; Market Intelligence and Energy charts (recast and renamed, see
+    DATA_NOTES); Lue's position and sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

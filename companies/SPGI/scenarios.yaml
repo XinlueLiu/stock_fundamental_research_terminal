@@ -1,0 +1,59 @@
+# Phase 4 valuation inputs (judgment), from Lue's SPGI Phases 1-4 write-up (after the Q3 2026
+# print, Nov 2 2026, at ~$448.5, the Oct 28 close). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is S&P Global's adjusted EPS: GAAP less the release's non-GAAP adjustments,
+# with deal-related amortization added back after tax (adjustments.yaml; owner_eps_full).
+#
+# Checked Dec 12 against the filings: Q3 2026 revenue $3,678M, GAAP EPS from continuing
+# operations $4.45, adjusted $4.58, nine months' adjusted $13.86, FY2026 guide adjusted EPS
+# $17.70-17.95 (raised from $17.50-17.75), GAAP $16.25-16.50, deal-related amortization ~$800M,
+# 9M free cash flow $3,299M, stock pay $127M (Q3 2026 8-K Ex. 99.1 0000064040-26-000053 and
+# 10-Q 0000064040-26-000058) = the write-up. Mobility left on July 1, 2026, so these are
+# continuing figures.
+#
+# The write-up's owner EPS (FY2026 $17.38) is adjusted EPS less ~$0.45 after-tax stock pay. SPGI's
+# adjusted EPS already expenses stock pay, so that is a double count (framework 4.2.2, decision
+# 100), as in MA (decision 115). Its FY2027-FY2031 path grows from that base, so the FY2031 owner
+# EPS below is likely about $0.8 low [est: $0.45 growing with earnings to FY2031]. Not corrected here
+# (decision 94: no back-solving); Lue to re-run (05).
+#
+# Only the base case is entered: the write-up states the bear (5% organic, flat margin) and bull
+# (9%, +100bp a year) cases as FY2027-FY2031 growth rates (8.4% and 14.8%), not as FY2031 owner
+# EPS, and their FY2027 starting points are not given. Lue to supply them (05).
+#
+# Exit multiple: the rule min(10-year median, 25x) gives 25x, but the write-up's Oct 28
+# amendment uses 20 / 22 / 25 with 25x for the upside only, so base 22x [L]. The dead-anchor cap
+# (20x) applies if Q4 2026 organic growth prints as guided (~3% implied) on Feb 9, 2027: two
+# straight decelerations (11% -> 7% -> ~3%). The write-up's default is to apply it.
+#
+# Returns differ from the write-up's in price and method, not inputs: at $448.5 and 22x it gives
+# base 11.6% (15% entry $386 at 22x, $352 at 20x, $437 at 25x); the engine uses the Dec 11 close.
+as_of: 2026-12-11
+entry_price: 459.89           # [cf] Dec 11 close (Yahoo Finance price history read in Lue's Chrome, Dec 12); check against the Tiingo close in terminal.db after `terminal run SPGI`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 17.83            # [est] FY2026 guide midpoint: adjusted EPS $17.70-17.95 (Q3 2026 release); nine months $13.86, so Q4 implied ~$3.96
+  dividend_payout: 0.22       # [filed/derived] $0.97 a quarter (Q3 2026 release) x 4 = $3.88 / $17.83 (TSM precedent: the latest declared dividend)
+  source: "[est] Q3 2026 8-K Ex. 99.1 0000064040-26-000053: FY2026 adjusted EPS guide $17.70-17.95 (continuing operations). Replace with the filed FY2026 owner EPS after the 10-K (Q4 reported Feb 9, 2027)."
+rules:
+  exit_multiples: [20, 22, 25]
+  own_history_cap: null       # the write-up: 10-year median above 25x (prior work), not rechecked
+  dead_anchor_cap: 20         # [L] applies if Q4 2026 organic growth prints as guided (Feb 9, 2027)
+  re_rating_test: 22          # [L] the write-up's base exit
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 22]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 22          # [L] the write-up's base (Oct 28 amendment: 25x upside only)
+    fy_end_owner_eps: 30.58    # [L] 7% organic, +50bp margin a year, buybacks at ~22.5x owner EPS
+    source: "[L] SPGI Phases 1-4, Nov 2 2026, base model: FY2031 $30.58 owner ($31.30 adjusted); FY2027 $19.72, FY2028 $22.00, FY2029 $24.55, FY2030 $27.39"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [20, 22]

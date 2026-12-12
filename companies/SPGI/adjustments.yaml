@@ -1,0 +1,557 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on the line items it sits in (charge negative, gain positive);
+# clean = reported - effect.
+#
+# S&P Global's own adjusted EPS is the owner EPS here, as for MA (decision 115) and SNPS
+# (decision 92): owner_eps removes the items below, and owner_eps_full adds back deal-related
+# amortization once, after tax (decision 100). Stock pay stays a cost (SPGI expenses it; its
+# adjusted EPS keeps it).
+#
+# One entry per quarter: the net total of the "Non-GAAP adjustments" lines in that quarter's
+# earnings release (8-K Ex. 99.1, 2016Q1-2026Q3), excluding deal-related amortization:
+# pre-tax = the operating-profit reconciliation, after tax = the net-income reconciliation,
+# both as printed. The items are mostly restructuring and employee severance, legal and
+# lease costs, acquisition, merger and disposition costs, and gains or losses on businesses
+# sold, plus below-operating-profit items in some quarters (pension settlement charges,
+# early debt extinguishment in 2020Q3: there the after-tax figure exceeds the pre-tax one).
+# Itemized lists are in each release's footnotes; not split here (Lue to say whether he wants
+# them split, 05).
+#
+# Tie check (Dec 12, 2026, all 43 quarters): GAAP net income less the item plus the release's
+# after-tax deal-related amortization equals the release's adjusted net income within $1M,
+# except 2022Q2 ($12M): that release also takes out the earnings of businesses being sold
+# ('divestitures', $11M), a pro forma line and not a one-off, so it is not an item here.
+# 2022Q1 has no GAAP-basis adjusted figure in its release (only pro forma, IHS Markit's
+# pre-merger results included): its item is the GAAP column's non-GAAP adjustments line.
+# In 2022-2023 the operating-profit table's adjusted total is pro forma, so only its GAAP
+# column and the adjustment lines are used.
+#
+# Basis: each quarter as first released. 2026Q2 is the exception the release forces: S&P
+# Global printed only pro forma adjusted figures (Mobility out), so its item is the continuing
+# business's. 2026Q3 is on the restated basis (company.yaml bases): its net income is the
+# continuing figure after the Mobility discontinued-operations entry at the end.
+# Quarters with no item: 2018Q1.
+
+- id: spgi-2016q1-non-gaap
+  period: 2016Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -10
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-16-000055, adjusted net income and adjusted operating profit reconciliations (net income $294M + non-GAAP adjustments $10M + deal-related amortization $16M = adjusted $320M; operating profit $512M + $15M + $24M = $550M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2016q2-non-gaap
+  period: 2016Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 22
+  amount_after_tax_musd: 13
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-16-000088, adjusted net income and adjusted operating profit reconciliations (net income $383M + non-GAAP adjustments -$13M + deal-related amortization $15M = adjusted $385M; operating profit $651M + -$22M + $23M = $652M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2016q3-non-gaap
+  period: 2016Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 732
+  amount_after_tax_musd: 526
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-16-000106, adjusted net income and adjusted operating profit reconciliations (net income $892M + non-GAAP adjustments -$526M + deal-related amortization $15M = adjusted $381M; operating profit $1,348M + -$732M + $23M = $638M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "net gain: mostly the gain on the J.D. Power sale (Sept 2016)"
+
+- id: spgi-2016q4-non-gaap
+  period: 2016Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 293
+  amount_after_tax_musd: 219
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-17-000009, adjusted net income and adjusted operating profit reconciliations (net income $537M + non-GAAP adjustments -$219M + deal-related amortization $16M = adjusted $334M; operating profit $857M + -$293M + $25M = $589M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2017q1-non-gaap
+  period: 2017Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-17-000029, adjusted net income and adjusted operating profit reconciliations (net income $399M + non-GAAP adjustments $8M + deal-related amortization $15M = adjusted $422M; operating profit $648M + $17M + $24M = $689M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2017q2-non-gaap
+  period: 2017Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-17-000048, adjusted net income and adjusted operating profit reconciliations (net income $421M + non-GAAP adjustments $9M + deal-related amortization $16M = adjusted $446M; operating profit $677M + $13M + $25M = $715M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2017q3-non-gaap
+  period: 2017Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -12
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-17-000066, adjusted net income and adjusted operating profit reconciliations (net income $414M + non-GAAP adjustments $12M + deal-related amortization $16M = adjusted $442M; operating profit $658M + $19M + $24M = $701M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2017q4-non-gaap
+  period: 2017Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -99
+  amount_after_tax_musd: -195
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-18-000055, adjusted net income and adjusted operating profit reconciliations (net income $263M + non-GAAP adjustments $195M + deal-related amortization $16M = adjusted $474M; operating profit $628M + $99M + $25M = $752M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2018q2-non-gaap
+  period: 2018Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -85
+  amount_after_tax_musd: -63
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-18-000160, adjusted net income and adjusted operating profit reconciliations (net income $461M + non-GAAP adjustments $63M + deal-related amortization $25M = adjusted $549M; operating profit $672M + $85M + $33M = $790M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2018q3-non-gaap
+  period: 2018Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -15
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-18-000179, adjusted net income and adjusted operating profit reconciliations (net income $495M + non-GAAP adjustments $15M + deal-related amortization $26M = adjusted $536M; operating profit $704M + $30M + $33M = $767M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2018q4-non-gaap
+  period: 2018Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -26
+  amount_after_tax_musd: -23
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-19-000054, adjusted net income and adjusted operating profit reconciliations (net income $512M + non-GAAP adjustments $23M + deal-related amortization $24M = adjusted $559M; operating profit $704M + $26M + $31M = $761M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2019q1-non-gaap
+  period: 2019Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -90
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-19-000127, adjusted net income and adjusted operating profit reconciliations (net income $410M + non-GAAP adjustments $90M + deal-related amortization $24M = adjusted $524M; operating profit $705M + $7M + $32M = $743M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2019q2-non-gaap
+  period: 2019Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -23
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-19-000159, adjusted net income and adjusted operating profit reconciliations (net income $555M + non-GAAP adjustments $23M + deal-related amortization $23M = adjusted $601M; operating profit $813M + $30M + $31M = $874M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2019q3-non-gaap
+  period: 2019Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 43
+  amount_after_tax_musd: 33
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-19-000185, adjusted net income and adjusted operating profit reconciliations (net income $617M + non-GAAP adjustments -$33M + deal-related amortization $22M = adjusted $606M; operating profit $891M + -$43M + $29M = $877M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2019q4-non-gaap
+  period: 2019Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -57
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-20-000052, adjusted net income and adjusted operating profit reconciliations (net income $541M + non-GAAP adjustments $57M + deal-related amortization $23M = adjusted $621M; operating profit $818M + $19M + $30M = $866M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2020q1-non-gaap
+  period: 2020Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-20-000115, adjusted net income and adjusted operating profit reconciliations (net income $639M + non-GAAP adjustments $4M + deal-related amortization $22M = adjusted $665M; operating profit $912M + $7M + $29M = $948M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2020q2-non-gaap
+  period: 2020Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-20-000140, adjusted net income and adjusted operating profit reconciliations (net income $792M + non-GAAP adjustments $5M + deal-related amortization $25M = adjusted $822M; operating profit $1,105M + $4M + $32M = $1,141M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2020q3-non-gaap
+  period: 2020Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -210
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-20-000180, adjusted net income and adjusted operating profit reconciliations (net income $455M + non-GAAP adjustments $210M + deal-related amortization $25M = adjusted $689M; operating profit $944M + $0M + $32M = $976M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2020q4-non-gaap
+  period: 2020Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -218
+  amount_after_tax_musd: -178
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-21-000059, adjusted net income and adjusted operating profit reconciliations (net income $454M + non-GAAP adjustments $178M + deal-related amortization $22M = adjusted $654M; operating profit $656M + $218M + $29M = $903M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2021q1-non-gaap
+  period: 2021Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -50
+  amount_after_tax_musd: -40
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-21-000117, adjusted net income and adjusted operating profit reconciliations (net income $755M + non-GAAP adjustments $40M + deal-related amortization $25M = adjusted $820M; operating profit $1,081M + $50M + $31M = $1,162M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2021q2-non-gaap
+  period: 2021Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -53
+  amount_after_tax_musd: -60
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-21-000151, adjusted net income and adjusted operating profit reconciliations (net income $798M + non-GAAP adjustments $60M + deal-related amortization $17M = adjusted $875M; operating profit $1,154M + $53M + $22M = $1,228M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2021q3-non-gaap
+  period: 2021Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -52
+  amount_after_tax_musd: -41
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-21-020456, adjusted net income and adjusted operating profit reconciliations (net income $797M + non-GAAP adjustments $41M + deal-related amortization $17M = adjusted $855M; operating profit $1,083M + $52M + $21M = $1,155M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2021q4-non-gaap
+  period: 2021Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -110
+  amount_after_tax_musd: -73
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-22-000051, adjusted net income and adjusted operating profit reconciliations (net income $675M + non-GAAP adjustments $73M + deal-related amortization $15M = adjusted $762M; operating profit $904M + $110M + $21M = $1,036M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2022q1-non-gaap
+  period: 2022Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 816
+  amount_after_tax_musd: 473
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-22-000109, adjusted net income and adjusted operating profit reconciliations (net income $1,235M + non-GAAP adjustments -$473M + deal-related amortization $98M; the release prints no GAAP-basis adjusted total; operating profit $1,892M, non-GAAP adjustments -$816M, deal-related amortization $125M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "net gain: mostly gains on the businesses sold for the IHS Markit merger approval; GAAP-basis figures (the release's pro forma lines for IHS Markit before the merger left out)"
+
+- id: spgi-2022q2-non-gaap
+  period: 2022Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 347
+  amount_after_tax_musd: 221
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-22-000140, adjusted net income and adjusted operating profit reconciliations (net income $972M + non-GAAP adjustments -$221M + deal-related amortization $216M = adjusted $955M; operating profit $1,482M, non-GAAP adjustments -$347M, deal-related amortization $282M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "net gain: disposition gains less merger costs; the release's 'divestitures' pro forma line ($11M after tax) is not an item here"
+
+- id: spgi-2022q3-non-gaap
+  period: 2022Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -184
+  amount_after_tax_musd: -144
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-22-000166, adjusted net income and adjusted operating profit reconciliations (net income $608M + non-GAAP adjustments $144M + deal-related amortization $216M = adjusted $968M; operating profit $853M, non-GAAP adjustments $184M, deal-related amortization $280M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "the release's 'divestitures' pro forma line ($1M) is not an item here"
+
+- id: spgi-2022q4-non-gaap
+  period: 2022Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -221
+  amount_after_tax_musd: -184
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-23-000055, adjusted net income and adjusted operating profit reconciliations (net income $433M + non-GAAP adjustments $184M + deal-related amortization $210M = adjusted $827M; operating profit $717M, non-GAAP adjustments $221M, deal-related amortization $272M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "the release's 'divestitures' pro forma line ($1M) is not an item here"
+
+- id: spgi-2023q1-non-gaap
+  period: 2023Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -41
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-23-000110, adjusted net income and adjusted operating profit reconciliations (net income $795M + non-GAAP adjustments $9M + deal-related amortization $209M = adjusted $1,013M; operating profit $1,144M, non-GAAP adjustments $41M, deal-related amortization $275M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2023q2-non-gaap
+  period: 2023Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -246
+  amount_after_tax_musd: -277
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-23-000156, adjusted net income and adjusted operating profit reconciliations (net income $511M + non-GAAP adjustments $277M + deal-related amortization $209M = adjusted $996M; operating profit $911M, non-GAAP adjustments $246M, deal-related amortization $275M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2023q3-non-gaap
+  period: 2023Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -102
+  amount_after_tax_musd: -71
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-23-000190, adjusted net income and adjusted operating profit reconciliations (net income $742M + non-GAAP adjustments $71M + deal-related amortization $208M = adjusted $1,022M; operating profit $1,074M, non-GAAP adjustments $102M, deal-related amortization $274M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2023q4-non-gaap
+  period: 2023Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -226
+  amount_after_tax_musd: -202
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-24-000061, adjusted net income and adjusted operating profit reconciliations (net income $579M + non-GAAP adjustments $202M + deal-related amortization $208M = adjusted $988M; operating profit $890M, non-GAAP adjustments $226M, deal-related amortization $273M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2024q1-non-gaap
+  period: 2024Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -75
+  amount_after_tax_musd: -55
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-24-000121, adjusted net income and adjusted operating profit reconciliations (net income $991M + non-GAAP adjustments $55M + deal-related amortization $212M = adjusted $1,258M; operating profit $1,385M + $75M + $278M = $1,738M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2024q2-non-gaap
+  period: 2024Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -66
+  amount_after_tax_musd: -44
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-24-000146, adjusted net income and adjusted operating profit reconciliations (net income $1,011M + non-GAAP adjustments $44M + deal-related amortization $212M = adjusted $1,267M; operating profit $1,452M + $66M + $281M = $1,800M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2024q3-non-gaap
+  period: 2024Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -25
+  amount_after_tax_musd: -25
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-24-000175, adjusted net income and adjusted operating profit reconciliations (net income $971M + non-GAAP adjustments $25M + deal-related amortization $215M = adjusted $1,210M; operating profit $1,434M + $25M + $285M = $1,744M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2024q4-non-gaap
+  period: 2024Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -80
+  amount_after_tax_musd: -61
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000046, adjusted net income and adjusted operating profit reconciliations (net income $880M + non-GAAP adjustments $61M + deal-related amortization $222M = adjusted $1,163M; operating profit $1,309M + $80M + $288M = $1,677M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2025q1-non-gaap
+  period: 2025Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -61
+  amount_after_tax_musd: -42
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000122, adjusted net income and adjusted operating profit reconciliations (net income $1,090M + non-GAAP adjustments $42M + deal-related amortization $212M = adjusted $1,344M; operating profit $1,578M + $61M + $281M = $1,920M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2025q2-non-gaap
+  period: 2025Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -98
+  amount_after_tax_musd: -71
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000143, adjusted net income and adjusted operating profit reconciliations (net income $1,072M + non-GAAP adjustments $71M + deal-related amortization $213M = adjusted $1,356M; operating profit $1,551M + $98M + $283M = $1,931M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2025q3-non-gaap
+  period: 2025Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -71
+  amount_after_tax_musd: -52
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000163, adjusted net income and adjusted operating profit reconciliations (net income $1,176M + non-GAAP adjustments $52M + deal-related amortization $213M = adjusted $1,442M; operating profit $1,675M + $71M + $280M = $2,026M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2025q4-non-gaap
+  period: 2025Q4
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 89
+  amount_after_tax_musd: 34
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000007, adjusted net income and adjusted operating profit reconciliations (net income $1,134M + non-GAAP adjustments -$34M + deal-related amortization $199M = adjusted $1,299M; operating profit $1,674M + -$89M + $267M = $1,852M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2026q1-non-gaap
+  period: 2026Q1
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 119
+  amount_after_tax_musd: 121
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000019, adjusted net income and adjusted operating profit reconciliations (net income $1,395M + non-GAAP adjustments -$121M + deal-related amortization $206M = adjusted $1,479M; operating profit $2,002M + -$119M + $276M = $2,159M)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: spgi-2026q2-non-gaap
+  period: 2026Q2
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: -42
+  amount_after_tax_musd: -75
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000040, adjusted net income and adjusted operating profit reconciliations (net income pro forma $1,205M + non-GAAP adjustments $75M + deal-related amortization $149M = adjusted $1,429M; operating profit $1,757M + $42M + $199M = $1,998M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "the release states only pro forma figures (Mobility out): non-GAAP adjustments and deal-related amortization of the continuing business; GAAP net income here is as filed, Mobility included"
+
+- id: spgi-2026q3-non-gaap
+  period: 2026Q3
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  label: Non-GAAP adjustments
+  amount_pretax_musd: 186
+  amount_after_tax_musd: 111
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000053, adjusted net income and adjusted operating profit reconciliations (net income from continuing operations $1,298M + non-GAAP adjustments -$111M + deal-related amortization $149M = adjusted $1,337M; operating profit $1,956M + -$186M + $199M = $1,969M)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "net gain: mostly the Fincentric (Energy) disposition gain, $200M pre-tax, $136M after tax"
+
+- id: spgi-2026q3-discontinued
+  period: 2026Q3
+  item: "Income (loss) from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: -58
+  amount_after_tax_musd: -58
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, 10-Q 0000064040-26-000058 (three months to Sept 30, 2026); net income attributable $1,240M = continuing $1,298M - $58M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). Mostly separation costs ($70M pre-tax in the quarter, discontinued operations note)."

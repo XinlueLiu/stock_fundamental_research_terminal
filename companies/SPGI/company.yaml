@@ -1,0 +1,64 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0000064040: S&P Global Inc., fiscal year end 12-31, NYSE; McGraw Hill
+# Financial until April 2016), read in the cloud session where `terminal add` cannot reach SEC;
+# edit by hand. `terminal add SPGI` leaves this file as it is (it never overwrites).
+ticker: SPGI
+name: S&P Global Inc.
+cik: "0000064040"
+fiscal_year_end: "12-31"   # [filed] calendar year
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, SPGI Phases 1-4 write-up, Nov 2 2026
+correlation_group: null    # the write-up names none; Lue to set (05)
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# No stock split inside the history.
+splits: []
+
+# Defaults are right for SPGI: revenue is RevenueFromContractWithCustomerExcludingAssessedTax
+# (Revenues before 2018), intangible_amortization is AmortizationOfIntangibleAssets, which is
+# the acquired-intangible amortization only ("deal-related amortization" in the releases:
+# Q3 2026 $199M on the income statement = the five segment lines of the release's deal-related
+# amortization, 1 + 10 + 32 + 154 + 2). Capitalized software is depreciated, not in that line.
+concept_overrides: {}
+
+fact_exclusions: []
+
+# SPGI files its statements in whole millions.
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "S&P Global files its statements in whole millions (10-Q and 10-K: 'dollars in millions') [filed]"
+
+# Two changes of footprint (decision 99):
+# - IHS Markit merger closed Feb 28, 2022 (all-stock): revenue and costs step up from 2022Q1.
+# - Mobility spun off July 1, 2026 (Mobility Global, NYSE: MBGL; 8-K 0001104659-26-080005, Item 2.01). The Q3 2026 10-Q presents it
+#   as discontinued operations and restates the continuing figures for the comparatives, but
+#   only for the three and nine months (no restated Q1 or Q2), so the restated basis starts
+#   with 2026Q3 (quarters) and FY2026 (years, from the FY2026 10-K). Quarters before 2026Q3
+#   stay as first filed, Mobility included. Its income in 2026Q3 is an adjustment
+#   (adjustments.yaml), the SNPS precedent. The Q3 2026 10-Q also recast the segments (451
+#   Research and Maritime & Trade from Market Intelligence to Energy; some Credit Analytics
+#   costs to Ratings): see kpis.yaml and DATA_NOTES.
+# Smaller disposals stayed in continuing operations: J.D. Power (Sept 2016), the CUSIP, LCD
+# and Base Chemicals businesses (2022), Engineering Solutions (May 2023), OSTTRA (Oct 2025,
+# equity-method stake), Fincentric (Q3 2026); their gains are in adjustments.yaml.
+bases:
+  restatements:
+    - id: continuing_ops
+      label: "Continuing operations (Mobility spun off July 1, 2026)"
+      first_filing: 2026-10-28
+      annual_from: 2026
+      quarterly_from: 2026Q3
+      reason: "Mobility spun off; Q3 2026 10-Q 0000064040-26-000058 presents it as discontinued operations and restates the three- and nine-month comparatives (discontinued operations note)"
+  acquisitions:
+    - id: ihs_markit
+      label: "IHS Markit merger"
+      closed: 2022-02-28
+      source: "[filed] 8-K 0001193125-22-056007 (Feb 28, 2022), Item 2.01: completion of the merger with IHS Markit Ltd."
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

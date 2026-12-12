@@ -326,4 +326,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   115 precedent), the report's three cases at 25x from the Dec 11 close $240.53, base owner
   EPS $8.82 [est]. Four Operations charts drafted (segments, East vs West, revenue by line,
   free cash flow), members to confirm with `terminal survey WM`. Not run yet (05).
+- **SPGI (Dec 12, `v0.6`, cloud)**: no new code. company.yaml (tier 2, from FY2016, IHS Markit
+  merger as an acquisition break, Mobility spin-off as a restatement from 2026Q3), each
+  quarter's net non-GAAP adjustments from the releases as one-offs (S&P Global's adjusted EPS
+  is owner EPS, as for MA), the write-up's base case at 22x from the Dec 11 close $459.89 (base
+  FY2026 owner EPS $17.83), six Operations charts; revenue by type read gross through a member
+  alias across the ASU 2023-07 change of member. Not run yet (05).
 

@@ -397,6 +397,28 @@ section.
   procedures stated apart from Q3 2025.
 - The 2026Q3 $450M antitrust settlement sits in SG&A; the release states it after tax
   ($347M). IEEPA tariff refunds (2026Q2-Q3) reduce cost of revenue and stay in ISRG's non-GAAP.
+## SPGI (2026-12-12)
+
+- Mobility was spun off July 1, 2026 and is discontinued operations from the Q3 2026 10-Q,
+  which restates only the three- and nine-month comparatives. Quarters before 2026Q3 stay as
+  first filed (Mobility in); 2026Q3 is continuing operations, with Mobility's $58M loss as an
+  adjustment. Growth and TTM across the break are blank until the FY2026 10-K.
+- Segment recast in the same 10-Q: 451 Research and Maritime & Trade moved from Market
+  Intelligence to Energy, some Credit Analytics costs to Ratings; Q3 2025 operating profit
+  Ratings $819M -> $818M, Indices $317M -> $313M. Commodity Insights was renamed Energy in
+  the FY2025 10-K (member spgi:EnergySegmentMember from Dec 2025; CommodityInsights before,
+  Platts before 2022).
+- ASU 2023-07 (FY2024 10-K, 2025 10-Qs): segment revenue tagged OperatingSegmentsMember is
+  revenue from outside customers, and ReportableLegalEntitiesMember the gross figure the
+  releases show; before, OperatingSegmentsMember was the gross figure. Revenue by type within
+  a segment is gross in both. kpis.yaml uses the revenue types only.
+- Intersegment revenue (~$55M a quarter in 2026) is mostly Ratings' royalty from Market
+  Intelligence for ratings data, booked as Ratings non-transaction revenue; the consolidated
+  non-transaction line is net of all eliminations.
+- Releases: adjusted EPS excludes deal-related amortization (since at least 2017) and the
+  "non-GAAP adjustments"; stock pay stays in. 2022Q1-2023Q4 releases print pro forma figures
+  for IHS Markit beside the GAAP ones; Q2 2026 printed only pro forma (Mobility out). OSTTRA
+  (50% with CME, sold Oct 2025) was equity income inside operating profit.
 
 ## Qualtrim cross-check, all companies (2026-12-12)
 
