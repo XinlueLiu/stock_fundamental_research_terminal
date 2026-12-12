@@ -14,7 +14,10 @@ company:
   quarter-sum check still sees the same gap, in US$. With a quarter missing: the year's
   average rate;
 - per-share values: times the shares per ADR, then translated as amounts; share counts:
-  divided by the shares per ADR (ADR equivalents);
+  divided by the shares per ADR (ADR equivalents). A fiscal year's filed EPS uses the same
+  effective rate as the year's net income, so translated net income / translated shares
+  still rebuilds it (the year's simple average rate does not when profit is weighted to
+  quarters with a different rate: 2022 moved the NT$ about 15%);
 - ratios (the tax rate): unchanged.
 
 The rate is a FRED daily series in units of the filing currency per US$ (DEXTAUS for NT$,
@@ -97,6 +100,25 @@ class _Translator:
                 return _sum(qs, metric)
             if metric in ADDITIVE and len(qs) == 4 and all(q and q.value is not None for q in qs):
                 return self._effective(v, key, qs)
+            if metric == "eps_diluted":
+                ni = (view, fp, "net_income")
+                nq = [done.get((view, q, "net_income")) for q in self.qs_of.get(fp, [])]
+                own = self.r.values.get(ni)
+                if (
+                    own
+                    and own.value
+                    and len(nq) == 4
+                    and all(q and q.value is not None for q in nq)
+                ):
+                    e = self._effective(own, ni, nq)
+                    if e.value is not None:
+                        factor = e.value / own.value * per_ads
+                        note = (
+                            f"x {per_ads:g} shares per ADR, {self.cur} -> US$ at net income's "
+                            f"effective rate {per_ads / factor:.4f} (translated quarters / "
+                            f"{self.cur} quarters)"
+                        )
+                        return self._scaled(v, factor, note, f"fx:{self.rates.series}:{fp}")
         if metric in INSTANT:
             rate, how = self.rates.at(p.end), f"on {p.end}"
         else:

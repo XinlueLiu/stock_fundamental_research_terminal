@@ -376,6 +376,10 @@ reports:
     filed: 2024-05-15
     source: https://sec.gov/Archives/edgar/data/1046179/000104617924000061/a0515.htm
     accession: 0001046179-24-000061
+    shares_note: >-
+      diluted shares not typed from the report (its EPS note is past what could be read);
+      derived as 2 x the 2024 six months (25930334) - 2024Q2 (25930812), both quarters 91
+      days; 225484877 / 25929856 = 8.696, the filed 8.70
     instant:
       cash: 1698195704
       current_assets: 2452767394
@@ -397,6 +401,7 @@ reports:
       income_tax: 41321941
       ni_parent: 225484877
       diluted_eps: 8.7
+      diluted_shares: 25929856
       cfo: 436311108
       depreciation: 156697101
       amortization: 2326061

@@ -3,6 +3,30 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM first Mac run fixes (`v0.6`)
+
+- Asked (Lue, via the first `run / check / verify TSM` on the Mac): only 19 quarters; one
+  fail (`eps_rebuild` 2022FY 6.4253 vs 6.4048); 2024Q1 diluted shares and every quarter's
+  SBC blank; archive 0 filings; 73 flags and 1 verify check.
+- Real problems, fixed: (1) FY EPS was translated at the year's simple average rate while
+  FY net income uses the quarters' effective rate; in 2022 the NT$ fell about 15% and
+  profit was weighted to the later quarters, a 0.3% gap. `normalize/fx.py` now translates
+  the year's EPS at net income's effective rate (decision 109). (2) 2024Q1 diluted shares
+  were not typed: derived as 2 x H1 - Q2 = 25,929,856 thousand (rebuilds NT$8.70).
+  (3) The calendar stopped at the last 20-F year found (2024), so the typed 2026 quarters
+  were dropped; `normalize/periods.py` now runs a 20-F filer's calendar on while typed
+  quarters of the next year exist (decision 110). Tests: tests/test_foreign_filer.py.
+- Expected for a 20-F filer: archive 0 filings (it reads 10-K / 10-Q XBRL instances; TSMC's
+  6-Ks have none, its KPIs are in manual_kpis.yaml), so `verify` has one check; most flags
+  are `quarter_sum` "FY or a quarter missing" (a year without its 20-F, or a metric with no
+  quarters) and `restatement` (TSMC's later reports restating comparatives; the latest is
+  used).
+- Not known: why the 2025 20-F year is missing. Lue to run, from the repo:
+  `uv run python` with a query of `facts` for TSM `Revenue` and
+  `CashFlowsFromUsedInOperatingActivities` from 2025 (not `frame = 'typed'`), and the
+  latest `filed` per form.
+- Checked: 293 tests, ruff clean; scratch build 23 quarters, 0 fails.
+
 ## 2026-12-12: dividends in the return math (`v0.6`)
 
 - Asked (Lue): why TSM's 15% price was $307 when the report said ~$350; then "Add

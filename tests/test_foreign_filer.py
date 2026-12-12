@@ -139,16 +139,21 @@ def test_fiscal_year_flows_add_up_and_balances_use_the_year_end_rate(tmp_path):
     # owner EPS for the year is the sum of the translated quarters (convention a)
     owner = [val(out, f"2025Q{i}", "owner_eps").value for i in range(1, 5)]
     assert val(out, "2025FY", "owner_eps").value == pytest.approx(sum(owner))
-    # the filed annual EPS is translated at the year's average rate
-    assert val(out, "2025FY", "eps_diluted").value == pytest.approx(2.0 * 5 / 31.5, rel=1e-3)
+    # the filed annual EPS is translated at net income's effective rate (the quarters'
+    # harmonic mean here, 31.46), not the year's simple average (31.5), so net income /
+    # shares still rebuilds it
+    effective = 200 / sum(50 / LEVELS[q] for q in LEVELS)
+    eps = val(out, "2025FY", "eps_diluted")
+    assert eps.value == pytest.approx(2.0 * 5 / effective)
+    assert "net income's effective rate" in eps.formula and is_translated(eps.formula)
 
 
 def test_checks_still_see_the_filing_currency_tie_out(tmp_path):
     conn, _, _ = built(tmp_path)
     qs = {r.period: r.status for r in rules.quarter_sum(conn, "TSX") if r.metric == "revenue"}
     assert qs["2025FY"] == "pass"
-    eps = [r for r in rules.eps_rebuild(conn, "TSX") if r.period == "2025Q2"]
-    assert eps and eps[0].status == "pass"
+    eps = {r.period: r.status for r in rules.eps_rebuild(conn, "TSX")}
+    assert eps["2025Q2"] == "pass" and eps["2025FY"] == "pass"
 
     # nine months filed as NT$360B against three NT$100B quarters: the quarters add up to
     # NT$340B against a NT$400B year, about US$1.9B apart after translation, so the check
@@ -225,3 +230,25 @@ def test_fetch_stores_the_rate_series_and_the_build_needs_it(tmp_path):
     assert "DEXTAUS" in seen[0]
     q2 = pipeline._translated(ctx, res).values[("reported", "2025Q2", "revenue")]
     assert q2.value == pytest.approx(100 * B / 31)
+
+
+def test_quarters_past_the_last_20f_extend_the_calendar(tmp_path):
+    # The 2025 20-F is not loaded yet (or not in companyfacts), but the 6-K quarters run on
+    # into 2026: 2025 is a complete year with an empty Q4, and 2026 is the open year.
+    doc = payload()
+    for units in doc["facts"]["ifrs-full"].values():
+        for unit, rows in units["units"].items():
+            keep = [r for r in rows if r["accn"] != "f25"]
+            first = next((r for r in keep if r.get("start") == "2025-01-01"), None)
+            nxt = first and dict(first, start="2026-01-01", end="2026-03-31", accn="k26")
+            units["units"][unit] = keep + ([nxt | {"filed": "2026-04-20"}] if nxt else [])
+    conn = connect(tmp_path / "t.db")
+    store_facts(conn, "TSX", doc)
+    company = Company(config=config(), adjustments=[], manual_kpis=[], thesis=ThesisFile())
+    res = Builder(FactIndex(conn, "TSX"), company).build()
+    labels = [q.label for q in res.quarters]
+    assert labels[-3:] == ["2025Q3", "2025Q4", "2026Q1"]
+    fy25 = res.periods["2025FY"]
+    assert (fy25.start, fy25.end) == (date(2025, 1, 1), date(2025, 12, 31))
+    assert val(res, "2025Q4", "revenue").value is None  # no 20-F year to subtract from
+    assert val(res, "2026Q1", "revenue").value == 100 * B

@@ -85,7 +85,17 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
     if fys:
         last = max(fys.values(), key=lambda f: f.end)
         open_start = last.end + timedelta(days=1)
-        if open_start not in fys and any(s == open_start for s, _, _ in durations):
+        starts = {s for s, _, _ in durations}
+        if last.start in annual_only:
+            # A 20-F filer's quarters come from 6-Ks (typed, decision 110) that can run more
+            # than a year past its last 20-F in companyfacts. A year whose quarters exist
+            # and are followed by quarters of the next year is complete; it ends the day
+            # before the next one starts, and its Q4 stays empty until its 20-F is loaded.
+            while open_start not in fys and _year_later(open_start) in starts:
+                end = _year_later(open_start) - timedelta(days=1)
+                fys[open_start] = FiscalYear(label=fy_label(end), start=open_start, end=end)
+                open_start = end + timedelta(days=1)
+        if open_start not in fys and open_start in starts:
             fys[open_start] = FiscalYear(
                 label=fy_label(open_start + timedelta(days=364)), start=open_start, end=None
             )
@@ -101,6 +111,14 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
             fy.ytd_ends = _month_quarter_ends(fy.start, fy.end)
         fy.ytd_ends.sort()
     return sorted(fys.values(), key=lambda f: f.start)
+
+
+def _year_later(d: date) -> date:
+    """The same day a year on (28 February for 29 February)."""
+    try:
+        return d.replace(year=d.year + 1)
+    except ValueError:
+        return d.replace(year=d.year + 1, day=28)
 
 
 def _month_quarter_ends(start: date, end: date) -> list[date]:

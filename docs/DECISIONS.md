@@ -822,7 +822,10 @@ Each entry: the decision, why, and what would change it.
     filing-currency quarters), so the quarters still add up to the year and `quarter_sum`
     still catches a filing-currency mismatch; a year with a quarter missing uses the
     year's average rate; owner EPS and the other quarter-summed figures are the sum of the
-    translated quarters. Each value says the rate in its formula ("-> US$ at 31.2034 ...")
+    translated quarters. The year's filed diluted EPS uses net income's effective rate
+    (Dec 12 2026, after Lue's first Mac run failed `eps_rebuild` 2022FY by 0.3%: the year's
+    simple average rate does not match profit weighted to quarters at a different rate),
+    so translated net income / ADR shares still rebuilds it. Each value says the rate in its formula ("-> US$ at 31.2034 ...")
     and cites `fx:SERIES:start..end`; its status becomes `derived`. TSMC's own US$ figures
     are a cross-check, not the source. `adjustments.yaml` amounts for such a company are
     in the filing currency (millions), because owner EPS is derived before translation.
@@ -845,6 +848,12 @@ Each entry: the decision, why, and what would change it.
     in `manual_kpis.yaml`: Q1 to Q3 derived from each report's revenue note (shares to two
     decimals, adding to the filed revenue), Q4 the management report's rounded percentages
     [stated]; no Q4 geography. 2021 shares come from the 2022 reports' prior-year columns.
+    The calendar runs on past the last 20-F year in companyfacts: a year whose typed
+    quarters are followed by typed quarters of the next year is complete (Q4 empty until
+    its 20-F is loaded), so the quarters after it still build (Dec 12 2026: Lue's Mac run
+    stopped at 2025Q3). 2024Q1 diluted shares are derived (2 x the six months - Q2, both
+    91 days; rebuilds the filed NT$8.70) because that report's EPS note could not be read.
+    SBC is not typed (TSMC's cash-flow line, about NT$0.1-0.2B a quarter).
 
 111. **Dividends count in every return** (Lue, Dec 12 2026: "Add dividends", after asking
     why TSM's 15% price was $307 against the report's ~$350). Supersedes "no dividends" in
