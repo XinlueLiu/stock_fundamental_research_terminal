@@ -691,10 +691,15 @@ Lue reopens them:
   5. **Not done**: Qualtrim readings; Lue's position and sizing stay out of the public
      repository.
 - **CEG** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written before the
-  Q3 print; nothing run yet; decision 146):
-  1. **Run on Lue's Mac**: `terminal run CEG`, `onboard`, `check`, `verify` (no crosscheck
-     file yet). `terminal survey CEG --match Constellation` to confirm the segment axis, the
-     line item (revenue net of purchased power and fuel) and the members before 2026.
+  Q3 print; decision 146; first Mac run Dec 12: 155 pass, 7 fail, 3 flag, the fails fixed
+  by decisions 172-173):
+  1. **Re-run on Lue's Mac**: `terminal run CEG`, `check`, `onboard`, `verify` (no
+     crosscheck file yet). `terminal survey CEG --match Constellation` to confirm the
+     segment axis, the line item (revenue net of purchased power and fuel) and the members
+     before 2026. Read the 3 flags in the report (not in the pasted output).
+     The first run built 14 quarters, to 2026Q2: the Q3 2026 10-Q (0001868275-26-000119,
+     filed Nov 9) did not come through; check why. SBC shows blank in every quarter
+     (Constellation's cash flow statement may have no stock pay line; check the tag).
   2. **Owner EPS check**: owner net income should equal adjusted operating earnings in every
      quarter (it does in the files). owner_eps_full adds tagged intangible amortization on
      top, which Constellation's adjusted EPS does not; from 2026 it may also include the

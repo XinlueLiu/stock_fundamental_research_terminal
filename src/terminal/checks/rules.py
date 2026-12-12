@@ -364,7 +364,10 @@ def eps_rebuild(
     decision 156); used where no numerator is tagged. Where company.yaml says how net
     income is rounded (`rounding_tolerances`, decision 119), the rounding of the numerator
     per share is added (decision 160): Constellation prints net income in whole US$
-    millions over 21.19M shares, so half a million moves EPS by $0.024."""
+    millions over 21.19M shares, so half a million moves EPS by $0.024. Where it also says
+    how diluted shares are rounded (a `diluted_shares` entry, in shares), their rounding is
+    added too, as EPS x half a unit / shares (decision 173): Constellation Energy files
+    diluted shares in whole millions, FY2024 315M for about 315.3M."""
     rows = _q(conn, ticker)
     rounding = rounding or {}
     nums = eps_numerators(conn, ticker)
@@ -386,8 +389,14 @@ def eps_rebuild(
         rebuilt = (ni["value"] if num is None else num) / sh["value"]
         t = _tolerance(rounding, "net_income", fp)
         extra = t["usd"] / sh["value"] if t else 0.0
-        ok = abs(rebuilt - r["value"]) <= EPS_TOL + extra
-        tol = f"${EPS_TOL:.2f}" + (f" + ${extra:.3f} (net income rounding)" if extra else "")
+        ts = _tolerance(rounding, "diluted_shares", fp)
+        extra_sh = abs(rebuilt) * ts["usd"] / sh["value"] if ts else 0.0
+        ok = abs(rebuilt - r["value"]) <= EPS_TOL + extra + extra_sh
+        tol = (
+            f"${EPS_TOL:.2f}"
+            + (f" + ${extra:.3f} (net income rounding)" if extra else "")
+            + (f" + ${extra_sh:.3f} (share rounding)" if extra_sh else "")
+        )
         out.append(
             CheckResult(
                 "eps_rebuild",

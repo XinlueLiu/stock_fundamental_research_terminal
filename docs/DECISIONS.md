@@ -1414,3 +1414,19 @@ Each entry: the decision, why, and what would change it.
     tests/test_filings_lock.py (a 20-F and a 6-K, no 10-K, no Form 4; fails without the
     commit).
 
+172. **CEG: dollar figures rounded to whole millions** (Claude, Dec 12 2026, after Lue's first
+    Mac run of CEG: five decumulation fails of exactly $1M, income tax 2023Q2, 2024Q2 and
+    2024Q3, revenue 2024Q2 and 2024Q3). Constellation files every dollar figure in whole
+    millions, so a quarter derived from two year-to-date totals can differ from the tagged
+    quarter by up to $1.5M. company.yaml gets the `default` unit_usd entry of decision 119
+    (as AVGO), which also adds net income's rounding to eps_rebuild (decision 160).
+173. **eps_rebuild also allows for share counts filed rounded** (Claude, Dec 12 2026, same
+    run: FY2024 3,749 / 315 = $11.902 against $11.89 printed, FY2025 2,319 / 314 = $7.385
+    against $7.40). Constellation files diluted shares in whole millions; EPS $11.89 on
+    $3,749M implies about 315.3M, and the four 2025 quarters (314, 314, 313, 313) average
+    313.5M, which rounds to the 314M filed while 2,319 / 313.5 = $7.397. Net income is to
+    common shareholders (minority interests out), so the gap is rounding, not the
+    numerator. Where company.yaml gives a `diluted_shares` rounding entry (in shares),
+    eps_rebuild adds EPS x half a unit / shares to its tolerance (FY2024 $0.019, FY2025
+    $0.012) and the check's text shows it. Companies without the entry are unchanged; an
+    EPS off by more than both roundings still fails (tests/test_ceg.py).

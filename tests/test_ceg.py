@@ -125,3 +125,38 @@ def test_no_position_or_sizing_in_the_public_files():
         text = p.read_text().lower()
         for word in ("position size", "half of tier", "3-4%", "~3–4%"):
             assert word not in text, f"{p.name}: {word}"
+
+
+def test_eps_rebuilds_within_net_income_and_share_rounding(monkeypatch):
+    """Lue's Mac run, Dec 12: FY2024 and FY2025 missed $0.01 (by $0.012 and $0.015) because
+    net income and diluted shares are filed in whole millions (decisions 172-173)."""
+    from terminal.checks import rules
+
+    def row(value, status="filed"):
+        return {"value": value, "status": status, "formula": None, "start": "s", "end": "e"}
+
+    rows = {
+        ("2024FY", "eps_diluted"): row(11.89),
+        ("2024FY", "net_income"): row(3749e6),
+        ("2024FY", "diluted_shares"): row(315e6),
+        ("2025FY", "eps_diluted"): row(7.40),
+        ("2025FY", "net_income"): row(2319e6),
+        ("2025FY", "diluted_shares"): row(314e6),
+    }
+    monkeypatch.setattr(rules, "_q", lambda conn, ticker, *a, **k: rows)
+    monkeypatch.setattr(rules, "eps_numerators", lambda conn, ticker: {})
+    tight = {r.period: r.status for r in rules.eps_rebuild(None, "CEG")}
+    assert tight == {"2024FY": "fail", "2025FY": "fail"}
+    rounding = load_company(DIR).config.rounding_tolerances
+    # net income rounding alone ($0.5M over 314M shares, $0.0016) does not cover FY2025
+    ni_only = {"net_income": rounding["default"]}
+    alone = {r.period: r.status for r in rules.eps_rebuild(None, "CEG", rounding=ni_only)}
+    assert alone["2025FY"] == "fail"
+    checked = rules.eps_rebuild(None, "CEG", rounding=rounding)
+    assert {r.status for r in checked} == {"pass"}
+    assert all("share rounding" in r.detail for r in checked)
+    # a reported EPS off by more than the rounding still fails: 315.3M shares at most moves
+    # $11.90 by $0.019, so $11.85 is out
+    rows[("2024FY", "eps_diluted")] = row(11.85)
+    status = {r.period: r.status for r in rules.eps_rebuild(None, "CEG", rounding=rounding)}
+    assert status["2024FY"] == "fail"

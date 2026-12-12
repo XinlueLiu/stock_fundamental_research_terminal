@@ -12,7 +12,6 @@ tier: 2                    # [L] Lue, CEG Phases 1-4 + 3.5 write-up (Nov 4, 2026
 correlation_group: ai-capex-megacaps  # [L] the write-up counts CEG inside the AI-capex exposure (data-center buyers AMZN, META, MSFT, GOOGL); Lue to confirm the group name (05)
 coverage_start: 2023Q1     # adjusted operating EPS reconciles after tax only from 2023 (decision 146)
 history_start: 2023
-# CEG files in millions, so filed figures round to $1M (the default unit_usd tolerance).
 #
 # Constellation was spun off from Exelon on Feb 1, 2022 (its first 10-K is FY2021, carved
 # out). Starting in 2023 leaves the spin-off year out; Lue can extend to 2022 (05).
@@ -37,6 +36,20 @@ bases:
       label: "Calpine acquired"
       closed: 2026-01-07
       source: "[filed] Q4 2025 earnings release, 8-K 0001868275-26-000029 Ex. 99.1 (Feb 24, 2026), and the FY2025 10-K 0001868275-26-000032: the Calpine acquisition closed on January 7, 2026"
+
+# Rounding (decisions 172 and 173): CEG files every dollar figure and its share counts in
+# whole millions (Lue's Mac run, Dec 12: diluted shares 328, 325, ... 360, all whole). Five
+# decumulation fails were $1M (income tax 2023Q2, 2024Q2, 2024Q3; revenue 2024Q2, 2024Q3),
+# and the FY2024 and FY2025 EPS rebuilds missed by the share rounding: 3,749 / 315 = 11.902
+# against 11.89 printed (about 315.3M shares), 2,319 / 314 = 7.385 against 7.40 (about
+# 313.4M; the four quarters average 313.5M).
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole millions: the Q3 2026 10-Q and the releases state $ in millions [filed]"
+  diluted_shares:   # a share count; the key is in the metric's own unit
+    unit_usd: 1000000
+    reason: "diluted shares filed in whole millions (FY2024 315M; EPS $11.89 on $3,749M implies about 315.3M) [filed, derived]"
 
 kpis: []
 

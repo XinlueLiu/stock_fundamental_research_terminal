@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: CEG run fixes (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, after the Mac run): "so i did those. what should i do now?"; CEG had 7
+  fails.
+- Done: CEG's dollar figures rounded to whole millions (decision 172, the five $1M
+  decumulation fails); eps_rebuild allows for diluted shares filed in whole millions where
+  company.yaml says so (decision 173, FY2024 and FY2025). Built on the SPGI and CNSWF fixes.
+- Checked: the two EPS gaps against the quarterly share counts (2025 average 313.5M) and
+  the printed EPS; a test keeps a real miss failing.
+- Not checked: the re-run (Lue's Mac); the 3 flags; why 2026Q3 is missing from the build.
 ## 2026-12-12: ASML after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "so i did those. what should i do now?" after `terminal run ASML`
