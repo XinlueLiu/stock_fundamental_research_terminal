@@ -106,7 +106,8 @@ def test_company_files_load():
     assert all("EquivalentClassBMember" in c for c in cfg.concept_overrides["eps_diluted"])
     assert len({a.id for a in co.adjustments}) == len(co.adjustments)
     sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == pytest.approx(22.59)
+    assert sf is not None and sf.base.owner_eps == pytest.approx(22.57)
+    assert cfg.correlation_group == load_company(DIR.parent / "BN").config.correlation_group
 
 
 def test_every_quarter_from_2017_is_in_the_tables():
@@ -137,23 +138,29 @@ def test_one_offs_are_the_filed_lines():
         assert by_q[p].pop("act", 0) == v["tax_act"], p
         assert by_q[p].pop("otti", 0) == v["otti"], p
         assert by_q[p] == ({"impairment": -10900} if p == "2020Q2" else {}), p
-    # the TTM owner-EPS base: operating earnings 2025Q4-2026Q3 over Q3 2026 class B shares
-    ttm = sum(
-        sum(QUARTERS[p][1][k] for k in OPERATING) for p in ("2025Q4", "2026Q1", "2026Q2", "2026Q3")
-    )
-    assert ttm == 47234
-    assert ttm * 1e6 / 2_150_404_500 + 0.62 == pytest.approx(22.59, abs=0.005)
+    # the TTM owner-EPS base (decision 186): each quarter's operating earnings over its own
+    # average equivalent class B shares as the build reads them (Lue's Mac run, Dec 12 2026)
+    shares = {"2025Q4": 2157.335, "2026Q1": 2157.186, "2026Q2": 2154.664, "2026Q3": 2139.557}
+    ops = {p: sum(QUARTERS[p][1][k] for k in OPERATING) for p in shares}
+    assert sum(ops.values()) == 47234
+    eps = sum(ops[p] / shares[p] for p in shares)
+    assert eps + 0.62 == pytest.approx(22.57, abs=0.005)
 
 
 def test_every_chart_series_is_defined():
     cfg = load_config(DIR)
-    assert cfg is not None and len(cfg.charts) == 6
+    assert cfg is not None and len(cfg.charts) == 8
     core = set(FILED_METRICS) | set(DERIVED_LABELS)
+    kpi = set(cfg.metrics) | set(cfg.derived)
     manual = {k["metric"] for k in yaml.safe_load((DIR / "manual_kpis.yaml").read_text())}
     for c in cfg.charts:
         for t in c["traces"]:
-            for ref in [t.get("series")] + list(t.get("ratio") or []):
+            series = t.get("series")
+            refs = series if isinstance(series, list) else [series]
+            for ref in refs + list(t.get("ratio") or []):
                 if not ref:
                     continue
                 kind, name = ref.split(":", 1)
-                assert name in {"core": core, "manual": manual}[kind], f"{c['id']}: {ref}"
+                assert name in {"core": core, "manual": manual, "kpi": kpi}[kind], (
+                    f"{c['id']}: {ref}"
+                )

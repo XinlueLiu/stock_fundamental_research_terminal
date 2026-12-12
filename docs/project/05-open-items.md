@@ -582,28 +582,32 @@ Lue reopens them:
     DATA_NOTES); Lue's position and sizing stay out of the public repository.
 - **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up;
   filings read from Lue's Mac dump in companies/BRK-B/sources, decisions 158-159, 178-179):
-  1. **Rerun on Lue's Mac**: `terminal run BRK-B && terminal check BRK-B`, then
-     `onboard BRK-B` (expect 0 fails: history now starts 2017, FY2020 revenue kept as first
-     filed). eps_diluted and diluted_shares now read the Equivalent Class B member; if
-     either is still blank, `terminal survey BRK-B --match EquivalentClassB` and send the
-     concept lines (the member's prefix is the one thing not seen).
+  1. **Rerun on Lue's Mac** (after decision 186): `terminal archive BRK-B --offline` (rebuilds
+     the XBRL KPIs; prints "KPI rows"), then `run`, `check` and `verify` (expect 0 fails as at
+     1:55 PM PT). Check the new KPI lines with `sqlite3 data/terminal.db "select metric,
+     count(*), min(fiscal_period), max(fiscal_period) from filing_kpis where ticker='BRK-B'
+     group by metric"`: tbills and equities should run to 2026Q3, and one of each eq_ pair
+     from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
+     none).
   2. **Not yet in owner EPS**: FX gains (losses) on non-USD notes and after-tax acquisition
-     amortization (the write-up's two steps; $0.62 amortization is in the base as [L]);
-     `terminal textscan BRK-B "non-U.S. Dollar denominated debt" --docs primary --full` and
-     the same with "amortization of" print the MD&A wording. Also the annual-only goodwill
-     impairments (2018 $3.0B, 2019 $435M, 2021 $259M, 2022 $157M): no quarter is stated, so
-     they are not placed; Lue's call whether to place them in Q4.
-  3. **Operations charts still to add**: cash and Treasury Bills (`survey BRK-B --match
-     Treasury`), the equity portfolio (`--match EquitySecurities`) and float (10-K text).
-     Built: operating earnings by business, insurance, BNSF and BHE, gains vs operating vs
-     net, GAAP vs operating EPS per class B share, buybacks and book value per share.
-  4. **Lue's choices**: the look-through valuation (the write-up's primary method) is not
-     in the engine, which values one owner-EPS stream x a multiple; build it, or keep it in
-     the write-up with the engine as cross-check (suggestion: keep it in the write-up; the
-     engine's consolidated case is the cross-check the write-up prescribes). Correlation
-     group (suggestion: one group with BN, which the write-up calls the same thesis shape).
-     Ticker shown as BRK-B (Tiingo and SEC's form).
-  5. scenarios.yaml: base owner EPS $22.59 (decision 179), FY2031 $28.5 still the
+     amortization (the write-up's two steps; $0.62 amortization is in the base as [L]). The
+     Dec 12 textscans printed only the phrase; these print the text around it (zsh, single
+     quotes; then commit companies/BRK-B/sources/):
+     `uv run terminal textscan BRK-B '(?is).{0,600}non-U\.S\. Dollar denominated (?:debt|notes).{0,600}' --docs primary --full > companies/BRK-B/sources/fx.txt`,
+     `uv run terminal textscan BRK-B '(?is)foreign currency exchange rate (?:gains|losses).{0,800}' --docs primary --full > companies/BRK-B/sources/fx2.txt`,
+     `uv run terminal textscan BRK-B '(?is).{0,500}amortization of (?:acquired |certain )?intangible.{0,500}' --docs primary --full > companies/BRK-B/sources/amortization.txt`,
+     `uv run terminal textscan BRK-B '(?is).{0,300}\bfloat\b.{0,200}\$[0-9.,]+ billion.{0,300}' --docs primary --full > companies/BRK-B/sources/float.txt`.
+     Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M, 2021 $259M, 2022
+     $157M): no quarter is stated, so they are not placed; Lue's call whether to place them
+     in Q4.
+  3. **Operations charts**: built (decision 186) Treasury Bills and stocks, and stocks by
+     industry, both from XBRL. Float still to add: stated in the 10-K text only, read it from
+     the windowed float textscan, then a text_metric or manual input.
+  4. **Lue's choices, decided Dec 12**: look-through valuation stays in the write-up, the
+     engine's consolidated case is the cross-check; correlation group `brookfield` with BN
+     and BAM; ticker BRK-B.
+  5. scenarios.yaml: base owner EPS $22.57 (decision 186: each quarter over its own class B
+     shares; decision 179's $22.59 used the nine-month share count), FY2031 $28.5 still the
      write-up's [L]. Entry $560.72 (Dec 11 close; Tiingo matches): 2.3% at 22x, 4.9% at 25x.
      Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
      not inputs): Buffett's death announced Dec 2, 2026; California suit against

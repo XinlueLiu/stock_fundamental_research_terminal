@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the 1:55 PM PT run, 373 pass / 0 fail / 90 flag): finish cash and
+  T-bills, the portfolio, FX, amortization and float; apply Lue's three choices.
+- Done: Treasury Bills, stocks at market value and stocks by industry from XBRL (two charts);
+  owner EPS base corrected to $22.57, each quarter over its own class B shares (decision
+  186); correlation group `brookfield`; look-through recorded as decided in the write-up.
+- Checked: the industry split adds to the Insurance and other total ($335,515M); tests and
+  ruff pass. Not checked: the KPI lines on the Mac (prefixes not seen).
+- Left (05): FX, amortization and float wait on windowed textscans; the Mac rerun.
+
 ## 2026-12-12: BRK-B from the filings (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12: pushed companies/BRK-B/sources, a51fbd5): fix the two revenue fails

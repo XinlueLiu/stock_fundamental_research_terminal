@@ -6,14 +6,60 @@
 # Per-share lines divide by the quarter's average equivalent class B shares as filed
 # (company.yaml diluted_shares, decision 159).
 #
-# Not built yet, each waiting on a survey on the Mac (05):
-# - Cash and Treasury Bills: Berkshire tags "Short-term investments in U.S. Treasury Bills"
-#   apart from cash; the concept name is to read with `terminal survey BRK-B --match Treasury`.
-# - The equity portfolio at fair value: `terminal survey BRK-B --match EquitySecurities`.
-# - Float: stated in the 10-K text only (`terminal textscan BRK-B "float" --docs primary --full`).
+# Cash, Treasury Bills and stocks (decision 186): read from XBRL, the "Insurance and other"
+# column of Berkshire's balance sheet (ProductOrServiceAxis=InsuranceAndOtherMember), where
+# nearly all of both sit (Q3 2026: Treasury Bills $336.7B, equities $335.5B). The survey
+# prints axes and members without prefixes: Berkshire's own members are brka:, and the axis
+# is srt: from 2018 and us-gaap: in 2017 filings, so each line has both spellings and the
+# chart takes the first that has the quarter. The industry split has its axis in two
+# spellings too (us-gaap: / brka:), the one thing not seen; the Mac check in 05 shows which.
+#
+# Not built yet (05): float, stated in the 10-K text only; read it with the textscan in 05.
 ignore_dims: []
 member_aliases: {}
-metrics: {}
+metrics:
+  # ---- Treasury Bills and stocks held by Insurance and other (balance sheet) ----
+  tbills:
+    concepts: ["brka:USTreasuryBills"]
+    kind: instant
+    dims: {"srt:ProductOrServiceAxis": "brka:InsuranceAndOtherMember"}
+  tbills_2017:                 # the same line in 2017 filings (us-gaap axis)
+    concepts: ["brka:USTreasuryBills"]
+    kind: instant
+    dims: {"us-gaap:ProductOrServiceAxis": "brka:InsuranceAndOtherMember"}
+  equities:
+    concepts: &fv ["us-gaap:EquitySecuritiesFvNi"]
+    kind: instant
+    dims: {"srt:ProductOrServiceAxis": "brka:InsuranceAndOtherMember"}
+  equities_2018:               # the first quarter of the line, if filed with the us-gaap axis
+    concepts: *fv
+    kind: instant
+    dims: {"us-gaap:ProductOrServiceAxis": "brka:InsuranceAndOtherMember"}
+  # ---- the stocks by industry (notes; from 2018Q4) ----
+  eq_finance:
+    concepts: *fv
+    kind: instant
+    dims: {"us-gaap:EquitySecuritiesByIndustryAxis": "brka:BanksInsuranceAndFinanceMember"}
+  eq_finance_b:
+    concepts: *fv
+    kind: instant
+    dims: {"brka:EquitySecuritiesByIndustryAxis": "brka:BanksInsuranceAndFinanceMember"}
+  eq_consumer:
+    concepts: *fv
+    kind: instant
+    dims: {"us-gaap:EquitySecuritiesByIndustryAxis": "brka:ConsumerProductsMember"}
+  eq_consumer_b:
+    concepts: *fv
+    kind: instant
+    dims: {"brka:EquitySecuritiesByIndustryAxis": "brka:ConsumerProductsMember"}
+  eq_commercial:
+    concepts: *fv
+    kind: instant
+    dims: {"us-gaap:EquitySecuritiesByIndustryAxis": "brka:CommercialIndustrialAndOtherMember"}
+  eq_commercial_b:
+    concepts: *fv
+    kind: instant
+    dims: {"brka:EquitySecuritiesByIndustryAxis": "brka:CommercialIndustrialAndOtherMember"}
 derived: {}
 
 charts:
@@ -85,5 +131,28 @@ charts:
     explain:
       text: "Cash spent on Berkshire's own shares each quarter, and book value per class B share."
       how: ["Buybacks: payments for repurchase of common stock (cash flow statement, XBRL).", "Book value per class B share = shareholders' equity ÷ the quarter's average equivalent class B shares (an average, so it reads slightly high after heavy buybacks)."]
+
+  - id: cash_stocks
+    title: Treasury Bills and stocks
+    sub: "Treasury Bills and stocks at market value held by Insurance and other (quarter end)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: [kpi:tbills, kpi:tbills_2017], name: Treasury Bills, kind: line, color: accent}
+      - {series: [kpi:equities, kpi:equities_2018], name: Stocks (market value), kind: line, color: orange}
+    explain:
+      text: "Where Berkshire's money waits: short-term Treasury Bills, and the stock portfolio at market value. At September 30, 2026 the two were about equal, $336.7B and $335.5B."
+      how: ["Balance sheet, Insurance and other column (XBRL): Short-term investments in U.S. Treasury Bills and Investments in equity securities. Railroad, utilities and energy hold little of either.", "Cash and cash equivalents are not included; stocks are at market value from 2018, when gains started to run through earnings."]
+  - id: stocks_by_industry
+    title: Stocks by industry
+    sub: "The stock portfolio at market value by industry (bars, stacked; quarter end)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: [kpi:eq_consumer, kpi:eq_consumer_b], name: Consumer products, kind: bar, color: accent}
+      - {series: [kpi:eq_commercial, kpi:eq_commercial_b], name: Commercial, industrial and other, kind: bar, color: teal}
+      - {series: [kpi:eq_finance, kpi:eq_finance_b], name: Banks, insurance and finance, kind: bar, color: orange}
+    explain:
+      text: "The same stocks by Berkshire's own industry groups. At September 30, 2026: commercial, industrial and other $137.2B, consumer products $112.5B, banks, insurance and finance $85.9B; together they equal the Insurance and other total."
+      how: ["Investments in equity securities note, fair value by industry (XBRL), from the 2018 10-K on."]
 
 glossary: {}

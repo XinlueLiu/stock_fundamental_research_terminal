@@ -1,12 +1,13 @@
 # Phase 4 valuation inputs (judgment), from Lue's BRK.B Phases 1-4 write-up (Oct 2, 2026 at
 # ~$498; update Oct 8). Fields as in companies/NFLX/scenarios.yaml. US$ per class B share.
 #
-# Re-based Dec 12, 2026 to the filings (decision 179). Trailing four quarters to 2026Q3,
-# Berkshire's operating earnings after tax (net earnings less investment gains and the 2025
-# impairments, adjustments.yaml): 2025Q4 $10,200M + 2026Q1 $11,346M + Q2 $12,983M + Q3
-# $12,705M = $47,234M, over 2,150,404,500 average equivalent class B shares in Q3 2026 (10-Q,
-# XBRL) = $21.97. Plus the write-up's after-tax amortization, $0.62 [L, not yet read from the
-# filings] = $22.59. Q3 2026 operating earnings were $12.7B, down 5.8% from $13.5B in Q3 2025.
+# Re-based Dec 12, 2026 to the filings (decisions 179 and 186). Trailing four quarters to
+# 2026Q3, Berkshire's operating earnings after tax (net earnings less investment gains and the
+# 2025 impairments, adjustments.yaml), each quarter over its own average equivalent class B
+# shares as the build reads them (XBRL; per-share convention (a), the four quarters added):
+# 2025Q4 $10,200M / 2,157.335M = $4.73, 2026Q1 $11,346M / 2,157.186M = $5.26, Q2 $12,983M /
+# 2,154.664M = $6.03, Q3 $12,705M / 2,139.557M = $5.94; together $21.95 ($47,234M). Plus the
+# write-up's after-tax amortization, $0.62 [L, not yet read from the filings] = $22.57. Q3 2026 operating earnings were $12.7B, down 5.8% from $13.5B in Q3 2025.
 # The write-up's FX step (it subtracts FX gains on non-USD notes, $0.27 for FY2026E) is left
 # out until the FX line is read from the 10-Qs (05).
 #
@@ -19,13 +20,14 @@
 # (equities net of deferred tax compounding 8%, excess cash at 3.1% after tax, operating
 # businesses as the residual at 17x on 5% growth, 70% upstreamed: ~8.9% at ~$498). The
 # terminal's engine values one owner-EPS stream times an exit multiple, so it can only run
-# the consolidated method, entered below. The look-through method is not built (05, Lue's
-# choice). The engine's figure is the cross-check, not the verdict.
+# the consolidated method, entered below. Lue, Dec 12 2026: the look-through valuation stays
+# in the write-up and is not built; the engine's consolidated figure is the cross-check, not
+# the verdict.
 #
 # Exit multiple: rule min(10-year median, 25x, current). The write-up's median (~22x owner,
 # ~23x operating) is reconstructed from year-end market cap / operating earnings 2016-2025,
 # not a published series, and includes the zero-rate years; flagged by the write-up itself.
-# Current at $560.72 on $22.59 is 24.8x, so the rule gives 22x. 25x is in the grid as the
+# Current at $560.72 on $22.57 is 24.8x, so the rule gives 22x. 25x is in the grid as the
 # write-up's second figure (7.4% at ~$498).
 as_of: 2026-12-11
 entry_price: 560.72           # [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
@@ -33,7 +35,7 @@ treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 22.59            # [derived] TTM operating EPS to 2026Q3 $21.97 ($47,234M / 2,150.4M class B shares, 10-Qs) + after-tax amortization $0.62 [L]; the write-up's FY2026E was $22.6
+  owner_eps: 22.57            # [derived] TTM operating EPS to 2026Q3 $21.95 (four quarters, each over its own class B shares, 10-K and 10-Qs) + after-tax amortization $0.62 [L]; the write-up's FY2026E was $22.6
   dividend_payout: 0.0        # Berkshire pays no dividend
   source: "[derived] Berkshire MD&A after-tax tables, 10-K FY2025 less 10-Q Q3 2025 nine months, 10-Qs Q1-Q3 2026 (manual_kpis.yaml operating_earnings); amortization [L] BRK.B write-up Oct 2 2026"
 rules:

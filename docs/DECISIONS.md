@@ -1634,3 +1634,24 @@ Each entry: the decision, why, and what would change it.
     year-to-date value in that filing less the previous quarter's year-to-date value in the
     filing that first reported it, read from the archived instances; a mismatch still
     fails, and the summary counts these quarters on their own. Nothing else is loosened.
+
+186. **BRK-B: owner EPS base per quarter's shares ($22.57), Treasury Bills and stocks from
+    XBRL, Lue's three choices** (Claude, Dec 12 2026, after Lue's Mac run at 1:55 PM PT; for
+    Lue's review). (1) Decision 179 divided the four quarters' operating earnings by
+    2,150,404,500, which is the nine-month 2026 figure, not Q3's (the build reads Q3 as
+    2,139.557M). The base now adds the four quarters' operating EPS, each over its own average
+    equivalent class B shares as the build reads them (per-share convention (a)): $4.73 +
+    $5.26 + $6.03 + $5.94 = $21.95, + $0.62 amortization [L] = $22.57. The IRRs at $560.72
+    stay 2.3% at 22x and 4.9% at 25x (they rest on FY2031 $28.5 [L]); the current multiple is
+    24.8x, so the rule still gives 22x. (2) kpis.yaml reads Treasury Bills
+    (brka:USTreasuryBills) and stocks at fair value (us-gaap:EquitySecuritiesFvNi) from the
+    Insurance and other column (ProductOrServiceAxis=InsuranceAndOtherMember; survey: 35
+    quarter ends 2017-12-31..2026-09-30, latest $336.7B and $335.5B), and the stocks by
+    Berkshire's three industry groups (EquitySecuritiesByIndustryAxis, 2018-12-31 on; the
+    three add to $335,515M). The survey prints no prefixes, so each line is written with the
+    axis spellings it can have (srt / us-gaap; us-gaap / brka for the industry axis) and the
+    chart takes the first that has the quarter. Float, FX on non-USD notes and acquisition
+    amortization are stated in the MD&A text only and wait on a textscan that prints the
+    figures (05). (3) Lue (Dec 12): the look-through valuation stays in the write-up and the
+    engine's consolidated case is the cross-check; correlation group with BN (`brookfield`,
+    BN's and BAM's spelling); the ticker stays BRK-B.
