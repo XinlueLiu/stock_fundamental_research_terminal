@@ -1190,6 +1190,37 @@ Each entry: the decision, why, and what would change it.
     entries come out and the 2025 Q2 and Q3 three-month values are left out instead
     (decision 112), moving 2025 wholly to the new basis. Other companies are unchanged
     (`first_filed` defaults to false).
+144. **GFL: a 40-F filer in C$ with release measures only, no typed quarters** (Claude, Dec
+    12 2026, adding GFL at Lue's ask; for Lue's review). GFL files a 40-F (IFRS, C$) and
+    furnishes quarters on 6-K with no XBRL, so it is read like BN (decision 116): fiscal
+    years from the 40-F, calendar quarters empty, translated at FRED DEXCAUS (C$ per US$,
+    not inverted). Quarters are not typed in filed_quarters.yaml (decision 124 would allow
+    it): GFL is valued on owner FCF, a release measure, so the Operations tab reads
+    manual_kpis.yaml (2024Q1-2026Q3, C$ as printed), and a typed ledger is left as an open
+    item. history_start 2022 keeps the restated FY2021 revenue and the IPO year out. Breaks:
+    the Environmental Services sale as a continuing-operations restatement (annual from
+    2024, quarterly from 2024Q1, first filed in the Q1 2025 release) with no bridge line
+    (the divested revenue the 40-F states was not read), and SECURE (closed Sep 1, 2026) as
+    an acquisition. The Operations charts use no growth-vs-a-year-earlier lines, so the
+    manual quarters past the 40-F (which carry the last filed quarter's basis) cannot run a
+    comparison across SECURE. No code changed.
+145. **GFL owner FCF by quarter from 2025, and the scenarios on 2027 owner FCF with Central
+    stakes held flat** (Claude, Dec 12 2026; for Lue's review). Owner FCF each quarter =
+    Adjusted FCF - share- based payments - lease repayments - the Founder/CEO remuneration
+    GFL adds back - all transaction costs - all integration costs, each from the same
+    release. The write-up's 2027 bridge deducts only C$60M of "recurring" deal costs;
+    deducting all of them is the stricter reading of filed quarters (2025 C$388.1M vs
+    Adjusted FCF C$755.9M). The series starts in 2025 because the restated 2024 quarters of
+    Adjusted FCF do not add to the six-month, nine-month and full-year figures the same
+    releases print. Scenarios: the write-up bases on 2027 (first full year of SECURE) and
+    holds five years to FY2031; the engine's FY0 is 2026, so base.owner_eps is the 2027
+    figure (US$1.43 [L, est]) standing in for 2026, which leaves exit values and IRRs as the
+    write-up's and makes implied growth read one year short. The stakes in Environmental
+    Services and Green Infrastructure Partners are added through `base.non_core_per_share`
+    (decision 125) at the write-up's Central C$3.5B (US$5.34 a diluted share at C$1.40); the
+    engine holds one value, so Bear (C$1.85B) and Bull (C$6.5B) differ from the write-up by
+    that much. Entry is the Dec 8 close $41.05 (the Dec 11 close was not found here), to be
+    replaced by the Tiingo close after the run.
 146. **CEG: owner EPS = Constellation's adjusted operating earnings, from 2023** (Claude, Dec
     12 2026, adding CEG; for Lue's review). Every line Constellation takes from GAAP net
     income to adjusted operating earnings is a one-off in every quarter (hedge and fair

@@ -1,0 +1,59 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session, where
+# `terminal add` cannot reach SEC: name, CIK and fiscal year end from GFL's 40-F for 2025
+# (filed Feb 18, 2026, accession 0001104659-26-016748) and the SEC submissions index; edit by
+# hand. `terminal add GFL` leaves this file as it is (it never overwrites).
+#
+# GFL Environmental Inc. is a Canadian issuer under the multijurisdictional system: a 20-F for
+# 2020, a 40-F each year from 2021 (IFRS, C$), and its quarters on 6-K with no XBRL. So it is
+# read like BN (decisions 109, 116): the 40-F fiscal years, with the calendar quarters empty.
+# Quarters are not typed (filed_quarters.yaml) yet: GFL is valued on Adjusted FCF and owner
+# FCF, which are release measures, so the Operations tab reads manual_kpis.yaml (typed from
+# the releases, 2024Q1-2026Q3) and the quarterly ledger is an open item (05, decision 144).
+#
+# Everything is built in C$ and translated to US$ per NYSE share on the way out (FRED DEXCAUS,
+# C$ per US$, so not inverted). One NYSE share = one subordinate voting share.
+ticker: GFL
+name: GFL Environmental Inc.
+cik: "0001780232"          # [filed] GFL Environmental Inc. (SEC submissions index)
+fiscal_year_end: "12-31"   # [filed] calendar year (40-F)
+currency: CAD              # [filed] 40-F and quarterly releases in C$ millions
+taxonomy: ifrs-full        # [filed] 40-F XBRL in ifrs-full (CAD units)
+fx_series: DEXCAUS         # FRED daily noon buying rate, C$ per US$
+adr_ratio: 1               # [filed] the NYSE and TSX lines are the same subordinate voting shares
+tier: 2                    # [L] Lue's GFL Phases 1-4 + 3.5 write-up, Nov 11 2026: "Tier 2 assets, Tier 3 sizing" (Lue to confirm; sizing stays out of this repo, 05)
+correlation_group: physical-moat-waste   # [L] the write-up, with WM (spelled as in companies/WM)
+coverage_start: 2024Q1     # the first quarter in manual_kpis.yaml (continuing-operations basis)
+# Fiscal years built from 2022. Two reasons not to go further back: FY2021 revenue was restated
+# in the 2022 40-F (C$5,525.5M first filed, C$5,136.6M in the 2023 40-F; the cause was not read
+# here, 05), and the 2020 IPO year is not comparable (decision 144). Lue can move it back.
+history_start: 2022
+
+splits: []                 # [filed] no split since the 2020 IPO
+
+# None yet. GFL's 40-F XBRL was read here only for revenue (companyconcept
+# ifrs-full/RevenueFromContractsWithCustomers): `uv run terminal onboard GFL` shows what each
+# IFRS metric used; a concept that differs from the defaults goes here (05).
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases:
+  restatements:
+    - id: continuing_ops
+      label: Continuing operations (Environmental Services sold)
+      first_filing: 2025-04-30
+      annual_from: 2024
+      quarterly_from: 2024Q1
+      reason: "Environmental Services sale (effective Mar 1, 2025; proceeds C$5,929.6M, gain C$4,466.8M): the Q1 2025 release (6-K 0001104659-25-042507) reports Environmental Services as discontinued operations and restates 2024 quarters; the 2025 40-F 0001104659-26-016748 restates FY2024 revenue to C$6,138.8M (C$7,862.0M as first filed in the 2024 40-F 0001104659-25-017743). No bridge line: the divested revenue the 40-F states was not read here (05)."
+  acquisitions:
+    - id: secure
+      label: SECURE Waste Infrastructure acquired
+      closed: 2026-09-01
+      source: "[filed] 6-K 0001104659-26-104147 (Ex. 99.1 tm2624383d1): completion of the SECURE acquisition, Sep 1, 2026; paid partly in new shares (basic shares 360.9M at Jun 30 to 436.0M at Sep 30, Q3 2026 release)"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile:
+  website: https://gflenv.com
+  description: "Canada's largest and North America's fourth-largest solid waste company: collection, transfer, recycling and landfills in Canada and the US (Environmental Services sold in March 2025; SECURE Waste Infrastructure, Canadian energy waste, bought in September 2026)."

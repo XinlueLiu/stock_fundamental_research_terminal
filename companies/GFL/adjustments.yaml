@@ -1,0 +1,21 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# None entered yet, on purpose. GFL is valued on owner FCF (scenarios.yaml), not on IFRS EPS,
+# and the 40-F years are the only filed ledger here (quarters are not typed, decision 144), so
+# an entry would need its 40-F line and tax from the annual report, which was not read here.
+# The write-up's one-offs, with what the releases show (C$):
+#
+# 1. Environmental Services sale gain (Q1 2025): proceeds C$5,929.6M, gain C$4,466.8M, in
+#    discontinued operations (Q1 2025 release 0001104659-25-042507). Below continuing
+#    operations, so outside owner EPS already if the run uses continuing net income; confirm
+#    with `terminal onboard GFL` which IFRS line the run takes (05).
+# 2. FX on US$-denominated debt: GFL reports unrealized foreign exchange gains and losses on its
+#    US$ debt in net income each quarter; amounts not typed here (05).
+# 3. Transaction and integration costs: C$56.1M and C$13.4M in 2025, C$104.5M and C$27.3M in
+#    nine months 2026 (Adjusted FCF reconciliations). Lue's owner FCF deducts them (decision
+#    145), so they are not excluded there.
+# 4. Founder/CEO cash pay added back by GFL: C$31.8M in 2025, C$74.2M in nine months 2026.
+#    Deducted in owner FCF, not a one-off.
+# 5. Early-termination interest on debt repaid with the ES proceeds: C$68.9M in Q1 2025
+#    (added back in Adjusted FCF).
+[]

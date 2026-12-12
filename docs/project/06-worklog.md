@@ -61,6 +61,23 @@ lives, what is left.
 - Not checked: `terminal run / check / verify CEG` (no SEC access here); consensus, the
   dividend and the stock-pay figure (as in the write-up).
 - Left (05): the Mac run and Lue's choices.
+## 2026-12-12: GFL added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the GFL Phases 1-4 + 3.5 write-up
+  (first run, Nov 11, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/GFL/` (company, manual_kpis, kpis, scenarios, thesis, adjustments,
+  decisions, estimates) and tests/test_gfl_kpis.py. A 40-F filer in C$ read like BN, with
+  the Environmental Services sale as a restatement and SECURE as an acquisition break
+  (decision 144); 205 release values 2024Q1-2026Q3 and six Operations charts (revenue by
+  segment, segment margins, core price and volume, Adjusted FCF vs owner FCF, net
+  leverage, shares; decision 145); the write-up's three cases at 22x with stakes at C$3.5B
+  from the Dec 8 close $41.05 (decision 145).
+- Checked: the write-up's Q3 2026 figures against the Q3 release (all match); every quarter
+  against the releases' segment, bridge, FCF, leverage and share tables, the quarters
+  against the printed years and nine months (tests); FY2019-FY2025 revenue in the 40-F XBRL.
+- Not checked: `terminal run / onboard / check / verify GFL` (no SEC access here); the ES
+  divested revenue for the restatement bridge; the Dec 11 close.
+- Left (05): the Mac run, the bridge line, typed quarters, tier, tripwires.
 
 ## 2026-12-12: ROAD run fixes (`v0.6`, cloud)
 

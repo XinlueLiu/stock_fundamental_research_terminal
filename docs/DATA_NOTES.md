@@ -557,6 +557,22 @@ keeps a company's first-filed numbers in most places but not all; the difference
   (Lue's report); the release shows no separate impairment line, and the minority holders'
   share is in the -$882M NCI line.
 
+## GFL (2026-12-12)
+
+- GFL's 6-K releases carry no XBRL; segment revenue and Adjusted EBITDA, the revenue bridge,
+  Adjusted FCF and its reconciliation, Net Leverage and share counts are typed from them (C$).
+- Net income from continuing operations differs between the 2025 releases and the 2026
+  releases' prior-year columns (Q3 2025 C$108.1M vs C$90.4M; Q2 2025 C$274.2M vs
+  C$259.7M). Not used in the KPIs; the 40-F is the filed figure.
+- The restated 2024 quarters of Adjusted FCF (16.4 / 111.0 / 105.9 / 281.4) do not add to
+  the six-month (129.5), nine-month (235.4) or full-year (611.4) figures in the same
+  releases, so the series starts in 2025.
+- Capex in the Adjusted FCF reconciliation differs from the cash flow statement in some
+  2025 periods (FY C$1,123.3M vs C$1,141.4M).
+- Net Leverage is management's: TTM Adjusted EBITDA plus run-rate EBITDA of acquisitions
+  (C$730.9M at Sep 30, 2026, after SECURE).
+- FY2021 revenue was restated (C$5,525.5M first filed, C$5,136.6M in the 2023 40-F).
+
 ## CEG (2026-12-12)
 
 - Spun off from Exelon on Feb 1, 2022; Calpine acquired Jan 7, 2026 (an acquisition break in

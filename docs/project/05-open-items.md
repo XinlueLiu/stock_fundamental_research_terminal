@@ -792,6 +792,21 @@ Lue reopens them:
   their data is now processed on GitHub's servers (Lue to re-read).
 - **Public site for other people** (`--no-prices`, or a price licence): not chosen.
 
+- **GFL** (added Dec 12, cloud, from Lue's Nov 11 Phases 1-4 + 3.5 write-up; nothing run yet):
+  1. **Run on Lue's Mac**: `terminal run GFL`, `onboard`, `check`, `verify`. In `onboard`,
+     check that revenue is continuing operations (FY2024 C$6,138.8M, FY2025 C$6,615.9M)
+     and net income is continuing operations attributable to GFL; add concept_overrides if
+     not. Replace entry_price with the Tiingo close.
+  2. **Restatement bridge**: the ES revenue the FY2025 40-F states for 2024 (first filed
+     C$7,862.0M less restated C$6,138.8M = C$1,723.2M if nothing else moved) was not read.
+  3. **Tier**: the write-up says "Tier 2 assets, Tier 3 sizing"; entered as 2. Suggestion:
+     keep 2 and let sizing sit outside the repo.
+  4. **Stakes value per case**: one value (C$3.5B) for all cases. Suggestion: keep it, since
+     the write-up's own grid uses it; a per-case field is a small engine change if wanted.
+  5. **Margin premise**: as reported, the USA margin fell in Q3 2026 (33.8% vs 36.1%); the
+     "+115 bp underlying" is management's. Lue to set the status.
+  6. **Tripwires T1-T7** and a typed quarterly ledger (decision 144) are open.
+
 ## C. Gaps against the framework (review of 2026-12-04, Nov 14 framework vs the code)
 
 **Status after `claude/framework-gaps` (2026-12-04)**: done: 1 (exit multiples set by

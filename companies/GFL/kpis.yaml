@@ -1,0 +1,81 @@
+# Operations charts for GFL. Fields as in docs/examples/kpis.yaml.
+#
+# GFL's operating measures (segment revenue and Adjusted EBITDA, the revenue bridge, Adjusted
+# FCF, Net Leverage, share counts) are in its quarterly earnings releases (6-K Ex. 99.1, no
+# XBRL), so every series reads manual_kpis.yaml (typed Dec 12, 2026; 2024Q1 to 2026Q3, C$ as
+# printed). The brief asked for these KPIs (Lue, Dec 12: "also build these companies").
+# No growth-vs-a-year-earlier lines: the SECURE acquisition (Sep 1, 2026) is a break, and the
+# release's own bridge (price, volume, organic) is the organic view. No tripwire lines: the
+# write-up's T1-T7 are Lue's to set (05).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: segments
+    title: Revenue by segment
+    sub: "Canada and USA revenue each quarter (stacked: total revenue, continuing operations)."
+    y: {prefix: "C$", suffix: "M", decimals: 0}
+    stack: true
+    stack_total: true
+    traces:
+      - {series: manual:rev_canada, name: Canada, kind: bar, color: accent}
+      - {series: manual:rev_usa, name: USA, kind: bar, color: teal}
+    explain:
+      text: "GFL's two operating segments: solid waste collection, transfer, recycling and landfill in Canada and in the US. Environmental Services (liquid waste, soil, industrial) was sold on Mar 1, 2025 and is out of every quarter here. SECURE Waste Infrastructure (Canadian energy waste) is in Canada from Sep 1, 2026."
+      how: ["Segment table of each quarterly release, C$ millions; 2024 quarters are the restated prior-year columns of the 2025 releases.", "Q3 2026 has one month of SECURE: acquisitions added 18.7% to revenue that quarter (release bridge)."]
+  - id: margins
+    title: Adjusted EBITDA margin by segment
+    sub: "Adjusted EBITDA as a % of revenue: Canada, USA and the total after corporate costs."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {ratio: [manual:ebitda_canada, manual:rev_canada], scale: 100, name: Canada, kind: line, color: accent}
+      - {ratio: [manual:ebitda_usa, manual:rev_usa], scale: 100, name: USA, kind: line, color: teal}
+      - {ratio: [manual:adj_ebitda, manual:revenue], scale: 100, name: Total (after corporate), kind: line, color: orange}
+    explain:
+      text: "The write-up's margin test: underlying margins should rise about 30-50 basis points a year from pricing ahead of cost. Q1 is seasonally the low quarter. Corporate costs (about C$62M a quarter) sit outside the segments, so the total runs below both."
+      how: ["Segment Adjusted EBITDA / segment revenue, both from the release segment table (Adjusted EBITDA is GFL's non-IFRS measure).", "Q3 2026: Canada 35.7%, USA 33.8%, total 31.5% (includes one month of SECURE)."]
+  - id: price_volume
+    title: Core price and volume
+    sub: "Revenue growth vs a year earlier from price and from volume (bars), organic growth (line) and acquisitions (dots), % of prior-year revenue."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:rev_price_pct, name: Price, kind: bar, color: accent}
+      - {series: manual:rev_volume_pct, name: Volume, kind: bar, color: teal}
+      - {series: manual:rev_organic_pct, name: Organic, kind: line, color: orange}
+      - {series: manual:rev_acquisitions_pct, name: Acquisitions, kind: dots, color: grey}
+    explain:
+      text: "The landfill moat shows as price: GFL has raised price 5.7-7.0% a year with volume roughly flat. Organic growth is price plus surcharges, volume and commodity (recycled material) prices; acquisitions and currency come on top."
+      how: ["Revenue bridge table of each release, as printed (% of prior-year revenue).", "2025 Q1-Q2 releases print growth 'pro forma for divestitures'; the divestiture line (about -3.5%) is left out here.", "Not shown: surcharges, commodity prices and FX (in manual_kpis.yaml)."]
+  - id: fcf
+    title: Adjusted FCF and owner FCF
+    sub: "Adjusted Free Cash Flow as GFL reports it, and owner FCF after stock pay, leases, the CEO add-back and deal costs, each quarter."
+    y: {prefix: "C$", suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:adj_fcf, name: Adjusted FCF (GFL), kind: bar, color: accent}
+      - {series: manual:owner_fcf, name: Owner FCF, kind: bar, color: orange}
+    explain:
+      text: "GFL's Adjusted FCF adds back deal and integration costs, the Founder/CEO's cash pay and growth capex, and leaves out share-based pay and lease payments. Owner FCF takes those back out: the measure the scenarios value. The gap is the write-up's main point (owner FCF ~28% below Adjusted FCF in 2027)."
+      how: ["Adjusted FCF from the release's non-IFRS reconciliation (three-month columns).", "Owner FCF = Adjusted FCF - share-based payments - lease repayments - CEO remuneration add-back - transaction costs - integration costs, all from the same release (decision 145). Q3 2026 transaction costs C$80.4M are mostly SECURE.", "Q4 is seasonally the largest quarter; Q1 the smallest."]
+  - id: leverage
+    title: Net leverage
+    sub: "Net debt / trailing adjusted EBITDA on management's basis (line, left) and net debt (bars, right)."
+    y: {suffix: "x", decimals: 1}
+    y2: {prefix: "C$", suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:net_leverage, name: Net leverage (management basis), kind: line, color: accent}
+      - {series: manual:net_debt, name: Net debt, kind: bar, color: grey, axis: y2}
+    explain:
+      text: "Management's target is the mid-3s. Its basis adds run-rate EBITDA of acquisitions for a full year, so after SECURE it reads 3.8x at Sep 30, 2026, against 5.05x on trailing reported Adjusted EBITDA (C$11,399.9M / C$2,257.1M). The write-up says not to compare the two."
+      how: ["Net Leverage table of each release, as printed (Dec 31, 2024 from the Q4 2025 release).", "Mar 2025 fell after the Environmental Services proceeds (C$5.9B) repaid debt."]
+  - id: shares
+    title: Share count
+    sub: "Shares outstanding at quarter end, basic and fully diluted (millions)."
+    y: {suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:shares_basic, name: Basic, kind: line, color: accent}
+      - {series: manual:shares_diluted, name: Fully diluted, kind: line, color: orange}
+    explain:
+      text: "GFL bought back more than 10% of its shares in 2025 with the Environmental Services proceeds, then issued about 75M shares for SECURE in September 2026. Per-share owner FCF is what the scenarios grow."
+      how: ["Shares outstanding and fully diluted shares as printed in each release (subordinate plus multiple voting).", "Nov 12, 2026: the Series A preferred converted into 6,219,896 shares (already in the diluted count)."]

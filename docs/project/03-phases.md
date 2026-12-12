@@ -368,6 +368,12 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   at today's price; the report used 13.6x at HK$418.40). Tripwire T4 (net cash) has fired:
   3Q 2026 net debt RMB13.7B. Not yet run: `terminal run / check TCEHY` on Lue's Mac;
   Operations charts wait for Lue's OK (05).
+
+- **GFL (Dec 12, `v0.6`, cloud)**: a 40-F filer in C$, read like BN with no new code
+  (decision 144): the Environmental Services sale as a restatement, SECURE (Sep 1, 2026)
+  as an acquisition break; 205 release values and six Operations charts; owner FCF by
+  quarter from the releases (decision 145); the write-up's three cases at 22x with stakes
+  held flat at C$3.5B from the Dec 8 close $41.05 (decision 145). Not run yet (05).
 - **CEG (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code: company.yaml (tier 2, from
   2023, Calpine as an acquisition break), 118 one-offs 2023Q1-2026Q3, every line of
   Constellation's adjusted operating earnings reconciliation (decision 146; each quarter

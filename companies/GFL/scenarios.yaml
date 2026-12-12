@@ -1,0 +1,74 @@
+# Phase 4 valuation inputs (judgment), from Lue's GFL Phases 1-4 + 3.5 write-up (first run,
+# Nov 11, 2026, at US$43.38). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is owner FCF per diluted share in US$ (as BN uses distributable earnings per
+# share): Adjusted FCF less share-based pay, lease principal, recurring deal and integration
+# costs and the CEO cash pay GFL adds back (the write-up; Adjusted Net Income is not usable
+# for GFL because of its D&A, so owner FCF is the measure).
+#
+# FY0: the write-up's 2027 owner FCF, C$937M / 468.5M diluted shares = C$2.00 = US$1.43 at
+# C$1.40 per US$ [L, est]. The write-up takes 2027 as the base because it is the first year
+# with SECURE for twelve months; 2026 is a partial year with C$105M of SECURE-heavy deal costs
+# in nine months. The engine's FY0 is 2026 (five years to FY2031, the write-up's hold), so FY0
+# here is the 2027 figure standing in for 2026; implied growth reads one year short (decision
+# 145). Replace with the filed figure after the Q4 2026 release and the 2027 guide.
+#
+# Checked Dec 12 against the releases: Q3 2026 revenue C$2,155.3M, nine-month Adjusted FCF
+# C$484.9M, nine-month share-based pay C$87.0M, CEO add-back C$74.2M, net debt C$11,399.9M /
+# TTM Adjusted EBITDA C$2,257.1M (5.05x; 3.8x with C$730.9M of run-rate adjustments), shares
+# 436.0M basic / 468.5M diluted at Sep 30 (Q3 2026 release 0001104659-26-119630). All match the
+# write-up. Not in any filing: the 2027 Adjusted FCF floor of C$1.3B is management on the Q3
+# call [mgmt]; the Q3 release gives only the 2026 outlook (Adjusted FCF ~C$1,020M at C$1.40).
+#
+# FY2031 owner FCF per share per case are the write-up's, entered as written [L] (decision 94:
+# not re-solved). Exit: the write-up's primary 22x, with 20x and 25x as sensitivities (25x as
+# upside only, its Oct 28 rule) and 18x in the grid; no own-history cap (IPO 2020, history too
+# short) and no dead-anchor cap.
+#
+# Stakes (decision 125): the write-up adds the value of GFL's Environmental Services and Green
+# Infrastructure Partners stakes at exit, C$1.85B (book, Bear) / C$3.5B (Central) / C$6.5B
+# (management's claim, Bull). The engine holds one value for every case, so this is Central:
+# C$3.5B / 1.40 / 468.5M = US$5.34 a share, as the write-up's own sensitivity grid uses. Bear
+# reads about US$2.3 a share high and Bull about US$4.6 low against the write-up (05).
+as_of: 2026-12-08
+entry_price: 41.05            # [cf] Dec 8 close, NYSE official close (FinancialContent, read Dec 12); the Dec 11 close was not found; replace with the Tiingo close in terminal.db after `terminal run GFL`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (calendar years); FY0 is the 2027 figure (header)
+horizon_years: 5
+base:
+  owner_eps: 1.43             # [L, est] the write-up's 2027 owner FCF per diluted share: (C$1,300M Adjusted FCF [mgmt] - 122 SBC - 137 leases - 60 deal costs - 45 CEO pay) / 468.5M = C$2.00 / 1.40
+  dividend_payout: 0.045      # [derived] dividends paid C$8.6M in Q3 2026 (release) = about C$0.022 a share a quarter, US$0.064 a year / 1.43; the write-up's ~US$0.30 over five years
+  non_core_per_share: 5.34    # [L, derived] ES + GIP stakes at C$3.5B (write-up Central) / C$1.40 / 468.5M diluted shares, held flat (decision 125)
+  source: "[L] GFL Phases 1-4 + 3.5, Nov 11 2026, owner FCF 2027 bridge; Adjusted FCF floor from the Q3 2026 call [mgmt], shares from the Q3 2026 release [filed]. Replace after the Q4 2026 release (late Feb 2027)."
+rules:
+  exit_multiples: [18, 20, 22, 25]
+  own_history_cap: null       # the write-up: history too short (2020 IPO) and distorted, no median
+  dead_anchor_cap: null       # the write-up applies none
+  re_rating_test: 20          # the write-up: Central 22x -> 20x
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 22]
+scenarios:
+  - id: base
+    label: Central
+    probability: 0.5           # [L] the write-up's weight
+    exit_multiple: 22          # [L] the write-up's primary multiple
+    fy_end_owner_eps: 2.55     # [L]
+    source: "[L] GFL Phases 1-4 + 3.5, Nov 11 2026, Central: organic 5.5%, margin +30 bp a year, deals at 9.5x, leverage held at 3.3x; 2031 owner FCF per share US$2.55 (stakes C$3.5B)"
+  - id: bear
+    label: Bear
+    probability: 0.25          # [L]
+    exit_multiple: 22
+    fy_end_owner_eps: 1.53     # [L]
+    source: "[L] GFL Phases 1-4 + 3.5, Nov 11 2026, Bear: organic 4%, flat margins, deals at 11x, leverage forced to 3.0x; 2031 owner FCF per share US$1.53 (the write-up's stakes C$1.85B, here C$3.5B: header)"
+  - id: bull
+    label: Bull
+    probability: 0.25          # [L]
+    exit_multiple: 22
+    fy_end_owner_eps: 3.48     # [L]
+    source: "[L] GFL Phases 1-4 + 3.5, Nov 11 2026, Bull: organic 6.5%, margin +50 bp a year, deals at 8x, leverage 3.4x; 2031 owner FCF per share US$3.48 (the write-up's stakes C$6.5B, here C$3.5B: header)"
+stress:
+  - {id: eps_flat, label: "Owner FCF flat at 2027", eps_change: 0.0}
+  - {id: eps_minus_15, label: "Owner FCF -15%", eps_change: -0.15}
+stress_multiples: [20, 30]     # the write-up: flat + 20x; -15% + today's ~30x
