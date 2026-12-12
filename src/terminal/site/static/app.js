@@ -1,4 +1,4 @@
-/* Research Terminal: static front end. Renders the verified data that `terminal site`
+/* Zentrinsic: static front end. Renders the verified data that `terminal site`
    exports (data/<TICKER>.js). No build step, no server: works from disk or any static host.
    Every number shown comes from the export; this file only formats, filters by range and
    computes range change / CAGR the same way the Python engine does (metrics/growth.py). */

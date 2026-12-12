@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: site renamed Zentrinsic (`v0.6`)
+
+- Asked (Lue): change the name from "Research Terminal" to "Zentrinsic".
+- Done: the browser tab title and the header in `site/static/index.html`, and the opening
+  comment of `app.js`. The Python package, the `terminal` command and the repo name stay.
+- Checked: no other "Research Terminal" in the site, the report generator or the publish
+  step; 196 tests, ruff clean.
+
 ## 2026-12-12: `run` and `update` keep every company on the local site (`v0.6`)
 
 - Asked (Lue): after `terminal run AAPL` the local site showed only AAPL; fix run to keep all.
