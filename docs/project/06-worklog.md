@@ -92,6 +92,20 @@ lives, what is left.
 - Left (05): run on the Mac; Lue's choices (bear and bull FY2031 figures, the stock-pay double
   count, dead-anchor 20x on Feb 9, correlation group, splitting the one-off items).
 
+## 2026-12-12: BRK-B scaffold (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the BRK.B Phases 1-4 write-up
+  (Oct 2, update Oct 8, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/BRK-B/` (company, adjustments, scenarios, thesis, decisions, estimates).
+  Class B EPS and shares through concept_overrides on the class B member (Visa pattern,
+  decision 117); market cap from class B equivalent shares; the write-up's consolidated
+  case (FY2031 owner EPS $28.5 at 22x) from the Dec 11 close $560.72.
+- Checked: the Dec 11 close (quote page, official closing price). Nothing else: www.sec.gov,
+  data.sec.gov and berkshirehathaway.com are not reachable from that session.
+- Not checked: every Berkshire number and tag; `terminal run / check / verify BRK-B`.
+- Left (05): the Mac run and survey; one-offs for 43 quarters; re-based owner EPS;
+  Operations KPIs; look-through method (Lue).
+
 ## 2026-12-12: ROAD added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the ROAD Phases 1-4 + 3.5

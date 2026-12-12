@@ -518,6 +518,29 @@ Lue reopens them:
     chart; fee cuts, Capital IQ proceeds and leverage are events or release figures);
     Qualtrim readings; Market Intelligence and Energy charts (recast and renamed, see
     DATA_NOTES); Lue's position and sizing stay out of the public repository.
+- **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up; a
+  scaffold: SEC could not be reached in that session, so no Berkshire filing was read):
+  - Run on Lue's Mac: `terminal run BRK-B`, `onboard BRK-B`, `survey BRK-B --match ClassB`,
+    `check BRK-B`. The class B EPS and share candidates in company.yaml are the expected tags,
+    not yet seen; blank eps_diluted or diluted_shares means the names need correcting (there
+    is no undimensioned fallback on purpose: that figure is per class A share, 1,500x).
+  - adjustments.yaml is empty: after-tax investment and derivative gains (losses) and FX on
+    non-USD notes, per quarter 2016Q1-2026Q3, from each 10-Q / 10-K MD&A table. Until then
+    owner EPS = GAAP EPS, which swings with the equity marks; the Framework tab is not usable.
+  - scenarios.yaml: base owner EPS $22.6 and FY2031 $28.5 are the write-up's (before the Q3
+    2026 10-Q); re-base to the trailing four quarters to 2026Q3 once the adjustments exist.
+    Entry $560.72 (Dec 11 close, a quote page): the consolidated case returns 2.3% at 22x
+    (4.9% at 25x), against the write-up's 4.7% at ~$498.
+  - Lue's choices: the look-through valuation (the write-up's primary method) is not in the
+    engine, which values one owner-EPS stream x a multiple; build it, or keep it in the
+    write-up with the engine as cross-check. Correlation group (BN overlap). Ticker shown as
+    BRK-B (Tiingo and SEC's form).
+  - Operations KPIs (segment after-tax earnings: underwriting, investment income, BNSF, BHE,
+    manufacturing/service/retailing; cash and T-bills; equity portfolio; buybacks; float; book
+    value per share) not built: they wait for `terminal survey BRK-B` and the MD&A wording.
+    Tripwires R1-R4 wait for those metrics. Since the write-up (market coverage, not inputs):
+    Buffett's death announced Dec 2, 2026; California suit against subsidiaries; buybacks
+    resumed in Q3 2026 (~$9.6B).
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

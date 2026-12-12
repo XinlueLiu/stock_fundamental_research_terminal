@@ -1,0 +1,43 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. From Lue's BRK.B
+# Phases 1-4 write-up (Oct 2, 2026; update Oct 8), [L]. Position, tranches and sizing are
+# kept out of this public repo.
+#
+# The write-up's tripwires (Layer 4, two consecutive quarters unless one-off) are not wired
+# yet: each needs a stored metric that does not exist until the Operations KPIs are built
+# (05). R1 acquisition > $30B at > 20x earnings; R2 GEICO policies in force down two quarters
+# running with combined ratio > 96; R3 cash > $400B two quarters running with buybacks
+# stopped; R4 material PacifiCorp charge or BHE dividend cut.
+premises:
+  - id: float-and-capacity
+    text: "Insurance float and the capacity to write risk others can't remain the core moat (about 93% 10-year combined ratio: float costs nothing)"
+    status: holding
+    last_reviewed: 2026-10-08
+  - id: regulated-cash-flows
+    text: "BNSF (western rail duopoly) and BHE (regulated utilities) give about 60% recurring or regulated earnings"
+    status: holding
+    evidence: "Write-up profit mix 2026E: underwriting ~14%, investment income ~26%, BNSF ~13%, BHE ~8%, manufacturing/service/retail ~35%"
+    last_reviewed: 2026-10-08
+  - id: allocation-after-buffett
+    text: "Capital allocation under Abel deploys the cash pile at sensible prices; this is the weakest part and still a promise"
+    status: holding
+    evidence: "Early moves: OxyChem ~$9.4B (Jan 2, 2026), Taylor Morrison ~$6.8B (Jul 24, 2026), ~$20B net equity purchases in Q2 2026 (write-up, [management])"
+    last_reviewed: 2026-10-08
+debates:
+  - id: up-ns-merger
+    question: "Does the STB approve Union Pacific - Norfolk Southern without conditions that protect BNSF's transcontinental share?"
+    resolvable: true
+    settling_evidence: "STB final decision"
+    by: "STB decision (final briefs May 28, 2027; decision likely H2 2027)"
+    by_date: 2027-05-28
+    status: open
+  - id: pacificorp-wildfire
+    question: "Does western wildfire liability make PacifiCorp uninvestable or force a BHE charge or dividend cut?"
+    resolvable: true
+    settling_evidence: "A material PacifiCorp charge or BHE dividend cut (tripwire R4)"
+    status: open
+tripwires: []
+position: null
+tranches: []
+checkpoints:
+  - {date: 2027-02-27, event: "FY2026 10-K and annual letter: Abel's capital-allocation framework, intrinsic-value language (date est, late February)", kind: print}
+  - {date: 2027-05-28, event: "UP-NS final briefs to the STB", kind: event}

@@ -1,0 +1,20 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# PENDING (05): none entered yet, because SEC could not be reached when this file was made and
+# no number is entered unread. Until they are in, the clean view and owner EPS equal GAAP
+# EPS, which for Berkshire swings by tens of dollars a share with the equity portfolio's
+# marks; do not read the Framework tab for BRK-B before this file is filled.
+#
+# To enter, one item per quarter 2016Q1-2026Q3, after-tax amounts as Berkshire states them
+# (decision 91, `amount_after_tax_musd`, no tax rate assumed):
+# - investment and derivative contract gains (losses): the MD&A table "Net earnings
+#   attributable to Berkshire Hathaway shareholders" in each 10-Q / 10-K (operating earnings
+#   = net earnings less this line). Before 2018 (ASU 2016-01) the line holds realized gains
+#   only and is small; from 2018 it includes unrealized marks.
+# - foreign currency exchange gains (losses) on non-U.S. Dollar senior notes, after tax, as
+#   the MD&A states them (the write-up takes them out of owner EPS too).
+# - one-offs the write-up names: the 2025 OXY writedown sits inside investment gains (check),
+#   and any goodwill or PacifiCorp wildfire charge Berkshire states separately.
+# Check: net earnings less the items should tie to Berkshire's own operating earnings for each
+# quarter.
+[]

@@ -1,0 +1,56 @@
+# Phase 4 valuation inputs (judgment), from Lue's BRK.B Phases 1-4 write-up (Oct 2, 2026 at
+# ~$498; update Oct 8). Fields as in companies/NFLX/scenarios.yaml. US$ per class B share.
+#
+# NOT YET CHECKED AGAINST THE FILINGS. The write-up predates the Q3 2026 10-Q (its entry band
+# expired at that report, its own dead-anchor rule), and this file was written where SEC
+# cannot be reached. Only the price is current. Re-base `base.owner_eps` to the trailing four
+# quarters to 2026Q3 from the 10-Qs once adjustments.yaml holds the after-tax investment
+# gains (05). Market coverage (not an input) puts Q3 2026 operating earnings at $12.7B, down
+# 5.8% from Q3 2025, so the write-up's FY2026E may be high.
+#
+# Owner EPS (write-up, Phase 2) = operating EPS (net earnings less after-tax investment and
+# derivative gains) less FX gains on non-USD debt plus after-tax amortization; SBC ~0 (cash
+# pay). FY2025 bridge per class B share: GAAP $31.04 - investment gains $10.42 = operating
+# $20.62, + FX losses ~$0.74 + amortization $0.62 = ~$22.0 [L, to check].
+#
+# Two methods (the write-up's written resolution): the look-through owner IRR is primary
+# (equities net of deferred tax compounding 8%, excess cash at 3.1% after tax, operating
+# businesses as the residual at 17x on 5% growth, 70% upstreamed: ~8.9% at ~$498). The
+# terminal's engine values one owner-EPS stream times an exit multiple, so it can only run
+# the consolidated method, entered below. The look-through method is not built (05, Lue's
+# choice). The engine's figure is the cross-check, not the verdict.
+#
+# Exit multiple: rule min(10-year median, 25x, current). The write-up's median (~22x owner,
+# ~23x operating) is reconstructed from year-end market cap / operating earnings 2016-2025,
+# not a published series, and includes the zero-rate years; flagged by the write-up itself.
+# Current at $560.72 on $22.6 is 24.8x, so the rule gives 22x. 25x is in the grid as the
+# write-up's second figure (7.4% at ~$498).
+as_of: 2026-12-11
+entry_price: 560.72           # [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026
+horizon_years: 5
+base:
+  owner_eps: 22.6             # [L, to check] write-up FY2026E: consensus $22.25 - FX gains $0.27 + after-tax amortization $0.62 (Oct 2 consensus, before the Q3 10-Q)
+  dividend_payout: 0.0        # Berkshire pays no dividend
+  source: "[L] BRK.B Phases 1-4 write-up, Oct 2 2026, Phase 2 anchor; to be re-based to the trailing four quarters to 2026Q3 from the 10-Qs (05)"
+rules:
+  exit_multiples: [17, 20, 22, 25]
+  own_history_cap: 22         # [L] reconstructed 10-year median owner multiple (write-up; not a published series)
+  dead_anchor_cap: null       # the write-up has no dead-anchor test for BRK
+  re_rating_test: 17          # the write-up's operating-business peer blend (look-through conservatism)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.08, 0.10, 0.12, 0.15]
+  line_multiples: [17, 22]
+scenarios:
+  - id: consolidated
+    label: Consolidated (cross-check)
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 28.5     # [L] write-up, Phase 3: FY31E $28.5 (owner EPS $22.6 FY26E to $27.1 FY30E, ~4.6% a year)
+    source: "[L] BRK.B write-up Oct 2 2026, Phase 3 prescribed method: FY31E $28.5 x 22 = $627, IRR 4.7% at ~$498 (7.4% at 25x)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [17, 20, 22]

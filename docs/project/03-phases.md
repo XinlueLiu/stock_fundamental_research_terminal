@@ -332,4 +332,8 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   is owner EPS, as for MA), the write-up's base case at 22x from the Dec 11 close $459.89 (base
   FY2026 owner EPS $17.83), six Operations charts; revenue by type read gross through a member
   alias across the ASU 2023-07 change of member. Not run yet (05).
-
+- **BRK-B (Dec 12, `v0.6`, cloud)**: Berkshire Hathaway class B, a scaffold with no new
+  code: company.yaml (tier 2, from 2016, class B EPS and shares read for the class B member,
+  market cap from class B equivalent shares), thesis premises, debates and checkpoints, the
+  write-up's consolidated case at 22x from the Dec 11 close $560.72. No filing read (SEC not
+  reachable there); one-offs, Operations KPIs and the run wait (05).

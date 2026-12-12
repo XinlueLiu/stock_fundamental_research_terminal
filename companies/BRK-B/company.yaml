@@ -1,0 +1,61 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 by hand in the cloud session,
+# where SEC (www.sec.gov, data.sec.gov) cannot be reached: nothing here has been read from a
+# Berkshire filing yet. `terminal add BRK-B` leaves this file as it is (it never overwrites);
+# confirm every line against `terminal onboard BRK-B` on the Mac (05).
+#
+# Ticker: BRK-B, the form SEC's ticker list and Tiingo use for the class B shares (Tiingo
+# replaces the dot with a hyphen; "brk.b" would not price). The site shows "BRK-B".
+ticker: BRK-B
+name: Berkshire Hathaway Inc.
+cik: "0001067983"
+fiscal_year_end: "12-31"   # calendar year
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, BRK.B Phases 1-4 (Oct 2, 2026; update Oct 8)
+correlation_group: null    # the write-up compares BRK with BN ("one thesis shape twice") but names no group; Lue to set (05)
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016
+
+# Stock splits inside the history: none. The class B 50-for-1 split was January 2010, before
+# the history. One class A share converts into 1,500 class B shares.
+splits: []
+
+# Share classes (decision 117 pattern, Visa). Berkshire reports net earnings "per average
+# equivalent Class A share" and "per average equivalent Class B share", with average
+# equivalent Class A and Class B shares outstanding; there is no dilution, so it reports no
+# separate diluted figures. Both share counts are the whole company in one class's units
+# (class B = class A x 1,500), so class B EPS x class B equivalent shares = net earnings
+# attributable to Berkshire shareholders. The terminal prices the class B share, so EPS and
+# shares are read for the class B member only. The candidates are the expected tags, NOT YET
+# SEEN in a Berkshire instance: if `terminal onboard BRK-B` shows eps_diluted or
+# diluted_shares blank, read `terminal survey BRK-B --match ClassB` and correct the names.
+# There is deliberately no undimensioned fallback: Berkshire's undimensioned per-share figure
+# is per class A share, 1,500 times the class B figure, and a blank is safer than that.
+concept_overrides:
+  eps_diluted:
+    - "us-gaap:EarningsPerShareBasic[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
+    - "us-gaap:EarningsPerShareBasicAndDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
+  diluted_shares:
+    - "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
+    - "us-gaap:WeightedAverageNumberOfShareOutstandingBasicAndDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
+
+# The cover page counts class A and class B apart, so it has no total in one unit. Market cap
+# uses the quarter's average class B equivalent shares (Visa precedent, decision 117). That is
+# an average, so after heavy buybacks (Q3 2026) market cap reads slightly high.
+market_cap_shares:
+  basis: diluted
+  reason: "Berkshire counts class A and class B shares separately on the 10-K / 10-Q cover; average equivalent Class B shares (statement of earnings) are the whole company in class B units"
+
+fact_exclusions: []
+
+# Basis breaks: none declared yet. Candidates to decide after onboarding (05): OxyChem
+# (closed Jan 2, 2026, ~$9.4B) and Taylor Morrison (closed Jul 24, 2026, ~$6.8B) are each
+# under 3% of Berkshire's operating earnings, so by playbook 09 neither is a break. The
+# 2018 accounting change (ASU 2016-01: unrealized gains on equities run through earnings) is
+# what makes GAAP EPS swing; the clean view removes it through adjustments.yaml.
+bases: null
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}
