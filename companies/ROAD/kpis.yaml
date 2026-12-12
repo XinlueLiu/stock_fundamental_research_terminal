@@ -1,0 +1,170 @@
+# Operating metrics for Construction Partners, from its 10-Q / 10-K XBRL and the text of its
+# earnings releases. Fields as in docs/examples/kpis.yaml.
+#
+# The Operations charts for ROAD, built with the company (Lue, Dec 12, 2026: "also build these
+# companies"). Written in the cloud, where the archive cannot be fetched, so nothing here has
+# been run yet. Read in the filings (Dec 12):
+# - Remaining performance obligations: us-gaap:RevenueRemainingPerformanceObligation, quarter
+#   ends from Dec 2018 (no fact for Mar and Jun 2023); $2.7B at Sep 30, 2026. It is smaller
+#   than the backlog ROAD states ($3.29B), which also counts awarded work not yet contracted.
+# - Acquisitions paid: us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired, year to date in
+#   each 10-Q (Q1 FY2025 $654.2M with Lone Star; FY2025 $1,155.2M; FY2026 $476.6M).
+# - Backlog, the organic / acquired split of revenue growth, acquired revenue and adjusted
+#   EBITDA: only in the earnings releases (8-K Ex. 99.1). Sentences read in the releases for
+#   Q1 and Q2 FY2025, Q4 FY2025 and Q1 and Q3 FY2026 (tests/test_road_text.py). Older
+#   releases (FY2019-FY2024) and the fourth-quarter adjusted EBITDA sentence are not read
+#   yet: test every pattern with `uv run terminal textscan ROAD '<pattern>'` and add wording
+#   for the misses.
+# - Revenue by customer type (public / private) and by product line is in the 10-K revenue
+#   note; the members are not checked yet (`uv run terminal survey ROAD --match Revenue`).
+# Reference lines: the write-up's tripwires T1 (organic growth 5%) and T2 (debt 3.0x
+# adjusted EBITDA, read on the debt chart against TTM adjusted EBITDA).
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  rpo_total:
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  acquisitions_paid:
+    concepts: ["us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired"]
+    kind: flow
+
+derived: {}
+
+# The first match in a document wins. A fiscal-year preliminary release (Oct/Nov) speaks for
+# the fourth quarter, and the full Q4 release, filed later for the same quarter, replaces it.
+# Sentences read (Dec 12):
+#   "Project backlog was a record $2.66 billion at December 31, 2024, compared to $1.62
+#   billion at December 31, 2023 and $1.96 billion at September 30, 2024." (Q1 FY2025);
+#   "... approximately $3.03 billion at September 30, 2025" (Q4 FY2025); "$3.09 billion at
+#   December 31, 2025 ... and $3.0 billion at September 30, 2025" (Q1 FY2026).
+#   "The mix of total revenue growth for the quarter was approximately 11.2% organic and
+#   approximately 30.4% from recent acquisitions." (Q1 FY2025; Q2 FY2025: 7% and 47%). The
+#   Q1 FY2026 release gives no split, only the year's outlook ("organic growth of
+#   approximately 7% to 8%"), which the pattern does not read.
+#   "... included $120.9 million of revenues attributable to acquisitions ... and an increase
+#   of approximately $44.2 million of revenues in the Company's existing markets" (Q1 FY2025;
+#   Q2 FY2025 $173.1M and $27.2M).
+#   Adjusted EBITDA: $68.8M (Q1 FY2025), $69.3M (Q2 FY2025), $112.2M (Q1 FY2026), $163.0M (Q3
+#   FY2026), stated in the highlights. The second pattern can take the fiscal year's figure
+#   from a fourth-quarter release, which leads with the year: check those with textscan.
+text_metrics:
+  - id: backlog
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - '[Pp]roject backlog (?:was|of) (?:a record )?(?:approximately )?\$ ?(?P<backlog>\d+(?:\.\d+)?) (?P<backlog_unit>billion|million) at'
+  - id: growth_mix
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - 'approximately (?P<organic_growth>\d+(?:\.\d+)?) ?% organic and approximately (?P<acquired_growth>\d+(?:\.\d+)?) ?% from (?:recent )?acquisitions'
+  - id: acquired_revenue
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - '\$ ?(?P<acq_revenue>[\d,.]+) (?P<acq_revenue_unit>million|billion) of revenues attributable to acquisitions'
+  - id: existing_markets
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - '(?P<dir>increase|decrease) of approximately \$ ?(?P<existing_change>[\d,.]+) (?P<existing_change_unit>million|billion) of revenues in the Company.s existing markets'
+  - id: adj_ebitda
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - 'Adjusted EBITDA ?(?:\(\d\) ?)?(?:in|for) the (?:first|second|third|fourth) quarter of fiscal (?:year )?\d{4} (?:was|of|increased [\d.]+ ?% to) \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+      - '[Aa]djusted EBITDA ?(?:\(\d\) ?)?(?:was|of) \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: backlog
+    title: Project backlog
+    sub: "Project backlog as ROAD states it (bars); remaining performance obligations as filed (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: text:backlog, name: Project backlog, kind: bar, color: accent}
+      - {series: kpi:rpo_total, name: Remaining performance obligations, kind: line, color: grey}
+    explain:
+      text: "Work ROAD has won and not yet done, the clearest sign of next year's revenue. Backlog jumped with each acquisition (Lone Star in Q1 FY2025). It is larger than the remaining performance obligations because it also counts awarded work whose contracts are not signed yet."
+      how: ["Project backlog as stated in each earnings release, at the quarter end.", "Remaining performance obligations = RevenueRemainingPerformanceObligation from the 10-Q / 10-K revenue note."]
+  - id: growth_mix
+    title: Organic vs acquired growth
+    sub: "Revenue growth vs a year earlier split into organic and from acquisitions, as ROAD states it (bars, stacked); filed revenue growth (line)."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 5, color: red}]
+    stack: true
+    traces:
+      - {series: text:organic_growth, name: Organic, kind: bar, color: accent}
+      - {series: text:acquired_growth, name: From acquisitions, kind: bar, color: orange}
+      - {series: core:revenue, transform: yoy, name: Revenue growth (filed), kind: line, color: grey}
+    explain:
+      text: "How much of the growth comes from roads ROAD already paves and how much it bought. The red line is the write-up's tripwire T1: organic growth below 5%. Filed revenue growth is blank across the Lone Star close (Oct 30, 2024), where the year before is a different business."
+      how: ["Organic and acquired shares of growth as stated in each earnings release; quarters the release does not split are blank.", "Revenue growth = filed revenue vs the same quarter a year earlier."]
+  - id: acquired_revenue
+    title: Revenue from acquisitions vs existing markets
+    sub: "Revenue added by acquisitions and the change in existing markets vs a year earlier, as ROAD states them."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: text:acq_revenue, name: From acquisitions, kind: bar, color: orange}
+      - {series: text:existing_change, name: Existing markets, kind: bar, color: accent}
+    explain:
+      text: "The same split in dollars. ROAD buys a few asphalt and paving businesses each year; this shows whether the markets it already owns still grow."
+      how: ["Both as stated in the revenue paragraph of each earnings release: revenue attributable to acquisitions, and the increase (or decrease) of revenue in existing markets."]
+  - id: margins
+    title: Margins
+    sub: "Adjusted EBITDA margin (ROAD's measure) and gross margin before depreciation, as a share of revenue."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {ratio: [text:adj_ebitda, core:revenue], scale: 100, name: Adjusted EBITDA margin, kind: line, color: accent}
+      - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Gross margin, kind: line, color: grey}
+    explain:
+      text: "Paving is seasonal: the December and March quarters earn the least. The write-up's tripwire T3 is the adjusted EBITDA margin down vs the same quarter a year earlier for reasons other than weather. FY2026 was 14.2%, down from 15.1%."
+      how: ["Adjusted EBITDA as stated in each earnings release ÷ filed revenue (ROAD adds back deal costs and stock pay to reach it).", "Gross margin = revenue less cost of revenues, which ROAD states before depreciation and amortization."]
+  - id: acquisitions_cash
+    title: Acquisitions vs cash flow
+    sub: "Cash paid for acquisitions (bars); operating cash flow and free cash flow (lines)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:acquisitions_paid, name: Acquisitions paid, kind: bar, color: orange}
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: line, color: accent}
+      - {series: core:fcf, name: Free cash flow, kind: line, color: teal}
+    explain:
+      text: "Whether acquisitions are paid from cash flow or from new debt and shares. Lone Star alone took $654M in Q1 FY2025; FY2026 acquisitions were $476.6M against free cash flow of $161.8M."
+      how: ["Payments to acquire businesses, net of cash acquired, from the cash flow statement; fourth quarters = year − nine months.", "Free cash flow = operating cash flow − capital expenditures (gross, before equipment sales)."]
+  - id: debt
+    title: Debt and cash
+    sub: "Total debt (bars) and cash (line) at each quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: core:total_debt, name: Total debt, kind: bar, color: red}
+      - {series: core:cash, name: Cash, kind: line, color: accent}
+    explain:
+      text: "Debt rose with the Lone Star purchase. The write-up's tripwire T2 is debt above 3.0x adjusted EBITDA with no paydown plan: at Sep 30, 2026 it was 3.6x gross and 3.4x net of cash on FY2026 adjusted EBITDA of $523.5M."
+      how: ["Total debt = long-term debt + its current part, as filed.", "Cash and cash equivalents as filed."]
+  - id: sbc
+    title: Stock pay vs free cash flow
+    sub: "Stock-based compensation and free cash flow per quarter."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: teal}
+      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: grey}
+    explain:
+      text: "The write-up's tripwire T4 is stock pay above 15% of trailing-twelve-month free cash flow. In FY2026 it was 24% ($38.4M of $161.8M). Single quarters swing with the paving season, so read it over four quarters."
+      how: ["Stock-based compensation and free cash flow (operating cash flow − capital expenditures) from the cash flow statement."]
+  - id: eps
+    title: Reported vs owner EPS
+    sub: "Diluted EPS as reported and owner EPS without the Lone Star financing fees."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
+      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "The gap is the Lone Star financing fees (FY2025 and Q1 FY2026). The write-up's owner EPS also adds back acquired-intangible amortization, which ROAD tags only for fiscal years: it shows in the annual owner EPS (FY2026 $2.65), not in these quarters."
+      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml."]
+
+glossary: {}

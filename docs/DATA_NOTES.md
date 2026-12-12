@@ -303,6 +303,22 @@ section.
   ExcludingAssessedTax from Q1 FY2019, with client incentives negative. ASC 606 adopted
   Oct 1, 2018, modified retrospective.
 
+## ROAD (2026-12-12)
+
+- Two share classes (Class A listed, Class B not): the cover page counts each class and
+  tags no total, so market cap uses diluted shares (decision 117). FY2026 diluted 56.25M vs
+  57.38M outstanding at Sep 30, 2026: market cap about 2% low.
+- Backlog vs remaining performance obligations: ROAD's stated project backlog ($3.29B at Sep
+  30, 2026) counts awarded work not yet under contract; the filed RPO ($2.7B) does not. The
+  releases round backlog to two decimals in billions, sometimes one ("$3.0 billion at
+  September 30, 2025" in the Q1 FY2026 release, "$3.03 billion" in the Q4 FY2025 release).
+- AmortizationOfIntangibleAssets is acquired intangibles only and tagged for fiscal years
+  only, so owner_eps_full has its add-back in years, not quarters.
+- Financing fees for the Lone Star acquisition sit in interest expense; ROAD reconciles them
+  per quarter except Q2 FY2025 (adjusted EBITDA only), so Q4 FY2025 is derived from the year.
+- Capex is gross purchases of property, plant and equipment; ROAD also sells used equipment
+  (proceeds not netted), so FCF here is lower than a net-capex FCF.
+
 ## Qualtrim cross-check, all companies (2026-12-12)
 
 Read in Lue's Chrome from the chart data Qualtrim's page loads, compared with SEC companyfacts

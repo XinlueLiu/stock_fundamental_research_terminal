@@ -358,6 +358,31 @@ Lue reopens them:
     and FCF ex-SBC 2017Q4-2018Q4 (the FY2019 recast of operating cash flow, a definition),
     SBC 2023Q2-Q3 (Qualtrim slip). Any other flag needs a look.
   - Not done: thesis-breakers (they read release figures; after the charts); probabilities (null).
+- **ROAD** (added Dec 12, cloud, from Lue's Nov 7 Phases 1-4 + 3.5 write-up; nothing run yet):
+  - Run on Lue's Mac: `terminal run ROAD`, `onboard`, `check`, `verify` (no crosscheck file
+    yet, so verify has nothing to compare). Early quarters: FY2018 Q1-Q2 come only from the
+    FY2019 10-Q comparatives; if the onboarding report shows gaps, move history_start to 2019.
+  - Owner EPS: the terminal's owner_eps_full is the write-up's measure (GAAP + after-tax
+    amortization + after-tax Lone Star financing fees). Amortization is tagged for fiscal
+    years only, so quarters carry no add-back. Compare 2026FY owner_eps_full with the
+    scenarios base $2.65 (write-up $2.62); the gap is the tax rate on amortization.
+  - Q4 FY2025 financing fee $0.893M is the year less Q1 and Q3: the Q2 FY2025 release gives no
+    adjusted net income for the quarter, so any Q2 fee sits in Q4.
+  - Lue's choices: correlation group (the write-up proposes ROAD with VMC; null now);
+    transformative acquisition expenses ($21.8M FY2025, $15.4M FY2026) kept as a cost as in
+    the write-up (ROAD's own adjusted figures add them back); Lone Star as a basis break
+    (FY2025 growth blank in the filed series; organic growth from the releases stands in);
+    the three diesel variants ($6.06, $6.74, $7.32) left out of the weighting.
+  - Operations charts (built Dec 12 with the company, not yet run): after `terminal archive
+    ROAD` and `run ROAD`, test each text pattern with `terminal textscan ROAD` on every
+    release (backlog, growth mix, acquired revenue, existing markets, adjusted EBITDA); the
+    wording was read only in FY2025-FY2026 releases, and the adjusted EBITDA sentence not at
+    all. `terminal survey ROAD --match Revenue` for revenue by customer type or product line
+    (not charted yet). RPO has no fact for Mar and Jun 2023.
+  - Entry $76.14 is the Dec 11 close from the company's investor site (QuoteMedia); check
+    against Tiingo after `terminal run ROAD`.
+  - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
+    Qualtrim readings; Lue's position and sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

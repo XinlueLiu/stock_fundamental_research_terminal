@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ROAD added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the ROAD Phases 1-4 + 3.5
+  write-up (Nov 7, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/ROAD/` (company, adjustments, scenarios, thesis, kpis, decisions,
+  estimates). Lone Star (closed Oct 30, 2024) declared as an acquisition break; the four
+  quarters of Lone Star financing fees as one-offs; the write-up's bear / central / bull
+  FY2031 owner EPS ($4.80 / $6.40 / $8.49, 25/50/25) at 20x from the Dec 11 close $76.14,
+  base FY2026 owner EPS $2.65 [derived]; eight Operations charts (two XBRL series, five
+  release text figures). tests/test_road_text.py tests the patterns on the sentences read.
+- Checked: FY2026 figures against the 10-K and the Q4 release (revenue $3,674.1M, net income
+  $142.1M, diluted EPS $2.53, FCF $161.8M, adjusted EBITDA $523.5M, backlog $3.29B, debt
+  $1,895.7M); the fees in the Q1 FY2025, Q3 FY2025, Q4 FY2025 and Q1 FY2026 releases; the
+  Lone Star closing 8-K; the Dec 11 close on the company's investor site.
+- Not checked: `terminal run / check / verify ROAD` (no SEC access here); the text patterns
+  on releases before FY2025; revenue by customer type; Qualtrim readings.
+- Left (05): run on the Mac; Lue's choices (correlation group, deal costs, diesel cases).
+
 ## 2026-12-12: every company checked against Qualtrim (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "verify each company we have with qualtrim data", after the Mac run of

@@ -1,0 +1,55 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0001718227: Construction Partners, Inc., fiscal year end 09-30,
+# Nasdaq), read in the cloud session where `terminal add` cannot reach SEC; edit by hand.
+# `terminal add ROAD` leaves this file as it is (it never overwrites).
+ticker: ROAD
+name: Construction Partners, Inc.
+cik: "0001718227"
+fiscal_year_end: "09-30"   # [filed] fiscal years end September 30 (FY2026 10-K 0001628280-26-075744)
+currency: USD
+taxonomy: us-gaap
+tier: 3                    # [L] Lue, ROAD Phases 1-4 + 3.5 write-up (Nov 7, 2026)
+correlation_group: null    # the write-up proposes ROAD with VMC; Lue to set (05)
+coverage_start: 2018Q1     # no golden window: the rules check the whole history
+# IPO May 2018: the first 10-Q is for the quarter ended Jun 30, 2018. FY2018's first quarters
+# come only from the FY2019 10-Qs' comparatives; diluted EPS is tagged from FY2017 (10-K).
+# Nine years of history; the onboarding report shows what each early quarter used.
+history_start: 2018
+
+# No stock splits since the 2018 IPO.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard ROAD`, shows what each metric used). None set:
+# AmortizationOfIntangibleAssets is acquired intangibles only (customer relationships, trade
+# names; FY2026 10-K intangible assets note: $8.4M FY2026, $5.0M FY2025, $2.2M FY2024) and is
+# tagged for fiscal years only, so owner_eps_full has an amortization add-back for years and
+# none for quarters (DATA_NOTES).
+concept_overrides: {}
+
+fact_exclusions: []
+
+# Lone Star Paving (Texas): ROAD's largest acquisition, paid with cash, a new term loan and
+# Class A shares (8-K Items 2.01, 2.03, 3.02; the write-up puts it at 8.1x EBITDA [L]).
+# FY2025 against FY2024 is a different business, so growth does not cross the close; the
+# release's organic growth (Operations tab) is the comparable figure. ROAD's many smaller
+# yearly acquisitions are not declared (playbook 09: only a large one is a break).
+bases:
+  acquisitions:
+    - id: lone_star
+      label: "Lone Star Paving acquired"
+      closed: 2024-10-30
+      source: "[filed] 8-K 0001193125-24-250619 (filed Nov 4, 2024), Item 2.01 completion of acquisition; event date Oct 30, 2024"
+
+# Two share classes (Class A, Nasdaq; Class B, 10 votes, not listed). The cover page counts
+# each class (Sep 30, 2026: 48,212,844 A + 9,168,118 B = 57,380,962) and tags no total, so
+# market cap uses diluted shares (Visa precedent, decision 117). FY2026 diluted shares
+# 56,253,675 are about 2% below the Sep 30 count, so market cap reads about 2% low.
+market_cap_shares:
+  basis: diluted
+  reason: "Class A and Class B counted separately on the 10-K / 10-Q cover (dei shares by class), no undimensioned total"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

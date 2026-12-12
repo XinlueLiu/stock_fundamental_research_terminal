@@ -1,0 +1,69 @@
+# Phase 4 valuation inputs (judgment), from Lue's ROAD Phases 1-4 + 3.5 write-up (fresh run,
+# Nov 7, 2026, at the Nov 6 close $77.18, before the FY2026 10-K). Fields as in
+# companies/NFLX/scenarios.yaml.
+#
+# Owner EPS (the write-up's): GAAP diluted EPS + after-tax amortization of acquired
+# intangibles + after-tax Lone Star financing fees; deal costs and stock pay stay costs. In
+# the terminal that is owner_eps_full (adjustments.yaml holds the fees; the amortization is
+# added from the filed annual figure).
+#
+# Checked Dec 12 against the filings (FY2026 10-K 0001628280-26-075744, Q4 FY2026 8-K Ex. 99.1
+# 0001628280-26-074957): revenue $3,674.1M, net income $142.1M, diluted EPS $2.53 on 56.25M
+# shares, operating cash flow $344.0M, capex $182.1M (FCF $161.8M), acquisitions $476.6M,
+# adjusted EBITDA $523.5M (14.2%), backlog $3.29B, debt $1,895.7M gross (3.6x adjusted
+# EBITDA; 3.4x net of $132.9M cash). FY2027 outlook: revenue $4,175-4,275M, net income
+# $170.9-180.8M, adjusted EBITDA $585-620M. Differences from the write-up are small: owner
+# EPS $2.65 here vs $2.62 (the write-up's tax rate on amortization), backlog $3.29B vs its
+# "$3.3B" check.
+#
+# FY2031 owner EPS per case are the write-up's, entered as written [L] (decision 94: not
+# re-solved). Its other FY2031 paths, kept out of the weighting because the write-up's
+# Central $6.40 sits among them: diesel cost stays high $6.06; Central with borrowing back up
+# to 3.1x net leverage $6.74; diesel normalizes fast $7.32.
+#
+# Exit multiple: the write-up's primary 20x, with 22x and 25x as sensitivities and 18x as
+# stress. It states no own-history or dead-anchor cap, so none is set.
+as_of: 2026-12-11
+entry_price: 76.14            # [cf] Dec 11 close, Construction Partners investor site historical data (QuoteMedia, delayed), read Dec 12; check against the Tiingo close in terminal.db after `terminal run ROAD`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (fiscal years end Sep 30)
+horizon_years: 5
+base:
+  owner_eps: 2.65             # [derived] FY2026: net income $142.148M + financing fees $0.680M after tax + amortization $8.4M x (1 - 24.5%) = $149.17M / 56.254M diluted shares
+  dividend_payout: 0.0        # [filed] ROAD pays no dividend
+  source: "[derived] FY2026 10-K 0001628280-26-075744 and Q1 FY2026 8-K Ex. 99.1 (fees); tax rate on amortization is the 24.5% ROAD's own reconciliation applied, an assumption. Compare with owner_eps_full 2026FY after `terminal run ROAD`."
+rules:
+  exit_multiples: [18, 20, 22, 25]
+  own_history_cap: null       # the write-up applies none
+  dead_anchor_cap: null       # the write-up applies none
+  re_rating_test: 18          # the write-up's stress multiple
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [18, 20]
+scenarios:
+  - id: base
+    label: Central
+    probability: 0.5           # [L] the write-up's weight
+    exit_multiple: 20          # [L] the write-up's primary multiple
+    fy_end_owner_eps: 6.40     # [L]
+    source: "[L] ROAD Phases 1-4 + 3.5, Nov 7, 2026, Central case: FY2031 owner EPS $6.40 (FY2027 $3.19 at the guidance midpoint)"
+  - id: bear
+    label: Bear
+    probability: 0.25          # [L]
+    exit_multiple: 20
+    fy_end_owner_eps: 4.80     # [L]
+    source: "[L] ROAD Phases 1-4 + 3.5, Nov 7, 2026, Bear case: FY2031 owner EPS $4.80"
+  - id: bull
+    label: Bull
+    probability: 0.25          # [L]
+    exit_multiple: 20
+    fy_end_owner_eps: 8.49     # [L]
+    source: "[L] ROAD Phases 1-4 + 3.5, Nov 7, 2026, Bull case: FY2031 owner EPS $8.49"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+  # The write-up's stress: FY2027 owner EPS ($3.19 [L], guidance midpoint) with no growth after,
+  # as a change on the FY2026 base: 3.19 / 2.65 - 1 = +20% [derived].
+  - {id: fy27_flat, label: "FY2027 guide, flat after", eps_change: 0.20}
+stress_multiples: [18, 20]

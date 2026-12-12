@@ -292,4 +292,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   (108 items), the report's three cases at 25x from the Dec 11 close $429.40, base owner EPS
   $13.19. Run clean on Lue's Mac (0 fails). Six Operations charts (Dec 12, Lue's OK), members
   to confirm with `terminal survey V`; Qualtrim readings wait (05).
+- **ROAD (Dec 12, `v0.6`, cloud)**: a US GAAP filer with two share classes, no new code;
+  company.yaml (tier 3, from FY2018, fiscal years end Sep 30, Lone Star declared as an
+  acquisition break, market cap from diluted shares), the Lone Star financing fees as
+  one-offs (four quarters), the write-up's three cases at 20x from the Dec 11 close $76.14
+  (base FY2026 owner EPS $2.65), eight Operations charts (backlog, organic vs acquired growth,
+  margins, acquisitions vs cash flow, debt, stock pay, EPS). Not run yet (05).
 

@@ -1,0 +1,67 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Owner earnings, per Lue's ROAD write-up (Nov 7, 2026): GAAP net income + after-tax
+# amortization of acquired intangibles + after-tax financing fees of the Lone Star
+# ("transformative") acquisition. Deal costs stay in; stock pay stays a cost.
+#
+# - Financing fees related to the transformative acquisition (interest expense, below
+#   operating income): the only items here. Pre-tax amounts as printed in the three-month
+#   adjusted net income reconciliation of each earnings release (8-K Ex. 99.1), in $
+#   thousands. After tax [derived] at the tax rate the same reconciliation applies to its
+#   items ("tax impact of above adjustments" / the items): Q1 FY2025 24.2%, Q3 FY2025 24.1%,
+#   FY2025 24.2% (Q4), Q1 FY2026 24.5%. Sign: the item's effect on GAAP (a charge is negative).
+#   Q2 FY2025: the release reconciles adjusted EBITDA only, no adjusted net income for the
+#   quarter. Q4 FY2025 is the year ($4,870K, Q4 FY2025 release) less Q1 and Q3, so any
+#   Q2 fee would sit in Q4 [derived]. FY2026: all $901K in Q1 (the Q3 FY2026 release shows 0).
+# - Not items: transformative acquisition expenses (deal and integration costs, $21.8M FY2025,
+#   $15.4M FY2026), which ROAD adds back and the write-up keeps as a cost; the small debt
+#   extinguishment losses of FY2017-FY2021 (GainsLossesOnExtinguishmentOfDebt), left in.
+# - Amortization of acquired intangibles is not an item: owner_eps_full adds it from the filed
+#   AmortizationOfIntangibleAssets (annual only, company.yaml; decision 100).
+- id: road-2025q1-financing-fees
+  period: 2025Q1
+  item: "Financing fees related to transformative acquisition"
+  label: Acquisition financing fees
+  amount_pretax_musd: -3.057
+  amount_after_tax_musd: -2.317
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001718227-25-000018 (Q1 FY2025), adjusted net income reconciliation: $3,057K; after tax [derived] at 24.2% (tax impact $5,199K on items of $21,520K)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: road-2025q3-financing-fees
+  period: 2025Q3
+  item: "Financing fees related to transformative acquisition"
+  label: Acquisition financing fees
+  amount_pretax_musd: -0.920
+  amount_after_tax_musd: -0.698
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001718227-25-000079 (Q3 FY2025), adjusted net income reconciliation: $920K; after tax [derived] at 24.1% (tax impact $382K on items of $1,583K)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: road-2025q4-financing-fees
+  period: 2025Q4
+  item: "Financing fees related to transformative acquisition"
+  label: Acquisition financing fees
+  amount_pretax_musd: -0.893
+  amount_after_tax_musd: -0.677
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2025 $4,870K (8-K Ex. 99.1 0001628280-25-053333, fiscal-year reconciliation) - Q1 $3,057K - Q3 $920K; after tax at the FY2025 rate 24.2% ($6,437K on $26,650K)"
+  decided: 2026-12-12
+  tags: [derived]
+
+- id: road-2026q1-financing-fees
+  period: 2026Q1
+  item: "Financing fees related to transformative acquisition"
+  label: Acquisition financing fees
+  amount_pretax_musd: -0.901
+  amount_after_tax_musd: -0.680
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-005624 (Q1 FY2026), adjusted net income reconciliation: $901K; after tax [derived] at 24.5% (tax impact $2,984K on items of $12,188K)"
+  decided: 2026-12-12
+  tags: [filed, derived]
