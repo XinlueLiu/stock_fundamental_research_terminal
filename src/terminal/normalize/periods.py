@@ -120,6 +120,7 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
         for fy in fys.values():
             inside = fy.start < start and (fy.end is None or end < fy.end)
             if fy.start in annual_only and inside and end not in fy.ytd_ends:
+                fy.ytd_ends.append(end)
     if annual_only:
         # Quarters typed from releases that give three-month figures only, with no
         # year-to-date column (Tencent, decision 124): a three-month period inside a year
