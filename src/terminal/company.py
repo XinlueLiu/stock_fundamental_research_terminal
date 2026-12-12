@@ -46,7 +46,9 @@ class NonGaapTaxRate(BaseModel):
 
 
 class FactExclusion(BaseModel):
-    """A filed XBRL fact proven to be mis-tagged, left out of the build. Every filing that
+    """A filed XBRL fact proven to be mis-tagged, or a three-month value the company never
+    re-filed on the basis of its later YTD and annual figures (decision 112), left out of
+    the build. Every filing that
     reports `value` for `concept` over start..end is excluded (a 10-K/A repeats its 10-K);
     the build then falls back to the next path (e.g. FY minus nine months). `reason` quotes
     the filing text that proves it. Shown in the check report and the not-verified list."""

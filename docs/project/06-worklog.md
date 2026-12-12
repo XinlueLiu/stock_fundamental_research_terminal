@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: AAPL dividends quarter_sum, nightly deploy (`v0.6`, `main`)
+
+- Asked (Lue, after the nightly from `main` failed twice on Dec 12): fix the two AAPL
+  `quarter_sum dividends` fails (FY2016 $11,965M vs $12,150M, FY2017 $12,753M vs $12,769M).
+- Found: Apple's FY2017 filings re-file larger dividend payments for FY2016 and the first
+  half of FY2017 (YTD and annual figures only). Three three-month values on the first-filed
+  basis (Q3 and Q4 FY2016, Q2 FY2017) won over the re-filed YTD differences.
+- Done: the three values are in AAPL `fact_exclusions` with the superseding filings; FY2016
+  quarters $2,898 / $2,879 / $3,281 / $3,092M, FY2017 $3,130 / $3,004 / $3,365 / $3,270M (FY2017
+  matches Qualtrim; FY2016 Q1-Q3 differ because Q1-Q2 were never re-filed). Decision 112;
+  `tests/test_aapl_dividends.py` builds the filed facts. `main` fast-forwarded to `v0.6`.
+- Left: GOOGL's seven fails in the same run are the GOOGL task's. Not rerun in CI from here.
 ## 2026-12-12: TSM against Qualtrim (`v0.6`)
 
 - Asked (Lue): did we check TSM (and the others) against Qualtrim; any differences; which

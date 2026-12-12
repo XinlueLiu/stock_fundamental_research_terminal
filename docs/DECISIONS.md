@@ -885,3 +885,14 @@ Each entry: the decision, why, and what would change it.
     (decision 51) already added the trailing yield and is unchanged. Without dividends the
     formulas are exactly the old ones, so NFLX and AMZN do not move.
 
+112. **A three-month value never re-filed on a later basis is left out** (Claude, Dec 12 2026,
+    fixing the nightly deploy at Lue's ask; for Lue's review). Apple's FY2017 filings show
+    larger dividend payments for FY2016 and the first half of FY2017 than first filed
+    ($11,965M -> $12,150M for FY2016), but only as year-to-date and annual figures. The build
+    takes a tagged three-month value before a YTD difference, so the old three-month values
+    sat beside the new YTD and annual ones and `quarter_sum` failed (FY2016 off $185M, FY2017
+    off $16M). `fact_exclusions` (until now only for mis-tags, decision 52's NFLX tax line)
+    also takes such a superseded value, one line at a time, with the filings that superseded
+    it; the quarter then comes from the re-filed YTD values. Where no re-filed figure exists
+    for a quarter (AAPL FY2016 Q1-Q2) the next derived quarter carries the change. Not a
+    company-wide `bases` restatement (decision 99), which would move every metric.

@@ -36,7 +36,47 @@ splits:
 #   debt only); commercial paper ($1,997M at Sep 26, 2026, CommercialPaper) is not in it (05).
 concept_overrides: {}
 
-fact_exclusions: []
+# Dividends paid (PaymentsOfDividends): Apple's FY2017 filings show larger payments for the
+# same periods than first filed (FY2016 $11,965M -> $12,150M in the FY2017 10-K; nine months
+# FY2016 $8,894M -> $9,058M in the Q3 FY2017 10-Q; Q1 FY2017 $3,042M -> $3,130M and the half
+# year $6,030M -> $6,134M in the FY2018 10-Qs). The three-month values below were never
+# re-filed on the new basis, and a tagged three-month value wins over the YTD difference, so
+# each year mixed the two bases (quarter_sum: FY2016 off $185M, FY2017 off $16M). Leaving them
+# out puts every quarter on the later basis, derived from the re-filed YTD values. FY2016 Q1-Q2
+# have no re-filed figure, so FY2016 Q3 (9M $9,058M - H1 $5,777M = $3,281M) carries the first
+# half's change too (decision 112).
+fact_exclusions:
+  - concept: PaymentsOfDividends
+    start: 2016-03-27
+    end: 2016-06-25
+    value: 3117000000
+    accessions: ["0001628280-16-017809 (10-Q Q3 FY2016)", "0001628280-16-020309 (10-K FY2016)"]
+    reason: >-
+      Q3 FY2016 three months as first filed ($3,117M). The Q3 FY2017 10-Q (0000320193-17-000009)
+      re-files nine months FY2016 as $9,058M against $8,894M first filed, and no later filing
+      gives the quarter on that basis; the quarter is 9M minus the half year instead.
+    decided: "Claude, 2026-12-12, fixing the nightly deploy at Lue's ask; for Lue's review"
+  - concept: PaymentsOfDividends
+    start: 2016-06-26
+    end: 2016-09-24
+    value: 3071000000
+    accessions: ["0001628280-16-020309 (10-K FY2016)"]
+    reason: >-
+      Q4 FY2016 three months as first filed ($3,071M). The FY2017 10-K (0000320193-17-000070)
+      re-files FY2016 as $12,150M against $11,965M first filed; Q4 is FY minus 9M on that
+      basis ($12,150M - $9,058M = $3,092M).
+    decided: "Claude, 2026-12-12, fixing the nightly deploy at Lue's ask; for Lue's review"
+  - concept: PaymentsOfDividends
+    start: 2017-01-01
+    end: 2017-04-01
+    value: 2988000000
+    accessions: ["0001628280-17-004790 (10-Q Q2 FY2017)"]
+    reason: >-
+      Q2 FY2017 three months as first filed ($2,988M). The Q2 FY2018 10-Q (0000320193-18-000070)
+      re-files the half year as $6,134M (first filed $6,030M) and the Q1 FY2018 10-Q
+      (0000320193-18-000007) re-files Q1 as $3,130M (first filed $3,042M); Q2 is $6,134M -
+      $3,130M = $3,004M, the basis of Q3, Q4 and the year ($12,769M).
+    decided: "Claude, 2026-12-12, fixing the nightly deploy at Lue's ask; for Lue's review"
 
 bases: {}
 
