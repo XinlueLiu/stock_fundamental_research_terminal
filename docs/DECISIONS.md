@@ -1622,3 +1622,15 @@ Each entry: the decision, why, and what would change it.
     write-up's FX step (-$0.27 for FY2026E) is left out until FX is read from the 10-Qs.
     The base moves from $22.6 to $22.59, so the IRRs are unchanged at $560.72 (2.3% at 22x,
     4.9% at 25x); the FY2031 $28.5 stays the write-up's [L].
+
+184. **verify ties a quarter whose three-month value is excluded to the filings' year-to-date
+    figures** (Claude, Dec 12 2026, fixing SPGI's second Mac run at Lue's ask; for Lue's
+    review). Decision 112 leaves out a three-month value superseded by a later
+    year-to-date basis, so the build's quarter is a year-to-date difference that matches
+    neither the first nor the latest filing's three-month value, and `verify_filing`
+    failed it (SPGI 2019Q2 cost of revenue: $452M first filed, $471M in 2020, ours $459M =
+    the Q2 2019 10-Q's six months $898M less the Q1 10-Q's $439M). Where company.yaml
+    excludes the first filing's three-month value, verify now compares ours with the
+    year-to-date value in that filing less the previous quarter's year-to-date value in the
+    filing that first reported it, read from the archived instances; a mismatch still
+    fails, and the summary counts these quarters on their own. Nothing else is loosened.

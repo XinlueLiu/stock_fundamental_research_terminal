@@ -186,3 +186,87 @@ def test_share_step_at_a_declared_acquisition_is_flagged_not_failed(tmp_path):
     # the same step with no declared acquisition is a failure
     conn.execute("UPDATE periods SET acquisitions = '{}'")
     assert {r.period: r.status for r in split_continuity(conn, "SPGI")}["2022Q1"] == "fail"
+
+
+# ---- verify: the Q2 2019 quarter against the filings' year-to-date figures (decision 184) --
+def _instance(facts: list[tuple[str, str, float]]) -> bytes:
+    """A minimal XBRL instance with CostOfRevenue facts: (start, end, value in $M)."""
+    ctx = "".join(
+        f'<xbrli:context id="c{i}"><xbrli:entity><xbrli:identifier scheme="x">64040'
+        f"</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>{s}</xbrli:startDate>"
+        f"<xbrli:endDate>{e}</xbrli:endDate></xbrli:period></xbrli:context>"
+        for i, (s, e, _) in enumerate(facts)
+    )
+    vals = "".join(
+        f'<us-gaap:CostOfRevenue contextRef="c{i}" unitRef="usd" decimals="-6">{v * 1_000_000:.0f}'
+        "</us-gaap:CostOfRevenue>"
+        for i, (_, _, v) in enumerate(facts)
+    )
+    return (
+        '<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" '
+        'xmlns:us-gaap="http://fasb.org/us-gaap/2019-01-31" '
+        'xmlns:iso4217="http://www.xbrl.org/2003/iso4217">'
+        f'{ctx}<xbrli:unit id="usd"><xbrli:measure>iso4217:USD</xbrli:measure></xbrli:unit>'
+        f"{vals}</xbrli:xbrl>"
+    ).encode()
+
+
+def _tieout(tmp_path, q2_value: float, exclusions):
+    from terminal.checks.verify import filing_tieout
+    from terminal.sec.archive import path_of
+
+    conn = connect(tmp_path / "t.db")
+    filings = {  # accession: (filed, the 2019 10-Q's own CostOfRevenue facts)
+        "0000064040-19-000132": ("2019-05-03", [("2019-01-01", "2019-03-31", 439)]),
+        "0000064040-19-000162": (
+            "2019-08-01",
+            [("2019-04-01", "2019-06-30", 452), ("2019-01-01", "2019-06-30", 898)],
+        ),
+        "0000064040-19-000189": (
+            "2019-10-30",
+            [("2019-07-01", "2019-09-30", 438), ("2019-01-01", "2019-09-30", 1337)],
+        ),
+    }
+    quarters = [
+        ("2019Q1", "2019-01-01", "2019-03-31", 439, "0000064040-19-000132"),
+        ("2019Q2", "2019-04-01", "2019-06-30", q2_value, "0000064040-19-000162"),
+        ("2019Q3", "2019-07-01", "2019-09-30", 438, "0000064040-19-000189"),
+    ]
+    for acc, (filed, facts) in filings.items():
+        p = path_of(tmp_path / "cache", "0000064040", acc, "i.xml")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(_instance(facts))
+        conn.execute(
+            """INSERT INTO archive VALUES ('SPGI',?,'10-Q',?,NULL,'i.xml','xbrl','x',1,'t',1)""",
+            (acc, filed),
+        )
+    for fp, s, e, v, acc in quarters:
+        conn.execute(
+            """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
+               "end", value, unit) VALUES ('SPGI','cost_of_revenue','reported','Q',?,?,?,?,
+               'USD')""",
+            (fp, s, e, v * 1_000_000),
+        )
+        conn.execute(
+            """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end",
+               filing_accn, filed) VALUES ('SPGI',?,'Q',?,?,?,?)""",
+            (fp, s, e, acc, filings[acc][0]),
+        )
+    return filing_tieout(conn, tmp_path / "cache", "SPGI", "0000064040", None, None, exclusions)
+
+
+def test_verify_ties_an_excluded_quarter_to_the_year_to_date_figures(tmp_path):
+    ex = load_company(ROOT / "companies" / "SPGI").config.fact_exclusions
+    rows = _tieout(tmp_path, 459, ex)  # H1 898 less Q1 439
+    assert [r.status for r in rows] == ["pass"]
+    assert "1 whose three-month value company.yaml excludes" in rows[0].detail
+
+
+def test_verify_still_fails_a_quarter_off_the_year_to_date_figures(tmp_path):
+    ex = load_company(ROOT / "companies" / "SPGI").config.fact_exclusions
+    rows = _tieout(tmp_path / "a", 452, ex)  # the excluded value itself is not what we build
+    bad = [r for r in rows if r.period == "2019Q2"]
+    assert bad and bad[0].status == "fail" and bad[0].expected == 459_000_000
+    # with no exclusion the build's 459 does not match the filing's 452
+    rows = _tieout(tmp_path / "b", 459, [])
+    assert any(r.period == "2019Q2" and r.status == "fail" for r in rows)

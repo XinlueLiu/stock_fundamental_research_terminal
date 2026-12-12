@@ -440,6 +440,7 @@ def verification(ctx: Context) -> dict:
             cik,
             lambda d: split_factor(d, splits),
             ctx.company.config.bases,
+            ctx.company.config.fact_exclusions,
         )
     ident = verify.identities(ctx.conn, ctx.ticker)
     rows = []

@@ -556,7 +556,8 @@ Lue reopens them:
     company.yaml comment says how), so 2025 carries accretion like 2026.
   - No Qualtrim crosscheck file yet (needs Lue's Chrome).
 - **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; first Mac run Dec 12:
-  613 pass, 11 fail, 88 flag; the 11 fixed at the source, decisions 154-155):
+  613 pass, 11 fail, 88 flag; the 11 fixed at the source, decisions 154-155; second run
+  625 pass, 2 fail: verify on the Q2 2019 cost-of-revenue quarter, fixed in decision 184):
   - Re-run on Lue's Mac: `terminal run SPGI`, `check SPGI`; expected 0 fails (2022Q1 share
     count now a flag). Then `onboard`, `verify` (no crosscheck file yet), `survey SPGI
     --match Revenue` to confirm the members. The 88 flags are not reviewed yet.

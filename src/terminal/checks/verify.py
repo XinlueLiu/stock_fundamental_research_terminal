@@ -59,7 +59,13 @@ def _quarters(conn, ticker, metric):
 
 
 def filing_tieout(
-    conn: sqlite3.Connection, cache_dir: Path, ticker: str, cik: str, splits=None, bases=None
+    conn: sqlite3.Connection,
+    cache_dir: Path,
+    ticker: str,
+    cik: str,
+    splits=None,
+    bases=None,
+    exclusions=None,
 ) -> list[CheckResult]:
     """Each quarter's value vs the filing that first reported it. Per-share values and share
     counts are on the split-adjusted basis in our store, so a filing's EPS is divided by
@@ -72,7 +78,13 @@ def filing_tieout(
     A later filing is read under the concept the build used as well as the tie-out's own
     (decision 182): when a company moves a line to a new tag and restates the period only
     under it (Intuitive's Q3 2018 10-Q: CostOfGoodsAndServicesSold for Q3 2017, the first
-    filing's CostOfRevenue), the restating filing is the one that holds our number."""
+    filing's CostOfRevenue), the restating filing is the one that holds our number.
+
+    A three-month value that company.yaml `fact_exclusions` leaves out (decision 112: a
+    quarter superseded by a later year-to-date basis) is not what the build used; the
+    quarter is tied instead to the filings' own year-to-date figures, the year-to-date
+    value in this filing less the previous one in the filing that first reported the
+    previous quarter (decision 184)."""
     from terminal.sec.archive import path_of
     from terminal.sec.xbrl import parse_instance, precision
 
@@ -106,10 +118,16 @@ def filing_tieout(
 
     from datetime import date
 
+    excluded = {
+        (e.concept, e.start, e.end, e.value) for e in (exclusions or []) if e.start is not None
+    }
+
     out, flags, n_pass, n_restated, n_skipped, missing = [], [], 0, 0, 0, 0
+    n_ytd = 0
     for metric, (concept, kind) in TIEOUT.items():
         tol = {"rel_tol": REL_TOL, "abs_tol": 0.006 if metric == "eps_diluted" else 0.5}
-        for fp, r in _quarters(conn, ticker, metric).items():
+        qrows = _quarters(conn, ticker, metric)
+        for fp, r in qrows.items():
             acc = r["filing_accn"]
             if acc not in inst:
                 missing += 1
@@ -134,6 +152,33 @@ def filing_tieout(
             want = value_in(acc)
             if want is None:
                 continue  # e.g. Q4 (the 10-K reports the year) or a concept the filing lacks
+            local = concept.split(":", 1)[-1]
+            if kind == "flow" and (local, s, e, want) in excluded:
+                ytd = _ytd_quarter(qrows, fp, concept, e, facts)
+                if ytd is not None and math.isclose(r["value"], ytd[0], **tol):
+                    n_ytd += 1
+                    continue
+                want_detail = (
+                    f"{concept} {fp} three-month value {want:,.4f} is excluded (company.yaml);"
+                    + (
+                        f" the filings' year-to-date figures give {ytd[0]:,.4f} ({ytd[1]})"
+                        if ytd is not None
+                        else " the year-to-date figures are not in the archive"
+                    )
+                    + f"; ours {r['value']:,.4f}"
+                )
+                out.append(
+                    CheckResult(
+                        "verify_filing",
+                        metric,
+                        fp,
+                        ytd[0] if ytd is not None else want,
+                        r["value"],
+                        "fail",
+                        want_detail,
+                    )
+                )
+                continue
             if math.isclose(r["value"], want, **tol):
                 n_pass += 1
                 continue
@@ -184,6 +229,11 @@ def filing_tieout(
             f"; {n_restated} match a later filing that restated or reclassified them "
             "(ours uses the latest numbers)"
         )
+    if n_ytd:
+        detail += (
+            f"; {n_ytd} whose three-month value company.yaml excludes match the filings' "
+            "year-to-date figures"
+        )
     if n_skipped:
         detail += (
             f"; {n_skipped} restated quarters have no three-month value in a filing on "
@@ -197,12 +247,35 @@ def filing_tieout(
             None,
             None,
             None,
-            n_pass + n_restated,
+            n_pass + n_restated + n_ytd,
             "pass" if not out else "fail",
             detail,
         )
     )
     return out + flags
+
+
+def _ytd_quarter(qrows: dict, fp: str, concept: str, end, facts) -> tuple[float, str] | None:
+    """A quarter from the filings' year-to-date figures: the year-to-date value to `end` in
+    the filing that first reported `fp`, less the previous quarter's year-to-date value in
+    the filing that first reported that quarter (for Q2, the Q1 three months). None when a
+    figure is missing."""
+    from datetime import date
+
+    y, q = fp[:4], int(fp[-1])
+    first, prev = qrows.get(f"{y}Q1"), qrows.get(f"{y}Q{q - 1}")
+    if q < 2 or first is None or prev is None:
+        return None
+    fy_start, prev_end = date.fromisoformat(first["start"]), date.fromisoformat(prev["end"])
+    a = facts(qrows[fp]["filing_accn"]).get((concept, fy_start, end))
+    b = facts(prev["filing_accn"]).get((concept, fy_start, prev_end))
+    if a is None or b is None:
+        return None
+    return (
+        a.value - b.value,
+        f"{qrows[fp]['filing_accn']} year to date {a.value:,.0f} less "
+        f"{prev['filing_accn']} {b.value:,.0f}",
+    )
 
 
 def identities(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:

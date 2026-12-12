@@ -43,6 +43,20 @@ lives, what is left.
   CostOfGoodsAndServicesSold counts as a restatement; the summary fail followed from it.
   Test in tests/test_phase6.py.
 - Left (05): rerun `terminal run ISRG && terminal check ISRG && terminal verify ISRG`.
+## 2026-12-12: SPGI verify fix (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the main chat): the second Mac run had 2 fails, both
+  `verify_filing` on 2019Q2 cost of revenue; make verify consistent with decision 112
+  rather than loosening it.
+- Done: `filing_tieout` takes company.yaml `fact_exclusions`; a quarter whose first-filed
+  three-month value is excluded is tied to the filings' year-to-date difference instead
+  (decision 184, CHECKS.md). Two tests in `tests/test_spgi_checks.py` with XBRL instances
+  holding the three 2019 10-Qs' figures: $898M - $439M = $459M passes, the excluded $452M
+  fails.
+- Checked: the figures against the Q1 and Q2 2019 10-Q income statements (earlier today).
+- Not checked: the Mac re-run.
+- Left (05): re-run `terminal run SPGI` and `check SPGI`; the 88 flags.
+
 ## 2026-12-12: QCOM after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run): fix QCOM's two check fails (594 pass, 91 flag).
