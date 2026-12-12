@@ -14,14 +14,16 @@ from terminal.sec.form4 import OPEN_MARKET
 INSIDER_PRICE_TOL = 0.10  # a Form 4 price is the day's weighted average; closes can differ
 
 
-def per_adr(trade: dict, adr_ratio: float | None) -> float:
-    """Shares per quoted unit for a Form 4 line. An ADR issuer's insiders mostly report
-    ordinary shares (TSMC: US$70.14 a share against a $340 ADR, 5 shares each); a line whose
-    security is the depositary share is already per ADR."""
+def comparable(trade: dict, adr_ratio: float | None) -> bool:
+    """Whether a Form 4 price can be held against the quoted close. For a US filer it
+    always can, and so can an ADR issuer's line in the depositary shares. An ADR issuer's
+    insiders mostly report ordinary shares bought on the home exchange (TSMC:
+    Taiwan-listed common, often through the employee stock purchase plan), and the ADR
+    trades at a premium to those that moves by itself (19% on 2026-10-07: NT$2,524 a
+    share x 5 at 31.795 = $397 against a $472 ADR), so an ordinary-share price says
+    nothing about the ADR close."""
     title = (trade.get("security") or "").lower()
-    if not adr_ratio or "depositary" in title or "ads" in title.split() or "adr" in title:
-        return 1.0
-    return adr_ratio
+    return not adr_ratio or "depositary" in title or "ads" in title.split() or "adr" in title
 
 
 def insider_checks(
@@ -61,6 +63,8 @@ def insider_checks(
     if not closes:
         return out
     om = [t for t in trades if t["code"] in OPEN_MARKET and not t["derivative"] and t["price"]]
+    home = [t for t in om if not comparable(t, adr_ratio)]
+    om = [t for t in om if comparable(t, adr_ratio)]
     off = []
     n = 0
     for t in om:
@@ -68,7 +72,7 @@ def insider_checks(
         if c is None:
             continue
         n += 1
-        if abs(t["price_adj"] * per_adr(t, adr_ratio) / c - 1) > INSIDER_PRICE_TOL:
+        if abs(t["price_adj"] / c - 1) > INSIDER_PRICE_TOL:
             off.append((t, c))
     for t, c in off[:20]:
         out.append(
@@ -80,7 +84,7 @@ def insider_checks(
                 t["price_adj"],
                 "flag",
                 f"{t['insider']} {t['accession']}: Form 4 price "
-                f"{t['price_adj']:.2f} x {per_adr(t, adr_ratio):g} vs close {c:.2f} "
+                f"{t['price_adj']:.2f} vs close {c:.2f} "
                 "(split-adjusted)",
             )
         )
@@ -94,7 +98,13 @@ def insider_checks(
                 n,
                 "pass",
                 f"{n} open-market lines within {INSIDER_PRICE_TOL:.0%} of the "
-                "day's split-adjusted close" + (" (per ADR)" if adr_ratio else ""),
+                "day's split-adjusted close"
+                + (
+                    f"; {len(home)} lines in home-market ordinary shares not compared "
+                    "(the ADR trades at a premium to them)"
+                    if home
+                    else ""
+                ),
             )
         )
     return out

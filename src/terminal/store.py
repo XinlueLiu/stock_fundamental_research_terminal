@@ -105,6 +105,10 @@ CREATE TABLE IF NOT EXISTS restatements (
     logged_at      TEXT NOT NULL,
     PRIMARY KEY (ticker, concept, unit, start, "end", latest_accn)
 );
+-- The primary key lets an instant fact (NULL start) in again on every build, as facts did
+-- before facts_uniq; this index is what keeps INSERT OR IGNORE from duplicating it.
+CREATE UNIQUE INDEX IF NOT EXISTS restatements_uniq
+    ON restatements (ticker, concept, unit, IFNULL(start, ''), "end", latest_accn);
 
 CREATE TABLE IF NOT EXISTS checks_log (
     run_id        TEXT NOT NULL,
@@ -253,6 +257,15 @@ def _columns(conn: sqlite3.Connection, table: str) -> list[str]:
 
 
 def _migrate(conn: sqlite3.Connection) -> list[str]:
+    if _columns(conn, "restatements"):
+        # Rows duplicated by builds before restatements_uniq; the unique index can't be
+        # created over them.
+        conn.execute(
+            """DELETE FROM restatements WHERE rowid NOT IN (SELECT MIN(rowid)
+               FROM restatements GROUP BY ticker, concept, unit, IFNULL(start, ''),
+               "end", latest_accn)"""
+        )
+        conn.commit()
     ref = sqlite3.connect(":memory:")
     ref.executescript(SCHEMA)
     dropped = []

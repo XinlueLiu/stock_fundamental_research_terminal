@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM home-market insider lines, restatement rows once (`v0.6`)
+
+- Asked (Lue's Mac run after the 2021-2024 lines: 261 pass, 0 fail, 76 flags, then the
+  flag breakdown): 20 `insider_price` flags, all 2026-10-07, "79.39 x 5 vs close 472.20";
+  45 restatement flags where the build logged 21; 3 `quarter_sum` buybacks.
+- Found: the 2026-10-07 lines are TSMC's employee stock purchase plan buying Taiwan-listed
+  common (Form 4 0001046179-26-000672: NT$2,524.2277 a share at NT$31.795 = $79.39). Times
+  5 that is $397 against a $472 ADR: the ADR's premium to the Taiwan shares (19% that day),
+  not a bad price. The earlier lines passed only because the premium was small then.
+- Done: for an ADR issuer only lines in the depositary shares are held against the close;
+  home-market lines are counted in the pass line as not compared
+  (`checks/breadth_checks.py`, `comparable`). Tests: tests/test_insider_adr.py.
+- Done: the `restatements` table now has a unique index on `IFNULL(start, '')`, like
+  `facts`; connect folds the rows earlier builds duplicated (8 balance-sheet facts x 4 runs
+  on Lue's Mac). Closes the open item from decision 99. Tests:
+  tests/test_restatement_rows.py.
+- Left as expected: sbc and fcf_ex_sbc (untyped), and buybacks for 2021, 2023 and 2025
+  (TSMC bought none, so no quarter carries the line). Expect about 32 flags.
+
 ## 2026-12-12: TSM insider prices per ADR, 2021-2024 lines (`v0.6`)
 
 - Asked (Lue's flag list after the 2025 year was typed): 20 `insider_price` flags, each

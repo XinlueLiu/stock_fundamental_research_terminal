@@ -16,7 +16,9 @@ section.
   original/latest flags (`PERIODIC_FORMS` in `sec/facts.py`); other forms stay in `facts`.
 - **Instant facts have no start date**, and SQLite treats NULLs as distinct in a UNIQUE
   constraint, so a re-run inserted every instant fact again (8,423 duplicate rows on the
-  first try). The unique index now uses `IFNULL(start, '')`.
+  first try). The unique index now uses `IFNULL(start, '')`. The `restatements` table had the
+  same hole until Dec 12 (each run logged the balance-sheet restatements again);
+  `restatements_uniq` closes it.
 - **fy / fp describe the filing, not the period.** Periods come from start and end dates
   only. Fiscal years are the 12-month durations in 10-K filings; the open year starts the
   day after the last fiscal year end. Works for June (MSFT), July (INTU) and 52/53-week

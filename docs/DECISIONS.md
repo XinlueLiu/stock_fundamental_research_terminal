@@ -685,9 +685,9 @@ Each entry: the decision, why, and what would change it.
     39 quarters / 4,608 values / 71 distinct restated facts (73 rows: one NULL-start
     instant fact is duplicated); check 525 pass, 5 fail (the known decumulation $1k
     roundings), 128 flag. With no `bases` block the build is exactly as before (NFLX/MSFT
-    values unchanged). The `restatements` table's primary key still allows duplicate
-    NULL-start rows on every build (pre-existing; see DATA_NOTES); that only inflates the
-    restatement flag count, not values.
+    values unchanged). The `restatements` table's primary key allowed duplicate
+    NULL-start rows on every build; since Dec 12 a unique index on `IFNULL(start, '')`
+    stops that and connect folds the old duplicates (see DATA_NOTES).
     Why keep the first-filed years at all (Lue): the price at the time was paid for the
     whole company, so multiples as first reported are what the market paid, and guidance
     is graded against results as first reported (say-do); they are not used for growth,
@@ -829,6 +829,10 @@ Each entry: the decision, why, and what would change it.
     and cites `fx:SERIES:start..end`; its status becomes `derived`. TSMC's own US$ figures
     are a cross-check, not the source. `adjustments.yaml` amounts for such a company are
     in the filing currency (millions), because owner EPS is derived before translation.
+    Form 4 prices (Dec 12 2026): only lines in the depositary shares are held against
+    the ADR close. Insiders mostly report home-market ordinary shares (TSMC's employee
+    stock purchase plan, Taiwan-listed common), and the ADR's premium to those moves by
+    itself (19% on 2026-10-07), so those lines are counted, not compared.
 
 110. **Quarters typed from the filed statements when the 6-Ks carry no XBRL**
     (Lue, Dec 12 2026, TSM: "Typed file from 2021"). `companies/<T>/filed_quarters.yaml`

@@ -92,9 +92,8 @@ Lue reopens them:
   owner EPS $14.92 (26.8x): the engine has one FY0 for both the IRR and the gate; a forward
   base for the gate would be a new field (Lue's call). Whether time-based revenue holds any Ansys (its growth stays blocked across
   the acquisition until the 10-K says); Q3 FY2026 buyback price (~$735) reflects the $1B
-  ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table needs an
-  `IFNULL(start, '')` key like `facts`, because NULL-start instant rows duplicate on every
-  build (values unaffected; decision 99, DATA_NOTES).
+  ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table's NULL-start
+  duplicates are fixed (Dec 12, `restatements_uniq`).
 - **AMZN** (added Dec 11, from Lue's Oct 29 valuation audit):
   - Entry price re-based to the Dec 11 close, $252.39 (Lue, Dec 11: the audit's numbers are
     often stale; prices are checked). The audit's $227.80 was not a traded price near its
