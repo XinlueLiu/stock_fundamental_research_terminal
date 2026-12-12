@@ -3,9 +3,9 @@
 #
 # Safran SA files nothing with the SEC: its shares trade on Euronext Paris (SAF) and its US
 # ADRs (SAFRY) are an unsponsored-style over-the-counter line, so there is no companyfacts,
-# filing index or archive (decision 120, cik null). Every figure comes from
+# filing index or archive (decision 121, cik null). Every figure comes from
 # filed_quarters.yaml, typed from Safran's own consolidated (IFRS) statements and releases
-# (decision 121). Safran reports half years in full and quarters as revenue only, so the
+# (decision 123). Safran reports half years in full and quarters as revenue only, so the
 # build has Q2 and Q4 flows from the half years and the year, Q1 and Q3 revenue where the
 # releases give IFRS revenue, and no quarterly net income (see 05: half-year support).
 #
@@ -14,12 +14,12 @@
 # DEXUSEU is quoted in US$ per euro, the other way round from DEXTAUS, hence fx_inverted.
 ticker: SAFRY
 name: Safran SA
-cik: null                  # no SEC filings (decision 120)
+cik: null                  # no SEC filings (decision 121)
 fiscal_year_end: "12-31"   # [filed] calendar year (annual report)
 currency: EUR              # [filed] statements in EUR millions
 taxonomy: ifrs-full        # [filed] IFRS as adopted by the EU; typed in ifrs-full concepts
 fx_series: DEXUSEU         # FRED daily noon buying rate, US$ per euro
-fx_inverted: true          # DEXUSEU is US$ per euro (decision 121)
+fx_inverted: true          # DEXUSEU is US$ per euro (decision 123)
 adr_ratio: 0.25            # [cf] one SAFRY ADR = one quarter of an SAF share (Lue's Phases 1-4 report, Nov 9 2026: "÷4"); check against the depositary's notice (05)
 tier: 2                    # [L] Lue, Safran Phases 1-4 report, Nov 9 2026
 correlation_group: aerospace aftermarket   # [L] Lue's report: Safran, GE, HONA
@@ -47,7 +47,7 @@ concept_sums:
 # count. Blank in Q1 and Q3, where Safran states no shares.
 market_cap_shares:
   basis: diluted
-  reason: "no SEC cover page (decision 120); Safran's diluted weighted-average shares from its consolidated statements, e.g. 415,527,491 in H1 2026; 414,333,181 shares outstanding after the Dec 7 2026 cancellation (Safran release, Dec 9 2026)"
+  reason: "no SEC cover page (decision 121); Safran's diluted weighted-average shares from its consolidated statements, e.g. 415,527,491 in H1 2026; 414,333,181 shares outstanding after the Dec 7 2026 cancellation (Safran release, Dec 9 2026)"
 
 kpis: []
 

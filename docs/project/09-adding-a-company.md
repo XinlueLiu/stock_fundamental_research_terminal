@@ -166,7 +166,7 @@ target.
   `comparative_of` entry for any prior-year figure a later report restated. The checks tie
   them to the 20-F years. See companies/TSM.
 
-## 3e. A company with nothing on EDGAR (decision 120)
+## 3e. A company with nothing on EDGAR (decision 121)
 
 - company.yaml `cik: null`. The SEC steps (fetch, filings, archive, tie-out) are skipped;
   `currency` and `fx_series` work as in 3d when the reports are not in US$.
@@ -178,10 +178,10 @@ target.
   and add them up with company.yaml `concept_sums`. See companies/CNSWF.
 - A line that moves between layouts (Constellation's membership liability, inside "debt with
   recourse" until 2025, its own line from 2026): type each layout as printed and give the
-  concept_sum `or_concepts`, the old layout's lines (decision 121).
+  concept_sum `or_concepts`, the old layout's lines (decision 122).
 - Prices: check Tiingo carries the US ticker before promising market figures.
 - A FRED series quoted in US$ per unit (DEXUSEU for the euro): add `fx_inverted: true`
-  (decision 121).
+  (decision 123).
 - A half-year reporter: type each half as `year_to_date` at the half-year end, and any
   quarterly revenue in `three_months`. Quarterly owner EPS stays blank until half years are
   supported (05); one-offs go on the half's last quarter. See companies/SAFRY.

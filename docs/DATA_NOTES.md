@@ -290,7 +290,7 @@ section.
 - Equity to owners is not printed: capital stock + AOCI + retained earnings, within US$2M of
   total equity less non-controlling interests (rounding).
 - The IRGA/TSS membership liability: inside "debt with recourse" in the 2025 and earlier
-  releases, its own line from the 2026 releases (decision 121). Its revaluation is a non-cash
+  releases, its own line from the 2026 releases (decision 122). Its revaluation is a non-cash
   income-statement line every quarter (Q1 2026 a US$76M credit; 2025 a US$440M charge).
 - Cash is "Cash"; restricted cash is a separate line (US$299M at Sep 30, 2025) and is left
   out.

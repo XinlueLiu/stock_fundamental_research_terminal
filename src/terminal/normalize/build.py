@@ -108,7 +108,7 @@ def _concept_groups(parts: ConceptSum) -> list[list[str]]:
 
 
 def _first_full_sum(groups: list[list[V]]) -> V:
-    """The first group of lines that are all filed for the period, added up (decision 121:
+    """The first group of lines that are all filed for the period, added up (decision 122:
     `or_concepts` is the same total in an earlier presentation). Blank, with the first
     group's reason, when no group is complete."""
     sums = [_sum_parts(g) for g in groups]

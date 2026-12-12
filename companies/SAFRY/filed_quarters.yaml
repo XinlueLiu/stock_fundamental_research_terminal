@@ -13,7 +13,7 @@
 # Units as printed: EUR millions (`scale: 1000000`), EPS in euros, shares in millions
 # (typed from the exact share counts in the statements, to the share). Outflows (capex,
 # dividends, treasury shares) are positive amounts. `intangible_purchases` is two lines of
-# the investing section, intangible assets plus capitalised R&D (decision 121), so capex
+# the investing section, intangible assets plus capitalised R&D (decision 123), so capex
 # (company.yaml concept_sums) and free cash flow are Safran's own definition. `treasury_purchase`
 # is Safran's net line, purchases less sales of treasury shares.
 # Borrowings: current = short_term_loans, non-current = lt_bank_loans (Safran prints

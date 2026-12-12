@@ -49,8 +49,8 @@ lives, what is left.
 
 - Asked (Lue, Dec 12): "based on our framework, add the attached stocks respectively", with
   the CNSWF management score; then "lets try others?".
-- Done: decision 120 (`cik: null`: no SEC steps; figures typed from the company's own
-  releases as `QR` / `AR`; equity and debt lines added with concept_sums) and decision 121
+- Done: decision 121 (`cik: null`: no SEC steps; figures typed from the company's own
+  releases as `QR` / `AR`; equity and debt lines added with concept_sums) and decision 122
   (`or_concepts`: a total printed in two layouts, for the membership liability that left
   "debt with recourse" in 2026). `companies/CNSWF/`: company.yaml, filed_quarters.yaml
   (2024Q1-2026Q3 from eight releases, with the restated Q1 2025 and revised Dec 31 balances
@@ -113,9 +113,9 @@ lives, what is left.
 
 - Asked (Lue, Dec 12): add the companies from the attached Phases 1-4 reports; Safran's is
   the Nov 9 report.
-- Done: on top of the no-SEC-filer path (decision 120, Constellation's commit), the euro
+- Done: on top of the no-SEC-filer path (decision 121, Constellation's commit), the euro
   series the other way round (`fx_inverted`, FRED DEXUSEU) and two typed cash flow lines
-  (decision 121). `companies/SAFRY`: company.yaml (cik null, EUR, 1 ADR = 1/4 share,
+  (decision 123). `companies/SAFRY`: company.yaml (cik null, EUR, 1 ADR = 1/4 share,
   capex = PP&E + intangibles + capitalised R&D, market cap from diluted shares),
   filed_quarters.yaml (FY2024, FY2025, H1 2025, H1 2026, Q3 2026 revenue, from Safran's
   statements and releases), adjustments.yaml (hedge accounting, Sagem-Snecma and PPA

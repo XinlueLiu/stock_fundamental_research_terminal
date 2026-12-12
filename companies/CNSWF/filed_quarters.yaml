@@ -1,4 +1,4 @@
-# Constellation Software's figures (decision 120). Constellation is listed on the TSX, reports
+# Constellation Software's figures (decision 121). Constellation is listed on the TSX, reports
 # under IFRS in US$ and files on SEDAR+, not EDGAR, so nothing comes from SEC: every figure here
 # is typed from the company's own quarterly and annual results releases (the statements in the
 # release are the ones filed on SEDAR+). `form: QR` for quarters, `AR` for the years.
@@ -18,7 +18,7 @@
 #   and earlier releases count it inside "debt with recourse to Constellation" (the FY2025
 #   release shows both for Dec 31, 2024: 303 = 303 + 0 current, 1,855 = 389 + 1,466
 #   non-current). Each layout is typed as printed and company.yaml adds either one up to the
-#   same total (decision 121).
+#   same total (decision 122).
 # - diluted_shares: 21,191,530 in every period. Constellation prints one figure for basic and
 #   diluted EPS, and the count has not changed for years: its Q3 2021 financial statements
 #   (notes 12 and 14) give 21,191,530 shares outstanding and weighted for every period shown,

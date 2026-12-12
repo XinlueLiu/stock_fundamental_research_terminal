@@ -233,7 +233,7 @@ def build(ticker: str):
 
 
 def _sec_cik(ctx) -> str:
-    """The CIK of an SEC filer; a company with none (decision 120) has no archive to read."""
+    """The CIK of an SEC filer; a company with none (decision 121) has no archive to read."""
     cik = ctx.company.config.cik
     if cik is None:
         typer.echo(

@@ -34,7 +34,7 @@ def open_context(paths: Paths, ticker: str) -> Context:
 
 def fetch(ctx: Context, refresh: bool = False, client: SecClient | None = None) -> dict:
     if not ctx.company.config.sec_filer:
-        # Nothing on EDGAR (decision 120): the facts are the typed ones `build` loads.
+        # Nothing on EDGAR (decision 121): the facts are the typed ones `build` loads.
         out = {"seen": 0, "new": 0, "total": 0, "network_calls": 0, "cache_hits": 0}
         out["note"] = "no SEC filer: figures come from filed_quarters.yaml"
     else:
@@ -115,7 +115,7 @@ def _translated(ctx: Context, result):
             f"{ctx.ticker} reports in {cfg.currency}: no {cfg.fx_series} rates stored; "
             f"run `terminal fetch {ctx.ticker}` first"
         )
-    if cfg.fx_inverted:  # quoted US$ per unit (DEXUSEU; decision 121): units per US$
+    if cfg.fx_inverted:  # quoted US$ per unit (DEXUSEU; decision 123): units per US$
         rows = [(d, 1 / v) for d, v in rows if v]
     return translate(result, Rates.of(cfg.fx_series, rows), cfg.currency, cfg.adr_ratio)
 
@@ -293,7 +293,7 @@ def technicals_view(ctx: Context, today: date | None = None) -> dict | None:
     )
 
 
-# What the SEC steps return for a company with nothing on EDGAR (decision 120).
+# What the SEC steps return for a company with nothing on EDGAR (decision 121).
 _NO_SEC = {"network_calls": 0, "cache_hits": 0, "note": "no SEC filer: skipped"}
 
 
@@ -402,7 +402,7 @@ def verification(ctx: Context) -> dict:
 
     cik = ctx.company.config.cik
     splits = ctx.company.config.splits
-    tie = []  # no SEC filer (decision 120): typed figures are tied out by their own tests
+    tie = []  # no SEC filer (decision 121): typed figures are tied out by their own tests
     if ctx.company.config.sec_filer:
         tie = verify.filing_tieout(
             ctx.conn,

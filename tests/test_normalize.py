@@ -177,7 +177,7 @@ def test_concept_sums_add_lines_and_blank_when_a_part_is_missing(tmp_path):
 
 
 def test_concept_sums_fall_back_to_an_earlier_presentation(tmp_path):
-    # Constellation (decision 121): the membership liability is its own line in the later
+    # Constellation (decision 122): the membership liability is its own line in the later
     # reports and inside "debt with recourse" in the earlier ones.
     doc = facts()
     a, b, combined = "LineA", "LineB", "LineAInclB"

@@ -1,4 +1,4 @@
-"""A company with nothing on EDGAR (decision 120): `cik: null`, every figure typed in
+"""A company with nothing on EDGAR (decision 121): `cik: null`, every figure typed in
 filed_quarters.yaml from its own reports (QR quarters, AR years). The SEC steps make no
 network call, and the typed figures build like TSMC's."""
 

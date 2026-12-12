@@ -52,26 +52,26 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "amortization": ("AdjustmentsForAmortisationExpense", "money"),
     "capex": ("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "money"),
     # Purchases of intangible assets, capitalised development included where the report
-    # prints it as its own line (Safran; decision 121): concept_sums adds it to PP&E for capex.
+    # prints it as its own line (Safran; decision 123): concept_sums adds it to PP&E for capex.
     "intangible_purchases": ("PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities", "money"),
-    # Depreciation and amortisation as one line (Safran's cash flow statement; decision 121).
+    # Depreciation and amortisation as one line (Safran's cash flow statement; decision 123).
     "depreciation_amortization": ("AdjustmentsForDepreciationAndAmortisationExpense", "money"),
     "dividends_paid": ("DividendsPaidClassifiedAsFinancingActivities", "money"),
     "treasury_purchase": ("PaymentsToAcquireOrRedeemEntitysShares", "money"),
     # Equity lines, for a company that prints no "attributable to owners" total (Constellation;
-    # decision 120): company.yaml concept_sums adds them up for stockholders_equity.
+    # decision 121): company.yaml concept_sums adds them up for stockholders_equity.
     "issued_capital": ("IssuedCapital", "money"),
     "aoci": ("AccumulatedOtherComprehensiveIncome", "money"),
     "retained_earnings": ("RetainedEarnings", "money"),
     # Constellation's four printed debt lines (no ifrs-full element splits debt by recourse;
-    # these names stand in for the company's own lines, decision 120). concept_sums adds them
+    # these names stand in for the company's own lines, decision 121). concept_sums adds them
     # up for short_term_debt and long_term_debt.
     "debt_with_recourse_current": ("CurrentDebtWithRecourse", "money"),
     "debt_without_recourse_current": ("CurrentDebtWithoutRecourse", "money"),
     "debt_with_recourse_noncurrent": ("NoncurrentDebtWithRecourse", "money"),
     "debt_without_recourse_noncurrent": ("NoncurrentDebtWithoutRecourse", "money"),
     # The IRGA/TSS membership liability: its own line from the 2026 reports, inside "debt with
-    # recourse" in the 2025 and earlier reports (decision 121). concept_sums adds it to the
+    # recourse" in the 2025 and earlier reports (decision 122). concept_sums adds it to the
     # debt lines so the totals mean the same thing in both presentations.
     "irga_liability_current": ("CurrentIrgaTssMembershipLiability", "money"),
     "irga_liability_noncurrent": ("NoncurrentIrgaTssMembershipLiability", "money"),

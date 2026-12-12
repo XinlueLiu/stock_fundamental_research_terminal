@@ -69,7 +69,7 @@ class ConceptSum(BaseModel):
 
     concepts: list[str]
     reason: str
-    # The same total as an earlier presentation printed it (decision 121): used for a period
+    # The same total as an earlier presentation printed it (decision 122): used for a period
     # where a part of `concepts` is missing and every part of these is filed.
     or_concepts: list[str] = Field(default_factory=list)
 
@@ -131,7 +131,7 @@ class Bases(BaseModel):
 class CompanyConfig(BaseModel):
     ticker: str
     name: str
-    # None: no SEC filer at all (Constellation, on SEDAR+; decision 120). Every period then
+    # None: no SEC filer at all (Constellation, on SEDAR+; decision 121). Every period then
     # comes from filed_quarters.yaml, and the SEC steps (companyfacts, filing index, archive,
     # tie-out) are skipped.
     cik: str | None
@@ -143,7 +143,7 @@ class CompanyConfig(BaseModel):
     # per-share figures are per ADR: `adr_ratio` ordinary shares make one ADR.
     fx_series: str | None = None
     # True when the series is quoted the other way, US$ per unit of `currency` (FRED DEXUSEU,
-    # US$ per euro; Safran, decision 121): translation uses its reciprocal.
+    # US$ per euro; Safran, decision 123): translation uses its reciprocal.
     fx_inverted: bool = False
     adr_ratio: float | None = None
     tier: int | None = None

@@ -313,8 +313,8 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   Operations charts (revenue mix, US vs OUS, procedures, placements, installed base, cash
   conversion, buybacks, EPS). Not run yet (05).
 - **CNSWF (Dec 12, `v0.6`, cloud)**: the terminal takes a company with nothing on EDGAR
-  (decision 120: `cik: null`, every figure typed from the company's own releases) and a debt
-  line that moves between layouts (decision 121). Constellation Software: company.yaml
+  (decision 121: `cik: null`, every figure typed from the company's own releases) and a debt
+  line that moves between layouts (decision 122). Constellation Software: company.yaml
   (tier 1, from 2024), 2024Q1-2026Q3 typed from eight results releases, revenue by type,
   FCFA2S, the membership-liability charge, acquisitions and organic growth in
   manual_kpis.yaml. No scenarios: Lue's research so far is the management score only, with no

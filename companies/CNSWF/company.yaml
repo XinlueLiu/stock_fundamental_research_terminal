@@ -3,12 +3,12 @@
 #
 # Constellation Software Inc. is listed on the Toronto Stock Exchange (CSU); CNSWF is its US
 # over-the-counter line, one share for one share. It reports under IFRS in US$ and files on
-# SEDAR+, not EDGAR (decision 120): `cik` is null, and every figure is typed in
+# SEDAR+, not EDGAR (decision 121): `cik` is null, and every figure is typed in
 # filed_quarters.yaml from Constellation's own quarterly and annual results releases.
 # Prices: Tiingo's CNSWF series (US$, OTC); check on the Mac that Tiingo covers it (05).
 ticker: CNSWF
 name: Constellation Software Inc.
-cik: null                  # not an SEC filer (SEDAR+ only; decision 120)
+cik: null                  # not an SEC filer (SEDAR+ only; decision 121)
 fiscal_year_end: "12-31"   # [filed] calendar year (annual results releases)
 currency: USD              # [filed] the statements are in US$ millions
 taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; no XBRL, the typed lines use ifrs-full names
@@ -34,13 +34,13 @@ rounding_tolerances:
     reason: "filed in whole millions: e.g. equity lines Sep 30, 2026 add to 4,307 against 4,308 printed (Q3 2026 release) [filed]"
 
 concept_sums:
-  # Equity to owners is not printed (decision 120).
+  # Equity to owners is not printed (decision 121).
   stockholders_equity:
     concepts: ["IssuedCapital", "AccumulatedOtherComprehensiveIncome", "RetainedEarnings"]
     reason: "capital stock + accumulated other comprehensive income + retained earnings; Sep 30, 2026: 99 + 72 + 4,136 = 4,307 against total equity 5,080 less non-controlling interests 772 = 4,308 (Q3 2026 release, US$M; the release rounds each line)"
   # Debt: the four printed debt lines plus the IRGA/TSS membership liability, which the 2026
   # releases print on its own and the 2025 and earlier releases count inside "debt with
-  # recourse" (decision 121). The liability is Constellation's obligation to buy back the
+  # recourse" (decision 122). The liability is Constellation's obligation to buy back the
   # IRGA/TSS minority holders' interests, carried at fair value.
   short_term_debt:
     concepts: ["CurrentDebtWithRecourse", "CurrentIrgaTssMembershipLiability", "CurrentDebtWithoutRecourse"]

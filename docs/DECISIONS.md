@@ -1023,7 +1023,7 @@ Each entry: the decision, why, and what would change it.
     line (±$4M a quarter, mostly the partner's share of the kept LTIP and SBC) is not taken.
     tests/test_isrg.py rebuilds each year's non-GAAP net income from the file. Filed to $0.1M,
     so `rounding_tolerances` default `unit_usd: 100000` (decision 119).
-120. **A company with nothing on EDGAR: `cik: null`, every figure typed (Constellation)**
+121. **A company with nothing on EDGAR: `cik: null`, every figure typed (Constellation)**
     (Claude, Dec 12 2026, adding CNSWF at Lue's ask; for Lue's review). Constellation
     Software files on SEDAR+ only (TSX: CSU; the US ticker CNSWF trades over the counter),
     so there is no companyfacts, filing index or archive. company.yaml `cik` may now be
@@ -1042,7 +1042,7 @@ Each entry: the decision, why, and what would change it.
     elements. Companies with a CIK are unchanged. Tencent (HKEX) and Safran (Euronext) can
     use the same path.
 
-121. **A line that moves between layouts: `or_concepts` in concept_sums (Constellation's
+122. **A line that moves between layouts: `or_concepts` in concept_sums (Constellation's
     membership liability)** (Claude, Dec 12 2026, adding CNSWF at Lue's ask; for Lue's
     review). Constellation's 2026 releases print the IRGA/TSS membership liability (its
     obligation to buy out the minority holders of IRGA and Topicus/TSS, at fair value) on
@@ -1055,9 +1055,9 @@ Each entry: the decision, why, and what would change it.
     counted as debt in both, as Constellation itself did until 2026, so net debt and debt
     ratios mean the same thing across the change. Nothing is split or estimated for the
     quarters printed only in the old layout. Companies without `or_concepts` are unchanged.
-121. **A currency series quoted the other way, and Safran's half years** (Claude, Dec 12
+123. **A currency series quoted the other way, and Safran's half years** (Claude, Dec 12
     2026, adding SAFRY at Lue's ask; for Lue's review). Safran (Euronext Paris SAF, ADR
-    SAFRY, a quarter of a share) files nothing with the SEC and uses decision 120's path.
+    SAFRY, a quarter of a share) files nothing with the SEC and uses decision 121's path.
     Two additions. First, FRED's euro rate DEXUSEU is US$ per euro, the reverse of DEXTAUS,
     so company.yaml `fx_inverted: true` makes the translation use each day's reciprocal
     (it needs `fx_series`). Second, typed.py gained `intangible_purchases` (intangible
