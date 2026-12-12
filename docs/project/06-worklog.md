@@ -151,6 +151,19 @@ lives, what is left.
 - Left (05): run on Lue's Mac; the chart list waits for Lue's OK; the exit multiple; the
   older one-offs; thesis-breakers.
 
+## 2026-12-12: MA Operations charts (`v0.6`, cloud)
+
+- Asked (Lue, "yes ok build them", after the full run on the Mac: MA 0 fails).
+- Done: `companies/MA/kpis.yaml`, eight charts: payment network vs services (XBRL members
+  read in the Q3 2026 10-Q), payment network assessments (10-Q MD&A table, Q1-Q3), rebates
+  and incentives growth, net revenue vs GDV, the three volume drivers (release text),
+  cash conversion with the report's 90% line, buybacks / dividends / debt, reported vs
+  adjusted EPS. Text patterns written from release sentences of nine quarters 2016-2026,
+  tested in tests/test_ma_text.py. textkpis: "decline" now reads as negative (MA 2021:
+  "Cross-border volume decline of 17%").
+- Left (05): run `archive` / `run MA` and check with `survey` and `textscan`; fourth-quarter
+  assessments.
+
 ## 2026-12-12: MA added (`v0.6`, cloud)
 
 - Asked (Lue, "based on our framework, add the attached stocks respectively", with the

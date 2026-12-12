@@ -1,0 +1,199 @@
+# Operating metrics for Mastercard, from its 10-Q / 10-K XBRL and the text of its filings.
+# Fields as in docs/examples/kpis.yaml.
+#
+# The eight Operations charts Lue approved on Dec 12, 2026 ("yes ok build them"). Written in
+# the cloud, where the archive cannot be fetched, so nothing here has been run yet. Read in
+# the filings (Dec 12):
+# - Revenue by category: the Q3 2026 10-Q (0001141391-26-000124) tags net revenue with
+#   srt:ProductOrServiceAxis = ma:PaymentNetworkMember / ma:ValueAddedServicesAndSolutionsMember
+#   (revenue note, $5,749M / $4,058M). MA has reported these two categories since 2023 (with
+#   2022 recast); the first quarter the archive holds is to confirm with
+#   `uv run terminal survey MA --match PaymentNetwork`.
+# - Payment network assessments ($M): only in the 10-Q MD&A table ("The following table
+#   provides a summary of our key metrics related to the payment network"), not in XBRL.
+#   The 10-K gives the year, so fourth quarters are blank (05). Names since 2023
+#   (domestic, cross-border, transaction processing, other network assessments).
+# - Growth of gross dollar volume (GDV), cross-border volume, switched transactions and
+#   rebates and incentives: only in the earnings releases (8-K Ex. 99.1). Wording read in the
+#   releases for 2016Q2, 2017Q3, 2018Q2, 2019Q3, 2020Q2, 2021Q1, 2022Q3, 2023Q1 and 2026Q3;
+#   every pattern below is tested against those sentences (tests/test_ma_text.py). Test them
+#   on every release with `uv run terminal textscan MA '<pattern>'`.
+# Reference line: the report's thesis-breaker "OCF < 90% of net income for a full year".
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  payment_network_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "ma:PaymentNetworkMember"}
+  vas_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "ma:ValueAddedServicesAndSolutionsMember"}
+
+derived: {}
+
+# The first match in a document wins, so each pattern reads the quarter's sentence, which
+# comes before the year-to-date one. Sentences read (Dec 12):
+#   2016-2020: "Second-quarter gross dollar volume up 11% ..." (highlights); "An increase in
+#   cross-border volumes of 10%"; "A decrease in cross-border volume of 45%" (Q2 2020);
+#   "An increase in switched transactions of 17%"; "A decrease in rebates and incentives of
+#   10%" (Q2 2020; 2016-2019 give no rate).
+#   2021-2022: "Cross-border volume decline of 17%" / "growth of 44%"; "Switched transactions
+#   growth of 9%"; "Rebates and incentives growth of 6%" / "(contra-revenue) increase of 20%".
+#   2023-2026: "Payment network net revenue increased 11%"; "Payment network rebates and
+#   incentives increased 18%"; "Value-added services and solutions net revenue increased 19%".
+text_metrics:
+  - id: gdv_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    patterns:
+      - '[Qq]uarter gross dollar volume (?P<dir>up|down) ?(?P<gdv_growth>\d+(?:\.\d+)?) ?%'
+      - '(?P<gdv_growth>\d+(?:\.\d+)?) ?% (?P<dir>increase|decrease) in gross dollar volume, on a local currency basis'
+      - 'Gross dollar volume (?P<dir>growth|decline) of ?(?P<gdv_growth>\d+(?:\.\d+)?) ?%'
+  - id: crossborder_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    patterns:
+      - '(?P<dir>[Ii]ncrease|[Dd]ecrease) in cross-border volumes? of ?(?P<crossborder_growth>\d+(?:\.\d+)?) ?%'
+      - 'Cross-border volume (?P<dir>growth|decline) of ?(?P<crossborder_growth>\d+(?:\.\d+)?) ?%'
+  - id: switched_growth
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2017Q1                 # 2016 releases give processed transactions, another measure
+    patterns:
+      - '(?P<dir>[Ii]ncrease|[Dd]ecrease) in switched transactions of ?(?P<switched_growth>\d+(?:\.\d+)?) ?%'
+      - 'Switched transactions (?P<dir>growth|decline) of ?(?P<switched_growth>\d+(?:\.\d+)?) ?%'
+  - id: rebates_growth          # all rebates and incentives, as reported; to 2022
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    last: 2022Q4
+    patterns:
+      - '(?P<dir>[Ii]ncrease|[Dd]ecrease) in rebates and incentives of ?(?P<rebates_growth>\d+(?:\.\d+)?) ?%'
+      - 'Rebates and incentives (?:\(contra-revenue\) )?(?P<dir>growth|increase|decline|decrease) of ?(?P<rebates_growth>\d+(?:\.\d+)?) ?%'
+  - id: pn_rebates_growth       # payment network rebates and incentives, as reported; from 2023
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2023Q1
+    patterns:
+      - 'Payment network rebates and incentives (?P<dir>increased|decreased) ?(?P<pn_rebates_growth>\d+(?:\.\d+)?) ?%'
+  - id: pn_growth               # payment network net revenue, as reported; from 2023
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2023Q1
+    patterns:
+      - 'Payment network net revenue (?P<dir>increased|decreased) ?(?P<pn_growth>\d+(?:\.\d+)?) ?%'
+  - id: assessments             # $ millions, 10-Q MD&A table, three-month column first
+    docs: primary
+    forms: ["10-Q"]
+    first: 2023Q1
+    patterns:
+      - 'Domestic assessments \$ ?(?P<domestic_assessments>[\d,]+) .{0,120}?Cross-border assessments \$? ?(?P<crossborder_assessments>[\d,]+) .{0,120}?Transaction processing assessments \$? ?(?P<processing_assessments>[\d,]+) .{0,120}?Other network assessments \$? ?(?P<other_assessments>[\d,]+)'
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: revenue_mix
+    title: Payment network vs services
+    sub: "Payment network and value-added services revenue (bars, stacked); services as a share of net revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:payment_network_revenue, name: Payment network, kind: bar, color: accent}
+      - {series: kpi:vas_revenue, name: Value-added services and solutions, kind: bar, color: orange}
+      - {ratio: [kpi:vas_revenue, core:revenue], scale: 100, name: Services share, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Mastercard's two businesses: the card network, which earns fees on volume and transactions after rebates to banks and merchants, and services (cyber and fraud tools, data and consulting, open banking), which grow faster. The report's base case leans on services growing in the high teens."
+      how: ["Net revenue by category as filed in the 10-Q / 10-K revenue note (XBRL); fourth quarters = year − nine months.", "Services share = value-added services and solutions revenue ÷ net revenue."]
+  - id: assessments
+    title: Payment network assessments
+    sub: "Domestic, cross-border, transaction processing and other network assessments, before rebates (bars, stacked); fourth quarters not filed."
+    y: {div: 1.0e+3, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: text:domestic_assessments, name: Domestic, kind: bar, color: accent}
+      - {series: text:crossborder_assessments, name: Cross-border, kind: bar, color: orange}
+      - {series: text:processing_assessments, name: Transaction processing, kind: bar, color: teal}
+      - {series: text:other_assessments, name: Other network, kind: bar, color: grey}
+    explain:
+      text: "Where the network's fees come from. Cross-border, the most profitable, depends on travel and online shopping abroad. These are gross amounts: rebates and incentives paid to banks and merchants come off before payment network net revenue."
+      how: ["The 10-Q MD&A table of payment network key metrics, three-month column, $ millions (not in XBRL), from 2023 under these names.", "The 10-K gives only the year, so fourth quarters are blank."]
+  - id: rebates
+    title: Rebates and incentives
+    sub: "Growth of rebates and incentives and of net revenue vs a year earlier, as reported."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: text:rebates_growth, name: Rebates and incentives (to 2022), kind: line, color: red}
+      - {series: text:pn_rebates_growth, name: Payment network rebates and incentives (from 2023), kind: line, color: red, dash: dot}
+      - {series: text:pn_growth, name: Payment network net revenue, kind: line, color: accent}
+      - {series: core:revenue, transform: yoy, name: Net revenue, kind: line, color: grey}
+    explain:
+      text: "What Mastercard pays banks and merchants to win and keep their cards. The report's thesis-breaker: rebates growing more than 5 points faster than gross revenue while the net take rate falls."
+      how: ["Rebates and incentives growth as stated in each earnings release (as reported, not currency-neutral); releases before 2020 give no rate. From 2023 the release states payment network rebates only, so it is a second line.", "Net revenue growth from the filed net revenue; payment network growth as stated in the release."]
+  - id: revenue_vs_gdv
+    title: Net revenue vs volume
+    sub: "Net revenue growth (as reported) and gross dollar volume growth (local currency), vs a year earlier."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:revenue, transform: yoy, name: Net revenue, kind: line, color: accent}
+      - {series: text:gdv_growth, name: Gross dollar volume, kind: line, color: grey}
+    explain:
+      text: "The report's first thesis-breaker: net revenue growing no faster than volume for two quarters would mean pricing and services no longer add to growth."
+      how: ["Net revenue growth from the filed net revenue (in US dollars, so currency moves show).", "GDV growth on a local currency basis, as stated in each earnings release."]
+  - id: key_drivers
+    title: Volume, cross-border and transactions
+    sub: "Gross dollar volume and cross-border volume (local currency) and switched transactions, growth vs a year earlier."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: text:gdv_growth, name: Gross dollar volume, kind: line, color: accent}
+      - {series: text:crossborder_growth, name: Cross-border volume, kind: line, color: orange}
+      - {series: text:switched_growth, name: Switched transactions, kind: line, color: teal}
+    explain:
+      text: "The volume drivers behind the network's fees. Cross-border fell by up to 45% in 2020 and rebounded in 2021-2022; the report watches it ex-travel."
+      how: ["As stated in each earnings release (8-K Ex. 99.1): GDV and cross-border volume on a local currency basis; switched transactions from 2017 (2016 releases give processed transactions)."]
+  - id: cash_conversion
+    title: Cash conversion
+    sub: "Operating cash flow and net income (bars); operating cash flow ÷ net income (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 90, axis: y2, color: red}]
+    traces:
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: bar, color: accent}
+      - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
+      - {ratio: [core:operating_cash_flow, core:net_income], scale: 100, name: Cash conversion, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Whether earnings turn into cash. Nine months of 2026 fell short (operating cash flow $11.9B vs net income $12.9B) on incentive payments, litigation settlements and settlement timing. The red line is the report's thesis-breaker, 90% for a full year; single quarters swing with settlement timing."
+      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income."]
+  - id: capital_return
+    title: Buybacks, dividends and debt
+    sub: "Buybacks and dividends paid (bars, stacked) and operating cash flow (line); total debt (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends, kind: bar, color: grey}
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: line, color: teal}
+      - {series: core:total_debt, name: Total debt, kind: line, color: red, axis: y2}
+    explain:
+      text: "Whether capital returns are paid from cash flow or from new debt. In nine months of 2026 buybacks and dividends ($14.2B) exceeded operating cash flow ($11.9B)."
+      how: ["Repurchases of common stock and dividends paid from the financing section; operating cash flow as filed.", "Total debt = short-term + long-term debt at each quarter end."]
+  - id: eps
+    title: Reported vs adjusted EPS
+    sub: "Diluted EPS as reported and owner EPS (Mastercard's adjusted EPS)."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
+      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "The gap is litigation, equity-investment marks, restructuring and tax items, which Mastercard excludes from its adjusted EPS. Litigation recurs (28 of 43 quarters since 2016), so the gap is rarely zero (decision 115)."
+      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml (each quarter's release reconciliation)."]
+
+glossary: {}

@@ -5,12 +5,12 @@ every value is stored with the sentence it came from and the filing, so it can b
 
 A text metric reads one kind of archived document (exhibit99: the earnings release; primary:
 the 10-Q / 10-K) with one or more patterns, the first that matches wins. Named groups give
-the values (group name = metric id); a group `dir` holding "decreased" / "declined" / "down"
-/ "losses" makes every number of the match negative; a group `<id>_unit` holding "million"
-or "billion" scales that value. A value written as a table cell reads as a table does:
-"(14)" is -14 and a dash ("—") is zero (Alphabet's paid-clicks table). The period: a 10-Q's
-report date is its quarter end; a 10-K speaks for the fiscal year (period <FY>FY); an
-earnings release speaks for the quarter that ended last before it was filed."""
+the values (group name = metric id); a group `dir` holding "decreased" / "declined" /
+"decline" / "down" / "losses" makes every number of the match negative; a group `<id>_unit`
+holding "million" or "billion" scales that value. A value written as a table cell reads as a
+table does: "(14)" is -14 and a dash ("—") is zero (Alphabet's paid-clicks table). The
+period: a 10-Q's report date is its quarter end; a 10-K speaks for the fiscal year (period
+<FY>FY); an earnings release speaks for the quarter that ended last before it was filed."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from terminal.sec.filings import html_text
 
-NEGATIVE = {"decreased", "declined", "down", "losses", "decrease", "loss"}
+NEGATIVE = {"decreased", "declined", "down", "losses", "decrease", "loss", "decline"}
 SCALE = {"million": 1e6, "billion": 1e9}
 DASHES = {"—", "–", "-"}  # a table's way of writing zero
 

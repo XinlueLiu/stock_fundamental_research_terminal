@@ -276,8 +276,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
 - **MA (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 1, from
   2016), MA's own adjusted-EPS items as one-offs for every quarter 2016-2026 (litigation,
   equity-investment marks, restructuring, tax; decision 115), the report's three cases at
-  25x from the Dec 11 close $661.33, Qualtrim readings. Not yet run: `terminal add / run /
-  onboard MA` on Lue's Mac; Operations charts wait for Lue's OK (05).
+  25x from the Dec 11 close $661.33, Qualtrim readings. Run on Lue's Mac (0 fails). Eight
+  Operations charts (kpis.yaml: two XBRL revenue categories, release and 10-Q text figures),
+  Dec 12, not yet run.
 - **BN (Dec 12, `v0.6`, cloud)**: the terminal reads a 40-F filer like a 20-F filer
   (decision 116); BN is valued on distributable earnings typed from its releases
   (manual_kpis.yaml, 2025Q1-2026Q3), base owner EPS $2.67 TTM, the report's base and
