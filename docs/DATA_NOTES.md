@@ -351,6 +351,19 @@ section.
   per quarter except Q2 FY2025 (adjusted EBITDA only), so Q4 FY2025 is derived from the year.
 - Capex is gross purchases of property, plant and equipment; ROAD also sells used equipment
   (proceeds not netted), so FCF here is lower than a net-capex FCF.
+- Pretax income is the tagged "income before taxes and earnings from investment in joint
+  venture" plus the JV earnings, the base of ROAD's stated effective rate (decision 138):
+  Oct-Dec 2018 $1,651K / ($6,499K + $306K) = 24.3% stated. The JV earnings are tagged in
+  every period ($1.3M FY2019, then near zero from FY2021); the inclusive concept is tagged
+  only for quarters Oct 2021 to Jun 2024 and fills the sum's gaps (no JV quarter for
+  Oct-Dec 2022, no pretax-line quarters in FY2023). Jul-Sep 2023 may stay blank.
+- Depreciation (us-gaap:Depreciation) is filed in tenths of a million, everything else in
+  thousands: Apr-Jun 2019 is tagged $7.8M, nine months less six months is $7.9M.
+  rounding_tolerances.depreciation unit_usd $0.1M (decision 119).
+- Release exhibits: ROAD's own filings name the release "exhibit991_earnings....htm"
+  (2021-2026); earlier and some later 8-Ks were filed by a print house ("d...dex991.htm").
+  Both are archived now (decision 139). Backlog wording is the same in 2021 ("Project
+  backlog was $966.2 million at September 30, 2021", 8-K 0001718227-21-000105) as in 2025-26.
 
 ## AVGO (2026-12-12)
 

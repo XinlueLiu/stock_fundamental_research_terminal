@@ -716,8 +716,9 @@ def archive(
         typer.echo(f"error: {e}", err=True)
         raise typer.Exit(2) from e
     typer.echo(
-        f"{ctx.ticker}: {r['new_filings']} new filings ({r['new_documents']} documents); "
-        f"archive holds {r['filings']} filings, {r['documents']} documents, "
+        f"{ctx.ticker}: {r['new_filings']} new filings, {r['refilled']} refilled "
+        f"({r['new_documents']} documents); archive holds {r['filings']} filings, "
+        f"{r['documents']} documents, "
         f"{r['megabytes']} MB. KPI rows: {r['kpis']}. "
         f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
     )

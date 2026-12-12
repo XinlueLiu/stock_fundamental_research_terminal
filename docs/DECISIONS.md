@@ -1147,3 +1147,25 @@ Each entry: the decision, why, and what would change it.
     notes say so when it is set. With it unset every company is unchanged (tests pass as
     before). For Tencent the owner EPS used is Lue's core owner EPS (owner EPS less the
     non-IFRS share of associates' profit), so the stakes are not counted twice.
+138. **Pretax income on the base the company states its tax rate on (ROAD)** (Claude, Dec
+    12 2026, fixing Lue's Dec 12 ROAD run; for Lue's review). Three tax_rate_tieout fails
+    (2019Q1 24.3% stated vs 25.4%, 2019Q2 26.1% vs 27.2%, 2020Q2 25.7% vs 26.6%) came from
+    the base, not the filing: ROAD tags pretax only before its joint venture's earnings
+    (the second default candidate) and computes the stated rate on pretax plus those
+    earnings, which is the first candidate's definition (FASB: including equity-method
+    income). company.yaml `concept_sums` adds the two tagged lines, with the inclusive
+    concept as `or_concepts` where a part is missing; the three quarters then compute
+    24.3%, 26.1% and 25.7%. Not an excuse: the tie-out keeps its 0.5-point tolerance. For
+    another company that tags only the before-equity line, check the stated rate against
+    both bases before adding a sum. No code changed.
+139. **Exhibit 99 names spelled out, and archived 8-Ks refilled (ROAD)** (Claude, Dec 12
+    2026, fixing Lue's Dec 12 ROAD run; for Lue's review). ROAD files its own releases as
+    "exhibit991_earnings093021.htm" (2021 through 2026), which the Exhibit 99 name pattern
+    missed, so only the 8-Ks a print house filed were kept and `textscan` saw 9
+    documents. The pattern now takes "ex", "exhibit", "ex-", "ex_" before 99. Because
+    what's filed is filed, `archive.update` never revisited a complete filing; it now
+    also refills an archived earnings 8-K that has no exhibit99 row when its index
+    (cached on disk, so no request) lists a document the pattern now selects. A filing
+    whose exhibit is in is not looked at again; an 8-K with no Exhibit 99 at all reads
+    its cached index on each run and stays as it is. `terminal archive` prints the
+    refilled count.

@@ -373,7 +373,9 @@ def archive(
     if not ctx.company.config.sec_filer:
         return {
             **_NO_SEC,
-            **dict.fromkeys(("new_filings", "new_documents", "filings", "documents"), 0),
+            **dict.fromkeys(
+                ("new_filings", "refilled", "new_documents", "filings", "documents"), 0
+            ),
             "megabytes": 0,
             "kpis": 0,
             "text_kpis": 0,

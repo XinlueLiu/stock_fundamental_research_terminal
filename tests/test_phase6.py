@@ -124,6 +124,12 @@ def test_statement_reports_and_letters():
     assert ar.letter_docs(snps, "d157153d8k.htm") == ["d157153dex991.htm"]
     cdns = ["cdns-20261026.htm", "cdns10262026ex9901.htm", "cdns-20261026_htm.xml"]
     assert ar.letter_docs(cdns, "cdns-20261026.htm") == ["cdns10262026ex9901.htm"]
+    # ROAD's own filings spell the exhibit out (2021 through 2026 releases).
+    road = ["road-20211123.htm", "exhibit991_earnings093021.htm", "capturea03a.jpg", "R1.htm"]
+    assert ar.letter_docs(road, "road-20211123.htm") == ["exhibit991_earnings093021.htm"]
+    assert ar.letter_docs(["exhibit991_earningspressre.htm", "exhibit101.htm"], "x.htm") == [
+        "exhibit991_earningspressre.htm"
+    ]
 
 
 def test_archive_downloads_once_and_verifies(client, conn, tmp_path):
@@ -153,6 +159,36 @@ def test_archive_downloads_once_and_verifies(client, conn, tmp_path):
     p.write_text("tampered")
     bad = ar.verify(conn, tmp_path / "sec", "NFLX", CIK)
     assert bad == [{"accession": TENQ["accession"], "doc": "R2.htm", "problem": "changed"}]
+
+
+def test_archive_refills_an_8k_kept_without_its_exhibit(client, conn):
+    """An earnings 8-K archived before letter_docs covered its exhibit's name (only the
+    primary kept, marked complete) gets the exhibit on the next update; once it is in, the
+    filing is not looked at again (decision 139)."""
+    since = date(2016, 12, 4)
+    conn.execute(
+        """INSERT INTO archive (ticker, accession, form, filed, report_date, doc, kind, sha256,
+           bytes, archived_at, complete) VALUES (?,?,?,?,?,?,?,?,?,?,1)""",
+        (
+            "NFLX",
+            EIGHTK["accession"],
+            "8-K",
+            EIGHTK["filed"],
+            EIGHTK["report_date"],
+            EIGHTK["primary_doc"],
+            "primary",
+            "x",
+            1,
+            "2026-12-01T00:00:00+00:00",
+        ),
+    )
+    r1 = ar.update(client, conn, "NFLX", CIK, [EIGHTK, OTHER_8K], since)
+    assert (r1["new_filings"], r1["refilled"]) == (0, 1)
+    docs = {r[0]: r[1] for r in conn.execute("SELECT doc, kind FROM archive")}
+    assert docs == {"nflx-20261020.htm": "primary", "ex991_q326.htm": "exhibit99"}
+    n_calls = len(client.calls)
+    r2 = ar.update(client, conn, "NFLX", CIK, [EIGHTK, OTHER_8K], since)
+    assert r2["refilled"] == 0 and len(client.calls) == n_calls
 
 
 # ---- KPIs ---------------------------------------------------------------------------------

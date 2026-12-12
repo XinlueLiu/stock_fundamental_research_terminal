@@ -27,6 +27,37 @@ splits: []
 # none for quarters (DATA_NOTES).
 concept_overrides: {}
 
+# Pretax income as ROAD states its effective tax rate: before tax but after the joint
+# venture's earnings (decision 138). ROAD tags only "before income taxes and earnings from
+# investment in joint venture" (IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinority-
+# InterestAndIncomeLossFromEquityMethodInvestments), and its 10-Qs compute the stated rate
+# on that line plus the JV earnings: Oct-Dec 2018 tax $1,651K / ($6,499K + $306K) = 24.3%
+# (stated 24.3%, 10-Q 0001718227-19-000008); Jan-Mar 2019 $1,488K / ($5,467K + $233K) =
+# 26.1% (stated 26.1%, 0001718227-19-000029); Jan-Mar 2020 $531K / ($1,998K + $70K) =
+# 25.7% (stated 25.7%, 0001718227-20-000039). On the line alone the rates were 25.4%, 27.2%
+# and 26.6%: the three tax_rate_tieout fails of Lue's Dec 12 run. That sum is the default
+# first candidate's definition (...ExtraordinaryItemsNoncontrollingInterest, which includes
+# equity-method income); ROAD tags that concept only for quarters from Oct 2021 to Jun 2024,
+# used where a part of the sum is missing (the JV line has no Oct-Dec 2022 quarter, the
+# pretax line no FY2023 quarters). Jan-Mar 2024 cross-check: -$1,442K + -$3K = -$1,445K, the
+# inclusive concept's value (companyfacts, read Dec 12). The JV earnings are -$0.02M to
+# +$0.4M a quarter.
+concept_sums:
+  pretax_income:
+    concepts: ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", "IncomeLossFromEquityMethodInvestments"]
+    or_concepts: ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"]
+    reason: "stated effective rate = tax / (pretax before JV + JV earnings): Oct-Dec 2018 1,651 / (6,499 + 306) = 24.3%, Jan-Mar 2019 1,488 / (5,467 + 233) = 26.1%, Jan-Mar 2020 531 / (1,998 + 70) = 25.7%, $K (10-Qs 0001718227-19-000008, -19-000029, -20-000039)"
+
+# PP&E depreciation (us-gaap:Depreciation, from the property note) is filed in tenths of a
+# million (decimals -5): Apr-Jun 2019 is tagged $7.8M (10-Q 0001718227-20-000061) while
+# nine months $22.1M less six months $14.2M (0001718227-20-000039) is $7.9M, the
+# decumulation fail of Lue's Dec 12 run. `unit_usd` allows half a unit per rounded figure
+# a check compares (decision 119); every other figure is filed in thousands.
+rounding_tolerances:
+  depreciation:
+    unit_usd: 100000
+    reason: "us-gaap:Depreciation filed in $0.1M: Apr-Jun 2019 $7.8M vs nine months $22.1M less six months $14.2M = $7.9M [filed]"
+
 fact_exclusions: []
 
 # Lone Star Paving (Texas): ROAD's largest acquisition, paid with cash, a new term loan and

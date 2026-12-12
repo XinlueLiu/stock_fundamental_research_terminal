@@ -405,7 +405,11 @@ Lue reopens them:
   - FY2026 10-K (due about late Dec 2026): recheck FY2026 segment figures and the Q4 tax items.
   - Not done: thesis tripwires (in comments only); Qualtrim readings; Lue's position and
     sizing stay out of the public repository.
-- **ROAD** (added Dec 12, cloud, from Lue's Nov 7 Phases 1-4 + 3.5 write-up; nothing run yet):
+- **ROAD** (added Dec 12, cloud, from Lue's Nov 7 Phases 1-4 + 3.5 write-up; Lue's Dec 12
+  Mac run: 416 pass, 4 fail, 52 flag; the fails fixed by decisions 119, 138, 139):
+  - Re-run on the Mac: `terminal run ROAD` (refills the release exhibits), then
+    `terminal textscan ROAD 'Project backlog'`; expect far more than the 9 documents of Dec 12. Check that
+    the tax-rate fails are gone and whether Jul-Sep 2023 pretax is blank (decision 138).
   - Run on Lue's Mac: `terminal run ROAD`, `onboard`, `check`, `verify` (no crosscheck file
     yet, so verify has nothing to compare). Early quarters: FY2018 Q1-Q2 come only from the
     FY2019 10-Q comparatives; if the onboarding report shows gaps, move history_start to 2019.

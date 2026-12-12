@@ -147,9 +147,10 @@ target.
 - **One line, two tags** (10-K vs 10-Q concept): `same_line_concepts`, with the caption
   from both filings. **One metric, two lines** (amortization in opex and in cost of
   revenue): `concept_sums`; compare with the release's reconciliation total.
-- **Exhibit names** come in three styles; `SELECT kind, count(*) FROM archive` should show
-  exhibit99 rows. If an earnings 8-K was archived without them, delete its archive rows and
-  re-run `terminal archive`.
+- **Exhibit names** come in four styles (the fourth spelled out, "exhibit991_...", ROAD);
+  `SELECT kind, count(*) FROM archive` should show exhibit99 rows. When the pattern is
+  widened, `terminal archive` refills earnings 8-Ks archived without their exhibit
+  (decision 139); compare `textscan`'s document count with the number of releases.
 - **No per-item non-GAAP tax**: the rate may be only in the CFO commentary's outlook table.
 
 ## 3d. A foreign filer (20-F, IFRS, ADR; decision 109)

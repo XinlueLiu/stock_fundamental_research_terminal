@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ROAD run fixes (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, pasting the Mac run): 4 fails and a backlog pattern that matched 2 of 9
+  releases; fix at the source.
+- Done: pretax income as the sum of the pretax line and the JV earnings, the base of ROAD's
+  stated rate (decision 138); depreciation tolerance for its $0.1M filing unit (decision
+  119); the Exhibit 99 name pattern takes "exhibit991_..." and the archive refills 8-Ks
+  kept without their exhibit (decision 139, tests in tests/test_phase6.py).
+- Checked: the three stated rates against tax / (pretax + JV earnings) and the depreciation
+  figures in the 10-Qs (companyconcept, read Dec 12); ROAD's exhibit names in three 8-K
+  indexes (2021, 2025, 2026); the 2021 Q4 release's backlog sentence.
+- Not checked: `terminal run ROAD` with the fixes (no SEC access here).
+- Left (05): the Mac re-run.
+
 ## 2026-12-12: INTC added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the INTC Phases 1-4 + 3.5 write-up

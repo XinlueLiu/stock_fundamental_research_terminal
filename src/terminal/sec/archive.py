@@ -87,9 +87,10 @@ def statement_reports(filing_summary: bytes) -> list[str]:
 
 
 # "ex99_1.htm", "msft-ex99_1.htm", the print-house style "d157153dex991.htm" (SNPS:
-# filing number + "d" + exhibit) and the date style "cdns10262026ex9901.htm" (CDNS), where
-# no separator precedes "ex".
-EX99 = re.compile(r"(?:^|[_\-.\d]|\dd)ex-?99", re.I)
+# filing number + "d" + exhibit), the date style "cdns10262026ex9901.htm" (CDNS), where
+# no separator precedes "ex", and the spelled-out "exhibit991_earnings093021.htm" (ROAD's
+# own filings, decision 139).
+EX99 = re.compile(r"(?:^|[_\-.\d]|\dd)ex(?:hibit)?[-_]?99", re.I)
 
 
 def letter_docs(names: list[str], primary: str) -> list[str]:
@@ -168,6 +169,25 @@ def archive_filing(
     return n
 
 
+def _letters_missing(
+    client: SecClient, conn: sqlite3.Connection, ticker: str, cik: str, f: dict
+) -> bool:
+    """An archived earnings 8-K with no Exhibit 99 row whose index (cached on disk, so no
+    request) now has documents letter_docs selects: a filing archived before the name
+    pattern covered the issuer's naming (decision 139). A filed document never changes, but
+    which documents we keep can widen."""
+    if f["form"] in PERIODIC:
+        return False
+    kept = conn.execute(
+        "SELECT 1 FROM archive WHERE ticker=? AND accession=? AND kind='exhibit99' LIMIT 1",
+        (ticker, f["accession"]),
+    ).fetchone()
+    if kept:
+        return False
+    primary = f["primary_doc"].split("/")[-1]
+    return bool(letter_docs(index_names(client, cik, f["accession"]), primary))
+
+
 def update(
     client: SecClient,
     conn: sqlite3.Connection,
@@ -176,11 +196,18 @@ def update(
     rows: list[dict],
     since: date,
 ) -> dict:
-    """Archive every planned filing not archived yet. Returns counts."""
+    """Archive every planned filing not archived yet, and refill earnings 8-Ks archived
+    without an Exhibit 99 that letter_docs now finds. Returns counts."""
+    planned = plan(rows, since)
     have = archived(conn, ticker)
-    todo = [f for f in plan(rows, since) if f["accession"] not in have]
+    todo = [f for f in planned if f["accession"] not in have]
+    refill = [
+        f
+        for f in planned
+        if f["accession"] in have and _letters_missing(client, conn, ticker, cik, f)
+    ]
     docs = 0
-    for f in todo:
+    for f in todo + refill:
         docs += archive_filing(client, conn, ticker, cik, f)
     total = conn.execute(
         "SELECT COUNT(DISTINCT accession), COUNT(*), COALESCE(SUM(bytes),0) FROM archive "
@@ -189,6 +216,7 @@ def update(
     ).fetchone()
     return {
         "new_filings": len(todo),
+        "refilled": len(refill),
         "new_documents": docs,
         "filings": total[0],
         "documents": total[1],
