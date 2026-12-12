@@ -1029,8 +1029,9 @@ function renderFramework() {
 
 // ---- scenarios: what return can I expect if I buy today? -------------------------------------
 // One question: buy at today's close, sell in N years at an exit P/E on that year's owner EPS.
-// Return per year = (exit P/E x year-N EPS / price)^(1/N) - 1, the engine's IRR formula, used by
-// the case tiles and the calculator alike. Bear / base / bull come from scenarios.yaml; "Your
+// Return per year = the rate at which each year's dividend and the exit price (exit P/E x
+// year-N EPS) are worth the price, the engine's IRR (decision 111), used by the case tiles and
+// the calculator alike. Dividends = the engine's payout x each year's owner EPS. Bear / base / bull come from scenarios.yaml; "Your
 // scenario" is the visitor's own inputs (kept for the session only), shown as a fourth tile.
 const myCase = {};
 function renderScenarios() {
@@ -1038,11 +1039,32 @@ function renderScenarios() {
   if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
   const n = V.horizon, TD = V.today, tr = V.rules.target_return;
   const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
-  const annual = (p, m, eps, yrs = n) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0 ? Math.pow((m * eps) / p, 1 / yrs) - 1 : null);
+  const pay = isNum(V.dividend_payout) ? V.dividend_payout : 0;
+  // Dividends a share for years 1..yrs: payout x owner EPS on a constant-growth path from e0 to eN
+  // (a straight line when either is not positive), as the engine's eps_path and dividends.
+  const divPath = (e0, eN, yrs) => {
+    if (!pay || !isNum(eN)) return [];
+    const geo = isNum(e0) && e0 > 0 && eN > 0, s0 = isNum(e0) ? e0 : 0;
+    return Array.from({ length: yrs }, (_, i) => {
+      const e = geo ? e0 * Math.pow(eN / e0, (i + 1) / yrs) : s0 + ((eN - s0) * (i + 1)) / yrs;
+      return e > 0 ? pay * e : 0;
+    });
+  };
+  const pvAt = (x, r, divs, yrs) => x / Math.pow(1 + r, yrs) + divs.reduce((a, d, i) => a + d / Math.pow(1 + r, i + 1), 0);
+  const irrAt = (p, x, divs, yrs) => {
+    if (!(p > 0 && x > 0)) return null;
+    if (!divs.some((d) => d)) return Math.pow(x / p, 1 / yrs) - 1;
+    let lo = -0.99, hi = 10;
+    if (pvAt(x, lo, divs, yrs) < p || pvAt(x, hi, divs, yrs) > p) return null;
+    for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; if (pvAt(x, mid, divs, yrs) > p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  };
+  const annual = (p, m, eps, yrs = n, e0 = V.eps0, divs = null) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0
+    ? irrAt(p, m * eps, divs || divPath(e0, eps, yrs), yrs) : null);
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
     const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
-    return { label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps) };
+    return { label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
   });
   const base = cases.find((c) => /base/i.test(c.label)) || cases[Math.floor(cases.length / 2)];
 
@@ -1052,8 +1074,9 @@ function renderScenarios() {
     growth: myCase.growth ?? (base ? base.g : null) ?? 0.1, pe: myCase.pe ?? (base ? base.m : 20), target: myCase.target ?? tr,
   };
   const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
-  const myP5 = isNum(myEps) ? myEps * mine.pe : null, myR = annual(mine.price, mine.pe, myEps, mine.years);
-  const maxPrice = isNum(myP5) ? myP5 / Math.pow(1 + mine.target, mine.years) : null;
+  const myDivs = divPath(mine.eps0, myEps, mine.years);
+  const myP5 = isNum(myEps) ? myEps * mine.pe : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs);
+  const maxPrice = isNum(myP5) ? pvAt(myP5, mine.target, myDivs, mine.years) : null;
 
   const tile = (label, r, g, m, extra, cls = "tile") => h("div", { class: cls },
     h("div", { class: "tlab" }, label),
@@ -1063,6 +1086,7 @@ function renderScenarios() {
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
+    h("p", { class: "sub" }, pay ? `Returns include dividends: ${fmtPct(pay, 1, false)} of each year's owner EPS (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
     h("div", { class: "tiles" }, ...cases.map((c) => tile(c.label, c.r, c.g, c.m)),
       tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine"))));
 
@@ -1083,13 +1107,12 @@ function renderScenarios() {
       out("Price then", isNum(myP5) ? `$${fmtN(myP5)}` : "—"),
       out(`Max price for ${fmtPct(mine.target, 0, false)}`, isNum(maxPrice) ? `$${fmtN(maxPrice)}` : "—", isNum(maxPrice) && maxPrice >= mine.price ? "up" : "down"))));
 
-  root.append(scenarioDetails(V, price, annual));
+  root.append(scenarioDetails(V, price, annual, pvAt));
 }
 // 4. Everything else, open by default (Lue, Dec 8): the framework's breakdowns and screens,
 // at today's price.
-function scenarioDetails(V, price, annual) {
+function scenarioDetails(V, price, annual, pvAt) {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return, tsy = V.treasury, mults = V.rules.exit_multiples;
-  const pv = (x, r) => x / Math.pow(1 + r, n);
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   const box = h("details", { class: "details", style: "margin-top:16px", open: true },
     h("summary", {}, "Details: return breakdown, valuation gate, price lines, exit-multiple grids, stress cases"), grid);
@@ -1105,7 +1128,7 @@ function scenarioDetails(V, price, annual) {
   }
   const base = V.scenarios.find((s) => s.id === "base");
   if (base && isNum(base.fy_end_owner_eps)) {
-    const e5 = base.fy_end_owner_eps;
+    const e5 = base.fy_end_owner_eps, pv = (x, r) => pvAt(x, r, base.dividends || [], n);
     grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
       table(["Exit P/E", `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
         V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5, tr))}`,
@@ -1114,7 +1137,7 @@ function scenarioDetails(V, price, annual) {
   grid.append(chartCard({
     id: "sc:irr", title: `Return / yr by exit P/E, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",
     draw: (el) => {
-      const z = V.scenarios.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps); return isNum(r) ? r * 100 : null; }));
+      const z = V.scenarios.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends); return isNum(r) ? r * 100 : null; }));
       plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(s.fy_end_owner_eps)})`), z,
         colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: tr * 100,
         text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",

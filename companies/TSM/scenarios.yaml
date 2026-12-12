@@ -7,8 +7,9 @@
 # Probabilities 25/50/25 are the report's.
 #
 # Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
-# are to be checked). At $330.97 the engine (no dividends) gives base 14.4% at 21x, 12.7% at
-# 19.5x; the report's dividends (32% payout) add about 2 points.
+# are to be checked). Returns count dividends (decision 111) at the declared rate below: at
+# $330.97 and 20x the base returns 15.1% a year and the 15% entry is $332.62 (without
+# dividends 13.3% and $306.96).
 #
 # Exit multiple 20x (Lue, Dec 12: "Actually let's put 20x"). The report's rule is
 # min(10-year median 21.4x, 25x, current multiple); it gave 21x at $363.60 on $17.17, and
@@ -21,6 +22,7 @@ base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5
 base:
   owner_eps: 16.98            # [est] FY2026 owner EPS per ADR: Q1-Q3 diluted EPS per ADR as released ($3.49 + $4.31 + $4.60) less the VIS gain after tax (NT$10.72 per ADR, about $0.34), plus Q4 at the report's NT$32.5 per share at NT$33.0 per US$ ($4.92), less stock pay ($0.005)
+  dividend_payout: 0.321      # [cf] TSMC's latest declared dividend, NT$9.0 a share for Q3 2026 (board, Nov 10 2026; TSMC newsroom), x 4 quarters x 5 shares per ADR = NT$180 at NT$33.0 per US$ = $5.45 / $16.98. The filings' trailing dividends paid (NT$22 a share to 2026Q3) lag the declared rate by about three quarters. The report: 32%.
   source: "[est] Q1-Q3 2026 releases and reviewed statements; Q4 is the report's estimate (TSMC reports Q4 on Jan 14, 2027) at the Dec 9 rate. The report: $17.17, its Q4 at NT$31.8 per US$."
 rules:
   exit_multiples: [18, 19.5, 20, 21, 22, 25]   # the report's grid plus 19.5x (the rule at today's price)

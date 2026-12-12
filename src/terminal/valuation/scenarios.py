@@ -7,8 +7,13 @@ net income / operating income, FCF / net income, buybacks funded from FCF at a d
 price, SBC dilution), or states its FY+N owner EPS directly (an [L] input, e.g. a number
 from an earlier report, kept until its drivers are entered). Nothing is solved backwards.
 
-Return math: no dividends; IRR over N years = (exit price / entry price)^(1/N) - 1,
-exit price = exit multiple x FY+N owner EPS.
+Return math (decision 111): cash in is the dividends of years 1..N plus the exit price
+(exit multiple x FY+N owner EPS) at year N; the IRR is the rate that discounts them to the
+entry price, and the entry price for a target return is their value at that rate. Each
+year's dividend = payout x that year's owner EPS (a driver scenario's own path, else a
+constant-growth path from FY0 to FY+N). The payout is base.dividend_payout, else TTM
+dividends paid / diluted shares / FY0 owner EPS from the filings. With no dividends it is
+(exit price / entry price)^(1/N) - 1.
 """
 
 from __future__ import annotations
@@ -74,6 +79,8 @@ class Base(BaseModel):
     owner_eps: float | None = None  # FY0 owner EPS; None -> Phase 3 (needs a full FY0)
     revenue_musd: float | None = None  # FY0 revenue; None -> latest TTM revenue [derived]
     diluted_shares_m: float | None = None  # None -> latest diluted shares [cf]
+    # share of owner EPS paid as dividends; None -> TTM dividends / shares / FY0 owner EPS
+    dividend_payout: float | None = None
     source: str | None = None
 
 
@@ -117,20 +124,81 @@ def load_scenarios(company_dir: Path) -> ScenarioFile | None:
 
 
 # ---- math --------------------------------------------------------------------------------
-def irr(entry: float, exit_price: float, years: int) -> float | None:
+def eps_path(eps0: float | None, eps_n: float, years: int) -> list[float]:
+    """Owner EPS for years 1..N ending at eps_n: constant growth from FY0 when both are
+    positive, else a straight line (a loss year has no growth rate)."""
+    if eps0 and eps0 > 0 and eps_n > 0:
+        g = (eps_n / eps0) ** (1 / years)
+        return [eps0 * g ** (y + 1) for y in range(years - 1)] + [eps_n]
+    start = eps0 or 0.0
+    return [start + (eps_n - start) * (y + 1) / years for y in range(years)]
+
+
+def dividends(payout: float, path: list[float | None]) -> list[float]:
+    """Dividend per share for each year of an EPS path: payout x EPS, none in a loss year."""
+    if not payout:
+        return []
+    return [payout * e if e and e > 0 else 0.0 for e in path]
+
+
+def price_for_return(exit_price: float, r: float, years: int, divs=None) -> float:
+    """The price that earns r a year: the exit price and each year's dividend discounted."""
+    return exit_price / (1 + r) ** years + sum(
+        d / (1 + r) ** (y + 1) for y, d in enumerate(divs or [])
+    )
+
+
+def _solve(f, lo: float, hi: float) -> float | None:
+    """Root of a function that falls from lo to hi (bisection)."""
+    if f(lo) < 0 or f(hi) > 0:
+        return None
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if f(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def irr(entry: float, exit_price: float, years: int, divs=None) -> float | None:
     if not entry or entry <= 0 or exit_price is None or exit_price <= 0:
         return None
-    return (exit_price / entry) ** (1 / years) - 1
+    if not any(divs or []):
+        return (exit_price / entry) ** (1 / years) - 1
+    return _solve(lambda r: price_for_return(exit_price, r, years, divs) - entry, -0.99, 10.0)
 
 
-def price_for_return(exit_price: float, r: float, years: int) -> float:
-    return exit_price / (1 + r) ** years
-
-
-def implied_growth(price: float, r: float, multiple: float, eps0: float, years: int):
+def implied_growth(price, r, multiple, eps0, years, payout: float = 0.0):
+    """Owner-EPS growth a year that makes `price` earn r at the exit multiple."""
     if eps0 <= 0:
         return None
-    return (price * (1 + r) ** years / multiple / eps0) ** (1 / years) - 1
+    if not payout:
+        return (price * (1 + r) ** years / multiple / eps0) ** (1 / years) - 1
+
+    def value(g):
+        path = [eps0 * (1 + g) ** (y + 1) for y in range(years)]
+        return price_for_return(multiple * path[-1], r, years, dividends(payout, path))
+
+    return _solve(lambda g: price - value(g), -0.99, 10.0)
+
+
+def payout_ratio(store: Store, eps0: float | None, override: float | None) -> tuple[float, str]:
+    """Share of owner EPS paid as dividends: the scenarios file's figure, else the filings'
+    TTM dividends paid / latest diluted shares / FY0 owner EPS [derived]."""
+    if override is not None:
+        return override, "[L] scenarios.yaml base.dividend_payout"
+    divs = [p for p in ttm(store, "dividends") if p.value]
+    sh = [p for p in store.series("diluted_shares") if p.value]
+    if not divs:
+        return 0.0, "no dividends paid in the filings (TTM): payout 0"
+    if not (sh and eps0 and eps0 > 0):
+        return 0.0, "payout 0: needs diluted shares and a positive FY0 owner EPS"
+    dps = divs[-1].value / sh[-1].value
+    return dps / eps0, (
+        f"[derived] TTM dividends to {divs[-1].fiscal_period} / diluted shares "
+        f"{sh[-1].fiscal_period} = ${dps:.2f} a share / FY0 owner EPS {eps0:.2f}"
+    )
 
 
 def project(drv: Drivers, base_rev: float, base_shares: float, entry: float, n: int) -> list:
@@ -286,17 +354,19 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
     }
 
 
-def sensitivity(eps0, entry, n, target, cfg: dict) -> dict | None:
+def sensitivity(eps0, entry, n, target, cfg: dict, payout: float = 0.0) -> dict | None:
     """IRR and the target-return entry price for owner-EPS growth x exit multiple, from FY0
-    owner EPS (framework 4.2.9): exit = multiple x EPS0 x (1 + g)^n."""
+    owner EPS (framework 4.2.9): exit = multiple x EPS0 x (1 + g)^n, dividends on the way."""
     gs, ms = cfg.get("growth"), cfg.get("multiples")
     if not (gs and ms and eps0 and entry) or eps0 <= 0:
         return None
+    paths = {g: [eps0 * (1 + g) ** (y + 1) for y in range(n)] for g in gs}
+    divs = {g: dividends(payout, paths[g]) for g in gs}
     return {
         "growth": gs,
         "multiples": ms,
-        "irr": [[irr(entry, m * eps0 * (1 + g) ** n, n) for m in ms] for g in gs],
-        "entry": [[price_for_return(m * eps0 * (1 + g) ** n, target, n) for m in ms] for g in gs],
+        "irr": [[irr(entry, m * paths[g][-1], n, divs[g]) for m in ms] for g in gs],
+        "entry": [[price_for_return(m * paths[g][-1], target, n, divs[g]) for m in ms] for g in gs],
         "eps0": eps0,
         "entry_price": entry,
         "target": target,
@@ -347,6 +417,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             if eps0 is not None
             else f"open: FY{sf.base_year} needs consensus EPS for {', '.join(oy.missing)}"
         )
+    payout, payout_src = payout_ratio(store, eps0, sf.base.dividend_payout)
     uses_drivers = any(x.drivers is not None for x in sf.scenarios)
     rev0 = sf.base.revenue_musd * 1e6 if sf.base.revenue_musd else None
     if rev0 is None:
@@ -390,8 +461,12 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         else:
             eps_n, src = s.fy_end_owner_eps, s.source or "[L] direct input"
         m, why = applied(s.exit_multiple)
+        if path is not None:
+            divs = dividends(payout, [y["owner_eps"] for y in path])
+        else:
+            divs = dividends(payout, eps_path(eps0, eps_n, n)) if eps_n else []
         grid = {
-            str(int(x) if float(x).is_integer() else x): irr(entry, x * eps_n, n)
+            str(int(x) if float(x).is_integer() else x): irr(entry, x * eps_n, n, divs)
             if eps_n and entry
             else None
             for x in sf.rules.exit_multiples
@@ -407,14 +482,16 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "exit_multiple": s.exit_multiple,
                 "applied_multiple": m,
                 "cap": why,
-                "irr": irr(entry, m * eps_n, n) if m and eps_n and entry else None,
+                "dividends": divs,
+                "irr": irr(entry, m * eps_n, n, divs) if m and eps_n and entry else None,
                 "irr_grid": grid,
                 "entry_for_target": {
-                    k: price_for_return(float(k) * eps_n, sf.rules.target_return, n) for k in grid
+                    k: price_for_return(float(k) * eps_n, sf.rules.target_return, n, divs)
+                    for k in grid
                 }
                 if eps_n
                 else {},
-                "re_rating_irr": irr(entry, sf.rules.re_rating_test * eps_n, n)
+                "re_rating_irr": irr(entry, sf.rules.re_rating_test * eps_n, n, divs)
                 if sf.rules.re_rating_test and eps_n and entry
                 else None,
                 "path": path,
@@ -435,8 +512,8 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         for m in sf.rules.line_multiples:
             ex = m * base["fy_end_owner_eps"]
             lines[str(int(m) if float(m).is_integer() else m)] = {
-                "trim": price_for_return(ex, tsy + sf.rules.trim_spread, n),
-                "sell_most": price_for_return(ex, tsy, n),
+                "trim": price_for_return(ex, tsy + sf.rules.trim_spread, n, base["dividends"]),
+                "sell_most": price_for_return(ex, tsy, n, base["dividends"]),
             }
     reverse = []
     if entry and eps0:
@@ -446,7 +523,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                     {
                         "required_return": r,
                         "multiple": m,
-                        "implied_eps_cagr": implied_growth(entry, r, m, eps0, n),
+                        "implied_eps_cagr": implied_growth(entry, r, m, eps0, n, payout),
                     }
                 )
     stress = []
@@ -456,13 +533,14 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             eps_n = by_id.get(st.scenario, {}).get("fy_end_owner_eps")
         else:
             eps_n = eps0 * (1 + (st.eps_change or 0.0)) if eps0 else None
+        sdivs = dividends(payout, eps_path(eps0, eps_n, n)) if eps_n else []
         stress.append(
             {
                 "id": st.id,
                 "label": st.label,
                 "fy_end_owner_eps": eps_n,
                 "irr": {
-                    str(int(m) if float(m).is_integer() else m): irr(entry, m * eps_n, n)
+                    str(int(m) if float(m).is_integer() else m): irr(entry, m * eps_n, n, sdivs)
                     if eps_n and entry
                     else None
                     for m in sf.stress_multiples
@@ -470,7 +548,9 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             }
         )
     today = today_view(conn, t, store, eps0, scen, sf, rules_fw)
-    sens = sensitivity(eps0, entry, n, sf.rules.target_return, rules_fw.get("sensitivity") or {})
+    sens = sensitivity(
+        eps0, entry, n, sf.rules.target_return, rules_fw.get("sensitivity") or {}, payout
+    )
     return {
         "today": today,
         "sensitivity": sens,
@@ -484,6 +564,8 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         "treasury_source": tsy_src,
         "eps0": eps0,
         "eps0_source": eps0_src,
+        "dividend_payout": payout,
+        "dividend_source": payout_src,
         "trend_status": trend.get("status"),
         "rules": sf.rules.model_dump(),
         "scenarios": scen,

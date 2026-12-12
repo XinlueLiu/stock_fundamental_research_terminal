@@ -113,7 +113,8 @@ Each entry: the decision, why, and what would change it.
     NI/OI, FCF/NI, buyback % of FCF, buyback price drift, SBC dilution, a constant or one
     value per year) or a direct FY+5 owner EPS. Drivers move together: buybacks are paid
     from projected FCF at a price that follows the entry price, so shares and EPS stay
-    consistent. IRR = (exit multiple x FY+5 owner EPS / entry)^(1/5) - 1; no dividends.
+    consistent. IRR = (exit multiple x FY+5 owner EPS / entry)^(1/5) - 1; no dividends
+    (dividends added by decision 111).
 31. **Exit-multiple rules are applied, not suggested.** The multiple is capped at the
     company's own history cap, and at the dead-anchor cap while trend tripwire A is met;
     every scenario also shows the IRR one tier lower (the re-rating test). Probability-
@@ -844,4 +845,22 @@ Each entry: the decision, why, and what would change it.
     in `manual_kpis.yaml`: Q1 to Q3 derived from each report's revenue note (shares to two
     decimals, adding to the filed revenue), Q4 the management report's rounded percentages
     [stated]; no Q4 geography. 2021 shares come from the 2022 reports' prior-year columns.
+
+111. **Dividends count in every return** (Lue, Dec 12 2026: "Add dividends", after asking
+    why TSM's 15% price was $307 against the report's ~$350). Supersedes "no dividends" in
+    decision 30. Each year's dividend a share = payout x that year's owner EPS (a driver
+    scenario's own projected path; otherwise constant growth from FY0 owner EPS to the
+    scenario's FY+N, a straight line through a loss); none in a loss year, none reinvested.
+    The IRR is the rate at which years 1..N of dividends plus the exit price at year N are
+    worth the entry price; the target-return entry price, the trim and sell-most lines, the
+    exit-multiple grid, the re-rating test, the stress cases, the reverse DCF (owner-EPS
+    growth solved with dividends) and the sensitivity grid all use it, and so do the site's
+    tiles, calculator, heatmaps and price lines and the buy zone. The payout is
+    `base.dividend_payout` in scenarios.yaml when set (judgment, with its source); otherwise
+    the filings: TTM dividends paid / latest diluted shares / FY0 owner EPS [derived], 0 for
+    a company that pays none. TSM sets it from TSMC's latest declared dividend (NT$9.0 a
+    share for Q3 2026, 32.1% of owner EPS): paid dividends lag the declared rate by about
+    three quarters and TSMC has been raising it. The expected-return test at today's price
+    (decision 51) already added the trailing yield and is unchanged. Without dividends the
+    formulas are exactly the old ones, so NFLX and AMZN do not move.
 

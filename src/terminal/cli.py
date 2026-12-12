@@ -558,6 +558,10 @@ def value(ticker: str):
         f"({v['entry_source']}); FY{v['base_year']} owner EPS {v['eps0']} ({v['eps0_source']});"
         f" 10Y {v['treasury'] * 100:.2f}% ({v['treasury_source']})"
     )
+    echo(
+        f"Dividends: {v['dividend_payout']:.1%} of each year's owner EPS, counted in every "
+        f"return and entry price ({v['dividend_source']})"
+    )
     mults = list(v["scenarios"][0]["irr_grid"]) if v["scenarios"] else []
     echo(f"\n{n}-year IRR by exit multiple (FY{v['end_year']} owner EPS x multiple)")
     echo("  " + "scenario".ljust(10) + "EPS".rjust(7) + "".join(f"{m + 'x':>7}" for m in mults))

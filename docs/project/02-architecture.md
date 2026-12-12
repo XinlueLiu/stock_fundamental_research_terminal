@@ -37,7 +37,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
 | `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
-| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS) |
+| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout`) |
 | `companies/<T>/estimates.yaml` | dated consensus snapshots (NFLX: waiting on Lue) |
 | `companies/<T>/news.yaml` | optional manual news |
 | `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |
@@ -79,7 +79,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `onboard.py` | `terminal add` (draft company files from SEC data), the onboarding report (decision 86), and `terminal survey` / `textscan` (what a company tags and states, for its kpis.yaml; decision 98) |
 | `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
 | `prices/marketwatch.py` | reads Lue's hand-downloaded MarketWatch CSVs (never fetches) |
-| `valuation/scenarios.py` | Phase 4: scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress; at today's price: expected return (decomposed) vs trim / sell-most lines, the Nov 14 gate; sensitivity grid |
+| `valuation/scenarios.py` | Phase 4 (returns count dividends, decision 111): scenarios, IRR grid, entry/trim/sell lines, reverse DCF, stress; at today's price: expected return (decomposed) vs trim / sell-most lines, the Nov 14 gate; sensitivity grid |
 | `prices/` | provider interface, Tiingo, FRED DGS10, price store |
 | `portfolio/` | private holdings models, tax lots and wash-sale windows, portfolio view |
 | `checks/` | rules (Phase 1, incl. `restatement_bridge`), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |

@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: dividends in the return math (`v0.6`)
+
+- Asked (Lue): why TSM's 15% price was $307 when the report said ~$350; then "Add
+  dividends".
+- Done (decision 111): `valuation/scenarios.py` discounts each year's dividend (payout x
+  owner EPS) with the exit price in every IRR and entry price; payout from
+  `base.dividend_payout` or the filings' TTM dividends; `terminal value` prints it; the
+  site's Scenarios tab uses the same math and says the payout. TSM's payout 32.1% from
+  the declared NT$9 dividend. Tests: tests/test_dividends.py (7); the report's ~$350 at 21x
+  is reproduced ($348).
+- Effect at the Dec 11 closes (base case): TSM 20x 13.3% -> 15.1%, 15% entry $306.96 ->
+  $332.62 (scratch build); AAPL and GOOGL estimated with their current dividends ($1.06
+  and $0.86 a share TTM): AAPL -0.4% -> 0.0%, entry $164.69 -> $169.16 at 25x; GOOGL 9.2%
+  -> 9.6%, entry $207.82 -> $212.01 at 20x; AMZN pays none, unchanged. Exact figures come
+  from `terminal value` on Lue's Mac.
+- Checked: 292 tests, ruff clean; site math checked against the engine in node. Not
+  opened in a browser.
+
 ## 2026-12-12: TSM exit multiple 20x (`v0.6`)
 
 - Asked (Lue): "Actually let's put 20x" (after choosing 19.5x, the rule at today's price).

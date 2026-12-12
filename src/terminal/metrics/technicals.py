@@ -420,7 +420,9 @@ def buy_zone(valuation: dict | None, tranches: list, releases: list[date], today
                 out["entries"].append(
                     {
                         "multiple": m,
-                        "price": price_for_return(m * base["fy_end_owner_eps"], r, n),
+                        "price": price_for_return(
+                            m * base["fy_end_owner_eps"], r, n, base.get("dividends")
+                        ),
                         "label": f"{r:.0%} entry at {m:g}x (base FY{valuation['end_year']} "
                         f"owner EPS {base['fy_end_owner_eps']:.2f})",
                     }
