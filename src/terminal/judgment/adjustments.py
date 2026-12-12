@@ -55,6 +55,11 @@ class Adjustment(BaseModel):
     notes: str | None = None
     tags: list[str] = Field(default_factory=list)
     settle: str | None = None  # how to settle an [est] / [cf] input (not-verified list)
+    # USD millions at the net income level: the part of this item the company already took
+    # out of its diluted EPS numerator (decision 156: Intel's diluted EPS removes the mark on
+    # the escrowed shares counted as dilutive). Per-share removals skip that part so it is
+    # not taken off twice, and eps_rebuild takes it off net income to rebuild diluted EPS.
+    in_diluted_eps_musd: float | None = None
 
     def effect_usd(self, metric: str) -> float | None:
         """The amount this adjustment removes directly from `metric`'s clean value, in USD.
@@ -91,7 +96,11 @@ class Adjustment(BaseModel):
         net income; raises when it applies but has no tax rate."""
         if "eps_diluted" not in self.exclude_from or "net_income" not in self.in_line_items:
             return None
-        return self._after_tax(required=True, why=" for EPS")
+        return self._after_tax(required=True, why=" for EPS") - self.diluted_eps_part_usd()
+
+    def diluted_eps_part_usd(self) -> float:
+        """The part already out of the filed diluted EPS numerator, in USD (0 when none)."""
+        return (self.in_diluted_eps_musd or 0.0) * 1e6
 
     def owner_effect_usd(self) -> float | None:
         """After-tax effect on net income, for owner EPS. Applies when the item is listed

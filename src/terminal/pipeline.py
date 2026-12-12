@@ -139,6 +139,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
         gold,
         ctx.company.config.rounding_tolerances,
         ctx.company.config.bases,
+        in_diluted_eps(ctx.company),
     )
     results += market.price_checks(ctx.conn, ctx.company)
     results += market.treasury_checks(ctx.conn)
@@ -161,6 +162,16 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     text = report.render(ctx.ticker, run_id, results)
     path = report.write_report(ctx.paths.reports, ctx.ticker, run_id, text)
     return run_id, results, path
+
+
+def in_diluted_eps(company: Company) -> dict[str, float]:
+    """Fiscal period -> USD that adjustments.yaml says the company already took out of net
+    income for its diluted EPS numerator (in_diluted_eps_musd, decision 156)."""
+    out: dict[str, float] = {}
+    for a in company.adjustments:
+        if a.in_diluted_eps_musd:
+            out[a.period] = out.get(a.period, 0.0) + a.diluted_eps_part_usd()
+    return out
 
 
 def exclusion_results(ctx: Context) -> list[rules.CheckResult]:

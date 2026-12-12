@@ -346,9 +346,15 @@ def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str
     return {k: v for k, (_, v) in best.items()}
 
 
-def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+def eps_rebuild(
+    conn: sqlite3.Connection, ticker: str, in_diluted_eps: dict[str, float] | None = None
+) -> list[CheckResult]:
+    """`in_diluted_eps`: fiscal period -> USD the company took out of net income for its
+    diluted EPS numerator and states only in words (adjustments.yaml in_diluted_eps_musd,
+    decision 156); used where no numerator is tagged."""
     rows = _q(conn, ticker)
     nums = eps_numerators(conn, ticker)
+    in_diluted_eps = in_diluted_eps or {}
     out = []
     for (fp, m), r in sorted(rows.items()):
         # a filed EPS, or one translated from a filed EPS (a 20-F filer, decision 109)
@@ -359,9 +365,12 @@ def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
         if not ni or not sh or ni["value"] is None or not sh["value"]:
             continue
         num = nums.get((r["start"], r["end"]))
+        what = "net income" if num is None else "net income to common stockholders (filed)"
+        if num is None and in_diluted_eps.get(fp):
+            num = ni["value"] - in_diluted_eps[fp]
+            what = "net income less the part out of diluted EPS (adjustments.yaml)"
         rebuilt = (ni["value"] if num is None else num) / sh["value"]
         ok = abs(rebuilt - r["value"]) <= EPS_TOL
-        what = "net income" if num is None else "net income to common stockholders (filed)"
         out.append(
             CheckResult(
                 "eps_rebuild",
@@ -546,12 +555,13 @@ def run_all(
     gold: dict | None,
     rounding: dict[str, dict] | None = None,
     bases=None,
+    in_diluted_eps: dict[str, float] | None = None,
 ) -> list[CheckResult]:
     results = (
         quarter_sum(conn, ticker, rounding)
         + decumulation(conn, ticker, rounding)
         + company_reported(conn, ticker)
-        + eps_rebuild(conn, ticker)
+        + eps_rebuild(conn, ticker, in_diluted_eps)
         + split_continuity(conn, ticker)
         + restatements(conn, ticker)
         + restatement_bridge(conn, ticker, bases)

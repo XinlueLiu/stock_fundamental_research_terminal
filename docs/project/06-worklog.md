@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: INTC after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run): fix INTC's four check fails at the source.
+- Done: D&A 2016FY and EBITDA 2016FY quarter_sum: Intel's DepreciationAndAmortization tag
+  is a narrow note item, so company.yaml drops it and D&A is depreciation + intangible
+  amortization (decision 157). eps_rebuild and owner_eps_rebuild 2026Q3: Intel's diluted
+  EPS already leaves out the $120M Escrowed Shares gain (10-Q footnote 1); new adjustment
+  field in_diluted_eps_musd, used by eps_rebuild and owner EPS (decision 156). Tests in
+  tests/test_intc.py.
+- Left (05): rerun `terminal run INTC && terminal check INTC` on the Mac.
+
 ## 2026-12-12: BRK-B after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run of AVGO ... BRK-B): fix the two BRK-B revenue

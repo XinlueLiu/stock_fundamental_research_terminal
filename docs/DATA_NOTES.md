@@ -546,9 +546,14 @@ keeps a company's first-filed numbers in most places but not all; the difference
   ties use net income.
 - 2022Q4's reconciliation starts from consolidated net loss (-$661M); net loss attributable
   to Intel was -$664M ($3M minority interest, not adjusted).
-- 2026Q3: the Escrowed Shares gain ($120M) is excluded from non-GAAP net income, and the
-  release's diluted share count already removes the escrowed shares' dilution effect; a
-  small double count (about $0.02 a share) is possible. Not adjusted.
+- Escrowed Shares: Intel's diluted EPS already takes the mark on the escrowed shares counted
+  as dilutive out of net income (Q3 2026: $120M gain, so $3,200M / 5,307M = $0.60; Q3 2025:
+  $2M loss added back), stated only in the income statement's footnote 1 (10-Q
+  0000050863-26-000191). adjustments.yaml records it as in_diluted_eps_musd, so eps_rebuild
+  and owner EPS do not count it twice (decision 156).
+- D&A: Intel's DepreciationAndAmortization tag is a narrow note item (FY2016 $294M), not
+  total D&A; company.yaml drops it, so D&A = Depreciation + AmortizationOfIntangibleAssets
+  in every period (FY2016 $6,266M + $1,524M; decision 157).
 - Capex in the cash flow statement ("additions to property, plant and equipment") is gross
   of partner contributions; Intel's "net capital spending" subtracts them (2025: $14.6B
   plus $3.0B partner funding = $17.7B gross per the release). The capex chart uses the

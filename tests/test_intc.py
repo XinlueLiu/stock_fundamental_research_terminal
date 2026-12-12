@@ -193,3 +193,72 @@ def test_segments_match_their_members():
     }
     corp = sum(sign * parts[m] for sign, m in cfg.derived["corporate_and_eliminations"])
     assert corp == pytest.approx(-1058e6 - 70e6)
+
+
+def test_da_is_depreciation_plus_intangible_amortization():
+    """Decision 157: Intel's DepreciationAndAmortization tag is a narrow note item (FY2016
+    $294M), so the override drops it and D&A = cash-flow depreciation + amortization of
+    intangibles (FY2016 10-K 0000050863-17-000012: $6,266M + $1,524M)."""
+    from terminal.normalize.build import V, derive
+
+    assert load_company(DIR).config.concept_overrides["depreciation_amortization"] == []
+    filed = {m: V.null("not in test") for m in FILED_METRICS}
+    filed |= {
+        "operating_income": V(12_874e6, "filed", "OperatingIncomeLoss"),
+        "depreciation": V(6_266e6, "filed", "Depreciation"),
+        "intangible_amortization": V(1_524e6, "filed", "AmortizationOfIntangibleAssets"),
+    }
+    out = derive(filed, [], "reported")
+    assert out["depreciation_amortization"].value == 7_790e6
+    assert out["ebitda"].value == 20_664e6
+
+
+# Q3 2026 10-Q 0000050863-26-000191: net income attributable to Intel $3,320M, diluted EPS
+# $0.60 on 5,307M shares, after taking the $120M gain on the 5M dilutive Escrowed Shares out
+# of the numerator (footnote 1): $3,200M / 5,307M = $0.603.
+Q3 = {"net_income": 3_320e6, "eps_diluted": 0.60, "diluted_shares": 5_307e6}
+
+
+def test_owner_eps_takes_out_only_what_diluted_eps_still_holds():
+    """Decision 156: owner EPS removes the escrow mark less the $120M already out of diluted
+    EPS, so it matches owner net income per diluted share within a cent."""
+    from terminal.normalize.build import V, derive
+
+    adjs = [a for a in _adjustments() if a.period == "2026Q3"]
+    esc = next(a for a in adjs if a.id == "intc-2026q3-escrowed-shares")
+    assert esc.in_diluted_eps_musd == 120.0
+    assert esc.eps_effect_usd() == pytest.approx(esc.owner_effect_usd() - 120e6)
+    filed = {m: V.null("not in test") for m in FILED_METRICS}
+    filed |= {m: V(v, "filed", m) for m, v in Q3.items()}
+    out = derive(filed, adjs, "reported")
+    per_share = out["owner_net_income"].value / Q3["diluted_shares"]
+    assert abs(out["owner_eps"].value - per_share) <= 0.01
+    assert "already out of diluted EPS" in out["owner_eps"].formula
+
+
+def test_eps_rebuild_takes_the_escrow_mark_out_of_net_income(tmp_path):
+    """No filed numerator: $3,320M / 5,307M = $0.626 fails against $0.60; with the $120M
+    from adjustments.yaml it rebuilds to $0.603 and passes."""
+    from terminal import pipeline
+    from terminal.checks import rules
+    from terminal.store import connect
+
+    conn = connect(tmp_path / "t.db")
+    conn.execute(
+        'INSERT INTO periods (ticker, fiscal_period, period_type, start, "end") '
+        "VALUES ('INTC', '2026Q3', 'Q', '2026-06-28', '2026-09-26')"
+    )
+    for m, v in Q3.items():
+        conn.execute(
+            "INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start, "
+            '"end", value, unit, status, input_refs) VALUES '
+            "('INTC', ?, 'reported', 'Q', '2026Q3', '2026-06-28', '2026-09-26', ?, 'USD', "
+            "'filed', '[]')",
+            (m, v),
+        )
+    conn.commit()
+    assert rules.eps_rebuild(conn, "INTC")[0].status == "fail"
+    parts = pipeline.in_diluted_eps(load_company(DIR))
+    assert parts == {"2025Q3": -2e6, "2026Q3": 120e6}
+    (r,) = rules.eps_rebuild(conn, "INTC", parts)
+    assert r.status == "pass" and round(r.actual, 4) == 0.603

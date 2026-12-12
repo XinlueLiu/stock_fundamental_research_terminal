@@ -1903,6 +1903,10 @@
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  # Diluted EPS already left out the $2M loss on the 342K contingent
+  # Escrowed Shares counted as dilutive ([filed] 10-Q 0000050863-26-000191, income
+  # statement footnote 1; decision 156). Owner EPS removes only the rest.
+  in_diluted_eps_musd: -2.0
   decided: 2026-12-12
   tags: [filed, derived]
 
@@ -2191,6 +2195,10 @@
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  # Diluted EPS already left out the $120M gain on the 5M contingent
+  # Escrowed Shares counted as dilutive ([filed] 10-Q 0000050863-26-000191, income
+  # statement footnote 1; decision 156). Owner EPS removes only the rest.
+  in_diluted_eps_musd: 120.0
   decided: 2026-12-12
   tags: [filed, derived]
 

@@ -680,6 +680,9 @@ Lue reopens them:
        `terminal decide INTC --decision pass --price 59.66`.
   4. **Price**: entry $54.65 is the Dec 11 close from a quote widget (Motley Fool); check
      against Tiingo after `terminal run INTC`. The report's own run used $59.66 (Nov 23).
+  4a. **Mac run Dec 12** (542 pass, 4 fail, 41 flag): the D&A/EBITDA 2016FY quarter_sum
+     fails and the 2026Q3 eps_rebuild and owner_eps_rebuild fails are fixed at the source
+     (decisions 156-157); rerun `terminal run INTC && terminal check INTC` to confirm.
   5. **Not done**: Qualtrim readings; Lue's position and sizing stay out of the public
      repository.
 - **CEG** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written before the

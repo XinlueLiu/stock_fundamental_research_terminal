@@ -22,7 +22,12 @@ splits: []
 # should match the releases' "amortization of acquisition-related intangibles" line (2026Q3
 # $72M, 2025Q3 $118M, 2016Q1 $325M); Intel's cash-flow "Amortization of intangibles" may
 # include licensed-technology amortization too (05).
-concept_overrides: {}
+concept_overrides:
+  # Decision 157: Intel tags DepreciationAndAmortization only for a narrow note item (about
+  # $50M a quarter: FY2016 $294M, 10-K 0000050863-17-000012), not total D&A. With no
+  # candidate, the build adds Depreciation (cash flow: FY2016 $6,266M) and
+  # AmortizationOfIntangibleAssets (FY2016 $1,524M), the decision-95 fallback.
+  depreciation_amortization: []
 
 fact_exclusions: []
 

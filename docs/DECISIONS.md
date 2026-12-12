@@ -1284,6 +1284,28 @@ Each entry: the decision, why, and what would change it.
     entered as non_core_per_share (decision 125). The entry price is the Dec 11 close
     $394.08 [cf], 33% above the write-up's $297.21, so the write-up's returns do not carry
     over. Tier 3 (the write-up: the stricter of Tier 2 franchise and Tier 3 financials).
+156. **A one-off can say how much of it the company already took out of diluted EPS**
+    (Claude, Dec 12 2026, for INTC after Lue's Mac run). Intel's Q3 2026 diluted EPS
+    ($0.60) is $3,200M / 5,307M shares: net income attributable to Intel ($3,320M) less the
+    $120M gain on the 5M contingent Escrowed Shares counted as dilutive, stated only in
+    the income statement's footnote 1 (10-Q 0000050863-26-000191; Q3 2025: a $2M loss
+    added back). No numerator is tagged, so `eps_rebuild` ($3,320M / 5,307M = $0.626)
+    failed, and owner EPS took the whole $1,005M escrow mark off a figure that had
+    already lost $120M of it ($0.383 against owner net income per share $0.409). New
+    optional field `in_diluted_eps_musd` on an adjustment (USD millions at the net income
+    level, same sign as the item): `eps_rebuild` takes it off net income where no
+    numerator is filed (pipeline `in_diluted_eps`), and owner EPS and the clean EPS view
+    remove only the rest of the item. Owner net income is unchanged. Set on
+    intc-2025q3-escrowed-shares (-2) and intc-2026q3-escrowed-shares (120). The
+    consensus-based owner quarters (no filing yet) do not use it, since the field comes
+    from a filing.
+157. **INTC D&A = depreciation + intangible amortization** (Claude, Dec 12 2026). Intel
+    tags DepreciationAndAmortization only for a narrow note item (FY2016 $294M, about $50M
+    a quarter in 2017-2019), not total D&A, so quarter_sum failed for D&A and EBITDA in
+    FY2016 (the year $294M against its quarters' $4,047M). company.yaml overrides depreciation_amortization to no candidate, so every
+    period uses the decision-95 fallback: cash-flow Depreciation (FY2016 $6,266M, 10-K
+    0000050863-17-000012) plus AmortizationOfIntangibleAssets (FY2016 $1,524M). Intel
+    tags both every year 2016-2025 and in each 2026 10-Q.
 158. **`terminal textscan --full` prints the whole match with its filing** (Claude, Dec 12
     2026, for BRK-B; for Lue's review). Berkshire's after-tax earnings by segment, the
     investment and derivative gains, and FX on its non-USD notes are only in the MD&A table

@@ -930,7 +930,7 @@ def _owner(out: dict[str, V], adjs: list[Adjustment], filed: dict[str, V]) -> No
     """Owner net income and owner EPS: the filed values minus the after-tax one-offs that
     adjustments.yaml lists for owner_eps. The same in every view (owner EPS is clean by
     definition), so it starts from `filed` (net income and EPS before any adjustment)."""
-    total, ids = 0.0, []
+    total, ids, in_eps = 0.0, [], 0.0
     for a in adjs:
         try:
             e = a.owner_effect_usd()
@@ -941,6 +941,7 @@ def _owner(out: dict[str, V], adjs: list[Adjustment], filed: dict[str, V]) -> No
         if e is not None:
             total += e
             ids.append(a.id)
+            in_eps += a.diluted_eps_part_usd()  # already out of the filed EPS (decision 156)
     ni, eps, sh = filed["net_income"], filed["eps_diluted"], out["diluted_shares"]
     tag = f"adj[{', '.join(ids)}] after tax ({total / 1e6:,.3f}M)" if ids else "no one-offs"
     refs = [f"adj:{i}" for i in ids]
@@ -955,11 +956,12 @@ def _owner(out: dict[str, V], adjs: list[Adjustment], filed: dict[str, V]) -> No
     elif not ids:
         out["owner_eps"] = V(eps.value, "derived", None, "eps_diluted (no one-offs)", eps.refs)
     else:
+        part = f" (less {in_eps / 1e6:,.3f}M already out of diluted EPS)" if in_eps else ""
         out["owner_eps"] = V(
-            eps.value - total / sh.value,
+            eps.value - (total - in_eps) / sh.value,
             "derived",
             None,
-            f"eps_diluted - {tag} / diluted_shares",
+            f"eps_diluted - {tag}{part} / diluted_shares",
             eps.refs + sh.refs + refs,
         )
 
