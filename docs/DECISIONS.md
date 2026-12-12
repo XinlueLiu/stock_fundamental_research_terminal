@@ -1465,3 +1465,23 @@ Each entry: the decision, why, and what would change it.
     filed earlier that year; then half a unit per rounded figure, as decision 119. Before the
     first step, or for a period that is not a quarter or year, the plain check stands.
     Entries with `usd` or `unit_usd` are unchanged.
+176. **AXON: one mis-tag, one revision kept as first filed, one superseded stated rate**
+    (Claude, Dec 12 2026, fixing Lue's first Mac run of AXON: 13 fails; for Lue's review).
+    Three company.yaml `fact_exclusions`, each shown by the filings' own figures. (1) The
+    FY2019 10-K tags 2017's full-year net income ($5,207K) on a Q4 2017 context; Q4 was a
+    $2,071K loss (FY2017 and FY2018 10-Ks), so the quarter comes from the year-to-date
+    figures. This fixes quarter_sum net_income 2017FY, eps_rebuild 2017Q4 and
+    owner_eps_rebuild 2017Q4. (2) The Q3 2024 10-Q revised FY2021 net income to -$56,339K
+    (errors that "impacted our previously issued 2021 and 2022 annual financial
+    statements"), but no 2021 quarter, EPS or share count was re-filed, so FY2021 stays as
+    first filed (-$60,018K, decision 151's `first_filed` mechanism): eps_rebuild 2021FY
+    -$0.907 against -$0.91. (3) Q1 2023's stated rate (-7.8%) belongs to the first-filed
+    tax and pre-tax income; the FY2024 10-K revised both (-7.1%) and states no new rate, so
+    tax_rate_tieout passes over it (decision 155) and finds no other rate to compare.
+    tests/test_axon.py. To confirm with a rerun on the Mac.
+177. **AXON amortization filed in $0.1M** (Claude, Dec 12 2026). Axon files
+    AmortizationOfIntangibleAssets to the $0.1M (Q1 2026 $11.5M, six months $24.9M; Q3
+    2026 $13.4M against $38.4M - $24.9M = $13.5M), while the company default is $1K, so
+    the eight quarter_sum and decumulation fails of $0.1M (2016-2026) are rounding:
+    intangible_amortization gets a $0.1M unit in rounding_tolerances (decision 119;
+    $0.25M on a year's sum, $0.15M on a derived quarter).

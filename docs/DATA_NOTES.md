@@ -657,3 +657,7 @@ keeps a company's first-filed numbers in most places but not all; the difference
   Software & Services from 2024); members before that are to confirm with `terminal
   survey`.
 - Tariff refunds in Q2 2026 were $47M, of which $18M relates to 2025 costs.
+- The FY2019 10-K tags 2017's net income on a Q4 2017 context; the Q3 2024 10-Q and the
+  proxies carry a revised FY2021 net income (-$56.3M) never pushed to the quarters; Q1
+  2023's stated tax rate predates the FY2024 10-K's revision (decision 176). Intangible
+  amortization is filed to $0.1M (decision 177).

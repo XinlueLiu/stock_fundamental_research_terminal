@@ -11,11 +11,17 @@ from pathlib import Path
 import pytest
 import yaml
 
+from terminal.checks.framework_checks import tax_rate_tieout
 from terminal.company import load_company
 from terminal.metrics.kpis import collect, load_config
+from terminal.normalize.build import Builder, FactIndex
 from terminal.normalize.concepts import DERIVED_LABELS, FILED_METRICS
+from terminal.normalize.periods import FiscalYear
+from terminal.sec.facts import store_facts
 from terminal.sec.xbrl import Fact
+from terminal.store import connect
 from terminal.valuation.scenarios import load_scenarios
+from tests.conftest import payload
 
 DIR = Path(__file__).resolve().parent.parent / "companies" / "AXON"
 
@@ -184,3 +190,87 @@ def test_revenue_lines_match_their_members():
     assert got["software_services_revenue"][(start, end)].value == 437_030e3
     assert got["cd_adj_gross_margin"][(start, end)].value == 210_475e3
     assert got["ss_adj_gross_margin"][(start, end)].value == 327_765e3
+
+
+# Net income facts as filed (companyfacts, $ thousands): start, end, value, accession, filed,
+# form. The FY2019 10-K's Q4 2017 context carries the year's figure; a Q3 2024 10-Q and the
+# 2026 proxy carry the revised FY2021 (decision 176).
+NET_INCOME = [
+    ("2017-01-01", "2017-03-31", 4580, "0001069183-17-000081", "2017-05-10", "10-Q"),
+    ("2017-01-01", "2017-06-30", 6856, "0001069183-17-000117", "2017-08-09", "10-Q"),
+    ("2017-04-01", "2017-06-30", 2276, "0001069183-17-000117", "2017-08-09", "10-Q"),
+    ("2017-01-01", "2017-09-30", 7278, "0001069183-17-000136", "2017-11-09", "10-Q"),
+    ("2017-07-01", "2017-09-30", 422, "0001069183-17-000136", "2017-11-09", "10-Q"),
+    ("2017-01-01", "2017-12-31", 5207, "0001069183-18-000020", "2018-03-01", "10-K"),
+    ("2017-10-01", "2017-12-31", -2071, "0001069183-18-000020", "2018-03-01", "10-K"),
+    ("2017-01-01", "2017-12-31", 5207, "0001069183-20-000016", "2020-02-28", "10-K"),
+    ("2017-10-01", "2017-12-31", 5207, "0001069183-20-000016", "2020-02-28", "10-K"),
+    ("2021-01-01", "2021-12-31", -60018, "0001558370-22-002006", "2022-02-25", "10-K"),
+    ("2021-01-01", "2021-12-31", -60018, "0001069183-24-000006", "2024-02-27", "10-K"),
+    ("2021-01-01", "2021-12-31", -56339, "0001069183-24-000061", "2024-11-08", "10-Q"),
+]
+# Q1 2023: the stated rate as first filed, and the tax and pre-tax income the FY2024 10-K
+# revised.
+TAX_RATE = [("2023-01-01", "2023-03-31", -0.078, "0001069183-23-000030", "2023-05-09", "10-Q")]
+
+
+def _facts_db(tmp_path):
+
+    def rows(rs, scale):
+        return [
+            {"start": s, "end": e, "val": v * scale, "accn": a, "filed": f, "form": fm}
+            for s, e, v, a, f, fm in rs
+        ]
+
+    conn = connect(tmp_path / "t.db")
+    facts = {
+        "NetIncomeLoss": rows(NET_INCOME, 1000),
+        "EffectiveIncomeTaxRateContinuingOperations": rows(TAX_RATE, 1),
+    }
+    store_facts(
+        conn, "AXON", payload(facts, {"EffectiveIncomeTaxRateContinuingOperations": "pure"})
+    )
+    return conn
+
+
+def test_net_income_mis_tag_and_revision_left_out(tmp_path):
+    """Q4 2017 comes from the year-to-date figures (the FY2019 10-K's Q4 context holds the
+    year), and FY2021 stays as first filed (decision 176)."""
+
+    conn = _facts_db(tmp_path)
+    company = load_company(DIR)
+    idx = FactIndex(conn, "AXON", company.config.fact_exclusions)
+    q4 = idx.get("NetIncomeLoss", "USD", date(2017, 10, 1), date(2017, 12, 31))
+    assert q4 is None
+    fy21 = idx.get("NetIncomeLoss", "USD", date(2021, 1, 1), date(2021, 12, 31))
+    assert fy21.value == -60_018_000 and fy21.accession == "0001558370-22-002006"
+    b = Builder(idx, company)
+    fy = FiscalYear(
+        2017,
+        date(2017, 1, 1),
+        date(2017, 12, 31),
+        [date(2017, 3, 31), date(2017, 6, 30), date(2017, 9, 30)],
+    )
+    qs, mdef = fy.quarters(), FILED_METRICS["net_income"]
+    vals = [
+        b.quarter_value(mdef, fy, q, qs[i - 1].end if i else None, None).value
+        for i, q in enumerate(qs)
+    ]
+    assert [round(v / 1000) for v in vals] == [4580, 2276, 422, -2071]
+    # without the exclusions the mis-tagged context is the latest Q4 fact
+    raw = FactIndex(conn, "AXON")
+    assert raw.get("NetIncomeLoss", "USD", date(2017, 10, 1), date(2017, 12, 31)).value == 5_207_000
+
+
+def test_tax_tieout_skips_the_rate_stated_before_the_revision(tmp_path):
+
+    conn = _facts_db(tmp_path)
+    conn.execute(
+        """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
+           "end", value, unit) VALUES ('AXON','tax_rate','reported','Q','2023Q1','2023-01-01',
+           '2023-03-31',?,'pure')""",
+        (-3032 / 42867,),
+    )
+    company = load_company(DIR)
+    assert tax_rate_tieout(conn, "AXON", None, company.config.fact_exclusions) == []
+    assert [r.status for r in tax_rate_tieout(conn, "AXON")] == ["fail"]

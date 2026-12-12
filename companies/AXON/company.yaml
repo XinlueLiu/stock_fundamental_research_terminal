@@ -25,7 +25,46 @@ splits: []
 # `terminal onboard AXON` (05).
 concept_overrides: {}
 
-fact_exclusions: []
+# Filed facts left out of the build (decisions 155 and 176), each shown by the filings'
+# own figures. Found by Lue's first Mac run (Dec 12 2026).
+fact_exclusions:
+  - concept: NetIncomeLoss
+    start: 2017-10-01
+    end: 2017-12-31
+    value: 5207000
+    accessions: ["0001069183-20-000016 (10-K FY2019)"]
+    reason: >-
+      The FY2019 10-K tags the 2017 full-year net income ($5,207K) on an October 1 to
+      December 31, 2017 context. Q4 2017 was a net loss of $2,071K (FY2017 10-K
+      0001069183-18-000020 and FY2018 10-K 0001069183-19-000023 quarterly results), and the
+      nine months ($7,278K, Q3 2017 10-Q) plus Q4 (-$2,071K) give the year ($5,207K). The
+      quarter then comes from the year-to-date figures.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: NetIncomeLoss
+    start: 2021-01-01
+    end: 2021-12-31
+    value: -56339000
+    first_filed: true              # keeps -$60,018K, as first filed in the FY2021 10-K (0001558370-22-002006)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001628280-26-025521 (DEF 14A 2026)"]
+    reason: >-
+      Q3 2024 10-Q, note 1: the errors it corrects "impacted our previously issued 2021 and
+      2022 annual financial statements"; it and the proxies' pay-versus-performance tables
+      carry FY2021 net income as -$56,339K. No 2021 quarter, diluted EPS (-$0.91) or share
+      count was re-filed on that basis, so FY2021 stays as first filed, on its quarters'
+      basis (decision 151's mechanism): -$60,018K / 66,191K diluted shares = -$0.907.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2023-01-01
+    end: 2023-03-31
+    value: -0.078
+    accessions: ["0001069183-23-000030 (10-Q Q1 2023)"]
+    reason: >-
+      The rate stated on Q1 2023's figures as first filed: tax -$3,255K / pre-tax $41,884K =
+      -7.8%. The FY2024 10-K (0001069183-25-000019) revised Q1 2023 to tax -$3,032K and
+      pre-tax $42,867K (-7.1%), which the build uses, and no filing states a rate on the
+      revised figures. Left out of the tax tie-out only (decision 176); the build does not
+      use the stated rate.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
 
 # Axon restated 2023 and Q1 2024 in 2025 (Q3 2023 GAAP net income $59.4M as first released,
 # $61.3M in the Q3 2024 release; Q1 2024 $133.2M -> $133.4M). Whether the filings carry the
@@ -40,6 +79,9 @@ rounding_tolerances:
   default:
     unit_usd: 1000
     reason: "filed in thousands (decimals -3): Q3 2026 10-Q 0001628280-26-071242 revenue $908,554 thousand [filed]"
+  intangible_amortization:
+    unit_usd: 100000
+    reason: "AmortizationOfIntangibleAssets filed in $0.1M (decision 177): Q1 2026 $11.5M, six months $24.9M (10-Qs 0001628280-26-031542, -053646); Q3 2026 $13.4M against nine months $38.4M less $24.9M = $13.5M [filed]"
 
 # The rate Axon applies to its non-GAAP adjustments, implied by its releases: the year's
 # "income tax effects" line over the year's pre-tax adjustments (stock pay, from 2026

@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: AXON after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run: 570 pass, 13 fail, 112 flag): fix AXON's fails at
+  the source.
+- Done: three company.yaml fact_exclusions (decision 176: the FY2019 10-K's Q4 2017 net
+  income context holding the year's figure; FY2021 net income kept as first filed over
+  the 2024 revision; Q1 2023's stated tax rate on the first-filed figures) and a $0.1M
+  rounding unit for intangible amortization (decision 177). Two tests in
+  tests/test_axon.py build the facts as filed.
+- Checked: the facts against SEC companyfacts (NetIncomeLoss 2017 and 2021,
+  WeightedAverageNumberOfDilutedSharesOutstanding 2021, Q1 2023 tax, pre-tax and stated
+  rate, AmortizationOfIntangibleAssets 2016 and 2026).
+- Left: rerun `terminal run AXON` and `check AXON` on the Mac to confirm 0 fails.
 ## 2026-12-12: MLM after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run: 399 pass, 44 fail, 271 flag): fix MLM's fails.

@@ -757,8 +757,8 @@ Lue reopens them:
      Tiingo after `terminal run QCOM`. The write-up used $173.19 (Nov 4).
   5. **Not done**: Qualtrim readings; text patterns for the releases. Lue's position and
      sizing stay out of the public repository.
-- **AXON** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 + 3.5 full redo; nothing run
-  yet; decisions 148-149):
+- **AXON** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 + 3.5 full redo; decisions
+  148-149; first Mac run Dec 12: 13 fails, fixed in decisions 176-177, rerun to confirm):
   1. **Run on Lue's Mac**: `terminal run AXON`, `onboard`, `check`, `verify`. `terminal
      survey AXON --match TASER` and `--match AdjustedGrossMargins` to confirm the product
      members before 2024 (Axon renamed its lines) and the Software & Services segment
