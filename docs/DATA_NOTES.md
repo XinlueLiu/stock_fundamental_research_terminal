@@ -286,7 +286,8 @@ section.
   and gross margin stay blank. Pretax income, net income to owners and EPS are printed.
 - EPS is printed once, "basic and diluted". Shares: 21,191,530 in every period
   (Constellation's Q3 2021 statements, notes 12 and 14; every release since: "There was no
-  change in the number of shares outstanding"). EPS x shares ties to net income to owners.
+  change in the number of shares outstanding"). EPS x shares ties to net income to owners
+  within its rounding: net income in whole millions moves EPS by up to $0.024 (decision 160).
 - Equity to owners is not printed: capital stock + AOCI + retained earnings, within US$2M of
   total equity less non-controlling interests (rounding).
 - The IRGA/TSS membership liability: inside "debt with recourse" in the 2025 and earlier
@@ -308,7 +309,8 @@ section.
   interest, leases and payments to the IRGA/TSS holders; the terminal's FCF (operating cash
   flow less capex) is higher.
 - Prices: the TSX line is in C$ (C$3,070.00 on Dec 9, 2026, mfn.se); the terminal reads the
-  US$ OTC line from Tiingo, to be confirmed on the Mac.
+  US$ OTC line from Tiingo (Lue's Mac run, Dec 12: 740 daily bars from 2024-01-02, close
+  $2,074.92 on Dec 11).
 
 ## V (2026-12-12)
 

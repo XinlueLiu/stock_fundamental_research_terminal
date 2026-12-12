@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 import yaml
 
+from terminal.checks import rules
 from terminal.company import load_company
-from terminal.normalize.build import Builder, FactIndex
+from terminal.normalize.build import Builder, FactIndex, write
 from terminal.sec.typed import CONCEPTS, store_typed_facts
 from terminal.store import connect
 
@@ -76,11 +77,30 @@ def test_both_debt_layouts_give_the_same_dec_2024_totals():
 
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory):
+def store(tmp_path_factory):
     conn = connect(tmp_path_factory.mktemp("cnswf") / "t.db")
     store_typed_facts(conn, "CNSWF", DIR / "filed_quarters.yaml", "USD", "12-31")
-    res = Builder(FactIndex(conn, "CNSWF"), load_company(DIR)).build()
+    company = load_company(DIR)
+    res = Builder(FactIndex(conn, "CNSWF"), company).build()
+    write(conn, "CNSWF", res)
+    return conn, company, res
+
+
+@pytest.fixture(scope="module")
+def built(store):
+    _, _, res = store
     return {(k[1], k[2]): v for k, v in res.values.items() if k[0] == "reported"}
+
+
+def test_eps_rebuilds_within_net_income_rounding(store):
+    """Lue's Mac run, Dec 12: FY2024, FY2025, 2025Q2 and 2025Q3 missed $0.01 by up to
+    $0.018, because net income is printed in whole millions (decision 160)."""
+    conn, company, _ = store
+    tight = {r.period: r.status for r in rules.eps_rebuild(conn, "CNSWF")}
+    assert tight["2025Q2"] == "fail"  # 56 / 21.19 = 2.643 against 2.66
+    checked = rules.eps_rebuild(conn, "CNSWF", company.config.rounding_tolerances)
+    assert {r.status for r in checked} == {"pass"}
+    assert len(checked) == 11  # nine quarters and two years (Q4 EPS is derived)
 
 
 def test_fourth_quarters_match_the_release_headlines(built):

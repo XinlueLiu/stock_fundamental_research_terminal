@@ -59,6 +59,17 @@ lives, what is left.
   the owner EPS re-base and the Operations KPIs all need the filings' own figures, which
   the run output does not print and this session cannot fetch. Left (05): the Mac commands
   that write them to companies/BRK-B/sources/.
+## 2026-12-12: CNSWF EPS check fixed after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): ran CNSWF on the Mac (107 pass, 4 fail, 10 flag); the coordinator
+  asked to fix the four eps_rebuild fails at the source.
+- Found: the share count is exact and EPS has no preferred claim; the gap is net income
+  printed in whole US$ millions (FY2024 731 / 21.19M = 34.495 against 34.48).
+- Done: eps_rebuild adds net income's rounding tolerance per share where company.yaml gives
+  one (decision 160); test on CNSWF's own file (all 11 filed EPS pass, 2025Q2 still fails
+  at a flat $0.01). 537 tests pass.
+- Left (05): rerun on the Mac; the 10 flags not looked at from here (the report is on the
+  Mac).
 
 ## 2026-12-12: AXON added (`v0.6`, cloud)
 

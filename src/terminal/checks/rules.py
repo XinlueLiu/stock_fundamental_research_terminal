@@ -352,12 +352,21 @@ def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str
 
 
 def eps_rebuild(
-    conn: sqlite3.Connection, ticker: str, in_diluted_eps: dict[str, float] | None = None
+    conn: sqlite3.Connection,
+    ticker: str,
+    in_diluted_eps: dict[str, float] | None = None,
+    rounding: dict[str, dict] | None = None,
 ) -> list[CheckResult]:
-    """`in_diluted_eps`: fiscal period -> USD the company took out of net income for its
+    """Net income / diluted shares against the reported diluted EPS, within $0.01.
+
+    `in_diluted_eps`: fiscal period -> USD the company took out of net income for its
     diluted EPS numerator and states only in words (adjustments.yaml in_diluted_eps_musd,
-    decision 156); used where no numerator is tagged."""
+    decision 156); used where no numerator is tagged. Where company.yaml says how net
+    income is rounded (`rounding_tolerances`, decision 119), the rounding of the numerator
+    per share is added (decision 160): Constellation prints net income in whole US$
+    millions over 21.19M shares, so half a million moves EPS by $0.024."""
     rows = _q(conn, ticker)
+    rounding = rounding or {}
     nums = eps_numerators(conn, ticker)
     in_diluted_eps = in_diluted_eps or {}
     out = []
@@ -375,7 +384,10 @@ def eps_rebuild(
             num = ni["value"] - in_diluted_eps[fp]
             what = "net income less the part out of diluted EPS (adjustments.yaml)"
         rebuilt = (ni["value"] if num is None else num) / sh["value"]
-        ok = abs(rebuilt - r["value"]) <= EPS_TOL
+        t = _tolerance(rounding, "net_income", fp)
+        extra = t["usd"] / sh["value"] if t else 0.0
+        ok = abs(rebuilt - r["value"]) <= EPS_TOL + extra
+        tol = f"${EPS_TOL:.2f}" + (f" + ${extra:.3f} (net income rounding)" if extra else "")
         out.append(
             CheckResult(
                 "eps_rebuild",
@@ -384,7 +396,7 @@ def eps_rebuild(
                 r["value"],
                 rebuilt,
                 "pass" if ok else "fail",
-                f"{what} / diluted shares vs reported diluted EPS, $0.01",
+                f"{what} / diluted shares vs reported diluted EPS, {tol}",
             )
         )
     return out
@@ -574,7 +586,7 @@ def run_all(
         quarter_sum(conn, ticker, rounding)
         + decumulation(conn, ticker, rounding)
         + company_reported(conn, ticker)
-        + eps_rebuild(conn, ticker, in_diluted_eps)
+        + eps_rebuild(conn, ticker, in_diluted_eps, rounding)
         + split_continuity(conn, ticker)
         + restatements(conn, ticker)
         + restatement_bridge(conn, ticker, bases)

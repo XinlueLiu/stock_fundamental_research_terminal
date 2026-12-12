@@ -62,9 +62,9 @@ Lue reopens them:
   management score (Nov 15), with no owner EPS, cases or exit multiple; the Phase 4 inputs
   come from Lue (decision 94, nothing back-solved); (3) owner earnings: whether the
   membership-liability revaluation and the Q3 2025 US$260M Asseco charge come out (the
-  releases state no tax on either; adjustments.yaml); (4) on the Mac: `terminal run CNSWF`,
-  confirm Tiingo has CNSWF prices (else the TSX line in C$ needs an fx series), then
-  `check CNSWF`; (5) Qualtrim readings need Lue's Chrome (no crosscheck file yet); (6) thesis,
+  releases state no tax on either; adjustments.yaml); (4) run on the Mac Dec 12 (107 pass,
+  4 fail, 10 flag; Tiingo has CNSWF in US$): the four EPS fails were net income rounding,
+  fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings need Lue's Chrome (no crosscheck file yet); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
 - **TCEHY, on Lue's Mac (Dec 12)**: (1) run `terminal run / check TCEHY` (FX from FRED

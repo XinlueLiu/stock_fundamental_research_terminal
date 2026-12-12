@@ -1391,3 +1391,15 @@ Each entry: the decision, why, and what would change it.
     value is left out under decision 112 (a $7M reclassification into Q1 in the six-month
     figures, never re-filed for Q1). Share counts filed in tenths of a million get a
     100,000-share rounding tolerance per figure (the CDNS precedent).
+
+160. **eps_rebuild allows for net income printed in whole units** (Claude, Dec 12 2026, after
+    Lue's first Mac run of CNSWF: 4 fails of $0.01-$0.02; for Lue's review). Constellation
+    prints net income in whole US$ millions over 21,191,530 shares, so half a million moves
+    EPS by $0.024: FY2024 731 / 21.19 = 34.495 against 34.48 printed (net income about
+    730.7), 2025Q2 56 / 21.19 = 2.643 against 2.66. The share count is exact (notes 12 and
+    14 of the Q3 2021 statements), and EPS is to owners with no preferred claim, so the gap is
+    the rounding of the numerator, not a wrong figure. Where company.yaml gives net income a
+    rounding tolerance (decision 119, directly or through `default`), eps_rebuild now allows
+    $0.01 plus that tolerance divided by diluted shares, and the check's text shows the
+    amount. For a large company this adds a fraction of a cent (Meta: $0.5M / 2.6B shares);
+    companies with no rounding entry are unchanged.
