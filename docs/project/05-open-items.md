@@ -143,8 +143,11 @@ Lue reopens them:
   - Run on Lue's Mac: `terminal add AAPL` (keeps the files here), `run`, `onboard`, then fix
     company.yaml until `terminal check AAPL` has 0 fails; `terminal verify AAPL` against
     `crosscheck/qualtrim-2026-12-11.yaml` (9 series, FY2016Q1-FY2026Q4).
-  - Operations charts: proposed list waits for Lue's OK (09, step 2); confirm member names
-    with `terminal survey AAPL --match Product` and `--match Segment` first.
+  - Operations charts: the eight Lue approved on Dec 12 are in kpis.yaml (members read from
+    every 10-Q / 10-K since Q3 FY2017). Confirm locally: `terminal survey AAPL --match
+    Product` and `--match Segment`, then `terminal run AAPL` and look at the Operations tab.
+    Categories and the Products / Services split start at FY2018Q1 (the Q1 FY2019
+    reclassification); earlier figures are on the old basis and are not joined.
   - Dead-anchor exit: Q4 FY2026 decelerated (+16% -> +12%); the Dec-quarter guide (+7-10%)
     would be a second quarter. Lue to decide after that print (late Jan / early Feb 2027)
     whether the cases exit at 20x instead of 25x (the grid shows both).

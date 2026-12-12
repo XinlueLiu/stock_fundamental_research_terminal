@@ -252,5 +252,5 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
 - **AAPL (Dec 12, `v0.6`, cloud)**: company.yaml (tier 2, the 2020 split, from FY2016),
   one-offs (State Aid charge, tariff refunds; decision 108), the report's three growth cases
   re-based to the filed FY2026 owner EPS $8.81 and the Dec 11 close $338.65, Qualtrim
-  readings. Not yet run: `terminal add / run / onboard AAPL` on Lue's Mac. Operations charts
-  wait for Lue's OK.
+  readings. Not yet run: `terminal add / run / onboard AAPL` on Lue's Mac. Eight Operations
+  charts (kpis.yaml), Dec 12.

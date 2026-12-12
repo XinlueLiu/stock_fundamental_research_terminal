@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: AAPL Operations charts (`v0.6`, cloud)
+
+- Asked (Lue): build all eight proposed charts.
+- Done: `companies/AAPL/kpis.yaml`: Products vs Services revenue and gross margins; revenue
+  by category with iPhone and Services growth; revenue by region with Greater China's share
+  and growth; Products and company gross margin with the FY2026 tariff refunds as bars;
+  buybacks, dividends and the change in diluted shares; free cash flow (and after stock pay)
+  vs net income and owner net income; stock pay and its share of free cash flow; R&D and its
+  share of revenue. `manual_kpis.yaml`: the two tariff-refund amounts (est, decision 108).
+- Checked: concepts and members read from every 10-Q / 10-K, Q3 FY2017 to FY2026, in Lue's
+  Chrome (categories and Products / Services cost from the Q1 FY2019 10-Q, with FY2018
+  comparatives; segments in all). Q4 FY2026 from the 10-K less the Q3 10-Q nine months:
+  Products margin 37.2%, Services 76.0%, iPhone $57,583M, Greater China $17,539M (the
+  release's and Qualtrim's). Every trace resolves on an empty store; 195 tests, ruff clean.
+- Not checked: no data built here; the charts as drawn.
+- Left (05): confirm with survey and look at the tab after `terminal run AAPL`.
+
 ## 2026-12-12: AAPL added: one-offs, scenarios, Qualtrim readings (`v0.6`, cloud)
 
 - Asked (Lue): AAPL next, the same way as GOOGL, from Lue's Nov 1 Phases 1-4 report (written

@@ -1,3 +1,6 @@
 # Values not in XBRL, each with source and date (fields as in
-# companies/NFLX/manual_kpis.yaml). None yet.
-[]
+# companies/NFLX/manual_kpis.yaml).
+# The FY2026 tariff refunds before tax, for the Products gross margin chart: Apple states only
+# the EPS effect, so these are derived (the same figures as adjustments.yaml, decision 108).
+- {metric: tariff_refunds, period: 2026Q3, value: 1950, unit: USD_millions, status: est, source_class: M, source: "Derived: Q3 FY2026 earnings release (Jul 30, 2026), EPS effect $0.11 x 14,714.676M diluted shares / (1 - 17.0%)", source_date: 2026-07-30, settle: "Apple files no dollar amount; replace if a later filing states one."}
+- {metric: tariff_refunds, period: 2026Q4, value: 882, unit: USD_millions, status: est, source_class: M, source: "Derived: Q4 FY2026 earnings release (8-K 0000320193-26-000024), EPS effect $0.05 x 14,630.318M diluted shares / (1 - 17.0%)", source_date: 2026-11-02, settle: "Apple files no dollar amount; replace if a later filing states one."}

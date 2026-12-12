@@ -1,0 +1,199 @@
+# Operating metrics read from Apple's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive AAPL` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# The eight Operations charts Lue approved on Dec 12, 2026. Written in the cloud, where the
+# archive cannot be fetched, but every concept and member below was read from each 10-Q /
+# 10-K from Q3 FY2017 to FY2026 (inline XBRL from 2019, the instance documents before, in
+# Lue's Chrome). Still to confirm with `uv run terminal survey AAPL --match Product` and
+# `--match Segment`, then `uv run terminal run AAPL`. A chart whose series find no facts is
+# left off the Operations tab.
+#
+# What the filings hold:
+# - Products / Services revenue and cost of sales, and the five categories (iPhone, Mac, iPad,
+#   Wearables, Home and Accessories, Services): from the Q1 FY2019 10-Q on, with FY2018
+#   comparatives, so quarters start at FY2018Q1. That 10-Q reclassified the categories (FY2018
+#   iPhone $166,699M as first filed, $164,888M in the FY2019 10-K; Services $37,190M ->
+#   $39,748M); earlier figures ("Other Products", aapl:ServicesMember) are on the old basis and
+#   are not aliased into these series.
+# - The five geographic segments: revenue and operating income in every 10-Q / 10-K
+#   (SalesRevenueNet through FY2018, then Revenues / the ASC 606 concept); not reclassified.
+# No reference lines: Lue's report sets no numeric tripwire on these.
+ignore_dims:
+  # the FY2025 10-K on tags segment figures with "operating segments" as well: drop it so
+  # every filing matches
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  # ---- Products and Services (income statement) ----
+  products_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues", "us-gaap:SalesRevenueNet"]
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:ProductMember"}
+  services_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:ServiceMember"}
+  products_cost:
+    concepts: &cogs ["us-gaap:CostOfGoodsAndServicesSold"]
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:ProductMember"}
+  services_cost:
+    concepts: *cogs
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:ServiceMember"}
+  # ---- categories (the net sales by category table) ----
+  iphone_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "aapl:IPhoneMember"}
+  mac_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "aapl:MacMember"}
+  ipad_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "aapl:IPadMember"}
+  wearables_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "aapl:WearablesHomeandAccessoriesMember"}
+  # ---- geographic segments ----
+  americas_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "aapl:AmericasSegmentMember"}
+  europe_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "aapl:EuropeSegmentMember"}
+  greater_china_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "aapl:GreaterChinaSegmentMember"}
+  japan_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "aapl:JapanSegmentMember"}
+  rest_of_asia_pacific_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "aapl:RestOfAsiaPacificSegmentMember"}
+
+derived:
+  products_gross_profit: [[1, products_revenue], [-1, products_cost]]
+  services_gross_profit: [[1, services_revenue], [-1, services_cost]]
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: products_services
+    title: Products vs Services
+    sub: "Products and Services revenue (bars, stacked) and the gross margin of each (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:products_revenue, name: Products, kind: bar, color: accent}
+      - {series: kpi:services_revenue, name: Services, kind: bar, color: orange}
+      - {ratio: [kpi:products_gross_profit, kpi:products_revenue], scale: 100, name: Products gross margin, kind: line, color: teal, axis: y2}
+      - {ratio: [kpi:services_gross_profit, kpi:services_revenue], scale: 100, name: Services gross margin, kind: line, color: red, axis: y2}
+    explain:
+      text: "Apple's two businesses: hardware, the larger, at a gross margin in the high 30s, and Services (App Store, iCloud, advertising, AppleCare, licensing) at around 75%. As Services grows as a share, the company's margin rises with it."
+      how: ["Net sales and cost of sales for Products and for Services as filed in the income statement (10-Q / 10-K XBRL), from FY2018 (the Q1 FY2019 reclassification); fourth quarters = year − nine months.", "Gross margin = (net sales − cost of sales) ÷ net sales, for each."]
+  - id: categories
+    title: Revenue by category
+    sub: "iPhone, Mac, iPad, Wearables/Home/Accessories and Services (bars, stacked); iPhone and Services growth vs a year earlier (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:iphone_revenue, name: iPhone, kind: bar, color: accent}
+      - {series: kpi:mac_revenue, name: Mac, kind: bar, color: grey}
+      - {series: kpi:ipad_revenue, name: iPad, kind: bar, color: violet}
+      - {series: kpi:wearables_revenue, name: Wearables, Home and Accessories, kind: bar, color: green}
+      - {series: kpi:services_revenue, name: Services, kind: bar, color: orange}
+      - {series: kpi:iphone_revenue, transform: yoy, name: iPhone growth, kind: line, color: teal, axis: y2}
+      - {series: kpi:services_revenue, transform: yoy, name: Services growth, kind: line, color: red, axis: y2}
+    explain:
+      text: "Where the revenue comes from. iPhone is about half and moves with the upgrade cycle; Services grows more steadily on the installed base."
+      how: ["Net sales by category as filed (the revenue note, 10-Q / 10-K XBRL), from FY2018 on the categories as reclassified in Q1 FY2019.", "Growth = the quarter ÷ the same quarter a year earlier − 1 (the December quarter is the largest every year, so growth is the comparison that means something)."]
+  - id: regions
+    title: Revenue by region
+    sub: "The five geographic segments (bars, stacked); Greater China's share of revenue and its growth vs a year earlier (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:americas_revenue, name: Americas, kind: bar, color: accent}
+      - {series: kpi:europe_revenue, name: Europe, kind: bar, color: grey}
+      - {series: kpi:greater_china_revenue, name: Greater China, kind: bar, color: red}
+      - {series: kpi:japan_revenue, name: Japan, kind: bar, color: violet}
+      - {series: kpi:rest_of_asia_pacific_revenue, name: Rest of Asia Pacific, kind: bar, color: green}
+      - {ratio: [kpi:greater_china_revenue, core:revenue], scale: 100, name: Greater China share, kind: line, color: orange, axis: y2}
+      - {series: kpi:greater_china_revenue, transform: yoy, name: Greater China growth, kind: line, color: teal, axis: y2, dash: dot}
+    explain:
+      text: "Apple's segments are regions. Greater China is the one with the most at stake: local competition, government rules and the supply chain all sit there."
+      how: ["Net sales by segment as filed (the segment note, 10-Q / 10-K XBRL); Europe includes India, the Middle East and Africa, Greater China includes Hong Kong and Taiwan.", "Share = Greater China net sales ÷ total net sales; growth vs the same quarter a year earlier."]
+  - id: products_margin
+    title: Products gross margin
+    sub: "Products and company gross margin (lines); the FY2026 tariff refunds, before tax (bars, left)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:tariff_refunds, name: Tariff refunds (before tax, derived), kind: bar, color: orange}
+      - {ratio: [kpi:products_gross_profit, kpi:products_revenue], scale: 100, name: Products gross margin, kind: line, color: accent, axis: y2}
+      - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Company gross margin, kind: line, color: grey, axis: y2}
+    explain:
+      text: "Hardware margin is where component costs (memory now) and tariffs show. In Q3 and Q4 FY2026 tariff refunds lifted it by about 2 and 1 points: the bars mark those quarters, so the margin can be read without them."
+      how: ["Products gross margin = (products net sales − products cost of sales) ÷ products net sales, as filed; company gross margin the same for all of Apple.", "Tariff refunds: Apple states only their EPS effect ($0.11 and $0.05); the amount before tax is derived from it at FY2026's 17.0% tax rate (adjustments.yaml, decision 108), so the bars are estimates."]
+  - id: buybacks
+    title: Buybacks and share count
+    sub: "Cash spent on buybacks (bars) and the change in diluted shares vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends, kind: bar, color: grey}
+      - {series: core:diluted_shares, transform: yoy, name: Diluted shares vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Apple returns nearly all its free cash flow. The line shows what that buys: how fast the share count shrinks, net of stock pay."
+      how: ["Repurchases of common stock and dividends paid, from the cash flow statement (XBRL).", "Diluted weighted-average shares vs the same quarter a year earlier, adjusted for the 4-for-1 split of August 2020."]
+  - id: fcf_vs_income
+    title: Free cash flow vs net income
+    sub: "Free cash flow and free cash flow after stock pay (bars); net income as filed and owner net income (lines)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
+      - {series: core:fcf_ex_sbc, name: Free cash flow after stock pay, kind: bar, color: teal}
+      - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
+      - {series: core:owner_net_income, name: Owner net income, kind: line, color: orange}
+    explain:
+      text: "Whether earnings turn into cash. Apple's quarters swing with the December quarter's working capital, so compare years rather than single quarters; FY2025's cash flow carries the $15.8B Irish State Aid payment out of escrow."
+      how: ["Free cash flow = operating cash flow − purchases of property, plant and equipment; after stock pay = less stock-based compensation.", "Owner net income = net income without the one-offs in adjustments.yaml (the Q4 FY2024 State Aid charge, the FY2026 tariff refunds)."]
+  - id: stock_pay
+    title: Stock pay
+    sub: "Stock-based compensation (bars) and as a share of free cash flow (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: accent}
+      - {ratio: [core:sbc, core:fcf], scale: 100, name: Stock pay / free cash flow, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Stock pay is a real cost: part of each year's buybacks only offsets the new shares it creates."
+      how: ["Stock-based compensation from the cash flow statement (XBRL).", "Share = stock-based compensation ÷ free cash flow of the same quarter (quarters with low free cash flow make the line jump)."]
+  - id: rd
+    title: R&D intensity
+    sub: "Research and development (bars) and as a share of revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:tech_dev, name: Research and development, kind: bar, color: accent}
+      - {ratio: [core:tech_dev, core:revenue], scale: 100, name: R&D / revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "What Apple spends on future products (its own chips, AI, modems). A rising share is investment ahead of revenue; the December quarter's high sales make its share dip every year."
+      how: ["Research and development expense as filed (XBRL).", "Share = R&D ÷ net sales of the same quarter."]
+
+glossary: {}
