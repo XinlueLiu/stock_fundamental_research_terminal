@@ -386,7 +386,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   reconciliations (decision 142; each quarter ties to the dollar), the write-up's three
   FY2031 cases at 18x from the Dec 11 close $155.65 (base FY2026 owner EPS $7.73, weights
   left for Lue, decision 143), five Operations charts (QCT end markets, segment margins,
-  licensing, buybacks and dividends, stock pay per share). Not run yet (05).
+  licensing, buybacks and dividends, stock pay per share). First Mac run Dec 12: 594
+  pass, 2 fail, 91 flag; the two fails (tax rate tie-out Q2 and Q3 FY2018) are rates that
+  describe figures Qualcomm revised in January 2019, now flagged when they tie to their
+  own filing (decision 174, checks/framework_checks.py) (05).
 - **AXON (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code: company.yaml (tier 3,
   from 2016, non-GAAP tax rates by year), 130 one-offs 2017Q4-2026Q3 from every release
   reconciliation (decision 148; each quarter ties to the thousand), the write-up's three

@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: QCOM after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run): fix QCOM's two check fails (594 pass, 91 flag).
+- Done: tax_rate_tieout 2018Q2 and 2018Q3: the stated rates come from the first-filed
+  10-Qs, and Qualcomm's Q1 FY2019 10-Q revised those quarters' royalty revenue, pre-tax
+  income and tax; each rate ties to its own filing's figures (-5 / 358, -263 / 956). The
+  check now recomputes from the stated rate's own filing before failing and flags a match
+  (decision 174, checks/framework_checks.py; tests in tests/test_qcom.py). Applied on top of
+  the SPGI and CNSWF fixes (SPGI-CNSWF-fixes.patch).
+- Left (05): rerun `terminal run QCOM && terminal check QCOM` on the Mac; review the flags.
+
 ## 2026-12-12: AXON after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run: 570 pass, 13 fail, 112 flag): fix AXON's fails at

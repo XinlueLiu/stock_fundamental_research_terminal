@@ -730,7 +730,9 @@ Lue reopens them:
      factor are typed from the tables); thesis tripwires T1-T10 (in Lue's earlier phase
      documents). Lue's position and sizing stay out of the public repository.
 - **QCOM** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written after the
-  FY2026 print; nothing run yet; decisions 142-143):
+  FY2026 print; first Mac run Dec 12: 594 pass, 2 fail, 91 flag; decisions 142-143, 174):
+  0. **Re-run after decision 174**: `terminal run QCOM && terminal check QCOM`; expected 0
+     fails (the Q2 and Q3 FY2018 tax rates become flags). The 91 flags are not reviewed yet.
   1. **Run on Lue's Mac**: `terminal run QCOM`, `onboard`, `check`, `verify`. `terminal
      survey QCOM --match Qct`, `--match Handsets` and `--match DataCenter` to confirm the
      segment EBT concept (assumed to be the consolidated pretax concept), the end-market

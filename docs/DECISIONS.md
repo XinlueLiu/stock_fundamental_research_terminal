@@ -1485,3 +1485,20 @@ Each entry: the decision, why, and what would change it.
     the eight quarter_sum and decumulation fails of $0.1M (2016-2026) are rounding:
     intangible_amortization gets a $0.1M unit in rounding_tolerances (decision 119;
     $0.25M on a year's sum, $0.15M on a derived quarter).
+
+174. **A stated tax rate that ties to its own filing's figures is flagged, not failed**
+    (Claude, Dec 12 2026, fixing QCOM's Mac run at Lue's ask; for Lue's review). Qualcomm's
+    Q1 FY2019 10-Q (0001728949-19-000012, Note 1 "Revision of Prior Period Financial
+    Statements" and Note 11) corrected "an immaterial error related to the recognition of
+    certain royalty revenues of our QTL ... segment" in Q3 FY2017 through Q4 FY2018. The
+    effective rates (EffectiveIncomeTaxRateContinuingOperations) for Q2 and Q3 FY2018 were
+    tagged once, in their own 10-Qs, and describe the figures as first filed: Q2 -5 / 358 =
+    -1.4% (stated -1%), Q3 -263 / 956 = -27.5% (stated -28%). The build uses the revised
+    figures (Q2 -13 / 317 = -4.1%, Q3 -268 / 934 = -28.7%), so the tie-out failed though
+    neither number is wrong. `tax_rate_tieout` now, before failing, recomputes income tax /
+    pre-tax income from the stated rate's own filing (same accession, same period, the
+    metrics' usual candidate concepts); if that ties within the 0.5-point rounding it is a
+    flag naming the filing, otherwise still a fail. No restatement basis is declared: the
+    revision touches a few lines of seven quarters, and a basis would drop every Q3 FY2017
+    to Q4 FY2018 fact not re-filed after Jan 30, 2019. The revised figures stay in the
+    build, as for any later filing.

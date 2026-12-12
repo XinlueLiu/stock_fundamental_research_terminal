@@ -642,6 +642,11 @@ keeps a company's first-filed numbers in most places but not all; the difference
   from Q4 FY2022 to Q4 FY2024.
 - QCT revenue by end market (handsets, automotive, IoT) starts in FY2021, with RFFE as a
   fourth line until FY2022.
+- The Q1 FY2019 10-Q revised QTL royalty revenue for Q3 FY2017 to Q4 FY2018 (an
+  immaterial error; Note 11 lists "As reported / Adjustment / As revised"): for example Q3
+  FY2018 pre-tax income $956M to $934M, Q2 FY2018 $358M to $317M. The build uses the revised
+  figures; the Q2 and Q3 FY2018 stated tax rates, never re-filed, describe the first ones
+  and are flagged in the tie-out (decision 174).
 
 ## AXON (2026-12-12)
 

@@ -1,7 +1,8 @@
 """Qualcomm's company files (companies/QCOM): they load, the one-offs rebuild every earnings
 release's GAAP to non-GAAP reconciliation (FY2016-FY2026), owner net income rebuilds non-GAAP
 net income less the printed after-tax SBC, and the Operations charts name only series that
-exist (decision 142)."""
+exist (decision 142); the FY2018 tax-rate tie-out flags the two quarters whose stated rate
+describes figures the Q1 FY2019 10-Q revised (decision 174)."""
 
 from __future__ import annotations
 
@@ -11,11 +12,15 @@ from pathlib import Path
 
 import pytest
 
+from terminal.checks.framework_checks import tax_rate_tieout
 from terminal.company import load_company
 from terminal.metrics.kpis import collect, load_config
 from terminal.normalize.concepts import DERIVED_LABELS, FILED_METRICS
+from terminal.sec.facts import store_facts
 from terminal.sec.xbrl import Fact
+from terminal.store import connect
 from terminal.valuation.scenarios import load_scenarios
+from tests.conftest import payload
 
 DIR = Path(__file__).resolve().parent.parent / "companies" / "QCOM"
 
@@ -188,3 +193,66 @@ def test_segments_match_their_members():
     assert got["iot_revenue"][fy].value == 7132e6
     # the three end markets add up to QCT revenue
     assert 24072 + 6004 + 7132 == 37208
+
+
+# SEC companyfacts for CIK 0000804328 ($M; the rate as tagged): Q2 FY2018 (to Mar 25, 2018)
+# and Q3 FY2018 (to Jun 24, 2018) as first filed in their own 10-Qs, then revised by the
+# Q1 FY2019 10-Q 0001728949-19-000012 (Note 11, QTL royalty revenue error).
+Q2, Q3 = ("2017-12-25", "2018-03-25"), ("2018-03-26", "2018-06-24")
+OWN = {Q2: ("0001728949-18-000039", "2018-04-25"), Q3: ("0001728949-18-000075", "2018-07-25")}
+REVISED = ("0001728949-19-000012", "2019-01-30")
+# period: (stated rate, tax as filed, pre-tax as filed, tax revised, pre-tax revised)
+FY2018_TAX = {
+    Q2: (-0.01, -5, 358, -13, 317),
+    Q3: (-0.28, -263, 956, -268, 934),
+}
+PRETAX = (
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"
+)
+
+
+def _row(period, val, filing):
+    (s, e), (a, f) = period, filing
+    return {"start": s, "end": e, "val": val, "accn": a, "filed": f, "form": "10-Q"}
+
+
+def _tax_db(tmp_path, own_figures=True):
+    conn = connect(tmp_path / "t.db")
+    rate, tax, pre = [], [], []
+    for per, (r, t0, p0, t1, p1) in FY2018_TAX.items():
+        rate.append(_row(per, r, OWN[per]))
+        if own_figures:
+            tax.append(_row(per, t0 * 1e6, OWN[per]))
+            pre.append(_row(per, p0 * 1e6, OWN[per]))
+        tax.append(_row(per, t1 * 1e6, REVISED))
+        pre.append(_row(per, p1 * 1e6, REVISED))
+    facts = {
+        "EffectiveIncomeTaxRateContinuingOperations": rate,
+        "IncomeTaxExpenseBenefit": tax,
+        PRETAX: pre,
+    }
+    store_facts(
+        conn, "QCOM", payload(facts, {"EffectiveIncomeTaxRateContinuingOperations": "pure"})
+    )
+    for fp, per in (("2018Q2", Q2), ("2018Q3", Q3)):
+        _, _, _, t1, p1 = FY2018_TAX[per]
+        conn.execute(
+            """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
+               "end", value, unit) VALUES ('QCOM','tax_rate','reported','Q',?,?,?,?,'pure')""",
+            (fp, *per, t1 / p1),
+        )
+    return conn
+
+
+def test_fy2018_tax_rates_tie_to_their_own_filings_and_are_flagged(tmp_path):
+    rows = tax_rate_tieout(_tax_db(tmp_path), "QCOM")
+    assert [(r.period, r.expected, r.status) for r in rows] == [
+        ("2018Q2", -0.01, "flag"),  # -5 / 358 = -1.4%, stated -1%; revised -13 / 317 = -4.1%
+        ("2018Q3", -0.28, "flag"),  # -263 / 956 = -27.5%, stated -28%; revised -28.7%
+    ]
+    assert "0001728949-18-000039" in rows[0].detail and "decision 174" in rows[0].detail
+
+
+def test_fy2018_tax_rates_still_fail_without_their_own_figures(tmp_path):
+    rows = tax_rate_tieout(_tax_db(tmp_path, own_figures=False), "QCOM")
+    assert [r.status for r in rows] == ["fail", "fail"]

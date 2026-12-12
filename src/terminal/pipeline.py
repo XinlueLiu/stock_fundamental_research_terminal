@@ -152,7 +152,11 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
     results += framework_checks.owner_eps_rebuild(ctx.conn, ctx.ticker)
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
     results += framework_checks.tax_rate_tieout(
-        ctx.conn, ctx.ticker, ctx.company.config.bases, ctx.company.config.fact_exclusions
+        ctx.conn,
+        ctx.ticker,
+        ctx.company.config.bases,
+        ctx.company.config.fact_exclusions,
+        ctx.company.config.concept_overrides,
     )
     results += exclusion_results(ctx)
     results += framework_checks.golden_phase3(ctx.conn, ctx.company, gold, framework(ctx))

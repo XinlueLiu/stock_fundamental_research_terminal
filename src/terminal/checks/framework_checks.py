@@ -9,6 +9,7 @@ from terminal.checks.rules import EPS_TOL, CheckResult, eps_numerators
 from terminal.company import Company
 from terminal.metrics import framework as fw
 from terminal.metrics.series import Store
+from terminal.normalize.concepts import candidates_for
 from terminal.prices.store import adjusted
 from terminal.sec.facts import PERIODIC_FORMS
 
@@ -52,8 +53,36 @@ TAX_RATE_TOL = 0.005 + 1e-9  # filings show the rate to the whole percent (10-Q)
 TAX_RATE_CONCEPT = "EffectiveIncomeTaxRateContinuingOperations"
 
 
+def _own_filing_rate(
+    conn: sqlite3.Connection, ticker: str, start: str, end: str, accession: str, overrides
+) -> tuple[float, float, float] | None:
+    """Income tax, pre-tax income and their ratio as tagged in one filing (`accession`) for
+    one period: the figures a stated rate in that filing describes. None when the filing
+    tags either one for the period not at all (each metric's first candidate concept with a
+    value wins, as in the build)."""
+    vals = []
+    for metric in ("income_tax", "pretax_income"):
+        v = None
+        for concept in candidates_for(metric, overrides or {}):
+            r = conn.execute(
+                """SELECT value FROM facts WHERE ticker=? AND concept=? AND start=? AND
+                   "end"=? AND accession=? ORDER BY id LIMIT 1""",  # the filing's currency
+                (ticker, concept, start, end, accession),
+            ).fetchone()
+            if r is not None:
+                v = r["value"]
+                break
+        if v is None:
+            return None
+        vals.append(v)
+    tax, pre = vals
+    if pre <= 0:
+        return None
+    return tax, pre, tax / pre
+
+
 def tax_rate_tieout(
-    conn: sqlite3.Connection, ticker: str, bases=None, exclusions=None
+    conn: sqlite3.Connection, ticker: str, bases=None, exclusions=None, overrides=None
 ) -> list[CheckResult]:
     """Our effective tax rate (income tax / pre-tax income) against the rate the company
     states in the same filing (EffectiveIncomeTaxRateContinuingOperations) for the same
@@ -62,7 +91,12 @@ def tax_rate_tieout(
 
     A stated rate that company.yaml `fact_exclusions` lists as mis-tagged is passed over
     for the latest other filing's rate for that period (decision 155: S&P Global's Q2 and
-    Q3 2021 10-Qs tag the 2021 year-to-date rate on the 2020 quarter)."""
+    Q3 2021 10-Qs tag the 2021 year-to-date rate on the 2020 quarter).
+
+    A stated rate that misses our rate but ties to income tax / pre-tax income as tagged in
+    its own filing describes figures a later filing revised: flagged, not failed (decision
+    174: Qualcomm's Q1 FY2019 10-Q revised FY2017-FY2018 royalty revenue, so the Q2 and Q3
+    FY2018 rates, filed once, describe the figures as first reported)."""
     store = Store(conn, ticker)
     skip = {
         (str(e.start) if e.start else None, str(e.end), e.value)
@@ -71,13 +105,13 @@ def tax_rate_tieout(
     }
     filed: dict[tuple, tuple] = {}
     for r in conn.execute(
-        f"""SELECT start, "end", value, filed FROM facts WHERE ticker=? AND concept=?
+        f"""SELECT start, "end", value, filed, accession FROM facts WHERE ticker=? AND concept=?
            AND start IS NOT NULL AND form IN ({",".join("?" * len(PERIODIC_FORMS))})
            ORDER BY filed, accession, id""",  # the order is_latest ranks by
         (ticker, TAX_RATE_CONCEPT, *PERIODIC_FORMS),
     ):
         if (r["start"], r["end"], r["value"]) not in skip:
-            filed[(r["start"], r["end"])] = (r["value"], r["filed"])  # the latest wins
+            filed[(r["start"], r["end"])] = (r["value"], r["filed"], r["accession"])
     first_filing = {r.id: r.first_filing.isoformat() for r in (bases.restatements if bases else [])}
     out, flags = [], []
     for pt in ("Q", "FY"):
@@ -85,7 +119,7 @@ def tax_rate_tieout(
             hit = filed.get((p.start.isoformat(), p.end.isoformat()))
             if p.value is None or hit is None:
                 continue
-            f, filed_on = hit
+            f, filed_on, acc = hit
             ff = first_filing.get(p.basis)
             if ff is not None and filed_on < ff:
                 flags.append(
@@ -102,6 +136,28 @@ def tax_rate_tieout(
                 )
                 continue
             ok = abs(p.value - f) <= TAX_RATE_TOL
+            own = (
+                None
+                if ok
+                else _own_filing_rate(
+                    conn, ticker, p.start.isoformat(), p.end.isoformat(), acc, overrides
+                )
+            )
+            if own is not None and abs(own[2] - f) <= TAX_RATE_TOL:
+                flags.append(
+                    CheckResult(
+                        "tax_rate_tieout",
+                        "tax_rate",
+                        p.fiscal_period,
+                        f,
+                        p.value,
+                        "flag",
+                        f"stated rate ties to its own filing ({acc}: income tax "
+                        f"{own[0] / 1e6:,.0f}M / pre-tax {own[1] / 1e6:,.0f}M = {own[2]:.1%}); "
+                        "a later filing revised those figures (decision 174)",
+                    )
+                )
+                continue
             out.append(
                 CheckResult(
                     "tax_rate_tieout",
