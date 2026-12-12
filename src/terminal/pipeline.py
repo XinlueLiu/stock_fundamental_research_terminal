@@ -360,9 +360,11 @@ def filings(
             fl.store_text_fact(
                 ctx.conn, ctx.ticker, "headcount", hc[0], hc[1], tenk["accession"], tenk["filed"]
             )
-        # Commit the delete even when no headcount was found: left open, it held the write
-        # lock and the next step of `terminal run` failed with "database is locked" (MSFT).
-        ctx.conn.commit()
+    # Commit whatever this pass changed, whether or not a 10-K or a Form 4 was found: the
+    # insider_trades delete above opens a write transaction, and left open it held the lock,
+    # so the next step of `terminal run` failed with "database is locked" (MSFT with no
+    # headcount sentence; ASML, a 20-F filer with no 10-K and no Form 4s; decision 164).
+    ctx.conn.commit()
     return {
         "filings": len(rows),
         "form4_docs": n_docs,

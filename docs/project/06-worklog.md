@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ASML after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "so i did those. what should i do now?" after `terminal run ASML`
+  stopped twice with "database is locked" after "593 filings indexed".
+- Done: the filings pass left its insider_trades delete uncommitted when a company has no
+  10-K and no Form 4s (ASML files a 20-F); it now commits at its end (decision 164).
+- Checked: tests/test_filings_lock.py fails before the fix and passes after; full suite and
+  ruff.
+- Not checked: the rest of `terminal run ASML` past the archive step (needs SEC access).
+
 ## 2026-12-12: ISRG after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run): fix ISRG's 15 check fails at the source.

@@ -1403,3 +1403,14 @@ Each entry: the decision, why, and what would change it.
     $0.01 plus that tolerance divided by diluted shares, and the check's text shows the
     amount. For a large company this adds a fraction of a cent (Meta: $0.5M / 2.6B shares);
     companies with no rounding entry are unchanged.
+164. **The filings pass commits whatever it changed** (Claude, Dec 12 2026, after Lue's Mac
+    run of ASML stopped twice with "database is locked" at the archive step).
+    `pipeline.filings` deletes a company's insider_trades rows before reading its Form 4s,
+    which opens a write transaction. The pass committed only after a Form 4 was stored or a
+    10-K's headcount was read, so for a 20-F filer with no Form 4s (ASML) the delete stayed
+    open on the step's connection, and the archive step's own connection could not migrate.
+    The pass now commits once at its end, whatever it found; MSFT's earlier fix (the commit
+    after a 10-K with no headcount sentence) is folded into it. Test:
+    tests/test_filings_lock.py (a 20-F and a 6-K, no 10-K, no Form 4; fails without the
+    commit).
+
