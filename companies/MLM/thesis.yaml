@@ -1,0 +1,20 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. Lue's position and
+# sizing are kept out of this public repository.
+# The write-up (Nov 29, 2026) passes on MLM (pass/watch, no zone live). Its thesis legs and
+# tripwires, to enter as rules if it is ever bought, once the Operations charts have run (05):
+#   Legs: heritage aggregates price grows faster than unit cash cost through the cycle
+#   (organic cash gross profit per ton up 3% or more a year); Lhoist North America earns
+#   about $820M of EBITDA in 2027 and grows 4% or more a year; leverage falls to 2.5x by 2029
+#   without new equity or asset sales; no large acquisition until then.
+#   T1 organic mix-adjusted aggregates price below +3% for two quarters (Q3 2026: +2.7%,
+#      stated in the release; not a chart yet)
+#   T2 net debt above 3.75x EBITDA at year-end 2027 (debt and adjusted EBITDA charts; the
+#      write-up puts it at ~4.1x pro forma, covenant 4.75x [L, not rechecked])
+#   T3 Lhoist North America EBITDA run-rate below $780M (not disclosed by segment yet)
+#   T4 an acquisition above $2B before leverage reaches 2.5x (an event)
+#   T5 return on invested capital down vs a year earlier
+#   Moat: organic cash gross profit per ton down two quarters (the release prints cash gross
+#   profit per ton from Q3 2026; earlier releases print gross profit per ton)
+premises: []
+debates: []
+tripwires: []

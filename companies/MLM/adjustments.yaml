@@ -1,0 +1,420 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on the line items it sits in (charge negative, gain positive);
+# clean = reported - effect.
+#
+# Which items: the ones Martin Marietta itself takes out of adjusted EPS and adjusted EBITDA
+# (deal, divestiture and integration costs; selling acquired inventory after its markup to fair
+# value; asset and portfolio rationalization charges; the 2024 South Texas cement gain; the
+# 2026 deferred-tax revaluation), plus discontinued operations. This matches the write-up's
+# starting point, adjusted EPS from continuing operations (Lue, MLM Phases 1-4 + 3.5, Nov 29,
+# 2026). Amortization of acquired intangibles is not an item: owner_eps_full adds it back
+# (decision 100). Stock pay stays a cost and is never deducted a second time (decision 100;
+# the write-up deducts it again, 05).
+#
+# Amounts: pre-tax as printed in each release's adjusted EBITDA reconciliation ($ millions).
+# After tax [derived] = the per-share amount in the release x that quarter's diluted shares:
+# the releases give no tax effect per item. Where the release gives one per-share figure for
+# several items (Q1 and Q2 2024, Q4 2025), they are one entry.
+#
+# Threshold (decision 135): items of $10M or more pre-tax, or with their own per-share figure.
+# Left in, below it: deal costs of $1M, nil, $3M and $8M in the quarters of 2023, $2M in Q3
+# 2024 and $1M in Q4 2024; about $1M of rationalization in Q2 2024. Years before 2022 are not
+# read yet (05): the discontinued operations of 2016-2021 (FY2021 $0.5M) and the deal costs
+# around Bluegrass (2018) and Lehigh West (2021) are left as reported.
+#
+# Discontinued operations: net income (NetIncomeLoss) includes them. 2022-2023 are the
+# businesses MLM sold before 2022 (as first filed); from Q3 2024 they are the Texas cement and
+# ready mixed concrete exchanged with Quikrete (restated, company.yaml bases). Q1 and Q2 2024
+# were never restated and show none. Q3 2026 is nil.
+
+- id: mlm-2024q1-divestiture-net
+  period: 2024Q1
+  item: "Nonrecurring gain on divestiture (South Texas cement), net of acquisition, divestiture and integration expenses and the noncash asset and portfolio rationalization charge"
+  label: South Texas cement gain, net
+  amount_pretax_musd: 1264
+  amount_after_tax_musd: 926.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000950170-24-050196 (Q1 2024): adjusted EBITDA reconciliation gain $1,331M, expenses $18M, charge $49M (net $1,264M pre-tax); text: '$1.3 billion, $0.9 billion and $14.94 per diluted share, respectively, for a nonrecurring gain on a divestiture' net of those items; after tax [derived] $14.94 x 62.0M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2024q2-acq-step-up
+  period: 2024Q2
+  item: "Acquisition, divestiture and integration expenses and the impact of selling acquired inventory after markup to fair value"
+  label: Deal costs and inventory step-up
+  amount_pretax_musd: -39
+  amount_after_tax_musd: -30.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000950170-24-093300 (Q2 2024): adjusted EBITDA reconciliation $19M + $20M; '$0.50 per diluted share' for both; after tax [derived] $0.50 x 61.6M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+  notes: "The six-month rationalization charge is $50M against $49M in Q1, so about $1M sits in Q2; left in."
+
+- id: mlm-2025q3-acq-costs
+  period: 2025Q3
+  item: "Acquisition, divestiture and integration expenses"
+  label: Deal and integration costs
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -4.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-25-263528 (Q3 2025), adjusted EBITDA reconciliation $7M; per share $0.08 from the Q3 2026 release 0001193125-26-446178 (prior-year column of the adjusted EPS reconciliation); after tax [derived] x 60.4M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2025q3-step-up
+  period: 2025Q3
+  item: "Impact of selling acquired inventory after markup to fair value"
+  label: Inventory step-up
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-25-263528 (Q3 2025), adjusted EBITDA reconciliation $5M; per share $0.07 from the Q3 2026 release 0001193125-26-446178 (prior-year column); after tax [derived] x 60.4M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2025q4-charges
+  period: 2025Q4
+  item: "Acquisition, divestiture and integration expenses and asset and portfolio rationalization charges"
+  label: Deal costs and rationalization
+  amount_pretax_musd: -26
+  amount_after_tax_musd: -19.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-045530 (Q4 2025): adjusted EBITDA reconciliation $5M + $21M; 'charges of $0.32 per diluted share' for the quarter (not itemized); after tax [derived] $0.32 x 60.5M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q1-acq-costs
+  period: 2026Q1
+  item: "Acquisition, divestiture and integration expenses"
+  label: Deal and integration costs
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-193931 (Q1 2026): adjusted EBITDA reconciliation $4M; adjusted EPS reconciliation $0.06 per diluted share; after tax [derived] x 60.4M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q1-step-up
+  period: 2026Q1
+  item: "Impact of selling acquired inventory after markup to fair value as part of acquisition accounting"
+  label: Inventory step-up
+  amount_pretax_musd: -22
+  amount_after_tax_musd: -16.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-193931 (Q1 2026): adjusted EBITDA reconciliation $22M; adjusted EPS reconciliation $0.28 per diluted share; after tax [derived] x 60.4M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q1-rationalization
+  period: 2026Q1
+  item: "Asset and portfolio rationalization charge"
+  label: Rationalization charge
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -1.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-193931 (Q1 2026): adjusted EBITDA reconciliation $2M; adjusted EPS reconciliation $0.02 per diluted share; after tax [derived] x 60.4M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q2-acq-costs
+  period: 2026Q2
+  item: "Acquisition, divestiture and integration expenses"
+  label: Deal and integration costs
+  amount_pretax_musd: -11
+  amount_after_tax_musd: -8.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-324863 (Q2 2026): adjusted EBITDA reconciliation $11M; adjusted EPS reconciliation $0.14 per diluted share; after tax [derived] x 60.2M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q2-step-up
+  period: 2026Q2
+  item: "Impact of selling acquired inventory after markup to fair value as part of acquisition accounting"
+  label: Inventory step-up
+  amount_pretax_musd: -45
+  amount_after_tax_musd: -34.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-324863 (Q2 2026): adjusted EBITDA reconciliation $45M; adjusted EPS reconciliation $0.58 per diluted share; after tax [derived] x 60.2M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q2-rationalization
+  period: 2026Q2
+  item: "Asset and portfolio rationalization charge"
+  label: Rationalization charge
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -1.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-324863 (Q2 2026): adjusted EBITDA reconciliation $2M; adjusted EPS reconciliation $0.02 per diluted share; after tax [derived] x 60.2M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q3-acq-costs
+  period: 2026Q3
+  item: "Acquisition, divestiture and integration expenses"
+  label: Deal and integration costs
+  amount_pretax_musd: -82
+  amount_after_tax_musd: -71
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-446178 (Q3 2026): adjusted EBITDA reconciliation $82M; adjusted EPS reconciliation $1.09 per diluted share; after tax [derived] x 65.1M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+  notes: "The income statement line is $84M; the reconciliation's $82M is used."
+
+- id: mlm-2026q3-step-up
+  period: 2026Q3
+  item: "Impact of selling acquired inventory after markup to fair value as part of acquisition accounting"
+  label: Inventory step-up
+  amount_pretax_musd: -38
+  amount_after_tax_musd: -28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-446178 (Q3 2026): adjusted EBITDA reconciliation $38M; adjusted EPS reconciliation $0.43 per diluted share; after tax [derived] x 65.1M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+  notes: "The release's footnotes give $5M (aggregates) + $38M (Specialties) = $43M for the quarter against $38M here (nine months $116M vs $105M); unresolved, see 05."
+
+- id: mlm-2026q3-rationalization
+  period: 2026Q3
+  item: "Asset and portfolio rationalization charge"
+  label: Rationalization charge
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -0.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-446178 (Q3 2026): adjusted EBITDA reconciliation $1M; adjusted EPS reconciliation $0.01 per diluted share; after tax [derived] x 65.1M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: mlm-2026q1-deferred-tax
+  period: 2026Q1
+  item: "Revaluation of deferred tax liabilities"
+  label: Deferred tax revaluation
+  amount_pretax_musd: -15.7
+  amount_after_tax_musd: -15.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-26-193931 (Q1 2026): adjusted EPS reconciliation $0.26 per diluted share; [derived] x 60.4M diluted shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+  notes: "A tax charge only: the pre-tax field repeats the net income effect (only net income carries it)."
+
+- id: mlm-2022q1-discontinued
+  period: 2022Q1
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: -3.1
+  amount_after_tax_musd: -3.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q1 2022 10-Q"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2022q2-discontinued
+  period: 2022Q2
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 13.3
+  amount_after_tax_musd: 13.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q2 2022 10-Q (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2022q3-discontinued
+  period: 2022Q3
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 4.1
+  amount_after_tax_musd: 4.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q3 2022 10-Q (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2022q4-discontinued
+  period: 2022Q4
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: -3.8
+  amount_after_tax_musd: -3.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2022 $10.5M (2022 10-K, as first filed) - nine months $14.3M"
+  decided: 2026-12-12
+  tags: [derived]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2023q1-discontinued
+  period: 2023Q1
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: -12.9
+  amount_after_tax_musd: -12.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q1 2023 10-Q"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2023q2-discontinued
+  period: 2023Q2
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 0.7
+  amount_after_tax_musd: 0.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q2 2023 10-Q (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2023q3-discontinued
+  period: 2023Q3
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: -13.6
+  amount_after_tax_musd: -13.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q3 2023 10-Q (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2023q4-discontinued
+  period: 2023Q4
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: -5.1
+  amount_after_tax_musd: -5.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2023 -$30.9M (2023 10-K, as first filed) - nine months -$25.8M"
+  decided: 2026-12-12
+  tags: [derived]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2024q3-discontinued
+  period: 2024Q3
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 66
+  amount_after_tax_musd: 66
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q3 2025 10-Q 0001193125-25-264566 (restated prior-year column); net income $363M = continuing $297M + $66M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2024q4-discontinued
+  period: 2024Q4
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 47
+  amount_after_tax_musd: 47
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] restated FY2024 $180M (2025 10-K 0001193125-26-059193) - restated nine months $133M (Q3 2025 10-Q)"
+  decided: 2026-12-12
+  tags: [derived]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2025q1-discontinued
+  period: 2025Q1
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 12
+  amount_after_tax_musd: 12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q1 2026 10-Q 0001193125-26-196029 (restated prior-year column)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2025q2-discontinued
+  period: 2025Q2
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 36
+  amount_after_tax_musd: 36
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q2 2026 10-Q 0001193125-26-326001 (restated prior-year column, three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2025q3-discontinued
+  period: 2025Q3
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 53
+  amount_after_tax_musd: 53
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q3 2025 10-Q 0001193125-25-264566 (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2025q4-discontinued
+  period: 2025Q4
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 46
+  amount_after_tax_musd: 46
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2025 $147M (2025 10-K 0001193125-26-059193) - nine months $101M (Q3 2025 10-Q)"
+  decided: 2026-12-12
+  tags: [derived]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: mlm-2026q1-discontinued
+  period: 2026Q1
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: 1434
+  amount_after_tax_musd: 1434
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q1 2026 10-Q 0001193125-26-196029; release: $25.06 total diluted EPS = $1.31 continuing + $23.75 discontinued"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). Mostly the gain on the Quikrete exchange, which closed Feb 23, 2026."
+
+- id: mlm-2026q2-discontinued
+  period: 2026Q2
+  item: "Earnings (loss) from discontinued operations, net of tax"
+  label: Discontinued operations
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTax, Q2 2026 10-Q 0001193125-26-326001 (three months)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."

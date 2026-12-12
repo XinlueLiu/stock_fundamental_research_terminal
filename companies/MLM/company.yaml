@@ -1,0 +1,65 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 by hand from SEC filings
+# (CIK 0000916076: Martin Marietta Materials, Inc., fiscal year end 12-31, NYSE), read in the
+# cloud session where `terminal add` cannot reach SEC; edit by hand.
+# `terminal add MLM` leaves this file as it is (it never overwrites).
+ticker: MLM
+name: Martin Marietta Materials, Inc.
+cik: "0000916076"
+fiscal_year_end: "12-31"   # [filed] calendar fiscal years (Q3 2026 10-Q 0001193125-26-447418)
+currency: USD
+taxonomy: us-gaap
+tier: 3                    # [L] Lue, MLM Phases 1-4 + 3.5 write-up (Nov 29, 2026): Tier 3 sizing if ever bought (ROIC gate), as for ROAD
+correlation_group: null    # the write-up proposes "US road/infrastructure, rate-sensitive" with ROAD and VMC; Lue to set (05)
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016
+# MLM files in millions, so filed figures round to $1M (the default unit_usd tolerance).
+
+# No stock splits in the history.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one.
+# None set yet: run `terminal onboard MLM` on the Mac and read what each metric used.
+# NetIncomeLoss is consolidated net earnings attributable to Martin Marietta, so it carries
+# discontinued operations (adjustments.yaml takes them out of the clean view).
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases:
+  # The Quikrete asset exchange (announced Aug 3, 2025, closed Feb 23, 2026): the Midlothian
+  # cement plant, its terminals and the Texas ready mixed concrete plants went to Quikrete for
+  # Quikrete's aggregates operations and cash. From the Q3 2025 10-Q they are held for sale
+  # and reported as discontinued operations, with comparatives restated.
+  # annual_from is 2024, not 2023, though the 2025 10-K also restates FY2023 (decision 134):
+  # the quarters of 2023 were never restated, so FY2023 stays as first filed and equal to the
+  # sum of its quarters. FY2024 against FY2023 does not cross the break either way.
+  # Restated quarters: Q3 2024 (Q3 2025 10-Q comparative) and Q4 2024 (restated FY2024 in the
+  # 2025 10-K less restated nine months); Q1 and Q2 2024 were never restated, so FY2024 mixes
+  # bases quarter by quarter and the build uses its own restated value.
+  # No bridge yet: the divested revenue (the 2025 10-K discontinued operations note) is not
+  # read here; add it after `terminal run MLM` (05).
+  restatements:
+    - id: continuing_ops
+      label: "Continuing operations (Texas cement and ready mixed concrete exchanged with Quikrete)"
+      first_filing: 2025-11-04
+      annual_from: 2024
+      quarterly_from: 2024Q3
+      reason: "Quikrete asset exchange: Q3 2025 10-Q 0001193125-25-264566 reports the Midlothian cement plant, cement terminals and Texas ready mixed plants as discontinued operations and restates Q3 and nine months 2024; the 2025 10-K 0001193125-26-059193 restates FY2023-FY2024"
+  # The two 2026 transactions change the business: Quikrete's aggregates operations replace
+  # cement, then Lhoist North America (lime) adds about a quarter of the enterprise value.
+  # Smaller earlier deals (Bluegrass 2018, Lehigh West 2021, Blue Water 2024) are not breaks
+  # (playbook 09: only a large one is); Lue can add Lehigh West (05).
+  acquisitions:
+    - id: quikrete_exchange
+      label: "Quikrete asset exchange closed"
+      closed: 2026-02-23
+      source: "[filed] 8-K 0000950157-26-000175 (Feb 23, 2026), Item 2.01 completion of acquisition or disposition"
+    - id: lhoist_na
+      label: "Lhoist North America acquired"
+      closed: 2026-08-21
+      source: "[filed] 8-K 0000950157-26-000946 (filed Aug 24, 2026), Items 2.01 and 3.02: closed Aug 21, 2026 for about $7 billion in cash and 10,953,543 new shares (valued at $6.5 billion)"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

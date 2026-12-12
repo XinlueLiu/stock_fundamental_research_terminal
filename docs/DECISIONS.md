@@ -1081,4 +1081,21 @@ Each entry: the decision, why, and what would change it.
     three-month quarter (ASML prints it), which the build uses directly. Month-end filers
     are unchanged (their three-month ends are the calendar quarter ends already used), and
     IFRS files keep the IFRS map.
+134. **A restatement's annual_from can start after the first restated year (MLM)** (Claude,
+    Dec 12 2026, adding MLM at Lue's ask; for Lue's review). Martin Marietta's 2025 10-K
+    restates FY2023 and FY2024 for the Quikrete exchange (Texas cement and ready mixed
+    concrete as discontinued operations), but its 10-Qs restate quarters only from Q3 2024.
+    company.yaml sets `annual_from: 2024`, `quarterly_from: 2024Q3`: FY2023 stays as first
+    filed, equal to the sum of its four quarters (each as first filed, with its own
+    discontinued operations as one-offs), instead of a restated year with no quarters under
+    it. FY2024 against FY2023 does not cross the break either way. No code changed.
+135. **One-offs from releases with no per-item tax effect: per share x diluted shares, and a
+    $10M floor (MLM)** (Claude, Dec 12 2026, adding MLM at Lue's ask; for Lue's review).
+    Martin Marietta's releases print the pre-tax items in the adjusted EBITDA reconciliation
+    and the per-share effect in the adjusted EPS reconciliation, never the tax. After tax is
+    the per-share amount x that quarter's diluted shares [derived]; where one per-share figure
+    covers several items (Q1 and Q2 2024, Q4 2025), they are one entry. Items under $10M
+    pre-tax with no per-share figure of their own (2023 and late-2024 deal costs of $1-8M)
+    are left in rather than taxed at a guessed rate. Discontinued operations are entered at
+    any size: they are filed net of tax.
 

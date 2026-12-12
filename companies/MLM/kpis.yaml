@@ -1,0 +1,185 @@
+# Operating metrics for Martin Marietta, from its 10-Q / 10-K XBRL, the text of its earnings
+# releases and their tables (manual_kpis.yaml). Fields as in docs/examples/kpis.yaml.
+#
+# The Operations charts for MLM, built with the company (Lue, Dec 12, 2026: "also build these
+# companies"). Written in the cloud, where the archive cannot be fetched, so nothing here has
+# been run yet. Read in the filings (Dec 12):
+# - Segments: the Q3 2026 10-Q's taxonomy (mlm-20260930.xsd) defines mlm:EastGroupMember,
+#   mlm:WestGroupMember and mlm:SpecialtiesMember. The axis and the concepts (revenues, and
+#   earnings from operations as us-gaap:OperatingIncomeLoss) are the usual ones, not checked
+#   against the facts: run `uv run terminal survey MLM --match Group` and correct them. The
+#   segment that was "Magnesia Specialties" until 2024 probably has its own member (alias it
+#   below once the survey names it). The 2025 recast moved cement and concrete: West Group's
+#   revenue for Q4 2024 is $812M as first filed and $592M restated, so West reads across the
+#   continuing-operations break (Q3 2024) as two businesses.
+# - Aggregates shipments and average selling price: stated in the text of each release
+#   (patterns below) and in its tables (manual_kpis.yaml, Q1 2023 to Q3 2026). Gross profit
+#   per ton and adjusted EBITDA: tables only (manual_kpis.yaml).
+# - Organic mix-adjusted price: stated in the text from 2024 (T1 of the write-up).
+# Sentences read (Dec 12), as the releases print them:
+#   "First-quarter aggregates shipments increased 12.4 percent to a first-quarter record 43.9
+#   million tons" (Q1 2026); "Second-quarter aggregates shipments increased 17.0 percent to a
+#   record of 61.6 million tons," (Q2 2026); "Third-quarter aggregates shipments increased 15.9
+#   percent to a record of 67.1 million tons" (Q3 2026); "Fourth-quarter aggregates shipments
+#   increased 2.0 percent to 48.9 million tons," (Q4 2025).
+#   "Average selling price (ASP) of $23.70 per ton was in line with the prior-year quarter"
+#   (Q1 2026); "ASP decreased 2.0 percent to $22.74 per ton, primarily reflecting
+#   acquisition-related mix headwinds." (Q2 2026); "ASP decreased 3.6 percent to $22.41 per
+#   ton, primarily reflecting acquisition-related mix," (Q3 2026); "Average selling price
+#   (ASP) increased 5.3 percent to $23.11 per ton." (Q4 2025). The Q3 2026 guidance footnote
+#   also says "2025 ASP of $23.30 per ton": the pattern skips a year before "ASP".
+#   "Organic ASP increased 1.0 percent, while organic mix-adjusted ASP6 increased 2.7 percent."
+#   (Q3 2026; the 6 is a footnote mark). Older wording ("7.6 percent on an organic
+#   mix-adjusted basis", Q4 2024, read only in summary) has a second pattern; check both with
+#   `uv run terminal textscan MLM '<pattern>'` and add wording for the misses.
+# Reference lines: T1 (organic mix-adjusted price +3%) and the write-up's leverage tripwire T2
+# (3.75x), read on the debt chart against trailing adjusted EBITDA.
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  east_revenue:
+    concepts: &rev ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:EastGroupMember"}
+  west_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:WestGroupMember"}
+  specialties_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:SpecialtiesMember"}
+  east_earnings:
+    concepts: &efo ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:EastGroupMember"}
+  west_earnings:
+    concepts: *efo
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:WestGroupMember"}
+  specialties_earnings:
+    concepts: *efo
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:SpecialtiesMember"}
+
+derived: {}
+
+# The first match in a document wins.
+text_metrics:
+  - id: agg_shipments
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - '(?:First|Second|Third|Fourth)-quarter aggregates shipments (?:increased|decreased|declined) [\d.]+ percent to (?:a (?:[\w-]+ )?record (?:of )?)?(?P<agg_tons>\d+(?:\.\d+)?) million tons'
+  - id: agg_asp
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - '(?<!\d{4} )(?<![Oo]rganic )(?<!mix-adjusted )(?:Average selling price \(ASP\)|ASP) (?:(?:increased|decreased|declined) [\d.]+ percent to|of) \$(?P<asp>\d+\.\d+) per ton'
+  - id: mix_adjusted_price
+    docs: exhibit99
+    forms: ["8-K"]
+    patterns:
+      - '[Oo]rganic mix-adjusted ASP\d? (?P<dir>increased|decreased|declined) (?P<mix_adj_asp>\d+(?:\.\d+)?) percent'
+      - '(?P<mix_adj_asp>\d+(?:\.\d+)?) percent on an organic mix-adjusted basis'
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: shipments
+    title: Aggregates shipments
+    sub: "Aggregates shipped in the quarter, million tons, as stated in each earnings release."
+    y: {suffix: "Mt", decimals: 1}
+    traces:
+      - {series: [text:agg_tons, manual:agg_shipments], name: Shipments, kind: bar, color: accent}
+    explain:
+      text: "Tons of crushed stone, sand and gravel sold. Shipments are seasonal (the March quarter is the smallest). They jumped in 2026 with the aggregates operations from the Quikrete exchange (Feb 23) and the Lhoist close (Aug 21); the write-up puts organic volume at -1.1% in Q3 2026."
+      how: ["Aggregates shipments as stated in the text of each release; the table figure (manual_kpis.yaml) where the text is not matched."]
+  - id: unit_profit
+    title: Price and profit per ton
+    sub: "Average selling price, gross profit and cash gross profit per ton of aggregates."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: [text:asp, manual:agg_asp], name: Average selling price, kind: line, color: accent}
+      - {series: manual:agg_gp_per_ton, name: Gross profit per ton, kind: line, color: teal}
+      - {series: manual:agg_cash_gp_per_ton, name: Cash gross profit per ton, kind: dots, color: orange}
+    explain:
+      text: "The heart of the business: price rising faster than unit cost. In 2026 the acquired operations sell below MLM's average, so reported price fell (-3.6% in Q3) while organic mix-adjusted price rose 2.7%. Gross profit per ton in 2026 also carries the charges for selling acquired inventory at its marked-up value ($0.84 a ton in Q2)."
+      how: ["Average selling price as stated in each release.", "Gross profit per ton = aggregates gross profit / tons, from the release tables.", "Cash gross profit per ton (before depreciation, depletion and amortization) is printed from the Q3 2026 release only: a separate series."]
+  - id: mix_adjusted_price
+    title: Organic mix-adjusted price growth
+    sub: "Organic aggregates price vs a year earlier with a constant geographic mix, as MLM states it."
+    y: {suffix: "%", decimals: 1}
+    refs: [{y: 3, color: red}]
+    traces:
+      - {series: text:mix_adj_asp, name: Organic mix-adjusted ASP, kind: bar, color: accent}
+    explain:
+      text: "The cleanest measure of pricing power, without acquisitions and the shift between regions. The red line is the write-up's tripwire T1: below +3% for two quarters. Q3 2026 was +2.7%."
+      how: ["As stated in the text of each release; quarters with no such sentence are blank."]
+  - id: segment_revenue
+    title: Revenue by segment
+    sub: "East Group, West Group and Specialties revenue as filed (stacked)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:east_revenue, name: East Group, kind: bar, color: accent}
+      - {series: kpi:west_revenue, name: West Group, kind: bar, color: teal}
+      - {series: kpi:specialties_revenue, name: Specialties, kind: bar, color: orange}
+    explain:
+      text: "East is mostly aggregates in the Southeast and Mid-Atlantic; West is Texas, Colorado and California, where cement and Texas ready mixed concrete were until the Quikrete exchange; Specialties was magnesia products until Lhoist North America's lime joined in August 2026 (Q3 2026: $362M, from $131M)."
+      how: ["Segment revenues from the 10-Q / 10-K segment note."]
+  - id: segment_earnings
+    title: Earnings from operations by segment
+    sub: "East Group, West Group and Specialties earnings from operations as filed."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: kpi:east_earnings, name: East Group, kind: bar, color: accent}
+      - {series: kpi:west_earnings, name: West Group, kind: bar, color: teal}
+      - {series: kpi:specialties_earnings, name: Specialties, kind: bar, color: orange}
+    explain:
+      text: "Segment profit before corporate costs. West's 2024 includes the $1.3B gain on the South Texas cement sale (Q1 2024); the 2026 quarters carry the charges for selling acquired inventory at its marked-up value. Q3 2026: East $312M, West $180M, Specialties $68M."
+      how: ["Segment earnings from operations from the 10-Q / 10-K segment note."]
+  - id: adj_ebitda
+    title: Adjusted EBITDA
+    sub: "Adjusted EBITDA as MLM states it: as first released (cement in) and from continuing operations."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:adj_ebitda_total, name: As first released, kind: bar, color: grey}
+      - {series: manual:adj_ebitda_cont, name: Continuing operations, kind: bar, color: accent}
+    explain:
+      text: "Earnings before interest, tax, depreciation and amortization, without the one-offs in adjustments.yaml. The two definitions overlap in Q3 and Q4 2024 (cement out: $547M and $467M against $646M and $545M). 2026 guidance is $2,450-2,500M."
+      how: ["From the adjusted EBITDA reconciliation in each release (manual_kpis.yaml)."]
+  - id: debt
+    title: Debt and cash
+    sub: "Total debt (bars) and cash (line) at each quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: core:total_debt, name: Total debt, kind: bar, color: red}
+      - {series: core:cash, name: Cash, kind: line, color: accent}
+    explain:
+      text: "Debt went from $5.32B at Dec 31, 2025 to $12.82B at Sep 30, 2026, mostly the $7B cash part of the Lhoist price. Net debt of $12.68B is 5.5x trailing adjusted EBITDA from continuing operations ($2,324M, Q4 2025 to Q3 2026), which has Lhoist for only 40 days; the write-up puts it at about 4.1x pro forma. Its tripwire T2 is above 3.75x at the end of 2027."
+      how: ["Total debt = long-term debt + its current part, as filed.", "Cash and cash equivalents as filed.", "Leverage above [derived]: (12,823 - 140) / (515 + 364 + 638 + 808)."]
+  - id: shares
+    title: Diluted shares
+    sub: "Weighted-average diluted shares per quarter."
+    y: {div: 1.0e+6, suffix: "M", decimals: 1}
+    traces:
+      - {series: core:diluted_shares, name: Diluted shares, kind: bar, color: grey}
+    explain:
+      text: "Buybacks took the count from about 62M in 2023 to 60.2M in Q2 2026; the 10.95M shares paid to Lhoist's owner on Aug 21, 2026 lift it to about 71M (65.1M on average in Q3 2026)."
+      how: ["Weighted-average diluted shares as filed."]
+  - id: eps
+    title: Reported vs owner EPS
+    sub: "Diluted EPS as reported and owner EPS without the items in adjustments.yaml."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
+      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "The gap is discontinued operations (the Quikrete exchange gain, $1,434M in Q1 2026), the 2024 cement sale gain, and the 2026 deal and inventory charges. The write-up's owner EPS also adds back acquired-intangible amortization (annual, owner_eps_full)."
+      how: ["Diluted EPS as filed (net earnings attributable to Martin Marietta, discontinued operations in).", "Owner EPS = owner net income / diluted shares; owner net income = net income without the items in adjustments.yaml."]
+
+glossary: {}

@@ -3,6 +3,30 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: MLM added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the MLM Phases 1-4 + 3.5 write-up
+  (Nov 29, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/MLM/` (company, adjustments, scenarios, thesis, kpis, manual_kpis,
+  decisions, estimates). The Quikrete exchange as a continuing-operations restatement from Q3
+  2024 (annual from FY2024, decision 134) and, with Lhoist North America, as acquisition
+  breaks; 31 one-offs 2022-2026 (decision 135); the write-up's bear / base / bull FY2031
+  owner EPS ($20.88 / $31.15 / $41.16, 25/50/25) at the 20x dead-anchor exit from the Dec 11
+  close $561.00, base FY2026 owner EPS $15.68 [L, est]; nine Operations charts (six XBRL
+  segment series, three release text figures, release tables Q1 2023-Q3 2026 in
+  manual_kpis.yaml). tests/test_mlm_text.py tests the patterns and ties the Q3 2026 items to
+  the release's adjusted EPS.
+- Checked: the Q3 2026 release and the write-up's figures (nine-month revenue $5,678M,
+  adjusted EBITDA $1,809M, EPS $9.55 / adjusted $12.48, debt $12,823M, cash $140M, segments,
+  2026 guidance); the Lhoist close (Aug 21, 2026, about $7B cash and 10,953,543 shares, 8-K);
+  the reconciliations in the Q1 2024-Q3 2024, Q4 2024, Q3 2025, Q4 2025 and Q1-Q3 2026
+  releases; discontinued operations per quarter 2022-2026 from the 10-Q / 10-K XBRL;
+  `uv run pytest -q` (497 passed) and `uv run ruff check .` clean.
+- Not checked: terminal run / onboard / check / verify (no SEC archive or Tiingo here); the
+  segment concepts and the old Magnesia Specialties member; release wording before Q4 2025.
+- Left (05): the Mac run, the restatement bridge, pre-2022 one-offs, Lue's choices (stock pay
+  deducted twice in the write-up's owner EPS, base year, correlation group, Lehigh West).
+
 ## 2026-12-12: ASML added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the ASML Phases 1-4 + 3.5 write-up

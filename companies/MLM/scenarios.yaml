@@ -1,0 +1,77 @@
+# Phase 4 valuation inputs (judgment), from Lue's MLM Phases 1-4 + 3.5 write-up (fresh run,
+# Nov 29, 2026, at the Nov 27 close $542.57, after the Q3 2026 print). Fields as in
+# companies/NFLX/scenarios.yaml.
+#
+# Owner EPS (the write-up's): adjusted EPS from continuing operations (the items in
+# adjustments.yaml out) + after-tax acquired-intangible amortization - after-tax stock pay.
+# The terminal's owner_eps_full does the first two and never deducts stock pay again, since
+# GAAP and adjusted EPS already carry it as a cost (decision 100). So the write-up's figures
+# are lower by its stock-pay line: FY2026 $0.81, FY2027 $0.78 (05).
+#
+# Checked Dec 12 against the filings (Q3 2026 8-K Ex. 99.1 0001193125-26-446178 and the
+# Q1-Q2 2026 releases): nine-month revenue $5,678M, net earnings from continuing operations
+# $592M, diluted EPS from continuing operations $9.55, adjusted $12.48; adjusted EBITDA
+# $1,809M; debt $12,823M ($720M current + $12,103M long-term) and cash $140M at Sep 30, 2026
+# (net $12,683M); 2026 guidance adjusted EBITDA $2,450-2,500M, revenue $7,750-7,850M. All
+# match the write-up. Lhoist North America closed Aug 21, 2026 for about $7B in cash and
+# 10,953,543 new shares (8-K 0000950157-26-000946), as the write-up says. Not rechecked: the
+# 71.118M shares at Oct 30 (10-Q cover), the dividend rate, the 10-year median P/E.
+#
+# Base year: FY2026 has not been reported (Q4 comes in February 2027), so its owner EPS is the
+# write-up's estimate (9M adjusted $12.48 [filed] + Q4 $2.90 [est] + amortization $1.11 [est]
+# - stock pay $0.81). The write-up quotes its growth from FY2027 ($18.12, the first clean year
+# with Lhoist for twelve months) and exits on FY2031, five years from FY2026, as here.
+#
+# FY2031 owner EPS per case are the write-up's correlated scenarios, entered as written [L]
+# (decision 94: not re-solved). Exit: the write-up's rule gives min(10-year median ~27x, 25x,
+# current 34.6x) = 25x, then the dead-anchor rule caps it at 20x (organic growth slowed three
+# quarters in a row); 16x, 18x, 22x and 25x are its sensitivities.
+#
+# Dividends: the terminal pays a fixed share of each year's owner EPS. $3.36 / $15.68 = 21.4%
+# [derived]; the write-up grows the $3.36 by 5% a year instead ($4.29 in FY2031, 14% of base
+# owner EPS), so the terminal's dividends and IRRs read slightly above the write-up's.
+as_of: 2026-12-11
+entry_price: 561.00           # [cf] Dec 11 close, NYSE quote (massive.com quote page, 15-minute delayed, 5:03 PM ET Dec 11; previous close $542.90), read Dec 12; check against the Tiingo close in terminal.db after `terminal run MLM`. The write-up used $542.57 (Nov 27 close).
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (calendar years)
+horizon_years: 5
+base:
+  owner_eps: 15.68            # [L, est] the write-up's FY2026 transition-year owner EPS (see header); replace with owner_eps_full 2026FY after the Q4 2026 release
+  dividend_payout: 0.214      # [derived] $3.36 annual dividend (write-up [L], $0.84 a quarter) / $15.68
+  source: "[L] MLM Phases 1-4 + 3.5, Nov 29, 2026, FY2026 bridge: adjusted EPS 9M $12.48 [filed, Q3 2026 release] + Q4 $2.90 [est] + amortization after tax $1.11 [est] - stock pay after tax $0.81 = $15.68. Without the second stock-pay deduction (decision 100): $16.49."
+rules:
+  exit_multiples: [16, 18, 20, 22, 25]
+  own_history_cap: 27         # [cf] the write-up's ~27x 10-year median P/E, not rechecked
+  dead_anchor_cap: 20         # [L] the write-up: the 20x cap fires on any two decelerating quarters (Nov 15 rule)
+  re_rating_test: 16          # the write-up's trough multiple
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.08, 0.10, 0.12, 0.15]
+  line_multiples: [20, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.5           # [L] the write-up's weight
+    exit_multiple: 20          # [L] the dead-anchor exit
+    fy_end_owner_eps: 31.15    # [L]
+    source: "[L] MLM Phases 1-4 + 3.5, Nov 29, 2026, base case: owner EPS $18.12 (FY2027) -> $31.15 (FY2031), 14.5% a year (price +4.5% over unit cost +3.5%, Lhoist $820M growing 5%, debt to 2.5x then buybacks)"
+  - id: bear
+    label: Bear
+    probability: 0.25          # [L]
+    exit_multiple: 20
+    fy_end_owner_eps: 20.88    # [L]
+    source: "[L] MLM Phases 1-4 + 3.5, Nov 29, 2026, bear case (private recession 2027-28, weak highway reauthorization): $15.46 -> $20.88, 7.8% a year"
+  - id: bull
+    label: Bull
+    probability: 0.25          # [L]
+    exit_multiple: 20
+    fy_end_owner_eps: 41.16    # [L]
+    source: "[L] MLM Phases 1-4 + 3.5, Nov 29, 2026, bull case: $19.67 -> $41.16, 20.3% a year"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+  # The write-up's first stress: owner EPS flat at the FY2027 base level, $18.12 [L], as a change
+  # on the FY2026 base: 18.12 / 15.68 - 1 = +15.6% [derived].
+  - {id: fy27_flat, label: "FY2027 base, flat after", eps_change: 0.156}
+  - {id: bear_case, label: "Bear case", scenario: bear}
+stress_multiples: [16, 20, 25]

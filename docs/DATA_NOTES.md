@@ -497,3 +497,18 @@ keeps a company's first-filed numbers in most places but not all; the difference
 - Q4 2025 ANI includes a $207M net carried-interest repayment obligation ($0.18 a share).
   Q3 2026 insurance OE includes a $26M actuarial charge (Q3 2025: $41M benefit).
 
+## MLM (2026-12-12)
+
+- Discontinued operations twice over: the businesses sold before 2022 (small, 2022-2023) and,
+  from Q3 2025, the Texas cement and ready mixed concrete exchanged with Quikrete (restated
+  from Q3 2024 in the 10-Qs and FY2023-FY2024 in the 2025 10-K). Q1 and Q2 2024 were never
+  restated. Q1 2026 holds the exchange gain ($1,434M, $23.75 a share).
+- The releases give per-share amounts for each adjusted EPS item only from 2026 (and Q3 2025
+  as a prior-year column); 2024 and Q4 2025 give one per-share figure for several items, and
+  no release gives a tax effect per item. After-tax one-offs are per share x diluted shares.
+- Aggregates gross profit per ton is printed through Q2 2026; the Q3 2026 release adds cash
+  gross profit per ton. The 2026 figures carry inventory markup charges ($0.84 a ton in Q2).
+- The Q3 2026 inventory step-up differs between the release's footnotes ($43M) and its
+  adjusted EBITDA reconciliation ($38M); the reconciliation is used.
+- MLM files in millions: the default $1M rounding tolerance applies.
+

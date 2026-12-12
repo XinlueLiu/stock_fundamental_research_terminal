@@ -418,6 +418,34 @@ Lue reopens them:
     against Tiingo after `terminal run ROAD`.
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
     Qualtrim readings; Lue's position and sizing stay out of the public repository.
+- **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up; nothing run yet):
+  - Run on Lue's Mac: `terminal run MLM`, `onboard`, `check`, `verify` (no crosscheck file
+    yet). Read in the onboarding report what each metric used; NetIncomeLoss includes
+    discontinued operations, which adjustments.yaml takes out.
+  - Restatement: annual_from 2024, not 2023 (decision 134); add the bridge (divested revenue
+    for FY2024 from the 2025 10-K discontinued operations note) so `restatement_bridge` runs.
+  - One-offs: 2022-2026 entered; years before 2022 not read (discontinued operations of
+    2016-2021, deal costs around Bluegrass 2018 and Lehigh West 2021). Items under $10M with no
+    per-share figure left in (decision 135). The Q3 2026 inventory step-up: the release's
+    footnotes give $43M ($116M nine months) against $38M ($105M) in the reconciliation; the
+    10-Q note settles it.
+  - Lue's choices: (1) owner EPS: the write-up deducts after-tax stock pay from adjusted EPS
+    that already carries it ($0.81 FY2026, $0.78 FY2027); suggest dropping that line (decision
+    100), which lifts each year by its stock-pay line (about $0.8-1.0 a share; not re-solved
+    here, decision 94); (2) base year
+    FY2026 (transition, estimate) vs FY2027 (first clean year); suggest keeping FY2026 until
+    the Q4 release and then using owner_eps_full; (3) correlation group (proposed "US
+    road/infrastructure, rate-sensitive" with ROAD and VMC; null now); (4) whether Lehigh
+    West (2021) is also a break; (5) dead-anchor cap 20x stays while organic growth slows.
+  - Operations charts (not yet run): `terminal survey MLM --match Group` to confirm the
+    segment axis, concepts and the old Magnesia Specialties member; `terminal textscan MLM`
+    for the shipments, price and mix-adjusted price patterns on every release (wording read
+    only for Q4 2025-Q3 2026). Release tables before 2023 are not transcribed
+    (manual_kpis.yaml). Cash gross profit per ton is printed only from Q3 2026.
+  - Entry $561.00 is the Dec 11 close from a delayed quote page; check against Tiingo. Not
+    rechecked: 71.118M shares at Oct 30, the $3.36 dividend, the ~27x 10-year median P/E.
+  - Not done: thesis tripwires (listed in thesis.yaml); Qualtrim readings; Lue's position and
+    sizing stay out of the public repository.
 - **ISRG** (added Dec 12, cloud, from Lue's Nov 20 Phases 1-4 + 3.5 write-up; nothing run yet):
   - Run on Lue's Mac: `terminal run ISRG`, `onboard`, `check`, `verify` (no crosscheck file
     yet). `terminal survey ISRG --match InstrumentsandAccessories` to confirm which revenue

@@ -343,3 +343,11 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   market cap from class B equivalent shares), thesis premises, debates and checkpoints, the
   write-up's consolidated case at 22x from the Dec 11 close $560.72. No filing read (SEC not
   reachable there); one-offs, Operations KPIs and the run wait (05).
+- **MLM (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code: company.yaml (tier 3, from
+  2016, continuing-operations restatement for the Quikrete exchange from Q3 2024, the Quikrete
+  exchange and Lhoist North America as acquisition breaks), 31 one-offs 2022-2026 from the
+  releases and filings (2024 cement gain, 2025-2026 deal, inventory step-up and
+  rationalization charges, the 2026 deferred-tax revaluation, discontinued operations), the
+  write-up's three cases at 20x from the Dec 11 close $561.00 (base FY2026 owner EPS $15.68
+  [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
+  segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
