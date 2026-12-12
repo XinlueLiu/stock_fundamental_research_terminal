@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM exit multiple 20x (`v0.6`)
+
+- Asked (Lue): "Actually let's put 20x" (after choosing 19.5x, the rule at today's price).
+- Done: scenarios.yaml exits 20x, lines and stress at 18x / 20x; the header records 20x as
+  Lue's exception to the rule (between today's 19.5x and the 21.4x median). Base case at
+  $330.97: 13.3% a year without dividends; weighted 12.5%; 15% entry $306.96.
+
 ## 2026-12-12: TSM onboarded (`v0.6`, cloud)
 
 - Asked (Lue): add TSM like AMZN, GOOGL and AAPL; quarters typed from 2021.

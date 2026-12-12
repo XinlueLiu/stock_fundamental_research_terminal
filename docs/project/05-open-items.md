@@ -55,15 +55,13 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **TSM, on Lue's Mac (Dec 12)**: (1) `terminal fetch / run / onboard TSM`, then confirm
-  the 20-F years found every concept in `IFRS_CANDIDATES` (not seen yet: no SEC API in the
-  cloud) and `check TSM` is clean; (2) exit multiple: scenarios.yaml keeps the report's
-  21x, while the report's own rule at the Dec 11 price ($330.97, 19.5x owner EPS) gives
-  19.5x: Lue's choice; (3) the VIS gain's tax (12%) is an estimate until the 2026 20-F;
-  (4) Q4 revenue mix is the management report's rounded percentages: replace with the 20-F
-  note; (5) charts not built: wafer shipments, guidance vs actual, monthly revenue, top
-  customers (each needs a source chosen with Lue); (6) no crosscheck file (Qualtrim needs
-  Lue's browser); (7) `correlation_group` not set.
+- **TSM, on Lue's Mac (Dec 12)**: (1) `terminal fetch / run / onboard TSM`, then confirm the
+  20-F years found every concept in `IFRS_CANDIDATES` (not seen yet: no SEC API in the
+  cloud) and `check TSM` is clean; (2) the VIS gain's tax (12%) is an estimate until the
+  2026 20-F; (3) Q4 revenue mix is the management report's rounded percentages: replace with
+  the 20-F note; (4) charts not built: wafer shipments, guidance vs actual, monthly revenue,
+  top customers (each needs a source chosen with Lue); (5) no crosscheck file (Qualtrim
+  needs Lue's browser); (6) `correlation_group` not set.
 
 - **MSFT, waiting on Lue**: (1) bear and bull scenarios as year-5 owner EPS (the report
   gives rules and returns only; decision 94); (2) the "operating margin at the old server

@@ -258,5 +258,5 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   US$ per ADR at the Fed's daily NT$ rate (decision 109); quarters typed from TSMC's filed
   quarterly statements from 2021 (decision 110); company files, the Q2 2026 VIS disposal
   gain out of owner EPS (NT$ millions), the report's three cases at the Dec 11 close
-  $330.97, and seven Operations charts (kpis.yaml; revenue mix in manual_kpis.yaml). Not
+  $330.97 with a 20x exit (Lue's choice), and seven Operations charts (kpis.yaml; revenue mix in manual_kpis.yaml). Not
   yet run: `terminal fetch / run / onboard TSM` on Lue's Mac (05).
