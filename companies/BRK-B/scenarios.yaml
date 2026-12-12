@@ -6,16 +6,17 @@
 # 2025 impairments, adjustments.yaml), each quarter over its own average equivalent class B
 # shares as the build reads them (XBRL; per-share convention (a), the four quarters added):
 # 2025Q4 $10,200M / 2,157.335M = $4.73, 2026Q1 $11,346M / 2,157.186M = $5.26, Q2 $12,983M /
-# 2,154.664M = $6.03, Q3 $12,705M / 2,139.557M = $5.94; together $21.95 ($47,234M). Plus the
-# write-up's after-tax amortization, $0.62 [L, not yet read from the filings] = $22.57. Q3 2026 operating earnings were $12.7B, down 5.8% from $13.5B in Q3 2025.
+# 2,154.664M = $6.03, Q3 $12,705M / 2,139.557M = $5.94; together $21.95 ($47,234M). Plus
+# after-tax acquisition amortization, Berkshire's last printed year (FY2024 $531M, 10-K
+# 0000950170-25-025210 Other earnings table), a quarter of it over each quarter's shares,
+# $0.25 = $22.20 (decision 189; Lue, Dec 12 2026: "Use the filings" over the write-up's
+# $0.62 [L]; 2021-2023 were $690M, $681M, $693M). Q3 2026 operating earnings were $12.7B,
+# down 5.8% from $13.5B in Q3 2025.
 # The write-up's FX step (it subtracts FX gains on non-USD notes, $0.27 for FY2026E) is left
 # out until Q3 2026's FX is read: the filings give after-tax gains of $617M (2025Q4), $249M
 # (Q1 2026) and $326M (Q2 2026), about $0.55 a share for the three quarters (decision 187).
-# The Q3 2026 10-Q's MD&A gives no FX figure; the pre-tax figure in the notes is still to read.
-# The filings put after-tax acquisition accounting expenses (mostly amortization) at $690M,
-# $681M, $693M and $531M for 2021-2024 (about $0.32 to $0.25 a share; quarters placed in
-# adjustments.yaml, decision 188) and stop printing it from 2025, against the write-up's
-# $0.62 [L]. The base keeps $0.62 until Lue picks which to use (05, BRK-B item 2).
+# The Q3 2026 10-Q's MD&A gives no FX figure; the pre-tax figure in the notes is still to read
+# (05, BRK-B item 2).
 #
 # Owner EPS (write-up, Phase 2) = operating EPS (net earnings less after-tax investment and
 # derivative gains) less FX gains on non-USD debt plus after-tax amortization; SBC ~0 (cash
@@ -33,7 +34,7 @@
 # Exit multiple: rule min(10-year median, 25x, current). The write-up's median (~22x owner,
 # ~23x operating) is reconstructed from year-end market cap / operating earnings 2016-2025,
 # not a published series, and includes the zero-rate years; flagged by the write-up itself.
-# Current at $560.72 on $22.57 is 24.8x, so the rule gives 22x. 25x is in the grid as the
+# Current at $560.72 on $22.20 is 25.3x, so the rule gives 22x. 25x is in the grid as the
 # write-up's second figure (7.4% at ~$498).
 as_of: 2026-12-11
 entry_price: 560.72           # [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
@@ -41,9 +42,9 @@ treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 22.57            # [derived] TTM operating EPS to 2026Q3 $21.95 (four quarters, each over its own class B shares, 10-K and 10-Qs) + after-tax amortization $0.62 [L]; the write-up's FY2026E was $22.6
+  owner_eps: 22.20            # [derived] TTM operating EPS to 2026Q3 $21.95 (four quarters, each over its own class B shares, 10-K and 10-Qs) + after-tax amortization $0.25 (FY2024 $531M, the last year Berkshire printed; Lue's pick, decision 189); no FX step yet; the write-up's FY2026E was $22.6
   dividend_payout: 0.0        # Berkshire pays no dividend
-  source: "[derived] Berkshire MD&A after-tax tables, 10-K FY2025 less 10-Q Q3 2025 nine months, 10-Qs Q1-Q3 2026 (manual_kpis.yaml operating_earnings); amortization [L] BRK.B write-up Oct 2 2026"
+  source: "[derived] Berkshire MD&A after-tax tables, 10-K FY2025 less 10-Q Q3 2025 nine months, 10-Qs Q1-Q3 2026 (manual_kpis.yaml operating_earnings); amortization FY2024 10-K 0000950170-25-025210 Other earnings table"
 rules:
   exit_multiples: [17, 20, 22, 25]
   own_history_cap: 22         # [L] reconstructed 10-year median owner multiple (write-up; not a published series)

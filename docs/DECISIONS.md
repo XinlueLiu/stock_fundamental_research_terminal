@@ -1689,3 +1689,12 @@ Each entry: the decision, why, and what would change it.
     base stays $22.57 ($0.62 amortization [L], no FX step) until Lue picks the amortization
     figure (filings ~$0.25 for FY2024, ~$0.30-0.32 for 2021-2023, or the write-up's $0.62)
     and Q3 2026 FX is read.
+
+189. **BRK-B: owner EPS amortization from the filings, base $22.20** (Lue, Dec 12 2026: "Use
+    the filings"). The base adds after-tax acquisition accounting expenses at FY2024's $531M
+    (FY2024 10-K Other earnings table, the last year Berkshire printed it), a quarter over
+    each trailing quarter's class B shares (convention (a)), $0.25, in place of the
+    write-up's $0.62 [L]: $21.95 + $0.25 = $22.20 (was $22.57). Current multiple 25.3x, so
+    the exit rule still gives 22x. The scenario IRRs (2.3% at 22x, 4.9% at 25x) rest on the
+    write-up's FY2031 $28.5 [L] and do not move; the EPS-flat stress at 22x goes from -2.4%
+    to -2.7%. The FX step waits on Q3 2026 FX (05).

@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B owner EPS re-based (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): use the filings' amortization.
+- Done: base owner EPS $22.20 (FY2024 $531M, $0.25 a share; decision 189); test updated.
+- Checked: IRRs 2.3% at 22x, 4.9% at 25x unchanged (they rest on FY2031 $28.5 [L]).
+- Left (05 item 2): Lue's fx4.txt scan for Q3 2026 FX, then the FX step.
+
 ## 2026-12-12: BRK-B amortization and Q3 FX (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, scans pushed as e3eafc1, 373 pass / 0 fail): add Q3 2026 FX and

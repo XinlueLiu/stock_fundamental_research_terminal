@@ -594,10 +594,9 @@ Lue reopens them:
      the pre-tax figure in the notes and XBRL on Lue's Mac (zsh), then commit the file:
      `uv run terminal textscan BRK-B '(?is).{0,400}exchange rates resulted in pre-tax.{0,400}' --docs primary --full > companies/BRK-B/sources/fx4.txt`
      and `uv run terminal survey BRK-B --match ForeignCurrency`.
-     **Lue's call**: the amortization add-back in the base. Filings: $531M for FY2024 (~$0.25
-     a share, base ~$22.20 before FX) or ~$0.30-0.32 for 2021-2023; write-up: $0.62 [L]
-     (base $22.57, as now). Berkshire stopped printing the figure in 2025. Then the FX step
-     takes out the trailing four quarters' gains (~$0.55 a share for Q4 2025-Q2 2026 plus
+     Amortization in the base: Lue picked the filings (Dec 12, decision 189), FY2024 $531M,
+     $0.25 a share; base $22.20. Once fx4.txt is in, the FX step takes out the trailing four
+     quarters' gains (~$0.55 a share for Q4 2025-Q2 2026 plus
      Q3). Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M, 2021 $259M,
      2022 $157M), FY2017 FX ($(655)M) and FY2021 amortization ($(690)M): no quarter is
      stated, so they are not placed; Lue's call whether to place them in Q4.
@@ -606,9 +605,11 @@ Lue reopens them:
   4. **Lue's choices, decided Dec 12**: look-through valuation stays in the write-up, the
      engine's consolidated case is the cross-check; correlation group `brookfield` with BN
      and BAM; ticker BRK-B.
-  5. scenarios.yaml: base owner EPS $22.57 (decision 186: each quarter over its own class B
-     shares; decision 179's $22.59 used the nine-month share count), FY2031 $28.5 still the
-     write-up's [L]. Entry $560.72 (Dec 11 close; Tiingo matches): 2.3% at 22x, 4.9% at 25x.
+  5. scenarios.yaml: base owner EPS $22.20 (decision 186: each quarter over its own class B
+     shares; decision 189: FY2024 amortization $0.25), FY2031 $28.5 still the write-up's [L]
+     (it grew from $22.6; at the write-up's ~4.6% a year from $22.20 it would be ~$27.8, 1.8%
+     at 22x). Entry $560.72 (Dec 11 close; Tiingo matches): 2.3% at 22x, 4.9% at 25x; EPS
+     flat at 22x -2.7%.
      Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
      not inputs): Buffett's death announced Dec 2, 2026; California suit against
      subsidiaries; buybacks resumed in Q3 2026 (~$9.6B).

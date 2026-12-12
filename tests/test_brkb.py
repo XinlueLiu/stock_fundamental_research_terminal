@@ -106,7 +106,7 @@ def test_company_files_load():
     assert all("EquivalentClassBMember" in c for c in cfg.concept_overrides["eps_diluted"])
     assert len({a.id for a in co.adjustments}) == len(co.adjustments)
     sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == pytest.approx(22.57)
+    assert sf is not None and sf.base.owner_eps == pytest.approx(22.20)
     assert cfg.correlation_group == load_company(DIR.parent / "BN").config.correlation_group
 
 
@@ -146,7 +146,10 @@ def test_one_offs_are_the_filed_lines():
     ops = {p: sum(QUARTERS[p][1][k] for k in OPERATING) for p in shares}
     assert sum(ops.values()) == 47234
     eps = sum(ops[p] / shares[p] for p in shares)
-    assert eps + 0.62 == pytest.approx(22.57, abs=0.005)
+    # plus FY2024 after-tax acquisition amortization, $531M (decision 189, Lue's pick), a
+    # quarter of it over each quarter's shares
+    amort = sum(531 / 4 / shares[p] for p in shares)
+    assert eps + amort == pytest.approx(22.20, abs=0.005)
 
 
 def test_every_chart_series_is_defined():
