@@ -59,8 +59,8 @@ scenarios:
     label: Consolidated (cross-check)
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 28.5     # [L] write-up, Phase 3: FY31E $28.5 (owner EPS $22.6 FY26E to $27.1 FY30E, ~4.6% a year)
-    source: "[L] BRK.B write-up Oct 2 2026, Phase 3 prescribed method: FY31E $28.5 x 22 = $627, IRR 4.7% at ~$498 (7.4% at 25x)"
+    fy_end_owner_eps: 27.8     # [L] Lue, Dec 12 2026 (decision 190): the write-up's ~4.6% a year ($22.6 FY26E to $27.1 FY30E) grown five years from the $22.20 base (22.20 x 1.046^5 = 27.80); the write-up had FY31E $28.5
+    source: "[L] Lue Dec 12 2026, growth from the BRK.B write-up Oct 2 2026, Phase 3 (FY31E $28.5 x 22 = $627, IRR 4.7% at ~$498, 7.4% at 25x)"
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}

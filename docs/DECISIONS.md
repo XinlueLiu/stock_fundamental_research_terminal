@@ -1698,3 +1698,10 @@ Each entry: the decision, why, and what would change it.
     the exit rule still gives 22x. The scenario IRRs (2.3% at 22x, 4.9% at 25x) rest on the
     write-up's FY2031 $28.5 [L] and do not move; the EPS-flat stress at 22x goes from -2.4%
     to -2.7%. The FX step waits on Q3 2026 FX (05).
+
+190. **BRK-B: FY2031 owner EPS $27.8** (Lue, Dec 12 2026: "Use $27.8 for 2031"). The
+    write-up's FY31E $28.5 [L] grew from its $22.6 FY26E base at ~4.6% a year. The same rate
+    over five years from the $22.20 base (decision 189) gives 22.20 x 1.046^5 = $27.80, which
+    the consolidated scenario now uses. At $560.72: 1.8% at 22x (was 2.3%), 4.4% at 25x (was
+    4.9%), -0.2% at 20x, -3.4% at 17x. When the FX step re-bases owner EPS, the FY2031 figure
+    is recomputed the same way (base x 1.046^5) and Lue is told.

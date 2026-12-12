@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B FY2031 owner EPS (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): use $27.8 for 2031.
+- Done: consolidated scenario FY2031 owner EPS $27.8 (decision 190); test pins it.
+- Checked: IRRs at $560.72: 1.8% at 22x, 4.4% at 25x.
+- Left: after the FX step, recompute FY2031 as base x 1.046^5.
+
 ## 2026-12-12: BRK-B owner EPS re-based (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): use the filings' amortization.

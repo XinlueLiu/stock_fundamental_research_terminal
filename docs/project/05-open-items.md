@@ -606,10 +606,9 @@ Lue reopens them:
      engine's consolidated case is the cross-check; correlation group `brookfield` with BN
      and BAM; ticker BRK-B.
   5. scenarios.yaml: base owner EPS $22.20 (decision 186: each quarter over its own class B
-     shares; decision 189: FY2024 amortization $0.25), FY2031 $28.5 still the write-up's [L]
-     (it grew from $22.6; at the write-up's ~4.6% a year from $22.20 it would be ~$27.8, 1.8%
-     at 22x). Entry $560.72 (Dec 11 close; Tiingo matches): 2.3% at 22x, 4.9% at 25x; EPS
-     flat at 22x -2.7%.
+     shares; decision 189: FY2024 amortization $0.25), FY2031 $27.8 (decision 190, Lue: the
+     write-up's ~4.6% a year from the base; recompute after the FX step). Entry $560.72 (Dec
+     11 close; Tiingo matches): 1.8% at 22x, 4.4% at 25x; EPS flat at 22x -2.7%.
      Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
      not inputs): Buffett's death announced Dec 2, 2026; California suit against
      subsidiaries; buybacks resumed in Q3 2026 (~$9.6B).
