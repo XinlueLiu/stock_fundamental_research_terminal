@@ -1,0 +1,115 @@
+"""companies/TCEHY: the figures typed from Tencent's results releases (decisions 121, 124) tie
+out, build through the no-SEC path, and the scenario inputs follow Lue's Phases doc."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+import yaml
+
+from terminal.checks import rules
+from terminal.company import load_company
+from terminal.normalize.build import Builder, FactIndex, write
+from terminal.normalize.fx import Rates, translate
+from terminal.sec.typed import store_typed_facts
+from terminal.store import connect
+
+ROOT = Path(__file__).resolve().parents[1]
+DIR = ROOT / "companies" / "TCEHY"
+DOC = yaml.safe_load((DIR / "filed_quarters.yaml").read_text())
+REPORTS = {r["period"]: r for r in DOC["reports"]}
+SUMMED = [
+    "revenue",
+    "cost_of_revenue",
+    "marketing",
+    "ga",
+    "operating_income",
+    "pretax_income",
+    "income_tax",
+    "ni_parent",
+    "sbc",
+    "capex",
+]
+
+
+def test_file_is_three_month_quarters_and_annual_years():
+    assert DOC["scale"] == 1_000_000 and DOC["form"] == "QR"
+    for p, r in REPORTS.items():
+        if p.endswith("FY"):
+            assert r["form"] == "AR" and "year_to_date" in r
+        else:
+            assert "three_months" in r and "year_to_date" not in r
+    assert [p for p in REPORTS if p.startswith("2026")] == ["2026Q1", "2026Q2", "2026Q3"]
+
+
+@pytest.mark.parametrize("year", [2023, 2024, 2025])
+def test_four_quarters_add_to_the_year(year):
+    y = REPORTS[f"{year}FY"]["year_to_date"]
+    for k in SUMMED:
+        if k not in y:
+            continue
+        qs = [REPORTS[f"{year}Q{q}"]["three_months"].get(k) for q in range(1, 5)]
+        if None in qs:
+            continue
+        assert sum(qs) == pytest.approx(y[k], abs=3), (year, k)
+
+
+def test_each_quarter_ties_as_printed():
+    for p, r in REPORTS.items():
+        t = r.get("three_months") or r["year_to_date"]
+        # pre-tax less tax is profit for the period, which is >= attributable (NCI small)
+        assert t["pretax_income"] - t["income_tax"] >= t["ni_parent"] - 3000, p
+        assert t["ni_parent"] / t["diluted_shares"] == pytest.approx(t["diluted_eps"], rel=1e-4)
+        if "instant" in r:
+            b = r["instant"]
+            assert b["current_assets"] < b["total_assets"]
+
+
+def test_adjustments_rebuild_owner_profit():
+    """IFRS profit less the entry = non-IFRS profit less attributable stock pay."""
+    adj = {a["period"]: a for a in yaml.safe_load((DIR / "adjustments.yaml").read_text())}
+    mk = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())
+    nonifrs = {m["period"]: m["value"] for m in mk if m["metric"] == "nonifrs_ni_attributable"}
+    sbc = {m["period"]: m["value"] for m in mk if m["metric"] == "sbc_attributable"}
+    assert set(adj) == {p for p in REPORTS if not p.endswith("FY")}
+    for p in nonifrs:
+        ni = REPORTS[p]["three_months"]["ni_parent"]
+        owner = ni - adj[p]["amount_after_tax_musd"]
+        assert owner == pytest.approx(nonifrs[p] - sbc[p], abs=2), p
+    # 3Q2025, as in the file's header
+    assert adj["2025Q3"]["amount_after_tax_musd"] == 487
+
+
+def test_builds_through_the_no_sec_path(tmp_path):
+    conn = connect(tmp_path / "t.db")
+    store_typed_facts(conn, "TCEHY", DIR / "filed_quarters.yaml", "CNY", "12-31")
+    company = load_company(DIR)
+    assert company.config.cik is None and not company.config.sec_filer
+    res = Builder(FactIndex(conn, "TCEHY"), company).build()
+    labels = [q.label for q in res.quarters]
+    assert labels[0] == "2023Q1" and labels[-1] == "2026Q3" and len(labels) == 15
+    v = res.values
+    assert v[("reported", "2025FY", "revenue")].value == 751_766 * 1e6
+    assert v[("reported", "2026Q3", "long_term_debt")].value == (291_379 + 159_328) * 1e6
+    assert v[("reported", "2026Q3", "short_term_debt")].value == 88_722 * 1e6
+    rows, d = [], date(2022, 12, 1)
+    while d <= date(2026, 12, 31):
+        rows.append((d, 7.0))
+        d += timedelta(days=1)
+    write(conn, "TCEHY", translate(res, Rates.of("DEXCHUS", rows), "CNY", 1))
+    qs = [r for r in rules.quarter_sum(conn, "TCEHY") if r.status == "fail"]
+    assert not qs, [(r.metric, r.period, r.detail) for r in qs]
+    eps = [r for r in rules.eps_rebuild(conn, "TCEHY") if r.status == "fail"]
+    assert not eps, [(r.period, r.detail) for r in eps]
+
+
+def test_scenarios_are_the_docs_cases_converted():
+    sf = yaml.safe_load((DIR / "scenarios.yaml").read_text())
+    rmb = {"base": 36.1, "bear": 28.3, "erosion": 30.4, "retreat": 36.5, "bull": 43.3}
+    for s in sf["scenarios"]:
+        assert s["fy_end_owner_eps"] == pytest.approx(rmb[s["id"]] / 6.7088, abs=0.005)
+    assert sum(s["probability"] for s in sf["scenarios"]) == pytest.approx(1.0)
+    stakes = (505.4 * 0.75 + 397.2 * 0.5) / 9.09 / 6.7088
+    assert sf["base"]["non_core_per_share"] == pytest.approx(stakes, abs=0.005)

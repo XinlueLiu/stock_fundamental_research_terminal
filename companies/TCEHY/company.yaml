@@ -1,0 +1,55 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session; edit by
+# hand. `terminal add TCEHY` leaves this file as it is (it never overwrites).
+#
+# Tencent Holdings files nothing with the SEC (decision 121): it is listed in Hong Kong (HKEX
+# 0700) and TCEHY is an OTC ADR. It reports in RMB under IFRS, quarterly, with results
+# releases that give three-month figures only (decision 124). Every period comes from
+# filed_quarters.yaml, typed from those releases. Figures are built in RMB and translated to
+# US$ per ADR on the way out: quarters at the quarter's average rate, balances at the
+# period-end rate (FRED DEXCHUS, yuan per US$), per-share figures x 1 (one ADR = one share).
+ticker: TCEHY
+name: Tencent Holdings Limited
+cik: null                  # no SEC filer (decision 121)
+fiscal_year_end: "12-31"   # [filed] calendar year (annual results release)
+currency: CNY              # [filed] the releases report in RMB millions
+taxonomy: ifrs-full        # [filed] IFRS (the typed lines use ifrs-full concept names)
+fx_series: DEXCHUS         # FRED: the Fed's noon buying rate, yuan per US$
+adr_ratio: 1               # [cf] Lue's Tencent Phases doc, Nov 2026: 1 ADR = 1 share
+tier: 2                    # [L] Lue's Tencent Phases doc, Nov 2026
+correlation_group: china_internet   # [L] Lue's Tencent Phases doc, Nov 2026
+coverage_start: 2023Q1     # the first quarter in filed_quarters.yaml
+history_start: 2023        # fiscal years built
+
+# No share split inside the history (the last was 5-for-1 in May 2014) [cf].
+splits: []
+
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+# Tencent's balance sheet prints borrowings and notes payable as separate lines, current and
+# non-current; the IFRS default candidates take only the first line found, so debt is the
+# sum of the two (decision 124).
+concept_sums:
+  short_term_debt:
+    concepts: ["ShorttermBorrowings", "CurrentPortionOfNoncurrentBondsIssued"]
+    reason: "current borrowings + current notes payable, two lines of the statement of financial position (e.g. Sep 30, 2026: RMB88,722M and RMB0; Tencent 3Q2026 results release)"
+  long_term_debt:
+    concepts: ["LongtermBorrowings", "NoncurrentPortionOfNoncurrentBondsIssued"]
+    reason: "non-current borrowings + non-current notes payable, two lines of the statement of financial position (e.g. Sep 30, 2026: RMB291,379M and RMB159,328M; Tencent 3Q2026 results release)"
+
+# No share count is typed (the releases print none); market cap uses the quarter's diluted
+# shares, derived as profit attributable / diluted EPS (filed_quarters.yaml header).
+market_cap_shares:
+  basis: diluted
+  reason: "Tencent's results releases print no share count; diluted shares are derived (profit attributable / diluted EPS), a little above the true diluted count (05)"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile:
+  website: https://www.tencent.com
+  ir_website: https://www.tencent.com/en-us/investors.html
+  description: "Weixin and QQ social platforms, domestic and international games, online advertising (marketing services), and fintech and cloud (business services). Holds listed and unlisted stakes in other companies (RMB505.4B listed fair value, RMB397.2B unlisted book value at Sep 30, 2026; 3Q2026 release)."

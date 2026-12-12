@@ -1,0 +1,9 @@
+# Operations charts for TCEHY. Fields as in docs/examples/kpis.yaml.
+#
+# None built yet: the proposed charts wait for Lue's OK (05). Tencent files no XBRL, so the
+# charts would read the typed quarters (core) and manual_kpis.yaml (manual).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+charts: []

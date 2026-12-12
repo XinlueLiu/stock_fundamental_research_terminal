@@ -358,3 +358,14 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   13x from the Dec 11 close $54.65 (base FY2026 owner EPS $1.06), six Operations charts
   (Intel Products segments, Intel Foundry loss, segment profit, gross margin, capex, share
   count). Not run yet (05).
+- **TCEHY (Dec 12, `v0.6`, cloud)**: Tencent through the no-EDGAR path (decision 121, the
+  Constellation patch), extended for three-month-only quarters, stock pay and current notes
+  (decision 124) and for stakes held flat beside the multiple (decision 125). Quarters typed
+  from Tencent's own releases, 2023Q1-2026Q3, in RMB at the Fed's daily yuan rate; Tencent's
+  non-IFRS items other than stock pay as one-offs every quarter (owner EPS = non-IFRS profit
+  less stock pay, both attributable). The report's five cases converted to US$ per ADR at the
+  Dec 11 close HK$347.20 ($44.63), core owner EPS $3.28, stakes $9.47, exit 10.7x (the rule
+  at today's price; the report used 13.6x at HK$418.40). Tripwire T4 (net cash) has fired:
+  3Q 2026 net debt RMB13.7B. Not yet run: `terminal run / check TCEHY` on Lue's Mac;
+  Operations charts wait for Lue's OK (05).
+

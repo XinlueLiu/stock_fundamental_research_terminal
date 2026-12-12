@@ -252,6 +252,24 @@ lives, what is left.
   consensus and the amortization estimate.
 - Left (05): WM entry.
 
+## 2026-12-12: Tencent added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "based on our framework, add the attached stocks respectively", with
+  the Tencent phase write-up; then "these are not built?" and "lets try others?".
+- Done: built on the Constellation patch (decision 121, in the combined stack); decision
+  124 (three-month-only quarters, `sbc` and `notes_payable_current`); decision 125
+  (`base.non_core_per_share`, engine and Scenarios tab). companies/TCEHY: 18 typed reports
+  (2023Q1-2026Q3 and FY2023-FY2025, from Tencent's releases, every one cross-footed), 15
+  one-offs (non-IFRS items other than stock pay), 185 typed KPI rows, thesis tripwires
+  T3/T4/T5/T8, five scenarios at 10.7x from the Dec 11 close. Tests: tests/test_tcehy_quarters.py
+  and a decision 125 test in tests/test_phase4.py.
+- Checked: four quarters add to each year 2023-2025; adjustments rebuild owner profit;
+  the build gives 15 quarters with no quarter_sum or eps_rebuild fails (flat FX); the engine
+  reproduces the report's returns with its own inputs (10.3 / 8.0 / 15.9% against 10.2 / 7.9
+  / 15.7%).
+- Not checked: FRED FX, Tiingo prices, `terminal check` (all on the Mac); Qualtrim.
+- Left (05): Mac run, the 13.6x exception, charts on Lue's OK.
+
 ## 2026-12-12: every company checked against Qualtrim (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "verify each company we have with qualtrim data", after the Mac run of

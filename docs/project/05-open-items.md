@@ -67,6 +67,18 @@ Lue reopens them:
   `check CNSWF`; (5) Qualtrim readings need Lue's Chrome (no crosscheck file yet); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
+- **TCEHY, on Lue's Mac (Dec 12)**: (1) run `terminal run / check TCEHY` (FX from FRED
+  DEXCHUS, blocked in the cloud; the tests used a flat rate); (2) exit multiple: the rule
+  gives 10.7x at today's price, the report used 13.6x; keeping 13.6x is an exception for Lue
+  to record; (3) diluted shares are derived (attributable profit / diluted EPS, a little
+  above the true count; Tencent prints no diluted count in its releases); (4) dividends are
+  not typed, so the today view's yield shows 0 (scenarios use the HK$5.30 FY2025 dividend as
+  a payout); (5) 2023 has no balance-sheet figures (the 2024 releases restate only the
+  income statement); (6) the HK$ per US$ rate (7.78) is the report's [cf]: check against the
+  day's rate; (7) check the Dec 11 price against Tiingo's TCEHY close; (8) Operations charts
+  proposed, waiting on Lue's OK (segment revenue, games and social growth, Weixin MAU, net
+  cash against capex, owner vs non-IFRS EPS); (9) no Qualtrim crosscheck yet (needs Lue's
+  Chrome); (10) T1, T2, T6, T7 are comments only (no series for them yet).
 
 - **TSM, on Lue's Mac (Dec 12)**: (1) companyfacts has no 2025 figures from the 2025 20-F,
   so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should
@@ -671,8 +683,8 @@ Lue reopens them:
   (The price cross-check against MarketWatch is done; see 06.)
 - **Shareholder letters**: Ex.99 documents are archived but not parsed (e.g. the 2025Q4
   "325M members" figure is letter text only).
-- **More companies** after the NFLX merge, plus the manual path for non-SEC names
-  (TCEHY, CNSWF).
+- **More companies** after the NFLX merge (the non-SEC path is decision 120; TCEHY added
+  Dec 12).
 - **Hosted copy** (decision 66): live at the `pages.dev` link, Cloudflare connected to
   `publisher`. The PC task runs until the GitHub job takes over (next item).
 - **Nightly job on GitHub** (decision 67): secrets added, workflow on `main`, first manual

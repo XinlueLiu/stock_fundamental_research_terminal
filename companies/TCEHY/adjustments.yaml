@@ -1,0 +1,287 @@
+# Items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Owner EPS for Tencent (Lue's Tencent Phases doc, Nov 2026, Phase 2): non-IFRS profit
+# attributable less stock pay including associates' share, per diluted share. Tencent's own
+# non-IFRS reconciliation does the work, so each quarter gets one entry: the sum of every
+# reconciliation column on the attributable row other than share-based compensation (net
+# gains or losses from investee companies, amortisation of intangibles from acquisitions,
+# impairment provisions, SSV & CPP donations, others, and their income tax effects). IFRS
+# profit attributable less this amount = non-IFRS profit attributable - SBC attributable,
+# which is the owner profit. The entry's amount is minus that sum, the terminal's sign for an
+# excluded gain (e.g. 3Q2025: the items add up to -487, so the amount is +487, and
+# 63,133 - 487 = 62,646 = non-IFRS 70,551 - SBC 7,905).
+#
+# Amounts are in RMB millions, not US$: Tencent reports in RMB (decision 109), and owner
+# figures are derived in RMB before they are translated (the field names keep "musd").
+# Lue's "core" owner EPS also takes out the non-IFRS share of associates' profit, valued
+# instead as stakes; that is scenario-level judgment (scenarios.yaml), not an adjustment.
+- id: tcehy-2023q1-nonifrs-items
+  period: 2023Q1
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 394
+  amount_after_tax_musd: 394
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2023Q1 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -5,224, amortisation_intangibles +2,098, impairment_provisions +1,852, ssv_cpp +1,526, others +9, income_tax_effects -655 (sum -394); IFRS 25,838 + SBC 7,094 + items = non-IFRS 32,538. https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0517/2023051700239.pdf'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2023q2-nonifrs-items
+  period: 2023Q2
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -4716
+  amount_after_tax_musd: -4716
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2023Q2 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -162, amortisation_intangibles +2,187, impairment_provisions +193, ssv_cpp +369, others +3,002, income_tax_effects -873 (sum +4,716); IFRS 26,171 + SBC 6,661 + items = non-IFRS 37,548. https://www.prnewswire.com/apac/news-releases/tencent-announces-2023-second-quarter-and-interim-results-301902356.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2023q3-nonifrs-items
+  period: 2023Q3
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -1906
+  amount_after_tax_musd: -1906
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2023Q3 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -583, amortisation_intangibles +2,458, impairment_provisions +309, ssv_cpp +301, income_tax_effects -579 (sum +1,906); IFRS 36,182 + SBC 6,833 + items = non-IFRS 44,921. https://www.prnewswire.com/apac/news-releases/tencent-announces-2023-third-quarter-results-301988825.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2023q4-nonifrs-items
+  period: 2023Q4
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -9144
+  amount_after_tax_musd: -9144
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2023Q4 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -55, amortisation_intangibles +2,719, impairment_provisions +5,650, ssv_cpp +1,594, others +1, income_tax_effects -765 (sum +9,144); IFRS 27,025 + SBC 6,512 + items = non-IFRS 42,681. https://prnewswire.com/apac/news-releases/tencent-announces-2023-annual-and-fourth-quarter-results-302094552.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2024q1-nonifrs-items
+  period: 2024Q1
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -2341
+  amount_after_tax_musd: -2341
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2024Q1 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -1,449, amortisation_intangibles +2,589, impairment_provisions +1,541, ssv_cpp +132, income_tax_effects -472 (sum +2,341); IFRS 41,889 + SBC 6,035 + items = non-IFRS 50,265. https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2024q2-nonifrs-items
+  period: 2024Q2
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -2702
+  amount_after_tax_musd: -2702
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2024Q2 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -3,726, amortisation_intangibles +2,418, impairment_provisions +3,492, ssv_cpp +1,025, others +3, income_tax_effects -510 (sum +2,702); IFRS 47,630 + SBC 6,981 + items = non-IFRS 57,313. https://prnewswire.com/apac/news-releases/tencent-announces-2024-second-quarter-results-302222222.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2024q3-nonifrs-items
+  period: 2024Q3
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 597
+  amount_after_tax_musd: 597
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2024Q3 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -6,664, amortisation_intangibles +2,591, impairment_provisions +3,766, ssv_cpp +304, income_tax_effects -594 (sum -597); IFRS 53,230 + SBC 7,180 + items = non-IFRS 59,813. https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-third-quarter-results-302303956.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2024q4-nonifrs-items
+  period: 2024Q4
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 3046
+  amount_after_tax_musd: 3046
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2024Q4 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -6,931, amortisation_intangibles +2,396, impairment_provisions +1,037, ssv_cpp +1,109, income_tax_effects -657 (sum -3,046); IFRS 51,324 + SBC 7,034 + items = non-IFRS 55,312. https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-annual-and-fourth-quarter-results-302405688.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2025q1-nonifrs-items
+  period: 2025Q1
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -2675
+  amount_after_tax_musd: -2675
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2025Q1 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee +1,081, amortisation_intangibles +2,854, impairment_provisions -719, ssv_cpp +160, income_tax_effects -701 (sum +2,675); IFRS 47,821 + SBC 10,833 + items = non-IFRS 61,329. https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-first-quarter-results-302455231.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2025q2-nonifrs-items
+  period: 2025Q2
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 647
+  amount_after_tax_musd: 647
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2025Q2 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -3,192, amortisation_intangibles +2,848, impairment_provisions -405, ssv_cpp +751, income_tax_effects -649 (sum -647); IFRS 55,628 + SBC 8,071 + items = non-IFRS 63,052. https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-second-quarter-results-302528863.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2025q3-nonifrs-items
+  period: 2025Q3
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 487
+  amount_after_tax_musd: 487
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2025Q3 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee +1,730, amortisation_intangibles +3,003, impairment_provisions -4,805, ssv_cpp +321, others +360, income_tax_effects -1,096 (sum -487); IFRS 63,133 + SBC 7,905 + items = non-IFRS 70,551. https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-third-quarter-results-302614403.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2025q4-nonifrs-items
+  period: 2025Q4
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 1468
+  amount_after_tax_musd: 1468
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2025Q4 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -7,515, amortisation_intangibles +2,793, impairment_provisions +2,812, ssv_cpp +1,338, income_tax_effects -896 (sum -1,468); IFRS 58,260 + SBC 7,902 + items = non-IFRS 64,694. https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-annual-and-fourth-quarter-results-302717280.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2026q1-nonifrs-items
+  period: 2026Q1
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -2619
+  amount_after_tax_musd: -2619
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2026Q1 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -3,342, amortisation_intangibles +2,862, impairment_provisions +2,397, ssv_cpp +765, income_tax_effects -63 (sum +2,619); IFRS 58,093 + SBC 7,193 + items = non-IFRS 67,905. https://en.prnasia.com/releases/apac/tencent-announces-2026-first-quarter-results-532860.shtml'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2026q2-nonifrs-items
+  period: 2026Q2
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: -4637
+  amount_after_tax_musd: -4637
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2026Q2 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee +4,527, amortisation_intangibles +2,611, impairment_provisions -2,064, ssv_cpp +861, others +647, income_tax_effects -1,945 (sum +4,637); IFRS 56,022 + SBC 7,756 + items = non-IFRS 68,415. https://www.prnewswire.com/apac/news-releases/tencent-announces-2026-second-quarter-results-302849608.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed
+- id: tcehy-2026q3-nonifrs-items
+  period: 2026Q3
+  item: Non-IFRS reconciliation items other than stock pay (attributable)
+  label: Non-IFRS items ex SBC
+  amount_pretax_musd: 4927
+  amount_after_tax_musd: 4927
+  in_line_items:
+  - net_income
+  exclude_from:
+  - owner_eps
+  - net_income
+  - eps_diluted
+  - ttm
+  provenance: '[filed] Tencent 2026Q3 results release, non-IFRS reconciliation, row ''Profit attributable to equity holders of the Company'': net_losses_gains_investee -8,780, amortisation_intangibles +3,123, impairment_provisions +909, ssv_cpp +429, others +221, income_tax_effects -829 (sum -4,927); IFRS 63,612 + SBC 7,834 + items = non-IFRS 66,519. https://www.prnewswire.com/apac/news-releases/tencent-announces-2026-third-quarter-results-302943839.html'
+  notes: 'RMB millions. Sign as the terminal uses it: IFRS profit less this amount = non-IFRS profit attributable less stock pay attributable (owner profit). Includes the income tax effect column, so the pre-tax and after-tax amounts are the same figure.'
+  decided: '2026-12-12'
+  tags:
+  - filed

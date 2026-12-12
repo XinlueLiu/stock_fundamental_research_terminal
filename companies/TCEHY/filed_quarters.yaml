@@ -1,0 +1,451 @@
+# Tencent's figures (decisions 110, 121 and 124). Tencent Holdings files nothing with the SEC
+# (HKEX 0700; TCEHY is an unsponsored-style OTC ADR, 1 ADR = 1 share), so every figure is
+# typed here from its own quarterly results releases (the PR Newswire copy of the release
+# Tencent posts on tencent.com and HKEX), checked line by line on Dec 12, 2026.
+#
+# Units as printed: RMB millions (`scale: 1000000`), EPS in RMB, shares in millions. IFRS.
+# Quarters: the release's three-month column only (Tencent prints no year-to-date column;
+# Q4 is the fourth-quarter column of the annual release, decision 124). Years (`form: AR`):
+# the full-year column of the annual release. Balances: the quarter-end statement of
+# financial position.
+#
+# Lines and where they come from:
+# - ga: "General and administrative expenses", which include R&D (Tencent prints no R&D
+#   line in the release). marketing: "Selling and marketing expenses".
+# - sbc: the share-based compensation column of the non-IFRS reconciliation, operating
+#   profit row (Tencent's own stock pay; the stock pay of associates is in the attributable
+#   row and in adjustments.yaml's reconciliation items, not here).
+# - capex: "Capital expenditures" in the release's "Other financial information" table.
+# - diluted_shares: DERIVED, not printed: profit attributable to equity holders / diluted
+#   EPS. Tencent's diluted EPS adjusts the numerator for subsidiaries' dilutive schemes, so
+#   this runs a little above the true diluted share count (Q2 2026: 9,178M derived; the
+#   interim report's weighted diluted count is the figure to replace it with, 05).
+# - Not in the release, so not typed: cash from operations, depreciation, dividends paid,
+#   buybacks paid (free cash flow, net cash, buybacks and dividends are in manual_kpis.yaml
+#   as stated in the release text).
+#
+# 2023 quarters: the prior-year columns of the 2024 releases (restated: from 4Q2023 Tencent
+# moved interest income and investment gains below operating profit), with no balances
+# (the 2024 releases' prior-year balance column is the year end only). 2023 sbc is the
+# operating-profit row of each original 2023 release (the restatement did not touch it).
+#
+# Cross-foot (tests/test_tcehy_quarters.py): revenue - cost = gross; operating income,
+# pre-tax, tax and attributable profit tie as printed; four quarters add to the year;
+# total equity + total liabilities = total assets in the transcription.
+scale: 1000000
+form: QR
+reports:
+- period: 2023Q1
+  end: '2023-03-31'
+  filed: '2024-05-14'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html (prior-year column, as restated in the 2024 release)
+  three_months:
+    revenue: 149986
+    cost_of_revenue: 81804
+    marketing: 7018
+    ga: 24642
+    operating_income: 38042
+    pretax_income: 37859
+    income_tax: 11465
+    ni_parent: 25838
+    diluted_eps: 2.639
+    diluted_shares: 9790.8
+    sbc: 5844
+- period: 2023Q2
+  end: '2023-06-30'
+  filed: '2024-08-14'
+  source: https://prnewswire.com/apac/news-releases/tencent-announces-2024-second-quarter-results-302222222.html (prior-year column, as restated in the 2024 release)
+  three_months:
+    revenue: 149208
+    cost_of_revenue: 78368
+    marketing: 8310
+    ga: 25419
+    operating_income: 36283
+    pretax_income: 38168
+    income_tax: 11145
+    ni_parent: 26171
+    diluted_eps: 2.695
+    diluted_shares: 9710.9
+    sbc: 5551
+- period: 2023Q3
+  end: '2023-09-30'
+  filed: '2024-11-13'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-third-quarter-results-302303956.html (prior-year column, as restated in the 2024 release)
+  three_months:
+    revenue: 154625
+    cost_of_revenue: 78102
+    marketing: 7912
+    ga: 26289
+    operating_income: 44348
+    pretax_income: 47789
+    income_tax: 11008
+    ni_parent: 36182
+    diluted_eps: 3.752
+    diluted_shares: 9643.4
+    sbc: 5655
+- period: 2023Q4
+  end: '2023-12-31'
+  filed: '2025-03-19'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-annual-and-fourth-quarter-results-302405688.html (prior-year column, as restated in the 2024 release)
+  three_months:
+    revenue: 155196
+    cost_of_revenue: 77632
+    marketing: 10971
+    ga: 27175
+    operating_income: 41401
+    pretax_income: 37508
+    income_tax: 9658
+    ni_parent: 27025
+    diluted_eps: 2.807
+    diluted_shares: 9627.7
+    sbc: 5732
+- period: 2023FY
+  form: AR
+  end: '2023-12-31'
+  filed: '2025-03-19'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-annual-and-fourth-quarter-results-302405688.html (prior-year full-year column)
+  year_to_date:
+    revenue: 609015
+    cost_of_revenue: 315906
+    marketing: 34211
+    ga: 103525
+    operating_income: 160074
+    pretax_income: 161324
+    income_tax: 43276
+    ni_parent: 115216
+    diluted_eps: 11.887
+    diluted_shares: 9692.6
+    capex: 23893
+- period: 2024Q1
+  end: '2024-03-31'
+  filed: '2024-05-14'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html
+  instant:
+    cash: 161023
+    current_assets: 563705
+    total_assets: 1646677
+    short_term_loans: 48006
+    notes_payable_current: 20569
+    current_liabilities: 388563
+    bonds_payable: 130974
+    lt_bank_loans: 153185
+    equity_parent: 848587
+  three_months:
+    revenue: 159501
+    cost_of_revenue: 75631
+    marketing: 7536
+    ga: 24809
+    operating_income: 52556
+    pretax_income: 56820
+    income_tax: 14169
+    ni_parent: 41889
+    diluted_eps: 4.386
+    diluted_shares: 9550.6
+    sbc: 4694
+    capex: 14359
+- period: 2024Q2
+  end: '2024-06-30'
+  filed: '2024-08-14'
+  source: https://prnewswire.com/apac/news-releases/tencent-announces-2024-second-quarter-results-302222222.html
+  instant:
+    cash: 153511
+    current_assets: 521641
+    total_assets: 1654970
+    short_term_loans: 52462
+    notes_payable_current: 6410
+    current_liabilities: 387826
+    bonds_payable: 131575
+    lt_bank_loans: 152946
+    equity_parent: 860681
+  three_months:
+    revenue: 161117
+    cost_of_revenue: 75222
+    marketing: 9156
+    ga: 27491
+    operating_income: 50732
+    pretax_income: 58534
+    income_tax: 10168
+    ni_parent: 47630
+    diluted_eps: 4.994
+    diluted_shares: 9537.4
+    sbc: 6213
+    capex: 8729
+- period: 2024Q3
+  end: '2024-09-30'
+  filed: '2024-11-13'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-third-quarter-results-302303956.html
+  instant:
+    cash: 145468
+    current_assets: 524166
+    total_assets: 1723357
+    short_term_loans: 42767
+    notes_payable_current: 8403
+    current_liabilities: 407777
+    bonds_payable: 127285
+    lt_bank_loans: 151600
+    equity_parent: 912586
+  three_months:
+    revenue: 167193
+    cost_of_revenue: 78365
+    marketing: 9411
+    ga: 29058
+    operating_income: 53333
+    pretax_income: 62883
+    income_tax: 8900
+    ni_parent: 53230
+    diluted_eps: 5.644
+    diluted_shares: 9431.3
+    sbc: 6377
+    capex: 17094
+- period: 2024Q4
+  end: '2024-12-31'
+  filed: '2025-03-19'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-annual-and-fourth-quarter-results-302405688.html
+  instant:
+    cash: 132519
+    current_assets: 496180
+    total_assets: 1780995
+    short_term_loans: 52885
+    notes_payable_current: 8623
+    current_liabilities: 396909
+    bonds_payable: 130586
+    lt_bank_loans: 146521
+    equity_parent: 973548
+  three_months:
+    revenue: 172446
+    cost_of_revenue: 81793
+    marketing: 10285
+    ga: 31403
+    operating_income: 51478
+    pretax_income: 63248
+    income_tax: 11781
+    ni_parent: 51324
+    diluted_eps: 5.485
+    diluted_shares: 9357.2
+    sbc: 6140
+    capex: 36578
+- period: 2024FY
+  form: AR
+  end: '2024-12-31'
+  filed: '2025-03-19'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-annual-and-fourth-quarter-results-302405688.html (full-year column)
+  year_to_date:
+    revenue: 660257
+    cost_of_revenue: 311011
+    marketing: 36388
+    ga: 112761
+    operating_income: 208099
+    pretax_income: 241485
+    income_tax: 45018
+    ni_parent: 194073
+    diluted_eps: 20.486
+    diluted_shares: 9473.4
+    sbc: 23424
+    capex: 76760
+- period: 2025Q1
+  end: '2025-03-31'
+  filed: '2025-05-14'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-first-quarter-results-302455231.html
+  instant:
+    cash: 205253
+    current_assets: 533235
+    total_assets: 1918280
+    short_term_loans: 44151
+    notes_payable_current: 9326
+    current_liabilities: 408742
+    bonds_payable: 123240
+    lt_bank_loans: 209079
+    equity_parent: 1040454
+  three_months:
+    revenue: 180022
+    cost_of_revenue: 79529
+    marketing: 7866
+    ga: 33664
+    operating_income: 57566
+    pretax_income: 63442
+    income_tax: 13717
+    ni_parent: 47821
+    diluted_eps: 5.129
+    diluted_shares: 9323.6
+    sbc: 10100
+    capex: 27476
+- period: 2025Q2
+  end: '2025-06-30'
+  filed: '2025-08-13'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-second-quarter-results-302528863.html
+  instant:
+    cash: 182057
+    current_assets: 545497
+    total_assets: 2013310
+    short_term_loans: 58631
+    notes_payable_current: 12880
+    current_liabilities: 435111
+    bonds_payable: 119338
+    lt_bank_loans: 202966
+    equity_parent: 1114639
+  three_months:
+    revenue: 184504
+    cost_of_revenue: 79491
+    marketing: 9410
+    ga: 31921
+    operating_income: 60104
+    pretax_income: 67395
+    income_tax: 11351
+    ni_parent: 55628
+    diluted_eps: 5.996
+    diluted_shares: 9277.5
+    sbc: 7361
+    capex: 19107
+- period: 2025Q3
+  end: '2025-09-30'
+  filed: '2025-11-13'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-third-quarter-results-302614403.html
+  instant:
+    cash: 159982
+    current_assets: 582153
+    total_assets: 2073272
+    short_term_loans: 52193
+    notes_payable_current: 10655
+    current_liabilities: 429234
+    bonds_payable: 127382
+    lt_bank_loans: 200696
+    equity_parent: 1172080
+  three_months:
+    revenue: 192869
+    cost_of_revenue: 84071
+    marketing: 11468
+    ga: 34259
+    operating_income: 63554
+    pretax_income: 74728
+    income_tax: 9785
+    ni_parent: 63133
+    diluted_eps: 6.779
+    diluted_shares: 9313.0
+    sbc: 7188
+    capex: 12983
+- period: 2025Q4
+  end: '2025-12-31'
+  filed: '2026-03-18'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-annual-and-fourth-quarter-results-302717280.html
+  instant:
+    cash: 141041
+    current_assets: 595460
+    total_assets: 2038986
+    short_term_loans: 42618
+    notes_payable_current: 10542
+    current_liabilities: 412751
+    bonds_payable: 126204
+    lt_bank_loans: 208369
+    equity_parent: 1154152
+  three_months:
+    revenue: 194371
+    cost_of_revenue: 86082
+    marketing: 12983
+    ga: 36283
+    operating_income: 60338
+    pretax_income: 71684
+    income_tax: 12595
+    ni_parent: 58260
+    diluted_eps: 6.276
+    diluted_shares: 9283.0
+    sbc: 7210
+    capex: 19632
+- period: 2025FY
+  form: AR
+  end: '2025-12-31'
+  filed: '2026-03-18'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2025-annual-and-fourth-quarter-results-302717280.html (full-year column)
+  year_to_date:
+    revenue: 751766
+    cost_of_revenue: 329173
+    marketing: 41727
+    ga: 136127
+    operating_income: 241562
+    pretax_income: 277249
+    income_tax: 47448
+    ni_parent: 224842
+    diluted_eps: 24.153
+    diluted_shares: 9309.1
+    sbc: 31859
+    capex: 79198
+- period: 2026Q1
+  end: '2026-03-31'
+  filed: '2026-05-13'
+  source: https://en.prnasia.com/releases/apac/tencent-announces-2026-first-quarter-results-532860.shtml
+  instant:
+    cash: 217770
+    current_assets: 646936
+    total_assets: 2051390
+    short_term_loans: 51114
+    notes_payable_current: 3460
+    current_liabilities: 453872
+    bonds_payable: 124350
+    lt_bank_loans: 207881
+    equity_parent: 1127652
+  three_months:
+    revenue: 196458
+    cost_of_revenue: 85193
+    marketing: 11343
+    ga: 33800
+    operating_income: 67375
+    pretax_income: 73969
+    income_tax: 14577
+    ni_parent: 58093
+    diluted_eps: 6.302
+    diluted_shares: 9218.2
+    sbc: 6534
+    capex: 31936
+- period: 2026Q2
+  end: '2026-06-30'
+  filed: '2026-08-12'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2026-second-quarter-results-302849608.html
+  instant:
+    cash: 206930
+    current_assets: 663424
+    total_assets: 2159394
+    short_term_loans: 86292
+    notes_payable_current: 0
+    current_liabilities: 515481
+    bonds_payable: 154021
+    lt_bank_loans: 212650
+    equity_parent: 1135853
+  three_months:
+    revenue: 204785
+    cost_of_revenue: 86352
+    marketing: 11869
+    ga: 38808
+    operating_income: 67276
+    pretax_income: 69690
+    income_tax: 11713
+    ni_parent: 56022
+    diluted_eps: 6.104
+    diluted_shares: 9177.9
+    sbc: 6579
+    capex: 52784
+- period: 2026Q3
+  end: '2026-09-30'
+  filed: '2026-11-18'
+  source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2026-third-quarter-results-302943839.html
+  instant:
+    cash: 231717
+    current_assets: 708144
+    total_assets: 2346717
+    short_term_loans: 88722
+    notes_payable_current: 0
+    current_liabilities: 543416
+    bonds_payable: 159328
+    lt_bank_loans: 291379
+    equity_parent: 1211581
+  three_months:
+    revenue: 207336
+    cost_of_revenue: 91425
+    marketing: 12144
+    ga: 44077
+    operating_income: 59147
+    pretax_income: 74191
+    income_tax: 9052
+    ni_parent: 63612
+    diluted_eps: 6.947
+    diluted_shares: 9156.8
+    sbc: 7115
+    capex: 81433

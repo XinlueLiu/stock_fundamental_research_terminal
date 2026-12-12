@@ -1,0 +1,15 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+#
+# Tripwires from Lue's Tencent Phases doc (Nov 2026), where a stored figure can read them.
+# Not machine-readable, so kept as text for the review: T1 ex-AI operating profit growth
+# below 10% for two quarters; T2 AI drag above RMB13B a quarter with no monetization metric by
+# the FY26 print; T6 a US investment prohibition (immediate); T7 RASA passes or the Commerce
+# rule is final (immediate review). T5 and T8 are "two quarters in a row"; the terminal reads
+# the latest quarter, so a fire here is the first leg.
+premises: []
+debates: []
+tripwires:
+  - {id: t3-share-count, text: "T3: diluted share count rising year on year", metric: diluted_shares_yoy, comparison: ">", threshold: 0, next_read: "FY2026 results, mid-March 2027"}
+  - {id: t4-net-debt, text: "T4: net cash turns to net debt (Tencent's net cash below zero)", metric: net_cash, comparison: "<", threshold: 0, next_read: "FY2026 results, mid-March 2027"}
+  - {id: t5-ads-growth, text: "T5: marketing services (ads) growth below 12% (two quarters)", metric: marketing_services_yoy, comparison: "<", threshold: 12, next_read: "FY2026 results, mid-March 2027"}
+  - {id: t8-domestic-games, text: "T8: domestic games growth below 5% (two quarters)", metric: domestic_games_yoy, comparison: "<", threshold: 5, next_read: "FY2026 results, mid-March 2027"}

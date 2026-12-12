@@ -1,0 +1,83 @@
+# Phase 4 valuation inputs (judgment), from Lue's Tencent Phases doc (Nov 2026, at HK$418.40,
+# pre-Q3 print). Fields as in companies/NFLX/scenarios.yaml. All figures US$ per ADR (one
+# ADR = one share), converted from the doc's RMB at the Dec 11 PBOC central parity, 6.7088
+# yuan per US$ [cf, PBOC fix as reported Dec 11 2026]. One rate for every year: no FX path.
+#
+# Owner EPS here is Lue's CORE owner EPS: non-IFRS profit attributable less stock pay
+# including associates' share (the owner EPS the typed quarters and adjustments.yaml give),
+# less the non-IFRS share of associates' profit, per diluted share. The associates are
+# valued instead as stakes, added to every exit price and held flat (decision 125):
+# listed RMB505.4B fair value and unlisted RMB397.2B book value at Sep 30, 2026 [filed, 3Q2026
+# release] after Lue's haircuts of 25% and 50% [L, est], / 9.09B shares [cf, the doc] =
+# RMB63.55 = $9.47. (The doc: RMB61.5 at June 30 values; full credit would be RMB99.3.)
+#
+# Cases are the doc's FY2031 core owner EPS, entered as printed in RMB and converted; nothing
+# back-solved (decision 94). Probabilities 10/10/15/45/20 are the doc's.
+#
+# Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
+# are to be checked): HK$347.20 in Hong Kong (down 17% since the doc's HK$418.40, most of it
+# after the Nov 18 Q3 print), / 7.78 HK$ per US$ [cf, the doc's rate] = $44.63.
+#
+# Exit multiple: Lue's Nov 2 rule names Tencent: today's core multiple, no re-rating. At $44.63
+# it is ($44.63 - $9.47) / $3.28 = 10.7x (the doc: 13.6x at HK$418.40). 13.6x stays in the
+# grid; using it instead of 10.7x would be an exception for Lue to record (05).
+# At 10.7x the base returns 10.2% a year and the weighted 10.2%; at 13.6x, 14.7% and 14.7%.
+#
+# FY2026 base: the doc's 22.0 RMB [L, est]. Q1-Q3 2026 actuals from the releases: core owner
+# EPS RMB5.81 + 5.92 + 5.45 = 17.18 (owner EPS 6.59 + 6.61 + 6.41), which leaves RMB4.82 for
+# Q4 if 22.0 holds (Q3 was 5.45); not re-based (no Q4 estimate in the doc).
+as_of: 2026-12-11
+entry_price: 44.63            # [derived] HK$347.20 Dec 11 close (Hong Kong closing report, Dec 11 2026) / 7.78 [cf]; check against the Tiingo TCEHY close in terminal.db after `terminal run TCEHY`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 3.28             # [L] the doc's FY2026 core owner EPS RMB22.0 / 6.7088
+  dividend_payout: 0.208      # [derived] Tencent's latest declared dividend, HK$5.30 a share final for FY2025 (declared Mar 18 2026; The Standard, Mar 2026; +17.8% on HK$4.50) / 7.78 x 6.7088 = RMB4.57 / RMB22.0. Paid once a year.
+  non_core_per_share: 9.47    # [derived] stakes after haircuts, held flat (header; decision 125)
+  source: "[L] Lue's Tencent Phases doc, Nov 2026, Phase 2 Step 3: core owner EPS FY26 22.0, FY27 22.2, FY28 24.6, FY29 28.0, FY30 32.1, FY31 36.1 RMB"
+rules:
+  exit_multiples: [10, 10.7, 12, 13.6, 15, 18]   # the doc's grid plus 10.7x (the rule at today's price)
+  own_history_cap: null       # the doc: long-run median ~25x, post-2021 median ~19x TTM [cf]; the rule's current multiple is far lower
+  dead_anchor_cap: null       # the doc notes a cut chain in FY27 estimates (dead-anchor warning) but sets no cap
+  re_rating_test: 10          # one tier lower
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [10.7, 13.6]
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.45
+    exit_multiple: 10.7       # rule: today's core multiple (header)
+    fy_end_owner_eps: 5.38    # [L] RMB36.1 / 6.7088
+    source: "[L] Lue's Tencent Phases doc, Nov 2026, Step 6: base (AI drag peaks FY28, partly pays off) FY31 core owner EPS RMB36.1"
+  - id: bear
+    label: Bear
+    probability: 0.10
+    exit_multiple: 10.7
+    fy_end_owner_eps: 4.22    # [L] RMB28.3 / 6.7088
+    source: "[L] Lue's Tencent Phases doc, Nov 2026, Step 6: bear (drag keeps rising to ~RMB95B) FY31 core owner EPS RMB28.3"
+  - id: erosion
+    label: Erosion
+    probability: 0.10
+    exit_multiple: 10.7
+    fy_end_owner_eps: 4.53    # [L] RMB30.4 / 6.7088
+    source: "[L] Lue's Tencent Phases doc, Nov 2026, Step 6: erosion (AI cut back, rivals' agents take share) FY31 core owner EPS RMB30.4"
+  - id: retreat
+    label: Retreat
+    probability: 0.15
+    exit_multiple: 10.7
+    fy_end_owner_eps: 5.44    # [L] RMB36.5 / 6.7088
+    source: "[L] Lue's Tencent Phases doc, Nov 2026, Step 6: retreat (AI spend cut from 2027, compute resold) FY31 core owner EPS RMB36.5"
+  - id: bull
+    label: Bull
+    probability: 0.20
+    exit_multiple: 10.7
+    fy_end_owner_eps: 6.45    # [L] RMB43.3 / 6.7088
+    source: "[L] Lue's Tencent Phases doc, Nov 2026, Step 6: bull (drag peaks FY27, AI becomes revenue) FY31 core owner EPS RMB43.3"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+  - {id: bear_case, label: "Bear case", scenario: bear}
+stress_multiples: [10, 10.7, 13.6]
