@@ -504,6 +504,16 @@ lives, what is left.
   consensus and the amortization estimate.
 - Left (05): WM entry.
 
+## 2026-12-12: Tencent's FCF check fails fixed (`v0.6`, cloud)
+
+- Asked: fix the 9 `company_reported_fcf` fails from Lue's first Mac run of TCEHY (101 pass,
+  9 fail, 3 flag).
+- Done: the cause was the metric name, not the build: Tencent's quarterly releases print no
+  operating cash flow, so no FCF is computed, and Tencent's FCF is a different definition.
+  Renamed to `tencent_fcf` (decision 162); test added. Offline rerun with a flat rate: 97
+  pass, 0 fail, 4 flag (2023 capex and stock pay quarter sums, no prices, DGS10 age).
+- Left (05): rerun on the Mac.
+
 ## 2026-12-12: Tencent added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "based on our framework, add the attached stocks respectively", with

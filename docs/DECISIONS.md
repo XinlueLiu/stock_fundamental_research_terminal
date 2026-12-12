@@ -1502,3 +1502,14 @@ Each entry: the decision, why, and what would change it.
     revision touches a few lines of seven quarters, and a basis would drop every Q3 FY2017
     to Q4 FY2018 fact not re-filed after Jan 30, 2019. The revised figures stay in the
     build, as for any later filing.
+162. **Tencent's own free cash flow is stored as `tencent_fcf`, not `company_reported_fcf`**
+    (Claude, Dec 12 2026, after Lue's first Mac run of TCEHY: 9 fails, "no computed FCF to
+    compare"; for Lue's review). The `company_reported_fcf` check compares the terminal's
+    FCF (operating cash flow less capex) with the company's figure to $1M. Tencent's
+    quarterly releases print no operating cash flow or cash flow statement (only capex and
+    the FCF total in the text), so there is no computed FCF to compare, and Tencent's own FCF
+    also subtracts payments for media content and lease liabilities, a different definition.
+    The nine quarters stay typed as filed (RMB billions) under `tencent_fcf`, a series for
+    charts, and the check no longer runs for Tencent. No figure is estimated to fill the
+    gap. Typing operating cash flow would need the interim and annual reports' cash flow
+    statements (half years and years only).

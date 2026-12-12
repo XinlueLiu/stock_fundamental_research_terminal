@@ -78,7 +78,9 @@ Lue reopens them:
   day's rate; (7) check the Dec 11 price against Tiingo's TCEHY close; (8) Operations charts
   proposed, waiting on Lue's OK (segment revenue, games and social growth, Weixin MAU, net
   cash against capex, owner vs non-IFRS EPS); (9) no Qualtrim crosscheck yet (needs Lue's
-  Chrome); (10) T1, T2, T6, T7 are comments only (no series for them yet).
+  Chrome); (10) T1, T2, T6, T7 are comments only (no series for them yet); (11) Mac run Dec 12: 9 FCF
+  fails fixed by decision 162 (rerun); two `quarter_sum` flags for 2023 stay: 2023 quarterly
+  capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
 
 - **TSM, on Lue's Mac (Dec 12)**: (1) companyfacts has no 2025 figures from the 2025 20-F,
   so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should

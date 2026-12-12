@@ -113,3 +113,14 @@ def test_scenarios_are_the_docs_cases_converted():
     assert sum(s["probability"] for s in sf["scenarios"]) == pytest.approx(1.0)
     stakes = (505.4 * 0.75 + 397.2 * 0.5) / 9.09 / 6.7088
     assert sf["base"]["non_core_per_share"] == pytest.approx(stakes, abs=0.005)
+
+
+def test_tencent_fcf_is_not_the_same_definition_check():
+    """Decision 162: Tencent's own FCF is stored as tencent_fcf, not company_reported_fcf
+    (whose check needs the terminal's own FCF; Tencent's releases print no operating cash
+    flow)."""
+    rows = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())
+    rows = rows["inputs"] if isinstance(rows, dict) else rows
+    metrics = [r["metric"] for r in rows]
+    assert "company_reported_fcf" not in metrics
+    assert metrics.count("tencent_fcf") == 9
