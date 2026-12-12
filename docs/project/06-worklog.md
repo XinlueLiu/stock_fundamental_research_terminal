@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B FX and float (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, textscans pushed as 2e0fbef): add FX on non-dollar debt, amortization
+  and float.
+- Done: FX one-offs 2018Q1-2026Q2 and float 2017Q1-2026Q3 (decision 187); float on the
+  Treasury Bills chart; tests find every value in the filing text.
+- Checked: each filed FX figure in its filing; derived quarters recomputed; float matches
+  the stated figure in all 39 filings. Not done: Q3 2026 FX and 2024-2026 amortization.
+- Left (05 item 2): two more textscans; then re-base owner EPS (FX and amortization).
+
 ## 2026-12-12: BRK-B after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the 1:55 PM PT run, 373 pass / 0 fail / 90 flag): finish cash and

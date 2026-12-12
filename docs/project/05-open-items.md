@@ -589,20 +589,20 @@ Lue reopens them:
      group by metric"`: tbills and equities should run to 2026Q3, and one of each eq_ pair
      from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
      none).
-  2. **Not yet in owner EPS**: FX gains (losses) on non-USD notes and after-tax acquisition
-     amortization (the write-up's two steps; $0.62 amortization is in the base as [L]). The
-     Dec 12 textscans printed only the phrase; these print the text around it (zsh, single
-     quotes; then commit companies/BRK-B/sources/):
-     `uv run terminal textscan BRK-B '(?is).{0,600}non-U\.S\. Dollar denominated (?:debt|notes).{0,600}' --docs primary --full > companies/BRK-B/sources/fx.txt`,
-     `uv run terminal textscan BRK-B '(?is)foreign currency exchange rate (?:gains|losses).{0,800}' --docs primary --full > companies/BRK-B/sources/fx2.txt`,
-     `uv run terminal textscan BRK-B '(?is).{0,500}amortization of (?:acquired |certain )?intangible.{0,500}' --docs primary --full > companies/BRK-B/sources/amortization.txt`,
-     `uv run terminal textscan BRK-B '(?is).{0,300}\bfloat\b.{0,200}\$[0-9.,]+ billion.{0,300}' --docs primary --full > companies/BRK-B/sources/float.txt`.
-     Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M, 2021 $259M, 2022
-     $157M): no quarter is stated, so they are not placed; Lue's call whether to place them
-     in Q4.
-  3. **Operations charts**: built (decision 186) Treasury Bills and stocks, and stocks by
-     industry, both from XBRL. Float still to add: stated in the 10-K text only, read it from
-     the windowed float textscan, then a text_metric or manual input.
+  2. **Owner EPS steps** (decision 187): FX on non-USD debt is placed 2018Q1-2026Q2; Q3 2026's
+     figure and the after-tax acquisition accounting expenses (amortization) for 2024-2026
+     are still to read. On Lue's Mac (zsh), then commit companies/BRK-B/sources/:
+     `uv run terminal textscan BRK-B '(?is)(?:after-tax )?foreign currency exchange (?:rate )?(?:gains|losses) (?:were|of) \$.{0,400}' --docs primary --full > companies/BRK-B/sources/fx3.txt`
+     and
+     `uv run terminal textscan BRK-B '(?is).{0,300}Acquisition accounting expenses \$.{0,700}' --docs primary --full > companies/BRK-B/sources/acquisition.txt`.
+     With Q3 2026 FX, the base drops by the trailing four quarters' FX gains (~$0.55 a share
+     for three of them). Amortization: the filings show ~$690M a year after tax in 2021-2023
+     (~$0.30 a share) against the write-up's $0.62 [L]; Lue's call which to use once
+     2024-2026 are read. Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M,
+     2021 $259M, 2022 $157M) and FY2017 FX ($(655)M): no quarter is stated, so they are not
+     placed; Lue's call whether to place them in Q4.
+  3. **Operations charts**: built (decisions 186-187) Treasury Bills, stocks and float, and
+     stocks by industry.
   4. **Lue's choices, decided Dec 12**: look-through valuation stays in the write-up, the
      engine's consolidated case is the cross-check; correlation group `brookfield` with BN
      and BAM; ticker BRK-B.

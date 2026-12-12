@@ -21,8 +21,9 @@
 # - Goodwill and intangible impairments the 10-Ks state only for the year (Other footnote):
 #   $3.0B in 2018 (incl. Berkshire's share of Kraft Heinz's charges), $435M in 2019, $259M in
 #   2021, $157M in 2022. The quarter is not stated in the table, so none is placed.
-# - Foreign-currency gains (losses) on non-USD notes and after-tax acquisition amortization
-#   (the write-up's two owner-EPS steps): in the MD&A text, not this table; textscan next.
+# - Foreign-currency gains (losses) on non-USD notes: placed 2018Q1-2026Q2 at the end of this
+#   file (decision 187); 2026Q3 is not read yet. After-tax acquisition accounting expenses
+#   (amortization, the write-up's add-back) are in the Other earnings table; not placed yet.
 
 - id: brkb-2017q1-gains
   period: 2017Q1
@@ -537,5 +538,419 @@
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] Berkshire 10-Q 0001193125-26-452412, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+# ---- FX on Berkshire and BHFC non-U.S. Dollar debt (decision 187) ----
+# After-tax foreign currency exchange gains (losses) on the euro, pound and yen notes, which
+# the write-up's owner EPS takes out. From the Other earnings table (2019-2024) and MD&A text
+# (2022, 2025-2026) in companies/BRK-B/sources/fx.txt and fx2.txt. 2018 is from the 2019
+# filings' comparative columns; FY2017 ($(655)M) has no quarters and 2026Q3 is not read yet.
+
+- id: brkb-2018q1-fx
+  period: 2018Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -163
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001564590-19-028491: six months 2018 $160M less Q2 2018 $323M, comparative columns of the Q2 2019 10-Q Other earnings table; filed 2019-08-05"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2018q2-fx
+  period: 2018Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 323
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-19-028491: Q2 2018 comparative column, Q2 2019 10-Q Other earnings table; filed 2019-08-05"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2018q3-fx
+  period: 2018Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 56
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950123-19-009995: Q3 2018 comparative column, Q3 2019 10-Q Other earnings table; filed 2019-11-04"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2018q4-fx
+  period: 2018Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 73
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001564590-21-009611 / 0000950123-19-009995: FY2018 $289M (FY2020 10-K Other earnings table) less nine months 2018 $216M (Q3 2019 10-Q); filed 2021-03-01"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2019q1-fx
+  period: 2019Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 134
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001564590-19-028491: six months 2019 $47M less Q2 2019 $(87)M (Q2 2019 10-Q); the Q1 2020 10-Q comparative shows $134M; filed 2019-08-05"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2019q2-fx
+  period: 2019Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -87
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-19-028491: quarter column, Other earnings table; filed 2019-08-05"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2019q3-fx
+  period: 2019Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 308
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950123-19-009995: quarter column, Other earnings table; filed 2019-11-04"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2019q4-fx
+  period: 2019Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -297
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001564590-21-009611 / 0000950123-19-009995: FY2019 $58M (FY2020 10-K) less nine months 2019 $355M (Q3 2019 10-Q); filed 2021-03-01"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2020q1-fx
+  period: 2020Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 175
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-20-020599: quarter column, Other earnings table; filed 2020-05-04"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q2-fx
+  period: 2020Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -92
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-20-038544: quarter column, Other earnings table; filed 2020-08-10"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q3-fx
+  period: 2020Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -412
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-20-052144: quarter column, Other earnings table; filed 2020-11-09"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q4-fx
+  period: 2020Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -435
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001564590-21-009611 / 0001564590-20-052144: FY2020 $(764)M less nine months $(329)M; filed 2021-03-01"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2021q1-fx
+  period: 2021Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 525
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-21-022703: quarter column, Other earnings table; filed 2021-05-03"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2021q2-fx
+  period: 2021Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -45
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-21-042312: quarter column, Other earnings table; filed 2021-08-09"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2021q3-fx
+  period: 2021Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 196
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-21-055032: quarter column, Other earnings table; filed 2021-11-08"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2021q4-fx
+  period: 2021Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 279
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001564590-22-007322 / 0001564590-21-055032: FY2021 $955M less nine months $676M; filed 2022-02-28"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2022q1-fx
+  period: 2022Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 522
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001564590-22-016907: quarter column, Other earnings table; filed 2022-05-02"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2022q2-fx
+  period: 2022Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1061
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-23-038705: Q2 2022 comparative column, Q2 2023 10-Q Other earnings table (the Q2 2022 10-Q states $1.1 billion); filed 2023-08-07"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2022q3-fx
+  period: 2022Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 858
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-22-022287: MD&A text: $858 million in the third quarter; filed 2022-11-07"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2022q4-fx
+  period: 2022Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1178
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0000950170-24-019719 / 0000950170-23-058993: FY2022 $1,263M (FY2023 10-K) less nine months 2022 $2,441M (Q3 2023 10-Q); filed 2024-02-26"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2023q1-fx
+  period: 2023Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-23-018438: quarter column, Other earnings table; filed 2023-05-08"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2023q2-fx
+  period: 2023Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 465
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-23-038705: quarter column, Other earnings table; filed 2023-08-07"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2023q3-fx
+  period: 2023Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 447
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-23-058993: quarter column, Other earnings table; filed 2023-11-06"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2023q4-fx
+  period: 2023Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -684
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0000950170-24-019719 / 0000950170-23-058993: FY2023 $211M less nine months $895M; filed 2024-02-26"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2024q1-fx
+  period: 2024Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 597
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-24-053185: quarter column, Other earnings table; filed 2024-05-06"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2024q2-fx
+  period: 2024Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 446
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-24-090305: quarter column, Other earnings table; filed 2024-08-05"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2024q3-fx
+  period: 2024Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1141
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0000950170-24-120241 / 0000950170-24-090305: nine months 2024 $(98)M less six months $1,043M (the Q3 10-Q states $1.1 billion for the quarter); filed 2024-11-04"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2024q4-fx
+  period: 2024Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1248
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001193125-26-083899 / 0000950170-24-120241: FY2024 $1.15 billion (FY2025 10-K text, to $10M) less nine months $(98)M; filed 2026-03-02"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2025q1-fx
+  period: 2025Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -713
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-25-063112: MD&A text: losses of $713 million in the first quarter; filed 2025-05-05"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q2-fx
+  period: 2025Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -877
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0000950170-25-101578: MD&A text: losses of $877 million in the second quarter; filed 2025-08-04"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q3-fx
+  period: 2025Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 331
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001193125-25-261548: MD&A text: gains of $331 million in the third quarter; filed 2025-11-03"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q4-fx
+  period: 2025Q4
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 617
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001193125-26-083899: FY2025 $(642)M less the three quarters as filed ($(713)M + $(877)M + $331M); filed 2026-03-02"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2026q1-fx
+  period: 2026Q1
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 249
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001193125-26-202243: MD&A text: gains of $249 million; filed 2026-05-04"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2026q2-fx
+  period: 2026Q2
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 326
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 0001193125-26-341032: MD&A text: gains of $326 million in the second quarter; filed 2026-08-10"
   decided: 2026-12-12
   tags: [filed]

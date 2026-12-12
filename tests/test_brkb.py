@@ -137,6 +137,7 @@ def test_one_offs_are_the_filed_lines():
         assert by_q[p].pop("gains") == v["investment_gains_after_tax"], p
         assert by_q[p].pop("act", 0) == v["tax_act"], p
         assert by_q[p].pop("otti", 0) == v["otti"], p
+        by_q[p].pop("fx", None)  # FX on non-USD debt: test_fx_one_offs_are_in_the_filings
         assert by_q[p] == ({"impairment": -10900} if p == "2020Q2" else {}), p
     # the TTM owner-EPS base (decision 186): each quarter's operating earnings over its own
     # average equivalent class B shares as the build reads them (Lue's Mac run, Dec 12 2026)
@@ -164,3 +165,56 @@ def test_every_chart_series_is_defined():
                 assert name in {"core": core, "manual": manual, "kpi": kpi}[kind], (
                     f"{c['id']}: {ref}"
                 )
+
+
+def _texts(*names: str) -> dict[str, str]:
+    """Each filing's text in the given textscan dumps, by accession."""
+    out: dict[str, str] = defaultdict(str)
+    for n in names:
+        for line in (DIR / "sources" / n).read_text().splitlines():
+            f = line.split()
+            if len(f) > 4 and re.fullmatch(r"\d{4}-\d\d-\d\d", f[0]):
+                out[f[2]] += " " + " ".join(f[4:])
+    return out
+
+
+# Derived quarters (decision 187): year or year-to-date as filed less the quarters before it.
+FX_DERIVED = {
+    "2018Q1": 160 - 323,
+    "2018Q4": 289 - 216,
+    "2019Q1": 47 - (-87),
+    "2019Q4": 58 - 355,
+    "2020Q4": -764 - (-329),
+    "2021Q4": 955 - 676,
+    "2022Q4": 1263 - 2441,
+    "2023Q4": 211 - 895,
+    "2024Q3": -98 - 1043,
+    "2024Q4": 1150 - (-98),
+    "2025Q4": -642 - (-713 - 877 + 331),
+}
+
+
+def test_fx_one_offs_are_in_the_filings():
+    texts = _texts("fx.txt", "fx2.txt", "amortization.txt")
+    fx = {a.period: a for a in load_company(DIR).adjustments if a.id.endswith("-fx")}
+    assert sorted(fx) == [f"{y}Q{q}" for y in range(2018, 2027) for q in (1, 2, 3, 4)][:-2]
+    for p, a in fx.items():
+        v = int(a.amount_after_tax_musd)
+        assert a.exclude_from == ["owner_eps", "net_income", "eps_diluted", "ttm"], p
+        if p in FX_DERIVED:
+            assert v == FX_DERIVED[p] and "derived" in a.tags, p
+            continue
+        accn = a.provenance.split()[2].rstrip(":")
+        n = f"{abs(v):,}"
+        table = rf"\(\s*{n}\s*\)" if v < 0 else rf"(?<![\d,(]){n}(?![\d,])"
+        assert re.search(table, texts[accn]) or f"${n} million" in texts[accn], (p, v, accn)
+
+
+def test_float_is_the_stated_figure():
+    texts = _texts("float.txt")
+    fl = {k.period: k for k in load_company(DIR).manual_kpis if k.metric == "float"}
+    assert sorted(fl) == [f"{y}Q{q}" for y in range(2017, 2027) for q in (1, 2, 3, 4)][:-1]
+    for p, k in fl.items():
+        accn = k.source.split()[2].rstrip(",")
+        billions = f"${k.value / 1000:g} billion"
+        assert billions in texts[accn], (p, k.value, accn)

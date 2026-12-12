@@ -1655,3 +1655,22 @@ Each entry: the decision, why, and what would change it.
     figures (05). (3) Lue (Dec 12): the look-through valuation stays in the write-up and the
     engine's consolidated case is the cross-check; correlation group with BN (`brookfield`,
     BN's and BAM's spelling); the ticker stays BRK-B.
+
+187. **BRK-B: FX on non-USD debt as one-offs, float from the MD&A text** (Claude, Dec 12
+    2026, from Lue's textscans pushed as 2e0fbef; for Lue's review). The write-up's owner EPS
+    takes out Berkshire's after-tax foreign currency exchange gains (losses) on its and
+    BHFC's euro, pound and yen notes. adjustments.yaml now holds them for 2018Q1-2026Q2 (34
+    quarters, `brkb-<q>-fx`, after tax, net income only, as the investment gains): the
+    quarter column of the Other earnings table (2019-2024) or the MD&A sentence (2022Q3,
+    2025-2026); 2018 from the 2019 filings' comparative columns; Q4 and three other quarters
+    derived from the year or year-to-date as filed (2024Q4 from FY2024 "$1.15 billion",
+    so to $10M). tests/test_brkb.py finds every filed value in its filing's text and
+    recomputes every derived one. Not placed: FY2017 ($(655)M, no quarters) and 2026Q3 (the
+    Q3 10-Q's first FX sentence gives no figure). The owner EPS base ($22.57) is unchanged
+    until 2026Q3 is read: the other three trailing quarters are gains of $1,192M (~$0.55 a
+    share), so the base will fall. Float is a manual series, 2017Q1-2026Q3, as each 10-Q and
+    10-K states it (rounded to the billion, $0.1B from 2026), on the Treasury Bills chart.
+    Amortization: the Other earnings table gives after-tax acquisition accounting expenses
+    of $690M, $681M and $693M for 2021-2023 (~$0.30 a share), well under the write-up's
+    $0.62 [L]; 2024-2026 are not read yet, so the base keeps $0.62 and the gap is Lue's to
+    look at.

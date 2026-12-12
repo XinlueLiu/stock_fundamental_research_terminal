@@ -9,7 +9,11 @@
 # 2,154.664M = $6.03, Q3 $12,705M / 2,139.557M = $5.94; together $21.95 ($47,234M). Plus the
 # write-up's after-tax amortization, $0.62 [L, not yet read from the filings] = $22.57. Q3 2026 operating earnings were $12.7B, down 5.8% from $13.5B in Q3 2025.
 # The write-up's FX step (it subtracts FX gains on non-USD notes, $0.27 for FY2026E) is left
-# out until the FX line is read from the 10-Qs (05).
+# out until Q3 2026's FX is read: the filings give after-tax gains of $617M (2025Q4), $249M
+# (Q1 2026) and $326M (Q2 2026), about $0.55 a share for the three quarters (decision 187).
+# The filings also put after-tax acquisition accounting expenses (mostly amortization) at
+# $690M, $681M and $693M for 2021-2023 and $125M in Q1 2024, about $0.06-0.32 a share a
+# year, against the write-up's $0.62 [L]; the base keeps $0.62 until 2024-2026 are read.
 #
 # Owner EPS (write-up, Phase 2) = operating EPS (net earnings less after-tax investment and
 # derivative gains) less FX gains on non-USD debt plus after-tax amortization; SBC ~0 (cash

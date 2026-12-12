@@ -14,7 +14,8 @@
 # chart takes the first that has the quarter. The industry split has its axis in two
 # spellings too (us-gaap: / brka:), the one thing not seen; the Mac check in 05 shows which.
 #
-# Not built yet (05): float, stated in the 10-K text only; read it with the textscan in 05.
+# Float is stated only in the MD&A text of each 10-Q and 10-K, so it is a manual: series
+# (manual_kpis.yaml, companies/BRK-B/sources/float.txt; decision 187).
 ignore_dims: []
 member_aliases: {}
 metrics:
@@ -133,15 +134,16 @@ charts:
       how: ["Buybacks: payments for repurchase of common stock (cash flow statement, XBRL).", "Book value per class B share = shareholders' equity ÷ the quarter's average equivalent class B shares (an average, so it reads slightly high after heavy buybacks)."]
 
   - id: cash_stocks
-    title: Treasury Bills and stocks
-    sub: "Treasury Bills and stocks at market value held by Insurance and other (quarter end)."
+    title: Treasury Bills, stocks and float
+    sub: "Treasury Bills and stocks at market value held by Insurance and other, and insurance float (quarter end)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     traces:
       - {series: [kpi:tbills, kpi:tbills_2017], name: Treasury Bills, kind: line, color: accent}
       - {series: [kpi:equities, kpi:equities_2018], name: Stocks (market value), kind: line, color: orange}
+      - {series: manual:float, name: Float, kind: line, color: grey, dash: dot}
     explain:
-      text: "Where Berkshire's money waits: short-term Treasury Bills, and the stock portfolio at market value. At September 30, 2026 the two were about equal, $336.7B and $335.5B."
-      how: ["Balance sheet, Insurance and other column (XBRL): Short-term investments in U.S. Treasury Bills and Investments in equity securities. Railroad, utilities and energy hold little of either.", "Cash and cash equivalents are not included; stocks are at market value from 2018, when gains started to run through earnings."]
+      text: "Where Berkshire's money waits: short-term Treasury Bills, and the stock portfolio at market value. At September 30, 2026 the two were about equal, $336.7B and $335.5B. Float, the insurance money Berkshire holds before claims are paid, was $178.5B, up from $105B in March 2017."
+      how: ["Balance sheet, Insurance and other column (XBRL): Short-term investments in U.S. Treasury Bills and Investments in equity securities. Railroad, utilities and energy hold little of either.", "Cash and cash equivalents are not included; stocks are at market value from 2018, when gains started to run through earnings.", "Float: as stated in each 10-Q and 10-K MD&A, rounded to the billion ($0.1B from 2026)."]
   - id: stocks_by_industry
     title: Stocks by industry
     sub: "The stock portfolio at market value by industry (bars, stacked; quarter end)."
