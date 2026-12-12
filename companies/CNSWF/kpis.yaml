@@ -1,0 +1,16 @@
+# Operations charts for CNSWF. Fields as in docs/examples/kpis.yaml.
+#
+# Proposed Dec 12, 2026 and waiting for Lue's OK (05); the data is in manual_kpis.yaml and
+# filed_quarters.yaml:
+# - revenue by type, with the recurring (maintenance) share;
+# - organic growth, as reported and adjusted for currency;
+# - FCFA2S by quarter and per share;
+# - acquisitions against FCFA2S (how much of the cash it makes goes back into buying
+#   businesses);
+# - the membership liability charge against net income;
+# - net debt (debt and the membership liability less cash).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+charts: []

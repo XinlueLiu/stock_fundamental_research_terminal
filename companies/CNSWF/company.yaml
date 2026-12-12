@@ -1,0 +1,66 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session; edit by
+# hand. `terminal add CNSWF` leaves this file as it is (it never overwrites).
+#
+# Constellation Software Inc. is listed on the Toronto Stock Exchange (CSU); CNSWF is its US
+# over-the-counter line, one share for one share. It reports under IFRS in US$ and files on
+# SEDAR+, not EDGAR (decision 120): `cik` is null, and every figure is typed in
+# filed_quarters.yaml from Constellation's own quarterly and annual results releases.
+# Prices: Tiingo's CNSWF series (US$, OTC); check on the Mac that Tiingo covers it (05).
+ticker: CNSWF
+name: Constellation Software Inc.
+cik: null                  # not an SEC filer (SEDAR+ only; decision 120)
+fiscal_year_end: "12-31"   # [filed] calendar year (annual results releases)
+currency: USD              # [filed] the statements are in US$ millions
+taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; no XBRL, the typed lines use ifrs-full names
+tier: 1                    # [L] Lue, Constellation management score (Nov 15, 2026): 4.1 simple, 4.2 weighted, Tier 1
+correlation_group: null    # Lue to set (05)
+coverage_start: 2024Q1     # the first quarter in filed_quarters.yaml
+history_start: 2024        # fiscal years built (the typed quarters start in 2024)
+
+# No stock splits inside the history [filed]: 21,191,530 shares since before 2021
+# (filed_quarters.yaml header).
+splits: []
+
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+# Constellation files in whole US$ millions and rounds each statement on its own.
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole millions: e.g. equity lines Sep 30, 2026 add to 4,307 against 4,308 printed (Q3 2026 release) [filed]"
+
+concept_sums:
+  # Equity to owners is not printed (decision 120).
+  stockholders_equity:
+    concepts: ["IssuedCapital", "AccumulatedOtherComprehensiveIncome", "RetainedEarnings"]
+    reason: "capital stock + accumulated other comprehensive income + retained earnings; Sep 30, 2026: 99 + 72 + 4,136 = 4,307 against total equity 5,080 less non-controlling interests 772 = 4,308 (Q3 2026 release, US$M; the release rounds each line)"
+  # Debt: the four printed debt lines plus the IRGA/TSS membership liability, which the 2026
+  # releases print on its own and the 2025 and earlier releases count inside "debt with
+  # recourse" (decision 121). The liability is Constellation's obligation to buy back the
+  # IRGA/TSS minority holders' interests, carried at fair value.
+  short_term_debt:
+    concepts: ["CurrentDebtWithRecourse", "CurrentIrgaTssMembershipLiability", "CurrentDebtWithoutRecourse"]
+    or_concepts: ["CurrentDebtWithRecourseIncludingIrgaTss", "CurrentDebtWithoutRecourse"]
+    reason: "current debt with and without recourse to Constellation plus the current membership liability; Dec 31, 2024: 0 + 303 + 319 in the FY2025 release, 303 (incl. the liability) + 319 in the FY2024 release"
+  long_term_debt:
+    concepts: ["NoncurrentDebtWithRecourse", "NoncurrentIrgaTssMembershipLiability", "NoncurrentDebtWithoutRecourse"]
+    or_concepts: ["NoncurrentDebtWithRecourseIncludingIrgaTss", "NoncurrentDebtWithoutRecourse"]
+    reason: "non-current debt with and without recourse plus the non-current membership liability; Dec 31, 2024: 1,466 + 389 + 1,689 in the FY2025 release, 1,855 (incl. the liability) + 1,689 in the FY2024 release"
+  depreciation_amortization:
+    concepts: ["AdjustmentsForDepreciationExpense", "AdjustmentsForAmortisationExpense"]
+    reason: "two lines of the income statement (by nature): depreciation and amortization of intangible assets; FY2025: 201 + 1,182 (FY2025 release, US$M)"
+
+# Shares: Constellation prints one EPS for basic and diluted and its count has not changed
+# since 2021; there is no cover page (dei) to read it from (decision 117's basis).
+market_cap_shares:
+  basis: diluted
+  reason: "21,191,530 shares outstanding and weighted (Constellation Q3 2021 financial statements, notes 12 and 14); every release since says there was no change in the number of shares outstanding"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

@@ -176,6 +176,9 @@ target.
 - Where the report prints no equity-to-owners total or splits debt into lines, type the
   lines (`issued_capital`, `aoci`, `retained_earnings`, the four `debt_with(out)_recourse_*`)
   and add them up with company.yaml `concept_sums`. See companies/CNSWF.
+- A line that moves between layouts (Constellation's membership liability, inside "debt with
+  recourse" until 2025, its own line from 2026): type each layout as printed and give the
+  concept_sum `or_concepts`, the old layout's lines (decision 121).
 - Prices: check Tiingo carries the US ticker before promising market figures.
 
 ## 4. Chart patterns (all in kpis.yaml, no code)

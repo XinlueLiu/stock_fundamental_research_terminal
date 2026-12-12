@@ -1,0 +1,6 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# Lue's Constellation research so far is the management score only (Nov 15, 2026); premises,
+# debates and tripwires come with the later phases (05).
+premises: []
+debates: []
+tripwires: []

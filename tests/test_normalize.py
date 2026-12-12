@@ -176,6 +176,33 @@ def test_concept_sums_add_lines_and_blank_when_a_part_is_missing(tmp_path):
     assert v(res, "2024Q1", "intangible_amortization").value is None
 
 
+def test_concept_sums_fall_back_to_an_earlier_presentation(tmp_path):
+    # Constellation (decision 121): the membership liability is its own line in the later
+    # reports and inside "debt with recourse" in the earlier ones.
+    doc = facts()
+    a, b, combined = "LineA", "LineB", "LineAInclB"
+    filed = ["2023-10-20", "2024-01-20", "2024-04-20"]
+    doc["facts"]["us-gaap"][a] = {  # split presentation from Q2 on
+        "units": {"USD": [row(Q_STARTS[i], Q_ENDS[i], 3, f"a{i + 1}", filed[i]) for i in (1, 2)]}
+    }
+    doc["facts"]["us-gaap"][b] = {
+        "units": {"USD": [row(Q_STARTS[i], Q_ENDS[i], 4, f"a{i + 1}", filed[i]) for i in (1, 2)]}
+    }
+    doc["facts"]["us-gaap"][combined] = {  # earlier presentation, Q1 and Q2
+        "units": {"USD": [row(Q_STARTS[i], Q_ENDS[i], 9, f"a{i + 1}", filed[i]) for i in (0, 1)]}
+    }
+    conn = connect(tmp_path / "t.db")
+    store_facts(conn, "TST", doc)
+    c = company()
+    c.config.concept_sums = {
+        "intangible_amortization": ConceptSum(concepts=[a, b], or_concepts=[combined], reason="t")
+    }
+    res = Builder(FactIndex(conn, "TST"), c).build()
+    assert v(res, "2024Q1", "intangible_amortization").value == 9  # earlier presentation
+    assert v(res, "2024Q2", "intangible_amortization").value == 7  # split lines win
+    assert v(res, "2024Q3", "intangible_amortization").value == 7
+
+
 def test_decumulation(built):
     _, res = built()
     assert [v(res, f"2024Q{i}", "operating_cash_flow").value for i in range(1, 5)] == [

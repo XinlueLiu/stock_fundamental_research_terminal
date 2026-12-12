@@ -45,6 +45,26 @@ lives, what is left.
   filed yet); Qualtrim readings.
 - Left (05): run on the Mac; Lue's choices (F1-F3, chip-designer fit, correlation group, the
   owner EPS basis of the cases).
+## 2026-12-12: CNSWF (Constellation Software) added, no-SEC-filer path (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "based on our framework, add the attached stocks respectively", with
+  the CNSWF management score; then "lets try others?".
+- Done: decision 120 (`cik: null`: no SEC steps; figures typed from the company's own
+  releases as `QR` / `AR`; equity and debt lines added with concept_sums) and decision 121
+  (`or_concepts`: a total printed in two layouts, for the membership liability that left
+  "debt with recourse" in 2026). `companies/CNSWF/`: company.yaml, filed_quarters.yaml
+  (2024Q1-2026Q3 from eight releases, with the restated Q1 2025 and revised Dec 31 balances
+  as later figures), manual_kpis.yaml (revenue by type, FCFA2S, membership-liability charge,
+  acquisitions, organic growth), adjustments (none, two candidates noted), thesis,
+  decisions, estimates, kpis (charts proposed). tests/test_cnswf_quarters.py cross-foots the
+  file and checks the built Q4s against the releases' Q4 headlines.
+- Checked: quarters add to the year to date within US$2M; EPS x 21,191,530 ties to net income
+  to owners for every period; the built 2024Q4 and 2025Q4 revenue, net income and operating
+  cash flow equal the annual releases' Q4 figures; equity lines tie to total equity less
+  non-controlling interests within US$2M.
+- Not done: scenarios (no valuation inputs in the research), Qualtrim readings (no Chrome
+  here), the Mac run (no SEC or Tiingo access here), charts (wait for Lue's OK).
+- Left (05): CNSWF items 1-7.
 
 ## 2026-12-12: ROAD added (`v0.6`, cloud)
 

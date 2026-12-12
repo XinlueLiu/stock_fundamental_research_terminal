@@ -1041,3 +1041,17 @@ Each entry: the decision, why, and what would change it.
     long-term debt). The names of the debt lines are the company's own, not ifrs-full
     elements. Companies with a CIK are unchanged. Tencent (HKEX) and Safran (Euronext) can
     use the same path.
+
+121. **A line that moves between layouts: `or_concepts` in concept_sums (Constellation's
+    membership liability)** (Claude, Dec 12 2026, adding CNSWF at Lue's ask; for Lue's
+    review). Constellation's 2026 releases print the IRGA/TSS membership liability (its
+    obligation to buy out the minority holders of IRGA and Topicus/TSS, at fair value) on
+    its own current and non-current lines; the 2025 and earlier releases count it inside
+    "debt with recourse to Constellation" (the FY2025 release shows both for Dec 31, 2024:
+    303 = 0 + 303 current, 1,855 = 1,466 + 389 non-current). Each layout is typed as printed
+    (two more typed figures for the liability, two for the combined line), and a concept_sum
+    may now give `or_concepts`: the same total in the earlier layout, used for a period where
+    a part of `concepts` is missing and every part of `or_concepts` is filed. The liability is
+    counted as debt in both, as Constellation itself did until 2026, so net debt and debt
+    ratios mean the same thing across the change. Nothing is split or estimated for the
+    quarters printed only in the old layout. Companies without `or_concepts` are unchanged.

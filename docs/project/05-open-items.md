@@ -55,6 +55,19 @@ Lue reopens them:
 
 ## B. Next work, not started
 
+- **CNSWF, waiting on Lue and the Mac (Dec 12)**: (1) Operations charts proposed in
+  `companies/CNSWF/kpis.yaml` (revenue by type with the recurring share, organic growth,
+  FCFA2S, acquisitions vs FCFA2S, the membership-liability charge vs net income, net debt):
+  build after Lue's OK; (2) no scenarios.yaml: the Constellation research so far is the
+  management score (Nov 15), with no owner EPS, cases or exit multiple; the Phase 4 inputs
+  come from Lue (decision 94, nothing back-solved); (3) owner earnings: whether the
+  membership-liability revaluation and the Q3 2025 US$260M Asseco charge come out (the
+  releases state no tax on either; adjustments.yaml); (4) on the Mac: `terminal run CNSWF`,
+  confirm Tiingo has CNSWF prices (else the TSX line in C$ needs an fx series), then
+  `check CNSWF`; (5) Qualtrim readings need Lue's Chrome (no crosscheck file yet); (6) thesis,
+  `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
+  2024; older releases can be added the same way if 10-year charts are wanted).
+
 - **TSM, on Lue's Mac (Dec 12)**: (1) companyfacts has no 2025 figures from the 2025 20-F,
   so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should
   match); rerun `run / check TSM` and confirm 2025Q4 fills; (1b) SBC is blank: not typed (about NT$0.1-0.2B a quarter), type it from the

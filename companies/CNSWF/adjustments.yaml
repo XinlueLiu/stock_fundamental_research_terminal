@@ -1,0 +1,11 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# None yet. Two candidates are left in, because the releases state no tax on either and the
+# framework excludes an item after tax only (05):
+# 1. The IRGA/TSS membership liability revaluation, every quarter (from a US$76M credit in
+#    Q1 2026 to a US$204M charge in Q4 2025; manual_kpis.yaml irga_charge). It is non-cash,
+#    but it recurs, and the liability is paid in cash when holders sell; Lue to decide
+#    whether it belongs in owner earnings.
+# 2. Q3 2025: a US$260M charge on revaluing an equity-accounted investment (Asseco) to cost
+#    (Q3 2025 release, income statement).
+[]

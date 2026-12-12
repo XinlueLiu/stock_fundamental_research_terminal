@@ -65,6 +65,16 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "debt_without_recourse_current": ("CurrentDebtWithoutRecourse", "money"),
     "debt_with_recourse_noncurrent": ("NoncurrentDebtWithRecourse", "money"),
     "debt_without_recourse_noncurrent": ("NoncurrentDebtWithoutRecourse", "money"),
+    # The IRGA/TSS membership liability: its own line from the 2026 reports, inside "debt with
+    # recourse" in the 2025 and earlier reports (decision 121). concept_sums adds it to the
+    # debt lines so the totals mean the same thing in both presentations.
+    "irga_liability_current": ("CurrentIrgaTssMembershipLiability", "money"),
+    "irga_liability_noncurrent": ("NoncurrentIrgaTssMembershipLiability", "money"),
+    "debt_with_recourse_incl_irga_current": ("CurrentDebtWithRecourseIncludingIrgaTss", "money"),
+    "debt_with_recourse_incl_irga_noncurrent": (
+        "NoncurrentDebtWithRecourseIncludingIrgaTss",
+        "money",
+    ),
 }
 
 

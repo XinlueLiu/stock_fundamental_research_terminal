@@ -12,7 +12,7 @@ import sqlite3
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 
-from terminal.company import Acquisition, Company, Restatement, Split
+from terminal.company import Acquisition, Company, ConceptSum, Restatement, Split
 from terminal.judgment.adjustments import Adjustment
 from terminal.metrics import basis as basis_mod
 from terminal.normalize.concepts import (
@@ -101,6 +101,18 @@ def _sum_parts(parts: list[V]) -> V:
         alt=sum(alts) if None not in alts else None,
         alt_original_ok=min(oks) if None not in oks and None not in alts else None,
     )
+
+
+def _concept_groups(parts: ConceptSum) -> list[list[str]]:
+    return [parts.concepts] + ([parts.or_concepts] if parts.or_concepts else [])
+
+
+def _first_full_sum(groups: list[list[V]]) -> V:
+    """The first group of lines that are all filed for the period, added up (decision 121:
+    `or_concepts` is the same total in an earlier presentation). Blank, with the first
+    group's reason, when no group is complete."""
+    sums = [_sum_parts(g) for g in groups]
+    return next((s for s in sums if s.value is not None), sums[0])
 
 
 def _d(s: str | None) -> date | None:
@@ -264,12 +276,15 @@ class Builder:
     ) -> V:
         parts = self.cfg.concept_sums.get(mdef.name)
         if parts and cands is None:
-            return _sum_parts(
+            return _first_full_sum(
                 [
-                    self.quarter_value(
-                        mdef, fy, q, prev_end, filing_accn, restatement, next_q, (c,)
-                    )
-                    for c in parts.concepts
+                    [
+                        self.quarter_value(
+                            mdef, fy, q, prev_end, filing_accn, restatement, next_q, (c,)
+                        )
+                        for c in group
+                    ]
+                    for group in _concept_groups(parts)
                 ]
             )
         cands = cands or self.cands(mdef.name)
@@ -440,8 +455,11 @@ class Builder:
             return last_q_value or V.null("no Q4 value")
         parts = self.cfg.concept_sums.get(mdef.name)
         if parts and cands is None:
-            return _sum_parts(
-                [self.fy_value(mdef, fy, None, restatement, (c,)) for c in parts.concepts]
+            return _first_full_sum(
+                [
+                    [self.fy_value(mdef, fy, None, restatement, (c,)) for c in group]
+                    for group in _concept_groups(parts)
+                ]
             )
         cands = cands or self.cands(mdef.name)
         for c in cands:

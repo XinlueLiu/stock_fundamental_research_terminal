@@ -69,6 +69,9 @@ class ConceptSum(BaseModel):
 
     concepts: list[str]
     reason: str
+    # The same total as an earlier presentation printed it (decision 121): used for a period
+    # where a part of `concepts` is missing and every part of these is filed.
+    or_concepts: list[str] = Field(default_factory=list)
 
 
 class MarketCapShares(BaseModel):

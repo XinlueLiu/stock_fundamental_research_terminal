@@ -1,0 +1,507 @@
+# Constellation Software's figures (decision 120). Constellation is listed on the TSX, reports
+# under IFRS in US$ and files on SEDAR+, not EDGAR, so nothing comes from SEC: every figure here
+# is typed from the company's own quarterly and annual results releases (the statements in the
+# release are the ones filed on SEDAR+). `form: QR` for quarters, `AR` for the years.
+#
+# Units as printed: US$ millions (`scale: 1000000`); EPS in US$; shares in millions (the same
+# scale). Outflows (capex, dividends) are positive amounts. A dash in the release is 0.
+# `filed` is the release date. 2024's first three quarters come from the prior-year columns of
+# the 2025 releases (so they are dated 2025). Q4 is the year less the nine months (the build
+# works it out).
+#
+# Lines and how they map (DATA_NOTES, Constellation):
+# - cash is "Cash" on the balance sheet; restricted cash is a separate line and is left out.
+# - Equity to owners is not printed: company.yaml adds capital stock + accumulated other
+#   comprehensive income + retained earnings (it ties to total equity less non-controlling
+#   interests within US$2M, checked for every balance sheet here).
+# - Debt: the 2026 releases print the IRGA/TSS membership liability on its own lines; the 2025
+#   and earlier releases count it inside "debt with recourse to Constellation" (the FY2025
+#   release shows both for Dec 31, 2024: 303 = 303 + 0 current, 1,855 = 389 + 1,466
+#   non-current). Each layout is typed as printed and company.yaml adds either one up to the
+#   same total (decision 121).
+# - diluted_shares: 21,191,530 in every period. Constellation prints one figure for basic and
+#   diluted EPS, and the count has not changed for years: its Q3 2021 financial statements
+#   (notes 12 and 14) give 21,191,530 shares outstanding and weighted for every period shown,
+#   https://www.csisoftware.com/docs/default-source/investor-relations/statutory-filings/csi-financial-statements-q321.pdf
+#   and every release since says "There was no change in the number of shares outstanding".
+#   EPS x 21.19M ties to net income to owners for every period here (rounding to the cent).
+# - No operating-income line: Constellation's income statement is by nature of expense.
+scale: 1000000
+form: QR
+form: QR
+reports:
+  - period: 2024Q1
+    end: 2024-03-31
+    filed: 2025-05-12
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-first-quarter-ended-march-31-2025-and-declares-quarterly-dividend-442ec152
+    instant:
+      cash: 2078
+      current_assets: 4276
+      total_assets: 11946
+      current_liabilities: 4653
+      debt_with_recourse_incl_irga_current: 276
+      debt_without_recourse_current: 348
+      debt_with_recourse_incl_irga_noncurrent: 1832
+      debt_without_recourse_noncurrent: 1470
+      issued_capital: 99
+      aoci: -145
+      retained_earnings: 2358
+    three_months:
+      revenue: 2353
+      pretax_income: 125
+      income_tax: 52
+      ni_parent: 105
+      diluted_eps: 4.95
+      cfo: 737
+      depreciation: 44
+      amortization: 242
+      capex: 10
+      dividends_paid: 21
+      diluted_shares: 21.19153
+  - period: 2024Q2
+    end: 2024-06-30
+    filed: 2025-08-08
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-second-quarter-ended-june-30-2025-and-declares-quarterly-dividend-7cc58af6
+    instant:
+      cash: 1873
+      current_assets: 4096
+      total_assets: 12123
+      current_liabilities: 4537
+      debt_with_recourse_incl_irga_current: 274
+      debt_without_recourse_current: 342
+      debt_with_recourse_incl_irga_noncurrent: 1834
+      debt_without_recourse_noncurrent: 1604
+      issued_capital: 99
+      aoci: -158
+      retained_earnings: 2517
+    three_months:
+      revenue: 2468
+      pretax_income: 252
+      income_tax: 65
+      ni_parent: 177
+      diluted_eps: 8.35
+      cfo: 265
+      depreciation: 45
+      amortization: 258
+      capex: 13
+      dividends_paid: 21
+      diluted_shares: 21.19153
+    year_to_date:
+      revenue: 4822
+      pretax_income: 378
+      income_tax: 117
+      ni_parent: 282
+      diluted_eps: 13.31
+      cfo: 1002
+      depreciation: 89
+      amortization: 500
+      capex: 23
+      dividends_paid: 42
+      diluted_shares: 21.19153
+  - period: 2024Q3
+    end: 2024-09-30
+    filed: 2025-11-07
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2025-and-declares-quarterly-dividend-93ead5b3
+    instant:
+      cash: 2069
+      current_assets: 4351
+      total_assets: 12571
+      current_liabilities: 4690
+      debt_with_recourse_incl_irga_current: 294
+      debt_without_recourse_current: 414
+      debt_with_recourse_incl_irga_noncurrent: 1881
+      debt_without_recourse_noncurrent: 1560
+      issued_capital: 99
+      aoci: -98
+      retained_earnings: 2657
+    three_months:
+      revenue: 2541
+      pretax_income: 270
+      income_tax: 83
+      ni_parent: 164
+      diluted_eps: 7.74
+      cfo: 517
+      depreciation: 46
+      amortization: 271
+      capex: 19
+      dividends_paid: 21
+      diluted_shares: 21.19153
+    year_to_date:
+      revenue: 7363
+      pretax_income: 648
+      income_tax: 200
+      ni_parent: 446
+      diluted_eps: 21.04
+      cfo: 1518
+      depreciation: 135
+      amortization: 771
+      capex: 42
+      dividends_paid: 64
+      diluted_shares: 21.19153
+  - period: 2024FY
+    form: AR
+    end: 2024-12-31
+    filed: 2025-03-07
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-fourth-quarter-and-year-ended-december-31-2024-and-declares-quarterly-dividend-4a3d7dd4
+    annual_note: the year from Constellation's annual results release (audited statements on SEDAR+)
+    instant:
+      cash: 1980
+      current_assets: 4294
+      total_assets: 12863
+      current_liabilities: 4672
+      debt_with_recourse_incl_irga_current: 303
+      debt_without_recourse_current: 319
+      debt_with_recourse_incl_irga_noncurrent: 1855
+      debt_without_recourse_noncurrent: 1689
+      issued_capital: 99
+      aoci: -224
+      retained_earnings: 2919
+    year_to_date:
+      revenue: 10066
+      pretax_income: 1011
+      income_tax: 244
+      ni_parent: 731
+      diluted_eps: 34.48
+      cfo: 2196
+      depreciation: 182
+      amortization: 1044
+      capex: 67
+      dividends_paid: 85
+      diluted_shares: 21.19153
+  - period: 2025Q1
+    end: 2025-03-31
+    filed: 2025-05-12
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-first-quarter-ended-march-31-2025-and-declares-quarterly-dividend-442ec152
+    instant:
+      cash: 2477
+      current_assets: 4942
+      total_assets: 13896
+      current_liabilities: 5254
+      debt_with_recourse_incl_irga_current: 419
+      debt_without_recourse_current: 365
+      debt_with_recourse_incl_irga_noncurrent: 1865
+      debt_without_recourse_noncurrent: 1687
+      issued_capital: 99
+      aoci: -63
+      retained_earnings: 3010
+    three_months:
+      revenue: 2654
+      pretax_income: 227
+      income_tax: 87
+      ni_parent: 115
+      diluted_eps: 5.44
+      cfo: 827
+      depreciation: 46
+      amortization: 272
+      capex: 15
+      dividends_paid: 21
+      diluted_shares: 21.19153
+  - period: 2025Q2
+    end: 2025-06-30
+    filed: 2025-08-08
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-second-quarter-ended-june-30-2025-and-declares-quarterly-dividend-7cc58af6
+    instant:
+      cash: 2575
+      current_assets: 5079
+      total_assets: 14728
+      current_liabilities: 5223
+      debt_with_recourse_incl_irga_current: 575
+      debt_without_recourse_current: 250
+      debt_with_recourse_incl_irga_noncurrent: 1932
+      debt_without_recourse_noncurrent: 1981
+      issued_capital: 99
+      aoci: 129
+      retained_earnings: 3068
+    three_months:
+      revenue: 2844
+      pretax_income: 179
+      income_tax: 95
+      ni_parent: 56
+      diluted_eps: 2.66
+      cfo: 433
+      depreciation: 50
+      amortization: 286
+      capex: 16
+      dividends_paid: 21
+      diluted_shares: 21.19153
+    year_to_date:
+      revenue: 5498
+      pretax_income: 441
+      income_tax: 183
+      ni_parent: 192
+      diluted_eps: 9.07
+      cfo: 1260
+      depreciation: 96
+      amortization: 558
+      capex: 31
+      dividends_paid: 42
+      diluted_shares: 21.19153
+  - period: 2025Q3
+    end: 2025-09-30
+    filed: 2025-11-07
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2025-and-declares-quarterly-dividend-93ead5b3
+    instant:
+      cash: 2770
+      current_assets: 5786
+      total_assets: 15326
+      current_liabilities: 5695
+      debt_with_recourse_incl_irga_current: 565
+      debt_without_recourse_current: 578
+      debt_with_recourse_incl_irga_noncurrent: 1948
+      debt_without_recourse_noncurrent: 1924
+      issued_capital: 99
+      aoci: 112
+      retained_earnings: 3258
+    three_months:
+      revenue: 2948
+      pretax_income: 239
+      income_tax: 77
+      ni_parent: 210
+      diluted_eps: 9.89
+      cfo: 685
+      depreciation: 52
+      amortization: 307
+      capex: 16
+      dividends_paid: 21
+      diluted_shares: 21.19153
+    year_to_date:
+      revenue: 8446
+      pretax_income: 681
+      income_tax: 261
+      ni_parent: 402
+      diluted_eps: 18.96
+      cfo: 1944
+      depreciation: 148
+      amortization: 865
+      capex: 47
+      dividends_paid: 64
+      diluted_shares: 21.19153
+  - period: 2025FY
+    form: AR
+    end: 2025-12-31
+    filed: 2026-03-09
+    source: https://www.globenewswire.com/news-release/2026/03/09/3251696/0/en/constellation-software-inc-announces-results-for-the-fourth-quarter-and-year-ended-december-31-2025-and-declares-quarterly-dividend.html
+    annual_note: the year from Constellation's annual results release (audited statements on SEDAR+)
+    instant:
+      cash: 3089
+      current_assets: 5803
+      total_assets: 16171
+      current_liabilities: 6074
+      debt_with_recourse_current: 0
+      irga_liability_current: 775
+      debt_without_recourse_current: 591
+      debt_with_recourse_noncurrent: 1489
+      irga_liability_noncurrent: 458
+      debt_without_recourse_noncurrent: 2051
+      issued_capital: 99
+      aoci: 130
+      retained_earnings: 3347
+    year_to_date:
+      revenue: 11623
+      pretax_income: 939
+      income_tax: 353
+      ni_parent: 512
+      diluted_eps: 24.15
+      cfo: 2732
+      depreciation: 201
+      amortization: 1182
+      capex: 68
+      dividends_paid: 85
+      diluted_shares: 21.19153
+  - period: 2026Q1
+    end: 2026-03-31
+    filed: 2026-05-12
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-first-quarter-ended-march-31-2026-and-declares-quarterly-dividend-356420f8
+    instant:
+      cash: 3010
+      current_assets: 5956
+      total_assets: 16969
+      current_liabilities: 6532
+      debt_with_recourse_current: 0
+      irga_liability_current: 655
+      debt_without_recourse_current: 585
+      debt_with_recourse_noncurrent: 1480
+      irga_liability_noncurrent: 478
+      debt_without_recourse_noncurrent: 1925
+      issued_capital: 99
+      aoci: 98
+      retained_earnings: 3687
+    three_months:
+      revenue: 3181
+      pretax_income: 493
+      income_tax: 93
+      ni_parent: 367
+      diluted_eps: 17.32
+      cfo: 897
+      depreciation: 55
+      amortization: 326
+      capex: 19
+      dividends_paid: 21
+      diluted_shares: 21.19153
+  - period: 2026Q2
+    end: 2026-06-30
+    filed: 2026-08-11
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-second-quarter-ended-june-30-2026-and-declares-quarterly-dividend-8bae8898
+    instant:
+      cash: 2886
+      current_assets: 5925
+      total_assets: 17615
+      current_liabilities: 6559
+      debt_with_recourse_current: 0
+      irga_liability_current: 678
+      debt_without_recourse_current: 658
+      debt_with_recourse_noncurrent: 1472
+      irga_liability_noncurrent: 508
+      debt_without_recourse_noncurrent: 2066
+      issued_capital: 99
+      aoci: 87
+      retained_earnings: 3945
+    three_months:
+      revenue: 3335
+      pretax_income: 417
+      income_tax: 114
+      ni_parent: 274
+      diluted_eps: 12.93
+      cfo: 477
+      depreciation: 56
+      amortization: 348
+      capex: 22
+      dividends_paid: 21
+      diluted_shares: 21.19153
+    year_to_date:
+      revenue: 6516
+      pretax_income: 910
+      income_tax: 207
+      ni_parent: 641
+      diluted_eps: 30.25
+      cfo: 1374
+      depreciation: 111
+      amortization: 673
+      capex: 40
+      dividends_paid: 42
+      diluted_shares: 21.19153
+  - period: 2026Q3
+    end: 2026-09-30
+    filed: 2026-11-06
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2026-and-declares-quarterly-dividend-eae60fcc
+    instant:
+      cash: 2693
+      current_assets: 5923
+      total_assets: 17944
+      current_liabilities: 6517
+      debt_with_recourse_current: 0
+      irga_liability_current: 741
+      debt_without_recourse_current: 433
+      debt_with_recourse_noncurrent: 1472
+      irga_liability_noncurrent: 554
+      debt_without_recourse_noncurrent: 2094
+      issued_capital: 99
+      aoci: 72
+      retained_earnings: 4136
+    three_months:
+      revenue: 3512
+      pretax_income: 380
+      income_tax: 137
+      ni_parent: 212
+      diluted_eps: 10.01
+      cfo: 717
+      depreciation: 57
+      amortization: 376
+      capex: 20
+      dividends_paid: 21
+      diluted_shares: 21.19153
+    year_to_date:
+      revenue: 10027
+      pretax_income: 1290
+      income_tax: 344
+      ni_parent: 853
+      diluted_eps: 40.26
+      cfo: 2092
+      depreciation: 167
+      amortization: 1049
+      capex: 60
+      dividends_paid: 64
+      diluted_shares: 21.19153
+  # Later figures that replace earlier ones (the build keeps the latest filed figure).
+  # - 2024FY: the FY2025 release's Dec 31, 2024 column, revised slightly (total assets 12,848
+  #   against 12,863 first printed) and with the membership liability split out.
+  # - 2025Q1: restated in the Q1 2026 release after Constellation changed how it accounted
+  #   for its Asseco stake (first printed: pretax 227, tax 87, owners 115, EPS 5.44). The
+  #   Q2 2025 release's six months already used the restated figure (192 - 56 = 136).
+  #   The Mar 31, 2025 balance sheet was not reprinted, so it stays as first filed.
+  # - 2025FY: the Q3 2026 release's Dec 31, 2025 column (the Q1 and Q2 2026 releases printed
+  #   current assets 5,798 and 5,798, total assets 16,167 and 16,171).
+  # The 2025 Q2 and Q3 columns of the 2026 releases match the 2025 releases and are not
+  # typed twice.
+  - period: 2024FY
+    comparative_of: 2025FY
+    form: AR
+    end: 2024-12-31
+    filed: 2026-03-09
+    accession: typed:CNSWF:2025FY:prior-year
+    source: https://www.globenewswire.com/news-release/2026/03/09/3251696/0/en/constellation-software-inc-announces-results-for-the-fourth-quarter-and-year-ended-december-31-2025-and-declares-quarterly-dividend.html
+    annual_note: 'the FY2025 release''s prior-year column: Dec 31, 2024 balances as revised, with the membership liability on its own lines'
+    instant:
+      cash: 1980
+      current_assets: 4291
+      total_assets: 12848
+      current_liabilities: 4661
+      debt_with_recourse_current: 0
+      irga_liability_current: 303
+      debt_without_recourse_current: 319
+      debt_with_recourse_noncurrent: 1466
+      irga_liability_noncurrent: 389
+      debt_without_recourse_noncurrent: 1689
+      issued_capital: 99
+      aoci: -224
+      retained_earnings: 2919
+    year_to_date:
+      revenue: 10066
+      pretax_income: 1011
+      income_tax: 244
+      ni_parent: 731
+      diluted_eps: 34.48
+      cfo: 2196
+      depreciation: 182
+      amortization: 1044
+      capex: 67
+      dividends_paid: 85
+      diluted_shares: 21.19153
+  - period: 2025Q1
+    comparative_of: 2026Q1
+    end: 2025-03-31
+    filed: 2026-05-12
+    accession: typed:CNSWF:2026Q1:prior-year
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-first-quarter-ended-march-31-2026-and-declares-quarterly-dividend-356420f8
+    three_months:
+      revenue: 2654
+      pretax_income: 262
+      income_tax: 89
+      ni_parent: 136
+      diluted_eps: 6.41
+      cfo: 827
+      depreciation: 46
+      amortization: 272
+      capex: 15
+      dividends_paid: 21
+      diluted_shares: 21.19153
+  - period: 2025FY
+    comparative_of: 2026Q3
+    end: 2025-12-31
+    filed: 2026-11-06
+    accession: typed:CNSWF:2026Q3:prior-year
+    source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2026-and-declares-quarterly-dividend-eae60fcc
+    instant:
+      cash: 3089
+      current_assets: 5800
+      total_assets: 16173
+      current_liabilities: 6074
+      debt_with_recourse_current: 0
+      irga_liability_current: 775
+      debt_without_recourse_current: 591
+      debt_with_recourse_noncurrent: 1489
+      irga_liability_noncurrent: 458
+      debt_without_recourse_noncurrent: 2051
+      issued_capital: 99
+      aoci: 130
+      retained_earnings: 3347

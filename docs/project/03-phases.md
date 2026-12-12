@@ -312,4 +312,12 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   three cases at 25x from the Dec 10 close $395.64 (base FY2026 owner EPS $9.26), eight
   Operations charts (revenue mix, US vs OUS, procedures, placements, installed base, cash
   conversion, buybacks, EPS). Not run yet (05).
+- **CNSWF (Dec 12, `v0.6`, cloud)**: the terminal takes a company with nothing on EDGAR
+  (decision 120: `cik: null`, every figure typed from the company's own releases) and a debt
+  line that moves between layouts (decision 121). Constellation Software: company.yaml
+  (tier 1, from 2024), 2024Q1-2026Q3 typed from eight results releases, revenue by type,
+  FCFA2S, the membership-liability charge, acquisitions and organic growth in
+  manual_kpis.yaml. No scenarios: Lue's research so far is the management score only, with no
+  valuation inputs (05). Operations charts proposed, waiting for Lue's OK. Not yet run on
+  Lue's Mac; Tiingo's CNSWF coverage to check (05).
 

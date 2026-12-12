@@ -277,6 +277,39 @@ section.
   after the split ($0.09 before, as Qualtrim lists it).
 
 
+## CNSWF: Constellation Software (2026-12-12)
+
+- Not an SEC filer: TSX (CSU) and SEDAR+ only; CNSWF is the US OTC line. IFRS, US$ millions.
+  Every figure is typed from Constellation's quarterly and annual results releases
+  (mfn.se and GlobeNewswire copies; the statements in them are the ones filed on SEDAR+).
+- Income statement by nature: no operating income, no cost of revenue, so operating margin
+  and gross margin stay blank. Pretax income, net income to owners and EPS are printed.
+- EPS is printed once, "basic and diluted". Shares: 21,191,530 in every period
+  (Constellation's Q3 2021 statements, notes 12 and 14; every release since: "There was no
+  change in the number of shares outstanding"). EPS x shares ties to net income to owners.
+- Equity to owners is not printed: capital stock + AOCI + retained earnings, within US$2M of
+  total equity less non-controlling interests (rounding).
+- The IRGA/TSS membership liability: inside "debt with recourse" in the 2025 and earlier
+  releases, its own line from the 2026 releases (decision 121). Its revaluation is a non-cash
+  income-statement line every quarter (Q1 2026 a US$76M credit; 2025 a US$440M charge).
+- Cash is "Cash"; restricted cash is a separate line (US$299M at Sep 30, 2025) and is left
+  out.
+- Q1 2025 was restated in the Q1 2026 release (Asseco accounted for differently): net income
+  to owners US$136M against US$115M first printed, EPS US$6.41 against US$5.44. The Q2 2025
+  release's six months already used the restated figure. The Mar 31, 2025 balance sheet was
+  not reprinted and stays as first filed. Q3 2025 carries a US$260M charge on revaluing that
+  investment to cost.
+- Dec 31 balances are revised by a few million in later releases (Dec 31, 2025 total assets:
+  16,171 in the FY2025 release, 16,167 in Q1 2026, 16,171 in Q2, 16,173 in Q3); the latest
+  is used.
+- Revenue lines and other quarter figures are each rounded to the million: quarters add to
+  the year to date within US$2M (2024: 2,353 + 2,468 = 4,821 against 4,822 for six months).
+- FCFA2S (free cash flow available to shareholders) is Constellation's own measure, after
+  interest, leases and payments to the IRGA/TSS holders; the terminal's FCF (operating cash
+  flow less capex) is higher.
+- Prices: the TSX line is in C$ (C$3,070.00 on Dec 9, 2026, mfn.se); the terminal reads the
+  US$ OTC line from Tiingo, to be confirmed on the Mac.
+
 ## V (2026-12-12)
 
 - Share classes: class A (traded), B-1, B-2, B-3 and C common. The B classes convert into
