@@ -266,16 +266,16 @@ Lue reopens them:
     Tier 1; correlation_group: the report names none (null).
   - Not done: thesis and the report's thesis-breakers (they read release figures; after
     the charts); probabilities (null).
-- **BN** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
-  - Run on Lue's Mac: `terminal add BN` (keeps the files here), `run`, `onboard`, then fix
-    company.yaml (concept_overrides for BN's own IFRS tags) until `terminal check BN` has 0
-    fails; `terminal verify BN` against `crosscheck/qualtrim-2026-12-12.yaml`.
-  - Operations charts (drafted in `companies/BN/proposed/kpis.yaml`, tested, not drawn; 09
-    step 2): DE before realizations per share with growth and the 8% line (N1); DE by
-    business with corporate costs; Wealth Solutions DE with growth and the 10% line (N9);
-    realized carry, quarter and LTM, with the $400M line (N6); corporate borrowings and
-    borrowings / LTM DE. On Lue's OK, the file replaces `companies/BN/kpis.yaml`. Not
-    drafted: BWS gross spread (N2), buybacks (N8), real-estate marks (N7), debt coverage
+- **BN** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; first run on Lue's Mac
+  Dec 12: 16 pass, 3 fail, 2 flag; verify 6 pass, 0 fail):
+  - Rerun on Lue's Mac after decision 118: `terminal run BN`, `verify`, `check`. The three
+    fails were Q1 2023-2025 `eps_rebuild` (a half year read as Q1, divided by profit before
+    preferred dividends). Expect each year's Q2 and FY to be checked now; Q1, Q3, Q4 empty.
+  - Operations charts on (Lue's OK, Dec 12; `companies/BN/kpis.yaml`): DE before
+    realizations per share with growth and the 8% line (N1); DE by business with corporate
+    costs; Wealth Solutions DE with growth and the 10% line (N9); realized carry, quarter
+    and LTM, with the $400M line (N6); corporate borrowings and borrowings / LTM DE. Not
+    drawn: BWS gross spread (N2), buybacks (N8), real-estate marks (N7), debt coverage
     (N4); corporate borrowings before Dec 2025.
   - Exit multiple: the rule gives 15.6x (no ten-year median; $41.62 on $2.67). The report's
     17x ("Lue's choice; evidence thin") predates the rule: Lue to record it as an exception
@@ -295,7 +295,8 @@ Lue reopens them:
     10-K / 10-Q, US GAAP from Q1 2027. The terminal reads one CIK per company: decide how to
     join the two histories when the first 10-K arrives, and treat 2027 as a new basis.
   - Quarters: BN's 6-K quarters are not typed (IFRS statements; DE is the measure), so the
-    Financials tab has 40-F years with empty quarters until the 10-K / 10-Q filings.
+    Financials tab has 40-F years and each Q2 (from the half-year 6-K's XBRL), the other
+    quarters empty until the 10-K / 10-Q filings.
   - Entry $41.62 is the Dec 11 close from market coverage; check against Tiingo after
     `terminal run BN`. history_start 2023 (the 2021 and 2022 spin-offs) for Lue to confirm.
   - Not done: thesis and the report's other scorecard items (N3-N5, N7, N8).

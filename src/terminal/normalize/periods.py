@@ -103,16 +103,26 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
             fys[open_start] = FiscalYear(
                 label=fy_label(open_start + timedelta(days=364)), start=open_start, end=None
             )
+        if last.start in annual_only:
+            # the years after the last 20-F or 40-F are the same filer's years
+            annual_only |= {s for s in fys if s > last.start}
     for start, end, _ in durations:
         fy = fys.get(start)
         if fy is not None and months(start, end) in (3, 6, 9) and end not in fy.ytd_ends:
             fy.ytd_ends.append(end)
     for fy in fys.values():
-        if fy.start in annual_only and not fy.ytd_ends and fy.end is not None:
-            # A 20-F filer files no quarters in XBRL. Its quarters are the calendar quarters
-            # of a year that runs whole months (TSMC: January-December), so they exist, with
-            # no values until quarterly figures are loaded, instead of one 12-month "Q1".
-            fy.ytd_ends = _month_quarter_ends(fy.start, fy.end)
+        if fy.start in annual_only:
+            # A 20-F or 40-F filer files few quarters in XBRL: none (TSMC), or only a
+            # half-year 6-K (Brookfield: six months and three months to June 30). Its
+            # quarters are the calendar quarters of a year that runs whole months, so they
+            # exist, with no values until quarterly figures are loaded, instead of one
+            # 12-month "Q1" or a six-month "Q1" ending at the half year (decision 118).
+            end = fy.end or _year_later(fy.start) - timedelta(days=1)
+            months_q = _month_quarter_ends(fy.start, end)
+            if fy.end is None:  # an open year runs only to its last filed quarter
+                months_q = [e for e in months_q if fy.ytd_ends and e <= max(fy.ytd_ends)]
+            if months_q and set(fy.ytd_ends) <= set(months_q):
+                fy.ytd_ends = months_q
         fy.ytd_ends.sort()
     return sorted(fys.values(), key=lambda f: f.start)
 

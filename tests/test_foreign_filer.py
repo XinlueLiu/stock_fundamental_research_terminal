@@ -252,3 +252,47 @@ def test_quarters_past_the_last_20f_extend_the_calendar(tmp_path):
     assert (fy25.start, fy25.end) == (date(2025, 1, 1), date(2025, 12, 31))
     assert val(res, "2025Q4", "revenue").value is None  # no 20-F year to subtract from
     assert val(res, "2026Q1", "revenue").value == 100 * B
+
+
+def test_40f_half_year_and_eps_from_profit_to_ordinary_holders(tmp_path):
+    """A 40-F filer in US$ (BN, decision 118): its half-year 6-K gives Q2 its three-month
+    figures, and diluted EPS divides profit attributable to ordinary equity holders, after
+    preferred share dividends, not profit attributable to shareholders."""
+    m = 1e6
+
+    def three(h1, q2, fy):
+        return [
+            row("2023-01-01", "2023-06-30", h1, "k2", "2023-08-10", "6-K"),
+            row("2023-04-01", "2023-06-30", q2, "k2", "2023-08-10", "6-K"),
+            row("2023-01-01", "2023-12-31", fy, "f23", "2024-03-29", "40-F"),
+        ]
+
+    ifrs = {
+        "Revenue": {"USD": three(46000 * m, 23000 * m, 93000 * m)},
+        "CashFlowsFromUsedInOperatingActivities": {"USD": three(3000 * m, 1500 * m, 6000 * m)},
+        "ProfitLossAttributableToOwnersOfParent": {"USD": three(189 * m, 77 * m, 1130 * m)},
+        "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity": {
+            "USD": three(119 * m, 40 * m, 964 * m)
+        },
+        "DilutedEarningsLossPerShare": {"USD/shares": three(0.08, 0.03, 0.61)},
+        "AdjustedWeightedAverageShares": {"shares": three(1590 * m, 1590 * m, 1590 * m)},
+    }
+    doc = {"facts": {"ifrs-full": {c: {"units": u} for c, u in ifrs.items()}, "dei": {}}}
+    conn = connect(tmp_path / "t.db")
+    store_facts(conn, "BNX", doc)
+    cfg = config(
+        ticker="BNX", currency="USD", fx_series=None, adr_ratio=None, coverage_start="2023Q1"
+    )
+    company = Company(config=cfg, adjustments=[], manual_kpis=[], thesis=ThesisFile())
+    res = Builder(FactIndex(conn, "BNX"), company).build()
+    write(conn, "BNX", res)
+    q2 = res.periods["2023Q2"]
+    assert (q2.start, q2.end) == (date(2023, 4, 1), date(2023, 6, 30))
+    assert val(res, "2023Q2", "net_income").value == 77 * m
+    assert val(res, "2023Q1", "eps_diluted").value is None
+    eps = {r.period: r for r in rules.eps_rebuild(conn, "BNX")}
+    assert set(eps) == {"2023Q2", "2023FY"}
+    assert all(r.status == "pass" and "to common" in r.detail for r in eps.values())
+    # profit to shareholders still carries preferred dividends: $1,130M / 1,590M = $0.71
+    conn.execute("DELETE FROM facts WHERE concept LIKE '%OrdinaryEquityHolders%'")
+    assert {r.period: r.status for r in rules.eps_rebuild(conn, "BNX")}["2023FY"] == "fail"

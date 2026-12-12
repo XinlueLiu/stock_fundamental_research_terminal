@@ -285,3 +285,20 @@ def test_40f_facts_feed_the_series():
     from terminal.sec.facts import PERIODIC_FORMS
 
     assert {"40-F", "40-F/A", "20-F", "6-K"} <= set(PERIODIC_FORMS)
+
+
+def test_40f_half_year_6k_keeps_calendar_quarters():
+    # Brookfield furnishes its half year in a 6-K with XBRL: six months and three months to
+    # June 30. The June 30 end must be Q2 of three calendar quarters, not the end of a
+    # six-month "Q1" (decision 118). The open year after it runs to its last filed quarter.
+    d = [
+        (date(2023, 1, 1), date(2023, 6, 30), "6-K"),
+        (date(2023, 4, 1), date(2023, 6, 30), "6-K"),
+        (date(2023, 1, 1), date(2023, 12, 31), "40-F"),
+        (date(2024, 1, 1), date(2024, 6, 30), "6-K"),
+    ]
+    y23, y24 = build_calendar(d)
+    assert y23.ytd_ends == [date(2023, 3, 31), date(2023, 6, 30), date(2023, 9, 30)]
+    assert [(q.start, q.end) for q in y23.quarters()][1] == (date(2023, 4, 1), date(2023, 6, 30))
+    assert y24.end is None
+    assert [q.end for q in y24.quarters()] == [date(2024, 3, 31), date(2024, 6, 30)]

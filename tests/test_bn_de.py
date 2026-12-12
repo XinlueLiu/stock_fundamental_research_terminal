@@ -1,6 +1,6 @@
 """BN's distributable earnings (companies/BN/manual_kpis.yaml, decision 116): the segments add
 to DE before realizations each quarter, the derived Q4 2025 agrees with every 2026 release's
-LTM, every drafted chart series has values and draws through 2026Q3, and every company
+LTM, every chart series has values and draws through 2026Q3, and every company
 file loads."""
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from terminal.normalize.build import load_manual_inputs
 from terminal.valuation.scenarios import load_scenarios
 
 DIR = Path(__file__).resolve().parent.parent / "companies" / "BN"
-PROPOSED = DIR / "proposed"  # the drafted charts, waiting for Lue's OK
 DE = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())
 BY: dict[str, dict[str, dict]] = defaultdict(dict)
 for k in DE:
@@ -63,9 +62,8 @@ def test_ltm_columns_match_the_quarters(period):
 
 
 def test_every_chart_series_has_values():
-    cfg = load_config(PROPOSED)
+    cfg = load_config(DIR)
     assert cfg is not None and cfg.charts
-    assert load_config(DIR).charts == []  # nothing drawn until Lue's OK
     manual = {k["metric"] for k in DE}
     for c in cfg.charts:
         for t in c["traces"]:
@@ -106,7 +104,7 @@ def _store_with_2025_only(tmp_path):
 
 def test_charts_reach_the_last_released_quarter(tmp_path):
     conn = _store_with_2025_only(tmp_path)
-    charts = {c["id"]: c for c in operations.charts(conn, "BN", load_config(PROPOSED))}
+    charts = {c["id"]: c for c in operations.charts(conn, "BN", load_config(DIR))}
     assert set(charts) == {
         "de_per_share",
         "de_by_engine",

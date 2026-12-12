@@ -279,9 +279,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
 - **BN (Dec 12, `v0.6`, cloud)**: the terminal reads a 40-F filer like a 20-F filer
   (decision 116); BN is valued on distributable earnings typed from its releases
   (manual_kpis.yaml, 2025Q1-2026Q3), base owner EPS $2.67 TTM, the report's base and
-  ex-carry cases at the rule's 15.6x from the Dec 11 close $41.62, Qualtrim readings. Not
-  yet run: `terminal add / run / onboard BN` on Lue's Mac; five Operations charts drafted in
-  `companies/BN/proposed/kpis.yaml`, waiting for Lue's OK (05).
+  ex-carry cases at the rule's 15.6x from the Dec 11 close $41.62, Qualtrim readings. Run on
+  Lue's Mac Dec 12 (16 pass, 3 fail, 2 flag; verify 6 pass); the three Q1 EPS fails fixed by
+  decision 118; five Operations charts on with Lue's OK (`companies/BN/kpis.yaml`).
 - **V (Dec 12, `v0.6`, cloud)**: concept_overrides may name one dimension member, read from
   the archived instances, and market cap may use as-converted diluted shares (decision 117:
   Visa tags EPS and shares only for class A). company.yaml (tier 1, from FY2016, Visa

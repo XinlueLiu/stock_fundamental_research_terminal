@@ -276,19 +276,34 @@ def company_reported(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]
 # dividends (or another claim) come first: Alphabet's 2026 convertible preferred, Q3 2026
 # $26,170M against net income $26,468M (decision 113). The filed figure for the exact period
 # is used where there is one; a quarter with none (a fourth quarter) keeps net income.
+# An IFRS filer tags the same figure as profit attributable to ordinary equity holders of
+# the parent: Brookfield's preferred share dividends come out of profit attributable to
+# shareholders before its diluted EPS (decision 118). The first concept filed for a period
+# wins, in this order.
 EPS_NUMERATOR = "NetIncomeLossAvailableToCommonStockholdersDiluted"
+EPS_NUMERATORS = (
+    EPS_NUMERATOR,
+    "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntityIncludingDilutiveEffects",
+    "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity",
+)
 
 
 def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
-    """(start, end) -> net income available to common stockholders, diluted, as filed."""
-    return {
-        (r["start"], r["end"]): r["value"]
-        for r in conn.execute(
-            """SELECT start, "end", value FROM facts WHERE ticker=? AND is_latest=1
-               AND concept=? AND start IS NOT NULL""",
-            (ticker, EPS_NUMERATOR),
-        )
-    }
+    """(start, end) -> net income available to common stockholders, diluted, as filed.
+    Only US dollar facts: a 20-F filer's net income is translated (decision 109) and its
+    filing-currency figure would not divide against it."""
+    rank = {c: i for i, c in enumerate(EPS_NUMERATORS)}
+    best: dict[tuple[str, str], tuple[int, float]] = {}
+    for r in conn.execute(
+        f"""SELECT concept, start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+            AND unit='USD' AND start IS NOT NULL
+            AND concept IN ({",".join("?" * len(EPS_NUMERATORS))})""",
+        (ticker, *EPS_NUMERATORS),
+    ):
+        k, i = (r["start"], r["end"]), rank[r["concept"]]
+        if k not in best or i < best[k][0]:
+            best[k] = (i, r["value"])
+    return {k: v for k, (_, v) in best.items()}
 
 
 def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:

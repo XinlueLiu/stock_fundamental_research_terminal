@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BN Operations charts on, Q1 EPS check fixed (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "build those operation charts and verify each company we have with
+  qualtrim data"; "yes ok build them". Lue's Mac run of BN: 16 pass, 3 fail (Q1 2023-2025
+  `eps_rebuild`), 2 flag; verify 6 pass, 0 fail.
+- Done: decision 118 (a 40-F year's half-year 6-K lands in Q2 instead of making a six-month
+  Q1; EPS rebuilt from IFRS profit to ordinary equity holders, after preferred dividends).
+  `companies/BN/kpis.yaml`: the five drafted charts, now drawn. Tests: tests/test_normalize.py
+  (half-year calendar), tests/test_foreign_filer.py (Q2 figures and EPS on a BN-like 40-F
+  filer), tests/test_bn_de.py reads the live charts. pytest and ruff clean.
+- Checked: the IFRS figures on SEC's companyconcept for BN (H1 2023 $119M to ordinary holders,
+  $189M to shareholders; diluted EPS $0.08, split-adjusted $0.053).
+- Left (05): `terminal run / verify / check BN` on Lue's Mac; exit multiple; the missing
+  cases' FY2031 owner EPS.
 ## 2026-12-12: BAM Operations charts, 2025 operating cash flow check (`v0.6`, cloud)
 
 - Asked (Lue, "yes ok build them", after the Mac run: BAM 79 pass, 2 fail, 44 flag).

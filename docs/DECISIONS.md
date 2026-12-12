@@ -954,6 +954,23 @@ Each entry: the decision, why, and what would change it.
     median; current multiple at $41.62); the report's 17x is in the grid until Lue records
     it as an exception.
 
+118. **A 40-F filer's half-year 6-K is its Q2, and EPS divides profit to ordinary holders**
+    (Claude, Dec 12 2026, on Lue's first `terminal run BN`: three fails, Q1 2023-2025
+    `eps_rebuild`). Two causes. First, BN furnishes its half year on a 6-K with XBRL (six
+    months and three months to June 30). The six-month end filled the year's quarter ends,
+    so the 20-F rule that gives an annual-only year its three calendar quarter ends (decision
+    109) did not apply, and "Q1" ran January to June, with Q2 July to December and no fiscal
+    year. Now a 20-F or 40-F year that runs whole months always takes the calendar quarter
+    ends when every end it filed is one of them; the years after the last 20-F or 40-F
+    count as the same filer's, an open year running to its last filed quarter. BN's June
+    figures land in Q2; Q1, Q3 and Q4 stay empty. Second, the check rebuilt EPS from profit
+    attributable to shareholders, which includes BN's preferred share dividends (about $70M a
+    half year): H1 2023 $189M / shares gave $0.085 against $0.053 filed. `eps_numerators`
+    (decision 113) now also reads the IFRS
+    `ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity` (and its
+    `IncludingDilutiveEffects` form first), US$ facts only, since a 20-F filer's net income
+    is translated and its filing-currency figure would not divide against it.
+
 117. **Class-tagged EPS and shares; market cap from as-converted diluted shares (Visa)**
     (Claude, Dec 12 2026, adding V at Lue's ask; for Lue's review). Visa tags diluted EPS and
     diluted weighted-average shares only with `StatementClassOfStockAxis = CommonClassAMember`

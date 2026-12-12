@@ -256,12 +256,16 @@ section.
 
 ## BN (2026-12-12)
 
-- Filings: 40-F each year (IFRS, US$) under CIK 0001001085; quarters furnished on 6-K with
-  no XBRL. From Dec 1, 2026 the parent is Brookfield Corporation Ltd. (Bermuda, CIK
+- Filings: 40-F each year (IFRS, US$) under CIK 0001001085; quarters furnished on 6-K; only
+  the half-year 6-K carries XBRL (six months and three months to June 30, diluted EPS among
+  them; decision 118). From Dec 1, 2026 the parent is Brookfield Corporation Ltd. (Bermuda, CIK
   0002161815), which is to file 10-K / 10-Q from fiscal 2026 and use US GAAP from Q1 2027.
 - Distributable earnings: in Q1 2026 BN revised its 2025 figures (returns on capital as the
   basis for FFO from direct investments). The 2025 quarters are taken from the 2026
   releases' prior-year columns; the 2025 releases are on the old basis and are not mixed in.
+- Diluted EPS divides profit attributable to ordinary equity holders
+  (`ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity`): H1 2023 $119M against
+  $189M attributable to shareholders, the gap being preferred share dividends (decision 118).
   Qualtrim's 2024 quarters are on the old basis too.
 - Q4 2025 is not in any 2026 release as a quarter: it is each 2026 release's LTM column less
   the 2026 quarters, and the Q1, Q2 and Q3 releases all give the same figure. Per share it
