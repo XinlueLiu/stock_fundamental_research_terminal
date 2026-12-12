@@ -214,6 +214,13 @@ def test_text_metrics_extract_values_signs_units_and_anchor():
     assert extract("Cloud gross margin percentage decreased to 66% driven by mix.", gm)[0] == {
         "gm": 66.0
     }
+    # A table cell: parentheses are a negative, a dash is zero (Alphabet's paid-clicks table).
+    cell = r"(?P<v>\(\s*\d+\s*\)|\d+|—)"
+    clicks = TextMetric(id="c", patterns=[rf"Impressions change {cell} ?%"])
+    assert extract("Google Network Impressions change (14) % (11) %", clicks)[0] == {"v": -14.0}
+    assert extract("Impressions change (25 )% (7 )%", clicks)[0] == {"v": -25.0}
+    assert extract("Impressions change — % 4 %", clicks)[0] == {"v": 0.0}
+    assert extract("Impressions change 8 % 11 %", clicks)[0] == {"v": 8.0}
     qs = [("2027Q1", "2026-09-30"), ("2027Q2", "2026-12-31")]
     assert _period("8-K", "2026-10-28", "2026-10-28", qs, []) == "2027Q1"  # the release after Q1
     assert _period("10-Q", "2026-09-30", "2026-10-28", qs, []) == "2027Q1"

@@ -791,3 +791,8 @@ Each entry: the decision, why, and what would change it.
     fines stay in (the report treats fines as recurring legal cost). Alphabet states no
     after-tax amount or non-GAAP rate, so `tax_rate` is the report's 21%. TTM to Q3 2026:
     $10.85 (report $10.83, the sum of rounded quarters).
+
+107. **GOOGL exit multiple: 20x** (Lue, Dec 11 2026). The decelerating-business cap reads
+    Google Services, the segment with most of the profit (growth 16.0% -> 14.5% -> 10.6%),
+    not the whole company (accelerating on Cloud, which would exit at the current 24.5x-24.8x).
+    All five scenarios exit at 20x; the grid keeps 24.5x to show the difference.

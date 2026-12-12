@@ -121,22 +121,22 @@ Lue reopens them:
     `crosscheck/qualtrim-2026-12-11.yaml` (10 series, 2016Q1-2026Q3). history_start is the
     template's 2015: Alphabet's first filings (2015) carry Google Inc. as predecessor, so the
     onboarding report may call for 2016.
-  - Exit multiple (Lue to decide): does the 20x decelerating cap read the profit-majority
-    segment (Google Services decelerated 16.0% -> 14.5% -> 10.6%: 20x, the report's base) or
-    the whole company (revenue accelerated 18% -> 25% on Cloud: the current multiple, 24.5x
-    at the report's price, 24.8x at $268.85)? The scenarios carry 20x; the grid shows both.
-    Note the engine's trend tripwire reads company-level data, so `dead_anchor_cap` would not
-    bind on its own.
+  - Exit multiple: 20x, Lue's choice (decision 107). The engine's trend tripwire reads
+    company-level data, so `dead_anchor_cap` would not bind on its own; the 20x is set on
+    each scenario.
   - Consensus path 2031 EPS $25.57 is carried forward from the report's rule ($14.89, $18.20,
     then +12%): confirm $18.20 is 2028.
   - Entry $268.85 is the Dec 11 close as Qualtrim showed it; check it against the Tiingo close
     after `terminal run GOOGL`.
   - Tax on the equity marks: 21% is the report's assumption (decision 106).
-  - Operations charts: proposed to Lue on Dec 11 (segments with margins, Search lines and
-    growth, paid clicks vs CPC, Network impressions, Cloud revenue and margin, backlog, capex
-    vs D&A, FCF and funding, shares and SBC, GAAP vs owner EPS); build only after his OK.
-    The segment lines and Cloud margin / backlog read from Qualtrim are in the crosscheck
-    file's comments, to wire up once the kpis.yaml ids exist.
+  - Operations charts: the ten Lue approved on Dec 11 are in kpis.yaml (member names read
+    from every 10-Q / 10-K since 2019, text patterns run on every 10-Q since 2021). Confirm
+    locally: `terminal survey GOOGL --match Segment`, `terminal textscan GOOGL 'Paid clicks
+    change'`, then `terminal run GOOGL` and look at the Operations tab (a chart with no data
+    is left off). The backlog chart shows growth vs a year earlier, not the quarter's
+    addition (the tab has no quarter-on-quarter change). The segment lines and Cloud margin /
+    backlog read from Qualtrim are still comments in the crosscheck file, to turn into
+    `filing_kpis.<id>` series for verify.
   - Not done: thesis and tripwires (decision layer), the research's open items (whether the
     $265.1B cash includes the SpaceX stake; the 2025 10-K notes).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the

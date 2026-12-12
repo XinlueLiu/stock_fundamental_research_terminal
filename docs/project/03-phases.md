@@ -247,4 +247,5 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
 - **GOOGL (Dec 11, `v0.6`, cloud)**: company.yaml (tier 2, AI-capex group, the 2022
   split), one-offs (decision 106), the report's five scenarios re-based to the Dec 11 close
   $268.85, Qualtrim readings. Not yet run (no SEC access in the cloud): `terminal add / run /
-  onboard GOOGL` on Lue's Mac. Operations charts wait for Lue's OK; exit-multiple reading open.
+  onboard GOOGL` on Lue's Mac. Ten Operations charts (kpis.yaml) and the 20x exit (decision
+  107), Dec 11; text metrics now read table cells, "(14)" and a dash.

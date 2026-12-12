@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-11: GOOGL Operations charts, 20x exit (`v0.6`, cloud)
+
+- Asked (Lue): build all ten proposed charts; use 20x.
+- Done: `companies/GOOGL/kpis.yaml`: segments with margins, revenue by line with Search
+  growth (Lue's 8% line), paid clicks vs cost per click (0 line), Network impressions and
+  price, Cloud revenue and margin (30% line), backlog, capex vs depreciation, FCF and
+  funding, shares and stock pay, GAAP vs owner net income. Member aliases for the 2021-2022
+  "...SegmentMember" names, the 2021 Network rename and the 2023 "Google other" rename;
+  pre-Q4 2020 lines under the old Google segment as fallbacks. company.yaml maps dividends to
+  PaymentsOfOrdinaryDividends. `metrics/textkpis.py`: a captured "(14)" reads -14 and a dash
+  0, as in a table (test added). Decision 107 (20x); scenarios header updated.
+- Checked: member names read from the inline XBRL of every GOOGL 10-Q / 10-K 2019-2026 in
+  Lue's Chrome; the rename taken as same-line because the FY2023 10-K's FY2021-22
+  subscriptions figures equal the earlier "Google other" ones; the four text patterns run on
+  every 10-Q since Q1 2021 (all matched; Q3 2026: clicks 8%, CPC 4%, impressions -14%, CPI
+  14%); every trace resolves on an empty store; 195 tests, ruff clean.
+- Not checked: no data built here; the charts as drawn.
+- Left (05): confirm with survey / textscan and look at the tab after `terminal run GOOGL`.
+
 ## 2026-12-11: GOOGL added: one-offs, scenarios, Qualtrim readings (`v0.6`, cloud)
 
 - Asked (Lue): GOOGL next, the same way as AMZN, from his Nov 22 Phases 1-4 report (pasted

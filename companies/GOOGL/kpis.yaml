@@ -1,0 +1,282 @@
+# Operating metrics read from Alphabet's own 10-Q / 10-K XBRL (the filing archive) and the
+# 10-Q text, as `terminal archive GOOGL` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# The ten Operations charts Lue approved on Dec 11, 2026. Written in the cloud, where the
+# archive cannot be fetched, but every member name below was read from the inline XBRL of
+# each 10-Q / 10-K from 2019 to Q3 2026 (in Lue's Chrome), and each text pattern was run
+# against every 10-Q's text since Q1 2021. Still to confirm with `uv run terminal survey
+# GOOGL --match Segment` and `terminal textscan`, then `uv run terminal run GOOGL`. A chart
+# whose series find no facts is left off the Operations tab.
+#
+# Reference lines (`refs`) are Lue's own, from his Nov 22 report: Search growth 8% (the
+# tripwire), Cloud operating margin 30% (premise P2), paid clicks 0 (the moat check).
+ignore_dims:
+  # segment operating income carries the segment and "operating segments" (not in the
+  # FY2024 10-K): drop the second so every filing matches
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases:
+  # the Q1 2021 - Q3 2022 10-Qs name the segments "...SegmentMember"; the 10-Ks and later
+  # 10-Qs drop "Segment"
+  "goog:GoogleServicesSegmentMember": "goog:GoogleServicesMember"
+  "goog:GoogleCloudSegmentMember": "goog:GoogleCloudMember"
+  # "Google Network Members' properties" became "Google Network" in 2021, same line
+  "goog:GoogleNetworkMembersPropertiesMember": "goog:GoogleNetworkMember"
+  # "Google other" was renamed "Google subscriptions, platforms, and devices" in the FY2023
+  # 10-K, same line: that 10-K's FY2021 and FY2022 figures (28,032 and 29,055) are the
+  # "Google other" figures filed before
+  "goog:OtherRevenuesMember": "goog:SubscriptionsPlatformsAndDevicesRevenueMember"
+
+metrics:
+  # ---- segments: Google Services, Google Cloud, Other Bets (from Q4 2020) ----
+  services_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleServicesMember"}
+  services_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleServicesMember"}
+  cloud_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleCloudMember"}
+  cloud_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleCloudMember"}
+  other_bets_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "us-gaap:AllOtherSegmentsMember"}
+  other_bets_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "us-gaap:AllOtherSegmentsMember"}
+  # ---- revenue lines (the revenue note: each line inside Google Services) ----
+  search_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleServicesMember", "srt:ProductOrServiceAxis": "goog:GoogleSearchOtherMember"}
+  youtube_ads_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleServicesMember", "srt:ProductOrServiceAxis": "goog:YouTubeAdvertisingRevenueMember"}
+  network_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleServicesMember", "srt:ProductOrServiceAxis": "goog:GoogleNetworkMember"}
+  subscriptions_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleServicesMember", "srt:ProductOrServiceAxis": "goog:SubscriptionsPlatformsAndDevicesRevenueMember"}
+  # the same lines in the FY2019 10-K and the 2020 10-Qs, filed under the old single
+  # "Google" segment (before Cloud became a segment in Q4 2020); Cloud was then a line
+  search_revenue_2019:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleInc.Member", "srt:ProductOrServiceAxis": "goog:GoogleSearchOtherMember"}
+  youtube_ads_revenue_2019:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleInc.Member", "srt:ProductOrServiceAxis": "goog:YouTubeAdvertisingRevenueMember"}
+  network_revenue_2019:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleInc.Member", "srt:ProductOrServiceAxis": "goog:GoogleNetworkMember"}
+  cloud_revenue_2019:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleInc.Member", "srt:ProductOrServiceAxis": "goog:GoogleCloudMember"}
+  # ---- backlog ----
+  rpo_total:                   # remaining performance obligations, all of Alphabet
+    concepts: &rpo ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+  rpo_cloud:                   # Google Cloud's share, stated from Q1 2026
+    concepts: *rpo
+    kind: instant
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "goog:GoogleCloudMember"}
+  # ---- cash flow lines not in the standard set ----
+  depreciation_ppe:            # "Depreciation (and impairment, through Q3 2023) of property and equipment"
+    concepts: ["us-gaap:Depreciation", "us-gaap:DepreciationAndImpairmentOnDispositionOfPropertyAndEquipment"]
+    kind: flow
+  debt_issued:
+    concepts: ["us-gaap:ProceedsFromDebtNetOfIssuanceCosts"]
+    kind: flow
+  debt_repaid:
+    concepts: ["us-gaap:RepaymentsOfDebtAndCapitalLeaseObligations"]
+    kind: flow
+  common_stock_issued:         # 2026 on
+    concepts: ["us-gaap:ProceedsFromIssuanceOfCommonStock"]
+    kind: flow
+  preferred_stock_issued:      # 2026 on
+    concepts: ["us-gaap:ProceedsFromIssuanceOfConvertiblePreferredStock"]
+    kind: flow
+  equity_marks:                # gain (loss) on equity securities, before tax (decision 106)
+    concepts: ["us-gaap:EquitySecuritiesFvNiGainLoss"]
+    kind: flow
+
+derived:
+  net_debt_issued: [[1, debt_issued], [-1, debt_repaid]]
+  equity_issued: [[1, common_stock_issued], [1, preferred_stock_issued]]
+
+# ---- figures stated only in the 10-Q text: the monetization table ----------------------
+# Each 10-Q's table gives the change vs a year earlier for the quarter, then the year to
+# date (Q1: the quarter only); the pattern takes the first figure, the quarter's. A 10-K
+# gives the year only, so fourth quarters are not stated. Table cells: "(14)" is a decline,
+# a dash is zero. The definitions (Google Search & other; Google Network) start in Q1 2021;
+# before that the table measured Google properties and Network Members' properties.
+text_metrics:
+  - id: paid_clicks
+    docs: primary
+    forms: ["10-Q"]
+    first: 2021Q1
+    patterns: ['Paid clicks change (?P<paid_clicks_yoy>\(\s*\d+\s*\)|\d+|—) ?%']
+  - id: cost_per_click
+    docs: primary
+    forms: ["10-Q"]
+    first: 2021Q1
+    patterns: ['Cost-per-click change (?P<cpc_yoy>\(\s*\d+\s*\)|\d+|—) ?%']
+  - id: impressions
+    docs: primary
+    forms: ["10-Q"]
+    first: 2021Q1
+    patterns: ['Impressions change (?P<impressions_yoy>\(\s*\d+\s*\)|\d+|—) ?%']
+  - id: cost_per_impression
+    docs: primary
+    forms: ["10-Q"]
+    first: 2021Q1
+    patterns: ['Cost-per-impression change (?P<cpi_yoy>\(\s*\d+\s*\)|\d+|—) ?%']
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: segments
+    title: Segments
+    sub: "Google Services, Google Cloud and Other Bets: revenue (bars) and operating margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:services_revenue, name: Google Services, kind: bar, color: accent}
+      - {series: kpi:cloud_revenue, name: Google Cloud, kind: bar, color: orange}
+      - {series: kpi:other_bets_revenue, name: Other Bets, kind: bar, color: grey}
+      - {ratio: [kpi:services_operating_income, kpi:services_revenue], scale: 100, name: Services margin, kind: line, color: teal, axis: y2}
+      - {ratio: [kpi:cloud_operating_income, kpi:cloud_revenue], scale: 100, name: Cloud margin, kind: line, color: red, axis: y2}
+    explain:
+      text: "Alphabet's three segments. Google Services (Search, YouTube, Network, subscriptions and devices) earns most of the profit; Cloud is the growth; Other Bets (Waymo, Verily and the rest) loses money. Costs held at Alphabet level (AI research, some legal) sit in no segment."
+      how: ["Revenue and operating income by segment as filed (10-Q / 10-K XBRL), from Q4 2020 when Cloud became a segment; fourth quarters = year − nine months.", "Operating margin = segment operating income ÷ segment revenue. Other Bets' margin is left off (large losses on small revenue)."]
+  - id: revenue_lines
+    title: Revenue by line
+    sub: "Search & other, YouTube ads, Network, subscriptions/platforms/devices and Cloud (bars, stacked); Search growth vs a year earlier (line, right) against Lue's 8% line."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 8, axis: y2, color: red}]
+    stack: true
+    traces:
+      - {series: [kpi:search_revenue, kpi:search_revenue_2019], name: Search & other, kind: bar, color: accent}
+      - {series: [kpi:youtube_ads_revenue, kpi:youtube_ads_revenue_2019], name: YouTube ads, kind: bar, color: red}
+      - {series: [kpi:network_revenue, kpi:network_revenue_2019], name: Network, kind: bar, color: grey}
+      - {series: kpi:subscriptions_revenue, name: Subscriptions, platforms & devices, kind: bar, color: violet}
+      - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], name: Google Cloud, kind: bar, color: orange}
+      - {series: [kpi:search_revenue, kpi:search_revenue_2019], transform: yoy, name: Search growth, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Where the revenue comes from, and whether Search, the profit engine, still grows faster than Lue's 8% tripwire as AI answers change how people search."
+      how: ["Revenue by type as filed in the revenue note (10-Q / 10-K XBRL); before Q4 2020 the same lines were filed under the single Google segment, and Cloud was one of them.", "Search growth = the quarter's Search & other revenue ÷ the same quarter a year earlier − 1. The 8% line is Lue's tripwire (Nov 22 report)."]
+  - id: clicks_vs_cpc
+    title: "Search: paid clicks vs cost per click"
+    sub: "Change vs a year earlier: paid clicks (volume) and cost per click (price), Google Search & other; the line at 0 is Lue's moat check on clicks."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 0, color: red}]
+    traces:
+      - {series: text:paid_clicks_yoy, name: Paid clicks, kind: line, color: accent}
+      - {series: text:cpc_yoy, name: Cost per click, kind: line, color: orange}
+    explain:
+      text: "Search revenue is clicks × price. Growing clicks means people still come to Google to search and click ads; growth carried by price alone is a weaker sign. Lue's moat rule wants paid clicks above zero."
+      how: ["The 10-Q monetization table: the quarter's change vs the same quarter a year earlier, as Alphabet states it (no unit counts are given).", "Fourth quarters are not stated (the 10-K gives the year only). Definitions as from Q1 2021 (Google Search & other)."]
+  - id: network
+    title: "Network: impressions and price"
+    sub: "Change vs a year earlier: impressions, cost per impression and Network revenue."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: text:impressions_yoy, name: Impressions, kind: line, color: accent}
+      - {series: text:cpi_yoy, name: Cost per impression, kind: line, color: orange}
+      - {series: [kpi:network_revenue, kpi:network_revenue_2019], transform: yoy, name: Network revenue, kind: line, color: grey, dash: dot}
+    explain:
+      text: "Ads Google places on other sites and apps (AdMob, AdSense, Ad Manager): a shrinking, low-margin line. Falling impressions show partners and traffic moving away; price shows what is left is worth more."
+      how: ["Impressions and cost per impression: the 10-Q monetization table, the quarter's change vs a year earlier; fourth quarters not stated.", "Network revenue growth from the revenue note (XBRL)."]
+  - id: cloud
+    title: Google Cloud revenue and margin
+    sub: "Cloud revenue (bars) and Cloud operating margin (line, right) against Lue's 30% line."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 30, axis: y2, color: red}]
+    traces:
+      - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], name: Cloud revenue, kind: bar, color: orange}
+      - {ratio: [kpi:cloud_operating_income, kpi:cloud_revenue], scale: 100, name: Cloud operating margin, kind: line, color: accent, axis: y2}
+      - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], transform: yoy, name: Cloud growth, kind: line, color: teal, axis: y2, dash: dot}
+    explain:
+      text: "Cloud carries the bull case: does it keep growing while the margin holds near Lue's 30% (premise P2) as the AI capacity comes online?"
+      how: ["Cloud segment revenue and operating income as filed; before Q4 2020, the Cloud revenue line (no margin was filed then).", "Margin = Cloud operating income ÷ Cloud revenue; growth vs the same quarter a year earlier. The 30% line is Lue's (Nov 22 report)."]
+  - id: backlog
+    title: Backlog (remaining performance obligations)
+    sub: "Contracted revenue not yet recognized at each quarter end: all of Alphabet (bars), Google Cloud's share (dots), and growth vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:rpo_total, name: Remaining performance obligations, kind: bar, color: accent}
+      - {series: kpi:rpo_cloud, name: Google Cloud, kind: dots, color: orange}
+      - {series: kpi:rpo_total, transform: yoy, name: Growth, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Customers' signed commitments not yet used, almost all Google Cloud. Part of Lue's moat metric; it shows demand signed, not what the capacity behind it will earn."
+      how: ["Remaining performance obligations, 10-Q / 10-K XBRL (the revenue note); Cloud's share is stated from Q1 2026.", "Growth = this quarter end ÷ the same quarter end a year earlier − 1 (the tab has no quarter-on-quarter change)."]
+  - id: capex
+    title: Capex vs depreciation
+    sub: "Cash capex and depreciation (bars), and capex ÷ revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:capex, name: Capex, kind: bar, color: orange}
+      - {series: kpi:depreciation_ppe, name: Depreciation, kind: bar, color: grey}
+      - {ratio: [core:capex, core:revenue], scale: 100, name: Capex / revenue, kind: line, color: accent, axis: y2}
+    explain:
+      text: "The AI build-out. Capex far above depreciation means the depreciation charge, and the cost line in the income statement, will keep rising for years after the spending."
+      how: ["Capex: purchases of property and equipment, as filed (cash; finance leases not included).", "Depreciation of property and equipment from the cash flow statement (through Q3 2023 the line also held impairment)."]
+  - id: funding
+    title: Free cash flow and funding
+    sub: "Free cash flow, net debt raised, stock issued and buybacks (bars); total debt (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
+      - {series: kpi:net_debt_issued, name: Net debt raised, kind: bar, color: orange}
+      - {series: kpi:equity_issued, name: Stock issued (common and preferred), kind: bar, color: violet}
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: grey}
+      - {series: core:total_debt, name: Total debt, kind: line, color: red, axis: y2}
+    explain:
+      text: "Who pays for the build-out: the business's own free cash flow, or new debt and stock. Buybacks funded by borrowing are a different thing from buybacks out of free cash flow."
+      how: ["Free cash flow = operating cash flow − capex.", "Net debt raised = proceeds from debt (net of costs) − repayments of debt and finance leases; stock issued = proceeds from common and convertible preferred stock (from 2026); buybacks as filed. All from the cash flow statement (XBRL)."]
+  - id: shares
+    title: Share count and stock pay
+    sub: "Diluted weighted-average shares (line) and stock-based compensation ÷ revenue (line, right)."
+    y: {div: 1.0e+9, suffix: "B", decimals: 2}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:diluted_shares, name: Diluted shares, kind: line, color: accent}
+      - {ratio: [core:sbc, core:revenue], scale: 100, name: Stock pay / revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Whether buybacks shrink the share count net of stock pay and of any new stock issued."
+      how: ["Diluted weighted-average shares as filed, adjusted for the 20-for-1 split of July 2022.", "Stock pay = stock-based compensation in the cash flow statement ÷ revenue."]
+  - id: owner_earnings
+    title: "Net income: reported vs owner net income"
+    sub: "Bars: gain (loss) on equity securities, before tax. Lines: net income as filed, and owner net income without those marks (adjustments.yaml)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:equity_marks, name: Equity securities gain (loss), before tax, kind: bar, color: orange}
+      - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
+      - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
+    explain:
+      text: "The bars are marks on Alphabet's stakes in other companies, not money the business earns; in 2026 they swing net income by tens of billions a quarter. Owner net income takes them out (decision 106)."
+      how: ["Gain (loss) on equity securities, net, as filed (before tax).", "Owner net income = net income − the marks after tax at 21% (Lue's Nov 22 report), from 2018."]
+
+glossary: {}

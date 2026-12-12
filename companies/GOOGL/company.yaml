@@ -25,7 +25,10 @@ splits:
 
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
 # (the onboarding report, `terminal onboard GOOGL`, shows what each metric used).
-concept_overrides: {}
+concept_overrides:
+  # Dividends (from Q2 2024): Alphabet tags "PaymentsOfOrdinaryDividends", which the standard
+  # list does not hold (read in the Q3 2026 10-Q's XBRL, Dec 11).
+  dividends: ["PaymentsOfOrdinaryDividends"]
 
 fact_exclusions: []
 

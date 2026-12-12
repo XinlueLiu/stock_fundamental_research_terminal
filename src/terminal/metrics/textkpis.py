@@ -7,9 +7,10 @@ A text metric reads one kind of archived document (exhibit99: the earnings relea
 the 10-Q / 10-K) with one or more patterns, the first that matches wins. Named groups give
 the values (group name = metric id); a group `dir` holding "decreased" / "declined" / "down"
 / "losses" makes every number of the match negative; a group `<id>_unit` holding "million"
-or "billion" scales that value. The period: a 10-Q's report date is its quarter end; a 10-K
-speaks for the fiscal year (period <FY>FY); an earnings release speaks for the quarter that
-ended last before it was filed."""
+or "billion" scales that value. A value written as a table cell reads as a table does:
+"(14)" is -14 and a dash ("—") is zero (Alphabet's paid-clicks table). The period: a 10-Q's
+report date is its quarter end; a 10-K speaks for the fiscal year (period <FY>FY); an
+earnings release speaks for the quarter that ended last before it was filed."""
 
 from __future__ import annotations
 
@@ -24,6 +25,17 @@ from terminal.sec.filings import html_text
 
 NEGATIVE = {"decreased", "declined", "down", "losses", "decrease", "loss"}
 SCALE = {"million": 1e6, "billion": 1e9}
+DASHES = {"—", "–", "-"}  # a table's way of writing zero
+
+
+def _number(v: str) -> float:
+    """A captured figure: "1,234", "(14)" (a table's negative) or a dash (zero)."""
+    v = v.replace(",", "").replace(" ", "")
+    if v in DASHES:
+        return 0.0
+    if v.startswith("(") and v.endswith(")"):
+        return -float(v[1:-1])
+    return float(v)
 
 
 class TextMetric(BaseModel):
@@ -80,9 +92,7 @@ def extract(text: str, m: TextMetric) -> tuple[dict[str, float], str] | None:
         for k, v in g.items():
             if k == "dir" or k.endswith("_unit") or v is None:
                 continue
-            vals[k] = (
-                sign * float(v.replace(",", "")) * SCALE.get((g.get(f"{k}_unit") or "").lower(), 1)
-            )
+            vals[k] = sign * _number(v) * SCALE.get((g.get(f"{k}_unit") or "").lower(), 1)
         return vals, hit.group(0)
     return None
 
