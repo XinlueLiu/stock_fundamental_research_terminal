@@ -512,3 +512,34 @@ keeps a company's first-filed numbers in most places but not all; the difference
   adjusted EBITDA reconciliation ($38M); the reconciliation is used.
 - MLM files in millions: the default $1M rounding tolerance applies.
 
+## INTC (2026-12-12)
+
+- Fiscal years are 52/53 weeks ending the last Saturday of December (Q1 2016 had 14 weeks,
+  per its release). Breaks: Intel Security out Apr 2017, Mobileye in Aug 2017, NAND sold to
+  SK hynix Dec 29, 2021 (Intel's 2021 non-GAAP already excluded it), Mobileye IPO Oct 2022
+  (minority interest from then), Altera deconsolidated Sep 12, 2025.
+- Segments recast in 2018, 2022, 2024 (Intel Foundry split out) and 2025. The Q3 2026 10-Q
+  members: `intc:ClientComputingAndPhysicalAIGroupMember` (CCPG), `intc:DatacenterAndAIMember`,
+  their parent `intc:ClientComputingGroupDatacenterAndAIAndNetworkAndEdgeMember` (Intel
+  Products), `intc:IntelFoundryMember`, `us-gaap:AllOtherSegmentsMember`; the Q1 2026 10-Q
+  used `intc:ClientComputingGroupMember` for client, aliased to CCPG in kpis.yaml (assumed
+  the same segment renamed; check with `terminal survey INTC --match Client`). Older
+  segment names (DCG, NEX, IOTG, PSG, NSG) are not charted.
+- The releases' amortization line ("acquisition-related adjustments": 2016Q1 $325M, 2025Q3
+  $118M, 2026Q3 $72M) is what owner_eps_full adds back; check that the tagged
+  intangible_amortization matches it after `terminal run INTC`.
+- Loss quarters: the release uses basic shares for GAAP EPS and diluted for non-GAAP EPS
+  where non-GAAP is a profit (2017Q4 GAAP 4,683M shares, non-GAAP 4,790M), so per-share
+  ties use net income.
+- 2022Q4's reconciliation starts from consolidated net loss (-$661M); net loss attributable
+  to Intel was -$664M ($3M minority interest, not adjusted).
+- 2026Q3: the Escrowed Shares gain ($120M) is excluded from non-GAAP net income, and the
+  release's diluted share count already removes the escrowed shares' dilution effect; a
+  small double count (about $0.02 a share) is possible. Not adjusted.
+- Capex in the cash flow statement ("additions to property, plant and equipment") is gross
+  of partner contributions; Intel's "net capital spending" subtracts them (2025: $14.6B
+  plus $3.0B partner funding = $17.7B gross per the release). The capex chart uses the
+  cash flow line.
+- 2026Q1 restructuring and other charges ($4,070M) include the Mobileye goodwill impairment
+  (Lue's report); the release shows no separate impairment line, and the minority holders'
+  share is in the -$882M NCI line.

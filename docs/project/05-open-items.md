@@ -626,6 +626,33 @@ Lue reopens them:
   9. **Thesis**: tripwires T1-T6 and the five thesis legs are in the write-up for Lue to
      enter; the Operations margin chart draws T1 (gross margin 52%). Lue's position and
      sizing stay out of the public repository.
+- **INTC** (added Dec 12, cloud, from Lue's Nov 24 Phases 1-4 + 3.5 report; nothing run yet;
+  decision 126):
+  1. **Run on Lue's Mac**: `terminal run INTC`, `onboard`, `check`, `verify` (no crosscheck
+     file yet). `terminal survey INTC --match Client` and `--match Foundry` to confirm the
+     segment members from 2024 and the CCG to CCPG rename (kpis.yaml aliases them).
+     Check tagged intangible_amortization against the releases' line (DATA_NOTES).
+  2. **Owner EPS check**: FY2026 owner EPS should come out near $1.06 after the Q4 release
+     (Jan 2027); the year is nine months plus the Q4 guide until then. non_gaap_tax_rates
+     2026 is Intel's fixed 11%.
+  3. **Lue's choices** (each with a suggestion):
+     - Restructuring and other charges (38 of 43 quarters, the 2024Q3 $5.6B and 2026Q1
+       $4.07B impairments inside): excluded, as Intel does, so owner EPS matches the
+       report's $1.06; the report says to treat restructuring "as recurring for judgment".
+       Suggest keeping them excluded and judging the size in the thesis.
+     - NAND (2021): Intel's non-GAAP took out the whole business's operating income ahead
+       of the sale; kept. Suggest keeping it.
+     - The report's margin-flat case (gross margin held at 41.3%, 2031 owner EPS ~$2.54),
+       "proposed, not adopted": not entered. Suggest adding it as a stress case if Lue
+       wants it on the Scenarios tab.
+     - Thesis (premises T1-T6, debates D1-D5): not entered, since INTC is a pass. Suggest
+       adding them only if Lue buys.
+     - The passed-ideas entry (pass at $59.66, Nov 24): decisions.yaml is empty; suggest
+       `terminal decide INTC --decision pass --price 59.66`.
+  4. **Price**: entry $54.65 is the Dec 11 close from a quote widget (Motley Fool); check
+     against Tiingo after `terminal run INTC`. The report's own run used $59.66 (Nov 23).
+  5. **Not done**: Qualtrim readings; Lue's position and sizing stay out of the public
+     repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

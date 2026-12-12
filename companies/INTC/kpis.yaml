@@ -1,0 +1,148 @@
+# Operating metrics read from Intel's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive INTC` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# Written in the cloud, where the filing archive cannot be fetched (data.sec.gov refuses the
+# proxy). The member names below were read in Intel's filed taxonomy extensions (Dec 12,
+# 2026): the Q3 2026 10-Q (0000050863-26-000191) schema and definition linkbase, role
+# "Operating Segments - Financial Information by Segment (Details)":
+# - us-gaap:StatementBusinessSegmentsAxis: intc:ClientComputingGroupDatacenterAndAIAndNetworkAndEdgeMember
+#   (Intel Products) with children intc:ClientComputingAndPhysicalAIGroupMember (CCPG) and
+#   intc:DatacenterAndAIMember (DCAI); intc:IntelFoundryMember; us-gaap:AllOtherSegmentsMember.
+#   Line items: RevenueFromContractWithCustomerExcludingAssessedTax, CostsAndExpenses,
+#   OperatingIncomeLoss, also tagged on srt:ConsolidationItemsAxis (OperatingSegmentsMember,
+#   CorporateNonSegmentMember, IntersegmentEliminationMember).
+# - The Q1 2026 10-Q (0000050863-26-000079) schema names the client group
+#   intc:ClientComputingGroupMember (CCG); Intel renamed it CCPG from Q2 2026. Lue's report
+#   reads CCPG as the same series (its table runs Q3 2025 CCPG $8.54B = the Q3 2025 release's
+#   CCG), so the old name is an alias of the new.
+# Segment history: Intel recast its segments in 2022 (CCG, DCAI, NEX, AXG, Mobileye, IFS),
+# 2024 (Intel Products and Intel Foundry, with comparatives from 2022) and 2025 (NEX folded
+# into CCG and DCAI). Each quarter takes the latest filing's figure for it, so the older
+# quarters are on older definitions; Intel Foundry starts with the 2024 recast. Q3 2026 check
+# (8-K Ex. 99.1 0000050863-26-000188): CCPG $8,097M / $2,285M, DCAI $7,318M / $3,039M,
+# Intel Foundry $6,697M / -$1,853M, All other $692M / $179M.
+# Still to confirm locally: `uv run terminal survey INTC --match Segment`, then `uv run
+# terminal run INTC`. A chart whose series find no facts is left off the Operations tab.
+ignore_dims:
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases:
+  "intc:ClientComputingGroupMember": "intc:ClientComputingAndPhysicalAIGroupMember"
+
+metrics:
+  # ---- segments: CCPG (client), DCAI (data center), Intel Foundry, All other ----
+  client_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:ClientComputingAndPhysicalAIGroupMember"}
+  client_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:ClientComputingAndPhysicalAIGroupMember"}
+  dcai_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:DatacenterAndAIMember"}
+  dcai_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:DatacenterAndAIMember"}
+  products_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:ClientComputingGroupDatacenterAndAIAndNetworkAndEdgeMember"}
+  foundry_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:IntelFoundryMember"}
+  foundry_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "intc:IntelFoundryMember"}
+  all_other_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "us-gaap:AllOtherSegmentsMember"}
+  operating_income_total:
+    concepts: *oi
+    kind: flow
+
+# Sums of metrics above: [[sign, metric], ...]
+derived:
+  # Corporate unallocated expenses and eliminations: restructuring and impairments, SBC not
+  # charged to segments, and intersegment profit (a negative number). Q3 2026: -$1,128M.
+  corporate_and_eliminations: [[1, operating_income_total], [-1, products_operating_income], [-1, foundry_operating_income], [-1, all_other_operating_income]]
+
+text_metrics: []
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: segments
+    title: Intel Products
+    sub: "Client (CCPG, CCG before Q2 2026) and data center (DCAI): revenue (bars) and each group's operating margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:client_revenue, name: Client (CCPG), kind: bar, color: accent}
+      - {series: kpi:dcai_revenue, name: Data center (DCAI), kind: bar, color: teal}
+      - {ratio: [kpi:client_operating_income, kpi:client_revenue], scale: 100, name: Client margin, kind: line, color: orange, axis: y2}
+      - {ratio: [kpi:dcai_operating_income, kpi:dcai_revenue], scale: 100, name: DCAI margin, kind: line, color: violet, axis: y2}
+    explain:
+      text: "The two product groups that pay for the foundry. Lue's report: DCAI passed CCPG as the largest profit source in Q2 2026; PC units fall in 2026-27 on memory prices (debate D3). Q3 2026: CCPG $8.1B at 28%, DCAI $7.3B at 42%."
+      how: ["Revenue and operating income by segment as filed in the segment note (10-Q / 10-K XBRL); fourth quarters = year - nine months.", "Segment definitions changed in 2022, 2024 and 2025; each quarter shows the latest filing's figure for it. Products buy wafers from Intel Foundry at internal prices, so their margins depend on that price."]
+  - id: foundry
+    title: Intel Foundry
+    sub: "Intel Foundry revenue, mostly from Intel's own product groups (bars), and its operating income or loss (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    refs: [{y: -2.0e+9, color: red}, {y: 0, color: grey}]
+    traces:
+      - {series: kpi:foundry_revenue, name: Foundry revenue, kind: bar, color: accent}
+      - {series: kpi:foundry_operating_income, name: Operating income (loss), kind: line, color: red}
+    explain:
+      text: "The turnaround's cost. Lue's tripwire T2 (if ever owned): an operating loss above $2B a quarter (red line) for two quarters. Q3 2026: loss $1.85B, on $6.7B of revenue, of which external about $0.4B (management)."
+      how: ["Intel Foundry segment revenue and operating income as filed (10-Q / 10-K XBRL), from the 2024 recast.", "Revenue is mostly intersegment (wafers sold to Intel Products at internal prices); only the consolidated line is clean."]
+  - id: segment_profit
+    title: Where the operating income comes from
+    sub: "Operating income by segment (bars) and Intel's total operating income (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    refs: [{y: 0, color: grey}]
+    traces:
+      - {series: kpi:products_operating_income, name: Intel Products, kind: bar, color: accent}
+      - {series: kpi:foundry_operating_income, name: Intel Foundry, kind: bar, color: red}
+      - {series: kpi:all_other_operating_income, name: All other, kind: bar, color: teal}
+      - {series: kpi:corporate_and_eliminations, name: Corporate and eliminations, kind: bar, color: grey}
+      - {series: kpi:operating_income_total, name: Total (GAAP), kind: line, color: orange}
+    explain:
+      text: "Profit mix, not revenue mix. Lue's report: in 9M 2026 the product groups earned $14.2B and the foundry lost $6.4B, 45% of product profit. Corporate holds restructuring and impairments (Q1 2026 included the $4.07B Mobileye goodwill impairment)."
+      how: ["Segment operating income as filed (segment note, 10-Q / 10-K XBRL).", "Corporate and eliminations = total operating income - Intel Products - Intel Foundry - All other [derived]."]
+  - id: gross_margin
+    title: Gross margin
+    sub: "GAAP gross margin (line). Intel's non-GAAP margin, which the releases state, adds back amortization, SBC and some charges."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Gross margin (GAAP), kind: line, color: accent}
+    explain:
+      text: "The report's base case lifts non-GAAP gross margin from 41.3% (2026) to 47.5% (2031); bear 41%, bull 54%. Q3 2026: 43.0% GAAP, 44.1% non-GAAP; the Q4 guide is 37.1% GAAP (the Israel fab)."
+      how: ["Gross profit = revenue - cost of sales [derived], over revenue, both as filed (XBRL)."]
+  - id: capex
+    title: Capital spending
+    sub: "Additions to property, plant and equipment (bars), depreciation (line) and cash from operations (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:capex, name: Capex, kind: bar, color: accent}
+      - {series: core:depreciation, name: Depreciation, kind: line, color: grey}
+      - {series: core:operating_cash_flow, name: Cash from operations, kind: line, color: teal}
+    explain:
+      text: "Lue's tripwire T4 (if owned): gross capex raised while the revenue guide is cut. Management: gross capex ~$20B in 2026, 2027 'up strongly'; free cash flow probably negative in 2027. 2025 gross capex $17.7B."
+      how: ["Capex is the investing line as filed (XBRL). Intel's 'gross capital expenditures' also count additions financed in the financing section (2025: $14.6B + $3.0B = $17.7B, Q4 2025 release), so this line is lower than Intel's gross figure."]
+  - id: shares
+    title: Share count
+    sub: "Diluted weighted-average shares (line). In loss quarters this equals the basic count."
+    y: {div: 1.0e+6, suffix: "M", decimals: 0}
+    traces:
+      - {series: core:diluted_shares, name: Diluted shares, kind: line, color: accent}
+    explain:
+      text: "Lue's tripwire T3 (if owned): any new equity or convertible. Lue's report: shares 4.37B (2024) to 5.31B (Sep 2026), +25%: the US government stake (Aug 2025), Nvidia and SoftBank, the $23B offering (Aug 2026)."
+      how: ["Diluted weighted-average shares as filed (XBRL). Loss quarters report basic shares as diluted (Q2 2026: 5,104M); Q3 2026: 5,307M."]

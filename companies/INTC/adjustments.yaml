@@ -1,0 +1,2219 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Owner EPS for INTC is Intel's non-GAAP EPS with stock pay kept as a cost (decision 120 for
+# ISRG, the same rule here): Lue's Nov 24 report builds 2026 owner EPS as non-GAAP $1.48 less
+# after-tax SBC $0.42 = $1.06. Every quarter's earnings release (8-K Ex. 99.1, 2016Q1-2026Q3)
+# reconciles GAAP to non-GAAP net income. Its items, except acquired-intangible amortization
+# (which owner_eps_full adds back once) and share-based compensation (excluded by Intel from
+# 2022; before 2022 Intel's non-GAAP kept it), are listed here. Checked Dec 12, 2026: for all
+# 43 quarters GAAP net income + every reconciling line = the release's non-GAAP net income
+# (to $1M; 2018Q2 is $1M off in the release itself), and tests/test_intc.py rebuilds each
+# reconciliation from this file.
+#
+# - Acquisition accounting (2016-2017): Altera's deferred revenue write-down, inventory
+#   step-up and other acquisition charges; the release's amortization line is kept.
+# - Restructuring and other charges: every year but 2018; credits in 2018Q3, 2020Q3, 2022Q1
+#   ($1.2B of the annulled EC fine returned), 2023Q4 and 2025Q4. It holds the large
+#   impairments too: 2024Q3 $5.6B, 2026Q1 $4.07B (Lue's report: the Mobileye goodwill
+#   impairment). Lue's report says to treat restructuring "as recurring for judgment"; it is
+#   excluded here to match the report's $1.06 (Lue to choose, 05).
+# - Equity investment gains (losses): from 2018 (mark-to-market of marketable equity
+#   securities, then all equity investments from 2022). They recur; Intel excludes them.
+# - Divestiture gains: Intel Security 2017Q2, Wind River 2018Q2, the modem business 2019Q4,
+#   $1.1B in 2022Q1, Altera 2025Q3 ($5.45B), smaller amounts in other quarters.
+# - NAND memory business (2021): Intel's non-GAAP took out the whole NAND business's
+#   operating income ahead of its sale to SK hynix; revenue is not adjusted here.
+# - Patent settlement (2022Q2), Optane inventory impairment (2022Q2, Q4), interest on the
+#   annulled EC fine (2024Q4), the Escrowed Shares mark-to-market (2025Q3-2026Q3: a
+#   derivative on the government's escrowed shares, +$12.5B loss in 2026Q2).
+# - Tax only (pre-tax 0, after tax as printed): the Tax Cuts and Jobs Act and its true-ups
+#   (2017Q4 $5,444M, 2018, 2022), the 2024Q3 deferred tax asset valuation allowance ($9,925M).
+# - Non-controlling interest (from 2023, when the release starts from net income
+#   attributable to Intel): the minority holders' share of the excluded items, as printed
+#   (2024Q3 -$344M, 2026Q1 -$882M).
+#
+# After-tax amounts: each pre-tax item carries the year's rate in company.yaml
+# non_gaap_tax_rates (Intel's fixed rate from 2023, its full-year non-GAAP rate before). The
+# release's "income tax effect" line is not that rate times the items: before 2023 Intel
+# taxed each item at its own rate, and from 2023 the line is the gap between GAAP tax and
+# the fixed rate on non-GAAP income, discrete GAAP tax effects included. One "non-GAAP tax
+# true-up" item per quarter carries the difference: the release's line less the year's rate
+# on all the pre-tax adjustments, the kept amortization and SBC included (decision 126). With
+# it, owner_eps_full net income = the release's non-GAAP net income - SBC x (1 - rate), each
+# year exactly (2022: before 2023 the release starts from consolidated net income, $3M more
+# than attributable in 2022Q4).
+#
+# Not listed: amortization of acquisition-related intangibles (kept, added back once by
+# owner_eps_full) and share-based compensation (kept as a cost).
+
+- id: intc-2016q1-deferred-revenue
+  period: 2016Q1
+  item: "Deferred revenue write-down, net of cost of sales"
+  label: Acquisition accounting
+  amount_pretax_musd: -64
+  amount_after_tax_musd: -51
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000122, non-GAAP reconciliation (GAAP net income $2,046M, non-GAAP $2,629M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q1-inventory-valuation
+  period: 2016Q1
+  item: "Inventory valuation"
+  label: Acquisition accounting
+  amount_pretax_musd: -226
+  amount_after_tax_musd: -180.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000122, non-GAAP reconciliation (GAAP net income $2,046M, non-GAAP $2,629M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q1-acquisition-charges
+  period: 2016Q1
+  item: "Other acquisition-related charges"
+  label: Acquisition accounting
+  amount_pretax_musd: -100
+  amount_after_tax_musd: -79.7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000122, non-GAAP reconciliation (GAAP net income $2,046M, non-GAAP $2,629M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q1-tax
+  period: 2016Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -13.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000122, non-GAAP reconciliation (GAAP net income $2,046M, non-GAAP $2,629M); [derived] the release's income tax effect line (-132M) less the items' tax at 20.3% (all $715M of pre-tax adjustments, the kept amortization included): +132 - 0.203 x 715 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q2-inventory-valuation
+  period: 2016Q2
+  item: "Inventory valuation"
+  label: Acquisition accounting
+  amount_pretax_musd: -161
+  amount_after_tax_musd: -128.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000138, non-GAAP reconciliation (GAAP net income $1,330M, non-GAAP $2,859M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q2-restructuring
+  period: 2016Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -1414
+  amount_after_tax_musd: -1127
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000138, non-GAAP reconciliation (GAAP net income $1,330M, non-GAAP $2,859M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q2-tax
+  period: 2016Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -15.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000138, non-GAAP reconciliation (GAAP net income $1,330M, non-GAAP $2,859M); [derived] the release's income tax effect line (-370M) less the items' tax at 20.3% (all $1,899M of pre-tax adjustments, the kept amortization included): +370 - 0.203 x 1,899 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q3-restructuring
+  period: 2016Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -372
+  amount_after_tax_musd: -296.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000150, non-GAAP reconciliation (GAAP net income $3,378M, non-GAAP $3,886M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q3-tax
+  period: 2016Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 34.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-16-000150, non-GAAP reconciliation (GAAP net income $3,378M, non-GAAP $3,886M); [derived] the release's income tax effect line (-173M) less the items' tax at 20.3% (all $681M of pre-tax adjustments, the kept amortization included): +173 - 0.203 x 681 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q4-restructuring
+  period: 2016Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -100
+  amount_after_tax_musd: -79.7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000003, non-GAAP reconciliation (GAAP net income $3,562M, non-GAAP $3,865M); after tax [derived] at 20.3%, Intel's non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2016q4-tax
+  period: 2016Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000003, non-GAAP reconciliation (GAAP net income $3,562M, non-GAAP $3,865M); [derived] the release's income tax effect line (-70M) less the items' tax at 20.3% (all $373M of pre-tax adjustments, the kept amortization included): +70 - 0.203 x 373 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q1-restructuring
+  period: 2017Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -80
+  amount_after_tax_musd: -62
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000028, non-GAAP reconciliation (GAAP net income $2,964M, non-GAAP $3,218M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q1-tax
+  period: 2017Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -0.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000028, non-GAAP reconciliation (GAAP net income $2,964M, non-GAAP $3,218M); [derived] the release's income tax effect line (-73M) less the items' tax at 22.5% (all $327M of pre-tax adjustments, the kept amortization included): +73 - 0.225 x 327 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q2-restructuring
+  period: 2017Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -105
+  amount_after_tax_musd: -81.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000040, non-GAAP reconciliation (GAAP net income $2,808M, non-GAAP $3,506M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q2-divestiture
+  period: 2017Q2
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 387
+  amount_after_tax_musd: 299.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000040, non-GAAP reconciliation (GAAP net income $2,808M, non-GAAP $3,506M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q2-tax
+  period: 2017Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -734.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000040, non-GAAP reconciliation (GAAP net income $2,808M, non-GAAP $3,506M); [derived] the release's income tax effect line (+745M) less the items' tax at 22.5% (all $-47M of pre-tax adjustments, the kept amortization included): -745 - 0.225 x -47 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q3-inventory-valuation
+  period: 2017Q3
+  item: "Inventory valuation"
+  label: Acquisition accounting
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -20.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000047, non-GAAP reconciliation (GAAP net income $4,516M, non-GAAP $4,848M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q3-restructuring
+  period: 2017Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000047, non-GAAP reconciliation (GAAP net income $4,516M, non-GAAP $4,848M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q3-acquisition-charges
+  period: 2017Q3
+  item: "Other acquisition-related charges"
+  label: Acquisition accounting
+  amount_pretax_musd: -113
+  amount_after_tax_musd: -87.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000047, non-GAAP reconciliation (GAAP net income $4,516M, non-GAAP $4,848M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q3-tax
+  period: 2017Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-17-000047, non-GAAP reconciliation (GAAP net income $4,516M, non-GAAP $4,848M); [derived] the release's income tax effect line (-104M) less the items' tax at 22.5% (all $436M of pre-tax adjustments, the kept amortization included): +104 - 0.225 x 436 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q4-inventory-valuation
+  period: 2017Q4
+  item: "Inventory valuation"
+  label: Acquisition accounting
+  amount_pretax_musd: -28
+  amount_after_tax_musd: -21.7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000003, non-GAAP reconciliation (GAAP net income $-687M, non-GAAP $5,181M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q4-restructuring
+  period: 2017Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -195
+  amount_after_tax_musd: -151.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000003, non-GAAP reconciliation (GAAP net income $-687M, non-GAAP $5,181M); after tax [derived] at 22.5%, Intel's non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2017q4-tax-reform
+  period: 2017Q4
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5444
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000003, non-GAAP reconciliation (GAAP net income $-687M, non-GAAP $5,181M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2017q4-tax
+  period: 2017Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000003, non-GAAP reconciliation (GAAP net income $-687M, non-GAAP $5,181M); [derived] the release's income tax effect line (-114M) less the items' tax at 22.5% (all $538M of pre-tax adjustments, the kept amortization included): +114 - 0.225 x 538 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q1-equity-investments
+  period: 2018Q1
+  item: "Mark to market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 606
+  amount_after_tax_musd: 539.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000012, non-GAAP reconciliation (GAAP net income $4,454M, non-GAAP $4,175M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q1-tax
+  period: 2018Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 28.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000012, non-GAAP reconciliation (GAAP net income $4,454M, non-GAAP $4,175M); [derived] the release's income tax effect line (+2M) less the items' tax at 11.0% (all $-281M of pre-tax adjustments, the kept amortization included): -2 - 0.110 x -281 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q2-equity-investments
+  period: 2018Q2
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -235
+  amount_after_tax_musd: -209.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000021, non-GAAP reconciliation (GAAP net income $5,006M, non-GAAP $4,940M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q2-divestiture
+  period: 2018Q2
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 494
+  amount_after_tax_musd: 439.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000021, non-GAAP reconciliation (GAAP net income $5,006M, non-GAAP $4,940M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q2-tax-reform
+  period: 2018Q2
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 181
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000021, non-GAAP reconciliation (GAAP net income $5,006M, non-GAAP $4,940M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2018q2-tax
+  period: 2018Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -55.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000021, non-GAAP reconciliation (GAAP net income $5,006M, non-GAAP $4,940M); [derived] the release's income tax effect line (+48M) less the items' tax at 11.0% (all $66M of pre-tax adjustments, the kept amortization included): -48 - 0.110 x 66 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q3-restructuring
+  period: 2018Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: 72
+  amount_after_tax_musd: 64.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000027, non-GAAP reconciliation (GAAP net income $6,398M, non-GAAP $6,508M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q3-equity-investments
+  period: 2018Q3
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 8
+  amount_after_tax_musd: 7.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000027, non-GAAP reconciliation (GAAP net income $6,398M, non-GAAP $6,508M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q3-tax-reform
+  period: 2018Q3
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 113
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000027, non-GAAP reconciliation (GAAP net income $6,398M, non-GAAP $6,508M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2018q3-tax
+  period: 2018Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -4.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-18-000027, non-GAAP reconciliation (GAAP net income $6,398M, non-GAAP $6,508M); [derived] the release's income tax effect line (-23M) less the items' tax at 11.0% (all $246M of pre-tax adjustments, the kept amortization included): +23 - 0.110 x 246 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q4-equity-investments
+  period: 2018Q4
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -508
+  amount_after_tax_musd: -452.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000003, non-GAAP reconciliation (GAAP net income $5,195M, non-GAAP $5,902M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2018q4-tax
+  period: 2018Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 37.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000003, non-GAAP reconciliation (GAAP net income $5,195M, non-GAAP $5,902M); [derived] the release's income tax effect line (-130M) less the items' tax at 11.0% (all $837M of pre-tax adjustments, the kept amortization included): +130 - 0.110 x 837 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q1-equity-investments
+  period: 2019Q1
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 253
+  amount_after_tax_musd: 222.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000012, non-GAAP reconciliation (GAAP net income $3,974M, non-GAAP $4,048M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q1-tax
+  period: 2019Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000012, non-GAAP reconciliation (GAAP net income $3,974M, non-GAAP $4,048M); [derived] the release's income tax effect line (-4M) less the items' tax at 12.2% (all $78M of pre-tax adjustments, the kept amortization included): +4 - 0.122 x 78 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q2-restructuring
+  period: 2019Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -184
+  amount_after_tax_musd: -161.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000022, non-GAAP reconciliation (GAAP net income $4,179M, non-GAAP $4,785M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q2-equity-investments
+  period: 2019Q2
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -179
+  amount_after_tax_musd: -157.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000022, non-GAAP reconciliation (GAAP net income $4,179M, non-GAAP $4,785M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q2-tax
+  period: 2019Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 8.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000022, non-GAAP reconciliation (GAAP net income $4,179M, non-GAAP $4,785M); [derived] the release's income tax effect line (-94M) less the items' tax at 12.2% (all $700M of pre-tax adjustments, the kept amortization included): +94 - 0.122 x 700 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q3-restructuring
+  period: 2019Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -104
+  amount_after_tax_musd: -91.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000028, non-GAAP reconciliation (GAAP net income $5,990M, non-GAAP $6,289M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q3-equity-investments
+  period: 2019Q3
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 114
+  amount_after_tax_musd: 100.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000028, non-GAAP reconciliation (GAAP net income $5,990M, non-GAAP $6,289M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q3-tax
+  period: 2019Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-19-000028, non-GAAP reconciliation (GAAP net income $5,990M, non-GAAP $6,289M); [derived] the release's income tax effect line (-29M) less the items' tax at 12.2% (all $328M of pre-tax adjustments, the kept amortization included): +29 - 0.122 x 328 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q4-restructuring
+  period: 2019Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -105
+  amount_after_tax_musd: -92.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000007, non-GAAP reconciliation (GAAP net income $6,905M, non-GAAP $6,663M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q4-divestiture
+  period: 2019Q4
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 690
+  amount_after_tax_musd: 605.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000007, non-GAAP reconciliation (GAAP net income $6,905M, non-GAAP $6,663M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q4-equity-investments
+  period: 2019Q4
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 89
+  amount_after_tax_musd: 78.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000007, non-GAAP reconciliation (GAAP net income $6,905M, non-GAAP $6,663M); after tax [derived] at 12.2%, Intel's non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2019q4-tax
+  period: 2019Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -70.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000007, non-GAAP reconciliation (GAAP net income $6,905M, non-GAAP $6,663M); [derived] the release's income tax effect line (+114M) less the items' tax at 12.2% (all $-356M of pre-tax adjustments, the kept amortization included): -114 - 0.122 x -356 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q1-restructuring
+  period: 2020Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -162
+  amount_after_tax_musd: -135.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000016, non-GAAP reconciliation (GAAP net income $5,661M, non-GAAP $6,232M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q1-equity-investments
+  period: 2020Q1
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -103
+  amount_after_tax_musd: -86.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000016, non-GAAP reconciliation (GAAP net income $5,661M, non-GAAP $6,232M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q1-tax
+  period: 2020Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -66.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000016, non-GAAP reconciliation (GAAP net income $5,661M, non-GAAP $6,232M); [derived] the release's income tax effect line (-33M) less the items' tax at 16.4% (all $604M of pre-tax adjustments, the kept amortization included): +33 - 0.164 x 604 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q2-restructuring
+  period: 2020Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000025, non-GAAP reconciliation (GAAP net income $5,105M, non-GAAP $5,278M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q2-equity-investments
+  period: 2020Q2
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 165
+  amount_after_tax_musd: 137.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000025, non-GAAP reconciliation (GAAP net income $5,105M, non-GAAP $5,278M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q2-tax
+  period: 2020Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -9.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000025, non-GAAP reconciliation (GAAP net income $5,105M, non-GAAP $5,278M); [derived] the release's income tax effect line (-23M) less the items' tax at 16.4% (all $196M of pre-tax adjustments, the kept amortization included): +23 - 0.164 x 196 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q3-restructuring
+  period: 2020Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: 25
+  amount_after_tax_musd: 20.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000042, non-GAAP reconciliation (GAAP net income $4,276M, non-GAAP $4,675M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q3-divestiture
+  period: 2020Q3
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 6
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000042, non-GAAP reconciliation (GAAP net income $4,276M, non-GAAP $4,675M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q3-equity-investments
+  period: 2020Q3
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -146
+  amount_after_tax_musd: -122.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000042, non-GAAP reconciliation (GAAP net income $4,276M, non-GAAP $4,675M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q3-tax
+  period: 2020Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -0.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-20-000042, non-GAAP reconciliation (GAAP net income $4,276M, non-GAAP $4,675M); [derived] the release's income tax effect line (-78M) less the items' tax at 16.4% (all $477M of pre-tax adjustments, the kept amortization included): +78 - 0.164 x 477 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q4-restructuring
+  period: 2020Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -52
+  amount_after_tax_musd: -43.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000009, non-GAAP reconciliation (GAAP net income $5,857M, non-GAAP $6,245M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q4-equity-investments
+  period: 2020Q4
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -48
+  amount_after_tax_musd: -40.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000009, non-GAAP reconciliation (GAAP net income $5,857M, non-GAAP $6,245M); after tax [derived] at 16.4%, Intel's non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2020q4-tax
+  period: 2020Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -0.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000009, non-GAAP reconciliation (GAAP net income $5,857M, non-GAAP $6,245M); [derived] the release's income tax effect line (-75M) less the items' tax at 16.4% (all $463M of pre-tax adjustments, the kept amortization included): +75 - 0.164 x 463 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q1-restructuring
+  period: 2021Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -2209
+  amount_after_tax_musd: -2008
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000017, non-GAAP reconciliation (GAAP net income $3,361M, non-GAAP $5,695M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q1-equity-investments
+  period: 2021Q1
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -291
+  amount_after_tax_musd: -264.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000017, non-GAAP reconciliation (GAAP net income $3,361M, non-GAAP $5,695M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q1-nand
+  period: 2021Q1
+  item: "NAND memory business"
+  label: NAND business (sold)
+  amount_pretax_musd: 171
+  amount_after_tax_musd: 155.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000017, non-GAAP reconciliation (GAAP net income $3,361M, non-GAAP $5,695M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q1-tax
+  period: 2021Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 113.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000017, non-GAAP reconciliation (GAAP net income $3,361M, non-GAAP $5,695M); [derived] the release's income tax effect line (-359M) less the items' tax at 9.1% (all $2,693M of pre-tax adjustments, the kept amortization included): +359 - 0.091 x 2,693 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q2-restructuring
+  period: 2021Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -346
+  amount_after_tax_musd: -314.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000029, non-GAAP reconciliation (GAAP net income $5,061M, non-GAAP $5,214M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q2-equity-investments
+  period: 2021Q2
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 138
+  amount_after_tax_musd: 125.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000029, non-GAAP reconciliation (GAAP net income $5,061M, non-GAAP $5,214M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q2-nand
+  period: 2021Q2
+  item: "NAND memory business"
+  label: NAND business (sold)
+  amount_pretax_musd: 402
+  amount_after_tax_musd: 365.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000029, non-GAAP reconciliation (GAAP net income $5,061M, non-GAAP $5,214M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q2-tax
+  period: 2021Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000029, non-GAAP reconciliation (GAAP net income $5,061M, non-GAAP $5,214M); [derived] the release's income tax effect line (-19M) less the items' tax at 9.1% (all $172M of pre-tax adjustments, the kept amortization included): +19 - 0.091 x 172 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q3-restructuring
+  period: 2021Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -42
+  amount_after_tax_musd: -38.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000037, non-GAAP reconciliation (GAAP net income $6,823M, non-GAAP $6,997M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q3-equity-investments
+  period: 2021Q3
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: -192
+  amount_after_tax_musd: -174.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000037, non-GAAP reconciliation (GAAP net income $6,823M, non-GAAP $6,997M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q3-nand
+  period: 2021Q3
+  item: "NAND memory business"
+  label: NAND business (sold)
+  amount_pretax_musd: 442
+  amount_after_tax_musd: 401.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000037, non-GAAP reconciliation (GAAP net income $6,823M, non-GAAP $6,997M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q3-tax
+  period: 2021Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -22.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-21-000037, non-GAAP reconciliation (GAAP net income $6,823M, non-GAAP $6,997M); [derived] the release's income tax effect line (+7M) less the items' tax at 9.1% (all $167M of pre-tax adjustments, the kept amortization included): -7 - 0.091 x 167 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q4-restructuring
+  period: 2021Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -29
+  amount_after_tax_musd: -26.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000006, non-GAAP reconciliation (GAAP net income $4,623M, non-GAAP $4,451M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q4-equity-investments
+  period: 2021Q4
+  item: "Ongoing mark-to-market on marketable equity securities"
+  label: Equity investment gains
+  amount_pretax_musd: 216
+  amount_after_tax_musd: 196.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000006, non-GAAP reconciliation (GAAP net income $4,623M, non-GAAP $4,451M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q4-nand
+  period: 2021Q4
+  item: "NAND memory business"
+  label: NAND business (sold)
+  amount_pretax_musd: 354
+  amount_after_tax_musd: 321.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000006, non-GAAP reconciliation (GAAP net income $4,623M, non-GAAP $4,451M); after tax [derived] at 9.1%, Intel's non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2021q4-tax
+  period: 2021Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 32
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000006, non-GAAP reconciliation (GAAP net income $4,623M, non-GAAP $4,451M); [derived] the release's income tax effect line (-18M) less the items' tax at 9.1% (all $-154M of pre-tax adjustments, the kept amortization included): +18 - 0.091 x -154 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q1-restructuring
+  period: 2022Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: 1211
+  amount_after_tax_musd: 1161.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000019, non-GAAP reconciliation (GAAP net income $8,113M, non-GAAP $3,586M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q1-divestiture
+  period: 2022Q1
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 1121
+  amount_after_tax_musd: 1075
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000019, non-GAAP reconciliation (GAAP net income $8,113M, non-GAAP $3,586M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q1-equity-investments
+  period: 2022Q1
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 4323
+  amount_after_tax_musd: 4145.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000019, non-GAAP reconciliation (GAAP net income $8,113M, non-GAAP $3,586M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q1-tax-reform
+  period: 2022Q1
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 374
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000019, non-GAAP reconciliation (GAAP net income $8,113M, non-GAAP $3,586M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2022q1-tax
+  period: 2022Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1163.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000019, non-GAAP reconciliation (GAAP net income $8,113M, non-GAAP $3,586M); [derived] the release's income tax effect line (+1,391M) less the items' tax at 4.1% (all $-5,544M of pre-tax adjustments, the kept amortization and SBC included): -1,391 - 0.041 x -5,544 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q2-restructuring
+  period: 2022Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -87
+  amount_after_tax_musd: -83.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q2-patent-settlement
+  period: 2022Q2
+  item: "Patent settlement"
+  label: Patent settlement
+  amount_pretax_musd: -204
+  amount_after_tax_musd: -195.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q2-optane
+  period: 2022Q2
+  item: "Optane inventory impairment"
+  label: Optane inventory impairment
+  amount_pretax_musd: -559
+  amount_after_tax_musd: -536.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q2-divestiture
+  period: 2022Q2
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -18.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q2-equity-investments
+  period: 2022Q2
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -90
+  amount_after_tax_musd: -86.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q2-tax-reform
+  period: 2022Q2
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2022q2-tax
+  period: 2022Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 532.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000029, non-GAAP reconciliation (GAAP net income $-454M, non-GAAP $1,181M); [derived] the release's income tax effect line (-624M) less the items' tax at 4.1% (all $2,226M of pre-tax adjustments, the kept amortization and SBC included): +624 - 0.041 x 2,226 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q3-restructuring
+  period: 2022Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -664
+  amount_after_tax_musd: -636.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000037, non-GAAP reconciliation (GAAP net income $1,019M, non-GAAP $2,432M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q3-divestiture
+  period: 2022Q3
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 37.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000037, non-GAAP reconciliation (GAAP net income $1,019M, non-GAAP $2,432M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q3-equity-investments
+  period: 2022Q3
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -151
+  amount_after_tax_musd: -144.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000037, non-GAAP reconciliation (GAAP net income $1,019M, non-GAAP $2,432M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q3-tax-reform
+  period: 2022Q3
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 226
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000037, non-GAAP reconciliation (GAAP net income $1,019M, non-GAAP $2,432M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2022q3-tax
+  period: 2022Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 223.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-22-000037, non-GAAP reconciliation (GAAP net income $1,019M, non-GAAP $2,432M); [derived] the release's income tax effect line (-303M) less the items' tax at 4.1% (all $1,942M of pre-tax adjustments, the kept amortization and SBC included): +303 - 0.041 x 1,942 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q4-optane
+  period: 2022Q4
+  item: "Optane inventory impairment"
+  label: Optane inventory impairment
+  amount_pretax_musd: -164
+  amount_after_tax_musd: -157.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000005, non-GAAP reconciliation (GAAP net income $-661M, non-GAAP $394M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q4-restructuring
+  period: 2022Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -462
+  amount_after_tax_musd: -443.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000005, non-GAAP reconciliation (GAAP net income $-661M, non-GAAP $394M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q4-equity-investments
+  period: 2022Q4
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 186
+  amount_after_tax_musd: 178.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000005, non-GAAP reconciliation (GAAP net income $-661M, non-GAAP $394M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q4-divestiture
+  period: 2022Q4
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 26
+  amount_after_tax_musd: 24.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000005, non-GAAP reconciliation (GAAP net income $-661M, non-GAAP $394M); after tax [derived] at 4.1%, Intel's non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2022q4-tax-reform
+  period: 2022Q4
+  item: "Tax Reform (U.S. Tax Cuts and Jobs Act)"
+  label: Tax reform
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 267
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000005, non-GAAP reconciliation (GAAP net income $-661M, non-GAAP $394M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2022q4-tax
+  period: 2022Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 137.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000005, non-GAAP reconciliation (GAAP net income $-661M, non-GAAP $394M); [derived] the release's income tax effect line (-200M) less the items' tax at 4.1% (all $1,522M of pre-tax adjustments, the kept amortization and SBC included): +200 - 0.041 x 1,522 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q1-restructuring
+  period: 2023Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -64
+  amount_after_tax_musd: -55.7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000027, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,758M, non-GAAP $-169M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q1-equity-investments
+  period: 2023Q1
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 169
+  amount_after_tax_musd: 147
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000027, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,758M, non-GAAP $-169M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q1-divestiture
+  period: 2023Q1
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000027, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,758M, non-GAAP $-169M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q1-nci
+  period: 2023Q1
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000027, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,758M, non-GAAP $-169M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2023q1-tax
+  period: 2023Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1760.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000027, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,758M, non-GAAP $-169M); [derived] the release's income tax effect line (+1,635M) less the items' tax at 13.0% (all $966M of pre-tax adjustments, the kept amortization and SBC included): -1,635 - 0.130 x 966 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q2-restructuring
+  period: 2023Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -200
+  amount_after_tax_musd: -174
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000068, non-GAAP reconciliation (GAAP net income attributable to Intel $1,481M, non-GAAP $547M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q2-equity-investments
+  period: 2023Q2
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -24
+  amount_after_tax_musd: -20.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000068, non-GAAP reconciliation (GAAP net income attributable to Intel $1,481M, non-GAAP $547M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q2-divestiture
+  period: 2023Q2
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000068, non-GAAP reconciliation (GAAP net income attributable to Intel $1,481M, non-GAAP $547M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q2-nci
+  period: 2023Q2
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000068, non-GAAP reconciliation (GAAP net income attributable to Intel $1,481M, non-GAAP $547M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2023q2-tax
+  period: 2023Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2183.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000068, non-GAAP reconciliation (GAAP net income attributable to Intel $1,481M, non-GAAP $547M); [derived] the release's income tax effect line (-2,373M) less the items' tax at 13.0% (all $1,457M of pre-tax adjustments, the kept amortization and SBC included): +2,373 - 0.130 x 1,457 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q3-restructuring
+  period: 2023Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -816
+  amount_after_tax_musd: -709.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000100, non-GAAP reconciliation (GAAP net income attributable to Intel $297M, non-GAAP $1,739M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q3-equity-investments
+  period: 2023Q3
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -191
+  amount_after_tax_musd: -166.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000100, non-GAAP reconciliation (GAAP net income attributable to Intel $297M, non-GAAP $1,739M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q3-divestiture
+  period: 2023Q3
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 36
+  amount_after_tax_musd: 31.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000100, non-GAAP reconciliation (GAAP net income attributable to Intel $297M, non-GAAP $1,739M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q3-nci
+  period: 2023Q3
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000100, non-GAAP reconciliation (GAAP net income attributable to Intel $297M, non-GAAP $1,739M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2023q3-tax
+  period: 2023Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 355.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-23-000100, non-GAAP reconciliation (GAAP net income attributable to Intel $297M, non-GAAP $1,739M); [derived] the release's income tax effect line (-627M) less the items' tax at 13.0% (all $2,087M of pre-tax adjustments, the kept amortization and SBC included): +627 - 0.130 x 2,087 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q4-restructuring
+  period: 2023Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: 1142
+  amount_after_tax_musd: 993.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000008, non-GAAP reconciliation (GAAP net income attributable to Intel $2,669M, non-GAAP $2,303M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q4-equity-investments
+  period: 2023Q4
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 86
+  amount_after_tax_musd: 74.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000008, non-GAAP reconciliation (GAAP net income attributable to Intel $2,669M, non-GAAP $2,303M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q4-divestiture
+  period: 2023Q4
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000008, non-GAAP reconciliation (GAAP net income attributable to Intel $2,669M, non-GAAP $2,303M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2023q4-nci
+  period: 2023Q4
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000008, non-GAAP reconciliation (GAAP net income attributable to Intel $2,669M, non-GAAP $2,303M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2023q4-tax
+  period: 2023Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 234.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000008, non-GAAP reconciliation (GAAP net income attributable to Intel $2,669M, non-GAAP $2,303M); [derived] the release's income tax effect line (-218M) less the items' tax at 13.0% (all $-130M of pre-tax adjustments, the kept amortization and SBC included): +218 - 0.130 x -130 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q1-restructuring
+  period: 2024Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -348
+  amount_after_tax_musd: -302.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000074, non-GAAP reconciliation (GAAP net income attributable to Intel $-381M, non-GAAP $759M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q1-equity-investments
+  period: 2024Q1
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 205
+  amount_after_tax_musd: 178.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000074, non-GAAP reconciliation (GAAP net income attributable to Intel $-381M, non-GAAP $759M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q1-divestiture
+  period: 2024Q1
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000074, non-GAAP reconciliation (GAAP net income attributable to Intel $-381M, non-GAAP $759M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q1-nci
+  period: 2024Q1
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000074, non-GAAP reconciliation (GAAP net income attributable to Intel $-381M, non-GAAP $759M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2024q1-tax
+  period: 2024Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 188.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000074, non-GAAP reconciliation (GAAP net income attributable to Intel $-381M, non-GAAP $759M); [derived] the release's income tax effect line (-390M) less the items' tax at 13.0% (all $1,548M of pre-tax adjustments, the kept amortization and SBC included): +390 - 0.130 x 1,548 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q2-restructuring
+  period: 2024Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -943
+  amount_after_tax_musd: -820.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000122, non-GAAP reconciliation (GAAP net income attributable to Intel $-1,610M, non-GAAP $83M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q2-equity-investments
+  period: 2024Q2
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -120
+  amount_after_tax_musd: -104.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000122, non-GAAP reconciliation (GAAP net income attributable to Intel $-1,610M, non-GAAP $83M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q2-divestiture
+  period: 2024Q2
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000122, non-GAAP reconciliation (GAAP net income attributable to Intel $-1,610M, non-GAAP $83M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q2-nci
+  period: 2024Q2
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000122, non-GAAP reconciliation (GAAP net income attributable to Intel $-1,610M, non-GAAP $83M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2024q2-tax
+  period: 2024Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 89
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000122, non-GAAP reconciliation (GAAP net income attributable to Intel $-1,610M, non-GAAP $83M); [derived] the release's income tax effect line (-358M) less the items' tax at 13.0% (all $2,069M of pre-tax adjustments, the kept amortization and SBC included): +358 - 0.130 x 2,069 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q3-restructuring
+  period: 2024Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -5622
+  amount_after_tax_musd: -4891.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000147, non-GAAP reconciliation (GAAP net income attributable to Intel $-16,639M, non-GAAP $-1,976M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q3-equity-investments
+  period: 2024Q3
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -159
+  amount_after_tax_musd: -138.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000147, non-GAAP reconciliation (GAAP net income attributable to Intel $-16,639M, non-GAAP $-1,976M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q3-divestiture
+  period: 2024Q3
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000147, non-GAAP reconciliation (GAAP net income attributable to Intel $-16,639M, non-GAAP $-1,976M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q3-tax-valuation-allowance
+  period: 2024Q3
+  item: "Deferred tax assets valuation allowances"
+  label: Tax valuation allowance
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -9925
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000147, non-GAAP reconciliation (GAAP net income attributable to Intel $-16,639M, non-GAAP $-1,976M); tax line, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2024q3-nci
+  period: 2024Q3
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 344
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000147, non-GAAP reconciliation (GAAP net income attributable to Intel $-16,639M, non-GAAP $-1,976M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2024q3-tax
+  period: 2024Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 841
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-24-000147, non-GAAP reconciliation (GAAP net income attributable to Intel $-16,639M, non-GAAP $-1,976M); [derived] the release's income tax effect line (-1,726M) less the items' tax at 13.0% (all $6,808M of pre-tax adjustments, the kept amortization and SBC included): +1,726 - 0.130 x 6,808 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q4-restructuring
+  period: 2024Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -57
+  amount_after_tax_musd: -49.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000004, non-GAAP reconciliation (GAAP net income attributable to Intel $-126M, non-GAAP $568M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q4-equity-investments
+  period: 2024Q4
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 316
+  amount_after_tax_musd: 274.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000004, non-GAAP reconciliation (GAAP net income attributable to Intel $-126M, non-GAAP $568M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q4-divestiture
+  period: 2024Q4
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 39
+  amount_after_tax_musd: 33.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000004, non-GAAP reconciliation (GAAP net income attributable to Intel $-126M, non-GAAP $568M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q4-ec-fine-interest
+  period: 2024Q4
+  item: "Interest received related to an annulled EC fine"
+  label: EC fine interest
+  amount_pretax_musd: 560
+  amount_after_tax_musd: 487.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000004, non-GAAP reconciliation (GAAP net income attributable to Intel $-126M, non-GAAP $568M); after tax [derived] at 13.0%, Intel's non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2024q4-nci
+  period: 2024Q4
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 16
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000004, non-GAAP reconciliation (GAAP net income attributable to Intel $-126M, non-GAAP $568M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2024q4-tax
+  period: 2024Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -674.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000004, non-GAAP reconciliation (GAAP net income attributable to Intel $-126M, non-GAAP $568M); [derived] the release's income tax effect line (+669M) less the items' tax at 13.0% (all $41M of pre-tax adjustments, the kept amortization and SBC included): -669 - 0.130 x 41 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q1-restructuring
+  period: 2025Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -156
+  amount_after_tax_musd: -137.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000070, non-GAAP reconciliation (GAAP net income attributable to Intel $-821M, non-GAAP $580M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q1-equity-investments
+  period: 2025Q1
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -112
+  amount_after_tax_musd: -98.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000070, non-GAAP reconciliation (GAAP net income attributable to Intel $-821M, non-GAAP $580M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q1-divestiture
+  period: 2025Q1
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: -94
+  amount_after_tax_musd: -82.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000070, non-GAAP reconciliation (GAAP net income attributable to Intel $-821M, non-GAAP $580M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q1-nci
+  period: 2025Q1
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000070, non-GAAP reconciliation (GAAP net income attributable to Intel $-821M, non-GAAP $580M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2025q1-tax
+  period: 2025Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -371.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000070, non-GAAP reconciliation (GAAP net income attributable to Intel $-821M, non-GAAP $580M); [derived] the release's income tax effect line (+228M) less the items' tax at 12.0% (all $1,197M of pre-tax adjustments, the kept amortization and SBC included): -228 - 0.120 x 1,197 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q2-restructuring
+  period: 2025Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -1890
+  amount_after_tax_musd: -1663.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000107, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,918M, non-GAAP $-441M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q2-equity-investments
+  period: 2025Q2
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 502
+  amount_after_tax_musd: 441.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000107, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,918M, non-GAAP $-441M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q2-nci
+  period: 2025Q2
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000107, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,918M, non-GAAP $-441M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2025q2-tax
+  period: 2025Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -587.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000107, non-GAAP reconciliation (GAAP net income attributable to Intel $-2,918M, non-GAAP $-441M); [derived] the release's income tax effect line (+327M) less the items' tax at 12.0% (all $2,171M of pre-tax adjustments, the kept amortization and SBC included): -327 - 0.120 x 2,171 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q3-restructuring
+  period: 2025Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -175
+  amount_after_tax_musd: -154
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q3-equity-investments
+  period: 2025Q3
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 221
+  amount_after_tax_musd: 194.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q3-divestiture
+  period: 2025Q3
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: 5452
+  amount_after_tax_musd: 4797.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q3-escrowed-shares
+  period: 2025Q3
+  item: "(Gains) losses from mark-to-market of Escrowed Shares"
+  label: Escrowed Shares mark-to-market
+  amount_pretax_musd: -1687
+  amount_after_tax_musd: -1484.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q3-nci
+  period: 2025Q3
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2025q3-tax
+  period: 2025Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 245.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-25-000169, non-GAAP reconciliation (GAAP net income attributable to Intel $4,063M, non-GAAP $1,023M); [derived] the release's income tax effect line (+132M) less the items' tax at 12.0% (all $-3,145M of pre-tax adjustments, the kept amortization and SBC included): -132 - 0.120 x -3,145 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q4-restructuring
+  period: 2025Q4
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: 30
+  amount_after_tax_musd: 26.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000009, non-GAAP reconciliation (GAAP net income attributable to Intel $-591M, non-GAAP $767M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q4-equity-investments
+  period: 2025Q4
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -97
+  amount_after_tax_musd: -85.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000009, non-GAAP reconciliation (GAAP net income attributable to Intel $-591M, non-GAAP $767M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q4-divestiture
+  period: 2025Q4
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: -31
+  amount_after_tax_musd: -27.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000009, non-GAAP reconciliation (GAAP net income attributable to Intel $-591M, non-GAAP $767M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q4-escrowed-shares
+  period: 2025Q4
+  item: "(Gains) losses from mark-to-market of Escrowed Shares"
+  label: Escrowed Shares mark-to-market
+  amount_pretax_musd: -109
+  amount_after_tax_musd: -95.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000009, non-GAAP reconciliation (GAAP net income attributable to Intel $-591M, non-GAAP $767M); after tax [derived] at 12.0%, Intel's non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2025q4-nci
+  period: 2025Q4
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 31
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000009, non-GAAP reconciliation (GAAP net income attributable to Intel $-591M, non-GAAP $767M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2025q4-tax
+  period: 2025Q4
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -630.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000009, non-GAAP reconciliation (GAAP net income attributable to Intel $-591M, non-GAAP $767M); [derived] the release's income tax effect line (+527M) less the items' tax at 12.0% (all $862M of pre-tax adjustments, the kept amortization and SBC included): -527 - 0.120 x 862 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q1-restructuring
+  period: 2026Q1
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -4070
+  amount_after_tax_musd: -3622.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000077, non-GAAP reconciliation (GAAP net income attributable to Intel $-3,728M, non-GAAP $1,485M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q1-equity-investments
+  period: 2026Q1
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -72
+  amount_after_tax_musd: -64.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000077, non-GAAP reconciliation (GAAP net income attributable to Intel $-3,728M, non-GAAP $1,485M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q1-divestiture
+  period: 2026Q1
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: -18
+  amount_after_tax_musd: -16
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000077, non-GAAP reconciliation (GAAP net income attributable to Intel $-3,728M, non-GAAP $1,485M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q1-escrowed-shares
+  period: 2026Q1
+  item: "(Gains) losses from mark-to-market of Escrowed Shares"
+  label: Escrowed Shares mark-to-market
+  amount_pretax_musd: -1090
+  amount_after_tax_musd: -970.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000077, non-GAAP reconciliation (GAAP net income attributable to Intel $-3,728M, non-GAAP $1,485M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q1-nci
+  period: 2026Q1
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 882
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000077, non-GAAP reconciliation (GAAP net income attributable to Intel $-3,728M, non-GAAP $1,485M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2026q1-tax
+  period: 2026Q1
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -769.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000077, non-GAAP reconciliation (GAAP net income attributable to Intel $-3,728M, non-GAAP $1,485M); [derived] the release's income tax effect line (+111M) less the items' tax at 11.0% (all $5,984M of pre-tax adjustments, the kept amortization and SBC included): -111 - 0.110 x 5,984 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q2-restructuring
+  period: 2026Q2
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -170
+  amount_after_tax_musd: -151.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000155, non-GAAP reconciliation (GAAP net income attributable to Intel $-11,033M, non-GAAP $2,197M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q2-equity-investments
+  period: 2026Q2
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: -39
+  amount_after_tax_musd: -34.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000155, non-GAAP reconciliation (GAAP net income attributable to Intel $-11,033M, non-GAAP $2,197M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q2-divestiture
+  period: 2026Q2
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -0.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000155, non-GAAP reconciliation (GAAP net income attributable to Intel $-11,033M, non-GAAP $2,197M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q2-escrowed-shares
+  period: 2026Q2
+  item: "(Gains) losses from mark-to-market of Escrowed Shares"
+  label: Escrowed Shares mark-to-market
+  amount_pretax_musd: -12529
+  amount_after_tax_musd: -11150.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000155, non-GAAP reconciliation (GAAP net income attributable to Intel $-11,033M, non-GAAP $2,197M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q2-nci
+  period: 2026Q2
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000155, non-GAAP reconciliation (GAAP net income attributable to Intel $-11,033M, non-GAAP $2,197M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2026q2-tax
+  period: 2026Q2
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1218.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000155, non-GAAP reconciliation (GAAP net income attributable to Intel $-11,033M, non-GAAP $2,197M); [derived] the release's income tax effect line (-271M) less the items' tax at 11.0% (all $13,543M of pre-tax adjustments, the kept amortization and SBC included): +271 - 0.110 x 13,543 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q3-restructuring
+  period: 2026Q3
+  item: "Restructuring and other charges"
+  label: Restructuring and other charges
+  amount_pretax_musd: -54
+  amount_after_tax_musd: -48.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q3-equity-investments
+  period: 2026Q3
+  item: "(Gains) losses on equity investments"
+  label: Equity investment gains
+  amount_pretax_musd: 330
+  amount_after_tax_musd: 293.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q3-divestiture
+  period: 2026Q3
+  item: "(Gains) losses from divestiture"
+  label: Divestiture gains
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q3-escrowed-shares
+  period: 2026Q3
+  item: "(Gains) losses from mark-to-market of Escrowed Shares"
+  label: Escrowed Shares mark-to-market
+  amount_pretax_musd: 1005
+  amount_after_tax_musd: 894.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); after tax [derived] at 11.0%, Intel's non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: intc-2026q3-nci
+  period: 2026Q3
+  item: "Adjustments attributable to non-controlling interest"
+  label: Non-controlling interest share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 37
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); the NCI line, as printed (the minority holders' share of the excluded items)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: intc-2026q3-tax
+  period: 2026Q3
+  item: "Income tax effects"
+  label: Non-GAAP tax true-up
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -23.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000050863-26-000188, non-GAAP reconciliation (GAAP net income attributable to Intel $3,320M, non-GAAP $2,756M); [derived] the release's income tax effect line (+92M) less the items' tax at 11.0% (all $-619M of pre-tax adjustments, the kept amortization and SBC included): -92 - 0.110 x -619 (decision 126)"
+  decided: 2026-12-12
+  tags: [filed, derived]

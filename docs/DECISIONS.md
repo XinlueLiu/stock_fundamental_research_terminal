@@ -1067,6 +1067,30 @@ Each entry: the decision, why, and what would change it.
     to June 30 (`year_to_date`), so the calendar quarters exist but Q2 has no flows of its
     own and quarterly owner EPS is blank until half years are supported (05). The one-offs
     sit on each half's last quarter and already make the fiscal years' clean figures.
+126. **INTC: owner EPS is Intel's non-GAAP EPS with stock pay kept; each year's rate on the
+    items and a per-quarter tax true-up** (Claude, Dec 12 2026, adding INTC at Lue's ask; for
+    Lue's review). Lue's Nov 24 report builds 2026 owner EPS as Intel's non-GAAP $1.48 less
+    after-tax stock pay $0.42 = $1.06, the ISRG rule (decision 120). adjustments.yaml lists
+    every line of the 43 release reconciliations (2016Q1-2026Q3) except acquired-intangible
+    amortization (owner_eps_full adds it once) and stock pay (kept as a cost; Intel's
+    non-GAAP excludes it from 2022 only). Each pre-tax item is taxed at the year's rate in
+    company.yaml non_gaap_tax_rates: Intel's fixed non-GAAP rate from 2023 (13% 2023-2024,
+    12% 2025, 11% 2026) and its printed full-year non-GAAP rate before (20.3% 2016 to 4.1%
+    2022), not decision 120's year-implied rate, which is meaningless here (2017 -36%, 2022
+    -181%, 2025 -112%, from the tax reform charge, the 2024 valuation allowance and loss
+    years). Tax-only lines (Tax Cuts and Jobs Act and its true-ups, the 2024Q3 $9,925M
+    deferred tax asset valuation allowance) and the non-controlling interest line (from 2023)
+    are entered as printed. The release's tax-effect line is not the rate times the items
+    (before 2023 each item at its own rate; from 2023 the gap between GAAP tax and the fixed
+    rate, discrete items included), so one "non-GAAP tax true-up" item per quarter carries
+    the difference (after tax = -(tax line + rate x all pre-tax items, amortization and
+    stock pay included)). With it, owner_full net income = non-GAAP net income - stock pay x
+    (1 - rate) to $1M in every year 2016-2026, and owner_eps = owner_full less after-tax
+    amortization. Two Intel-specific choices are flagged for Lue (05): restructuring
+    (38 of 43 quarters, the 2024Q3 and 2026Q1 impairments inside it) stays excluded to match
+    the report, though the report says to treat it "as recurring for judgment"; and Intel's
+    2021 removal of the NAND business's operating income (sold to SK hynix) is kept. The
+    other companies are unchanged; no code changed.
 128. **A 20-F filer under US GAAP, with quarters that end on a Sunday (ASML)** (Claude, Dec 12
     2026, adding ASML at Lue's ask; for Lue's review). ASML files a 20-F with us-gaap XBRL
     in euros (companyfacts: years only) and 6-Ks with no XBRL; its quarters are 13-week

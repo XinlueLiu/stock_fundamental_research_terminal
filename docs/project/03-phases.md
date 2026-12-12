@@ -351,3 +351,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   write-up's three cases at 20x from the Dec 11 close $561.00 (base FY2026 owner EPS $15.68
   [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
   segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
+- **INTC (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 3,
+  from 2016, 52/53-week years, Intel's non-GAAP tax rates per year), Intel's own non-GAAP
+  items as one-offs for every quarter 2016Q1-2026Q3 (181 items with a per-quarter tax
+  true-up, decision 126; each quarter ties to the release), the report's three cases at
+  13x from the Dec 11 close $54.65 (base FY2026 owner EPS $1.06), six Operations charts
+  (Intel Products segments, Intel Foundry loss, segment profit, gross margin, capex, share
+  count). Not run yet (05).

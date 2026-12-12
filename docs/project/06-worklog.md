@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: INTC added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the INTC Phases 1-4 + 3.5 write-up
+  (fresh run, Nov 24, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/INTC/` (company, adjustments, scenarios, thesis, kpis, decisions,
+  estimates). 181 one-offs from all 43 release reconciliations 2016Q1-2026Q3, each pre-tax
+  item at the year's non-GAAP rate plus a per-quarter tax true-up, so owner_full net income
+  is non-GAAP less after-tax stock pay every year (decision 126); the report's FY2031 cases
+  (bear $0.80 / base $3.44 / bull $5.78, 25/50/25) at 13x from the Dec 11 close $54.65, base
+  FY2026 owner EPS $1.06 [L]; six Operations charts (Intel Products segments with margins,
+  Intel Foundry loss, segment profit, gross margin, capex vs depreciation and cash flow,
+  diluted shares). tests/test_intc.py rebuilds every release's reconciliation, the yearly
+  owner net income, and the segment members on Q3 2026 facts.
+- Checked: each release's reconciliation (all 43 quarters; 2018Q2 $1M off in the release);
+  Q3 2026 against the release and 10-Q (revenue $16,513M, DCAI $7,318M, Intel Foundry loss
+  $1,853M, non-GAAP gross margin 44.1%, EPS $0.60 GAAP / $0.52 non-GAAP); 2026 non-GAAP EPS
+  $0.29 + $0.42 + $0.52 + $0.25 guide = $1.48; 9M stock pay $1,894M; the Nov 23 close
+  $59.66 = the report; the segment members in the Q1 and Q3 2026 schemas.
+- Not checked: `terminal run / check / verify INTC` (no SEC access here); tagged
+  amortization against the releases; Qualtrim readings; the report's 13.0x own-history
+  median (partly an aggregator).
+- Left (05): run on the Mac; Lue's choices (restructuring, NAND 2021, the margin-flat case,
+  thesis, the passed-ideas entry).
 ## 2026-12-12: MLM added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the MLM Phases 1-4 + 3.5 write-up

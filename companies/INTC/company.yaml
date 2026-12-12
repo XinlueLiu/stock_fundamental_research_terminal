@@ -1,0 +1,66 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0000050863: Intel Corporation, fiscal year end 1226, Nasdaq), read in
+# the cloud session where `terminal add` cannot reach SEC; edit by hand. `terminal add INTC`
+# leaves this file as it is (it never overwrites).
+ticker: INTC
+name: Intel Corporation
+cik: "0000050863"
+fiscal_year_end: "12-26"   # [filed] SEC submissions index (1226); 52/53-week year ending the last Saturday of December (FY2026 ends Dec 26, 2026; Q1 2016 had 14 weeks, per its release)
+currency: USD
+taxonomy: us-gaap
+tier: 3                    # [L] Lue, INTC Phases 1-4 + 3.5, Nov 24 2026 ("Tier 3 (turnaround in the growth sleeve)")
+correlation_group: "semis / AI-capex supplier"   # [L] same report (with TSM, ASML, SNPS/CDNS)
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# No stock split since 2000 (the last, 2-for-1, was in July 2000).
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard INTC`, shows what each metric used). Not yet
+# run: SEC cannot be reached from the cloud session. To check first: intangible_amortization
+# should match the releases' "amortization of acquisition-related intangibles" line (2026Q3
+# $72M, 2025Q3 $118M, 2016Q1 $325M); Intel's cash-flow "Amortization of intangibles" may
+# include licensed-technology amortization too (05).
+concept_overrides: {}
+
+fact_exclusions: []
+
+# Not declared yet; to confirm with `terminal onboard INTC`. Breaks inside the history:
+# Mobileye bought Aug 2017; Intel Security (McAfee) sold Apr 2017; the NAND business sold
+# to SK hynix (first closing Dec 29, 2021, not presented as discontinued operations);
+# Altera deconsolidated Sep 12, 2025 (51% sold to Silver Lake). Segments were recast in
+# 2018, 2022, 2024 and 2025 (kpis.yaml).
+bases: {}
+
+# Intel files every dollar figure in whole millions (Q3 2026 revenue $16,513M, net income
+# attributable $3,320M [filed]), so a year-to-date difference or four quarters against the
+# year can miss by $1M (decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole millions: Q3 2026 8-K Ex. 99.1 0000050863-26-000188 and 10-Q 0000050863-26-000191, revenue $16,513M [filed]"
+
+# The rate for after-tax amortization (decision 100) and the after-tax one-offs
+# (adjustments.yaml). 2023 on: Intel's own fixed long-term projected non-GAAP rate, stated in
+# each release. 2016-2022: Intel taxed each adjustment at its own rate and printed no single
+# one, so the year's non-GAAP tax rate from the Q4 release's full-year column is used
+# (decision 126). The one-off tax true-up items make owner net income exact whatever rate is
+# chosen; the rate only splits it between the amortization add-back and the items.
+non_gaap_tax_rates:
+  2016: {rate: 0.203, source: "[filed] Q4 2016 8-K Ex. 99.1 0000050863-17-000003: full-year 2016 non-GAAP tax rate 20.3%"}
+  2017: {rate: 0.225, source: "[filed] Q4 2017 8-K Ex. 99.1 0000050863-18-000003: full-year 2017 non-GAAP tax rate 22.5% (GAAP 52.8%, less Intel Security divestiture 3.6 points and tax reform 26.7 points)"}
+  2018: {rate: 0.110, source: "[filed] Q4 2018 8-K Ex. 99.1 0000050863-19-000003: full-year 2018 non-GAAP tax rate 11.0%"}
+  2019: {rate: 0.122, source: "[filed] Q4 2019 8-K Ex. 99.1 0000050863-20-000007: full-year 2019 non-GAAP tax rate 12.2%"}
+  2020: {rate: 0.164, source: "[filed] Q4 2020 8-K Ex. 99.1 0000050863-21-000009: full-year 2020 non-GAAP tax rate 16.4%"}
+  2021: {rate: 0.091, source: "[filed] Q4 2021 8-K Ex. 99.1 0000050863-22-000006: full-year 2021 non-GAAP tax rate 9.1%"}
+  2022: {rate: 0.041, source: "[filed] Q4 2022 8-K Ex. 99.1 0000050863-23-000005: full-year 2022 non-GAAP tax rate 4.1%"}
+  2023: {rate: 0.13, source: "[filed] 2023 8-K Ex. 99.1 releases (e.g. 0000050863-23-000027): 'Beginning in 2023, income tax effects are calculated using a fixed long-term projected tax rate across all adjustments'; 13% for 2023"}
+  2024: {rate: 0.13, source: "[filed] Q4 2024 8-K Ex. 99.1 0000050863-25-000004: projected non-GAAP tax rate 13% for 2024 and 2023"}
+  2025: {rate: 0.12, source: "[filed] Q4 2025 8-K Ex. 99.1 0000050863-26-000009: 'For 2025 and 2024, we determined the projected non-GAAP tax rate to be 12% and 13%, respectively'"}
+  2026: {rate: 0.11, source: "[filed] Q4 2025 8-K Ex. 99.1 0000050863-26-000009: 'For 2026, we determined the projected non-GAAP tax rate to be 11%'; repeated in the 2026 releases"}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

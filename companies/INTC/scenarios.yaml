@@ -1,0 +1,68 @@
+# Phase 4 valuation inputs (judgment), from Lue's INTC Phases 1-4 + 3.5 report (fresh run,
+# Nov 24 2026, at the Nov 23 close $59.66). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is Intel's non-GAAP EPS with stock pay kept as a cost (adjustments.yaml,
+# decision 126). The report's 2026 bridge: non-GAAP EPS $1.48 (Q1 $0.29 + Q2 $0.42 + Q3 $0.52
+# filed, Q4 guide $0.25) less after-tax SBC $0.42 (SBC ~$2.49B incl. a ~$600M Q4 estimate,
+# x 0.89 / quarterly diluted shares) = $1.06.
+#
+# Checked Dec 12 against the filings: Q3 2026 revenue $16,513M, DCAI $7,318M, Intel Foundry
+# operating loss $1,853M, non-GAAP gross margin 44.1%, non-GAAP EPS $0.52, GAAP diluted EPS
+# $0.60, diluted shares 5,307M; Q4 guide revenue $15.0-16.0B, non-GAAP EPS $0.25, non-GAAP
+# tax 11% (8-K Ex. 99.1 0000050863-26-000188); 9M SBC $1,894M (Q1 $621M, Q2 $687M, Q3 $586M,
+# the 2026 releases); quarterly non-GAAP EPS Q1 $0.29, Q2 $0.42 (0000050863-26-000077,
+# -000155) = the report. The Nov 23 close $59.66 matches a price history page read Dec 12;
+# entry_price below is a newer close.
+#
+# The report's FY2031 owner EPS (bear $0.80, base $3.44, bull $5.78) and weights (25/50/25)
+# are entered as written [L].
+#
+# Exit multiple: the rule min(own 10-year median 13.0x [cf: year-end trailing GAAP P/E
+# 2016-2023, positive years, partly from an aggregator, not rechecked], 25x, current 56.5x)
+# gives 13x; the 20x dead-anchor cap does not bind. The report shows 20x and 25x as the
+# misfit ("Changing the decision exit would need a written rerun, not an override"), so they
+# are line multiples only. Not entered: the report's margin-flat case (gross margin held at
+# 41.3%, 2031 owner EPS ~$2.54), "proposed, not adopted" (05).
+as_of: 2026-12-11
+entry_price: 54.65            # [cf] Dec 11 close, a Motley Fool quote widget ("As of 4:00 PM ET 12/11/26", read Dec 12); check against the Tiingo close in terminal.db after `terminal run INTC`
+treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.05%)
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 1.06             # [L/est] the report's FY2026 bridge (above): 9M filed non-GAAP + the Q4 guide, less after-tax SBC
+  dividend_payout: 0.0        # [filed] Intel suspended its dividend in 2024
+  source: "[L] INTC Phases 1-4 + 3.5, Nov 24 2026, FY2026 bridge; Q4 is Intel's guide (Q4 reports ~Jan 21, 2027). Replace with the filed FY2026 owner EPS after the 10-K."
+rules:
+  exit_multiples: [10, 13, 16, 20, 25]
+  own_history_cap: 13         # [L/cf] the report: ten-year median year-end trailing P/E 13.0x
+  dead_anchor_cap: 20         # [L] the Nov 15 amendment; does not bind at 13x
+  re_rating_test: 10          # [L] one tier lower: base -10.4% a year at 10x
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15]
+  line_multiples: [13, 20, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.50          # [L]
+    exit_multiple: 13          # [L] the min rule
+    fy_end_owner_eps: 3.44     # [L] revenue +12/+12/+10/+9/+8% 2027-31, non-GAAP gross margin 42% -> 47.5%, op margin 17.7% -> 28.6%, tax 13%, shares 5.95B
+    source: "[L] INTC Phases 1-4 + 3.5, Nov 24 2026, forecast table: FY2031 $3.44 (FY2027 $1.36; CAGR 26.7% from $1.06)"
+  - id: bear
+    label: Bear
+    probability: 0.25          # [L]
+    exit_multiple: 13
+    fy_end_owner_eps: 0.80     # [L] PC structural, server share keeps falling, foundry stays empty, a $15B raise at $40 in 2028; revenue +5/+3/+3/+2/+2%, gross margin 41%, op margin 15.6%, shares 6.35B
+    source: "[L] INTC Phases 1-4 + 3.5, Nov 24 2026, correlated scenarios: FY2031 $0.80 (CAGR -5.4%)"
+  - id: bull
+    label: Bull
+    probability: 0.25          # [L]
+    exit_multiple: 13
+    fy_end_owner_eps: 5.78     # [L] server share regained, foundry anchors, margins back to 2020; revenue +15/+16/+14/+12/+10%, gross margin 54%, op margin 37.6%, shares 5.84B
+    source: "[L] INTC Phases 1-4 + 3.5, Nov 24 2026, correlated scenarios: FY2031 $5.78 (CAGR 40.5%)"
+# The report's stress cases are on FY2027 owner EPS $1.36 (43.7x at $59.66); the engine's are
+# on the base year's owner EPS, so the implied prices differ from the report's.
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [30]        # the report's case: multiple down to 30x

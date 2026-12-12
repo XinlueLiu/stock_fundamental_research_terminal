@@ -1,0 +1,12 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# Lue's Nov 24 report passed on INTC (not owned), so no premises or tripwires are entered.
+# The report lists tripwires-if-owned (T1 server unit share, T2 foundry operating loss above
+# $2B a quarter for two quarters, T3 new equity, T4 capex up while the revenue guide is cut,
+# T5 14A cut back, T6 net debt above $10B), five key debates (D1 foundry customers, D2 server
+# share, D3 PC cycle, D4 capital and dilution, D5 government stake) and four thesis legs.
+# The Operations tab stores the foundry loss (T2 line), segment profit, capex and the share
+# count; server unit share is third-party data (Mercury) and not stored. Lue to choose
+# whether to enter the debates and tripwires (05).
+premises: []
+debates: []
+tripwires: []
