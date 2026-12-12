@@ -1674,3 +1674,18 @@ Each entry: the decision, why, and what would change it.
     of $690M, $681M and $693M for 2021-2023 (~$0.30 a share), well under the write-up's
     $0.62 [L]; 2024-2026 are not read yet, so the base keeps $0.62 and the gap is Lue's to
     look at.
+
+188. **BRK-B: acquisition amortization one-offs, 2024Q4 FX to the dollar** (Claude, Dec 12
+    2026, from Lue's textscans pushed as e3eafc1; for Lue's review). acquisition.txt holds the
+    Other earnings table for every 10-Q and 10-K: after-tax acquisition accounting expenses
+    are $(690)M for 2021 (year only), by quarter for 2022-2024, and not printed from 2025.
+    adjustments.yaml now holds 2022Q1-2024Q4 (`brkb-<q>-amortization`, after tax, net income
+    only, like the FX lines): nine quarters filed (the 2022 ones from the 2023 10-Qs'
+    comparative columns) and the three Q4s derived from the year less nine months. The FY2024
+    10-K's table gives FX as $1,151M, so 2024Q4 FX is now $1,249M (was $1,248M from "$1.15
+    billion"). tests/test_brkb.py finds each filed amount in its filing and recomputes each Q4.
+    Q3 2026 FX: the 10-Q's MD&A names FX only as a reason other earnings fell $145M; the
+    figure, if stated, is pre-tax in the notes, so 05 asks for one more scan. The owner EPS
+    base stays $22.57 ($0.62 amortization [L], no FX step) until Lue picks the amortization
+    figure (filings ~$0.25 for FY2024, ~$0.30-0.32 for 2021-2023, or the write-up's $0.62)
+    and Q3 2026 FX is read.

@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B amortization and Q3 FX (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, scans pushed as e3eafc1, 373 pass / 0 fail): add Q3 2026 FX and
+  amortization, re-base owner EPS.
+- Done: acquisition amortization one-offs 2022Q1-2024Q4; 2024Q4 FX to the FY2024 table's
+  $1,151M (decision 188); tests find each filed amount in its filing.
+- Checked: Q3 2026 FX is not in the 10-Q's MD&A text; amortization not printed from 2025.
+- Left (05 item 2): one notes scan for Q3 2026 FX; Lue's amortization pick; then re-base
+  owner EPS (still $22.57).
+
 ## 2026-12-12: BRK-B FX and float (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, textscans pushed as 2e0fbef): add FX on non-dollar debt, amortization

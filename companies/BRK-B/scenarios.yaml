@@ -11,9 +11,11 @@
 # The write-up's FX step (it subtracts FX gains on non-USD notes, $0.27 for FY2026E) is left
 # out until Q3 2026's FX is read: the filings give after-tax gains of $617M (2025Q4), $249M
 # (Q1 2026) and $326M (Q2 2026), about $0.55 a share for the three quarters (decision 187).
-# The filings also put after-tax acquisition accounting expenses (mostly amortization) at
-# $690M, $681M and $693M for 2021-2023 and $125M in Q1 2024, about $0.06-0.32 a share a
-# year, against the write-up's $0.62 [L]; the base keeps $0.62 until 2024-2026 are read.
+# The Q3 2026 10-Q's MD&A gives no FX figure; the pre-tax figure in the notes is still to read.
+# The filings put after-tax acquisition accounting expenses (mostly amortization) at $690M,
+# $681M, $693M and $531M for 2021-2024 (about $0.32 to $0.25 a share; quarters placed in
+# adjustments.yaml, decision 188) and stop printing it from 2025, against the write-up's
+# $0.62 [L]. The base keeps $0.62 until Lue picks which to use (05, BRK-B item 2).
 #
 # Owner EPS (write-up, Phase 2) = operating EPS (net earnings less after-tax investment and
 # derivative gains) less FX gains on non-USD debt plus after-tax amortization; SBC ~0 (cash

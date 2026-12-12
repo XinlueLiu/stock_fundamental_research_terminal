@@ -589,18 +589,18 @@ Lue reopens them:
      group by metric"`: tbills and equities should run to 2026Q3, and one of each eq_ pair
      from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
      none).
-  2. **Owner EPS steps** (decision 187): FX on non-USD debt is placed 2018Q1-2026Q2; Q3 2026's
-     figure and the after-tax acquisition accounting expenses (amortization) for 2024-2026
-     are still to read. On Lue's Mac (zsh), then commit companies/BRK-B/sources/:
-     `uv run terminal textscan BRK-B '(?is)(?:after-tax )?foreign currency exchange (?:rate )?(?:gains|losses) (?:were|of) \$.{0,400}' --docs primary --full > companies/BRK-B/sources/fx3.txt`
-     and
-     `uv run terminal textscan BRK-B '(?is).{0,300}Acquisition accounting expenses \$.{0,700}' --docs primary --full > companies/BRK-B/sources/acquisition.txt`.
-     With Q3 2026 FX, the base drops by the trailing four quarters' FX gains (~$0.55 a share
-     for three of them). Amortization: the filings show ~$690M a year after tax in 2021-2023
-     (~$0.30 a share) against the write-up's $0.62 [L]; Lue's call which to use once
-     2024-2026 are read. Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M,
-     2021 $259M, 2022 $157M) and FY2017 FX ($(655)M): no quarter is stated, so they are not
-     placed; Lue's call whether to place them in Q4.
+  2. **Owner EPS steps** (decisions 187-188): FX on non-USD debt is placed 2018Q1-2026Q2 and
+     acquisition amortization 2022Q1-2024Q4. Q3 2026 FX is not in the 10-Q's MD&A; look for
+     the pre-tax figure in the notes and XBRL on Lue's Mac (zsh), then commit the file:
+     `uv run terminal textscan BRK-B '(?is).{0,400}exchange rates resulted in pre-tax.{0,400}' --docs primary --full > companies/BRK-B/sources/fx4.txt`
+     and `uv run terminal survey BRK-B --match ForeignCurrency`.
+     **Lue's call**: the amortization add-back in the base. Filings: $531M for FY2024 (~$0.25
+     a share, base ~$22.20 before FX) or ~$0.30-0.32 for 2021-2023; write-up: $0.62 [L]
+     (base $22.57, as now). Berkshire stopped printing the figure in 2025. Then the FX step
+     takes out the trailing four quarters' gains (~$0.55 a share for Q4 2025-Q2 2026 plus
+     Q3). Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M, 2021 $259M,
+     2022 $157M), FY2017 FX ($(655)M) and FY2021 amortization ($(690)M): no quarter is
+     stated, so they are not placed; Lue's call whether to place them in Q4.
   3. **Operations charts**: built (decisions 186-187) Treasury Bills, stocks and float, and
      stocks by industry.
   4. **Lue's choices, decided Dec 12**: look-through valuation stays in the write-up, the

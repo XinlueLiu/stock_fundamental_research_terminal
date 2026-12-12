@@ -138,6 +138,7 @@ def test_one_offs_are_the_filed_lines():
         assert by_q[p].pop("act", 0) == v["tax_act"], p
         assert by_q[p].pop("otti", 0) == v["otti"], p
         by_q[p].pop("fx", None)  # FX on non-USD debt: test_fx_one_offs_are_in_the_filings
+        by_q[p].pop("amortization", None)  # test_amortization_is_in_the_filings
         assert by_q[p] == ({"impairment": -10900} if p == "2020Q2" else {}), p
     # the TTM owner-EPS base (decision 186): each quarter's operating earnings over its own
     # average equivalent class B shares as the build reads them (Lue's Mac run, Dec 12 2026)
@@ -189,7 +190,7 @@ FX_DERIVED = {
     "2022Q4": 1263 - 2441,
     "2023Q4": 211 - 895,
     "2024Q3": -98 - 1043,
-    "2024Q4": 1150 - (-98),
+    "2024Q4": 1151 - (-98),
     "2025Q4": -642 - (-713 - 877 + 331),
 }
 
@@ -218,3 +219,19 @@ def test_float_is_the_stated_figure():
         accn = k.source.split()[2].rstrip(",")
         billions = f"${k.value / 1000:g} billion"
         assert billions in texts[accn], (p, k.value, accn)
+
+
+AM_DERIVED = {"2022Q4": -681 - (-484), "2023Q4": -693 - (-596), "2024Q4": -531 - (-389)}
+
+
+def test_amortization_is_in_the_filings():
+    texts = _texts("acquisition.txt")
+    am = {a.period: a for a in load_company(DIR).adjustments if a.id.endswith("-amortization")}
+    assert sorted(am) == [f"{y}Q{q}" for y in (2022, 2023, 2024) for q in (1, 2, 3, 4)]
+    for p, a in am.items():
+        v = int(a.amount_after_tax_musd)
+        if p in AM_DERIVED:
+            assert v == AM_DERIVED[p] and "derived" in a.tags, p
+            continue
+        accn = a.provenance.split()[2].rstrip(":")
+        assert re.search(rf"\(\s*{abs(v)}\s*\)", texts[accn]), (p, v, accn)
