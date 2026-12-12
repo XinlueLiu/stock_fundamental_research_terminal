@@ -5,7 +5,8 @@ slides), so companyfacts has its fiscal years only. `companies/<T>/filed_quarter
 holds the quarters, typed from the company's reviewed quarterly statements, and this module
 loads them into `facts` as 6-K facts in the company's IFRS concepts, so the build treats
 them like any filed fact: three-month and year-to-date durations, balances at the quarter
-end, Q4 as the 20-F year less the nine months.
+end, Q4 as the 20-F year less the nine months. A report with `form: 20-F` is a fiscal year
+typed from the audited annual statements, for a year companyfacts does not carry.
 
 Rows from this file carry `frame = 'typed'`. They are replaced as a set on every build, so a
 corrected figure in the file replaces the old one (companyfacts rows are never changed).
@@ -82,6 +83,9 @@ def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list
         end = date.fromisoformat(str(r["end"]))
         accession = str(r.get("accession") or f"{TYPED}:{ticker}:{r['period']}")
         filed = str(r["filed"])
+        # An annual report's year (`form: 20-F`) is typed when companyfacts lacks it: TSMC's
+        # 2025 20-F (Apr 16 2026) reached companyfacts with no 2025 figures.
+        form = str(r.get("form", "6-K"))
         spans = {
             "instant": None,
             "three_months": _first_of_month(end, 2),
@@ -102,7 +106,7 @@ def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list
                         start.isoformat() if start else None,
                         end.isoformat(),
                         v,
-                        "6-K",
+                        form,
                         accession,
                         filed,
                         None,

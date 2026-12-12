@@ -853,7 +853,12 @@ Each entry: the decision, why, and what would change it.
     its 20-F is loaded), so the quarters after it still build (Dec 12 2026: Lue's Mac run
     stopped at 2025Q3). 2024Q1 diluted shares are derived (2 x the six months - Q2, both
     91 days; rebuilds the filed NT$8.70) because that report's EPS note could not be read.
-    SBC is not typed (TSMC's cash-flow line, about NT$0.1-0.2B a quarter).
+    SBC is not typed (TSMC's cash-flow line, about NT$0.1-0.2B a quarter). A report with
+    `form: 20-F` is a fiscal year typed from the audited annual statements, loaded as 20-F
+    facts, for a year companyfacts lacks: TSMC's 2025 20-F (Apr 16 2026) reached
+    companyfacts with one fact and no 2025 figures, so 2025 is typed from the 2025
+    statements (diluted shares from the unconsolidated statements' EPS note). Q4 2025 then
+    comes out as TSMC released it (revenue NT$1,046,090,421K, EPS NT$19.50).
 
 111. **Dividends count in every return** (Lue, Dec 12 2026: "Add dividends", after asking
     why TSM's 15% price was $307 against the report's ~$350). Supersedes "no dividends" in

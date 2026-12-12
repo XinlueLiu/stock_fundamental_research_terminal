@@ -11,13 +11,18 @@ import yaml
 
 from terminal.company import Company, CompanyConfig, ThesisFile
 from terminal.normalize.build import Builder, FactIndex
-from terminal.sec.facts import store_facts
 from terminal.sec.typed import CONCEPTS, rows_of, store_typed_facts
 from terminal.store import connect
 
 FILE = Path(__file__).resolve().parent.parent / "companies" / "TSM" / "filed_quarters.yaml"
 DOC = yaml.safe_load(FILE.read_text())
-BY = {r["period"]: r for r in DOC["reports"] if "comparative_of" not in r}
+BY = {
+    r["period"]: r
+    for r in DOC["reports"]
+    if "comparative_of" not in r and r.get("form", "6-K") == "6-K"
+}
+# fiscal years typed from the annual statements, where companyfacts lacks them
+YEARS = {r["period"]: r for r in DOC["reports"] if r.get("form") == "20-F"}
 # later restatements, as shown in a later report's prior-year column
 LATER = {r["period"]: r for r in DOC["reports"] if "comparative_of" in r}
 FLOWS = [
@@ -159,13 +164,31 @@ def test_a_corrected_figure_replaces_the_old_one(tmp_path):
     assert vals == [2]
 
 
+def test_the_typed_2025_year_gives_the_q4_tsmc_released():
+    """Q4 2025 = the audited year less the nine months: NT$1,046,090,421K revenue and
+    NT$19.50 EPS in TSMC's Q4 2025 release."""
+    fy, nine = YEARS["2025FY"]["year_to_date"], BY["2025Q3"]["year_to_date"]
+    assert YEARS["2025FY"]["end"] == date(2025, 12, 31)
+    assert fy["revenue"] - nine["revenue"] == 1_046_090_421
+    q4_shares = 4 * fy["diluted_shares"] - 3 * nine["diluted_shares"]  # as the build does
+    assert (fy["ni_parent"] - nine["ni_parent"]) / q4_shares == pytest.approx(19.50, abs=0.006)
+    assert fy["ni_parent"] / fy["diluted_shares"] == pytest.approx(fy["diluted_eps"], abs=0.006)
+    rest = fy["revenue"] - fy["cost_of_revenue"] - fy["rd"] - fy["ga"] - fy["marketing"]
+    assert abs(rest - fy["operating_income"]) < 0.02 * fy["revenue"]
+    for k in ("cfo", "depreciation", "capex", "dividends_paid"):
+        assert fy[k] >= nine[k], k
+
+
+def test_the_typed_year_is_a_20f_year():
+    rows = rows_of({"reports": [YEARS["2025FY"]]}, "TSM", "TWD", "12-31")
+    rev = next(r for r in rows if r[2] == "Revenue")
+    assert (rev[4], rev[5], rev[7]) == ("2025-01-01", "2025-12-31", "20-F")
+
+
 def test_the_build_uses_the_typed_quarters_and_the_20f_year(tmp_path):
-    """The real file plus TSMC's 2025 revenue as a 20-F year: Q4 2025 is the year less the
-    nine months, and matches the NT$1,046,090M in TSMC's Q1 2026 release."""
+    """The real file, with the typed 2025 year: Q4 2025 is the year less the nine months,
+    and matches the NT$1,046,090M in TSMC's Q1 2026 release."""
     conn = connect(tmp_path / "t.db")
-    fy = {"start": "2025-01-01", "end": "2025-12-31", "val": 3_809_054_000_000.0,
-          "accn": "f25", "filed": "2026-04-16", "form": "20-F"}  # fmt: skip
-    store_facts(conn, "TSM", {"facts": {"ifrs-full": {"Revenue": {"units": {"TWD": [fy]}}}}})
     store_typed_facts(conn, "TSM", FILE, "TWD", "12-31")
     company = Company(config=config(), adjustments=[], manual_kpis=[], thesis=ThesisFile())
     res = Builder(FactIndex(conn, "TSM"), company).build()

@@ -622,6 +622,44 @@ reports:
       capex: 915504525
       dividends_paid: 337116122
       treasury_purchase: 0
+  - period: 2025FY
+    form: 20-F
+    end: 2025-12-31
+    filed: 2026-02-15
+    source: https://investor.tsmc.com/sites/ir/financial-report/2025/TSMC%202025Q4%20Consolidated%20Financial%20Statements_E_0.pdf
+    annual_note: >-
+      the audited 2025 statements; companyfacts carries no 2025 figures from the 2025 20-F
+      (filed 2026-04-16). Diluted shares from the 2025 unconsolidated statements' EPS note
+      (same EPS, 66.25). Checks: Q4 revenue 1,046,090,421 and Q4 EPS 19.50 match TSMC's Q4
+      2025 release.
+    instant:
+      cash: 2767856402
+      current_assets: 3817130817
+      total_assets: 7933023878
+      short_term_loans: 0
+      current_portion_lt: 136925710
+      current_liabilities: 1458019289
+      bonds_payable: 856227503
+      lt_bank_loans: 39834496
+      equity_parent: 5419595994
+    year_to_date:
+      revenue: 3809054272
+      cost_of_revenue: 1527760293
+      rd: 246427264
+      ga: 82304290
+      marketing: 16918076
+      operating_income: 1936091677
+      pretax_income: 2041662840
+      income_tax: 326266060
+      ni_parent: 1717882627
+      diluted_eps: 66.25
+      diluted_shares: 25930557
+      cfo: 2274975625
+      depreciation: 679683958
+      amortization: 8412412
+      capex: 1272410529
+      dividends_paid: 466779199
+      treasury_purchase: 0
   - period: 2026Q1
     end: 2026-03-31
     filed: 2026-05-15

@@ -55,11 +55,9 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **TSM, on Lue's Mac (Dec 12)**: (1) first run: 19 quarters (to 2025Q3), so the 2025 20-F
-  year was not found on `Revenue` or `CashFlowsFromUsedInOperatingActivities` though TSMC
-  filed it on Apr 16 2026; the calendar now builds 2025Q4 to 2026Q3 anyway (2025Q4 empty),
-  but the cause needs the facts query in the Dec 12 worklog entry; then `check TSM` should
-  be clean; (1b) SBC is blank: not typed (about NT$0.1-0.2B a quarter), type it from the
+- **TSM, on Lue's Mac (Dec 12)**: (1) companyfacts has no 2025 figures from the 2025 20-F,
+  so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should
+  match); rerun `run / check TSM` and confirm 2025Q4 fills; (1b) SBC is blank: not typed (about NT$0.1-0.2B a quarter), type it from the
   cash-flow statements if Lue wants it; (2) the VIS gain's tax (12%) is an estimate until the
   2026 20-F; (3) Q4 revenue mix is the management report's rounded percentages: replace with
   the 20-F note; (4) charts not built: wafer shipments, guidance vs actual, monthly revenue,

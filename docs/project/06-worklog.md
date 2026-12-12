@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: TSM 2025 year typed (`v0.6`)
+
+- Asked (Lue's Mac queries, via the coordinator): the 2025 20-F (filed 2026-04-16) is in
+  companyfacts with a single fact and no 2025 revenue, profit or cash flow, so 2025Q4 was
+  blank.
+- Done (decision 110): a `filed_quarters.yaml` report can be `form: 20-F`, a fiscal year
+  typed from the audited statements; 2025 typed from TSMC's 2025 consolidated statements
+  (diluted shares 25,930,557K from the unconsolidated statements' EPS note). Q4 2025 comes
+  out at TSMC's released NT$1,046,090,421K revenue and NT$19.50 EPS. Tests:
+  tests/test_tsm_quarters.py.
+- Checked: 295 tests, ruff clean; scratch build 23 quarters, 0 fails, 2025Q4 EPS filled.
+
 ## 2026-12-12: TSM first Mac run fixes (`v0.6`)
 
 - Asked (Lue, via the first `run / check / verify TSM` on the Mac): only 19 quarters; one
@@ -21,10 +33,7 @@ lives, what is left.
   are `quarter_sum` "FY or a quarter missing" (a year without its 20-F, or a metric with no
   quarters) and `restatement` (TSMC's later reports restating comparatives; the latest is
   used).
-- Not known: why the 2025 20-F year is missing. Lue to run, from the repo:
-  `uv run python` with a query of `facts` for TSM `Revenue` and
-  `CashFlowsFromUsedInOperatingActivities` from 2025 (not `frame = 'typed'`), and the
-  latest `filed` per form.
+- Not known then: why the 2025 20-F year was missing (answered in the next entry).
 - Checked: 293 tests, ruff clean; scratch build 23 quarters, 0 fails.
 
 ## 2026-12-12: dividends in the return math (`v0.6`)
