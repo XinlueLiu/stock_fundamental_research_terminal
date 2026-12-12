@@ -231,7 +231,8 @@ def report_markdown(ctx, results) -> tuple[str, str]:
     lines = [
         f"# {t} onboarding report ({dt.date.today().isoformat()})",
         "",
-        f"{cfg.name}, CIK {cfg.cik}, fiscal year ends {cfg.fiscal_year_end}, "
+        f"{cfg.name}, CIK {cfg.cik or 'none (not an SEC filer)'}, "
+        f"fiscal year ends {cfg.fiscal_year_end}, "
         f"history from FY{cfg.history_start_year}.",
         "",
         f"Checks: {passes} pass, {len(fails)} fail, {len(flags)} flag. Metrics: {with_values} of "

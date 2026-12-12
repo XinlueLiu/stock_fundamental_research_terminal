@@ -157,7 +157,7 @@ def survey(
     from terminal.sec.xbrl import parse_instance
 
     ctx = _ctx(ticker)
-    cik = ctx.company.config.cik
+    cik = _sec_cik(ctx)
     docs = [
         (
             r["filed"],
@@ -203,7 +203,7 @@ def textscan(
     from terminal.sec.filings import html_text
 
     ctx = _ctx(ticker)
-    cik = ctx.company.config.cik
+    cik = _sec_cik(ctx)
     rows = [
         (
             r["filed"],
@@ -230,6 +230,19 @@ def build(ticker: str):
         f"{ctx.ticker}: {r['quarters']} quarters, {r['rows']} values, "
         f"{r['manual_inputs']} manual inputs, {r['restatements']} restated facts logged."
     )
+
+
+def _sec_cik(ctx) -> str:
+    """The CIK of an SEC filer; a company with none (decision 120) has no archive to read."""
+    cik = ctx.company.config.cik
+    if cik is None:
+        typer.echo(
+            f"error: {ctx.ticker} is not an SEC filer (cik: null); its figures are typed in "
+            "filed_quarters.yaml",
+            err=True,
+        )
+        raise typer.Exit(2)
+    return cik
 
 
 def _require_build(ctx) -> None:

@@ -166,6 +166,18 @@ target.
   `comparative_of` entry for any prior-year figure a later report restated. The checks tie
   them to the 20-F years. See companies/TSM.
 
+## 3e. A company with nothing on EDGAR (decision 120)
+
+- company.yaml `cik: null`. The SEC steps (fetch, filings, archive, tie-out) are skipped;
+  `currency` and `fx_series` work as in 3d when the reports are not in US$.
+- Type every quarter in `filed_quarters.yaml` from the company's own reports: set
+  `form: QR` once for the file, and `form: AR` on each annual year (Q4 = the year less
+  nine months, as for TSMC). Give each report its source address.
+- Where the report prints no equity-to-owners total or splits debt into lines, type the
+  lines (`issued_capital`, `aoci`, `retained_earnings`, the four `debt_with(out)_recourse_*`)
+  and add them up with company.yaml `concept_sums`. See companies/CNSWF.
+- Prices: check Tiingo carries the US ticker before promising market figures.
+
 ## 4. Chart patterns (all in kpis.yaml, no code)
 
 | Question | Pattern |

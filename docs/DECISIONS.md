@@ -1023,3 +1023,21 @@ Each entry: the decision, why, and what would change it.
     line (±$4M a quarter, mostly the partner's share of the kept LTIP and SBC) is not taken.
     tests/test_isrg.py rebuilds each year's non-GAAP net income from the file. Filed to $0.1M,
     so `rounding_tolerances` default `unit_usd: 100000` (decision 119).
+120. **A company with nothing on EDGAR: `cik: null`, every figure typed (Constellation)**
+    (Claude, Dec 12 2026, adding CNSWF at Lue's ask; for Lue's review). Constellation
+    Software files on SEDAR+ only (TSX: CSU; the US ticker CNSWF trades over the counter),
+    so there is no companyfacts, filing index or archive. company.yaml `cik` may now be
+    null. `fetch`, `filings` and `archive` then make no SEC call and return zeros with a
+    note, `build` skips the archive loader, the filing tie-out is skipped (the typed file has
+    its own cross-foot test, as TSMC's), and `survey` / `textscan` say the company is not an
+    SEC filer. All figures come from filed_quarters.yaml (decision 110), typed from the
+    company's own quarterly reports (`form: QR`) and annual reports (`form: AR`, read like a
+    20-F year: it anchors the calendar). PERIODIC_FORMS and FOREIGN_ANNUAL_FORMS gained the
+    two forms. A file sets `form` once (per report where it differs). Seven typed figures
+    were added for lines that have no single ifrs-full total in such a report: capital
+    stock, AOCI and retained earnings (concept_sums makes `stockholders_equity`, where no
+    "attributable to owners" line is printed), and four debt lines (with and without
+    recourse to the parent, current and non-current; concept_sums makes short- and
+    long-term debt). The names of the debt lines are the company's own, not ifrs-full
+    elements. Companies with a CIK are unchanged. Tencent (HKEX) and Safran (Euronext) can
+    use the same path.

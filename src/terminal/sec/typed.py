@@ -53,6 +53,18 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "capex": ("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "money"),
     "dividends_paid": ("DividendsPaidClassifiedAsFinancingActivities", "money"),
     "treasury_purchase": ("PaymentsToAcquireOrRedeemEntitysShares", "money"),
+    # Equity lines, for a company that prints no "attributable to owners" total (Constellation;
+    # decision 120): company.yaml concept_sums adds them up for stockholders_equity.
+    "issued_capital": ("IssuedCapital", "money"),
+    "aoci": ("AccumulatedOtherComprehensiveIncome", "money"),
+    "retained_earnings": ("RetainedEarnings", "money"),
+    # Constellation's four printed debt lines (no ifrs-full element splits debt by recourse;
+    # these names stand in for the company's own lines, decision 120). concept_sums adds them
+    # up for short_term_debt and long_term_debt.
+    "debt_with_recourse_current": ("CurrentDebtWithRecourse", "money"),
+    "debt_without_recourse_current": ("CurrentDebtWithoutRecourse", "money"),
+    "debt_with_recourse_noncurrent": ("NoncurrentDebtWithRecourse", "money"),
+    "debt_without_recourse_noncurrent": ("NoncurrentDebtWithoutRecourse", "money"),
 }
 
 
@@ -84,8 +96,10 @@ def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list
         accession = str(r.get("accession") or f"{TYPED}:{ticker}:{r['period']}")
         filed = str(r["filed"])
         # An annual report's year (`form: 20-F`) is typed when companyfacts lacks it: TSMC's
-        # 2025 20-F (Apr 16 2026) reached companyfacts with no 2025 figures.
-        form = str(r.get("form", "6-K"))
+        # 2025 20-F (Apr 16 2026) reached companyfacts with no 2025 figures. A company with
+        # nothing on EDGAR sets `form` once for the file (`QR` quarters, `AR` years; decision
+        # 120) and per report where it differs.
+        form = str(r.get("form", doc.get("form", "6-K")))
         spans = {
             "instant": None,
             "three_months": _first_of_month(end, 2),

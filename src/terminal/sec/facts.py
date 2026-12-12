@@ -29,6 +29,10 @@ PERIODIC_FORMS = (
     "40-F/A",
     "6-K",
     "6-K/A",
+    # A company with nothing on EDGAR (decision 120): figures typed from its own audited
+    # annual report (AR) and quarterly report (QR), filed on SEDAR+ or an exchange.
+    "AR",
+    "QR",
 )
 
 

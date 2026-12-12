@@ -43,9 +43,11 @@ def identity(submissions: dict | None) -> dict:
     }
 
 
-def load_submissions(cache_dir: Path, cik: str) -> dict | None:
+def load_submissions(cache_dir: Path, cik: str | None) -> dict | None:
     from terminal.sec.filings import submissions_key
 
+    if cik is None:  # no SEC filer (decision 120)
+        return None
     p = cache_dir / submissions_key(cik)
     return json.loads(p.read_text()) if p.is_file() else None
 

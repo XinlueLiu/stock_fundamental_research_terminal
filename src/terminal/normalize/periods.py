@@ -13,7 +13,8 @@ from datetime import date, timedelta
 
 # A foreign private issuer's annual report: 20-F, or 40-F for a Canadian issuer under the
 # multijurisdictional system (decisions 109, 116). Its quarters are 6-Ks, usually without XBRL.
-FOREIGN_ANNUAL_FORMS = ("20-F", "40-F")
+# AR: the audited annual report of a company with nothing on EDGAR, typed (decision 120).
+FOREIGN_ANNUAL_FORMS = ("20-F", "40-F", "AR")
 
 BUCKETS = {3: (80, 100), 6: (172, 192), 9: (263, 284), 12: (350, 380)}
 

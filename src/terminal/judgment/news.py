@@ -32,7 +32,7 @@ def load_manual(company_dir: Path) -> list[NewsItem]:
 
 
 def headlines(
-    conn: sqlite3.Connection, ticker: str, cik: str, manual: list[NewsItem], limit: int = 60
+    conn: sqlite3.Connection, ticker: str, cik: str | None, manual: list[NewsItem], limit: int = 60
 ) -> list[dict]:
     out = []
     for r in conn.execute(

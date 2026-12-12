@@ -128,7 +128,10 @@ class Bases(BaseModel):
 class CompanyConfig(BaseModel):
     ticker: str
     name: str
-    cik: str
+    # None: no SEC filer at all (Constellation, on SEDAR+; decision 120). Every period then
+    # comes from filed_quarters.yaml, and the SEC steps (companyfacts, filing index, archive,
+    # tie-out) are skipped.
+    cik: str | None
     fiscal_year_end: str  # MM-DD, informational; periods are keyed by dates in the facts
     currency: str = "USD"  # the currency the filings report in (TWD for TSMC)
     taxonomy: str = "us-gaap"  # us-gaap | ifrs-full (a 20-F filer; decision 109)
@@ -179,6 +182,10 @@ class CompanyConfig(BaseModel):
         if self.adr_ratio is not None and self.adr_ratio <= 0:
             raise ValueError("adr_ratio must be positive")
         return self
+
+    @property
+    def sec_filer(self) -> bool:
+        return self.cik is not None
 
     @property
     def coverage_start_year(self) -> int:

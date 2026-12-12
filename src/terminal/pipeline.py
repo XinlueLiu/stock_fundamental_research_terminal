@@ -33,10 +33,15 @@ def open_context(paths: Paths, ticker: str) -> Context:
 
 
 def fetch(ctx: Context, refresh: bool = False, client: SecClient | None = None) -> dict:
-    client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
-    payload = fetch_companyfacts(client, ctx.company.config.cik, refresh=refresh)
-    counts = store_facts(ctx.conn, ctx.ticker, payload)
-    out = {**counts, "network_calls": client.network_calls, "cache_hits": client.cache_hits}
+    if not ctx.company.config.sec_filer:
+        # Nothing on EDGAR (decision 120): the facts are the typed ones `build` loads.
+        out = {"seen": 0, "new": 0, "total": 0, "network_calls": 0, "cache_hits": 0}
+        out["note"] = "no SEC filer: figures come from filed_quarters.yaml"
+    else:
+        client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
+        payload = fetch_companyfacts(client, ctx.company.config.cik, refresh=refresh)
+        counts = store_facts(ctx.conn, ctx.ticker, payload)
+        out = {**counts, "network_calls": client.network_calls, "cache_hits": client.cache_hits}
     if ctx.company.config.fx_series:
         out["fx"] = fx_rates(ctx, refresh=refresh)
     return out
@@ -65,13 +70,14 @@ def build(ctx: Context) -> dict:
     from terminal.sec.facts import store_archive_facts
 
     cfg = ctx.company.config
-    store_archive_facts(  # company-specific concepts in concept_overrides (decision 100)
-        ctx.conn,
-        ctx.ticker,
-        cfg.cik,
-        ctx.paths.sec_cache,
-        [c for cands in cfg.concept_overrides.values() for c in cands],
-    )
+    if cfg.sec_filer:
+        store_archive_facts(  # company-specific concepts in concept_overrides (decision 100)
+            ctx.conn,
+            ctx.ticker,
+            cfg.cik,
+            ctx.paths.sec_cache,
+            [c for cands in cfg.concept_overrides.values() for c in cands],
+        )
     from terminal.sec.typed import store_typed_facts
 
     store_typed_facts(  # quarters typed from reports without XBRL (TSMC; decision 110)
@@ -285,6 +291,10 @@ def technicals_view(ctx: Context, today: date | None = None) -> dict | None:
     )
 
 
+# What the SEC steps return for a company with nothing on EDGAR (decision 120).
+_NO_SEC = {"network_calls": 0, "cache_hits": 0, "note": "no SEC filer: skipped"}
+
+
 def filings(
     ctx: Context,
     refresh_index: bool = True,
@@ -299,6 +309,8 @@ def filings(
     from terminal.sec import filings as fl
     from terminal.sec import form4
 
+    if not ctx.company.config.sec_filer:
+        return {**_NO_SEC, "filings": 0, "form4_docs": 0, "insider_lines": 0, "headcount": None}
     client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
     cik = ctx.company.config.cik
     payload = fl.fetch_submissions(client, cik, refresh=refresh_index)
@@ -355,6 +367,14 @@ def archive(
     from terminal.sec import archive as ar
     from terminal.sec import filings as fl
 
+    if not ctx.company.config.sec_filer:
+        return {
+            **_NO_SEC,
+            **dict.fromkeys(("new_filings", "new_documents", "filings", "documents"), 0),
+            "megabytes": 0,
+            "kpis": 0,
+            "text_kpis": 0,
+        }
     client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
     cik = ctx.company.config.cik
     payload = fl.fetch_submissions(client, cik, refresh=refresh_index)
@@ -380,14 +400,16 @@ def verification(ctx: Context) -> dict:
 
     cik = ctx.company.config.cik
     splits = ctx.company.config.splits
-    tie = verify.filing_tieout(
-        ctx.conn,
-        ctx.paths.sec_cache,
-        ctx.ticker,
-        cik,
-        lambda d: split_factor(d, splits),
-        ctx.company.config.bases,
-    )
+    tie = []  # no SEC filer (decision 120): typed figures are tied out by their own tests
+    if ctx.company.config.sec_filer:
+        tie = verify.filing_tieout(
+            ctx.conn,
+            ctx.paths.sec_cache,
+            ctx.ticker,
+            cik,
+            lambda d: split_factor(d, splits),
+            ctx.company.config.bases,
+        )
     ident = verify.identities(ctx.conn, ctx.ticker)
     rows = []
     for doc in verify.load_crosschecks(ctx.paths.company_dir(ctx.ticker)):
