@@ -1,0 +1,44 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 by hand from SEC filings
+# (CIK 0001868275: Constellation Energy Corporation, fiscal year end 12-31, Nasdaq), read in
+# the cloud session where `terminal add` cannot reach SEC; edit by hand.
+# `terminal add CEG` leaves this file as it is (it never overwrites).
+ticker: CEG
+name: Constellation Energy Corporation
+cik: "0001868275"
+fiscal_year_end: "12-31"   # [filed] calendar fiscal years (Q3 2026 10-Q 0001868275-26-000119)
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, CEG Phases 1-4 + 3.5 write-up (Nov 4, 2026): Tier 2, conditional
+correlation_group: ai-capex-megacaps  # [L] the write-up counts CEG inside the AI-capex exposure (data-center buyers AMZN, META, MSFT, GOOGL); Lue to confirm the group name (05)
+coverage_start: 2023Q1     # adjusted operating EPS reconciles after tax only from 2023 (decision 146)
+history_start: 2023
+# CEG files in millions, so filed figures round to $1M (the default unit_usd tolerance).
+#
+# Constellation was spun off from Exelon on Feb 1, 2022 (its first 10-K is FY2021, carved
+# out). Starting in 2023 leaves the spin-off year out; Lue can extend to 2022 (05).
+
+# No stock splits in the history.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one.
+# None set yet: run `terminal onboard CEG` on the Mac and read what each metric used.
+# NetIncomeLoss is net income attributable to common shareholders (minority interests out).
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases:
+  # Calpine (gas and geothermal fleet): from Q1 2026 revenue, costs, debt and the share count
+  # are on a new base (diluted shares 313M in Q4 2025, 354M in Q1 2026; Calpine's gas made
+  # 38,387 of 108,674 GWh supplied in Q3 2026), so growth across the close is blank
+  # (decision 99).
+  acquisitions:
+    - id: calpine
+      label: "Calpine acquired"
+      closed: 2026-01-07
+      source: "[filed] Q4 2025 earnings release, 8-K 0001868275-26-000029 Ex. 99.1 (Feb 24, 2026), and the FY2025 10-K 0001868275-26-000032: the Calpine acquisition closed on January 7, 2026"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

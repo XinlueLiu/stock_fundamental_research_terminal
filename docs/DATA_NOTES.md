@@ -556,3 +556,21 @@ keeps a company's first-filed numbers in most places but not all; the difference
 - 2026Q1 restructuring and other charges ($4,070M) include the Mobileye goodwill impairment
   (Lue's report); the release shows no separate impairment line, and the minority holders'
   share is in the -$882M NCI line.
+
+## CEG (2026-12-12)
+
+- Spun off from Exelon on Feb 1, 2022; Calpine acquired Jan 7, 2026 (an acquisition break in
+  company.yaml). Diluted shares 313M in Q4 2025, 354-360M in 2026.
+- Adjusted operating EPS is printed from the 2024 releases (with 2023 prior-year columns);
+  the 2022-2023 releases reconcile only to adjusted EBITDA, pre-tax. Each reconciling line
+  is printed after tax with its tax effect in a second column. The decommissioning line's
+  tax column includes the trust funds' own taxes, so it can be larger than the item.
+- The Q4 2025 release prints the acquisition-cost line's tax as ($13) against an after-tax
+  add-back of $47M; entered as printed (only the after-tax figure is used).
+- Nuclear capacity factor in the releases leaves out Salem and South Texas Project;
+  nuclear generation includes them (at ownership). Generation by region is printed only
+  from the Q3 2026 release.
+- The releases print no free cash flow; "free cash flow before growth" is a guidance
+  measure on the slides. Operating cash flow is depressed by the receivables program, whose
+  collections (deferred purchase price) are investing cash.
+- CEG files in millions: the default $1M rounding tolerance applies.

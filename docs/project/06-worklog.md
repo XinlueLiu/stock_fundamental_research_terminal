@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: CEG added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the CEG Phases 1-4 fresh pass (Nov
+  4, 2026, before the Q3 print); the files are often out of date, so check prices and numbers.
+- Done: `companies/CEG/` (company, adjustments, scenarios, thesis, kpis, manual_kpis,
+  decisions, estimates) and tests/test_ceg.py. 118 one-offs from 15 quarterly
+  reconciliations 2023Q1-2026Q3 (decision 146); the write-up's five paths at 22x, base FY2026
+  owner EPS $11.77; seven Operations charts.
+- Checked: every quarter's GAAP + items = adjusted operating earnings (to the dollar);
+  FY2023-FY2024 against the twelve-month columns; the Q3 2026 print (adjusted $5.06, guide
+  raised to $12.50-12.80, no 2027 guidance until February); the Calpine close (Jan 7, 2026);
+  the segment members in the Q3 2026 10-Q schema; the Dec 11 close $225.93 (a news report).
+- Not checked: `terminal run / check / verify CEG` (no SEC access here); consensus, the
+  dividend and the stock-pay figure (as in the write-up).
+- Left (05): the Mac run and Lue's choices.
+
 ## 2026-12-12: ROAD run fixes (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, pasting the Mac run): 4 fails and a backlog pattern that matched 2 of 9

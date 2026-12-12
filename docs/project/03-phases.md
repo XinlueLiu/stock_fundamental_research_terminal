@@ -368,4 +368,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   at today's price; the report used 13.6x at HK$418.40). Tripwire T4 (net cash) has fired:
   3Q 2026 net debt RMB13.7B. Not yet run: `terminal run / check TCEHY` on Lue's Mac;
   Operations charts wait for Lue's OK (05).
-
+- **CEG (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code: company.yaml (tier 2, from
+  2023, Calpine as an acquisition break), 118 one-offs 2023Q1-2026Q3, every line of
+  Constellation's adjusted operating earnings reconciliation (decision 146; each quarter
+  ties to the dollar), the write-up's five paths at 22x from the Dec 11 close $225.93 (base
+  FY2026 owner EPS $11.77 on the raised guide), seven Operations charts (adjusted EPS,
+  nuclear generation and capacity factor, margin by region, capex, free cash flow, shares).
+  Not run yet (05).

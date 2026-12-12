@@ -669,6 +669,36 @@ Lue reopens them:
      against Tiingo after `terminal run INTC`. The report's own run used $59.66 (Nov 23).
   5. **Not done**: Qualtrim readings; Lue's position and sizing stay out of the public
      repository.
+- **CEG** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written before the
+  Q3 print; nothing run yet; decision 146):
+  1. **Run on Lue's Mac**: `terminal run CEG`, `onboard`, `check`, `verify` (no crosscheck
+     file yet). `terminal survey CEG --match Constellation` to confirm the segment axis, the
+     line item (revenue net of purchased power and fuel) and the members before 2026.
+  2. **Owner EPS check**: owner net income should equal adjusted operating earnings in every
+     quarter (it does in the files). owner_eps_full adds tagged intangible amortization on
+     top, which Constellation's adjusted EPS does not; from 2026 it may also include the
+     Calpine commodity-contract amortization already excluded as an item. Compare the tag
+     with the release line after the run.
+  3. **Lue's choices** (each with a suggestion):
+     - History from 2023 (2022 has no after-tax reconciliation). Suggest keeping 2023; 2022
+       would need the tax effects estimated.
+     - The write-up deducts stock pay again (owner EPS $0.88 lower in 2026); the base here
+       follows it ($11.77, or $12.65 without). Suggest dropping the second deduction, as for
+       the other companies (decision 100).
+     - Decommissioning trust and pension non-service lines are excluded, as Constellation
+       does. Suggest keeping that.
+     - Correlation group `ai-capex-megacaps` is a name made up for the write-up's ~20%
+       AI-capex bucket (AMZN, META, MSFT, GOOGL, BN, BAM). Suggest one name for all of them.
+     - Base FY2026 owner EPS moved from the write-up's $11.31 to $11.77 for the raised
+       guide ($12.50-12.80); the FY2031 paths are as written. Suggest re-running Phase 3
+       after the 2027-28 guidance (Feb 2027), as the write-up says.
+     - Entry bands and T11 (2027 midpoint below ~$13.00) wait for February; the Dec 11 close
+       $225.93 is inside the Start band (<= ~$238).
+  4. **Price**: $225.93 is the Dec 11 close from a GuruFocus article; check against Tiingo
+     after `terminal run CEG`.
+  5. **Not done**: Qualtrim readings; text patterns for the release (generation and capacity
+     factor are typed from the tables); thesis tripwires T1-T10 (in Lue's earlier phase
+     documents). Lue's position and sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

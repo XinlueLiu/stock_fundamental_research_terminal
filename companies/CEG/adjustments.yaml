@@ -1,0 +1,1468 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on net income (charge negative, gain positive); clean = reported -
+# effect.
+#
+# Which items (decision 146): every line Constellation takes out of GAAP net income to reach
+# adjusted (non-GAAP) operating earnings, in every quarter, so that owner net income equals
+# the company's adjusted operating earnings, as for ISRG and INTC (decisions 120 and 126).
+# That is the write-up's starting point (Lue, CEG Phases 1-4 + 3.5, Nov 4, 2026: owner EPS =
+# adjusted operating EPS less after-tax stock pay). Stock pay is not deducted again here
+# (decision 100; the write-up deducts it, 05).
+#
+# The lines: mark-to-market on economic hedges and other fair value adjustments (the largest,
+# both signs, every quarter); nuclear decommissioning trust fund and obligation activity;
+# pension and OPEB non-service costs; plant retirements and divestitures; Exelon separation
+# and ERP costs (2023-2024); environmental and legal matters; acquisition costs (Calpine from
+# 2025) and, from the Calpine close (Jan 7, 2026), Calpine merger and integration costs and
+# the amortization of Calpine's acquired commodity contracts; asset impairments; income
+# tax-related adjustments; and the minority holders' share of the lines above.
+#
+# Amounts ($ millions): after tax as printed in each release's reconciliation of GAAP net
+# income to adjusted operating earnings (three months). Each quarter ties exactly: GAAP + the
+# add-backs = adjusted (tests/test_ceg.py). Pre-tax [derived] = the after-tax amount plus the
+# tax column, taken as offsetting the item; it is not used (net income items take the
+# after-tax amount), and for the decommissioning line it is not a true pre-tax figure (the
+# trust funds' own taxes sit in that column). Tax-only and minority lines carry no pre-tax
+# amount.
+#
+# Years (decision 146): from 2023. Constellation published adjusted operating EPS only from
+# 2024 (2023 comes from the prior-year columns of the 2024 releases). The 2022 releases
+# reconcile only to adjusted EBITDA, pre-tax, with no tax effects, so 2022 has no after-tax
+# items to enter (05).
+
+- id: ceg-2023q1-fv
+  period: 2023Q1
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: -303
+  amount_after_tax_musd: -227
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $227M, tax column $76M, +$0.69 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-plant
+  period: 2023Q1
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: 25
+  amount_after_tax_musd: 19
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$19M, tax column $6M, -$0.06 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-decom
+  period: 2023Q1
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 191
+  amount_after_tax_musd: 74
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$74M, tax column $117M, -$0.23 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-pension
+  period: 2023Q1
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: 13
+  amount_after_tax_musd: 10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$10M, tax column $3M, -$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-separation
+  period: 2023Q1
+  item: "Separation costs (spin-off from Exelon)"
+  label: Exelon separation costs
+  amount_pretax_musd: -31
+  amount_after_tax_musd: -23
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $23M, tax column $8M, +$0.07 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-erp
+  period: 2023Q1
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $2M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-env
+  period: 2023Q1
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -16
+  amount_after_tax_musd: -12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $12M, tax column $4M, +$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q1-nci
+  period: 2023Q1
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (prior-year column of the Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$1M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2023q2-fv
+  period: 2023Q2
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 428
+  amount_after_tax_musd: 320
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$320M, tax column $108M, -$0.99 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-plant
+  period: 2023Q2
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-decom
+  period: 2023Q2
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 67
+  amount_after_tax_musd: 3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$3M, tax column $64M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-pension
+  period: 2023Q2
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: 13
+  amount_after_tax_musd: 10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$10M, tax column $3M, -$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-separation
+  period: 2023Q2
+  item: "Separation costs (spin-off from Exelon)"
+  label: Exelon separation costs
+  amount_pretax_musd: -36
+  amount_after_tax_musd: -27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $27M, tax column $9M, +$0.08 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-erp
+  period: 2023Q2
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $7M, tax column $2M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-env
+  period: 2023Q2
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q2-nci
+  period: 2023Q2
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (prior-year column of the Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$1M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2023q3-fv
+  period: 2023Q3
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 211
+  amount_after_tax_musd: 158
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$158M, tax column $53M, -$0.49 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-plant
+  period: 2023Q3
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-decom
+  period: 2023Q3
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: -124
+  amount_after_tax_musd: -76
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $76M, tax column $48M, +$0.24 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-pension
+  period: 2023Q3
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: 13
+  amount_after_tax_musd: 10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$10M, tax column $3M, -$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-separation
+  period: 2023Q3
+  item: "Separation costs (spin-off from Exelon)"
+  label: Exelon separation costs
+  amount_pretax_musd: -23
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $17M, tax column $6M, +$0.05 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-erp
+  period: 2023Q3
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $4M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-env
+  period: 2023Q3
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-acq
+  period: 2023Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M, tax column $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-impair
+  period: 2023Q3
+  item: "Asset impairments"
+  label: Asset impairments
+  amount_pretax_musd: -71
+  amount_after_tax_musd: -62
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $62M, tax column $9M, +$0.19 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q3-taxonly
+  period: 2023Q3
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$9M, -$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2023q3-nci
+  period: 2023Q3
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 36
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (prior-year column of the Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$36M, -$0.11 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2023q4-fv
+  period: 2023Q4
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: -1012
+  amount_after_tax_musd: -758
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $758M, tax column $254M, +$2.36 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-plant
+  period: 2023Q4
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-decom
+  period: 2023Q4
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 387
+  amount_after_tax_musd: 181
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$181M, tax column $206M, -$0.56 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-pension
+  period: 2023Q4
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: 13
+  amount_after_tax_musd: 10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$10M, tax column $3M, -$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-separation
+  period: 2023Q4
+  item: "Separation costs (spin-off from Exelon)"
+  label: Exelon separation costs
+  amount_pretax_musd: 7
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$5M, tax column $2M, -$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-erp
+  period: 2023Q4
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $4M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-env
+  period: 2023Q4
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $11M, tax column $4M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-acq
+  period: 2023Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $6M, tax column $2M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2023q4-nci
+  period: 2023Q4
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (prior-year column of the Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$1M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q1-fv
+  period: 2024Q1
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 227
+  amount_after_tax_musd: 170
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$170M, tax column $57M, -$0.53 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q1-plant
+  period: 2024Q1
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -16
+  amount_after_tax_musd: -12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $12M, tax column $4M, +$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q1-decom
+  period: 2024Q1
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 206
+  amount_after_tax_musd: 67
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$67M, tax column $139M, -$0.21 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q1-pension
+  period: 2024Q1
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $2M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q1-separation
+  period: 2024Q1
+  item: "Separation costs (spin-off from Exelon)"
+  label: Exelon separation costs
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $5M, tax column $2M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q1-erp
+  period: 2024Q1
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back $4M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q1-taxonly
+  period: 2024Q1
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 88
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$88M, -$0.28 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q1-nci
+  period: 2024Q1
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000023 (Q1 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$2M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q2-fv
+  period: 2024Q2
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 541
+  amount_after_tax_musd: 405
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$405M, tax column $136M, -$1.28 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-plant
+  period: 2024Q2
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -35
+  amount_after_tax_musd: -26
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $26M, tax column $9M, +$0.08 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-decom
+  period: 2024Q2
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: -39
+  amount_after_tax_musd: -36
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $36M, tax column $3M, +$0.11 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-pension
+  period: 2024Q2
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-separation
+  period: 2024Q2
+  item: "Separation costs (spin-off from Exelon)"
+  label: Exelon separation costs
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $4M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-erp
+  period: 2024Q2
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $2M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-env
+  period: 2024Q2
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -73
+  amount_after_tax_musd: -55
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back $55M, tax column $18M, +$0.17 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q2-nci
+  period: 2024Q2
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000051 (Q2 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$2M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q3-fv
+  period: 2024Q3
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 282
+  amount_after_tax_musd: 210
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$210M, tax column $72M, -$0.67 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q3-plant
+  period: 2024Q3
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -40
+  amount_after_tax_musd: -30
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $30M, tax column $10M, +$0.10 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q3-decom
+  period: 2024Q3
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 402
+  amount_after_tax_musd: 195
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$195M, tax column $207M, -$0.62 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q3-pension
+  period: 2024Q3
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: 3
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$2M, tax column $1M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q3-erp
+  period: 2024Q3
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q3-env
+  period: 2024Q3
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $5M, tax column $2M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q3-taxonly
+  period: 2024Q3
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back $33M, +$0.11 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q3-nci
+  period: 2024Q3
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-24-000066 (Q3 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$2M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q4-fv
+  period: 2024Q4
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 323
+  amount_after_tax_musd: 241
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$241M, tax column $82M, -$0.77 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-plant
+  period: 2024Q4
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: 54
+  amount_after_tax_musd: 40
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$40M, tax column $14M, -$0.13 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-decom
+  period: 2024Q4
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: -276
+  amount_after_tax_musd: -177
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $177M, tax column $99M, +$0.56 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-pension
+  period: 2024Q4
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $4M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-erp
+  period: 2024Q4
+  item: "ERP system implementation costs"
+  label: ERP implementation
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-env
+  period: 2024Q4
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $5M, tax column $2M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-taxonly
+  period: 2024Q4
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $3M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2024q4-acq
+  period: 2024Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back $6M, tax column $2M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2024q4-nci
+  period: 2024Q4
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000020 (Q4 2024 release), adjusted operating earnings reconciliation: after-tax add-back -$2M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2025q1-fv
+  period: 2025Q1
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: -674
+  amount_after_tax_musd: -505
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000040 (Q1 2025 release), adjusted operating earnings reconciliation: after-tax add-back $505M, tax column $169M, +$1.61 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q1-plant
+  period: 2025Q1
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000040 (Q1 2025 release), adjusted operating earnings reconciliation: after-tax add-back $11M, tax column $4M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q1-decom
+  period: 2025Q1
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: -50
+  amount_after_tax_musd: -19
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000040 (Q1 2025 release), adjusted operating earnings reconciliation: after-tax add-back $19M, tax column $31M, +$0.06 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q1-pension
+  period: 2025Q1
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000040 (Q1 2025 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q1-acq
+  period: 2025Q1
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000040 (Q1 2025 release), adjusted operating earnings reconciliation: after-tax add-back $13M, tax column $4M, +$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q1-nci
+  period: 2025Q1
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000040 (Q1 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$2M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2025q2-fv
+  period: 2025Q2
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 158
+  amount_after_tax_musd: 121
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000070 (Q2 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$121M, tax column $37M, -$0.38 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q2-plant
+  period: 2025Q2
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000070 (Q2 2025 release), adjusted operating earnings reconciliation: after-tax add-back $7M, tax column $2M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q2-decom
+  period: 2025Q2
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 352
+  amount_after_tax_musd: 144
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000070 (Q2 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$144M, tax column $208M, -$0.46 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q2-pension
+  period: 2025Q2
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000070 (Q2 2025 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q2-acq
+  period: 2025Q2
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000070 (Q2 2025 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-fv
+  period: 2025Q3
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: -126
+  amount_after_tax_musd: -94
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back $94M, tax column $32M, +$0.30 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-plant
+  period: 2025Q3
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: 7
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$5M, tax column $2M, -$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-decom
+  period: 2025Q3
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 304
+  amount_after_tax_musd: 117
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$117M, tax column $187M, -$0.37 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-pension
+  period: 2025Q3
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-acq
+  period: 2025Q3
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -38
+  amount_after_tax_musd: -28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back $28M, tax column $10M, +$0.09 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-env
+  period: 2025Q3
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q3-taxonly
+  period: 2025Q3
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back $13M, +$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2025q3-nci
+  period: 2025Q3
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-25-000089 (Q3 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$1M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2025q4-fv
+  period: 2025Q4
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: -311
+  amount_after_tax_musd: -231
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back $231M, tax column $80M, +$0.74 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q4-plant
+  period: 2025Q4
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back $2M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q4-decom
+  period: 2025Q4
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 122
+  amount_after_tax_musd: 13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$13M, tax column $109M, -$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q4-pension
+  period: 2025Q4
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back $11M, tax column $4M, +$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q4-acq
+  period: 2025Q4
+  item: "Acquisition-related costs"
+  label: Acquisition costs
+  amount_pretax_musd: -60
+  amount_after_tax_musd: -47
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back $47M, tax column $13M, +$0.15 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q4-env
+  period: 2025Q4
+  item: "Change in environmental liabilities"
+  label: Environmental liabilities
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back $3M, tax column $1M, +$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2025q4-taxonly
+  period: 2025Q4
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back $9M, +$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2025q4-nci
+  period: 2025Q4
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000029 (Q4 2025 release), adjusted operating earnings reconciliation: after-tax add-back -$3M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2026q1-fv
+  period: 2026Q1
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 968
+  amount_after_tax_musd: 721
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$721M, tax column $247M, -$2.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q1-decom
+  period: 2026Q1
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 253
+  amount_after_tax_musd: 174
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$174M, tax column $79M, -$0.49 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q1-contracts
+  period: 2026Q1
+  item: "Amortization of acquired commodity contracts (Calpine)"
+  label: Acquired commodity contract amortization
+  amount_pretax_musd: -207
+  amount_after_tax_musd: -154
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back $154M, tax column $53M, +$0.44 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q1-calpine
+  period: 2026Q1
+  item: "Calpine merger and integration costs"
+  label: Calpine merger and integration
+  amount_pretax_musd: -141
+  amount_after_tax_musd: -119
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back $119M, tax column $22M, +$0.34 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q1-pension
+  period: 2026Q1
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -20
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back $20M, tax column $7M, +$0.06 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q1-taxonly
+  period: 2026Q1
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$13M, -$0.04 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2026q1-nci
+  period: 2026Q1
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000063 (Q1 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$3M, -$0.01 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2026q2-fv
+  period: 2026Q2
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: -456
+  amount_after_tax_musd: -340
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000097 (Q2 2026 release), adjusted operating earnings reconciliation: after-tax add-back $340M, tax column $116M, +$0.94 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q2-decom
+  period: 2026Q2
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: 519
+  amount_after_tax_musd: 221
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000097 (Q2 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$221M, tax column $298M, -$0.61 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q2-contracts
+  period: 2026Q2
+  item: "Amortization of acquired commodity contracts (Calpine)"
+  label: Acquired commodity contract amortization
+  amount_pretax_musd: -200
+  amount_after_tax_musd: -149
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000097 (Q2 2026 release), adjusted operating earnings reconciliation: after-tax add-back $149M, tax column $51M, +$0.41 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q2-calpine
+  period: 2026Q2
+  item: "Calpine merger and integration costs"
+  label: Calpine merger and integration
+  amount_pretax_musd: -101
+  amount_after_tax_musd: -84
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000097 (Q2 2026 release), adjusted operating earnings reconciliation: after-tax add-back $84M, tax column $17M, +$0.23 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q2-pension
+  period: 2026Q2
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -20
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000097 (Q2 2026 release), adjusted operating earnings reconciliation: after-tax add-back $20M, tax column $7M, +$0.06 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q2-legal_env
+  period: 2026Q2
+  item: "Legal and environmental matters"
+  label: Legal and environmental
+  amount_pretax_musd: -47
+  amount_after_tax_musd: -35
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000097 (Q2 2026 release), adjusted operating earnings reconciliation: after-tax add-back $35M, tax column $12M, +$0.10 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-fv
+  period: 2026Q3
+  item: "Unrealized gains and losses on economic hedging activities and other fair value adjustments"
+  label: Hedge and fair value marks
+  amount_pretax_musd: 171
+  amount_after_tax_musd: 127
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$127M, tax column $44M, -$0.36 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-decom
+  period: 2026Q3
+  item: "Nuclear decommissioning trust fund and decommissioning obligation activity"
+  label: Decommissioning trust and obligation
+  amount_pretax_musd: -79
+  amount_after_tax_musd: -56
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back $56M, tax column $23M, +$0.16 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-contracts
+  period: 2026Q3
+  item: "Amortization of acquired commodity contracts (Calpine)"
+  label: Acquired commodity contract amortization
+  amount_pretax_musd: -52
+  amount_after_tax_musd: -39
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back $39M, tax column $13M, +$0.11 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-calpine
+  period: 2026Q3
+  item: "Calpine merger and integration costs"
+  label: Calpine merger and integration
+  amount_pretax_musd: -103
+  amount_after_tax_musd: -73
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back $73M, tax column $30M, +$0.20 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-plant
+  period: 2026Q3
+  item: "Plant retirements and divestitures"
+  label: Plant retirements and divestitures
+  amount_pretax_musd: 12
+  amount_after_tax_musd: 9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$9M, tax column $3M, -$0.03 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-pension
+  period: 2026Q3
+  item: "Pension and OPEB non-service costs and credits"
+  label: Pension and OPEB non-service
+  amount_pretax_musd: -33
+  amount_after_tax_musd: -25
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back $25M, tax column $8M, +$0.07 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-legal_env
+  period: 2026Q3
+  item: "Legal and environmental matters"
+  label: Legal and environmental
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back $9M, tax column $3M, +$0.02 a share"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: ceg-2026q3-taxonly
+  period: 2026Q3
+  item: "Income tax-related adjustments"
+  label: Income tax adjustments
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 108
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$108M, -$0.30 a share"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"
+
+- id: ceg-2026q3-nci
+  period: 2026Q3
+  item: "Noncontrolling interests' share of the items above"
+  label: Minority holders' share
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001868275-26-000116 (Q3 2026 release), adjusted operating earnings reconciliation: after-tax add-back -$1M"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "tax-only or minority line: no pre-tax amount"

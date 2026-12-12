@@ -1,0 +1,137 @@
+# Operating metrics for Constellation, from its 10-Q / 10-K XBRL and the tables of its
+# earnings releases (manual_kpis.yaml). Fields as in docs/examples/kpis.yaml.
+#
+# The Operations charts for CEG, built with the company (Lue, Dec 12, 2026: "also build these
+# companies"). Written in the cloud, where the archive cannot be fetched, so nothing here has
+# been run yet. Read in the filings (Dec 12):
+# - Segments: the Q3 2026 10-Q's taxonomy (ceg-20260930.xsd, 0001868275-26-000119) defines
+#   ceg:ConstellationMidAtlanticMember, ceg:ConstellationMidwestMember,
+#   ceg:ConstellationNewYorkMember, ceg:ConstellationERCOTMember,
+#   ceg:ConstellationOtherRegionsMember and ceg:ConstellationCalpineMember, and the custom
+#   concept ceg:RevenuesNetOfPurchasedPowerAndFuelExpense ("revenue net of purchased power
+#   and fuel expense", RNF, the measure Constellation reports its regions on). The axis
+#   (us-gaap:StatementBusinessSegmentsAxis) and the use of RNF as the segment line item are
+#   assumed, not checked against the facts: run `uv run terminal survey CEG --match
+#   Constellation` and correct them. Regions before 2026 may use other member names.
+# - Adjusted operating EPS, nuclear generation and capacity factor: release tables only
+#   (manual_kpis.yaml, Q1 2023 to Q3 2026). The release text was not read for patterns, so
+#   there are no text metrics yet (05).
+# - Nuclear generation by region is printed only from the Q3 2026 release (Q3 2026: Mid-
+#   Atlantic 13,659, Midwest 24,333, New York 6,177, ERCOT 2,508 GWh; Calpine gas 38,387 of
+#   108,674 GWh supplied); not charted.
+# - Free cash flow before growth (Constellation's own measure, the write-up's $4.2B) is a
+#   guidance figure on the earnings slides, not in the release or the filings; the FCF chart
+#   uses operating cash flow less capex as filed.
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  mid_atlantic_rnf:
+    concepts: &rnf ["ceg:RevenuesNetOfPurchasedPowerAndFuelExpense"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "ceg:ConstellationMidAtlanticMember"}
+  midwest_rnf:
+    concepts: *rnf
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "ceg:ConstellationMidwestMember"}
+  new_york_rnf:
+    concepts: *rnf
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "ceg:ConstellationNewYorkMember"}
+  ercot_rnf:
+    concepts: *rnf
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "ceg:ConstellationERCOTMember"}
+  other_regions_rnf:
+    concepts: *rnf
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "ceg:ConstellationOtherRegionsMember"}
+  calpine_rnf:
+    concepts: *rnf
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "ceg:ConstellationCalpineMember"}
+
+derived: {}
+
+text_metrics: []
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: adj_eps
+    title: Adjusted operating EPS
+    sub: "Adjusted operating EPS as Constellation prints it (bars), GAAP diluted EPS (line) and owner EPS (dots)."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: manual:adj_op_eps, name: Adjusted operating EPS, kind: bar, color: accent}
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: line, color: grey}
+      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: dots, color: teal}
+    explain:
+      text: "The earnings measure that matters here. GAAP EPS swings with the marks on hedges and the nuclear decommissioning trust funds (Q4 2023: -$0.11 GAAP, $1.74 adjusted). 2026 guidance is $12.50-12.80 (nine months $10.35); 2027-28 guidance comes with the Q4 results in February 2027. The write-up's tripwire T11: a 2027 midpoint below about $13.00."
+      how: ["Adjusted operating EPS from each release's reconciliation (manual_kpis.yaml).", "Owner EPS = owner net income / diluted shares; owner net income = net income without the items in adjustments.yaml, which is Constellation's adjusted operating earnings (decision 146), so the dots should sit on the bars."]
+  - id: nuclear_generation
+    title: Nuclear generation
+    sub: "Nuclear generation at ownership per quarter, GWh, including the co-owned Salem and South Texas Project units."
+    y: {div: 1000, suffix: " TWh", decimals: 1}
+    traces:
+      - {series: manual:nuclear_gwh, name: Nuclear generation, kind: bar, color: accent}
+    explain:
+      text: "The output the data-center contracts sell. Flat at about 45 TWh a quarter since 2023 (refueling outages make the spring and autumn quarters lower); uprates (about 1,080 MW for over $7B, per the write-up) and the Crane restart are what would lift it."
+      how: ["From the operating table of each release (manual_kpis.yaml)."]
+  - id: capacity_factor
+    title: Nuclear capacity factor
+    sub: "Fleet capacity factor at ownership, excluding Salem and South Texas Project, as printed."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:nuclear_cf, name: Capacity factor, kind: line, color: accent}
+    explain:
+      text: "How much of the time the reactors run at full power: 92-97% in every quarter since 2023 (Q3 2026: 97.2%). Lower quarters carry more refueling outages."
+      how: ["From the operating table of each release (manual_kpis.yaml)."]
+  - id: segment_rnf
+    title: Margin by region
+    sub: "Revenue net of purchased power and fuel by region, as filed (stacked)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:mid_atlantic_rnf, name: Mid-Atlantic, kind: bar, color: accent}
+      - {series: kpi:midwest_rnf, name: Midwest, kind: bar, color: teal}
+      - {series: kpi:new_york_rnf, name: New York, kind: bar, color: violet}
+      - {series: kpi:ercot_rnf, name: ERCOT, kind: bar, color: orange}
+      - {series: kpi:other_regions_rnf, name: Other regions, kind: bar, color: grey}
+      - {series: kpi:calpine_rnf, name: Calpine, kind: bar, color: red}
+    explain:
+      text: "Where the margin is earned. The nuclear contracts with Google, Amazon, Meta and Microsoft are in PJM and MISO (Mid-Atlantic and Midwest). Calpine (from 2026) made Texas a core region, where the CyrusOne data-center sites at Freestone and Thad Hill sit: the write-up's tripwire T13 is a Texas moratorium covering them."
+      how: ["Segment revenue net of purchased power and fuel expense from the 10-Q / 10-K segment note (concept and axis to confirm with `terminal survey CEG`).", "A region with no facts is left off the chart."]
+  - id: capex
+    title: Capital spending
+    sub: "Capital expenditures (bars), depreciation (line) and cash from operations (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:capex, name: Capex, kind: bar, color: accent}
+      - {series: core:depreciation, name: Depreciation, kind: line, color: grey}
+      - {series: core:operating_cash_flow, name: Cash from operations, kind: line, color: teal}
+    explain:
+      text: "Capex includes nuclear fuel and the growth projects (uprates, the Crane restart). Cash from operations swings with collateral posted on hedges and with the receivables sale program: collections on the deferred purchase price are investing cash, so operating cash flow reads low (the write-up's 'DPP reclassification', Q2 2026)."
+      how: ["Capex and cash from operations as filed in the cash flow statement (XBRL)."]
+  - id: fcf
+    title: Free cash flow
+    sub: "Cash from operations less capex, as filed, per quarter."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
+    explain:
+      text: "Not Constellation's free cash flow before growth: that measure adds back growth capex and collateral, and adds the receivables-program collections, which the filed cash flow statement puts in investing. The write-up uses FCF before growth of about $4.2B less $0.43B of stock pay for its yield spread; this chart can be well below that."
+      how: ["Free cash flow = operating cash flow - capex, both as filed."]
+  - id: shares
+    title: Diluted shares
+    sub: "Weighted-average diluted shares per quarter."
+    y: {div: 1.0e+6, suffix: "M", decimals: 0}
+    traces:
+      - {series: core:diluted_shares, name: Diluted shares, kind: bar, color: grey}
+    explain:
+      text: "Buybacks took the count from 328M (Q1 2023) to 313M (Q4 2025); the shares issued for Calpine lift it to 354-360M in 2026."
+      how: ["Weighted-average diluted shares as filed."]
+
+glossary: {}

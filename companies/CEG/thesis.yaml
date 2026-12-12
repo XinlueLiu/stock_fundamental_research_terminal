@@ -1,0 +1,20 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. Lue's position and
+# sizing are kept out of this public repository.
+# The write-up (Nov 4, 2026) holds CEG at "close, not quite": no capital before the 2027
+# outlook (now due with the Q4 2026 results, Feb 2027). Entry bands, which expire at that
+# print: Start <= ~$238 (consensus path, 22x), Build <= ~$210, Deep value <= ~$195. The Dec 11
+# close $225.93 is inside the Start band. Its new tripwires, to enter as rules if it is
+# bought (T1-T10 are in the earlier phase documents, not in this repository):
+#   T11 2027 guidance midpoint below ~$13.00, or management walks back the 2028 earnings
+#       bridge (adjusted EPS chart; due Feb 2027)
+#   T12 a signed data-center contract delayed, renegotiated or cancelled citing policy (an
+#       event, any region)
+#   T13 Texas enacts a moratorium covering the existing CyrusOne sites at Freestone (380 MW +
+#       380 MW option) or Thad Hill (400 MW) (an event)
+# Dated checkpoints: Dec 10, 2026 ERCOT data-center audit; Dec 15, 2026 PJM 2029/30 capacity
+# auction; Jan 2027 Texas legislature; early 2027 FERC backstop and co-location orders;
+# Feb 2027 Q4 results with 2027-28 guidance; May-Jun 2027 Illinois ZEC/CMC support ends and
+# the Meta-Clinton contract starts.
+premises: []
+debates: []
+tripwires: []

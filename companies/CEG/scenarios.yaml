@@ -1,0 +1,87 @@
+# Phase 4 valuation inputs (judgment), from Lue's CEG Phases 1-4 fresh pass (Nov 4, 2026, at
+# $245.72, written before the Q3 2026 print). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS (the write-up's): adjusted operating EPS (the items in adjustments.yaml out) less
+# after-tax stock pay (~$0.88 a share in 2026, growing ~5% a year). The terminal never
+# deducts stock pay again, since GAAP and adjusted EPS already carry it as a cost (decision
+# 100), so its owner EPS reads higher than the write-up's by that line (05).
+#
+# Checked Dec 12 against the Q3 2026 print (8-K Ex. 99.1 0001868275-26-000116, Nov 9, 2026;
+# 10-Q 0001868275-26-000119), which came after the write-up:
+# - Q3 adjusted operating EPS $5.06 (GAAP $5.19); nine months adjusted $10.35 ($2.74 + $2.55
+#   + $5.06) [filed]. Diluted shares 354M in Q3.
+# - 2026 guidance narrowed and raised to $12.50-12.80 (from $11.50-12.50 in August), above
+#   the write-up's consensus $12.19. Midpoint $12.65 [filed].
+# - No 2027 guidance yet: 2027-28 guidance is expected with the Q4 2026 results (Feb 2027),
+#   so the write-up's decision point ("Q3 call / 2027 outlook") and T11 move to February.
+# - Price: $225.93 at the Dec 11 close, below the write-up's Start band (<= ~$238).
+# Not rechecked (licensed or not filed): consensus EPS 2026-28 ($12.19 / $13.25 / $16.70),
+# the dividend rate, the stock-pay figure.
+#
+# Base year: FY2026, not yet reported (Q4 comes in February 2027). Base owner EPS on the
+# write-up's definition, updated for the raised guide: $12.65 - $0.88 = $11.77 (the
+# write-up had $11.31 on consensus $12.19). Without the second stock-pay deduction: $12.65.
+#
+# FY2031 owner EPS per path are the write-up's, entered as written [L] (decision 94: not
+# re-solved, not moved for the raised 2026 guide). Exit: 22x base (the Oct 28 amendment for a
+# history under ten years), 18x, 20x and 25x as sensitivities. No probabilities: the
+# write-up weights none of its paths.
+#
+# Dividends: the terminal pays a fixed share of each year's owner EPS. $1.71 / $11.77 =
+# 14.5% [derived]; the write-up grows the $1.71 by 10% a year, slightly slower than its base
+# path's owner EPS (13.3% a year), so the terminal's dividends read slightly higher.
+as_of: 2026-12-11
+entry_price: 225.93           # [cf] Dec 11 close as reported in a GuruFocus article dated Dec 11, 2026 16:32 ("shares fell 3.1% to $225.93"), read Dec 12; check against the Tiingo close in terminal.db after `terminal run CEG`. The write-up used $245.72 (Nov 4).
+treasury_10y: null            # null -> FRED DGS10 on as_of (the write-up used ~5.0-5.2%)
+base_year: 2026               # five years, FY26 -> FY31 (calendar years)
+horizon_years: 5
+base:
+  owner_eps: 11.77            # [L/derived] 2026 guide midpoint $12.65 [filed, Q3 2026 release] less the write-up's after-tax stock pay $0.88 [L]; replace with the filed FY2026 figure after the Q4 release
+  dividend_payout: 0.145      # [derived] $1.71 annual dividend (write-up [L], not rechecked) / $11.77
+  source: "[L] CEG Phases 1-4 fresh pass, Nov 4, 2026: owner EPS = adjusted EPS - after-tax SBC (~$0.88 in 2026); FY2026 adjusted EPS from the raised guide $12.50-12.80 (Q3 2026 release, Nov 9, 2026). Without the second stock-pay deduction (decision 100): $12.65."
+rules:
+  exit_multiples: [18, 20, 22, 25]
+  own_history_cap: null       # under ten years of history; the write-up cites a ~26x three-year average, not rechecked
+  dead_anchor_cap: null
+  re_rating_test: 18          # the write-up's lowest sensitivity
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15]
+  line_multiples: [22, 25]
+scenarios:
+  - id: base
+    label: Consensus then 10%
+    probability: null
+    exit_multiple: 22          # [L]
+    fy_end_owner_eps: 21.11    # [L]
+    source: "[L] CEG Phases 1-4 fresh pass, Nov 4, 2026: consensus EPS 2026-28 ($12.19 / $13.25 / $16.70) then management's 10% a year; owner EPS $11.31 (FY26) -> $17.35 (FY29) -> $21.11 (FY31), 13.3% a year; 14.3% IRR at 22x from $245.72, 15% entry ~$238"
+  - id: mgmt_path
+    label: Management slide-22 path
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 18.58    # [L]
+    source: "[L] CEG Phases 1-4 fresh pass, Nov 4, 2026 (Phase 3): $11.12 -> $16.24 (FY29) -> $18.58, 10.8% a year; 11.5% IRR at 22x"
+  - id: haircut
+    label: Phase 3 haircut
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 17.32    # [L]
+    source: "[L] CEG Phases 1-4 fresh pass, Nov 4, 2026 (Phase 3 haircut base): $11.12 -> $15.34 (FY29) -> $17.32, 9.3% a year; 9.9% IRR at 22x"
+  - id: political_bear
+    label: Political bear
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 16.25    # [L]
+    source: "[L] CEG Phases 1-4 fresh pass, Nov 4, 2026 (new): consensus to 2027, then 7% a year; $11.31 -> $14.38 (FY29) -> $16.25, 7.5% a year; 8.6% IRR at 22x"
+  - id: bear
+    label: Phase 3 bear
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 15.55    # [L]
+    source: "[L] CEG Phases 1-4 fresh pass, Nov 4, 2026 (Phase 3 bear, enhanced earnings cut by a third): $13.58 (FY29) -> $15.55, 6.9% a year; 7.7% IRR at 22x"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+  - {id: political_bear, label: "Political bear", scenario: political_bear}
+  - {id: bear_case, label: "Phase 3 bear", scenario: bear}
+stress_multiples: [18, 20, 22]

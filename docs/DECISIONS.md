@@ -1169,3 +1169,16 @@ Each entry: the decision, why, and what would change it.
     whose exhibit is in is not looked at again; an 8-K with no Exhibit 99 at all reads
     its cached index on each run and stays as it is. `terminal archive` prints the
     refilled count.
+146. **CEG: owner EPS = Constellation's adjusted operating earnings, from 2023** (Claude, Dec
+    12 2026, adding CEG; for Lue's review). Every line Constellation takes from GAAP net
+    income to adjusted operating earnings is a one-off in every quarter (hedge and fair
+    value marks, decommissioning trust and obligation activity, pension and OPEB
+    non-service costs, plant retirements, separation, ERP, environmental and legal, deal
+    and Calpine integration costs, Calpine's acquired commodity contract amortization,
+    impairments, tax-only lines, the minority share), as for ISRG and INTC (decisions 120
+    and 126): each quarter's owner net income equals the release's adjusted figure to the
+    dollar (tests/test_ceg.py). Entered after tax as printed; the pre-tax field is derived
+    and unused. History starts in 2023: Constellation has printed adjusted operating EPS
+    only since 2024 (2023 from the prior-year columns), and its 2022 releases reconcile
+    only to adjusted EBITDA, pre-tax, with no tax effects. Stock pay is not deducted again
+    (decision 100), so the terminal's owner EPS is the write-up's plus its stock-pay line.
