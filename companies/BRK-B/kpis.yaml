@@ -10,7 +10,7 @@
 # - Cash and Treasury Bills: Berkshire tags "Short-term investments in U.S. Treasury Bills"
 #   apart from cash; the concept name is to read with `terminal survey BRK-B --match Treasury`.
 # - The equity portfolio at fair value: `terminal survey BRK-B --match EquitySecurities`.
-# - Float: stated in the 10-K text only (`terminal textscan BRK-B --full "float"`).
+# - Float: stated in the 10-K text only (`terminal textscan BRK-B "float" --docs primary --full`).
 ignore_dims: []
 member_aliases: {}
 metrics: {}
