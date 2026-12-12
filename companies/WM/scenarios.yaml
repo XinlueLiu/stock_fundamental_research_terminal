@@ -1,0 +1,65 @@
+# Phase 4 valuation inputs (judgment), from Lue's WM Phases 1-4 + 3.5 report, session two
+# (Nov 13, 2026, at $244.11). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is WM's adjusted EPS (GAAP less the items in adjustments.yaml) plus the
+# after-tax amortization of acquired intangibles, which WM's adjusted EPS does not add back;
+# the terminal's owner_eps_full computes it from the filed AmortizationOfIntangibleAssets
+# (decision 100). Stock pay stays a cost. The report caught and removed its own earlier SBC
+# double count, so its cases need no correction for that.
+#
+# Checked Dec 12 against the filings: Q3 2026 revenue $6,846M, income from operations
+# $1,279M, net income $820M, diluted EPS $2.05 on 399.8M shares; nine months' operating cash
+# flow $4,867M, capex $1,937M, stock pay $139M (10-Q 0001628280-26-067830) = the report.
+# Adjusted EPS $1.81 + $2.02 + $2.15 = $5.98 for nine months (Q1-Q3 2026 8-K Ex. 99.1)
+# = the report.
+#
+# The report's FY2031 owner EPS (bear $10.59, base $13.46, bull $16.13) are entered as
+# written [L]. Its path: FY2027 $9.41, FY2028 $10.24, FY2029 $11.23, FY2030 $12.24, with the
+# tax rate rising from 21.4% to 24.5%. Probabilities 25/50/25 in the report; left null here
+# as in the other companies (Lue's choice, 05).
+#
+# Exit multiple: the rule min(own median, 25x, current) gives 25x. The report reads WM's own
+# median at ~25x on owner EPS (adjusted-basis median 25.5x [news]); not rechecked. Current is
+# ~27.3x on the FY2026 estimate below at the Dec 11 close [derived]. Base 25x, 22x as the
+# report's re-rating stress, 20x and 30x for reference.
+as_of: 2026-12-11
+entry_price: 240.53           # [cf] Dec 11 close (financialcontent.com historical prices, read Dec 12; Dec 10 $242.45); check against the Tiingo close in terminal.db after `terminal run WM`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 8.82             # [est] FY2026: nine months' adjusted EPS as released ($5.98, filed) + Q4 consensus $2.05 [C, the report, not rechecked] + after-tax amortization $0.77 [L: $391M at 21.4% / 401.3M shares, not rechecked]
+  dividend_payout: 0.43       # [filed/derived] $0.945 a quarter for 2026 (announced Dec 15, 2025) x 4 = $3.78 / $8.82; no 2027 dividend announced by Dec 12 (TSM precedent: the latest declared dividend)
+  source: "[est] Q1-Q3 2026 8-K Ex. 99.1 adjusted diluted EPS; Q4 is consensus, amortization from the report. Replace with the filed FY2026 owner EPS after the 10-K (Q4 release expected early Feb 2027)."
+rules:
+  exit_multiples: [20, 22, 25, 30]
+  own_history_cap: 25         # [cf] the report: own median ~25x on owner EPS; not rechecked
+  dead_anchor_cap: null       # the report does not apply it
+  re_rating_test: 22          # the report's stress multiple
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [22, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25          # [L] the report's primary exit
+    fy_end_owner_eps: 13.46    # [L] CAGR 8.8% from $8.82 (9.4% from FY2027)
+    source: "[L] WM Phases 1-4 + 3.5, session two, Nov 13, 2026, Phase 2 forecast: FY2031 $13.46 (FY2027 $9.41)"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 10.59
+    source: "[L] WM Phases 1-4 + 3.5, session two, Nov 13, 2026, Phase 4 scenarios: FY2031 $10.59"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 16.13
+    source: "[L] WM Phases 1-4 + 3.5, session two, Nov 13, 2026, Phase 4 scenarios: FY2031 $16.13"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]

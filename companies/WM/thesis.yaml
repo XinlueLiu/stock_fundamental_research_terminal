@@ -1,0 +1,19 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The report's tripwires (WM Phases 1-4 + 3.5, session two, Nov 13, 2026):
+# - Collection volume worse than -1% with core price above 5%, two quarters in a row.
+# - Collection and disposal yield below 3.0% for two quarters.
+# - Adjusted EBITDA margin down year on year for two quarters, excluding fuel.
+# - Leverage above 3.0x at a year end, or an acquisition over $3B outside solid waste.
+# - Healthcare Solutions synergy run-rate not ~$300M by the Q3 2027 print, or segment margin
+#   under 20%.
+# - Free cash flow / EBITDA below 45% for a full year.
+# - Owner-EPS growth slowing two quarters in a row -> rerun the exit at 22x.
+# - Non-cash financing (finance leases) above ~$0.6B a year while reported capex falls.
+# Reversal check: the Q4 2026 release guiding 2027 collection and disposal volume >= 0% with
+# yield >= 3.4%, adjusted EBITDA >= $8.85B and a tax rate <= 22.5%. Open flag: 2027 volume
+# guided negative again with core price above 5% (pricing pushback).
+# Yield, volume and adjusted EBITDA come from the earnings releases, not stored XBRL metrics;
+# segment revenue and income are on the Operations tab (kpis.yaml).
+premises: []
+debates: []
+tripwires: []

@@ -320,4 +320,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   manual_kpis.yaml. No scenarios: Lue's research so far is the management score only, with no
   valuation inputs (05). Operations charts proposed, waiting for Lue's OK. Not yet run on
   Lue's Mac; Tiingo's CNSWF coverage to check (05).
+- **WM (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 1, from
+  2016, Stericycle acquisition as a basis break), WM's own non-GAAP items as one-offs for
+  every quarter 2016Q1-2026Q3 (92 items, each quarter ties to adjusted net income; decision
+  115 precedent), the report's three cases at 25x from the Dec 11 close $240.53, base owner
+  EPS $8.82 [est]. Four Operations charts drafted (segments, East vs West, revenue by line,
+  free cash flow), members to confirm with `terminal survey WM`. Not run yet (05).
 

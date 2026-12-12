@@ -100,6 +100,25 @@ lives, what is left.
 - Not checked: `terminal run SAFRY` (no FRED or Tiingo here); Qualtrim.
 - Left (05, SAFRY): half-year support, the dead-anchor decision, price check, charts.
 
+## 2026-12-12: WM added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the WM Phases 1-4 + 3.5 report
+  (session two, Nov 13, 2026).
+- Done: `companies/WM/` (company, adjustments, scenarios, thesis, decisions, estimates,
+  kpis). company.yaml by hand from SEC (CIK 0000823768); Stericycle (closed Nov 4, 2024)
+  declared as a basis break. adjustments.yaml: 92 items, WM's own non-GAAP reconciliation in
+  each earnings release 2016Q1-2026Q3 (decision 115 precedent); every quarter's GAAP net
+  income less the items equals WM's adjusted net income. scenarios.yaml: the report's FY2031
+  cases ($10.59 / $13.46 / $16.13 at 25x) as written, entry $240.53 (Dec 11 close), FY2026
+  base $8.82 [est]. kpis.yaml: four Operations charts (segments, East vs West, revenue by
+  line, free cash flow).
+- Checked: Q3 2026 revenue, income from operations, net income, EPS, nine months' cash flow,
+  capex and stock pay against the 10-Q, and nine months' adjusted EPS against the releases:
+  all equal the report. No position sizing in the repo.
+- Not checked: `terminal run / check / verify WM` (no SEC access here), the KPI axes, the Q4
+  consensus and the amortization estimate.
+- Left (05): WM entry.
+
 ## 2026-12-12: every company checked against Qualtrim (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "verify each company we have with qualtrim data", after the Mac run of

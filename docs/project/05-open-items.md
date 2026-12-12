@@ -476,6 +476,26 @@ Lue reopens them:
      adjusted vs IFRS net income (the hedge swings); share count and buybacks; LEAP
      deliveries. All from the releases (manual_kpis.yaml, `stated`).
   8. **Qualtrim**: not read (Chrome not connected in this session).
+- **WM** (added Dec 12, cloud, from Lue's Nov 13 Phases 1-4 + 3.5 report, session two;
+  nothing run yet):
+  - Run on Lue's Mac: `add / run / onboard / check / verify WM`. Owner EPS should equal WM's
+    adjusted EPS plus after-tax intangible amortization each quarter (2026Q3 adjusted $2.15;
+    nine months $5.98). All 43 quarters of one-offs tie to WM's adjusted net income
+    (adjustments.yaml); if `check` flags a quarter, compare it with that release first.
+  - Operations tab: segment and revenue-line members were read from the Q3 2026 schema only.
+    Confirm axes and older member names with `terminal survey WM --match Segment` (and
+    `--match ProductOrService`), add `member_aliases`, then rerun; show the charts to Lue before
+    calling them done. Collection and disposal yield and volume (the report's T1 and T2) are
+    not built: they are in the MD&A text, so `terminal textscan WM` first.
+  - FY2026 base owner EPS $8.82 is an estimate: nine months filed ($5.98) + Q4 consensus $2.05
+    and amortization $0.77, both from the report and not rechecked. Replace with the filed
+    FY2026 figure after the 10-K (Q4 release early Feb 2027).
+  - Lue's choices: Advanced Disposal (Oct 2020) not declared as a basis break (Stericycle is);
+    scenario probabilities null (the report has 25/50/25); `non_gaap_tax_rates` empty (WM
+    states none, so the build default applies to amortization; the report uses 21.4%);
+    Stericycle integration costs excluded every quarter, as WM does; `correlation_group`
+    `physical-moat-waste` should match GFL's spelling.
+  - No Qualtrim crosscheck file yet (needs Lue's Chrome).
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

@@ -1,0 +1,42 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 by hand from SEC filings
+# (CIK 0000823768: Waste Management, Inc., fiscal year end December 31, NYSE), read in the
+# cloud session where `terminal add` cannot reach SEC; edit by hand. `terminal add WM` leaves
+# this file as it is (it never overwrites).
+ticker: WM
+name: Waste Management, Inc.
+cik: "0000823768"
+fiscal_year_end: "12-31"   # [filed] calendar year
+currency: USD
+taxonomy: us-gaap
+tier: 1                    # [L] Lue, WM Phases 1-4 + 3.5, session two, Nov 13, 2026: "Tier 1, narrowly"
+correlation_group: physical-moat-waste   # [L] the same report: "physical-moat waste" (WM, GFL)
+coverage_start: 2016Q1   # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# Stock splits inside the history: none (WM has not split since 1998).
+splits: []
+
+concept_overrides: {}
+
+fact_exclusions: []
+
+# Stericycle: acquired Nov 4, 2024, now the Healthcare Solutions segment ($651M of Q3 2026
+# revenue, 10-Q 0001628280-26-067830 segment note), so 2024 and 2025 are different businesses. Advanced
+# Disposal (closed Oct 30, 2020, 8-K 0001104659-20-119782 Item 2.01) was smaller and is not
+# declared as a break (Lue's choice, 05).
+bases:
+  acquisitions:
+    - id: stericycle
+      label: "Stericycle acquired"
+      closed: 2024-11-04
+      source: "[filed] 8-K 0001104659-24-113690 (filed Nov 4, 2024), Item 2.01: completion of the Stericycle acquisition"
+
+# WM states no tax rate for its non-GAAP adjustments (each item carries its own tax effect in
+# the release, and it states an adjusted effective tax rate per quarter), so none is entered:
+# after-tax amortization uses the build's default (05).
+non_gaap_tax_rates: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

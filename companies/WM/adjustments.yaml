@@ -1,0 +1,1175 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# WM's own non-GAAP items, quarter by quarter, 2016Q1 to 2026Q3, with the amounts as printed
+# in each earnings release's "Reconciliation of Certain Non-GAAP Measures" (8-K Ex. 99.1,
+# the three-month columns in the fourth-quarter releases): the pre-tax effect and the
+# after-tax effect on net income attributable to WM. Sign: the item's effect on GAAP (a gain
+# is positive, a charge negative); clean = reported - effect. For every one of the 43
+# quarters, GAAP net income less the items equals the release's adjusted net income exactly
+# (checked Dec 12, 2026). 2026 so far: adjusted EPS $1.81 + $2.02 + $2.15 = $5.98, as the
+# report has it.
+#
+# - Acquisition and integration costs: Advanced Disposal (2019Q2-2022Q2, deal then
+#   integration) and Stericycle (2024Q2 on, deal costs before the Nov 4, 2024 close, then
+#   integration). WM has excluded Stericycle integration in every quarter since the close; it
+#   is a cost of the deal, not of running the business (Lue to confirm, 05).
+# - Divestitures, asset impairments and unusual items (operating): landfill and disposal
+#   asset impairments, the 2023Q4 goodwill and investment impairments, the 2024Q2 diversion
+#   technology impairment, the 2025Q3 recycling (plastic film) and landfill impairments, gains
+#   on divestitures (the 2020Q4 sale of assets to GFL as part of the Advanced Disposal deal).
+#   They recur at some size most years.
+# - ERP system implementation (2019Q4-2022Q4), restructuring, labor dispute and collective
+#   bargaining costs (2023, 2024Q2, 2026Q3), the 2017Q3 pension withdrawal, remediation
+#   reserves: operating expenses.
+# - Below operating income: losses on early debt extinguishment, impairments of equity
+#   investments in waste-diversion technology. Tax lines only, so pre-tax 0: the 2017 Tax Act
+#   benefit and its 2018 true-up, a 2018 tax audit settlement, a 2018 deferred tax benefit,
+#   the 2017Q1 equity compensation tax benefit (AAPL State Aid precedent).
+# - Where WM printed one row that is part operating and part below the line (2016Q2,
+#   2017Q4), it is split into two entries; the split amounts are in each entry's notes. A few
+#   rows whose pre-tax effect is larger than their operating-income effect are kept whole and
+#   tagged operating (notes say which).
+#
+# Stock pay stays a cost (WM expenses it; adjusted EPS keeps it). WM's adjusted EPS does not
+# add back amortization of acquired intangibles in any quarter, so that is not an item here:
+# owner_eps_full adds it from the filed AmortizationOfIntangibleAssets (decision 100).
+# Quarters with no item: 2016Q1, 2016Q4, 2017Q2, 2018Q1.
+# Collected from the releases Dec 12, 2026; each quarter's GAAP / adjusted figures are in
+# /mnt/project-files/stock-terminal/wm-oneoffs on the project side, not in the repo.
+
+- id: wm-2016q2-divest-restructuring
+  period: 2016Q2
+  item: "Restructuring, divestiture, asset impairment and unusual items within operations"
+  label: Restructuring/impairments
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-659160, non-GAAP reconciliation (GAAP net income $287, adjusted $329)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "WM prints one combined row (pretax -45, tax 3, after-tax -42, EPS -0.10). Operating portion -4 is the printed income-from-operations adjustment; after-tax -2 derived as -42 less the footnoted ~-40 investment write-down."
+- id: wm-2016q2-investment-writedown
+  period: 2016Q2
+  item: "Write-down of investments in waste diversion technology companies (Other, net)"
+  label: Investment write-down
+  amount_pretax_musd: -41
+  amount_after_tax_musd: -40
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-659160, non-GAAP reconciliation (GAAP net income $287, adjusted $329)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Pretax -41 derived (combined pretax -45 less operating -4); after-tax is the footnote's 'approximately $40 million after-tax'."
+- id: wm-2016q3-impairments-remediation
+  period: 2016Q3
+  item: "Divestitures, asset impairments and unusual items (mainly a $43M rural landfill impairment and a $42M environmental remediation charge)"
+  label: Landfill impairment/remediation
+  amount_pretax_musd: -106
+  amount_after_tax_musd: -72
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-16-747271, non-GAAP reconciliation (GAAP net income $302, adjusted $374)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.16."
+- id: wm-2017q1-equity-comp-tax
+  period: 2017Q1
+  item: "Excess tax benefits from equity-based compensation"
+  label: Equity comp tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 32
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-17-137971, non-GAAP reconciliation (GAAP net income $298, adjusted $291)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Tax-only; EPS effect +0.07."
+- id: wm-2017q1-equity-investment-impairment
+  period: 2017Q1
+  item: "Impairment of an equity investment (no tax benefit)"
+  label: Equity investment impairment
+  amount_pretax_musd: -25
+  amount_after_tax_musd: -25
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-17-137971, non-GAAP reconciliation (GAAP net income $298, adjusted $291)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Non-operating; income from operations not adjusted. EPS effect -0.06."
+- id: wm-2017q3-pension-withdrawal
+  period: 2017Q3
+  item: "Withdrawal from an underfunded multiemployer pension plan"
+  label: Pension withdrawal
+  amount_pretax_musd: -11
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-17-063876, non-GAAP reconciliation (GAAP net income $386, adjusted $398)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.02."
+- id: wm-2017q3-environmental-remediation
+  period: 2017Q3
+  item: "Increase to estimated environmental remediation reserves (divestitures, asset impairments and unusual items)"
+  label: Remediation reserve
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-17-063876, non-GAAP reconciliation (GAAP net income $386, adjusted $398)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.01."
+- id: wm-2017q4-tax-act
+  period: 2017Q4
+  item: "Tax Cuts and Jobs Act remeasurement benefit"
+  label: Tax Act benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 529
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-009929, non-GAAP reconciliation (GAAP net income $903, adjusted $374)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Tax-only. Per-item EPS not printed; all three Q4 2017 items total +1.21 EPS."
+- id: wm-2017q4-divest-unusual-net
+  period: 2017Q4
+  item: "Net gain from divestitures, impairments and unusual items in operations ($31M oil and gas property sale gain, $30M contingent consideration reduction, less $34M goodwill impairment)"
+  label: Divestiture gain, net
+  amount_pretax_musd: 26
+  amount_after_tax_musd: 4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-009929, non-GAAP reconciliation (GAAP net income $903, adjusted $374)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "WM prints one combined row: pretax +14, tax 10, after-tax +4. Pretax +26 is the printed income-from-operations adjustment; the -12 rest is the minority investment impairment entry. After-tax split not printed, so the whole printed +4 is carried here and the impairment entry carries 0."
+- id: wm-2017q4-minority-investment-impairment
+  period: 2017Q4
+  item: "Impairments of minority investments in waste diversion technology companies"
+  label: Investment impairments
+  amount_pretax_musd: -12
+  amount_after_tax_musd: 0
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-009929, non-GAAP reconciliation (GAAP net income $903, adjusted $374)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Pretax -12 from the footnote, matches combined pretax +14 less operating +26. After-tax not printed separately; set to 0 here, with the combined row's after-tax on the operating entry."
+- id: wm-2017q4-debt-extinguishment
+  period: 2017Q4
+  item: "Loss on early extinguishment of debt"
+  label: Debt extinguishment
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-009929, non-GAAP reconciliation (GAAP net income $903, adjusted $374)"
+  decided: 2026-12-12
+  tags: [filed]
+- id: wm-2018q2-divestiture-gain
+  period: 2018Q2
+  item: "Gain primarily from divestiture of an ancillary business"
+  label: Divestiture gain
+  amount_pretax_musd: 38
+  amount_after_tax_musd: 28
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-046829, non-GAAP reconciliation (GAAP net income $499, adjusted $438)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect +0.07."
+- id: wm-2018q2-tax-audit
+  period: 2018Q2
+  item: "Tax benefit from income tax audit settlements"
+  label: Tax audit settlement
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-046829, non-GAAP reconciliation (GAAP net income $499, adjusted $438)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Tax-only; EPS effect +0.07."
+- id: wm-2018q3-tax-reform-state
+  period: 2018Q3
+  item: "Tax benefit mainly from favorable tax reform adjustments and state tax law changes"
+  label: Tax reform benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-063810, non-GAAP reconciliation (GAAP net income $499, adjusted $496)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Tax-only; EPS effect +0.06."
+- id: wm-2018q3-disposal-impairment-pension
+  period: 2018Q3
+  item: "Impairment of a disposal asset and a multiemployer pension plan accrual"
+  label: Disposal asset impairment
+  amount_pretax_musd: -32
+  amount_after_tax_musd: -24
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-18-063810, non-GAAP reconciliation (GAAP net income $499, adjusted $496)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.05."
+- id: wm-2018q4-divest-unusual-gain
+  period: 2018Q4
+  item: "Net gain from divestitures, asset impairments and unusual items"
+  label: Divestiture gain, net
+  amount_pretax_musd: 44
+  amount_after_tax_musd: 31
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-008371, non-GAAP reconciliation (GAAP net income $531, adjusted $483)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; both Q4 2018 items total +0.11 EPS."
+- id: wm-2018q4-deferred-tax
+  period: 2018Q4
+  item: "Tax benefit from an adjustment to deferred taxes"
+  label: Deferred tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-008371, non-GAAP reconciliation (GAAP net income $531, adjusted $483)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Tax-only. Per-item EPS not printed; both Q4 2018 items total +0.11 EPS."
+
+- id: wm-2019q1-investment-impairment
+  period: 2019Q1
+  item: "Impairment of an investment and other (below income from operations, no tax benefit)"
+  label: Investment impairment
+  amount_pretax_musd: -55
+  amount_after_tax_musd: -55
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-023570, non-GAAP reconciliation (GAAP net income $347, adjusted $402)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.13 as printed."
+
+- id: wm-2019q2-debt-extinguishment
+  period: 2019Q2
+  item: "Loss on early extinguishment of debt"
+  label: Debt extinguishment loss
+  amount_pretax_musd: -84
+  amount_after_tax_musd: -64
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-041717, non-GAAP reconciliation (GAAP net income $381, adjusted $470)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.15 as printed."
+
+- id: wm-2019q2-asset-writeoffs
+  period: 2019Q2
+  item: "Non-cash charges to write off certain assets"
+  label: Asset write-offs
+  amount_pretax_musd: -23
+  amount_after_tax_musd: -17
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-041717, non-GAAP reconciliation (GAAP net income $381, adjusted $470)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.04 as printed."
+
+- id: wm-2019q2-ads-acquisition-costs
+  period: 2019Q2
+  item: "Costs of the pending Advanced Disposal acquisition"
+  label: ADS deal costs
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-041717, non-GAAP reconciliation (GAAP net income $381, adjusted $470)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Only $6M of the $9M pre-tax sits in income from operations; rest below it. EPS effect -0.03 as printed; a footnote ties this row to reduced share repurchases versus plan due to the pending deal, so the EPS figure likely includes a share-count effect."
+
+- id: wm-2019q3-ads-acquisition-costs
+  period: 2019Q3
+  item: "Costs of the pending Advanced Disposal acquisition"
+  label: ADS deal costs
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-19-055694, non-GAAP reconciliation (GAAP net income $495, adjusted $502)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Only $3M of the $8M pre-tax sits in income from operations. EPS effect -0.02 as printed. WM also adds +0.01 EPS by removing 5.2M shares (reduced buybacks vs plan due to ADS deal); no net income effect, so not listed as an item."
+
+- id: wm-2019q4-divestitures-impairments
+  period: 2019Q4
+  item: "Net loss from divestitures, asset impairments and unusual items"
+  label: Divestitures/impairments
+  amount_pretax_musd: -34
+  amount_after_tax_musd: -28
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-019707, non-GAAP reconciliation (GAAP net income $447, adjusted $507)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; quarter total adjustment EPS -0.14."
+
+- id: wm-2019q4-ads-acquisition-costs
+  period: 2019Q4
+  item: "Costs of the pending Advanced Disposal acquisition"
+  label: ADS deal costs
+  amount_pretax_musd: -28
+  amount_after_tax_musd: -22
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-019707, non-GAAP reconciliation (GAAP net income $447, adjusted $507)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Only $24M of the $28M pre-tax sits in income from operations."
+
+- id: wm-2019q4-erp-costs
+  period: 2019Q4
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-019707, non-GAAP reconciliation (GAAP net income $447, adjusted $507)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2019q4-restructuring
+  period: 2019Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-019707, non-GAAP reconciliation (GAAP net income $447, adjusted $507)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2020q1-ads-acquisition-costs
+  period: 2020Q1
+  item: "Costs of the pending Advanced Disposal acquisition"
+  label: ADS deal costs
+  amount_pretax_musd: -28
+  amount_after_tax_musd: -21
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-057187, non-GAAP reconciliation (GAAP net income $361, adjusted $395)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.05 as printed."
+
+- id: wm-2020q1-erp-costs
+  period: 2020Q1
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-057187, non-GAAP reconciliation (GAAP net income $361, adjusted $395)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.01 as printed."
+
+- id: wm-2020q1-investment-impairment
+  period: 2020Q1
+  item: "Impairment of an investment and other"
+  label: Investment impairment
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-057187, non-GAAP reconciliation (GAAP net income $361, adjusted $395)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Mixed: only $3M of the $10M pre-tax sits in income from operations; the other $7M (investment impairment) is below it. EPS effect -0.02 as printed."
+
+- id: wm-2020q2-disposal-asset-impairments
+  period: 2020Q2
+  item: "Non-cash impairments of disposal assets"
+  label: Disposal asset impairments
+  amount_pretax_musd: -61
+  amount_after_tax_musd: -47
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-088121, non-GAAP reconciliation (GAAP net income $307, adjusted $372)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.12 as printed."
+
+- id: wm-2020q2-ads-acquisition-costs
+  period: 2020Q2
+  item: "Costs of the pending Advanced Disposal acquisition"
+  label: ADS deal costs
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -13
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-088121, non-GAAP reconciliation (GAAP net income $307, adjusted $372)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.03 as printed."
+
+- id: wm-2020q2-erp-costs
+  period: 2020Q2
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-088121, non-GAAP reconciliation (GAAP net income $307, adjusted $372)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.01 as printed."
+
+- id: wm-2020q3-debt-extinguishment
+  period: 2020Q3
+  item: "Loss on extinguishment of debt"
+  label: Debt extinguishment loss
+  amount_pretax_musd: -52
+  amount_after_tax_musd: -39
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-120261, non-GAAP reconciliation (GAAP net income $390, adjusted $465)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; quarter total adjustment EPS -0.17."
+
+- id: wm-2020q3-ads-transaction-costs
+  period: 2020Q3
+  item: "Advanced Disposal transaction and advisory costs"
+  label: ADS deal costs
+  amount_pretax_musd: -21
+  amount_after_tax_musd: -20
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-120261, non-GAAP reconciliation (GAAP net income $390, adjusted $465)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2020q3-asset-impairments
+  period: 2020Q3
+  item: "Non-cash asset impairments and other"
+  label: Asset impairments
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -11
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-120261, non-GAAP reconciliation (GAAP net income $390, adjusted $465)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2020q3-erp-costs
+  period: 2020Q3
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-20-120261, non-GAAP reconciliation (GAAP net income $390, adjusted $465)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2020q4-ads-acquisition-costs
+  period: 2020Q4
+  item: "Advanced Disposal acquisition-related costs (deal closed Oct 2020)"
+  label: ADS deal costs
+  amount_pretax_musd: -80
+  amount_after_tax_musd: -63
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-025021, non-GAAP reconciliation (GAAP net income $438, adjusted $481)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; quarter total adjustment EPS -0.10."
+
+- id: wm-2020q4-gfl-divestiture-gain
+  period: 2020Q4
+  item: "Net gain on assets sold to GFL Environmental to meet DOJ divestiture terms for the Advanced Disposal deal"
+  label: GFL divestiture gain
+  amount_pretax_musd: 33
+  amount_after_tax_musd: 25
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-025021, non-GAAP reconciliation (GAAP net income $438, adjusted $481)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2020q4-erp-costs
+  period: 2020Q4
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-025021, non-GAAP reconciliation (GAAP net income $438, adjusted $481)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2020q4-debt-extinguishment
+  period: 2020Q4
+  item: "Loss on extinguishment of debt"
+  label: Debt extinguishment loss
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-025021, non-GAAP reconciliation (GAAP net income $438, adjusted $481)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q1-divestitures-impairments
+  period: 2021Q1
+  item: "Net loss from divestitures, asset impairments and unusual items"
+  label: Divestitures/impairments
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -13
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-055173, non-GAAP reconciliation (GAAP net income $421, adjusted $450)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; quarter total adjustment EPS -0.07."
+
+- id: wm-2021q1-ads-integration
+  period: 2021Q1
+  item: "Advanced Disposal integration costs"
+  label: ADS integration costs
+  amount_pretax_musd: -16
+  amount_after_tax_musd: -12
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-055173, non-GAAP reconciliation (GAAP net income $421, adjusted $450)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q1-erp-costs
+  period: 2021Q1
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-055173, non-GAAP reconciliation (GAAP net income $421, adjusted $450)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q2-debt-extinguishment
+  period: 2021Q2
+  item: "Loss and other costs of retiring $1.3B of high-coupon senior notes via cash tender offer"
+  label: Debt extinguishment loss
+  amount_pretax_musd: -226
+  amount_after_tax_musd: -170
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-096087, non-GAAP reconciliation (GAAP net income $351, adjusted $538)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per footnote, $220M is in loss on early extinguishment of debt and $6M in interest expense, net. Per-item EPS not printed; quarter total adjustment EPS -0.44."
+
+- id: wm-2021q2-ads-integration
+  period: 2021Q2
+  item: "Advanced Disposal integration costs"
+  label: ADS integration costs
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-096087, non-GAAP reconciliation (GAAP net income $351, adjusted $538)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q2-erp-costs
+  period: 2021Q2
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-096087, non-GAAP reconciliation (GAAP net income $351, adjusted $538)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q3-ads-integration
+  period: 2021Q3
+  item: "Advanced Disposal integration costs"
+  label: ADS integration costs
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-129759, non-GAAP reconciliation (GAAP net income $538, adjusted $530)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; quarter total adjustment EPS +0.02."
+
+- id: wm-2021q3-erp-costs
+  period: 2021Q3
+  item: "Costs of the enterprise resource planning (ERP) system project"
+  label: ERP system costs
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-129759, non-GAAP reconciliation (GAAP net income $538, adjusted $530)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q3-divestiture-gain
+  period: 2021Q3
+  item: "Net gain from divestitures and other, mainly recognizing cumulative translation adjustments on selling non-strategic Canadian operations"
+  label: Divestiture gain
+  amount_pretax_musd: 33
+  amount_after_tax_musd: 23
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-21-129759, non-GAAP reconciliation (GAAP net income $538, adjusted $530)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Footnote says the CTA gain is largely non-taxable and the row also reflects a change in expected tax effects of the ADS acquisition and divestitures, so the $10M tax line is not a plain rate on the gain."
+
+- id: wm-2021q4-ads-integration
+  period: 2021Q4
+  item: "Advanced Disposal integration costs"
+  label: ADS integration costs
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-010614, non-GAAP reconciliation (GAAP net income $506, adjusted $528)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Per-item EPS not printed; quarter total adjustment EPS -0.06."
+
+- id: wm-2021q4-erp-costs
+  period: 2021Q4
+  item: "Costs of the enterprise resource planning (ERP) system implementation"
+  label: ERP system costs
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-010614, non-GAAP reconciliation (GAAP net income $506, adjusted $528)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2021q4-other-net
+  period: 2021Q4
+  item: "Other, net: uncertain tax position charge (captive insurance) and legacy loss-contingency reserve increase, partly offset by gain on sale of an equity-method investment"
+  label: Tax/legal charges, net
+  amount_pretax_musd: 4
+  amount_after_tax_musd: -11
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-010614, non-GAAP reconciliation (GAAP net income $506, adjusted $528)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Mixed row: -$7M in income from operations (reserve charge), net pre-tax +$4M after the below-the-line investment gain, and a $15M tax charge (uncertain tax position) drives the -$11M net income effect."
+
+- id: wm-2022q1-erp-implementation
+  period: 2022Q1
+  item: "Costs of implementing the new enterprise resource planning (ERP) system"
+  label: ERP implementation
+  amount_pretax_musd: -15
+  amount_after_tax_musd: -11
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-049993, non-GAAP reconciliation (GAAP net income $513, adjusted $540)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2022q1-adss-integration
+  period: 2022Q1
+  item: "Costs of integrating the acquired Advanced Disposal business"
+  label: ADS integration
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-049993, non-GAAP reconciliation (GAAP net income $513, adjusted $540)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2022q1-other-remediation
+  period: 2022Q1
+  item: "Other items, net; mainly a $17M charge raising a subsidiary's estimated share of a proposed environmental remediation plan at a closed site"
+  label: Remediation charge, other
+  amount_pretax_musd: -16
+  amount_after_tax_musd: -13
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-049993, non-GAAP reconciliation (GAAP net income $513, adjusted $540)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Printed as 'Other, net' $16M pre-tax; footnote says it includes the $17M remediation charge, other components not described."
+
+- id: wm-2022q2-erp-implementation
+  period: 2022Q2
+  item: "Costs of implementing the new enterprise resource planning (ERP) system"
+  label: ERP implementation
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-082965, non-GAAP reconciliation (GAAP net income $587, adjusted $599)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2022q2-adss-integration
+  period: 2022Q2
+  item: "Costs of integrating the acquired Advanced Disposal business"
+  label: ADS integration
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-082965, non-GAAP reconciliation (GAAP net income $587, adjusted $599)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2022q3-erp-implementation
+  period: 2022Q3
+  item: "Costs of implementing the new enterprise resource planning (ERP) system"
+  label: ERP implementation
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-22-111345, non-GAAP reconciliation (GAAP net income $639, adjusted $645)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.02 as printed."
+
+- id: wm-2022q4-erp-implementation
+  period: 2022Q4
+  item: "Costs of implementing the new enterprise resource planning (ERP) system"
+  label: ERP implementation
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-008880, non-GAAP reconciliation (GAAP net income $499, adjusted $537)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2022q4-landfill-impairments
+  period: 2022Q4
+  item: "Net loss from asset impairments (decision to close two East Tier landfills) partly offset by a gain on a West Tier solid waste divestiture"
+  label: Landfill closure impairments
+  amount_pretax_musd: -45
+  amount_after_tax_musd: -35
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-008880, non-GAAP reconciliation (GAAP net income $499, adjusted $537)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "The 2023Q4 release's footnote on its 2022Q4 comparison column also mentions a remediation-liability charge within this 2022Q4 line."
+
+- id: wm-2023q1-labor-dispute
+  period: 2023Q1
+  item: "Costs related to a labor dispute"
+  label: Labor dispute
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-050476, non-GAAP reconciliation (GAAP net income $533, adjusted $535)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q1-loss-reserve-reversal
+  period: 2023Q1
+  item: "Reversal of a legacy loss contingency reserve"
+  label: Reserve reversal
+  amount_pretax_musd: 3
+  amount_after_tax_musd: 2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-050476, non-GAAP reconciliation (GAAP net income $533, adjusted $535)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q1-restructuring
+  period: 2023Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-050476, non-GAAP reconciliation (GAAP net income $533, adjusted $535)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q1-impairment-unusual-gain
+  period: 2023Q1
+  item: "Net gain from asset impairments and unusual items"
+  label: Unusual items gain
+  amount_pretax_musd: 3
+  amount_after_tax_musd: 2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-050476, non-GAAP reconciliation (GAAP net income $533, adjusted $535)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q2-labor-dispute
+  period: 2023Q2
+  item: "Costs related to a labor dispute"
+  label: Labor dispute
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-083891, non-GAAP reconciliation (GAAP net income $615, adjusted $617)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q2-restructuring
+  period: 2023Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-083891, non-GAAP reconciliation (GAAP net income $615, adjusted $617)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q3-cba-readiness
+  period: 2023Q3
+  item: "Business readiness costs for collective bargaining agreement negotiations"
+  label: CBA readiness costs
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-23-111131, non-GAAP reconciliation (GAAP net income $663, adjusted $664)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2023q4-impairments-other
+  period: 2023Q4
+  item: "Net impairments and other: $168M goodwill impairment at a film/plastic-wrap recycling business less $46M contingent-consideration reversal, $107M impairments of waste diversion technology investments, $17M remediation-liability charge at a closed site"
+  label: Goodwill & investment impairments
+  amount_pretax_musd: -247
+  amount_after_tax_musd: -210
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-015422, non-GAAP reconciliation (GAAP net income $493, adjusted $703)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.52 as printed. Tax printed as only $5M, so pre-tax less tax is 242, not 210; the $32M difference is implied (from the table's own columns) to be the noncontrolling interests' share, which the release does not itemize. All included in income from operations."
+
+- id: wm-2024q1-impairment-unusual-gain
+  period: 2024Q1
+  item: "Net gain from asset impairments and unusual items"
+  label: Unusual items gain
+  amount_pretax_musd: 2
+  amount_after_tax_musd: 2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-051322, non-GAAP reconciliation (GAAP net income $708, adjusted $706)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Tax and EPS effects printed as 0."
+
+- id: wm-2024q2-stericycle-transaction
+  period: 2024Q2
+  item: "Transaction costs for the pending Stericycle acquisition"
+  label: Stericycle deal costs
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-082358, non-GAAP reconciliation (GAAP net income $680, adjusted $732)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.01 as printed."
+
+- id: wm-2024q2-cba-costs
+  period: 2024Q2
+  item: "Collective bargaining agreement costs"
+  label: CBA costs
+  amount_pretax_musd: -1
+  amount_after_tax_musd: -1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-082358, non-GAAP reconciliation (GAAP net income $680, adjusted $732)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2024q2-diversion-investment-loss
+  period: 2024Q2
+  item: "Net loss from divestitures, asset impairments and unusual items, mainly charges on an investment in a waste diversion technology business"
+  label: Diversion tech impairment
+  amount_pretax_musd: -58
+  amount_after_tax_musd: -45
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-082358, non-GAAP reconciliation (GAAP net income $680, adjusted $732)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.12 as printed."
+
+- id: wm-2024q3-stericycle-transaction
+  period: 2024Q3
+  item: "Costs of the pending Stericycle acquisition (pre-close transaction costs)"
+  label: Stericycle deal costs
+  amount_pretax_musd: -40
+  amount_after_tax_musd: -35
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-111884, non-GAAP reconciliation (GAAP net income $760, adjusted $790)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect -0.09 as printed."
+
+- id: wm-2024q3-divest-gain-impairments
+  period: 2024Q3
+  item: "Net gain from divestitures, net of asset impairments and unusual items"
+  label: Divestiture net gain
+  amount_pretax_musd: 6
+  amount_after_tax_musd: 5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-24-111884, non-GAAP reconciliation (GAAP net income $760, adjusted $790)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "EPS effect +0.01 as printed."
+
+- id: wm-2024q4-stericycle-integration
+  period: 2024Q4
+  item: "Stericycle acquisition transaction and integration costs (deal closed Nov 4, 2024)"
+  label: Stericycle integration
+  amount_pretax_musd: -113
+  amount_after_tax_musd: -91
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-007338, non-GAAP reconciliation (GAAP net income $598, adjusted $688)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2024q4-debt-extinguishment
+  period: 2024Q4
+  item: "Loss on early extinguishment of debt"
+  label: Debt extinguishment loss
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-007338, non-GAAP reconciliation (GAAP net income $598, adjusted $688)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2024q4-impairments-other
+  period: 2024Q4
+  item: "Asset impairments and other, net, mainly a $13M environmental remediation liability charge at a closed site, plus a tax benefit from deducting a prior-period realized loss"
+  label: Impairments and other
+  amount_pretax_musd: -22
+  amount_after_tax_musd: 6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-007338, non-GAAP reconciliation (GAAP net income $598, adjusted $688)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Printed tax effect (28) exceeds the pre-tax charge (22) because of the prior-period loss tax deduction, so the net income effect is a +6 gain."
+
+- id: wm-2025q1-stericycle-integration
+  period: 2025Q1
+  item: "Stericycle acquisition and integration costs, incl. severance/retention and WM Healthcare Solutions ERP costs"
+  label: Stericycle integration
+  amount_pretax_musd: -33
+  amount_after_tax_musd: -26
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-040282, non-GAAP reconciliation (GAAP net income $637, adjusted $673)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2025q1-impairments-other
+  period: 2025Q1
+  item: "Asset impairments, unusual items and other, mainly a legacy loss contingency reserve adjustment and restructuring costs"
+  label: Impairments and other
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-040282, non-GAAP reconciliation (GAAP net income $637, adjusted $673)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2025q2-stericycle-integration
+  period: 2025Q2
+  item: "Stericycle acquisition and integration costs, incl. severance/retention and WM Healthcare Solutions ERP costs"
+  label: Stericycle integration
+  amount_pretax_musd: -37
+  amount_after_tax_musd: -29
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-071187, non-GAAP reconciliation (GAAP net income $726, adjusted $777)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2025q2-impairments-other
+  period: 2025Q2
+  item: "Asset impairments, unusual items and other, mainly net charges for an oil recovery and sludge processing business"
+  label: Impairments and other
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -22
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-071187, non-GAAP reconciliation (GAAP net income $726, adjusted $777)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2025q3-stericycle-integration
+  period: 2025Q3
+  item: "Stericycle acquisition and integration costs, incl. severance/retention and WM Healthcare Solutions ERP costs"
+  label: Stericycle integration
+  amount_pretax_musd: -34
+  amount_after_tax_musd: -25
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-102615, non-GAAP reconciliation (GAAP net income $603, adjusted $801)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2025q3-impairments-other
+  period: 2025Q3
+  item: "Impairments: $152M from suspending a plastic film/wrap recycling operation, $45M from accelerating an East Tier landfill closure, plus an $11M payment to end a WM Renewable Energy contract early"
+  label: Recycling/landfill impairments
+  amount_pretax_musd: -218
+  amount_after_tax_musd: -173
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-25-102615, non-GAAP reconciliation (GAAP net income $603, adjusted $801)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "Footnoted parts total 208 of the 218 printed; the rest is unitemized."
+
+- id: wm-2025q4-stericycle-integration
+  period: 2025Q4
+  item: "Stericycle transaction and integration costs"
+  label: Stericycle integration
+  amount_pretax_musd: -33
+  amount_after_tax_musd: -26
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-007476, non-GAAP reconciliation (GAAP net income $742, adjusted $780)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2025q4-impairments-other
+  period: 2025Q4
+  item: "Asset impairments and other, net, incl. an $8M impairment from suspending a plastic film/wrap recycling operation"
+  label: Impairments and other
+  amount_pretax_musd: -16
+  amount_after_tax_musd: -12
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-007476, non-GAAP reconciliation (GAAP net income $742, adjusted $780)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2026q1-stericycle-integration
+  period: 2026Q1
+  item: "Stericycle transaction and integration costs"
+  label: Stericycle integration
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -15
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-050425, non-GAAP reconciliation (GAAP net income $723, adjusted $731)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2026q1-divest-gain-other
+  period: 2026Q1
+  item: "Net gain: $34M gain on a West Tier business divestiture, partly offset by loss contingency reserve adjustments and restructuring costs"
+  label: Divestiture net gain
+  amount_pretax_musd: 14
+  amount_after_tax_musd: 7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-050425, non-GAAP reconciliation (GAAP net income $723, adjusted $731)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2026q2-stericycle-integration
+  period: 2026Q2
+  item: "Stericycle acquisition and integration costs"
+  label: Stericycle integration
+  amount_pretax_musd: -24
+  amount_after_tax_musd: -18
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-087575, non-GAAP reconciliation (GAAP net income $785, adjusted $813)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2026q2-impairments-other
+  period: 2026Q2
+  item: "Asset impairments, unusual items and other, net (not itemized in the release)"
+  label: Impairments and other
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-087575, non-GAAP reconciliation (GAAP net income $785, adjusted $813)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2026q3-stericycle-integration
+  period: 2026Q3
+  item: "Stericycle acquisition and integration costs"
+  label: Stericycle integration
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -23
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-119188, non-GAAP reconciliation (GAAP net income $820, adjusted $858)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: wm-2026q3-cba-costs
+  period: 2026Q3
+  item: "Costs tied to collective bargaining agreements"
+  label: Labor agreement costs
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-119188, non-GAAP reconciliation (GAAP net income $820, adjusted $858)"
+  decided: 2026-12-12
+  tags: [filed]
+  notes: "No tax effect printed (dash)."
+
+- id: wm-2026q3-landfill-impairment
+  period: 2026Q3
+  item: "Asset impairments and other, mainly an $18M impairment from accelerating an East Tier landfill closure"
+  label: Landfill impairment
+  amount_pretax_musd: -18
+  amount_after_tax_musd: -13
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001104659-26-119188, non-GAAP reconciliation (GAAP net income $820, adjusted $858)"
+  decided: 2026-12-12
+  tags: [filed]

@@ -1,0 +1,166 @@
+# Operating metrics read from WM's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive WM` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# Written in the cloud on Dec 12, 2026, where the archive cannot be fetched. The member names
+# below are WM's own, read from the Q3 2026 10-Q schema (wm-20260930.xsd, 0001628280-26-
+# 067830) and its segment note (R39); which axis and concept each fact sits on, and which
+# members earlier filings used, are NOT yet confirmed. Confirm with `uv run terminal survey
+# WM --match Segment` (and `--match ProductOrService`), add member_aliases for older names,
+# then `uv run terminal run WM`. A chart whose series find no facts is left off the
+# Operations tab, so nothing here can fail a check.
+#
+# Segments since Q4 2024 (the Stericycle close): Collection and Disposal (East Tier, West
+# Tier, other ancillary), Recycling Processing and Sales, WM Renewable Energy, WM Healthcare
+# Solutions, plus Corporate and Other. Q3 2026 as filed: revenue 5,579 / 441 / 167 / 651 / 8
+# = 6,846; income from operations 1,542 / 36 / 37 / 20 / (356) = 1,279 ($M). Before the 2024
+# re-segmentation WM reported East and West Tier only, so the earlier segments may need
+# aliases (survey).
+#
+# Collection and disposal yield and volume are in the 10-Q MD&A and the earnings release, not
+# in XBRL. No text pattern is set yet: the MD&A could not be read here (the stored copy
+# stops in the notes). Run `uv run terminal textscan WM` to write one (05).
+ignore_dims:
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  # ---- segments ----
+  cd_revenue:
+    concepts: &rev ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:CollectionAndDisposalMember"}
+  cd_operating_income:
+    concepts: &oi ["us-gaap:OperatingIncomeLoss"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:CollectionAndDisposalMember"}
+  east_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:EastTierMember"}
+  east_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:EastTierMember"}
+  west_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:WestTierRegionAreasMember"}
+  west_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:WestTierRegionAreasMember"}
+  recycling_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:RecyclingProcessingAndSalesMember"}
+  recycling_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:RecyclingProcessingAndSalesMember"}
+  renewable_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:RenewableEnergySegmentMember"}
+  renewable_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:RenewableEnergySegmentMember"}
+  healthcare_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:HealthcareSolutionsMember"}
+  healthcare_operating_income:
+    concepts: *oi
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "wm:HealthcareSolutionsMember"}
+  # ---- revenue lines (gross operating revenues by line, the revenue note; before
+  # intercompany eliminations, so landfill and transfer include WM's own tonnage) ----
+  commercial_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "wm:CommercialMember"}
+  industrial_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "wm:IndustrialMember"}
+  residential_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "wm:ResidentialMember"}
+  other_collection_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "wm:OtherCollectionMember"}
+  landfill_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "us-gaap:LandfillMember"}
+  transfer_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "wm:TransferMember"}
+
+derived: {}
+
+text_metrics: []
+
+charts:
+  - id: segments
+    title: Segments
+    sub: "Collection and Disposal, Recycling, Renewable Energy and Healthcare Solutions: revenue (bars) and income-from-operations margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:cd_revenue, name: Collection & Disposal, kind: bar, color: accent}
+      - {series: kpi:recycling_revenue, name: Recycling, kind: bar, color: teal}
+      - {series: kpi:renewable_revenue, name: Renewable Energy, kind: bar, color: green}
+      - {series: kpi:healthcare_revenue, name: Healthcare Solutions, kind: bar, color: orange}
+      - {ratio: [kpi:cd_operating_income, kpi:cd_revenue], scale: 100, name: C&D margin, kind: line, color: red, axis: y2}
+      - {ratio: [kpi:healthcare_operating_income, kpi:healthcare_revenue], scale: 100, name: Healthcare margin, kind: line, color: violet, axis: y2}
+    explain:
+      text: "WM's segments since the Stericycle deal. Collection and Disposal (trucks, transfer stations, landfills) earns nearly all the profit; Recycling and Renewable Energy swing with commodity and gas prices; Healthcare Solutions is the old Stericycle, where the report's tripwire is a margin under 20%. Corporate costs sit in no segment."
+      how: ["Revenue and income from operations by segment as filed (10-Q / 10-K XBRL); fourth quarters = year − nine months.", "Margin = segment income from operations ÷ segment revenue. Recycling and Renewable Energy margins are left off (small and swinging; Q3 2025 recycling was negative after an impairment)."]
+  - id: east_west
+    title: "Collection and Disposal: East vs West"
+    sub: "East Tier and West Tier revenue (bars) and margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:east_revenue, name: East Tier, kind: bar, color: accent}
+      - {series: kpi:west_revenue, name: West Tier, kind: bar, color: teal}
+      - {ratio: [kpi:east_operating_income, kpi:east_revenue], scale: 100, name: East margin, kind: line, color: orange, axis: y2}
+      - {ratio: [kpi:west_operating_income, kpi:west_revenue], scale: 100, name: West margin, kind: line, color: red, axis: y2}
+    explain:
+      text: "The two halves of the core solid-waste business. Price increases above cost inflation show up as rising margins here before anywhere else."
+      how: ["Revenue and income from operations of the East and West Tier as filed (segment note).", "Margin = income from operations ÷ revenue."]
+  - id: collection_lines
+    title: Revenue by line
+    sub: "Commercial, industrial, residential, other collection, landfill and transfer (bars, stacked); commercial growth vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:commercial_revenue, name: Commercial, kind: bar, color: accent}
+      - {series: kpi:industrial_revenue, name: Industrial, kind: bar, color: orange}
+      - {series: kpi:residential_revenue, name: Residential, kind: bar, color: teal}
+      - {series: kpi:other_collection_revenue, name: Other collection, kind: bar, color: grey}
+      - {series: kpi:landfill_revenue, name: Landfill, kind: bar, color: green}
+      - {series: kpi:transfer_revenue, name: Transfer, kind: bar, color: violet}
+      - {series: kpi:commercial_revenue, transform: yoy, name: Commercial growth, kind: line, color: red, axis: y2}
+    explain:
+      text: "Where the solid-waste revenue comes from. Industrial (roll-off containers, construction) moves with the economy first; commercial and residential are steadier contract revenue."
+      how: ["Gross operating revenues by line as filed in the revenue note, before intercompany eliminations, so landfill and transfer include tons from WM's own trucks.", "Growth = the quarter ÷ the same quarter a year earlier − 1."]
+  - id: free_cash_flow
+    title: Free cash flow and capex
+    sub: "Free cash flow (bars); capex and depreciation, depletion and amortization (lines)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
+      - {series: core:capex, name: Capex, kind: line, color: orange}
+      - {series: core:depreciation_amortization, name: "Depreciation, depletion & amortization", kind: line, color: grey}
+    explain:
+      text: "Cash left after keeping the trucks, landfills and plants running. The report's tripwire is free cash flow under 45% of EBITDA for a full year; the renewable-gas and recycling build-out lifted capex in 2023-2025."
+      how: ["Free cash flow = operating cash flow − capex, as filed (cash flow statement).", "Capex above depreciation means WM is building, not only replacing. Finance-lease additions (the report's T8) are not in capex here."]
