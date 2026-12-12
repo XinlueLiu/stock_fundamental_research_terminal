@@ -699,6 +699,34 @@ Lue reopens them:
   5. **Not done**: Qualtrim readings; text patterns for the release (generation and capacity
      factor are typed from the tables); thesis tripwires T1-T10 (in Lue's earlier phase
      documents). Lue's position and sizing stay out of the public repository.
+- **QCOM** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written after the
+  FY2026 print; nothing run yet; decisions 142-143):
+  1. **Run on Lue's Mac**: `terminal run QCOM`, `onboard`, `check`, `verify`. `terminal
+     survey QCOM --match Qct`, `--match Handsets` and `--match DataCenter` to confirm the
+     segment EBT concept (assumed to be the consolidated pretax concept), the end-market
+     members before FY2026, and whether the new data center segment is worth a chart.
+  2. **Owner EPS check**: owner net income should equal non-GAAP net income less the
+     printed after-tax stock pay each year (it does in the files: FY2024 $8.46, FY2025
+     $10.07, FY2026 $7.73).
+  3. **Lue's choices** (each with a suggestion):
+     - Acquisition-related charges are one-offs, as Qualcomm reports them, though they recur
+       every quarter (mostly amortization). Suggest keeping that; amortization is blank so
+       nothing is counted twice.
+     - Restructuring is excluded although Qualcomm has had some most years ($427M in Q4
+       FY2023). Suggest keeping it excluded and watching the yearly total.
+     - The write-up's FY2025 owner EPS is $9.83 (stock pay taxed at about 13%); the printed
+       after-tax figure gives $10.07. Suggest the printed one, which the files use.
+     - Scenario weights are empty (the write-up gives none). Suggest 25/50/25 if Lue wants
+       one expected value.
+     - Exit multiple 18x is the write-up's own-history cap [cf]. Suggest checking the
+       median against the terminal's price history after the run.
+     - The write-up's tripwires (Q1 FY2027 QCT EBT margin at least 20%; FY2027 after-tax
+       stock pay above $4.20 a share) are in thesis.yaml as comments; suggest entering them
+       as tripwires after the February print.
+  4. **Price**: $155.65 is the Dec 11 close from MarketBeat and StatMuse; check against
+     Tiingo after `terminal run QCOM`. The write-up used $173.19 (Nov 4).
+  5. **Not done**: Qualtrim readings; text patterns for the releases. Lue's position and
+     sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

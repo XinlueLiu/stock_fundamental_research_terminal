@@ -1,0 +1,70 @@
+# Phase 4 valuation inputs (judgment), from Lue's QCOM Phases 1-4 fresh re-derivation (Nov 4,
+# 2026, after the Q4 FY2026 print, at the Nov 4 close of about $170). Fields as in
+# companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is QCOM's non-GAAP EPS with stock pay kept as a cost (adjustments.yaml,
+# decision 142). The report's FY2026 bridge: non-GAAP EPS $10.54 less after-tax SBC $2.81
+# ($3,011M / 1,073M diluted shares) = $7.73.
+#
+# Checked Dec 12 against the filings (8-K Ex. 99.1 0000804328-26-000127 and the FY2026 10-K
+# 0000804328-26-000128): FY2026 revenue $43,120M; QCT $37,208M (handsets $24,072M, automotive
+# $6,004M, IoT $7,132M), QCT EBT $10,101M (27%; FY2025 $11,670M, 30%); QTL $5,556M, EBT
+# $4,022M (72%); GAAP EPS $12.70 (the $5.7B valuation-allowance release in Q2); non-GAAP EPS
+# $10.54; SBC $3,452M pre-tax, $3,011M after tax; the four quarters' non-GAAP net income less
+# SBC after tax = $8,298M = $7.73 a share; Q1 FY2027 guide: revenue $10.4-11.2B, non-GAAP EPS
+# $2.15-2.35. All as in the report.
+# One difference: the report's FY2025 owner EPS of $9.83 taxes SBC at about 13%; QCOM's
+# releases print FY2025 SBC after tax as $2,168M (pre-tax $2,783M), which gives about $10.07.
+# The terminal uses the printed figures, so its FY2025 owner EPS is about $10.07 (05).
+#
+# The report's FY2031 owner EPS (bear $6.54, base $11.35, bull $16.13) is entered as written
+# [L]. The report gives no weights, so probability is left null (no weighted return) until
+# Lue sets them (05).
+#
+# Exit multiple: the report's rule min(own median 18x, 25x) = 18x, bracketed at 15x and 21x.
+# The median is of QCOM's year-end owner P/E FY2017-FY2026 (12.3, 15.0, 22.4, 31, 18.5, 12.0,
+# 17.9, 20.7, 15.8, 20.7) [cf: the report's figures, not rechecked]; the terminal's own
+# history, built on the printed SBC, can differ slightly.
+as_of: 2026-12-11
+entry_price: 155.65           # [cf] Dec 11 close, up 2.4% from $151.96 (MarketBeat Dec 11 report and StatMuse, read Dec 12); check against the Tiingo close in terminal.db after `terminal run QCOM`. The report used about $170 (Nov 4 close; $173.19 per a price history page).
+treasury_10y: null            # null -> FRED DGS10 on as_of (the report used about 4.5%)
+base_year: 2026               # five years, FY26 -> FY31 (fiscal years ending late September)
+horizon_years: 5
+base:
+  owner_eps: 7.73             # [filed/derived] FY2026: non-GAAP net income $11,309M less SBC after tax $3,011M, over 1,073M diluted shares (= the report's bridge); replace with the engine's 2026FY owner EPS after `terminal run QCOM`
+  dividend_payout: 0.476      # [filed/derived] $0.92 a quarter (paid Dec 17, 2026) x 4 = $3.68 / $7.73. The report grows the dividend 5% a year.
+  source: "[L] QCOM Phases 1-4 fresh re-derivation, Nov 4 2026, FY2026 bridge; checked against the Q4 FY2026 release and 10-K"
+rules:
+  exit_multiples: [12, 15, 18, 21, 25]
+  own_history_cap: 18         # [L/cf] the report: own median owner P/E FY2017-FY2026 about 18x
+  dead_anchor_cap: null       # the report applies min(18x, 25x) only; the dead-anchor rule sets the band's expiry (Q1 FY2027 print), not the multiple
+  re_rating_test: 15          # the report's low bracket
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15]
+  line_multiples: [15, 21]
+scenarios:
+  - id: base
+    label: Base
+    probability: null          # the report gives no weights (05)
+    exit_multiple: 18          # [L] the min rule
+    fy_end_owner_eps: 11.35    # [L] data center $12.5B, non-GAAP net margin 26.5%, after-tax SBC $4.74 a share, 1.016B shares; path FY27-31 $5.99 / $7.53 / $9.08 / $10.39 / $11.35
+    source: "[L] QCOM Phases 1-4, Nov 4 2026, owner-EPS forecast: FY2031 $11.35 (CAGR FY27-31 17.4%, peak to peak FY25-31 about 2.4% a year)"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 18
+    fy_end_owner_eps: 6.54     # [L] data center $6.0B, net margin 24.5%
+    source: "[L] QCOM Phases 1-4, Nov 4 2026, correlated scenarios: FY2031 $6.54"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 18
+    fy_end_owner_eps: 16.13    # [L] data center $20.5B, net margin 28% (about management's plan)
+    source: "[L] QCOM Phases 1-4, Nov 4 2026, correlated scenarios: FY2031 $16.13"
+# The report's gate and IRR table are on FY2027 owner EPS $5.99 (28.5x at $170); the engine's
+# stress cases are on the base year's owner EPS, so implied prices differ from the report's.
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [15]        # the report's low bracket

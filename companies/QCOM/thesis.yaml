@@ -1,0 +1,13 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# Lue's Nov 4 report puts QCOM on the watchlist only (no position), so no premises or
+# tripwires are entered. The report's tripwires and checkpoints: Q1 FY2027 (early Feb 2027)
+# data center revenue at least $650M and QCT EBT margin at least 20% (breaks below $500M or
+# 20%); Samsung's Snapdragon share in the Galaxy S27 (breaks below 60%); gross margin flat
+# for a second quarter by Q2 FY2027; the Arm Third Circuit ruling; after-tax SBC a share
+# above $4.20 for FY2027; an inventory write-down above 1% of cost of revenue; any export
+# restriction on Snapdragon to Chinese OEMs. The Operations tab draws the QCT margin with
+# the 20% line and the SBC a share; the rest is third-party data or text. Lue to choose
+# whether to enter them (05).
+premises: []
+debates: []
+tripwires: []

@@ -574,3 +574,20 @@ keeps a company's first-filed numbers in most places but not all; the difference
   measure on the slides. Operating cash flow is depressed by the receivables program, whose
   collections (deferred purchase price) are investing cash.
 - CEG files in millions: the default $1M rounding tolerance applies.
+
+## QCOM (2026-12-12)
+
+- Fiscal year ends the last Sunday of September (52 or 53 weeks; FY2026 ended Sep 27,
+  2026). No stock split since 2004. Qualcomm files in millions: the default $1M rounding
+  tolerance applies.
+- AmortizationOfIntangibleAssets is tagged for full years only (FY2025 $321M, FY2026
+  $423M), so owner_eps_full is blank (decision 142).
+- Loss quarters (Q1 FY2018, Q4 FY2018, Q4 FY2025) report basic shares as diluted in GAAP
+  EPS (1,477M, 1,417M, 1,078M); the releases' non-GAAP EPS uses diluted shares (1,491M,
+  1,429M, 1,085M).
+- From FY2026 the releases tax non-GAAP items at a fixed rate (13.5% in Q1, 12.5% after);
+  before, each reconciliation printed its items' tax effects.
+- Discontinued operations (Veoneer's non-Arriver businesses) sit in the other items column
+  from Q4 FY2022 to Q4 FY2024.
+- QCT revenue by end market (handsets, automotive, IoT) starts in FY2021, with RFFE as a
+  fourth line until FY2022.

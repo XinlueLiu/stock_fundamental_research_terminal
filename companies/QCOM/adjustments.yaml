@@ -1,0 +1,2313 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Owner EPS for QCOM is Qualcomm's non-GAAP EPS with stock pay kept as a cost (the ISRG rule,
+# decision 120): Lue's Nov 4 report builds FY2026 owner EPS as non-GAAP $10.54 less after-tax
+# SBC $2.81 ($3,011M / 1,073M shares) = $7.73. Every quarter's earnings release (8-K Ex. 99.1,
+# FY2016 Q1 to FY2026 Q4, 44 quarters) reconciles GAAP to non-GAAP in four columns: QSI, share-
+# based compensation, other items, non-GAAP. Everything in the QSI and other-items columns is
+# listed here, split per quarter into:
+#
+# - QSI (Qualcomm Strategic Initiatives): the investment segment's gains, losses and
+#   impairments, entered at the column's EBT and net income as printed. Below operating income.
+# - Acquisition-related charges: mostly amortization of acquired intangibles, plus deal costs
+#   (FY2026 Q2 net of a $37M gain). Entered as a one-off because intangible_amortization is
+#   blank (company.yaml, decision 142), so owner EPS still leaves out acquired-intangible
+#   amortization, as QCOM's non-GAAP does.
+# - Restructuring, legal, regulatory and other items: restructuring (Strategic Realignment Plan
+#   FY2016-17, Cost Plan FY2018-19, later programs), fines (KFTC FY2017, TFTC FY2017, EC FY2018
+#   and FY2019, and the 2022 EC fine reversal), interest on the EC fines, legal settlements and
+#   revenue the release keeps out of non-GAAP (BlackBerry FY2017Q2 -$974M, Apple FY2019Q3
+#   +$4,723M, Huawei FY2020Q4 +$1,841M, smaller licensing items), the NXP termination fee
+#   (FY2018Q4 $2.0B) and the TFTC settlement gain ($676M), impairments outside QSI, deferred
+#   compensation (nets to zero in EBT). Each entry's notes list the release's items.
+#   in_line_items puts the whole entry in operating income; the fine interest (at most $13M a
+#   quarter) and the deferred-compensation offset are below it.
+# - Discontinued operations (FY2022Q4-FY2024Q4): Veoneer's non-Arriver businesses, held for
+#   sale, net of tax as printed.
+# - Tax items: what QCOM's other-items column holds in net income beyond the items above
+#   (tax reform FY2018, the FY2019Q3 deferred tax asset write-off, the FY2025Q4 $5.7B valuation
+#   allowance and its FY2026Q2 release, Korean withholding-refund FX, FDII and audit items).
+#
+# After tax: through FY2025 each release prints the tax effect of the acquisition-related items
+# and the combined tax effect of the other items; those are used as printed (where a release
+# prints none for the other items, FY2020Q3 and FY2025Q4, the item is entered pre-tax = after
+# tax and the tax sits in the tax line). From FY2026 QCOM uses a fixed non-GAAP rate (13.5% Q1,
+# 12.5% Q2-Q4), applied to both items [derived]. The tax line is the column's net income less
+# the other entries' after-tax amounts [derived], so for every quarter: GAAP net income - these
+# entries (after tax) = the release's non-GAAP net income + SBC after tax as printed, exactly.
+# Checked Dec 12, 2026 for all 44 quarters; tests/test_qcom.py rebuilds each reconciliation.
+#
+# Not listed: share-based compensation (kept as a cost; QCOM's non-GAAP excludes it).
+# Loss quarters (FY2018Q1, FY2018Q4, FY2025Q4) report basic shares as diluted (1,477M,
+# 1,417M, 1,078M), so owner EPS there divides by fewer shares than the release's non-GAAP
+# EPS (1,491M, 1,429M, 1,085M); DATA_NOTES.
+
+- id: qcom-2026q4-qsi
+  period: 2026Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -123
+  amount_after_tax_musd: -97
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000127 (qcom092726erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,251M, non-GAAP $2,332M): QSI column, EBT -$123M, net income -$97M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2026q4-acquisition
+  period: 2026Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -141
+  amount_after_tax_musd: -123.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000127 (qcom092726erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,251M, non-GAAP $2,332M): acquisition-related charges $141M; after tax [derived] at QCOM's stated non-GAAP rate of 12.5%"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q4-other
+  period: 2026Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -356
+  amount_after_tax_musd: -311.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000127 (qcom092726erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,251M, non-GAAP $2,332M): other items EBT -$497M less the acquisition-related line; after tax [derived] at 12.5%"
+  notes: "The release's other items: restructuring $235M, acquisition-related $141M, EC fine interest $1M, $120M customer payment tied to a legal settlement (deducted from revenue)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q4-tax
+  period: 2026Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 218.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000127 (qcom092726erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,251M, non-GAAP $2,332M): other items net income -$216M less the other items above at 12.5% [derived]"
+  notes: "Tax lines in the release: fixed 12.5% non-GAAP rate; Korean withholding refund FX"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q3-qsi
+  period: 2026Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 768
+  amount_after_tax_musd: 607
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000085 (qcom062826erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,002M, non-GAAP $2,356M): QSI column, EBT $768M, net income $607M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2026q3-acquisition
+  period: 2026Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -101
+  amount_after_tax_musd: -88.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000085 (qcom062826erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,002M, non-GAAP $2,356M): acquisition-related charges $101M; after tax [derived] at QCOM's stated non-GAAP rate of 12.5%"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q3-other
+  period: 2026Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -71
+  amount_after_tax_musd: -62.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000085 (qcom062826erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,002M, non-GAAP $2,356M): other items EBT -$172M less the acquisition-related line; after tax [derived] at 12.5%"
+  notes: "The release's other items: acquisition-related $101M, restructuring $70M, EC fine interest $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q3-tax
+  period: 2026Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -82.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000085 (qcom062826erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,002M, non-GAAP $2,356M): other items net income -$233M less the other items above at 12.5% [derived]"
+  notes: "Tax lines in the release: fixed 12.5% rate; amortization of capitalized domestic R&D"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q2-qsi
+  period: 2026Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -23
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000060 (qcom032926erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $7,370M, non-GAAP $2,840M): QSI column, EBT -$30M, net income -$23M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2026q2-acquisition
+  period: 2026Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -88
+  amount_after_tax_musd: -77
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000060 (qcom032926erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $7,370M, non-GAAP $2,840M): acquisition-related charges $88M; after tax [derived] at QCOM's stated non-GAAP rate of 12.5%"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q2-other
+  period: 2026Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -36
+  amount_after_tax_musd: -31.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000060 (qcom032926erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $7,370M, non-GAAP $2,840M): other items EBT -$124M less the acquisition-related line; after tax [derived] at 12.5%"
+  notes: "The release's other items: acquisition-related $88M (net of a $37M gain on an acquired company's debt), restructuring $34M, EC fine interest $1M, deferred comp net $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q2-tax
+  period: 2026Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5418.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000060 (qcom032926erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $7,370M, non-GAAP $2,840M): other items net income $5,310M less the other items above at 12.5% [derived]"
+  notes: "Tax lines in the release: fixed 12.5% rate; $5.7B valuation-allowance release, less capitalized-R&D amortization"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q1-qsi
+  period: 2026Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 179
+  amount_after_tax_musd: 152
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000016 (qcom122825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,004M, non-GAAP $3,781M): QSI column, EBT $179M, net income $152M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2026q1-acquisition
+  period: 2026Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -105
+  amount_after_tax_musd: -90.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000016 (qcom122825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,004M, non-GAAP $3,781M): acquisition-related charges $105M; after tax [derived] at QCOM's stated non-GAAP rate of 13.5%"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q1-other
+  period: 2026Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -6.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000016 (qcom122825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,004M, non-GAAP $3,781M): other items EBT -$112M less the acquisition-related line; after tax [derived] at 13.5%"
+  notes: "The release's other items: acquisition-related $105M, restructuring $6M, EC fine interest $1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2026q1-tax
+  period: 2026Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -74.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-26-000016 (qcom122825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,004M, non-GAAP $3,781M): other items net income -$171M less the other items above at 13.5% [derived]"
+  notes: "Tax lines in the release: fixed 13.5% rate"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2025q4-qsi
+  period: 2025Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 2
+  amount_after_tax_musd: 1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000084 (qcom092825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$3,117M, non-GAAP $3,257M): QSI column, EBT $2M, net income $1M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q4-acquisition
+  period: 2025Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -100
+  amount_after_tax_musd: -85
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000084 (qcom092825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$3,117M, non-GAAP $3,257M): acquisition-related charges $100M, tax effect $15M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q4-other
+  period: 2025Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -60
+  amount_after_tax_musd: -60
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000084 (qcom092825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$3,117M, non-GAAP $3,257M): other items EBT -$160M less the acquisition-related line; the release states no tax effect for these items, so any is in the tax items line"
+  notes: "The release's other items: acquisition-related $100M, restructuring $59M, EC fine interest $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q4-tax
+  period: 2025Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5754
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000084 (qcom092825erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$3,117M, non-GAAP $3,257M): other items net income -$5,899M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: $5.7B valuation allowance on federal DTAs (OBBB), Korean refund FX loss $52M, DTA revaluation $13M, column reconciliation $9M, FDII benefit $44M; no stated tax effect for the other EBT items"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2025q3-qsi
+  period: 2025Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 149
+  amount_after_tax_musd: 118
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000044 (qcom062925erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,666M, non-GAAP $3,040M): QSI column, EBT $149M, net income $118M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q3-acquisition
+  period: 2025Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -65
+  amount_after_tax_musd: -53
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000044 (qcom062925erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,666M, non-GAAP $3,040M): acquisition-related charges $65M, tax effect $12M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q3-other
+  period: 2025Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -15
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000044 (qcom062925erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,666M, non-GAAP $3,040M): other items EBT -$82M less the acquisition-related line; tax effect $2M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $65M, investment impairment $13M, restructuring $2M, EC fine interest $1M, deferred comp net $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q3-tax
+  period: 2025Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 106
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000044 (qcom062925erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,666M, non-GAAP $3,040M): other items net income $38M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX gain $117M, FDII $93M, reconciliation $1M, uncertain tax benefits prior years -$105M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2025q2-qsi
+  period: 2025Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 10
+  amount_after_tax_musd: 8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000029 (qcom033025erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,812M, non-GAAP $3,172M): QSI column, EBT $10M, net income $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q2-acquisition
+  period: 2025Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -53
+  amount_after_tax_musd: -45
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000029 (qcom033025erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,812M, non-GAAP $3,172M): acquisition-related charges $53M, tax effect $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q2-other
+  period: 2025Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 157
+  amount_after_tax_musd: 134
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000029 (qcom033025erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,812M, non-GAAP $3,172M): other items EBT $104M less the acquisition-related line; tax effect -$23M as printed (combined effect of other items)"
+  notes: "The release's other items: licensing revenue $143M from a licensing dispute settlement, restructuring benefit $15M, acquisition-related $53M, EC fine interest $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q2-tax
+  period: 2025Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 94
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000029 (qcom033025erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,812M, non-GAAP $3,172M): other items net income $183M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FDII $100M, Korean refund FX $2M, reconciliation $1M, IP transfer -$9M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2025q1-qsi
+  period: 2025Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 19
+  amount_after_tax_musd: 15
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000010 (qcom122924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,180M, non-GAAP $3,830M): QSI column, EBT $19M, net income $15M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q1-acquisition
+  period: 2025Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -52
+  amount_after_tax_musd: -44
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000010 (qcom122924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,180M, non-GAAP $3,830M): acquisition-related charges $52M, tax effect $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q1-other
+  period: 2025Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -1
+  amount_after_tax_musd: 1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000010 (qcom122924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,180M, non-GAAP $3,830M): other items EBT -$53M less the acquisition-related line; tax effect $2M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $52M, EC fine interest $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2025q1-tax
+  period: 2025Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-25-000010 (qcom122924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,180M, non-GAAP $3,830M): other items net income -$54M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX loss $164M, FDII $128M, FX gain on Q4 FY24 tax liability $19M, reconciliation $6M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2024q4-qsi
+  period: 2024Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -16
+  amount_after_tax_musd: -13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000074 (qcom092924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,920M, non-GAAP $3,036M): QSI column, EBT -$16M, net income -$13M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q4-acquisition
+  period: 2024Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -51
+  amount_after_tax_musd: -44
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000074 (qcom092924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,920M, non-GAAP $3,036M): acquisition-related charges $51M, tax effect $7M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q4-other
+  period: 2024Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -132
+  amount_after_tax_musd: -118
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000074 (qcom092924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,920M, non-GAAP $3,036M): other items EBT -$183M less the acquisition-related line; tax effect $14M as printed (combined effect of other items)"
+  notes: "The release's other items: restructuring $135M, acquisition-related $51M, EC fine interest $1M, EC fine reduction benefit $3M, deferred comp net -$1M; discontinued operations (Veoneer non-Arriver) income $5M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q4-discontinued
+  period: 2024Q4
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000074 (qcom092924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,920M, non-GAAP $3,036M): discontinued operations $5M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q4-tax
+  period: 2024Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 537
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000074 (qcom092924erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,920M, non-GAAP $3,036M): other items net income $380M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: IP transfer between foreign subsidiaries $317M, FDII $93M, Korean refund FX $73M, FY2018 repatriation tax $55M, reconciliation -$1M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2024q3-qsi
+  period: 2024Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 14
+  amount_after_tax_musd: 11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000055 (qcom062324erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,129M, non-GAAP $2,648M): QSI column, EBT $14M, net income $11M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q3-acquisition
+  period: 2024Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -47
+  amount_after_tax_musd: -38
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000055 (qcom062324erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,129M, non-GAAP $2,648M): acquisition-related charges $47M, tax effect $9M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q3-other
+  period: 2024Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -78
+  amount_after_tax_musd: -77
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000055 (qcom062324erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,129M, non-GAAP $2,648M): other items EBT -$125M less the acquisition-related line; tax effect $1M as printed (combined effect of other items)"
+  notes: "The release's other items: securities class action settlement $75M, acquisition-related $47M, restructuring $2M, EC fine interest $1M; discontinued operations income $21M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q3-discontinued
+  period: 2024Q3
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000055 (qcom062324erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,129M, non-GAAP $2,648M): discontinued operations $21M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q3-tax
+  period: 2024Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 20
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000055 (qcom062324erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,129M, non-GAAP $2,648M): other items net income -$74M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FDII $81M, Korean refund FX -$53M, reconciliation -$8M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2024q2-qsi
+  period: 2024Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 96
+  amount_after_tax_musd: 76
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000038 (qcom032424erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,326M, non-GAAP $2,761M): QSI column, EBT $96M, net income $76M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q2-acquisition
+  period: 2024Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -55
+  amount_after_tax_musd: -49
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000038 (qcom032424erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,326M, non-GAAP $2,761M): acquisition-related charges $55M, tax effect $6M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q2-other
+  period: 2024Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000038 (qcom032424erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,326M, non-GAAP $2,761M): other items EBT -$67M less the acquisition-related line; tax effect $4M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $55M, restructuring $11M, EC fine interest $1M; discontinued operations income $51M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q2-discontinued
+  period: 2024Q2
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 51
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000038 (qcom032424erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,326M, non-GAAP $2,761M): discontinued operations $51M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q2-tax
+  period: 2024Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 66
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000038 (qcom032424erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,326M, non-GAAP $2,761M): other items net income $60M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FDII $110M, Korean refund FX -$39M, reconciliation -$5M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2024q1-qsi
+  period: 2024Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 11
+  amount_after_tax_musd: 8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000015 (qcom122423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,767M, non-GAAP $3,101M): QSI column, EBT $11M, net income $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q1-acquisition
+  period: 2024Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -59
+  amount_after_tax_musd: -51
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000015 (qcom122423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,767M, non-GAAP $3,101M): acquisition-related charges $59M, tax effect $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q1-other
+  period: 2024Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 27
+  amount_after_tax_musd: 14
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000015 (qcom122423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,767M, non-GAAP $3,101M): other items EBT -$32M less the acquisition-related line; tax effect -$13M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $59M, EC fine interest $1M, restructuring benefit $28M; discontinued operations loss $44M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q1-discontinued
+  period: 2024Q1
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -44
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000015 (qcom122423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,767M, non-GAAP $3,101M): discontinued operations -$44M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2024q1-tax
+  period: 2024Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 215
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-24-000015 (qcom122423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,767M, non-GAAP $3,101M): other items net income $134M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FDII $147M, Korean refund FX $38M, prior period $16M, reconciliation $14M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2023q4-qsi
+  period: 2023Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 70
+  amount_after_tax_musd: 55
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000054 (qcom092423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,489M, non-GAAP $2,277M): QSI column, EBT $70M, net income $55M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q4-acquisition
+  period: 2023Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -43
+  amount_after_tax_musd: -24
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000054 (qcom092423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,489M, non-GAAP $2,277M): acquisition-related charges $43M, tax effect $19M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q4-other
+  period: 2023Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -616
+  amount_after_tax_musd: -483
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000054 (qcom092423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,489M, non-GAAP $2,277M): other items EBT -$659M less the acquisition-related line; tax effect $133M as printed (combined effect of other items)"
+  notes: "The release's other items: restructuring $427M, in-process R&D impairment $150M, acquisition-related $43M, EC fine interest $1M, licensing revenue reduction $40M tied to a legal dispute resolution, deferred comp net -$2M; discontinued operations loss $140M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q4-discontinued
+  period: 2023Q4
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -140
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000054 (qcom092423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,489M, non-GAAP $2,277M): discontinued operations -$140M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q4-tax
+  period: 2023Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 284
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000054 (qcom092423erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,489M, non-GAAP $2,277M): other items net income -$363M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FDII $260M, net valuation-allowance release $59M, Korean refund FX -$33M, reconciliation -$2M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2023q3-qsi
+  period: 2023Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -21
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000042 (qcom062523erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,803M, non-GAAP $2,105M): QSI column, EBT -$21M, net income -$17M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q3-acquisition
+  period: 2023Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -39
+  amount_after_tax_musd: -28
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000042 (qcom062523erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,803M, non-GAAP $2,105M): acquisition-related charges $39M, tax effect $11M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q3-discontinued
+  period: 2023Q3
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 68
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000042 (qcom062523erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,803M, non-GAAP $2,105M): discontinued operations $68M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q3-tax
+  period: 2023Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 200
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000042 (qcom062523erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,803M, non-GAAP $2,105M): other items net income $240M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FY2021-22 FDII from R&D sourcing change $126M, foreign tax audit $57M, FDII $35M, Korean refund FX -$11M, prior periods -$11M, reconciliation -$3M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2023q2-qsi
+  period: 2023Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -53
+  amount_after_tax_musd: -42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000022 (qcom032623erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,704M, non-GAAP $2,420M): QSI column, EBT -$53M, net income -$42M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q2-acquisition
+  period: 2023Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -41
+  amount_after_tax_musd: -38
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000022 (qcom032623erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,704M, non-GAAP $2,420M): acquisition-related charges $41M, tax effect $3M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q2-other
+  period: 2023Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -239
+  amount_after_tax_musd: -216
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000022 (qcom032623erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,704M, non-GAAP $2,420M): other items EBT -$280M less the acquisition-related line; tax effect $23M as printed (combined effect of other items)"
+  notes: "The release's other items: restructuring $212M, acquisition-related $41M, investment impairment $25M, EC fine interest $1M, deferred comp net $1M; discontinued operations income $2M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q2-discontinued
+  period: 2023Q2
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000022 (qcom032623erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,704M, non-GAAP $2,420M): discontinued operations $2M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q2-tax
+  period: 2023Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 93
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000022 (qcom032623erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,704M, non-GAAP $2,420M): other items net income -$159M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: FDII $106M, reconciliation $3M, Korean refund FX -$16M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2023q1-qsi
+  period: 2023Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000005 (qcom122522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,235M, non-GAAP $2,684M): QSI column, EBT -$8M, net income -$7M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q1-acquisition
+  period: 2023Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -68
+  amount_after_tax_musd: -63
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000005 (qcom122522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,235M, non-GAAP $2,684M): acquisition-related charges $68M, tax effect $5M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q1-other
+  period: 2023Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -85
+  amount_after_tax_musd: -74
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000005 (qcom122522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,235M, non-GAAP $2,684M): other items EBT -$153M less the acquisition-related line; tax effect $11M as printed (combined effect of other items)"
+  notes: "The release's other items: restructuring $84M, acquisition-related $68M, EC fine interest $2M, deferred comp net -$1M; discontinued operations loss $38M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q1-discontinued
+  period: 2023Q1
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -38
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000005 (qcom122522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,235M, non-GAAP $2,684M): discontinued operations -$38M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2023q1-tax
+  period: 2023Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 234
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-23-000005 (qcom122522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,235M, non-GAAP $2,684M): other items net income $59M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX $128M, FDII $103M, reconciliation $3M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2022q4-qsi
+  period: 2022Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-22-000020 (qcom092522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,873M, non-GAAP $3,548M): QSI column, EBT -$30M, net income -$24M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q4-acquisition
+  period: 2022Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -110
+  amount_after_tax_musd: -103
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-22-000020 (qcom092522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,873M, non-GAAP $3,548M): acquisition-related charges $110M, tax effect $7M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q4-other
+  period: 2022Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-22-000020 (qcom092522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,873M, non-GAAP $3,548M): other items EBT -$120M less the acquisition-related line; tax effect $4M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $110M, restructuring $9M, EC fine interest $1M; discontinued operations (Veoneer non-Arriver) loss $50M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q4-discontinued
+  period: 2022Q4
+  item: "Discontinued operations (Veoneer's non-Arriver businesses, held for sale)"
+  label: Discontinued operations
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -50
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-22-000020 (qcom092522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,873M, non-GAAP $3,548M): discontinued operations -$50M net of tax, inside the other items column"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q4-tax
+  period: 2022Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -55
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0000804328-22-000020 (qcom092522erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,873M, non-GAAP $3,548M): other items net income -$214M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX -$98M, reconciliation $43M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2022q3-qsi
+  period: 2022Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -101
+  amount_after_tax_musd: -80
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000039 (qcom062622erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,730M, non-GAAP $3,356M): QSI column, EBT -$101M, net income -$80M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q3-acquisition
+  period: 2022Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -103
+  amount_after_tax_musd: -92
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000039 (qcom062622erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,730M, non-GAAP $3,356M): acquisition-related charges $103M, tax effect $11M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q3-other
+  period: 2022Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 1093
+  amount_after_tax_musd: 1085
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000039 (qcom062622erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,730M, non-GAAP $3,356M): other items EBT $990M less the acquisition-related line; tax effect -$8M as printed (combined effect of other items)"
+  notes: "The release's other items: reversal of the 2018 EC fine, about $1.1B in other income and $62M lower interest expense; acquisition-related $103M, restructuring $27M, EC 2019 fine interest $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q3-tax
+  period: 2022Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -118
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000039 (qcom062622erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,730M, non-GAAP $3,356M): other items net income $875M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX -$81M, reconciliation -$37M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2022q2-qsi
+  period: 2022Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -269
+  amount_after_tax_musd: -212
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000025 (qcom032722erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,934M, non-GAAP $3,661M): QSI column, EBT -$269M, net income -$212M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q2-acquisition
+  period: 2022Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -61
+  amount_after_tax_musd: -57
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000025 (qcom032722erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,934M, non-GAAP $3,661M): acquisition-related charges $61M, tax effect $4M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q2-other
+  period: 2022Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000025 (qcom032722erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,934M, non-GAAP $3,661M): other items EBT -$66M less the acquisition-related line; tax effect $2M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $61M, EC fines interest $6M, legal settlement gain $2M, deferred comp net $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q2-tax
+  period: 2022Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -51
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000025 (qcom032722erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,934M, non-GAAP $3,661M): other items net income -$111M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX -$35M, reconciliation -$14M, foreign tax audit -$2M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2022q1-qsi
+  period: 2022Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 122
+  amount_after_tax_musd: 109
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000011 (qcom122621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,399M, non-GAAP $3,686M): QSI column, EBT $122M, net income $109M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q1-acquisition
+  period: 2022Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -55
+  amount_after_tax_musd: -50
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000011 (qcom122621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,399M, non-GAAP $3,686M): acquisition-related charges $55M, tax effect $5M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q1-other
+  period: 2022Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000011 (qcom122621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,399M, non-GAAP $3,686M): other items EBT -$64M less the acquisition-related line; tax effect $1M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $55M, EC fines interest $7M, restructuring $2M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2022q1-tax
+  period: 2022Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -29
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-22-000011 (qcom122621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $3,399M, non-GAAP $3,686M): other items net income -$87M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: foreign tax audit -$26M, Korean refund FX -$12M, reconciliation $9M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2021q4-qsi
+  period: 2021Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 504
+  amount_after_tax_musd: 398
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000075 (qcom092621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,798M, non-GAAP $2,916M): QSI column, EBT $504M, net income $398M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q4-acquisition
+  period: 2021Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -60
+  amount_after_tax_musd: -55
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000075 (qcom092621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,798M, non-GAAP $2,916M): acquisition-related charges $60M, tax effect $5M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q4-other
+  period: 2021Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000075 (qcom092621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,798M, non-GAAP $2,916M): other items EBT -$68M less the acquisition-related line; tax effect -$1M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $60M, EC fines interest $7M, restructuring $1M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q4-tax
+  period: 2021Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -96
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000075 (qcom092621erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,798M, non-GAAP $2,916M): other items net income -$160M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX -$54M, foreign tax audit -$39M, reconciliation -$3M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2021q3-qsi
+  period: 2021Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 156
+  amount_after_tax_musd: 124
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000065 (qcom062721erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,027M, non-GAAP $2,200M): QSI column, EBT $156M, net income $124M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q3-acquisition
+  period: 2021Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -67
+  amount_after_tax_musd: -59
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000065 (qcom062721erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,027M, non-GAAP $2,200M): acquisition-related charges $67M, tax effect $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q3-other
+  period: 2021Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 48
+  amount_after_tax_musd: 41
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000065 (qcom062721erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,027M, non-GAAP $2,200M): other items EBT -$19M less the acquisition-related line; tax effect -$7M as printed (combined effect of other items)"
+  notes: "The release's other items: revenue $54M from releasing a variable-consideration constraint, acquisition-related $67M, EC fine interest $7M, restructuring $1M, legal settlement gain $2M, deferred comp net 0"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q3-tax
+  period: 2021Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 19
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000065 (qcom062721erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,027M, non-GAAP $2,200M): other items net income $1M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: prior year $10M, column reconciliation $7M, Korean refund FX $2M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2021q2-qsi
+  period: 2021Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 98
+  amount_after_tax_musd: 79
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000042 (qcom032821erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,762M, non-GAAP $2,185M): QSI column, EBT $98M, net income $79M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q2-acquisition
+  period: 2021Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -70
+  amount_after_tax_musd: -62
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000042 (qcom032821erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,762M, non-GAAP $2,185M): acquisition-related charges $70M, tax effect $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q2-other
+  period: 2021Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000042 (qcom032821erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,762M, non-GAAP $2,185M): other items EBT -$74M less the acquisition-related line; tax effect -$1M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $70M, EC fine interest $7M, legal settlement gain $2M, restructuring gain $1M, deferred comp net 0"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q2-tax
+  period: 2021Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -84
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000042 (qcom032821erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,762M, non-GAAP $2,185M): other items net income -$151M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: IRS audit settlement -$55M, Korean refund FX -$31M, reconciliation $2M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2021q1-qsi
+  period: 2021Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 158
+  amount_after_tax_musd: 150
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000021 (qcom122720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,455M, non-GAAP $2,510M): QSI column, EBT $158M, net income $150M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q1-acquisition
+  period: 2021Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -64
+  amount_after_tax_musd: -57
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000021 (qcom122720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,455M, non-GAAP $2,510M): acquisition-related charges $64M, tax effect $7M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q1-other
+  period: 2021Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000021 (qcom122720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,455M, non-GAAP $2,510M): other items EBT -$73M less the acquisition-related line; tax effect $1M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $64M, EC fine interest $9M, restructuring $3M, legal settlement gain $3M, deferred comp net 0"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2021q1-tax
+  period: 2021Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 91
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-21-000021 (qcom122720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,455M, non-GAAP $2,510M): other items net income $26M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX $78M, new Treasury regulations on prior periods $19M, reconciliation -$6M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2020q4-qsi
+  period: 2020Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 47
+  amount_after_tax_musd: 28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000066 (qcom092720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,960M, non-GAAP $1,669M): QSI column, EBT $47M, net income $28M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q4-acquisition
+  period: 2020Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -74
+  amount_after_tax_musd: -65
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000066 (qcom092720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,960M, non-GAAP $1,669M): acquisition-related charges $74M, tax effect $9M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q4-other
+  period: 2020Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 1784
+  amount_after_tax_musd: 1518
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000066 (qcom092720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,960M, non-GAAP $1,669M): other items EBT $1,710M less the acquisition-related line; tax effect -$266M as printed (combined effect of other items)"
+  notes: "The release's other items: revenue $1,841M from the Huawei settlement and royalties for the March and June 2020 quarters, acquisition-related $74M, investment impairments $54M, EC fine interest $7M, restructuring $2M, legal settlement gain $6M, deferred comp net 0"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q4-tax
+  period: 2020Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 62
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000066 (qcom092720erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,960M, non-GAAP $1,669M): other items net income $1,515M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: foreign tax incentives $61M, Korean refund FX $26M, final FDII regulations -$25M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2020q3-qsi
+  period: 2020Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 153
+  amount_after_tax_musd: 179
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000056 (qcom062820erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $845M, non-GAAP $982M): QSI column, EBT $153M, net income $179M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q3-acquisition
+  period: 2020Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -84
+  amount_after_tax_musd: -73
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000056 (qcom062820erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $845M, non-GAAP $982M): acquisition-related charges $84M, tax effect $11M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q3-other
+  period: 2020Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000056 (qcom062820erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $845M, non-GAAP $982M): other items EBT -$93M less the acquisition-related line; the release states no tax effect for these items, so any is in the tax items line"
+  notes: "The release's other items: acquisition-related $84M, EC fine interest $7M, restructuring $2M, deferred comp net 0"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q3-tax
+  period: 2020Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000056 (qcom062820erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $845M, non-GAAP $982M): other items net income -$75M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: prior year $21M, Korean refund FX $9M, reconciliation -$12M, foreign tax audit -$11M; no stated tax effect for the other EBT items"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2020q2-qsi
+  period: 2020Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -208
+  amount_after_tax_musd: -208
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000030 (qcom032920erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $468M, non-GAAP $1,015M): QSI column, EBT -$208M, net income -$208M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q2-acquisition
+  period: 2020Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -85
+  amount_after_tax_musd: -71
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000030 (qcom032920erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $468M, non-GAAP $1,015M): acquisition-related charges $85M, tax effect $14M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q2-other
+  period: 2020Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 15
+  amount_after_tax_musd: 25
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000030 (qcom032920erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $468M, non-GAAP $1,015M): other items EBT -$70M less the acquisition-related line; tax effect $10M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $85M, EC fine interest $6M, restructuring $2M, legal settlement gain $23M, deferred comp net 0 (QSI holds $265M of investment impairments)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q2-tax
+  period: 2020Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -34
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000030 (qcom032920erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $468M, non-GAAP $1,015M): other items net income -$80M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX -$46M, reconciliation $12M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2020q1-qsi
+  period: 2020Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000010 (qcom122919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $925M, non-GAAP $1,151M): QSI column, EBT -$3M, net income -$2M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q1-acquisition
+  period: 2020Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -87
+  amount_after_tax_musd: -75
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000010 (qcom122919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $925M, non-GAAP $1,151M): acquisition-related charges $87M, tax effect $12M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q1-other
+  period: 2020Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000010 (qcom122919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $925M, non-GAAP $1,151M): other items EBT -$90M less the acquisition-related line; tax effect $2M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $87M, EC fine interest $6M, restructuring net gain $3M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2020q1-tax
+  period: 2020Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 74
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-20-000010 (qcom122919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $925M, non-GAAP $1,151M): other items net income -$2M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: valuation-allowance release $44M, Korean refund FX $43M, foreign prior-period rate change -$13M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2019q4-qsi
+  period: 2019Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 7
+  amount_after_tax_musd: 5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000071 (qcom092919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $506M, non-GAAP $947M): QSI column, EBT $7M, net income $5M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q4-acquisition
+  period: 2019Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -96
+  amount_after_tax_musd: -79
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000071 (qcom092919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $506M, non-GAAP $947M): acquisition-related charges $96M, tax effect $17M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q4-other
+  period: 2019Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -6
+  amount_after_tax_musd: -23
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000071 (qcom092919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $506M, non-GAAP $947M): other items EBT -$102M less the acquisition-related line; tax effect -$17M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $96M, EC fine interest $5M, restructuring $4M, FX gain on the 2019 EC fine $3M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q4-tax
+  period: 2019Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -62
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000071 (qcom092919erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $506M, non-GAAP $947M): other items net income -$164M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Korean refund FX -$66M, reconciliation -$23M, proposed IRS settlement -$20M, valuation-allowance release $47M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2019q3-qsi
+  period: 2019Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 312
+  amount_after_tax_musd: 237
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000053 (qcom063019erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,149M, non-GAAP $982M): QSI column, EBT $312M, net income $237M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q3-acquisition
+  period: 2019Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -106
+  amount_after_tax_musd: -87
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000053 (qcom063019erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,149M, non-GAAP $982M): acquisition-related charges $106M, tax effect $19M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q3-other
+  period: 2019Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 4440
+  amount_after_tax_musd: 3702
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000053 (qcom063019erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,149M, non-GAAP $982M): other items EBT $4,334M less the acquisition-related line; tax effect -$738M as printed (combined effect of other items)"
+  notes: "The release's other items: licensing revenue $4,723M from the Apple settlement, 2019 EC fine $275M, acquisition-related $106M, 2018 EC fine interest $5M, restructuring $3M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q3-tax
+  period: 2019Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -2487
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000053 (qcom063019erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $2,149M, non-GAAP $982M): other items net income $1,128M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: deferred tax asset write-off about $2.5B (Treasury regulations), other final-regulation effects -$70M, reconciliation $21M, prior year $18M, valuation-allowance release $16M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2019q2-qsi
+  period: 2019Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 17
+  amount_after_tax_musd: 21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000034 (qcom033119erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $663M, non-GAAP $932M): QSI column, EBT $17M, net income $21M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q2-acquisition
+  period: 2019Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -107
+  amount_after_tax_musd: -89
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000034 (qcom033119erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $663M, non-GAAP $932M): acquisition-related charges $107M, tax effect $18M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q2-other
+  period: 2019Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: 26
+  amount_after_tax_musd: -17
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000034 (qcom033119erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $663M, non-GAAP $932M): other items EBT -$81M less the acquisition-related line; tax effect -$43M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $107M, Cost Plan restructuring $25M, EC fine interest $5M, KFTC fiscal-2009 fine partial recovery gain $43M plus $13M interest"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q2-tax
+  period: 2019Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000034 (qcom033119erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $663M, non-GAAP $932M): other items net income -$99M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation -$10M, valuation-allowance release $17M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2019q1-qsi
+  period: 2019Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 8
+  amount_after_tax_musd: 7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000011 (qcom123018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,068M, non-GAAP $1,464M): QSI column, EBT $8M, net income $7M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q1-acquisition
+  period: 2019Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -111
+  amount_after_tax_musd: -92
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000011 (qcom123018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,068M, non-GAAP $1,464M): acquisition-related charges $111M, tax effect $19M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q1-other
+  period: 2019Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -152
+  amount_after_tax_musd: -140
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000011 (qcom123018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,068M, non-GAAP $1,464M): other items EBT -$263M less the acquisition-related line; tax effect $12M as printed (combined effect of other items)"
+  notes: "The release's other items: Cost Plan restructuring $180M, acquisition-related $111M, EC fine interest $6M, legal settlement gain $31M, EC fine FX gain net $3M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2019q1-tax
+  period: 2019Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-19-000011 (qcom123018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,068M, non-GAAP $1,464M): other items net income -$221M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation $11M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2018q4-qsi
+  period: 2018Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -20
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000093 (qcom093018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$493M, non-GAAP $1,280M): QSI column, EBT -$20M, net income -$11M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q4-acquisition
+  period: 2018Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -162
+  amount_after_tax_musd: -125
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000093 (qcom093018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$493M, non-GAAP $1,280M): acquisition-related charges $162M, tax effect $37M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q4-other
+  period: 2018Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -1638
+  amount_after_tax_musd: -1558
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000093 (qcom093018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$493M, non-GAAP $1,280M): other items EBT -$1,800M less the acquisition-related line; tax effect $80M as printed (combined effect of other items)"
+  notes: "The release's other items: NXP termination fee $2.0B, Cost Plan restructuring $265M, acquisition-related $162M, EC fine interest $6M, licensing revenue reduction $50M from a legal dispute resolution, TFTC settlement gain $676M, EC/TFTC fine FX gain net $7M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q4-tax
+  period: 2018Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 116
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000093 (qcom093018erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$493M, non-GAAP $1,280M): other items net income -$1,567M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation $66M, Tax Legislation estimate refinements $64M, Singapore incentive DTA revaluation -$14M; GAAP loss per share uses 1,417M shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2018q3-qsi
+  period: 2018Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000074 (qcom062418erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,219M, non-GAAP $1,508M): QSI column, EBT -$7M, net income -$5M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q3-acquisition
+  period: 2018Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -167
+  amount_after_tax_musd: -140
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000074 (qcom062418erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,219M, non-GAAP $1,508M): acquisition-related charges $167M, tax effect $27M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q3-other
+  period: 2018Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -97
+  amount_after_tax_musd: -98
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000074 (qcom062418erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,219M, non-GAAP $1,508M): other items EBT -$264M less the acquisition-related line; tax effect -$1M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $167M, Cost Plan restructuring $112M, EC fine interest $5M, licensing revenue reduction $50M from a legal dispute resolution, EC/TFTC fine FX gain net $70M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q3-tax
+  period: 2018Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 109
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000074 (qcom062418erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,219M, non-GAAP $1,508M): other items net income -$129M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Tax Legislation estimate refinements $123M, fiscal-2017 Singapore incentive $17M, reconciliation -$20M, unrecognized tax benefits -$11M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2018q2-qsi
+  period: 2018Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 40
+  amount_after_tax_musd: 30
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000038 (qcom032518erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $363M, non-GAAP $1,187M): QSI column, EBT $40M, net income $30M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q2-acquisition
+  period: 2018Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -321
+  amount_after_tax_musd: -267
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000038 (qcom032518erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $363M, non-GAAP $1,187M): acquisition-related charges $321M, tax effect $54M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q2-other
+  period: 2018Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -375
+  amount_after_tax_musd: -310
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000038 (qcom032518erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $363M, non-GAAP $1,187M): other items EBT -$696M less the acquisition-related line; tax effect $65M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $321M, Cost Plan restructuring $310M, EC/TFTC fine FX loss net $65M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q2-tax
+  period: 2018Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -84
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000038 (qcom032518erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $363M, non-GAAP $1,187M): other items net income -$661M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Tax Legislation estimate refinements $8M, reconciliation -$92M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2018q1-qsi
+  period: 2018Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 11
+  amount_after_tax_musd: 8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000010 (qcom122417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$5,953M, non-GAAP $1,468M): QSI column, EBT $11M, net income $8M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q1-acquisition
+  period: 2018Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -187
+  amount_after_tax_musd: -157
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000010 (qcom122417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$5,953M, non-GAAP $1,468M): acquisition-related charges $187M, tax effect $30M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q1-other
+  period: 2018Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -1186
+  amount_after_tax_musd: -1165
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000010 (qcom122417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$5,953M, non-GAAP $1,468M): other items EBT -$1,373M less the acquisition-related line; tax effect $21M as printed (combined effect of other items)"
+  notes: "The release's other items: EC fine about $1.2B (implied $1,183M), acquisition-related $187M, TFTC fine FX loss $3M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2018q1-tax
+  period: 2018Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5908
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001728949-18-000010 (qcom122417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income -$5,953M, non-GAAP $1,468M): other items net income -$7,230M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: Tax Legislation enactment charge about $6.0B, reconciliation $45M; GAAP loss per share uses 1,477M shares"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2017q4-qsi
+  period: 2017Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 28
+  amount_after_tax_musd: 25
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000189 (qcom092417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $168M, non-GAAP $1,375M): QSI column, EBT $28M, net income $25M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q4-acquisition
+  period: 2017Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -189
+  amount_after_tax_musd: -160
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000189 (qcom092417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $168M, non-GAAP $1,375M): acquisition-related charges $189M, tax effect $29M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q4-other
+  period: 2017Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -876
+  amount_after_tax_musd: -846
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000189 (qcom092417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $168M, non-GAAP $1,375M): other items EBT -$1,065M less the acquisition-related line; tax effect $30M as printed (combined effect of other items)"
+  notes: "The release's other items: TFTC fine $778M, acquisition-related $189M, restructuring $3M, revenue reduction $95M tied to resolving a legal dispute"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q4-tax
+  period: 2017Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -73
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000189 (qcom092417erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $168M, non-GAAP $1,375M): other items net income -$1,079M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: unrecognized tax benefits -$98M, reconciliation $25M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2017q3-qsi
+  period: 2017Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 55
+  amount_after_tax_musd: 32
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000153 (qcom062517erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $866M, non-GAAP $1,237M): QSI column, EBT $55M, net income $32M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q3-acquisition
+  period: 2017Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -235
+  amount_after_tax_musd: -174
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000153 (qcom062517erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $866M, non-GAAP $1,237M): acquisition-related charges $235M, tax effect $61M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q3-other
+  period: 2017Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -36
+  amount_after_tax_musd: -30
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000153 (qcom062517erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $866M, non-GAAP $1,237M): other items EBT -$271M less the acquisition-related line; tax effect $6M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $235M, asset impairments $42M, Strategic Realignment Plan restructuring $4M, KFTC fine FX loss $2M, BlackBerry arbitration revenue adjustment benefit $12M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q2-acquisition
+  period: 2017Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -200
+  amount_after_tax_musd: -162
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000075 (qcom032617erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $749M, non-GAAP $1,989M): acquisition-related charges $200M, tax effect $38M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q2-other
+  period: 2017Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -1039
+  amount_after_tax_musd: -700
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000075 (qcom032617erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $749M, non-GAAP $1,989M): other items EBT -$1,239M less the acquisition-related line; tax effect $339M as printed (combined effect of other items)"
+  notes: "The release's other items: revenue reduction $974M from the BlackBerry arbitration decision, acquisition-related $200M, KFTC fine FX loss $40M, Strategic Realignment Plan restructuring $25M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q2-tax
+  period: 2017Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -168
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000075 (qcom032617erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $749M, non-GAAP $1,989M): other items net income -$1,030M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation -$155M (mainly KFTC and BlackBerry charges), unrecognized tax benefits -$13M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2017q1-qsi
+  period: 2017Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000026 (qcom122516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $682M, non-GAAP $1,783M): QSI column, EBT -$17M, net income -$11M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q1-acquisition
+  period: 2017Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -159
+  amount_after_tax_musd: -143
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000026 (qcom122516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $682M, non-GAAP $1,783M): acquisition-related charges $159M, tax effect $16M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q1-other
+  period: 2017Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -906
+  amount_after_tax_musd: -887
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000026 (qcom122516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $682M, non-GAAP $1,783M): other items EBT -$1,065M less the acquisition-related line; tax effect $19M as printed (combined effect of other items)"
+  notes: "The release's other items: KFTC investigation accrual $868M, acquisition-related $159M, impairment $30M, Strategic Realignment Plan restructuring $8M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2017q1-tax
+  period: 2017Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 130
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-17-000026 (qcom122516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $682M, non-GAAP $1,783M): other items net income -$900M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation $130M (mainly the KFTC charge)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2016q4-qsi
+  period: 2016Q4
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000551 (qcom92516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,599M, non-GAAP $1,905M): QSI column, EBT -$14M, net income -$9M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q4-acquisition
+  period: 2016Q4
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -112
+  amount_after_tax_musd: -105
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000551 (qcom92516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,599M, non-GAAP $1,905M): acquisition-related charges $112M, tax effect $7M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q4-other
+  period: 2016Q4
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -46
+  amount_after_tax_musd: -24
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000551 (qcom92516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,599M, non-GAAP $1,905M): other items EBT -$158M less the acquisition-related line; tax effect $22M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $112M, Strategic Realignment Plan restructuring $44M, impairment and other $2M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q4-tax
+  period: 2016Q4
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000551 (qcom92516erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,599M, non-GAAP $1,905M): other items net income -$147M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation -$18M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2016q3-qsi
+  period: 2016Q3
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000482 (qcom62616erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,444M, non-GAAP $1,729M): QSI column, EBT -$5M, net income -$4M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q3-acquisition
+  period: 2016Q3
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -124
+  amount_after_tax_musd: -108
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000482 (qcom62616erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,444M, non-GAAP $1,729M): acquisition-related charges $124M, tax effect $16M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q3-other
+  period: 2016Q3
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -79
+  amount_after_tax_musd: -59
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000482 (qcom62616erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,444M, non-GAAP $1,729M): other items EBT -$203M less the acquisition-related line; tax effect $20M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $124M, asset impairments $44M, Strategic Realignment Plan restructuring $30M, other severance $5M (the $235M of LG royalties recognized after the arbitration's dismissal stays in non-GAAP)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q3-tax
+  period: 2016Q3
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 83
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000482 (qcom62616erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,444M, non-GAAP $1,729M): other items net income -$84M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: worthless stock deduction $101M, reconciliation -$18M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2016q2-qsi
+  period: 2016Q2
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 46
+  amount_after_tax_musd: 30
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000427 (qcom32716erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,164M, non-GAAP $1,552M): QSI column, EBT $46M, net income $30M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q2-acquisition
+  period: 2016Q2
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -135
+  amount_after_tax_musd: -120
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000427 (qcom32716erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,164M, non-GAAP $1,552M): acquisition-related charges $135M, tax effect $15M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q2-other
+  period: 2016Q2
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -91
+  amount_after_tax_musd: -67
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000427 (qcom32716erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,164M, non-GAAP $1,552M): other items EBT -$226M less the acquisition-related line; tax effect $24M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $135M, Strategic Realignment Plan restructuring $75M, asset impairments $12M, other severance $4M"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q2-tax
+  period: 2016Q2
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000427 (qcom32716erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,164M, non-GAAP $1,552M): other items net income -$198M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: reconciliation -$11M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: qcom-2016q1-qsi
+  period: 2016Q1
+  item: "QSI (Qualcomm Strategic Initiatives) results: investment gains, losses and impairments"
+  label: QSI investments
+  amount_pretax_musd: 359
+  amount_after_tax_musd: 234
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000350 (qcom122715erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,498M, non-GAAP $1,469M): QSI column, EBT $359M, net income $234M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q1-acquisition
+  period: 2016Q1
+  item: "Acquisition-related charges (mostly amortization of acquired intangibles)"
+  label: Acquisition-related
+  amount_pretax_musd: -172
+  amount_after_tax_musd: -140
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000350 (qcom122715erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,498M, non-GAAP $1,469M): acquisition-related charges $172M, tax effect $32M as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q1-other
+  period: 2016Q1
+  item: "Restructuring, legal, regulatory and other items"
+  label: Restructuring, legal and other
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000350 (qcom122715erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,498M, non-GAAP $1,469M): other items EBT -$181M less the acquisition-related line; tax effect $4M as printed (combined effect of other items)"
+  notes: "The release's other items: acquisition-related $172M, Strategic Realignment Plan restructuring $54M, gain on selling an augmented-reality business $48M, other severance $3M (QSI holds a $380M gain on UK spectrum)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: qcom-2016q1-tax
+  period: 2016Q1
+  item: "Tax items QCOM excludes from non-GAAP"
+  label: Tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 127
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001234452-16-000350 (qcom122715erex991.htm), GAAP to non-GAAP reconciliation (GAAP net income $1,498M, non-GAAP $1,469M): other items net income -$18M less the pre-tax items and their printed tax effects [derived]"
+  notes: "Tax lines in the release: federal R&D credit reinstatement for fiscal 2015 $79M, reconciliation $48M"
+  decided: 2026-12-12
+  tags: [filed, derived]

@@ -375,3 +375,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   FY2026 owner EPS $11.77 on the raised guide), seven Operations charts (adjusted EPS,
   nuclear generation and capacity factor, margin by region, capex, free cash flow, shares).
   Not run yet (05).
+- **QCOM (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code: company.yaml (tier 2,
+  FY ends late September, from FY2016), 182 one-offs FY2016Q1-FY2026Q4 from all 44 release
+  reconciliations (decision 142; each quarter ties to the dollar), the write-up's three
+  FY2031 cases at 18x from the Dec 11 close $155.65 (base FY2026 owner EPS $7.73, weights
+  left for Lue, decision 143), five Operations charts (QCT end markets, segment margins,
+  licensing, buybacks and dividends, stock pay per share). Not run yet (05).

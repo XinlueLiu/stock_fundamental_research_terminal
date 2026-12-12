@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: QCOM added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the QCOM Phases 1-4 write-up
+  (fresh re-derivation, Nov 4, 2026); the files are often out of date, so check prices and
+  numbers.
+- Done: `companies/QCOM/` (company, adjustments, scenarios, thesis, kpis, manual_kpis,
+  decisions, estimates). 182 one-offs from all 44 release reconciliations FY2016Q1-FY2026Q4
+  (QSI, acquisition-related, restructuring and other items, discontinued operations, tax
+  items), so owner net income is non-GAAP less after-tax stock pay every year (decision
+  142); the write-up's FY2031 cases (bear $6.54 / base $11.35 / bull $16.13, no weights,
+  decision 143) at 18x from the Dec 11 close $155.65, base FY2026 owner EPS $7.73; five
+  Operations charts. tests/test_qcom.py rebuilds every release, the yearly owner net
+  income and the segment members on FY2026 facts.
+- Checked: each release's reconciliation (all 44 quarters tie exactly); FY2026 against the
+  10-K (revenue $43,120M; QCT $37,208M, EBT $10,101M; QTL $5,556M, EBT $4,022M; handsets
+  $24,072M, automotive $6,004M, IoT $7,132M); FY2026 non-GAAP net income $11,309M less
+  stock pay $3,011M = $7.73; the dividend $0.92 a quarter; the segment members in the
+  FY2026 schema; amortization tags (annual only).
+- Not checked: `terminal run / check / verify QCOM` (no SEC access here); the segment EBT
+  concept and older end-market members; Qualtrim readings.
+- Left (05): the Mac run and Lue's choices.
+
 ## 2026-12-12: CEG added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the CEG Phases 1-4 fresh pass (Nov

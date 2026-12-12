@@ -1182,3 +1182,25 @@ Each entry: the decision, why, and what would change it.
     only since 2024 (2023 from the prior-year columns), and its 2022 releases reconcile
     only to adjusted EBITDA, pre-tax, with no tax effects. Stock pay is not deducted again
     (decision 100), so the terminal's owner EPS is the write-up's plus its stock-pay line.
+142. **QCOM: owner EPS = Qualcomm's non-GAAP earnings with stock pay kept, amortization left
+    blank** (Claude, Dec 12 2026, adding QCOM at Lue's ask; for Lue's review). Every column
+    Qualcomm takes from GAAP to non-GAAP net income except stock pay is a one-off in every
+    quarter from FY2016: QSI investment results, acquisition-related charges, restructuring,
+    legal, regulatory and the other items, discontinued operations (FY2022-FY2024) and the
+    tax items. Pre-FY2026 items carry the tax effects the releases print; FY2026 items use
+    Qualcomm's stated fixed non-GAAP rate (13.5% in Q1, 12.5% after); a tax-items entry
+    holds the rest, so each quarter's after-tax total equals the release's QSI plus other
+    items columns to the dollar (tests/test_qcom.py). Owner net income is non-GAAP net
+    income less the release's after-tax stock pay (FY2026 $8,298M, $7.73 a share, as Lue's
+    write-up). intangible_amortization is blanked (concept_overrides, as decision 115):
+    Qualcomm tags amortization only for full years, and the tag (FY2025 $321M) is larger
+    than the acquisition-related line already excluded ($270M), so adding it back would
+    count it twice. What would change it: Qualcomm splitting amortization out of the
+    acquisition-related line.
+143. **QCOM: stock pay per share from the releases' printed after-tax figure; scenario weights
+    left empty** (Claude, Dec 12 2026, adding QCOM; for Lue's review). The terminal's own
+    after-tax stock pay uses the GAAP effective rate, which Qualcomm's tax items swing (the
+    $5.7B valuation-allowance charge in Q4 FY2025 and its release in Q2 FY2026), so the
+    Operations chart uses the after-tax figure each release prints (manual_kpis.yaml,
+    44 quarters). The write-up gives bear, base and bull values with no weights, so the
+    scenario probabilities are null rather than invented; Lue sets them.

@@ -1,0 +1,122 @@
+# Operating metrics read from QCOM's own 10-Q / 10-K XBRL (the filing archive), as
+# `terminal archive QCOM` builds them. Fields as in docs/examples/kpis.yaml.
+#
+# Written in the cloud, where the filing archive cannot be fetched (data.sec.gov refuses the
+# proxy). The member names below were read in QCOM's FY2026 10-K (0000804328-26-000128)
+# schema and definition linkbase, Dec 12, 2026:
+# - us-gaap:StatementBusinessSegmentsAxis: qcom:QctMember, qcom:QtlMember, qcom:QsiMember.
+#   Segment note (Segment Information (Details)): revenue as
+#   RevenueFromContractWithCustomerExcludingAssessedTax and EBT as "Income from continuing
+#   operations before income taxes" (the consolidated pretax concept is assumed; to confirm),
+#   also tagged on the consolidation-items axis (operating segments).
+# - QCT revenue by end market (Revenues (Details)): us-gaap:Revenues on
+#   StatementBusinessSegmentsAxis qcom:QctMember with srt:ProductOrServiceAxis
+#   qcom:MobileHandsetsMember, qcom:AutomotiveMember, qcom:IoTMember.
+# FY2026 check (10-K): QCT $37,208M, EBT $10,101M; QTL $5,556M, EBT $4,022M; handsets
+# $24,072M, automotive $6,004M, IoT $7,132M.
+# History: QCOM began splitting QCT revenue by end market in FY2021 (with RFFE as a fourth
+# line until FY2022, then folded into the three); older filings may use other member names.
+# The new data center segment (qcom:DataCenterOperatingSegmentMember in the FY2026 schema;
+# non-reportable, about $476M of FY2026 revenue in the reconciliation) is not charted until
+# its tagging is seen. Still to confirm locally: `uv run terminal survey QCOM --match Qct`,
+# `--match Handsets`, `--match DataCenter`, then `uv run terminal run QCOM`; add
+# member_aliases for any older names. A chart whose series find no facts is left off the
+# Operations tab.
+ignore_dims:
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  # ---- segments: QCT (chips), QTL (licensing) ----
+  qct_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QctMember"}
+  qct_ebt:
+    concepts: &ebt ["us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QctMember"}
+  qtl_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QtlMember"}
+  qtl_ebt:
+    concepts: *ebt
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QtlMember"}
+  # ---- QCT revenue by end market ----
+  handsets_revenue:
+    concepts: ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QctMember", "srt:ProductOrServiceAxis": "qcom:MobileHandsetsMember"}
+  automotive_revenue:
+    concepts: ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QctMember", "srt:ProductOrServiceAxis": "qcom:AutomotiveMember"}
+  iot_revenue:
+    concepts: ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "qcom:QctMember", "srt:ProductOrServiceAxis": "qcom:IoTMember"}
+
+derived: {}
+
+text_metrics: []
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: qct_markets
+    title: QCT revenue by end market
+    sub: "Chip revenue from handsets, automotive and IoT (stacked bars)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: kpi:handsets_revenue, name: Handsets, kind: bar, color: accent}
+      - {series: kpi:automotive_revenue, name: Automotive, kind: bar, color: teal}
+      - {series: kpi:iot_revenue, name: IoT, kind: bar, color: orange}
+    explain:
+      text: "How far QCOM has moved beyond phones. Lue's report haircuts management's FY2029 targets: automotive near face value, IoT about +10% a year, handsets roughly flat excluding Apple. FY2026: handsets $24.1B, automotive $6.0B, IoT $7.1B."
+      how: ["QCT revenue by end market as filed (revenue note, 10-Q / 10-K XBRL); fourth quarters = year - nine months.", "Split out from FY2021; RFFE was a fourth line until FY2022, then folded into the three, so FY2023 on is not comparable with earlier years."]
+  - id: segment_margins
+    title: Segment margins
+    sub: "EBT margin of QCT (chips) and QTL (licensing), with the 20% QCT line from Lue's tripwire."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 20, color: red}]
+    traces:
+      - {ratio: [kpi:qct_ebt, kpi:qct_revenue], scale: 100, name: QCT EBT margin, kind: line, color: accent}
+      - {ratio: [kpi:qtl_ebt, kpi:qtl_revenue], scale: 100, name: QTL EBT margin, kind: line, color: orange}
+    explain:
+      text: "Lue's Q1 FY2027 checkpoint: QCT margin at least 20% (red line); under 20% breaks the thesis. Management guides a QCT margin trough of 20-22% in Q1 FY2027. FY2026: QCT 27% (FY2025 30%), QTL 72%."
+      how: ["Segment EBT (earnings before taxes) over segment revenue, both as filed in the segment note (10-Q / 10-K XBRL).", "Segment EBT leaves out stock pay, acquisition-related charges and the other items QCOM keeps out of non-GAAP."]
+  - id: qtl
+    title: Licensing (QTL)
+    sub: "QTL revenue (bars) and EBT (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:qtl_revenue, name: QTL revenue, kind: bar, color: accent}
+      - {series: kpi:qtl_ebt, name: QTL EBT, kind: line, color: orange}
+    explain:
+      text: "The patent royalties that fund the chip business. Lue's report keeps QTL flat to FY2031; growth again with 6G is part of the bull case. FY2026: revenue $5.6B, EBT $4.0B."
+      how: ["QTL segment revenue and EBT as filed (segment note, 10-Q / 10-K XBRL).", "Settlement revenue the releases keep out of non-GAAP (Apple FY2019, Huawei FY2020) is outside the segments."]
+  - id: capital_return
+    title: Buybacks and dividends
+    sub: "Cash spent on buybacks and dividends (bars) and the change in diluted shares vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends, kind: bar, color: grey}
+      - {series: core:diluted_shares, transform: yoy, name: Diluted shares vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "FY2026: buybacks $7.8B (48M shares) and dividends $3.9B ($3.62 a share), while about 29M shares were issued for acquisitions (Alphawave, Modular). The quarterly dividend is $0.92."
+      how: ["Repurchases of common stock and dividends paid, from the cash flow statement (XBRL).", "Diluted weighted-average shares vs the same quarter a year earlier; loss quarters report basic shares."]
+  - id: sbc
+    title: Stock pay per share
+    sub: "Share-based compensation after tax as QCOM prints it, per diluted share (bars)."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {ratio: [manual:sbc_after_tax_release, core:diluted_shares], name: Stock pay after tax per share, kind: bar, color: accent}
+    explain:
+      text: "Lue's tripwire: FY2027 after-tax SBC above $4.20 a share (about $1.05 a quarter); the report assumes $3.90. The Q1 FY2027 guide: $0.99. FY2026: $3,011M after tax, $2.81 a share."
+      how: ["After-tax stock pay from each release's reconciliation (manual_kpis.yaml, as printed), over diluted shares as filed.", "The terminal's own after-tax SBC uses the GAAP tax rate, which QCOM's tax items swing (the FY2026 Q2 valuation-allowance release), so this chart uses the printed figure."]

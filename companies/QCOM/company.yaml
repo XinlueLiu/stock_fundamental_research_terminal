@@ -1,0 +1,62 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0000804328: QUALCOMM Incorporated, fiscal year end 0927, Nasdaq), read
+# in the cloud session where `terminal add` cannot reach SEC; edit by hand. `terminal add QCOM`
+# leaves this file as it is (it never overwrites).
+ticker: QCOM
+name: QUALCOMM Incorporated
+cik: "0000804328"
+fiscal_year_end: "09-27"   # [filed] SEC submissions index (0927); 52/53-week year ending the last Sunday of September (FY2026 ended Sep 27, 2026; FY2025 Sep 28, 2025; FY2024 Sep 29, 2024)
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, QCOM Phases 1-4 fresh re-derivation, Nov 4 2026 ("Tier: Tier 2, low end")
+correlation_group: "semis / AI-capex supplier"   # [L] same report: "Count QCOM as correlated with AMZN and META, not as a pure diversifier"
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# No stock split since the 2-for-1 of August 2004.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard QCOM`, shows what each metric used). Not yet run:
+# SEC cannot be reached from the cloud session.
+#
+# intangible_amortization: QCOM tags AmortizationOfIntangibleAssets in its 10-K cash-flow
+# statement only (no quarterly value: FY2026 $423M, FY2025 $321M, FY2024 $311M, read Dec 12 in
+# SEC's companyconcept data), and the tag holds more than acquired intangibles: FY2025's $321M
+# is above the four releases' acquisition-related charges ($52M + $53M + $65M + $100M = $270M),
+# which are themselves mostly amortization of acquired intangibles. The rest (purchased
+# licenses and other intangibles) QCOM keeps in non-GAAP. So the add-back is left blank and the
+# releases' acquisition-related charges are one-offs instead (adjustments.yaml, decision 142):
+# owner_eps = QCOM's non-GAAP EPS with stock pay kept, owner_eps_full blank, the MA rule
+# (decision 115).
+concept_overrides:
+  intangible_amortization: []
+
+fact_exclusions: []
+
+# No basis break declared. QCOM's acquisitions inside the history are small next to its
+# revenue: NUVIA (Mar 2021, about $1.4B), Veoneer (Apr 2022; Arriver kept, the rest held for
+# sale and shown as discontinued operations until sold), Autotalks (2025), Alphawave and
+# Modular (FY2026, about $4.9B together, mostly in stock; FY2026 revenue $43.1B). The NXP
+# deal was terminated in July 2018 ($2B fee, a one-off). ASC 606 was adopted in FY2019 without
+# restating earlier years. To confirm with `terminal onboard QCOM`.
+bases: {}
+
+# QCOM files every dollar figure in whole millions (FY2026 revenue $43,120M, QCT $37,208M
+# [filed]), so a year-to-date difference or four quarters against the year can miss by $1M
+# (decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole millions: FY2026 10-K 0000804328-26-000128 and 8-K Ex. 99.1 0000804328-26-000127, revenue $43,120M [filed]"
+
+# No rate needed: with intangible_amortization blank there is no after-tax add-back (decision
+# 100), and every one-off carries its after-tax amount (adjustments.yaml). For reference, QCOM
+# states a fixed non-GAAP tax rate from FY2026 (13.5% in Q1, 12.5% in Q2-Q4, about 13% for the
+# year); before FY2026 it taxed each reconciling item on its own.
+non_gaap_tax_rates: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}
