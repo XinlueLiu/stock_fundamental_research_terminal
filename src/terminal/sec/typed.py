@@ -51,6 +51,11 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "depreciation": ("AdjustmentsForDepreciationExpense", "money"),
     "amortization": ("AdjustmentsForAmortisationExpense", "money"),
     "capex": ("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "money"),
+    # Purchases of intangible assets, capitalised development included where the report
+    # prints it as its own line (Safran; decision 121): concept_sums adds it to PP&E for capex.
+    "intangible_purchases": ("PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities", "money"),
+    # Depreciation and amortisation as one line (Safran's cash flow statement; decision 121).
+    "depreciation_amortization": ("AdjustmentsForDepreciationAndAmortisationExpense", "money"),
     "dividends_paid": ("DividendsPaidClassifiedAsFinancingActivities", "money"),
     "treasury_purchase": ("PaymentsToAcquireOrRedeemEntitysShares", "money"),
     # Equity lines, for a company that prints no "attributable to owners" total (Constellation;

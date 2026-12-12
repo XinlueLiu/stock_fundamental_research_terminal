@@ -445,6 +445,37 @@ Lue reopens them:
   - Entry $395.64 is the Dec 10 close from Intuitive's investor site (LSEG); check against
     Tiingo after `terminal run ISRG`.
   - Not done: Qualtrim readings; Lue's position and sizing stay out of the public repository.
+- **SAFRY** (added Dec 12, cloud, from Lue's Nov 9 Safran Phases 1-4 report; nothing run
+  yet; decisions 120, 121):
+  1. **Half-year support (engine).** Safran reports full statements twice a year and
+     quarterly revenue only. The build has the years, Q3 2026 revenue, and no quarterly net
+     income, so owner EPS, TTM and the clean quarters are blank and the 12 one-offs in
+     adjustments.yaml (on 2025Q2, 2025Q4, 2026Q2) change only the fiscal years (FY2025
+     clean net income EUR3,551M = adjusted EUR3,174M + surtax EUR377M). Options: half years
+     as periods of their own, or splitting a half evenly (est). Lue to choose.
+  2. **Dead-anchor exit (Lue's written decision).** The report says the two-decelerating-
+     quarters test is met (Q1 +23.0%, Q2 about +17%, Q3 +13.4% organic) and would keep 23x
+     as base. scenarios.yaml uses the rule's 20x until Lue decides; 23x and 25x are in the
+     grid. Due before the Feb 2027 print (the report).
+  3. **Price and rate.** entry_price $88.26 is SAF EUR325.40 (unconfirmed last close shown
+     Dec 11) / 4 x 1.085; check against the Tiingo SAFRY close, and whether Tiingo carries
+     SAFRY at all (OTC).
+  4. **ADR ratio** 0.25 is from the report; check against the depositary's notice.
+  5. **Missing figures.** H1 2024 and Q1 2026 IFRS revenue (Safran's Q1 release is
+     adjusted only); 2025 quarterly IFRS revenue; Jun 30, 2025 balances; stock pay (the
+     statements give it net of tax only). 2024 diluted shares are the basic count (loss year).
+  6. **Since the report (Nov 9):** THEON, Dec 3 (70.1% at EUR47 a share, equity EUR3.65B,
+     about 18.3x 2027E EBITDA, cash, closing H2 2027): tripwire S7's size leg is met, its
+     multiple leg (above 20x) is not. Dec 7 cancellation of 4,011,445 shares (414,333,181
+     outstanding). Leadership change announced Dec 2. Tripwires S1-S9 and premises are for
+     Lue to enter in thesis.yaml.
+  7. **Operations charts, proposed (not built; Lue's OK first):** adjusted revenue by segment
+     by quarter with organic growth; recurring operating income and margin by segment by
+     half; civil aftermarket growth in US$ against S1's 10% line; FCF over recurring
+     operating income against S3's 60% line; capex as % of revenue against S8's 7%;
+     adjusted vs IFRS net income (the hedge swings); share count and buybacks; LEAP
+     deliveries. All from the releases (manual_kpis.yaml, `stated`).
+  8. **Qualtrim**: not read (Chrome not connected in this session).
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

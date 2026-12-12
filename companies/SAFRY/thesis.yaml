@@ -1,0 +1,6 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# Lue's Safran report (Nov 9 2026) lists premises and tripwires S1-S9; they are for Lue to
+# enter (05), not copied here.
+premises: []
+debates: []
+tripwires: []

@@ -115,6 +115,8 @@ def _translated(ctx: Context, result):
             f"{ctx.ticker} reports in {cfg.currency}: no {cfg.fx_series} rates stored; "
             f"run `terminal fetch {ctx.ticker}` first"
         )
+    if cfg.fx_inverted:  # quoted US$ per unit (DEXUSEU; decision 121): units per US$
+        rows = [(d, 1 / v) for d, v in rows if v]
     return translate(result, Rates.of(cfg.fx_series, rows), cfg.currency, cfg.adr_ratio)
 
 

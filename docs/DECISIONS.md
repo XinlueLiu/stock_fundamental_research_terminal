@@ -1055,3 +1055,16 @@ Each entry: the decision, why, and what would change it.
     counted as debt in both, as Constellation itself did until 2026, so net debt and debt
     ratios mean the same thing across the change. Nothing is split or estimated for the
     quarters printed only in the old layout. Companies without `or_concepts` are unchanged.
+121. **A currency series quoted the other way, and Safran's half years** (Claude, Dec 12
+    2026, adding SAFRY at Lue's ask; for Lue's review). Safran (Euronext Paris SAF, ADR
+    SAFRY, a quarter of a share) files nothing with the SEC and uses decision 120's path.
+    Two additions. First, FRED's euro rate DEXUSEU is US$ per euro, the reverse of DEXTAUS,
+    so company.yaml `fx_inverted: true` makes the translation use each day's reciprocal
+    (it needs `fx_series`). Second, typed.py gained `intangible_purchases` (intangible
+    assets, with capitalised development where it is printed apart; Safran's FCF subtracts
+    both) and `depreciation_amortization` (one line in Safran's cash flow statement).
+    Safran publishes full statements for half years only; a half is typed as six months
+    to June 30 (`year_to_date`), so the calendar quarters exist but Q2 has no flows of its
+    own and quarterly owner EPS is blank until half years are supported (05). The one-offs
+    sit on each half's last quarter and already make the fiscal years' clean figures.
+

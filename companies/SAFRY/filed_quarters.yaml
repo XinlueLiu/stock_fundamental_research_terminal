@@ -1,0 +1,130 @@
+# Safran's figures (decisions 120, 121). Safran files nothing with the SEC, so every period
+# is typed here from its own consolidated (IFRS) statements and results releases: fiscal
+# years from the audited annual statements (`form: AR`), half years from the reviewed
+# half-year statements (`QR`, six months to June 30, in `year_to_date`), and the IFRS revenue
+# the third-quarter release gives (three months and nine months). Safran gives no IFRS
+# figure but revenue for its first and third quarters, and no IFRS revenue at all for Q1
+# 2026 (the Q1 release is on its adjusted basis), so Q1 is empty and Q2 has no flows of its
+# own (a Q2 needs Q1 to subtract; see 05, half-year support).
+#
+# Consolidated (IFRS) figures, not Safran's "adjusted" ones: the hedge accounting and
+# acquisition amortization differences are one-offs in adjustments.yaml.
+#
+# Units as printed: EUR millions (`scale: 1000000`), EPS in euros, shares in millions
+# (typed from the exact share counts in the statements, to the share). Outflows (capex,
+# dividends, treasury shares) are positive amounts. `intangible_purchases` is two lines of
+# the investing section, intangible assets plus capitalised R&D (decision 121), so capex
+# (company.yaml concept_sums) and free cash flow are Safran's own definition. `treasury_purchase`
+# is Safran's net line, purchases less sales of treasury shares.
+# Borrowings: current = short_term_loans, non-current = lt_bank_loans (Safran prints
+# "interest-bearing financial liabilities" current and non-current; bonds included).
+# `filed`: the results date. tests/test_safry_figures.py cross-foots every report.
+scale: 1000000
+form: QR
+reports:
+  - period: FY2024
+    form: AR
+    end: 2024-12-31
+    filed: 2025-02-27   # [est] full-year 2024 results, late February 2025; the 2025 statements' comparative column
+    source: "Safran consolidated financial statements at December 31, 2025, comparative column (safran-group.com, media 450394)"
+    instant:
+      cash: 6514
+      current_assets: 31523
+      total_assets: 55012
+      short_term_loans: 988
+      current_liabilities: 37440
+      lt_bank_loans: 3788
+      equity_parent: 10176
+    year_to_date:
+      revenue: 27716
+      operating_income: 4192
+      pretax_income: -859
+      income_tax: -284          # a benefit of EUR284M
+      ni_parent: -667
+      diluted_eps: -1.60        # a loss year: diluted = basic
+      diluted_shares: 416.149530   # basic weighted average, used for the loss year's diluted EPS
+      cfo: 4733
+      capex: 1044
+      intangible_purchases: 500   # intangible assets 172 + capitalised R&D 328
+      depreciation_amortization: 1406
+      dividends_paid: 911
+      treasury_purchase: 1320
+  - period: 2025H1
+    end: 2025-06-30
+    filed: 2025-07-31
+    source: "Safran first-half 2025 results release and condensed consolidated statements (safran-group.com, press release 2257564)"
+    year_to_date:
+      revenue: 14865
+      operating_income: 2431
+      pretax_income: 7171
+      income_tax: 2059
+      ni_parent: 5045
+      diluted_eps: 12.07
+      diluted_shares: 417.934731
+      cfo: 2622
+      capex: 525
+      intangible_purchases: 263   # intangible assets 103 + capitalised R&D 160
+      depreciation_amortization: 719
+      dividends_paid: 1216
+      treasury_purchase: 707
+  - period: FY2025
+    form: AR
+    end: 2025-12-31
+    filed: 2026-02-26   # [est] full-year 2025 results, late February 2026
+    source: "Safran consolidated financial statements at December 31, 2025 (safran-group.com, media 450394)"
+    instant:
+      cash: 6789
+      current_assets: 38022
+      total_assets: 61814
+      short_term_loans: 2605
+      current_liabilities: 41121
+      lt_bank_loans: 2446
+      equity_parent: 14839
+    year_to_date:
+      revenue: 31189
+      operating_income: 4308
+      pretax_income: 10269
+      income_tax: 2983
+      ni_parent: 7177
+      diluted_eps: 17.17
+      diluted_shares: 417.883086
+      cfo: 5721
+      capex: 1238
+      intangible_purchases: 562   # intangible assets 214 + capitalised R&D 348
+      depreciation_amortization: 1478
+      dividends_paid: 1216
+      treasury_purchase: 1358
+  - period: 2026H1
+    end: 2026-06-30
+    filed: 2026-07-30   # [est] first-half 2026 results, end of July
+    source: "Safran condensed consolidated financial statements at June 30, 2026 (safran-group.com, media 451695)"
+    instant:
+      cash: 6507
+      current_assets: 41152
+      total_assets: 66393
+      short_term_loans: 2239
+      current_liabilities: 44808
+      lt_bank_loans: 2601
+      equity_parent: 14511
+    year_to_date:
+      revenue: 17245
+      operating_income: 2459
+      pretax_income: 2708
+      income_tax: 908
+      ni_parent: 1750
+      diluted_eps: 4.21
+      diluted_shares: 415.527491
+      cfo: 3596
+      capex: 750
+      intangible_purchases: 230   # intangible assets 75 + capitalised R&D 155
+      depreciation_amortization: 835
+      dividends_paid: 1390
+      treasury_purchase: 913
+  - period: 2026Q3
+    end: 2026-09-30
+    filed: 2026-10-23
+    source: "Safran third-quarter 2026 revenue release, Oct 23 2026 (IFRS revenue: Q3 EUR8,890M, nine months EUR26,135M)"
+    three_months:
+      revenue: 8890
+    year_to_date:
+      revenue: 26135

@@ -1,0 +1,159 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Owner EPS for Safran is its adjusted EPS without the French corporate surtax (Lue's Safran
+# Phases 1-4 report, Nov 9 2026, Phase 2: "Owner EPS = Safran's adjusted EPS"; "Clean = no
+# surtax"). Safran's adjusted figures differ from its consolidated (IFRS) ones by three
+# items, each reconciled in its releases: (1) currency hedge accounting (Safran books its
+# EUR/USD hedges as if hedge accounting applied: the hedges' mark-to-market in financial
+# income comes out, and revenue and recurring operating income are restated at the hedged
+# rate); (2) amortization of the intangible assets remeasured at the 2005 Sagem-Snecma
+# merger; (3) amortization and other purchase-price allocation effects of later
+# acquisitions (Zodiac Aerospace and others). The surtax (contribution exceptionnelle sur
+# l'impot sur les societes, 2025 and 2026 only) is a fourth, from Lue's definition.
+#
+# Amounts are in EUR millions, not US$ (owner figures are derived in euros before they are
+# translated; the field names keep "musd"). Each half year sits on its last quarter (Q2, Q4).
+# Signs as for every company: a gain in the IFRS figures is positive, a cost negative.
+#
+# The build applies one-offs per quarter, and Safran's quarters have no net income of their
+# own (filed_quarters.yaml), so these entries do not yet change any built figure: they wait
+# for half-year support (05). Check: IFRS net income less each half's effects gives
+# Safran's adjusted net income: H1 2025 5,045 - (3,581 - 9 - 114) = 1,587; FY2025 7,177 -
+# (4,240 - 12 - 225) = 3,174; H1 2026 1,750 - (17 - 2 - 189) = 1,924
+# (tests/test_safry_figures.py).
+- id: safry-2025q2-hedging
+  period: 2025Q2
+  item: Currency hedge accounting (mark-to-market of hedges and revenue at the hedged rate)
+  label: Hedge accounting
+  amount_pretax_musd: 4826
+  amount_after_tax_musd: 3581
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2025 results release, reconciliation of consolidated to adjusted: revenue remeasurement (revenue -96, recurring operating income -100, financial income +100), deferred hedging gain/loss (recurring operating income -18, financial income -4,808), income tax +1,245; net income -3,581"
+  notes: "EUR millions. Pre-tax = 18 + 4,808 (the revenue remeasurement nets to zero below operating income). Operating income in the IFRS figures is EUR118M above adjusted from this item."
+  decided: 2026-12-12
+  tags: [filed]
+- id: safry-2025q2-sagem-snecma-amortization
+  period: 2025Q2
+  item: Amortization of intangible assets remeasured at the 2005 Sagem-Snecma merger
+  label: Sagem-Snecma amortization
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2025 results release, reconciliation: recurring operating income +12, income tax -3, net income +9"
+  decided: 2026-12-12
+  tags: [filed]
+- id: safry-2025q2-ppa
+  period: 2025Q2
+  item: Amortization and other effects of purchase-price allocations (other business combinations)
+  label: Acquisition amortization (PPA)
+  amount_pretax_musd: -148
+  amount_after_tax_musd: -114
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2025 results release, reconciliation: recurring operating income +148, income tax -34, net income +114"
+  decided: 2026-12-12
+  tags: [filed]
+- id: safry-2025q2-surtax
+  period: 2025Q2
+  item: French corporate income tax surtax (2025 and 2026 only)
+  label: French surtax
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -261
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2025 results release: 'Net income for H1 2025 includes the tax surcharge in France of EUR261 million' (the portion based on 2024 and H1 2025 results); excluded per Lue's report ('Clean = no surtax')"
+  decided: 2026-12-12
+  tags: [filed, L]
+- id: safry-2025q4-hedging
+  period: 2025Q4
+  item: Currency hedge accounting (mark-to-market of hedges and revenue at the hedged rate)
+  label: Hedge accounting
+  amount_pretax_musd: 890
+  amount_after_tax_musd: 659
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] second half = FY2025 less H1 2025. FY2025 reconciliation (Safran full-year 2025 release): recurring operating income -15, financial income -5,701, income tax +1,479, net income -4,240; H1 2025 as above"
+  notes: "EUR millions. Pre-tax 5,716 - 4,826; after tax 4,240 - 3,581."
+  decided: 2026-12-12
+  tags: [filed, derived]
+- id: safry-2025q4-sagem-snecma-amortization
+  period: 2025Q4
+  item: Amortization of intangible assets remeasured at the 2005 Sagem-Snecma merger
+  label: Sagem-Snecma amortization
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2025 (pre-tax 16, net income 12; Safran full-year 2025 release) less H1 2025 (12, 9)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+- id: safry-2025q4-ppa
+  period: 2025Q4
+  item: Amortization and other effects of purchase-price allocations (other business combinations)
+  label: Acquisition amortization (PPA)
+  amount_pretax_musd: -140
+  amount_after_tax_musd: -111
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2025 (pre-tax 288 including EUR21M in equity-accounted companies, net income 225 after EUR3M to minorities; Safran full-year 2025 release) less H1 2025 (148, 114)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+- id: safry-2025q4-surtax
+  period: 2025Q4
+  item: French corporate income tax surtax (2025 and 2026 only)
+  label: French surtax
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -116
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] FY2025 surtax EUR377M (Safran full-year 2025 release) less H1 2025 EUR261M; excluded per Lue's report"
+  decided: 2026-12-12
+  tags: [filed, derived, L]
+- id: safry-2026q2-hedging
+  period: 2026Q2
+  item: Currency hedge accounting (mark-to-market of hedges and revenue at the hedged rate)
+  label: Hedge accounting
+  amount_pretax_musd: 23
+  amount_after_tax_musd: 17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2026 results release, reconciliation: recurring operating income -1, financial income -22, income tax +8; net income -17 as stated"
+  notes: "EUR millions. The release's net income column (-17) is used as stated; the pre-tax lines and tax add to -15."
+  decided: 2026-12-12
+  tags: [filed]
+  settle: "Check the EUR2M gap between the pre-tax lines and net income in the 2026 annual report's reconciliation."
+- id: safry-2026q2-sagem-snecma-amortization
+  period: 2026Q2
+  item: Amortization of intangible assets remeasured at the 2005 Sagem-Snecma merger
+  label: Sagem-Snecma amortization
+  amount_pretax_musd: -3
+  amount_after_tax_musd: -2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2026 results release, reconciliation: pre-tax +3, net income +2"
+  decided: 2026-12-12
+  tags: [filed]
+- id: safry-2026q2-ppa
+  period: 2026Q2
+  item: Amortization and other effects of purchase-price allocations (other business combinations)
+  label: Acquisition amortization (PPA)
+  amount_pretax_musd: -249
+  amount_after_tax_musd: -189
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2026 results release, reconciliation: pre-tax +249, income tax -60, net income +189"
+  decided: 2026-12-12
+  tags: [filed]
+- id: safry-2026q2-surtax
+  period: 2026Q2
+  item: French corporate income tax surtax (2025 and 2026 only)
+  label: French surtax
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -322
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Safran H1 2026 results release: EUR322M of French surtax in H1 2026 income tax; excluded per Lue's report"
+  decided: 2026-12-12
+  tags: [filed, L]

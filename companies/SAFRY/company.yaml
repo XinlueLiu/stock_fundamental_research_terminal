@@ -1,0 +1,56 @@
+# Identity and per-company configuration, written on 2026-12-12 in the cloud session.
+# `terminal add SAFRY` leaves this file as it is (it never overwrites).
+#
+# Safran SA files nothing with the SEC: its shares trade on Euronext Paris (SAF) and its US
+# ADRs (SAFRY) are an unsponsored-style over-the-counter line, so there is no companyfacts,
+# filing index or archive (decision 120, cik null). Every figure comes from
+# filed_quarters.yaml, typed from Safran's own consolidated (IFRS) statements and releases
+# (decision 121). Safran reports half years in full and quarters as revenue only, so the
+# build has Q2 and Q4 flows from the half years and the year, Q1 and Q3 revenue where the
+# releases give IFRS revenue, and no quarterly net income (see 05: half-year support).
+#
+# Everything is built in euros and translated to US$ per ADR on the way out: periods at the
+# period's average rate, balances at the period-end rate, per-share figures x 0.25. FRED
+# DEXUSEU is quoted in US$ per euro, the other way round from DEXTAUS, hence fx_inverted.
+ticker: SAFRY
+name: Safran SA
+cik: null                  # no SEC filings (decision 120)
+fiscal_year_end: "12-31"   # [filed] calendar year (annual report)
+currency: EUR              # [filed] statements in EUR millions
+taxonomy: ifrs-full        # [filed] IFRS as adopted by the EU; typed in ifrs-full concepts
+fx_series: DEXUSEU         # FRED daily noon buying rate, US$ per euro
+fx_inverted: true          # DEXUSEU is US$ per euro (decision 121)
+adr_ratio: 0.25            # [cf] one SAFRY ADR = one quarter of an SAF share (Lue's Phases 1-4 report, Nov 9 2026: "÷4"); check against the depositary's notice (05)
+tier: 2                    # [L] Lue, Safran Phases 1-4 report, Nov 9 2026
+correlation_group: aerospace aftermarket   # [L] Lue's report: Safran, GE, HONA
+coverage_start: 2024Q1     # the first year typed in filed_quarters.yaml
+history_start: 2024
+
+# No split inside the history [filed: share capital notes 2024-2026; cancellations only].
+splits: []
+
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+# Safran's free cash flow is operating cash flow less three investing lines: PP&E,
+# intangible assets and capitalised R&D (Safran's own definition). filed_quarters.yaml types
+# intangible assets and capitalised R&D together as intangible_purchases.
+concept_sums:
+  capex:
+    concepts: ["PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities"]
+    reason: "three lines of Safran's investing cash flows, e.g. H1 2026: PP&E EUR(750)M, intangible assets EUR(75)M, capitalised R&D EUR(155)M; operating cash flow EUR3,596M less these = EUR2,616M, Safran's free cash flow (H1 2026 consolidated statements)"
+
+# Market cap from diluted weighted-average shares: there is no SEC cover page with a share
+# count. Blank in Q1 and Q3, where Safran states no shares.
+market_cap_shares:
+  basis: diluted
+  reason: "no SEC cover page (decision 120); Safran's diluted weighted-average shares from its consolidated statements, e.g. 415,527,491 in H1 2026; 414,333,181 shares outstanding after the Dec 7 2026 cancellation (Safran release, Dec 9 2026)"
+
+kpis: []
+
+profile:
+  website: "https://www.safran-group.com"   # [L]
+  description: "Aircraft engines (CFM International with GE: LEAP, CFM56), equipment and defense, aircraft interiors; Euronext Paris SAF, US ADR SAFRY (OTC)."

@@ -142,6 +142,9 @@ class CompanyConfig(BaseModel):
     # US$ with this FRED daily series (units of `currency` per US$, e.g. DEXTAUS), and its
     # per-share figures are per ADR: `adr_ratio` ordinary shares make one ADR.
     fx_series: str | None = None
+    # True when the series is quoted the other way, US$ per unit of `currency` (FRED DEXUSEU,
+    # US$ per euro; Safran, decision 121): translation uses its reciprocal.
+    fx_inverted: bool = False
     adr_ratio: float | None = None
     tier: int | None = None
     correlation_group: str | None = None
@@ -184,6 +187,8 @@ class CompanyConfig(BaseModel):
             raise ValueError(f"taxonomy must be us-gaap or ifrs-full, not {self.taxonomy}")
         if self.adr_ratio is not None and self.adr_ratio <= 0:
             raise ValueError("adr_ratio must be positive")
+        if self.fx_inverted and not self.fx_series:
+            raise ValueError("fx_inverted needs fx_series")
         return self
 
     @property

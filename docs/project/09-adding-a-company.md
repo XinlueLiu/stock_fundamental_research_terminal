@@ -180,6 +180,11 @@ target.
   recourse" until 2025, its own line from 2026): type each layout as printed and give the
   concept_sum `or_concepts`, the old layout's lines (decision 121).
 - Prices: check Tiingo carries the US ticker before promising market figures.
+- A FRED series quoted in US$ per unit (DEXUSEU for the euro): add `fx_inverted: true`
+  (decision 121).
+- A half-year reporter: type each half as `year_to_date` at the half-year end, and any
+  quarterly revenue in `three_months`. Quarterly owner EPS stays blank until half years are
+  supported (05); one-offs go on the half's last quarter. See companies/SAFRY.
 
 ## 4. Chart patterns (all in kpis.yaml, no code)
 

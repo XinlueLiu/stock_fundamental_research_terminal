@@ -418,3 +418,18 @@ keeps a company's first-filed numbers in most places but not all; the difference
   shows again for 2025Q3-Q4); MA SBC 2016Q1-Q3 (10/31/25 against 32/42/36); SNPS EPS 2019Q1.
 - Cash. Qualtrim's cash includes investment securities for V (not stored).
 - TSM: no reading file, Qualtrim translates all history at one rate (above).
+
+## SAFRY (2026-12-12)
+
+- Typed from Safran's consolidated (IFRS) statements, not its adjusted figures. The two
+  differ by hedge accounting (huge in 2025: IFRS net income EUR7,177M vs adjusted EUR3,174M,
+  mostly the mark-to-market of EUR/USD hedges in financial income), Sagem-Snecma and PPA
+  amortization; each is a one-off in adjustments.yaml, and the French surtax (2025: EUR377M,
+  H1 2026: EUR322M) is a fourth because Lue's owner EPS excludes it.
+- Free cash flow is Safran's definition: operating cash flow less PP&E, intangible assets
+  and capitalised R&D (FY2025 EUR3,921M, FY2024 EUR3,189M, H1 2026 EUR2,616M; all tie).
+- 2024 is a loss year (EUR-667M IFRS): diluted EPS uses the basic share count, typed as
+  diluted shares (416,149,530), so EPS rebuilds to EUR-1.60.
+- Q3 2026 IFRS revenue EUR8,890M (nine months EUR26,135M) differs from adjusted EUR9,003M
+  (EUR26,574M); the adjusted series is what Safran discusses and would feed the charts.
+

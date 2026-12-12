@@ -83,6 +83,22 @@ lives, what is left.
 - Not checked: `terminal run / check / verify ROAD` (no SEC access here); the text patterns
   on releases before FY2025; revenue by customer type; Qualtrim readings.
 - Left (05): run on the Mac; Lue's choices (correlation group, deal costs, diesel cases).
+## 2026-12-12: Safran added (SAFRY, `v0.6`, cloud)
+
+- Asked (Lue, Dec 12): add the companies from the attached Phases 1-4 reports; Safran's is
+  the Nov 9 report.
+- Done: on top of the no-SEC-filer path (decision 120, Constellation's commit), the euro
+  series the other way round (`fx_inverted`, FRED DEXUSEU) and two typed cash flow lines
+  (decision 121). `companies/SAFRY`: company.yaml (cik null, EUR, 1 ADR = 1/4 share,
+  capex = PP&E + intangibles + capitalised R&D, market cap from diluted shares),
+  filed_quarters.yaml (FY2024, FY2025, H1 2025, H1 2026, Q3 2026 revenue, from Safran's
+  statements and releases), adjustments.yaml (hedge accounting, Sagem-Snecma and PPA
+  amortization, French surtax, by half year), scenarios.yaml (the report's four FY2031
+  cases at 1.085, entry $88.26, exit 20x by the dead-anchor rule). tests/test_safry_figures.py
+  cross-foots the file (FCF and EPS as Safran states them; the one-offs give adjusted net
+  income) and builds it with a constant rate.
+- Not checked: `terminal run SAFRY` (no FRED or Tiingo here); Qualtrim.
+- Left (05, SAFRY): half-year support, the dead-anchor decision, price check, charts.
 
 ## 2026-12-12: every company checked against Qualtrim (`v0.6`, cloud)
 

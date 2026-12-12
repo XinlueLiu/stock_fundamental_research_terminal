@@ -1,0 +1,71 @@
+# Phase 4 valuation inputs (judgment), from Lue's Safran Phases 1-4 report (Nov 9, 2026, at
+# EUR295.50 / $81.96, the Nov 6 close). Fields as in companies/NFLX/scenarios.yaml. All
+# figures are US$ per ADR (one ADR = a quarter of an SAF share).
+#
+# The report works in euros per share. Every euro figure here is converted at one rate,
+# EUR/USD 1.085 [cf: 1.0853-1.0894 on Dec 10, 2026, market coverage], so the US$ returns
+# equal the report's euro returns; the report converted at 1.114. Conversion: euros / 4 x
+# 1.085. Entered as printed; nothing back-solved (decision 94).
+#
+# Owner EPS is Safran's adjusted EPS without the French surtax, built from recurring
+# operating income at a measured 0.69 conversion (report, Phase 2). Cases are the report's
+# correlated FY2031 cases; probabilities 25/50/25 are the report's (normalizes / base /
+# bull; the management-target floor carries none).
+#
+# Entry re-based to the latest close (Lue, Dec 11: the research's prices are often stale and
+# are to be checked). SAF EUR325.40 is unconfirmed (see entry_price); check against the
+# Tiingo SAFRY close after `terminal run SAFRY`.
+#
+# Exit multiple: the report's rule caps a decelerating business at 20x (dead anchor: two
+# quarters of slowing organic growth, Q2 2026 about +17% after Q1 +23.0%, Q3 +13.4%), and the
+# report says the test is met. The report would keep 23x as base and treat 20x as a second
+# buy zone, but says that softens Lue's own rule and is Lue's written decision to make. Until
+# then the cases use the rule (20x); 23x and 25x stay in the grid (05).
+as_of: 2026-12-11
+entry_price: 88.26            # [derived] SAF EUR325.40 (last close shown Dec 11, 2026 on ideal-investisseur.fr, +2.62%; unconfirmed; Dec 9 close EUR318) / 4 x EUR/USD 1.085; check against the Tiingo SAFRY close in terminal.db after `terminal run SAFRY`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 2.981            # [L] report, Phase 2: FY2026 clean owner EPS EUR10.99 (guidance mid recurring operating income EUR6.45B + EUR0.15B LEAP timing, x 0.69, / 414.5M shares) / 4 x 1.085
+  dividend_payout: 0.40       # [L] report: dividends at a 40% payout. FY2025 dividend EUR3.35 [filed] / FY2025 adjusted EPS EUR7.60 = 44%
+  source: "[L] Safran Phases 1-4 report, Nov 9 2026, Phase 2 step 3. Check from the filings: second half 2025 plus first half 2026 adjusted net income without the surtax, EUR1,703M + EUR2,246M = EUR3,949M / 415.5M diluted shares = EUR9.50 trailing [derived]; the report's FY2026 adds the second half's growth and the LEAP timing."
+rules:
+  exit_multiples: [20, 23, 25]   # the report's grid (Lue's Oct 28 rule: 20x / 23x / 25x)
+  own_history_cap: 22.9       # [cf] report: ex-COVID median year-end P/E 2016-2025 (raw median 30.8x), reconstructed Oct 23, not rechecked
+  dead_anchor_cap: 20         # [L] report: the two-decelerating-quarters test is met (see header)
+  re_rating_test: 20          # one tier lower (report: base 6.1% at 20x at EUR295.50)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 23]
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.5
+    exit_multiple: 20          # rule (dead anchor); the report's base is 23x, pending Lue
+    fy_end_owner_eps: 4.975    # [L] report: FY2031 EUR18.34 (consensus FY28 EBIT EUR8.24B, then +9/8/8%)
+    source: "[L] Safran Phases 1-4 report, Nov 9 2026, Phase 2 step 6: base FY2031 owner EPS EUR18.34 / 4 x 1.085"
+  - id: normalizes
+    label: Aftermarket normalizes
+    probability: 0.25
+    exit_multiple: 20
+    fy_end_owner_eps: 4.451    # [L] report: FY2031 EUR16.41 (FY28 EUR7.8B, then +7/6/6%)
+    source: "[L] Safran Phases 1-4 report, Nov 9 2026, Phase 2 step 6: aftermarket normalizes FY2031 EUR16.41 / 4 x 1.085"
+  - id: bull
+    label: Bull
+    probability: 0.25
+    exit_multiple: 20
+    fy_end_owner_eps: 5.433    # [L] report: FY2031 EUR20.03 (FY28 EUR8.6B, then +11/10/9%)
+    source: "[L] Safran Phases 1-4 report, Nov 9 2026, Phase 2 step 6: bull FY2031 EUR20.03 / 4 x 1.085"
+  - id: mgmt_floor
+    label: Management-target floor
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 4.023    # [L] report: FY2031 EUR14.83 (2028 target mid EUR7.25B, then +6/5/5%)
+    source: "[L] Safran Phases 1-4 report, Nov 9 2026, Phase 2 step 6: management-target floor FY2031 EUR14.83 / 4 x 1.085"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+  - {id: floor_case, label: "Management-target floor", scenario: mgmt_floor}
+stress_multiples: [20, 23, 26.9]
