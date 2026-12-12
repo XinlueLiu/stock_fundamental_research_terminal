@@ -1,0 +1,9 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# Lue's Nov 20 report passed on ISRG (not owned), so no premises or tripwires are entered.
+# Its tripwires-if-owned read figures the Operations tab now stores: US da Vinci procedure
+# growth (T1; the releases state worldwide growth, the 10-Q MD&A the US/OUS split, not yet
+# parsed), placements (T3, text:placements), non-GAAP operating margin (T5), SBC share of
+# revenue (T6). Lue to choose whether to enter them (05).
+premises: []
+debates: []
+tripwires: []

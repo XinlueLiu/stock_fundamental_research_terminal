@@ -306,4 +306,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   (base FY2026 owner EPS $10.75 on decision 100, the write-up's $10.30 is non-GAAP less SBC),
   eight Operations charts (segments, segment profit, AI revenue, RPO, revenue type, working
   capital, stock pay vs FCF, capital return). Not run yet (05).
+- **ISRG (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 1, from
+  2016, two 3-for-1 splits), Intuitive's own non-GAAP items as one-offs for every quarter
+  2016Q1-2026Q3 (145 items, after tax at the year's implied rate, decision 120), the report's
+  three cases at 25x from the Dec 10 close $395.64 (base FY2026 owner EPS $9.26), eight
+  Operations charts (revenue mix, US vs OUS, procedures, placements, installed base, cash
+  conversion, buybacks, EPS). Not run yet (05).
 

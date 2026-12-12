@@ -1,0 +1,69 @@
+# Phase 4 valuation inputs (judgment), from Lue's ISRG Phases 1-4 + 3.5 report (fresh run,
+# Nov 20 2026, at the Nov 19 close $407.06). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is Intuitive's non-GAAP EPS with stock pay kept as a cost and the IEEPA
+# tariff refunds taken out (adjustments.yaml, decision 120). The report's owner EPS is
+# non-GAAP EPS - after-tax SBC at a flat 22% - the refunds; the engine's keeps SBC at the tax
+# effect ISRG's own reconciliation gives it. For 9M 2026 the engine's method gives ~$6.83
+# against ~$6.78 for the report's [derived: releases 0001035267-26-000029/-000047/-000067;
+# shares = non-GAAP net income / non-GAAP EPS, 351.6M in Q3]. Not corrected (decision 94).
+#
+# Checked Dec 12 against the filings: Q3 2026 revenue $3,048.7M (I&A $1,797.4M, systems
+# $769.1M, services $482.2M), GAAP EPS $1.49, non-GAAP $3.00, 9M non-GAAP EPS $8.30
+# ($2.50 + $2.80 + $3.00), 9M litigation $461.2M, 9M tax adjustments -$347.6M (Q3 2026 8-K
+# Ex. 99.1, 0001035267-26-000067; 10-Q 0001035267-26-000071) = the report. The report's
+# price is not used: entry_price below is a newer close.
+#
+# The report's FY2031 owner EPS (bear $12.17, base $15.39, bull $17.98) are entered as
+# written [L]. They grow from its FY2026 bridge: 9M non-GAAP $8.30 + Q4 consensus $3.00
+# [C, aggregator] = $11.30, less refunds $0.14, less after-tax SBC $1.90 ($865M guide x 0.78
+# / 354.5M shares) = $9.26.
+#
+# Exit multiple: the rule min(own 10-year median ~50x non-GAAP [cf: GuruFocus year-end
+# forward P/E 2016-2024, not rechecked], 25x, current 44x) gives 25x. The report applies the
+# 20x dead-anchor cap as written ("fires on any two decelerating quarters": worldwide
+# procedure growth slowed four quarters running). Here the cap is dead_anchor_cap: 20, which
+# the engine applies only while its own trend tripwire is met (it reads the stored series,
+# not the procedure growth the report used); the scenarios carry 25x before the rules. The
+# report shows both: base -5.4% a year at 20x, -1.1% at 25x, at $407.06.
+as_of: 2026-12-10
+entry_price: 395.64           # [cf] Dec 10 close, Intuitive's investor-relations price page (LSEG, read Dec 12); check against the Tiingo close in terminal.db after `terminal run ISRG`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 9.26             # [L/est] the report's FY2026 bridge (above): 9M filed non-GAAP + Q4 consensus, less refunds and after-tax SBC
+  dividend_payout: 0.0        # [filed] ISRG pays no dividend
+  source: "[L] ISRG Phases 1-4 + 3.5, Nov 20 2026, FY2026 base and bridge; Q4 is consensus (ISRG reports Q4 in late January 2027). Replace with the filed FY2026 owner EPS after the 10-K."
+rules:
+  exit_multiples: [20, 22, 25, 30, 35]
+  own_history_cap: 50         # [cf] the report: ten-year median ~50x non-GAAP, higher on an owner basis; not rechecked
+  dead_anchor_cap: 20         # [L] the report applies it as written (Nov 15 amendment); the engine applies it only while its trend tripwire is met
+  re_rating_test: 35          # the report's reference: base 5.8% a year even at 35x
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15]
+  line_multiples: [20, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25          # [L] the min rule; the 20x dead-anchor cap applies on top when the trend tripwire is met
+    fy_end_owner_eps: 15.39    # [L] da Vinci procedures +12.5% falling to +10.5%, I&A price -1.5%/-1%/0, systems +4-6%, non-GAAP op margin 38.5-39%
+    source: "[L] ISRG Phases 1-4 + 3.5, Nov 20 2026, forecast table: FY2031 $15.39 (FY2027 $9.93; CAGR 10.7% from $9.26)"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 12.17    # [L] procedures +11% falling to +8%, I&A price -2.5%/-2% then -0.5% a year, systems 0-4%, margin 36.5-37%
+    source: "[L] ISRG Phases 1-4 + 3.5, Nov 20 2026, correlated scenarios: FY2031 $12.17 (CAGR 5.6%)"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 17.98    # [L] procedures +13.5% falling to +11.5%, I&A price -1%/0 then +1% a year, systems 7-10%, margin 39.8-40.5%
+    source: "[L] ISRG Phases 1-4 + 3.5, Nov 20 2026, correlated scenarios: FY2031 $17.98 (FY2027 non-GAAP = consensus $12.72; CAGR 14.2%)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [30, 35]    # the report's cases: owner EPS flat at 35x and 30x

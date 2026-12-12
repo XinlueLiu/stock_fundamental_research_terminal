@@ -349,6 +349,22 @@ section.
 - Remaining performance obligations jump from $45.0B (Q1 FY2026) to $164.6B (Q2 FY2026) with
   a long-term custom AI accelerator contract.
 
+## ISRG (2026-12-12)
+
+- Revenue by category: Intuitive's member is `isrg:InstrumentsandAccessoriesMember` (lowercase
+  "and"), with `isrg:SystemsMember` and `isrg:ServicesMember`; not in the 2017 schema, so the
+  split starts with ASC 606 (2018). Geography uses the standard Domestic / Foreign members.
+- The releases' "intangible asset charges" include in-process R&D and similar charges; for
+  2017-2021 they exceed AmortizationOfIntangibleAssets as tagged (2019Q1 $30.2M vs $10.0M).
+- The release reconciliation carries one tax line at ISRG's calculated non-GAAP rate (2016:
+  one line for all tax effects); quarter-implied rates swing 13-48%.
+- Procedures, placements and installed base are release text only. Wording changed: systems
+  "shipped" to 2021 and "placed" from 2022; lease placements include usage-based
+  arrangements in 2018-2021; installed base not stated in 2016 releases; Ion and da Vinci
+  procedures stated apart from Q3 2025.
+- The 2026Q3 $450M antitrust settlement sits in SG&A; the release states it after tax
+  ($347M). IEEPA tariff refunds (2026Q2-Q3) reduce cost of revenue and stay in ISRG's non-GAAP.
+
 ## Qualtrim cross-check, all companies (2026-12-12)
 
 Read in Lue's Chrome from the chart data Qualtrim's page loads, compared with SEC companyfacts

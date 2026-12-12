@@ -1,0 +1,75 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0001035267: Intuitive Surgical, Inc., fiscal year end 12-31, Nasdaq),
+# read in the cloud session where `terminal add` cannot reach SEC; edit by hand. `terminal add
+# ISRG` leaves this file as it is (it never overwrites).
+ticker: ISRG
+name: Intuitive Surgical, Inc.
+cik: "0001035267"
+fiscal_year_end: "12-31"   # [filed] calendar year
+currency: USD
+taxonomy: us-gaap
+tier: 1                    # [L] Lue, ISRG Phases 1-4 + 3.5, Nov 20 2026 ("Tier 1, narrowly")
+correlation_group: "medtech / US procedure volume"   # [L] same report
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
+# check compares these with the split events in the price feed and flags any it misses.
+splits:
+  - ratio: 3
+    # 3-for-1 as a stock dividend: holders of record Sep 29, 2017 received two more shares;
+    # split-adjusted trading began Oct 6, 2017, so Oct 5 is the last day on the old basis
+    # (the same rule as NFLX, AMZN, GOOGL and AAPL). Stockholders approved it Sep 22, 2017
+    # (8-K 0001035267-17-000136).
+    effective: 2017-10-05
+    source: "[filed] 8-K 0001035267-17-000116 (filed 2017-08-11, Ex. 99.1: 'a three-for-one split of the Company's common stock'; 'record date of September 29, 2017'; 'trading will begin on a split-adjusted basis on October 6, 2017')"
+  - ratio: 3
+    # 3-for-1 as a stock dividend: holders of record Sep 27, 2021 received two more shares;
+    # split-adjusted trading began Oct 5, 2021, so Oct 4 is the last day on the old basis.
+    # Stockholders approved it Sep 20, 2021 (8-K 0001035267-21-000170).
+    effective: 2021-10-04
+    source: "[filed] 8-K 0001035267-21-000144 (filed 2021-08-05, Ex. 99.1: 'a three-for-one split of the Company's common stock'; 'record date of September 27, 2021'; 'trading is expected to begin on a split-adjusted basis on October 5, 2021')"
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard ISRG`, shows what each metric used).
+# intangible_amortization: the default AmortizationOfIntangibleAssets is ISRG's cash-flow
+# line "Amortization of intangible assets", acquired intangibles only (2016-2026 quarters
+# match the releases' amortization line, e.g. 2026Q2 $24.0M after the ab medica purchase).
+concept_overrides: {}
+
+fact_exclusions: []
+
+# ASC 606 adopted Jan 1, 2018 on the modified retrospective method (prior years not
+# restated), so no basis change is declared. To confirm with `terminal onboard ISRG`.
+bases: {}
+
+# ISRG files every dollar figure to $0.1M (decimals -5: revenue $3,048.7M, amortization
+# $5,100,000 in 2016Q1 [filed]), so a year-to-date difference or four quarters against the
+# year can miss by a tenth of a million or two (decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 100000
+    reason: "filed to $0.1M (decimals -5): Q3 2026 10-Q revenue $3,048.7M, AmortizationOfIntangibleAssets 2016Q1 $5,100,000 [filed]"
+
+# The rate ISRG applies to its non-GAAP adjustments, implied by its releases: the year's
+# "other tax adjustments" lines (2016: the tax adjustment line) over the year's pre-tax
+# adjustments (SBC, LTIP, intangible charges, litigation and the rest), all four quarters.
+# A quarter's own implied rate swings 13-48% with discrete effects; the year's does not.
+# Used for after-tax amortization (decision 100) and the after-tax one-offs (decision 120).
+non_gaap_tax_rates:
+  2016: {rate: 0.3145, source: "[derived] 8-K Ex. 99.1 reconciliations 2016Q1-Q4: tax adjustments $65.5M / pre-tax adjustments $208.3M"}
+  2017: {rate: 0.3245, source: "[derived] 8-K Ex. 99.1 reconciliations 2017Q1-Q4: other tax adjustments $82.1M / pre-tax adjustments $253.0M"}
+  2018: {rate: 0.2497, source: "[derived] 8-K Ex. 99.1 reconciliations 2018Q1-Q4: other tax adjustments $84.7M / pre-tax adjustments $339.2M"}
+  2019: {rate: 0.2305, source: "[derived] 8-K Ex. 99.1 reconciliations 2019Q1-Q4: other tax adjustments $94.7M / pre-tax adjustments $410.9M"}
+  2020: {rate: 0.2512, source: "[derived] 8-K Ex. 99.1 reconciliations 2020Q1-Q4: other tax adjustments $99.9M / pre-tax adjustments $397.7M"}
+  2021: {rate: 0.2911, source: "[derived] 8-K Ex. 99.1 reconciliations 2021Q1-Q4: other tax adjustments $139.6M / pre-tax adjustments $479.5M"}
+  2022: {rate: 0.2468, source: "[derived] 8-K Ex. 99.1 reconciliations 2022Q1-Q4: other tax adjustments $146.3M / pre-tax adjustments $592.9M"}
+  2023: {rate: 0.2414, source: "[derived] 8-K Ex. 99.1 reconciliations 2023Q1-Q4: other tax adjustments $154.4M / pre-tax adjustments $639.5M"}
+  2024: {rate: 0.2873, source: "[derived] 8-K Ex. 99.1 reconciliations 2024Q1-Q4: other tax adjustments $208.9M / pre-tax adjustments $727.0M"}
+  2025: {rate: 0.2760, source: "[derived] 8-K Ex. 99.1 reconciliations 2025Q1-Q4: other tax adjustments $224.1M / pre-tax adjustments $812.0M"}
+  2026: {rate: 0.2419, source: "[derived] 8-K Ex. 99.1 reconciliations 2026Q1-Q3: other tax adjustments $276.5M / pre-tax adjustments $1,143.0M (nine months; replace with the full year after the Q4 release)"}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

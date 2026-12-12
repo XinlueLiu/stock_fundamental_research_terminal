@@ -1,0 +1,1777 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Owner EPS for ISRG is Intuitive's non-GAAP EPS with stock pay kept as a cost (decision 120).
+# Every quarter's earnings release (8-K Ex. 99.1, 2016Q1-2026Q3) reconciles GAAP to non-GAAP
+# net income. Its items, except share-based compensation, the long-term incentive plan (cash
+# phantom awards at the Intuitive-Fosun joint venture) and acquired-intangible amortization
+# (which owner_eps_full adds back once), are listed here. Checked Dec 12, 2026: for all 43
+# quarters GAAP net income + every reconciling line = the release's non-GAAP net income
+# (to $0.1M), and tests/test_isrg.py rebuilds each reconciliation from this file.
+#
+# - Litigation charges (SG&A): product-liability claims 2016-2018, antitrust and other cases
+#   later, the $450M antitrust settlement in 2026Q3 ($347M after tax, as the release states).
+#   ISRG excludes them; they recur (Lue to confirm, 05).
+# - Strategic investment gains (losses) (other income): marks on ISRG's equity stakes, from
+#   2020Q3 when ISRG began excluding them.
+# - Acquisition, impairment and other items: acquisition costs, investment impairments, gains
+#   on selling businesses, the 2023 and 2026 facilities abandonment charges, and, 2017-2021,
+#   the part of the release's "intangible asset charges" above AmortizationOfIntangibleAssets
+#   as tagged (in-process R&D and other non-cash intangible charges; the tagged amortization
+#   is added back by owner_eps_full).
+# - Excess SBC tax benefits and discrete tax items: tax lines only, so pre-tax 0, after-tax as
+#   printed in the release's tax footnote (MA / AAPL precedent). Intra-entity transfer tax is
+#   a recurring charge of ~$7-11M a quarter that ISRG excludes.
+# - IEEPA tariff refunds (2026Q2-Q3): ISRG keeps these in non-GAAP; Lue's write-up excludes
+#   them as one-time, so they are here (positive: they raised income). Lue to confirm (05).
+#
+# After-tax amounts: the release states pre-tax items and one "other tax adjustments" line at
+# ISRG's calculated non-GAAP rate (2016: one tax line). A single quarter's implied rate swings
+# (13-48%) with discrete effects, so each pre-tax item here carries the fiscal year's: the
+# year's tax lines / its pre-tax adjustments, 23-32% (company.yaml non_gaap_tax_rates, which
+# the amortization add-back uses too). The settlement's after-tax figure is printed.
+#
+# Not listed, as ISRG keeps them in non-GAAP too: one-time tax benefits in 2016Q3 ($16M) and
+# 2017Q3 ($68.4M), the 2017 customer trade-out programme, the 2025Q4 release of unrecognized
+# tax benefits. Not listed either:
+# the release's "adjustments attributable to noncontrolling interest" (the joint venture
+# partner's share of the excluded items, ±$4M a quarter, mostly of the kept LTIP and SBC).
+
+- id: isrg-2016q1-litigation
+  period: 2016Q1
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -2.2
+  amount_after_tax_musd: -1.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-16-000173, non-GAAP reconciliation (GAAP net income $136.4M, non-GAAP $170.3M); after tax [derived] at 31.4%, ISRG's implied non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2016q2-litigation
+  period: 2016Q2
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -4.4
+  amount_after_tax_musd: -3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-16-000213, non-GAAP reconciliation (GAAP net income $184.5M, non-GAAP $220.4M); after tax [derived] at 31.4%, ISRG's implied non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2016q4-litigation
+  period: 2016Q4
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -5.5
+  amount_after_tax_musd: -3.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000007, non-GAAP reconciliation (GAAP net income $204.0M, non-GAAP $242.3M); after tax [derived] at 31.4%, ISRG's implied non-GAAP rate for FY2016 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2017q1-litigation
+  period: 2017Q1
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -21.3
+  amount_after_tax_musd: -14.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000060, non-GAAP reconciliation (GAAP net income $179.8M, non-GAAP $196.0M); after tax [derived] at 32.5%, ISRG's implied non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2017q1-excess-tax-benefit
+  period: 2017Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 32.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000060, non-GAAP reconciliation (GAAP net income $179.8M, non-GAAP $196.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2017q2-litigation
+  period: 2017Q2
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: 4.5
+  amount_after_tax_musd: 3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000097, non-GAAP reconciliation (GAAP net income $221.5M, non-GAAP $228.4M); after tax [derived] at 32.5%, ISRG's implied non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2017q2-other
+  period: 2017Q2
+  item: "Acquisition, impairment and other items (in-process R&D and other intangible charges above tagged amortization 5.8)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -5.8
+  amount_after_tax_musd: -3.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000097, non-GAAP reconciliation (GAAP net income $221.5M, non-GAAP $228.4M); after tax [derived] at 32.5%, ISRG's implied non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $9.1M less AmortizationOfIntangibleAssets as tagged $3.3M (the engine adds that back) = $5.8M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2017q2-excess-tax-benefit
+  period: 2017Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 30.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000097, non-GAAP reconciliation (GAAP net income $221.5M, non-GAAP $228.4M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2017q3-litigation
+  period: 2017Q3
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -9.7
+  amount_after_tax_musd: -6.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000139, non-GAAP reconciliation (GAAP net income $297.5M, non-GAAP $323.8M); after tax [derived] at 32.5%, ISRG's implied non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2017q3-excess-tax-benefit
+  period: 2017Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 19.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-17-000139, non-GAAP reconciliation (GAAP net income $297.5M, non-GAAP $323.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2017q4-litigation
+  period: 2017Q4
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: 1.2
+  amount_after_tax_musd: 0.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000005, non-GAAP reconciliation (GAAP net income $-38.8M, non-GAAP $297.7M); after tax [derived] at 32.5%, ISRG's implied non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2017q4-excess-tax-benefit
+  period: 2017Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 19.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000005, non-GAAP reconciliation (GAAP net income $-38.8M, non-GAAP $297.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2017q4-tax
+  period: 2017Q4
+  item: "Discrete tax items (2017 Tax Act 317.8)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -317.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000005, non-GAAP reconciliation (GAAP net income $-38.8M, non-GAAP $297.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q1-litigation
+  period: 2018Q1
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -4.5
+  amount_after_tax_musd: -3.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000046, non-GAAP reconciliation (GAAP net income $287.6M, non-GAAP $287.5M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q1-other
+  period: 2018Q1
+  item: "Acquisition, impairment and other items (in-process R&D and other intangible charges above tagged amortization 5.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -3.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000046, non-GAAP reconciliation (GAAP net income $287.6M, non-GAAP $287.5M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $7.6M less AmortizationOfIntangibleAssets as tagged $2.6M (the engine adds that back) = $5.0M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q1-excess-tax-benefit
+  period: 2018Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 54.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000046, non-GAAP reconciliation (GAAP net income $287.6M, non-GAAP $287.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q1-tax
+  period: 2018Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000046, non-GAAP reconciliation (GAAP net income $287.6M, non-GAAP $287.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q2-litigation
+  period: 2018Q2
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -42.5
+  amount_after_tax_musd: -31.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000081, non-GAAP reconciliation (GAAP net income $255.3M, non-GAAP $327.4M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q2-other
+  period: 2018Q2
+  item: "Acquisition, impairment and other items (in-process R&D and other intangible charges above tagged amortization 2.5)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -2.5
+  amount_after_tax_musd: -1.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000081, non-GAAP reconciliation (GAAP net income $255.3M, non-GAAP $327.4M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $5.6M less AmortizationOfIntangibleAssets as tagged $3.1M (the engine adds that back) = $2.5M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q2-excess-tax-benefit
+  period: 2018Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000081, non-GAAP reconciliation (GAAP net income $255.3M, non-GAAP $327.4M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q2-tax
+  period: 2018Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000081, non-GAAP reconciliation (GAAP net income $255.3M, non-GAAP $327.4M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q3-litigation
+  period: 2018Q3
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: 1.8
+  amount_after_tax_musd: 1.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000123, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $337.0M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q3-other
+  period: 2018Q3
+  item: "Acquisition, impairment and other items (in-process R&D and other intangible charges above tagged amortization 5.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -3.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000123, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $337.0M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $9.0M less AmortizationOfIntangibleAssets as tagged $4.0M (the engine adds that back) = $5.0M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q3-excess-tax-benefit
+  period: 2018Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 24.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000123, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $337.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q3-tax
+  period: 2018Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-18-000123, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $337.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q4-other
+  period: 2018Q4
+  item: "Acquisition, impairment and other items (impairment of investments 1.2; in-process R&D and other intangible charges above tagged amortization 4.9)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -6.1
+  amount_after_tax_musd: -4.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000005, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $353.2M); after tax [derived] at 25.0%, ISRG's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $9.4M less AmortizationOfIntangibleAssets as tagged $4.5M (the engine adds that back) = $4.9M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2018q4-excess-tax-benefit
+  period: 2018Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 15.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000005, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $353.2M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2018q4-tax
+  period: 2018Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 8.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -8.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000005, non-GAAP reconciliation (GAAP net income $292.5M, non-GAAP $353.2M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q1-other
+  period: 2019Q1
+  item: "Acquisition, impairment and other items (impairment of investments 1.5; acquisition-related items 3.0; in-process R&D and other intangible charges above tagged amortization 20.2)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -24.7
+  amount_after_tax_musd: -19
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000036, non-GAAP reconciliation (GAAP net income $306.5M, non-GAAP $312.0M); after tax [derived] at 23.0%, ISRG's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $30.2M less AmortizationOfIntangibleAssets as tagged $10.0M (the engine adds that back) = $20.2M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2019q1-excess-tax-benefit
+  period: 2019Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 72.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000036, non-GAAP reconciliation (GAAP net income $306.5M, non-GAAP $312.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q1-tax
+  period: 2019Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000036, non-GAAP reconciliation (GAAP net income $306.5M, non-GAAP $312.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q2-other
+  period: 2019Q2
+  item: "Acquisition, impairment and other items (impairment of investments -0.8; acquisition-related items 4.1)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -3.3
+  amount_after_tax_musd: -2.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000084, non-GAAP reconciliation (GAAP net income $318.3M, non-GAAP $387.5M); after tax [derived] at 23.0%, ISRG's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2019q2-excess-tax-benefit
+  period: 2019Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 11.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000084, non-GAAP reconciliation (GAAP net income $318.3M, non-GAAP $387.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q2-tax
+  period: 2019Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000084, non-GAAP reconciliation (GAAP net income $318.3M, non-GAAP $387.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q3-other
+  period: 2019Q3
+  item: "Acquisition, impairment and other items (acquisition-related items -3.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: 3
+  amount_after_tax_musd: 2.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000137, non-GAAP reconciliation (GAAP net income $396.8M, non-GAAP $408.8M); after tax [derived] at 23.0%, ISRG's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2019q3-excess-tax-benefit
+  period: 2019Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 28.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000137, non-GAAP reconciliation (GAAP net income $396.8M, non-GAAP $408.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q3-tax
+  period: 2019Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2; Swiss deferred tax asset re-measurement -51.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 41.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-19-000137, non-GAAP reconciliation (GAAP net income $396.8M, non-GAAP $408.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q4-other
+  period: 2019Q4
+  item: "Acquisition, impairment and other items (acquisition-related items 3.1; in-process R&D and other intangible charges above tagged amortization 3.9)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -7
+  amount_after_tax_musd: -5.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000011, non-GAAP reconciliation (GAAP net income $357.7M, non-GAAP $417.0M); after tax [derived] at 23.0%, ISRG's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $15.7M less AmortizationOfIntangibleAssets as tagged $11.8M (the engine adds that back) = $3.9M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2019q4-excess-tax-benefit
+  period: 2019Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 33.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000011, non-GAAP reconciliation (GAAP net income $357.7M, non-GAAP $417.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2019q4-tax
+  period: 2019Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000011, non-GAAP reconciliation (GAAP net income $357.7M, non-GAAP $417.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q1-litigation
+  period: 2020Q1
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: 1.2
+  amount_after_tax_musd: 0.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000073, non-GAAP reconciliation (GAAP net income $313.5M, non-GAAP $322.8M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q1-other
+  period: 2020Q1
+  item: "Acquisition, impairment and other items (acquisition-related items -1.4; in-process R&D and other intangible charges above tagged amortization 1.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: 0.4
+  amount_after_tax_musd: 0.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000073, non-GAAP reconciliation (GAAP net income $313.5M, non-GAAP $322.8M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $13.3M less AmortizationOfIntangibleAssets as tagged $12.3M (the engine adds that back) = $1.0M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q1-excess-tax-benefit
+  period: 2020Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 65.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000073, non-GAAP reconciliation (GAAP net income $313.5M, non-GAAP $322.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q1-tax
+  period: 2020Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 11.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000073, non-GAAP reconciliation (GAAP net income $313.5M, non-GAAP $322.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q2-other
+  period: 2020Q2
+  item: "Acquisition, impairment and other items (acquisition-related items 4.4)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -4.4
+  amount_after_tax_musd: -3.3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000107, non-GAAP reconciliation (GAAP net income $68.0M, non-GAAP $132.3M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q2-excess-tax-benefit
+  period: 2020Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 31.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000107, non-GAAP reconciliation (GAAP net income $68.0M, non-GAAP $132.3M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q2-tax
+  period: 2020Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 11.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000107, non-GAAP reconciliation (GAAP net income $68.0M, non-GAAP $132.3M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q3-strategic
+  period: 2020Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 61.7
+  amount_after_tax_musd: 46.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000163, non-GAAP reconciliation (GAAP net income $313.9M, non-GAAP $333.8M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q3-other
+  period: 2020Q3
+  item: "Acquisition, impairment and other items (acquisition-related items 4.6; in-process R&D and other intangible charges above tagged amortization 9.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -13.6
+  amount_after_tax_musd: -10.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000163, non-GAAP reconciliation (GAAP net income $313.9M, non-GAAP $333.8M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $21.6M less AmortizationOfIntangibleAssets as tagged $12.6M (the engine adds that back) = $9.0M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q3-excess-tax-benefit
+  period: 2020Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 47.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000163, non-GAAP reconciliation (GAAP net income $313.9M, non-GAAP $333.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q3-tax
+  period: 2020Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 11.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-20-000163, non-GAAP reconciliation (GAAP net income $313.9M, non-GAAP $333.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q4-strategic
+  period: 2020Q4
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 4.7
+  amount_after_tax_musd: 3.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000011, non-GAAP reconciliation (GAAP net income $365.2M, non-GAAP $433.8M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q4-other
+  period: 2020Q4
+  item: "Acquisition, impairment and other items (acquisition-related items 2.9)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -2.9
+  amount_after_tax_musd: -2.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000011, non-GAAP reconciliation (GAAP net income $365.2M, non-GAAP $433.8M); after tax [derived] at 25.1%, ISRG's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2020q4-excess-tax-benefit
+  period: 2020Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000011, non-GAAP reconciliation (GAAP net income $365.2M, non-GAAP $433.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2020q4-tax
+  period: 2020Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 11.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000011, non-GAAP reconciliation (GAAP net income $365.2M, non-GAAP $433.8M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q1-strategic
+  period: 2021Q1
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 14.3
+  amount_after_tax_musd: 10.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000063, non-GAAP reconciliation (GAAP net income $426.3M, non-GAAP $427.2M); after tax [derived] at 29.1%, ISRG's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2021q1-excess-tax-benefit
+  period: 2021Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 73.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000063, non-GAAP reconciliation (GAAP net income $426.3M, non-GAAP $427.2M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q1-tax
+  period: 2021Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 11.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -11.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000063, non-GAAP reconciliation (GAAP net income $426.3M, non-GAAP $427.2M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q2-litigation
+  period: 2021Q2
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: 0.9
+  amount_after_tax_musd: 0.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000115, non-GAAP reconciliation (GAAP net income $517.2M, non-GAAP $477.1M); after tax [derived] at 29.1%, ISRG's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2021q2-other
+  period: 2021Q2
+  item: "Acquisition, impairment and other items (in-process R&D and other intangible charges above tagged amortization 3.1)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -3.1
+  amount_after_tax_musd: -2.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000115, non-GAAP reconciliation (GAAP net income $517.2M, non-GAAP $477.1M); after tax [derived] at 29.1%, ISRG's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $10.6M less AmortizationOfIntangibleAssets as tagged $7.5M (the engine adds that back) = $3.1M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2021q2-excess-tax-benefit
+  period: 2021Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 43.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000115, non-GAAP reconciliation (GAAP net income $517.2M, non-GAAP $477.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q2-tax
+  period: 2021Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 2.6; re-measurement of deferred tax assets -66.4)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 63.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000115, non-GAAP reconciliation (GAAP net income $517.2M, non-GAAP $477.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q3-strategic
+  period: 2021Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 7.6
+  amount_after_tax_musd: 5.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000174, non-GAAP reconciliation (GAAP net income $380.5M, non-GAAP $434.7M); after tax [derived] at 29.1%, ISRG's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2021q3-excess-tax-benefit
+  period: 2021Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 41.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000174, non-GAAP reconciliation (GAAP net income $380.5M, non-GAAP $434.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q3-tax
+  period: 2021Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-21-000174, non-GAAP reconciliation (GAAP net income $380.5M, non-GAAP $434.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q4-strategic
+  period: 2021Q4
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -7.3
+  amount_after_tax_musd: -5.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000006, non-GAAP reconciliation (GAAP net income $380.6M, non-GAAP $476.5M); after tax [derived] at 29.1%, ISRG's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2021q4-other
+  period: 2021Q4
+  item: "Acquisition, impairment and other items (in-process R&D and other intangible charges above tagged amortization 5.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -5
+  amount_after_tax_musd: -3.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000006, non-GAAP reconciliation (GAAP net income $380.6M, non-GAAP $476.5M); after tax [derived] at 29.1%, ISRG's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates); the release's intangible asset charges $11.6M less AmortizationOfIntangibleAssets as tagged $6.6M (the engine adds that back) = $5.0M [derived]"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2021q4-excess-tax-benefit
+  period: 2021Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 26.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000006, non-GAAP reconciliation (GAAP net income $380.6M, non-GAAP $476.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2021q4-tax
+  period: 2021Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000006, non-GAAP reconciliation (GAAP net income $380.6M, non-GAAP $476.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q1-strategic
+  period: 2022Q1
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -17.2
+  amount_after_tax_musd: -13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000081, non-GAAP reconciliation (GAAP net income $365.6M, non-GAAP $413.1M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q1-other
+  period: 2022Q1
+  item: "Acquisition, impairment and other items (gain on sale of business/assets -3.8)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: 3.8
+  amount_after_tax_musd: 2.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000081, non-GAAP reconciliation (GAAP net income $365.6M, non-GAAP $413.1M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q1-excess-tax-benefit
+  period: 2022Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 53
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000081, non-GAAP reconciliation (GAAP net income $365.6M, non-GAAP $413.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q1-tax
+  period: 2022Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000081, non-GAAP reconciliation (GAAP net income $365.6M, non-GAAP $413.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q2-strategic
+  period: 2022Q2
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -1.1
+  amount_after_tax_musd: -0.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000123, non-GAAP reconciliation (GAAP net income $307.8M, non-GAAP $414.5M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q2-excess-tax-benefit
+  period: 2022Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 9.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000123, non-GAAP reconciliation (GAAP net income $307.8M, non-GAAP $414.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q2-tax
+  period: 2022Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000123, non-GAAP reconciliation (GAAP net income $307.8M, non-GAAP $414.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q3-litigation
+  period: 2022Q3
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -6.9
+  amount_after_tax_musd: -5.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000165, non-GAAP reconciliation (GAAP net income $324.0M, non-GAAP $428.5M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q3-strategic
+  period: 2022Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -3.3
+  amount_after_tax_musd: -2.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000165, non-GAAP reconciliation (GAAP net income $324.0M, non-GAAP $428.5M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q3-excess-tax-benefit
+  period: 2022Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000165, non-GAAP reconciliation (GAAP net income $324.0M, non-GAAP $428.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q3-tax
+  period: 2022Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-22-000165, non-GAAP reconciliation (GAAP net income $324.0M, non-GAAP $428.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q4-litigation
+  period: 2022Q4
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -20.8
+  amount_after_tax_musd: -15.7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000006, non-GAAP reconciliation (GAAP net income $324.9M, non-GAAP $438.7M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q4-strategic
+  period: 2022Q4
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 0.4
+  amount_after_tax_musd: 0.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000006, non-GAAP reconciliation (GAAP net income $324.9M, non-GAAP $438.7M); after tax [derived] at 24.7%, ISRG's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2022q4-excess-tax-benefit
+  period: 2022Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000006, non-GAAP reconciliation (GAAP net income $324.9M, non-GAAP $438.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2022q4-tax
+  period: 2022Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 6.9)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -6.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000006, non-GAAP reconciliation (GAAP net income $324.9M, non-GAAP $438.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q1-strategic
+  period: 2023Q1
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -0.4
+  amount_after_tax_musd: -0.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000087, non-GAAP reconciliation (GAAP net income $355.3M, non-GAAP $436.9M); after tax [derived] at 24.1%, ISRG's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2023q1-excess-tax-benefit
+  period: 2023Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 22.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000087, non-GAAP reconciliation (GAAP net income $355.3M, non-GAAP $436.9M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q1-tax
+  period: 2023Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000087, non-GAAP reconciliation (GAAP net income $355.3M, non-GAAP $436.9M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q2-strategic
+  period: 2023Q2
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -5.8
+  amount_after_tax_musd: -4.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000155, non-GAAP reconciliation (GAAP net income $420.8M, non-GAAP $507.0M); after tax [derived] at 24.1%, ISRG's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2023q2-excess-tax-benefit
+  period: 2023Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 41.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000155, non-GAAP reconciliation (GAAP net income $420.8M, non-GAAP $507.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q2-tax
+  period: 2023Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000155, non-GAAP reconciliation (GAAP net income $420.8M, non-GAAP $507.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q3-litigation
+  period: 2023Q3
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: 4
+  amount_after_tax_musd: 3
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000192, non-GAAP reconciliation (GAAP net income $415.7M, non-GAAP $524.0M); after tax [derived] at 24.1%, ISRG's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2023q3-strategic
+  period: 2023Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -1.7
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000192, non-GAAP reconciliation (GAAP net income $415.7M, non-GAAP $524.0M); after tax [derived] at 24.1%, ISRG's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2023q3-excess-tax-benefit
+  period: 2023Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 22
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000192, non-GAAP reconciliation (GAAP net income $415.7M, non-GAAP $524.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q3-tax
+  period: 2023Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-23-000192, non-GAAP reconciliation (GAAP net income $415.7M, non-GAAP $524.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q4-strategic
+  period: 2023Q4
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -1.4
+  amount_after_tax_musd: -1.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000009, non-GAAP reconciliation (GAAP net income $606.2M, non-GAAP $573.6M); after tax [derived] at 24.1%, ISRG's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2023q4-other
+  period: 2023Q4
+  item: "Acquisition, impairment and other items (facilities asset abandonment 13.4)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -13.4
+  amount_after_tax_musd: -10.2
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000009, non-GAAP reconciliation (GAAP net income $606.2M, non-GAAP $573.6M); after tax [derived] at 24.1%, ISRG's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2023q4-excess-tax-benefit
+  period: 2023Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000009, non-GAAP reconciliation (GAAP net income $606.2M, non-GAAP $573.6M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2023q4-tax
+  period: 2023Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 7.0; Swiss deferred tax asset re-measurement -67.1; receipt of Swiss tax assets -92.3)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 152.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000009, non-GAAP reconciliation (GAAP net income $606.2M, non-GAAP $573.6M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q1-strategic
+  period: 2024Q1
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -3.4
+  amount_after_tax_musd: -2.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000133, non-GAAP reconciliation (GAAP net income $544.9M, non-GAAP $541.1M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q1-excess-tax-benefit
+  period: 2024Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 111.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000133, non-GAAP reconciliation (GAAP net income $544.9M, non-GAAP $541.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q1-tax
+  period: 2024Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000133, non-GAAP reconciliation (GAAP net income $544.9M, non-GAAP $541.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q2-litigation
+  period: 2024Q2
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -7.2
+  amount_after_tax_musd: -5.1
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000203, non-GAAP reconciliation (GAAP net income $526.9M, non-GAAP $641.0M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q2-strategic
+  period: 2024Q2
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 7.8
+  amount_after_tax_musd: 5.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000203, non-GAAP reconciliation (GAAP net income $526.9M, non-GAAP $641.0M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q2-excess-tax-benefit
+  period: 2024Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 35.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000203, non-GAAP reconciliation (GAAP net income $526.9M, non-GAAP $641.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q2-tax
+  period: 2024Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000203, non-GAAP reconciliation (GAAP net income $526.9M, non-GAAP $641.0M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q3-strategic
+  period: 2024Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -0.9
+  amount_after_tax_musd: -0.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000244, non-GAAP reconciliation (GAAP net income $565.1M, non-GAAP $669.1M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q3-excess-tax-benefit
+  period: 2024Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 42.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000244, non-GAAP reconciliation (GAAP net income $565.1M, non-GAAP $669.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q3-tax
+  period: 2024Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.1)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-24-000244, non-GAAP reconciliation (GAAP net income $565.1M, non-GAAP $669.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q4-litigation
+  period: 2024Q4
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -12.6
+  amount_after_tax_musd: -9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000008, non-GAAP reconciliation (GAAP net income $685.7M, non-GAAP $804.7M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q4-strategic
+  period: 2024Q4
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -12.7
+  amount_after_tax_musd: -9.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000008, non-GAAP reconciliation (GAAP net income $685.7M, non-GAAP $804.7M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q4-other
+  period: 2024Q4
+  item: "Acquisition, impairment and other items (gain on sale of business/assets -1.1)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: 1.1
+  amount_after_tax_musd: 0.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000008, non-GAAP reconciliation (GAAP net income $685.7M, non-GAAP $804.7M); after tax [derived] at 28.7%, ISRG's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2024q4-excess-tax-benefit
+  period: 2024Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 34.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000008, non-GAAP reconciliation (GAAP net income $685.7M, non-GAAP $804.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2024q4-tax
+  period: 2024Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.2)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000008, non-GAAP reconciliation (GAAP net income $685.7M, non-GAAP $804.7M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q1-strategic
+  period: 2025Q1
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -0.6
+  amount_after_tax_musd: -0.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000106, non-GAAP reconciliation (GAAP net income $698.4M, non-GAAP $661.5M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q1-excess-tax-benefit
+  period: 2025Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 145.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000106, non-GAAP reconciliation (GAAP net income $698.4M, non-GAAP $661.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q1-tax
+  period: 2025Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.7)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000106, non-GAAP reconciliation (GAAP net income $698.4M, non-GAAP $661.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q2-litigation
+  period: 2025Q2
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -3.5
+  amount_after_tax_musd: -2.5
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000183, non-GAAP reconciliation (GAAP net income $658.4M, non-GAAP $797.9M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q2-strategic
+  period: 2025Q2
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -4.4
+  amount_after_tax_musd: -3.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000183, non-GAAP reconciliation (GAAP net income $658.4M, non-GAAP $797.9M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q2-excess-tax-benefit
+  period: 2025Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 32.9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000183, non-GAAP reconciliation (GAAP net income $658.4M, non-GAAP $797.9M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q2-tax
+  period: 2025Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.7)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000183, non-GAAP reconciliation (GAAP net income $658.4M, non-GAAP $797.9M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q3-litigation
+  period: 2025Q3
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -8.1
+  amount_after_tax_musd: -5.9
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000206, non-GAAP reconciliation (GAAP net income $704.4M, non-GAAP $867.2M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q3-strategic
+  period: 2025Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 3
+  amount_after_tax_musd: 2.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000206, non-GAAP reconciliation (GAAP net income $704.4M, non-GAAP $867.2M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q3-excess-tax-benefit
+  period: 2025Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 24.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000206, non-GAAP reconciliation (GAAP net income $704.4M, non-GAAP $867.2M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q3-tax
+  period: 2025Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.6)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-25-000206, non-GAAP reconciliation (GAAP net income $704.4M, non-GAAP $867.2M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q4-litigation
+  period: 2025Q4
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -2
+  amount_after_tax_musd: -1.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000006, non-GAAP reconciliation (GAAP net income $794.8M, non-GAAP $913.6M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q4-strategic
+  period: 2025Q4
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 4.9
+  amount_after_tax_musd: 3.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000006, non-GAAP reconciliation (GAAP net income $794.8M, non-GAAP $913.6M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q4-other
+  period: 2025Q4
+  item: "Acquisition, impairment and other items (gain on sale of business/assets -1.0)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: 1
+  amount_after_tax_musd: 0.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000006, non-GAAP reconciliation (GAAP net income $794.8M, non-GAAP $913.6M); after tax [derived] at 27.6%, ISRG's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2025q4-excess-tax-benefit
+  period: 2025Q4
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 43
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000006, non-GAAP reconciliation (GAAP net income $794.8M, non-GAAP $913.6M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2025q4-tax
+  period: 2025Q4
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.6)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000006, non-GAAP reconciliation (GAAP net income $794.8M, non-GAAP $913.6M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q1-litigation
+  period: 2026Q1
+  item: "Litigation charges (recoveries)"
+  label: Litigation charges
+  amount_pretax_musd: -6.3
+  amount_after_tax_musd: -4.8
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000029, non-GAAP reconciliation (GAAP net income $821.5M, non-GAAP $901.1M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q1-strategic
+  period: 2026Q1
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 0.6
+  amount_after_tax_musd: 0.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000029, non-GAAP reconciliation (GAAP net income $821.5M, non-GAAP $901.1M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q1-other
+  period: 2026Q1
+  item: "Acquisition, impairment and other items (acquisition-related items 6.0; gain on sale of business/assets -7.9)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: 1.9
+  amount_after_tax_musd: 1.4
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000029, non-GAAP reconciliation (GAAP net income $821.5M, non-GAAP $901.1M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q1-excess-tax-benefit
+  period: 2026Q1
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 73.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000029, non-GAAP reconciliation (GAAP net income $821.5M, non-GAAP $901.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q1-tax
+  period: 2026Q1
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.7)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000029, non-GAAP reconciliation (GAAP net income $821.5M, non-GAAP $901.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q2-strategic
+  period: 2026Q2
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 0.2
+  amount_after_tax_musd: 0.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000047, non-GAAP reconciliation (GAAP net income $818.1M, non-GAAP $1,002.1M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q2-other
+  period: 2026Q2
+  item: "Acquisition, impairment and other items (acquisition-related items 5.7; facilities asset abandonment 6.9)"
+  label: Acquisition, impairment and other items
+  amount_pretax_musd: -12.6
+  amount_after_tax_musd: -9.6
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000047, non-GAAP reconciliation (GAAP net income $818.1M, non-GAAP $1,002.1M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q2-excess-tax-benefit
+  period: 2026Q2
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 17.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000047, non-GAAP reconciliation (GAAP net income $818.1M, non-GAAP $1,002.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q2-tax
+  period: 2026Q2
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.7)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000047, non-GAAP reconciliation (GAAP net income $818.1M, non-GAAP $1,002.1M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q2-tariff-refund
+  period: 2026Q2
+  item: "IEEPA tariff refunds for prior periods (product $27.5M + service $8.4M cost of revenue)"
+  label: IEEPA tariff refunds
+  amount_pretax_musd: 35.9
+  amount_after_tax_musd: 28
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000047, non-GAAP reconciliation (GAAP net income $818.1M, non-GAAP $1,002.1M); release text: refunds kept in both GAAP and non-GAAP; $28M after tax, $0.08 a share as stated. Excluded here as one-time (Lue's write-up; decision 120)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q3-settlement
+  period: 2026Q3
+  item: "Antitrust litigation settlement ($450M, recorded in SG&A)"
+  label: Litigation charges
+  amount_pretax_musd: -450
+  amount_after_tax_musd: -347
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000067, non-GAAP reconciliation (GAAP net income $522.8M, non-GAAP $1,054.5M); after tax as the release states it ($347M net of tax, $0.99 a share)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q3-litigation
+  period: 2026Q3
+  item: "Other litigation charges"
+  label: Litigation charges
+  amount_pretax_musd: -4.9
+  amount_after_tax_musd: -3.7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000067, non-GAAP reconciliation (GAAP net income $522.8M, non-GAAP $1,054.5M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q3-strategic
+  period: 2026Q3
+  item: "(Gains) losses on strategic investments"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 0.9
+  amount_after_tax_musd: 0.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000067, non-GAAP reconciliation (GAAP net income $522.8M, non-GAAP $1,054.5M); after tax [derived] at 24.2%, ISRG's implied non-GAAP rate for 2026 nine months (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: isrg-2026q3-excess-tax-benefit
+  period: 2026Q3
+  item: "Excess tax benefits on share-based compensation"
+  label: Excess SBC tax benefits
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 12.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000067, non-GAAP reconciliation (GAAP net income $522.8M, non-GAAP $1,054.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q3-tax
+  period: 2026Q3
+  item: "Discrete tax items (intra-entity transfers of non-inventory assets 10.7)"
+  label: Discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000067, non-GAAP reconciliation (GAAP net income $522.8M, non-GAAP $1,054.5M); tax footnote, as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: isrg-2026q3-tariff-refund
+  period: 2026Q3
+  item: "IEEPA tariff refunds for prior periods (product $25.7M + service $2.1M cost of revenue)"
+  label: IEEPA tariff refunds
+  amount_pretax_musd: 27.8
+  amount_after_tax_musd: 22
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001035267-26-000067, non-GAAP reconciliation (GAAP net income $522.8M, non-GAAP $1,054.5M); release text: refunds kept in both GAAP and non-GAAP; $22M after tax, $0.06 a share as stated. Excluded here as one-time (Lue's write-up; decision 120)"
+  decided: 2026-12-12
+  tags: [filed]

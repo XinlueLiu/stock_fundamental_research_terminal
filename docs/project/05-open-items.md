@@ -405,6 +405,33 @@ Lue reopens them:
     against Tiingo after `terminal run ROAD`.
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
     Qualtrim readings; Lue's position and sizing stay out of the public repository.
+- **ISRG** (added Dec 12, cloud, from Lue's Nov 20 Phases 1-4 + 3.5 write-up; nothing run yet):
+  - Run on Lue's Mac: `terminal run ISRG`, `onboard`, `check`, `verify` (no crosscheck file
+    yet). `terminal survey ISRG --match InstrumentsandAccessories` to confirm which revenue
+    concept carries the I&A / systems / services split and from which quarter (the members
+    are in the 2020 schema, not the 2017 one: expect 2018 onward).
+  - Owner EPS: compare 2026 9M owner EPS with ~$6.83 (engine method) and the report's ~$6.78;
+    the gap is the tax rate on SBC (ISRG's reconciliation vs the report's flat 22%).
+    non_gaap_tax_rates 2026 is nine months; replace with the year after the Q4 release.
+  - Lue's choices (each with a suggestion):
+    - IEEPA tariff refunds: excluded as one-time, as the write-up does (ISRG keeps them).
+      Suggest keeping them excluded.
+    - Litigation (22 of 43 quarters): excluded, as ISRG does. Suggest keeping that, and
+      watching the settlement-sized ones in the thesis instead.
+    - The 20x dead-anchor cap: entered as written; the engine applies it only while its own
+      tripwire fires. Suggest leaving it to the engine, and reading the report's 20x line as a
+      stress case.
+    - Thesis tripwires (procedure growth, placements, margins): not entered, since ISRG is a
+      pass. Suggest adding them only if Lue buys.
+    - The passed-ideas entry (pass at $407.06, Nov 20): decisions.yaml is empty; suggest
+      logging it there.
+  - Operations charts (built Dec 12, not yet run): test each text pattern with `terminal
+    textscan ISRG` on every release (procedure growth, placements, leases, installed base,
+    Ion, da Vinci 5); Ion procedure growth is read only from 2025 releases. Q4 releases
+    should state the quarter before the year; check that the first match is the quarter.
+  - Entry $395.64 is the Dec 10 close from Intuitive's investor site (LSEG); check against
+    Tiingo after `terminal run ISRG`.
+  - Not done: Qualtrim readings; Lue's position and sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

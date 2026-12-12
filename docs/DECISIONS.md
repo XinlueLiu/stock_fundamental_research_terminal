@@ -1000,3 +1000,26 @@ Each entry: the decision, why, and what would change it.
     metric (FCF, EBITDA, gross profit, total costs) without an entry adds its parts'
     tolerances. Companies without these entries are unchanged, and the tolerance never
     exceeds what the filed precision can explain.
+
+120. **ISRG: owner EPS is Intuitive's non-GAAP EPS with stock pay kept; one-offs after tax at
+    the year's implied non-GAAP rate** (Claude, Dec 12 2026, adding ISRG at Lue's ask; for
+    Lue's review). Every Intuitive release 2016Q1-2026Q3 reconciles GAAP to non-GAAP net
+    income; all 43 tie to $0.1M. Its items except share-based compensation, the joint venture's
+    cash LTIP and intangible amortization are listed in `companies/ISRG/adjustments.yaml` (145
+    entries), as for MA (decision 115): litigation (recurs; ISRG excludes it), strategic
+    investment marks, acquisition, impairment, sale and facilities items, and tax-only lines
+    (excess SBC tax benefits, intra-entity transfers, the 2017 Tax Act, Swiss and deferred tax
+    re-measurements) at pre-tax 0 and after-tax as printed. The release gives pre-tax items
+    and one tax line at ISRG's calculated rate, and a single quarter's implied rate swings
+    13-48% with discrete effects, so each pre-tax item carries the fiscal year's implied rate
+    (the year's tax lines ÷ its pre-tax adjustments, 23-32%; company.yaml
+    `non_gaap_tax_rates`, which the amortization add-back uses too). The 2026Q3 $450M
+    antitrust settlement carries the release's own after-tax $347M. For 2017-2021 the
+    release's "intangible asset charges" exceed AmortizationOfIntangibleAssets as tagged; the
+    excess (in-process R&D and similar charges, as the release defines them) is an item, and
+    `owner_eps_full` adds back the tagged amortization once. Two differences from ISRG's
+    non-GAAP: the IEEPA tariff refunds (2026Q2 +$35.9M, Q3 +$27.8M pre-tax), which ISRG keeps,
+    are excluded as one-time, following Lue's write-up; the release's noncontrolling-interest
+    line (±$4M a quarter, mostly the partner's share of the kept LTIP and SBC) is not taken.
+    tests/test_isrg.py rebuilds each year's non-GAAP net income from the file. Filed to $0.1M,
+    so `rounding_tolerances` default `unit_usd: 100000` (decision 119).

@@ -1,0 +1,229 @@
+# Operating metrics for Intuitive Surgical, from its 10-Q / 10-K XBRL and the text of its
+# earnings releases. Fields as in docs/examples/kpis.yaml.
+#
+# Written in the cloud on Dec 12, 2026, where the SEC archive cannot be fetched from the shell,
+# so nothing here has been run yet. Read in the filings:
+# - Revenue by category: the Q3 2026 10-Q (0001035267-26-000071) tags revenue with
+#   srt:ProductOrServiceAxis = isrg:InstrumentsandAccessoriesMember (lowercase "and"),
+#   isrg:SystemsMember and isrg:ServicesMember (revenue note: US I&A 1,247.9, systems 505.5,
+#   services 309.6; OUS 549.5 / 263.6 / 172.6, $M). These members are in the 2020 schema and
+#   not in the 2017 one, so the split starts with ASC 606 (2018); the first quarter the archive
+#   holds, and which revenue concept carries it, are to confirm with
+#   `uv run terminal survey ISRG --match InstrumentsandAccessories`.
+# - US / outside the US: us-gaap:GeographicDistributionAxis with
+#   us-gaap:GeographicDistributionDomesticMember / GeographicDistributionForeignMember.
+# - Procedures, placements and installed base: only in the earnings releases (8-K Ex. 99.1).
+#   Wording read in the releases for 2016-2026 (decision 120); every pattern below is tested
+#   against those sentences (tests/test_isrg.py). Test them on every release with
+#   `uv run terminal textscan ISRG '<pattern>'`.
+# No reference lines: Lue passed on ISRG (not owned), so no owner-set levels.
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  ia_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "isrg:InstrumentsandAccessoriesMember"}
+  systems_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "isrg:SystemsMember"}
+  services_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "isrg:ServicesMember"}
+  us_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:GeographicDistributionAxis": "us-gaap:GeographicDistributionDomesticMember"}
+  ous_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"us-gaap:GeographicDistributionAxis": "us-gaap:GeographicDistributionForeignMember"}
+
+derived:
+  recurring_revenue: [[1, ia_revenue], [1, services_revenue]]
+
+# The first match in a document wins; each release states the quarter before any outlook or
+# full-year text. Sentences read (Dec 12):
+#   Procedures: 2016-2024 "Worldwide da Vinci procedures grew approximately 16%" (also "grew
+#   nearly", "increased approximately"; "decreased approximately 19%" in Q2 2020). From Q3 2025
+#   "Da Vinci procedures grew approximately 19% and Ion procedures grew approximately 52%"
+#   (the combined "Worldwide procedures (da Vinci and Ion combined)" figure is not read).
+#   Q1 2025 "approximately 58% growth in Ion procedure volume". Outlook sentences say
+#   "procedure growth of", which no pattern reads.
+#   Placements: 2016 "Intuitive Surgical shipped 110 da Vinci Surgical Systems"; 2017-2021
+#   "The Company shipped 166 da Vinci Surgical Systems"; from 2022 "The Company placed 331 da
+#   Vinci surgical systems".
+#   Leases: 2016-2017 "A total of 27 of the second quarter 2017 da Vinci Surgical Systems were
+#   shipped under operating lease arrangements"; 2018-2021 "system shipments included 88
+#   systems shipped under operating lease and usage-based arrangements"; from 2022 "placements
+#   included 164 systems placed under operating lease arrangements, of which 91 systems were
+#   placed under usage-based operating lease arrangements".
+#   Installed base: 2019 "grew its installed base to 5,270 systems"; from 2021 "grew its da
+#   Vinci Surgical System installed base to 6,525 systems" (2026: "surgical system"); 2016
+#   releases give none. Ion: "grew its Ion endoluminal system installed base to 1,152 systems";
+#   "The Company placed 56 Ion endoluminal systems".
+#   da Vinci 5: "placements included 315 da Vinci 5 systems"; Q1 2025 "of which 147 were da
+#   Vinci 5 systems".
+text_metrics:
+  - id: dv_proc_growth          # worldwide da Vinci procedures, % vs a year earlier
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    patterns:
+      - '(?:[Ww]orldwide d|D)a Vinci procedures (?P<dir>grew|increased|decreased|declined) (?:approximately|nearly|about) ?(?P<dv_proc_growth>\d+(?:\.\d+)?) ?%'
+  - id: ion_proc_growth         # Ion procedures, % vs a year earlier; wording read from 2025
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2025Q1
+    patterns:
+      - 'Ion procedures (?P<dir>grew|increased|decreased|declined) (?:approximately|nearly|about) ?(?P<ion_proc_growth>\d+(?:\.\d+)?) ?%'
+      - 'approximately (?P<ion_proc_growth>\d+(?:\.\d+)?) ?% (?P<dir>growth|decline) in Ion procedure volume'
+  - id: placements              # da Vinci systems shipped (to 2021) / placed (from 2022)
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    patterns:
+      - '(?:shipped|placed) (?P<placements>[\d,]+) da Vinci [Ss]urgical [Ss]ystems'
+  - id: lease_placements        # of which under operating lease (2018-2021 incl. usage-based)
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    patterns:
+      - 'A total of (?P<lease_placements>[\d,]+) of the .{0,60}?da Vinci Surgical Systems were shipped under operating lease'
+      - 'included (?P<lease_placements>[\d,]+) systems (?:shipped|placed) under operating lease'
+  - id: usage_placements        # of which under usage-based leases; stated from 2022
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2022Q1
+    patterns:
+      - 'of which (?P<usage_placements>[\d,]+) systems were placed under usage-based'
+  - id: installed_base          # da Vinci systems installed, end of quarter
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q1
+    patterns:
+      - '(?:da Vinci [Ss]urgical [Ss]ystem installed base|grew its installed base) to (?P<installed_base>[\d,]+) systems'
+  - id: ion_placements
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2019Q1
+    patterns:
+      - 'placed (?P<ion_placements>[\d,]+) Ion endoluminal systems'
+  - id: ion_installed_base
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2019Q1
+    patterns:
+      - 'Ion endoluminal system installed base to (?P<ion_installed_base>[\d,]+) systems'
+  - id: dv5_placements          # da Vinci 5 systems among the quarter's placements
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2024Q1
+    patterns:
+      - 'included (?P<dv5_placements>[\d,]+) da Vinci 5 systems'
+      - 'of which (?P<dv5_placements>[\d,]+) were da Vinci 5 systems'
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: revenue_mix
+    title: Instruments, systems and services
+    sub: "Instruments and accessories, systems and services revenue (bars, stacked); recurring share of revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:ia_revenue, name: Instruments and accessories, kind: bar, color: accent}
+      - {series: kpi:services_revenue, name: Services, kind: bar, color: teal}
+      - {series: kpi:systems_revenue, name: Systems, kind: bar, color: orange}
+      - {ratio: [kpi:recurring_revenue, core:revenue], scale: 100, name: Recurring share, kind: line, color: grey, axis: y2}
+    explain:
+      text: "Intuitive sells robots once (systems) and then earns on every procedure (instruments and accessories) and every year of service. The recurring share is the report's core of the thesis: procedure volume, not system sales, drives the business."
+      how: ["Revenue by category as filed in the 10-Q / 10-K revenue note (XBRL), from 2018; fourth quarters = year − nine months.", "Recurring share = (instruments and accessories + services) ÷ revenue."]
+  - id: geography
+    title: United States vs outside
+    sub: "US and outside-US revenue (bars, stacked); outside-US share of revenue (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:us_revenue, name: United States, kind: bar, color: accent}
+      - {series: kpi:ous_revenue, name: Outside the US, kind: bar, color: orange}
+      - {ratio: [kpi:ous_revenue, core:revenue], scale: 100, name: Outside-US share, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Where growth comes from. Outside the US, hospital budgets, tenders and local competitors (China, Japan, Korea) weigh on pricing; tariffs hit 2025-2026 costs."
+      how: ["Revenue by geography as filed in the revenue note (XBRL), in US dollars, so currency moves show.", "Outside-US share = outside-US revenue ÷ revenue."]
+  - id: procedures
+    title: Procedures vs instrument revenue
+    sub: "Growth of da Vinci and Ion procedures (as stated) and of instruments and accessories revenue, vs a year earlier."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: text:dv_proc_growth, name: da Vinci procedures, kind: line, color: accent}
+      - {series: text:ion_proc_growth, name: Ion procedures, kind: line, color: violet}
+      - {series: kpi:ia_revenue, transform: yoy, name: Instruments and accessories revenue, kind: line, color: grey}
+    explain:
+      text: "Procedure growth is the number the stock trades on. Instrument revenue should track it; a gap means price, mix (da Vinci 5 instruments cost more) or hospital stocking."
+      how: ["Procedure growth as stated in each earnings release (8-K Ex. 99.1); Ion from 2025 releases.", "Instruments and accessories growth from the filed revenue note."]
+  - id: placements
+    title: System placements
+    sub: "da Vinci systems placed (bars); under operating lease, usage-based and da Vinci 5 (lines)."
+    y: {decimals: 0}
+    traces:
+      - {series: text:placements, name: da Vinci placements, kind: bar, color: accent}
+      - {series: text:lease_placements, name: Under operating lease, kind: line, color: orange}
+      - {series: text:usage_placements, name: Usage-based (from 2022), kind: line, color: teal}
+      - {series: text:dv5_placements, name: da Vinci 5, kind: line, color: violet}
+    explain:
+      text: "New robots placed each quarter. More of them are leased or paid per use, which moves systems revenue from a one-time sale to a stream and makes quarters less lumpy."
+      how: ["As stated in each earnings release: systems shipped (to 2021) or placed (from 2022).", "Operating lease placements include usage-based arrangements in 2018-2021; usage-based stated alone from 2022."]
+  - id: installed_base
+    title: Installed base
+    sub: "da Vinci systems installed (bars); Ion systems installed (line, right)."
+    y: {decimals: 0}
+    y2: {decimals: 0}
+    traces:
+      - {series: text:installed_base, name: da Vinci installed base, kind: bar, color: accent}
+      - {series: text:ion_installed_base, name: Ion installed base, kind: line, color: violet, axis: y2}
+    explain:
+      text: "Every installed robot earns instrument and service revenue for years, so the base is what the recurring revenue rests on."
+      how: ["As stated in each earnings release, end of quarter; 2016 releases give no installed base."]
+  - id: cash_conversion
+    title: Cash conversion
+    sub: "Operating cash flow and net income (bars); operating cash flow ÷ net income (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: bar, color: accent}
+      - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
+      - {ratio: [core:operating_cash_flow, core:net_income], scale: 100, name: Cash conversion, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Whether earnings turn into cash. Quarters swing with tax payments, inventory for new systems and leased robots, which are capitalized rather than expensed."
+      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income."]
+  - id: capital_return
+    title: Buybacks, free cash flow and stock pay
+    sub: "Buybacks (bars) and free cash flow and stock-based compensation (lines)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:fcf, name: Free cash flow, kind: line, color: teal}
+      - {series: core:sbc, name: Stock-based compensation, kind: line, color: red}
+    explain:
+      text: "Intuitive pays no dividend and holds net cash; buybacks come in large blocks (accelerated repurchases) and partly offset stock pay. Capital spending on factories rose in 2023-2025."
+      how: ["Repurchases of common stock from the financing section; free cash flow = operating cash flow − capital expenditures; stock-based compensation as filed."]
+  - id: eps
+    title: Reported vs owner EPS
+    sub: "Diluted EPS as reported and owner EPS."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
+      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "The gap is litigation, strategic investment marks, acquisition and impairment items and tax items, which Intuitive excludes from its non-GAAP EPS; Q3 2026 carries a $450M litigation settlement. Unlike Intuitive, owner EPS keeps stock pay as a cost (decision 120)."
+      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml (each quarter's release reconciliation)."]
+
+glossary: {}

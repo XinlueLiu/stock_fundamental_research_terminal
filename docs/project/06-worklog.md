@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ISRG added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the ISRG Phases 1-4 + 3.5 write-up
+  (Nov 20, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/ISRG/` (company, adjustments, scenarios, thesis, kpis, decisions,
+  estimates). Two 3-for-1 splits (Oct 2017, Oct 2021) from the 8-Ks; 145 one-offs from all 43
+  release reconciliations 2016Q1-2026Q3, after tax at each year's implied non-GAAP rate
+  (decision 120); the write-up's FY2031 cases (bear $12.17 / base $15.39 / bull $17.98) at 25x
+  from the Dec 10 close $395.64, base FY2026 owner EPS $9.26 [L]; eight Operations charts
+  (five XBRL revenue series, nine release text figures: procedure growth, placements, leases,
+  installed base, Ion, da Vinci 5). tests/test_isrg.py rebuilds every release's
+  reconciliation and tests the text patterns on the sentences read.
+- Checked: each release's reconciliation (GAAP + items = non-GAAP, all 43 quarters); Q3 2026
+  against the 10-Q (revenue $3,048.7M; I&A $1,797.4M, systems $769.1M, services $482.2M; US
+  $2,063.0M, OUS $985.7M) and the release (GAAP EPS $1.49, non-GAAP $3.00, 9M non-GAAP
+  $8.30, 9M litigation $461.2M); the revenue members in the 2017, 2020 and 2026 schemas;
+  tagged amortization 2016-2021 in companyfacts; the Dec 10 close on Intuitive's investor
+  site (the write-up used $407.06 at Nov 19).
+- Not checked: `terminal run / check / verify ISRG` (no SEC access here); the text patterns
+  on every release; Qualtrim readings; the report's ~50x own-history median.
+- Left (05): run on the Mac; Lue's choices (tariff refunds, litigation, the 20x dead-anchor
+  cap, thesis tripwires, the passed-ideas entry).
 ## 2026-12-12: AVGO added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the AVGO Phases 1-4 + 3.5 write-up
