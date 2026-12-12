@@ -86,6 +86,7 @@ def build(ctx: Context) -> dict:
         ctx.paths.company_dir(ctx.ticker) / "filed_quarters.yaml",
         cfg.currency,
         cfg.fiscal_year_end,
+        cfg.taxonomy,
     )
     idx = FactIndex(ctx.conn, ctx.ticker, cfg.fact_exclusions)
     result = Builder(idx, ctx.company).build()

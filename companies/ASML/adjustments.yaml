@@ -1,0 +1,28 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Amounts are in EUR millions, not US$: ASML is a foreign filer (decision 109), and owner
+# figures are derived in EUR before they are translated (the field names keep "musd").
+#
+# 1. Gain on the Mistral AI stake (Q3 2026). ASML's Q3 2026 US GAAP statement of operations
+#    prints "Gain (loss) on equity investments" EUR509.7M, below income from operations and
+#    inside income before income taxes; the cash flow statement removes EUR508.8M as
+#    "equity investments" (non-cash), and the balance sheet's equity investments rise from
+#    EUR1,324.9M to EUR2,239.4M (with EUR405.7M bought in the quarter). The write-up names
+#    it the Mistral AI mark-up (about 11% for EUR1.7B [news]); the statements do not name
+#    the investee. The statements state no tax on the gain; the write-up assumes none
+#    (Dutch participation exemption [est]). The quarter supports that: tax EUR925.0M on
+#    pre-tax EUR5,750.7M is 16.1%, and 17.6% on pre-tax without the gain, in line with Q2's
+#    17.5% [derived].
+- id: asml-2026q3-mistral-gain
+  period: 2026Q3
+  item: Gain on the Mistral AI equity investment
+  label: Mistral gain
+  amount_pretax_musd: 509.7
+  amount_after_tax_musd: 509.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] ASML US GAAP financial statements Q3 2026, statement of operations: gain (loss) on equity investments EUR509.7M (three months to Sep 27, 2026); after tax assumed equal [est]"
+  notes: "EUR millions. Non-operating (below income from operations). Tax nil is an estimate (participation exemption); at the quarter's 16.1% rate it would be EUR427.6M, EUR0.21 a share less."
+  decided: 2026-12-12
+  tags: [filed, est]
+  settle: "Replace the nil tax when the 2026 20-F states the accounting and tax of the Mistral stake."

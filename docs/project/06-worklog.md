@@ -3,6 +3,27 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: ASML added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the ASML Phases 1-4 + 3.5 write-up
+  (Nov 24, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/ASML/` (company, filed_quarters, adjustments, scenarios, thesis, kpis,
+  manual_kpis, decisions, estimates). Quarters 2023Q1-2026Q3 typed from the five-quarter
+  tables of ASML's US GAAP statements (the 6-Ks have no XBRL); decision 128 (us-gaap typed
+  quarters, a typed three-month start, Sunday quarter ends in the calendar). One one-off
+  (the Q3 2026 Mistral gain, EUR509.7M, tax nil est). The write-up's FY2031 cases (bear
+  EUR40.94 / base EUR80.30 / bull EUR100.96) at 25x, converted at $1.08, from the Dec 11
+  close $1,313.11; base FY2026 owner EPS EUR40.88 ($44.15). Six Operations charts (system
+  vs installed-base sales, margins with T1, units and sales per system, bookings and down
+  payments, cash conversion, buybacks and dividends). tests/test_asml_quarters.py.
+- Checked: 2023-2025 quarters against the 20-F years in companyfacts (12 flows, all exact);
+  EPS against net income and shares; every Q3 2026 figure in the write-up against the
+  statements (all match; its net cash leaves out the current portion of debt).
+- Not checked: `terminal run / check / verify ASML` (no SEC access here); the 20-F's own
+  dividend concept from FY2019; the write-up's 35.4x median.
+- Left (05): run on the Mac; Lue's choices (tier, correlation group, exit rule exception,
+  Mistral tax, history start); the technology, end-use and region mix.
+
 ## 2026-12-12: ISRG added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the ISRG Phases 1-4 + 3.5 write-up

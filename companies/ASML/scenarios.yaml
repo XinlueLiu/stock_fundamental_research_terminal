@@ -1,0 +1,74 @@
+# Phase 4 valuation inputs (judgment), from Lue's ASML Phases 1-4 + 3.5 write-up
+# (admiration-flag run, Nov 24, 2026, at the Nov 23 close $1,383.78). Fields as in
+# companies/NFLX/scenarios.yaml. All figures are US$ per ADR (one ADR = one share).
+#
+# The write-up models in euros. Its euro figures are converted here at EUR1 = $1.08 [news:
+# Trading Economics, Dec 11 2026, "the euro climbed back above the $1.08 level"], held
+# constant as the write-up does (it used $1.10 on Nov 19). The terminal itself translates
+# the filed history at FRED DEXUSEU rates.
+#
+# Owner EPS (the write-up's): GAAP diluted EPS less the Mistral AI gain (adjustments.yaml),
+# less after-tax stock pay, plus amortization of acquired intangibles. FY2026 = Q1-Q3 diluted
+# EPS as filed (EUR7.15 + 7.58 + 12.93 = 27.66, ASML US GAAP statements Q3 2026) plus the
+# write-up's Q4 estimate EUR14.85 = EUR42.51 (write-up: 42.50) - 1.33 - 0.48 + 0.18 = EUR40.88.
+#
+# Checked Dec 12 against ASML's Q3 2026 US GAAP statements: Q3 sales EUR11,662.0M, gross
+# margin 57.5%, operating margin 44.4%, net income EUR4,960.4M, diluted EPS EUR12.93 on 383.5M
+# shares, Mistral gain EUR509.7M, operating cash flow EUR11,797.6M, capex EUR447.2M (PP&E
+# 413.3 + intangibles 33.9), cash and short-term investments EUR12,735.1M, long-term debt
+# EUR1,963.0M after a EUR1,000.4M repayment, non-current contract liabilities EUR9,300.6M,
+# receivables EUR9,927.6M (accounts 9,252.8 + finance 674.8), inventories EUR11,907.3M,
+# dividend paid EUR721.3M in Q3 (EUR1.88 a share). All match the write-up. One gap: its
+# "debt ~EUR2.0B, net cash ~EUR10.7B" counts the long-term line only; the current portion of
+# debt sits inside current liabilities and the quarterly summary does not print it (05).
+#
+# Entry re-based to the Dec 11 close (Lue: the research's prices are often stale and are to
+# be checked). FY2031 owner EPS per case are the write-up's, converted at $1.08 [L] (decision
+# 94: not re-solved). Probabilities 25/50/25 are the write-up's.
+#
+# Exit multiple: the write-up's rule, min(10-year median 35.4x, 25x cap, current multiple).
+# Re-measured at $1,313.11 on $44.15 the current multiple is 29.7x, so the 25x cap still
+# binds. 20x and 22x are shown per the rule; 30x and 35x as the write-up's misfit check (the
+# stock has ended a year below 25x once in ten years).
+as_of: 2026-12-11
+entry_price: 1313.11          # [cf] Dec 11 last trade per MarketBeat (page updated after the close; previous close $1,247.01), read Dec 12; check against the Tiingo close in terminal.db after `terminal run ASML`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 44.15            # [derived] write-up FY2026 owner EPS EUR40.88 x $1.08
+  dividend_payout: 0.18       # [L] the write-up's 18%; [filed] EUR1.88 a quarter (Q3 2026 dividend paid EUR721.3M on about 383M shares) x 4 = EUR7.52 / EUR40.88 = 18.4%
+  source: "[derived] FY2026: Q1-Q3 2026 diluted EPS from ASML's US GAAP statements (Q3 2026) plus the write-up's Q4 estimate EUR14.85 (ASML reports Q4 about Jan 27, 2027); less the Mistral gain (tax nil, est), after-tax stock pay EUR0.48 (est EUR220M) and plus amortization EUR0.18 (est EUR85M), as in the write-up; at EUR1 = $1.08. Compare with owner_eps_full 2026FY after the Q4 print."
+rules:
+  exit_multiples: [18, 20, 22, 25, 30, 35]
+  own_history_cap: 35.4       # [cf] write-up: 10-year median year-end P/E, not rechecked
+  dead_anchor_cap: null       # the write-up applies none
+  re_rating_test: 22          # one step below the 25x exit (write-up: base 7.9% at 22x at $1,383.78)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.5           # [L]
+    exit_multiple: 25          # [L] the rule's cap binds (see header)
+    fy_end_owner_eps: 86.72    # [L] write-up FY2031 owner EPS EUR80.30 x $1.08
+    source: "[L] ASML Phases 1-4 + 3.5, Nov 24 2026, base case: FY2031 owner EPS EUR80.30 (sales +25%, +15%, +3%, +6%, +7%; gross margin 57.5% to 58%; shares -1.5% a year), at $1.08"
+  - id: bear
+    label: Bear
+    probability: 0.25          # [L]
+    exit_multiple: 25
+    fy_end_owner_eps: 44.22    # [L] write-up FY2031 owner EPS EUR40.94 x $1.08
+    source: "[L] ASML Phases 1-4 + 3.5, Nov 24 2026, bear case (AI digestion 2028-29 plus a China DUV and servicing ban): FY2031 owner EPS EUR40.94 (2029 EUR32.69), at $1.08"
+  - id: bull
+    label: Bull
+    probability: 0.25          # [L]
+    exit_multiple: 25
+    fy_end_owner_eps: 109.04   # [L] write-up FY2031 owner EPS EUR100.96 x $1.08
+    source: "[L] ASML Phases 1-4 + 3.5, Nov 24 2026, bull case (about consensus and Morningstar): FY2031 owner EPS EUR100.96, at $1.08"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+  - {id: bear_case, label: "Bear case", scenario: bear}
+stress_multiples: [20, 22, 25]

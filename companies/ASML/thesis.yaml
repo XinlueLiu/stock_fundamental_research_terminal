@@ -1,0 +1,6 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The write-up's tripwires T1-T6 and thesis legs are listed in docs/project/05-open-items.md for
+# Lue to enter with `terminal` (the thesis records only what Lue adopts).
+premises: []
+debates: []
+tripwires: []

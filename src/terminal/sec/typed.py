@@ -3,10 +3,11 @@
 A 20-F filer's quarterly 6-K reports usually carry no XBRL (TSMC's are an HTML release and
 slides), so companyfacts has its fiscal years only. `companies/<T>/filed_quarters.yaml`
 holds the quarters, typed from the company's reviewed quarterly statements, and this module
-loads them into `facts` as 6-K facts in the company's IFRS concepts, so the build treats
-them like any filed fact: three-month and year-to-date durations, balances at the quarter
-end, Q4 as the 20-F year less the nine months. A report with `form: 20-F` is a fiscal year
-typed from the audited annual statements, for a year companyfacts does not carry.
+loads them into `facts` as 6-K facts in the company's IFRS (or US GAAP) concepts, so the
+build treats them like any filed fact: three-month and year-to-date durations, balances at
+the quarter end, Q4 as the 20-F year less the nine months (or a typed Q4, as for ASML). A
+report with `form: 20-F` is a fiscal year typed from the audited annual statements, for a
+year companyfacts does not carry.
 
 Rows from this file carry `frame = 'typed'`. They are replaced as a set on every build, so a
 corrected figure in the file replaces the old one (companyfacts rows are never changed).
@@ -83,6 +84,40 @@ CONCEPTS: dict[str, tuple[str, str]] = {
 }
 
 
+# file key -> (us-gaap concept, unit kind), for a 20-F filer that reports under US GAAP and
+# whose 6-Ks carry no XBRL (ASML; decision 128). The concepts are the ones its 20-F uses in
+# companyfacts, so typed quarters and filed years sit in the same candidate lists.
+US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
+    "cash": ("CashAndCashEquivalentsAtCarryingValue", "money"),
+    "current_assets": ("AssetsCurrent", "money"),
+    "total_assets": ("Assets", "money"),
+    "current_liabilities": ("LiabilitiesCurrent", "money"),
+    "long_term_debt": ("LongTermDebtNoncurrent", "money"),
+    "equity": ("StockholdersEquity", "money"),
+    "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "money"),
+    "cost_of_revenue": ("CostOfGoodsAndServicesSold", "money"),
+    "rd": ("ResearchAndDevelopmentExpense", "money"),
+    "operating_income": ("OperatingIncomeLoss", "money"),
+    "pretax_income": (
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLoss"
+        "FromEquityMethodInvestments",
+        "money",
+    ),
+    "income_tax": ("IncomeTaxExpenseBenefit", "money"),
+    "net_income": ("NetIncomeLoss", "money"),
+    "diluted_eps": ("EarningsPerShareDiluted", "per_share"),
+    "diluted_shares": ("WeightedAverageNumberOfDilutedSharesOutstanding", "shares"),
+    "cfo": ("NetCashProvidedByUsedInOperatingActivities", "money"),
+    "depreciation_amortization": ("DepreciationDepletionAndAmortization", "money"),
+    "sbc": ("ShareBasedCompensation", "money"),
+    "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "money"),
+    "dividends_paid": ("PaymentsOfDividends", "money"),
+    "treasury_purchase": ("PaymentsForRepurchaseOfCommonStock", "money"),
+}
+
+CONCEPT_MAPS = {"ifrs-full": CONCEPTS, "us-gaap": US_GAAP_CONCEPTS}
+
+
 def _first_of_month(d: date, months_back: int) -> date:
     m = d.month - 1 - months_back
     return date(d.year + m // 12, m % 12 + 1, 1)
@@ -97,8 +132,11 @@ def _fy_start(end: date, fiscal_year_end: str) -> date:
     return fye + timedelta(days=1)
 
 
-def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list[tuple]:
+def rows_of(
+    doc: dict, ticker: str, currency: str, fiscal_year_end: str, taxonomy: str = "ifrs-full"
+) -> list[tuple]:
     """Fact rows (as `facts` columns) for every figure in a filed_quarters document."""
+    concepts = CONCEPT_MAPS[taxonomy]
     scale = float(doc.get("scale", 1))
     units = {
         "money": fact_unit("USD", currency),
@@ -115,21 +153,26 @@ def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list
         # nothing on EDGAR sets `form` once for the file (`QR` quarters, `AR` years; decision
         # 120) and per report where it differs.
         form = str(r.get("form", doc.get("form", "6-K")))
+        # A quarter that does not end on a month end (ASML's 13-week quarters end on a Sunday:
+        # Jun 28, 2026) gives its three-month start in the file (decision 128).
+        three_start = (
+            date.fromisoformat(str(r["start"])) if r.get("start") else _first_of_month(end, 2)
+        )
         spans = {
             "instant": None,
-            "three_months": _first_of_month(end, 2),
+            "three_months": three_start,
             "year_to_date": _fy_start(end, fiscal_year_end),
         }
         for block, start in spans.items():
             for key, value in (r.get(block) or {}).items():
-                if key not in CONCEPTS:
+                if key not in concepts:
                     raise ValueError(f"filed_quarters {r['period']}: unknown figure {key!r}")
-                concept, kind = CONCEPTS[key]
+                concept, kind = concepts[key]
                 v = float(value) * (scale if kind in ("money", "shares") else 1.0)
                 out.append(
                     (
                         ticker,
-                        "ifrs-full",
+                        taxonomy,
                         concept,
                         units[kind],
                         start.isoformat() if start else None,
@@ -147,13 +190,20 @@ def rows_of(doc: dict, ticker: str, currency: str, fiscal_year_end: str) -> list
 
 
 def store_typed_facts(
-    conn: sqlite3.Connection, ticker: str, path: Path, currency: str, fiscal_year_end: str
+    conn: sqlite3.Connection,
+    ticker: str,
+    path: Path,
+    currency: str,
+    fiscal_year_end: str,
+    taxonomy: str = "ifrs-full",
 ) -> int:
     """Replace this company's typed facts with the file's. Returns the number of facts."""
     conn.execute("DELETE FROM facts WHERE ticker=? AND frame=?", (ticker, TYPED))
     rows = []
     if path.is_file():
-        rows = rows_of(yaml.safe_load(path.read_text()) or {}, ticker, currency, fiscal_year_end)
+        rows = rows_of(
+            yaml.safe_load(path.read_text()) or {}, ticker, currency, fiscal_year_end, taxonomy
+        )
     conn.executemany(
         """INSERT OR IGNORE INTO facts
            (ticker, taxonomy, concept, unit, start, "end", value, form, accession, filed,

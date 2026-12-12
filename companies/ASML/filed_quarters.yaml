@@ -1,0 +1,422 @@
+# ASML's quarterly figures (decisions 110, 128). ASML files a 20-F under US GAAP in euros;
+# its quarterly 6-Ks carry no XBRL (the 2026 6-Ks give the statements only as pictures), so
+# companyfacts has fiscal years only (FY2016-FY2025). The quarters are typed here from the
+# "Quarterly summary US GAAP" five-quarter tables in ASML's own statements (the US GAAP
+# financial statements published with each result, also filed with the SEC as a 6-K exhibit
+# up to 2024), from the latest document that prints each quarter.
+#
+# ASML's quarters are 13-week periods that end on a Sunday (Jun 28, 2026), so each report
+# gives its three-month `start`; the year runs Jan 1 to Dec 31 and Q4 ends Dec 31. Q4 is
+# typed as a three-month quarter from the same tables; Q4 balances come from the 20-F
+# (companyfacts), so Q4 reports have no instant block.
+#
+# Units as printed: EUR millions (`scale: 1000000`), EPS in euros, shares in millions.
+# Outflows (capex, dividends, treasury purchases) are positive amounts. `filed` is the date
+# ASML published that quarter's results. `pretax_income` includes the Q3 2026 gain on
+# equity investments (EUR509.7M, the Mistral AI revaluation; adjustments.yaml).
+# tests/test_asml_quarters.py ties the quarters to the 20-F years and checks EPS and the
+# cash flow lines.
+scale: 1000000
+reports:
+- period: 2023Q1
+  start: '2023-01-01'
+  end: '2023-04-02'
+  filed: '2023-04-19'
+  source: https://sec.gov/Archives/edgar/data/937966/000093796624000003/financialstatementsusgaapq.htm
+  instant:
+    cash: 6647.7
+    current_assets: 21060.8
+    total_assets: 35147.6
+    current_liabilities: 16948.1
+    long_term_debt: 3536.0
+    equity: 9786.3
+  three_months:
+    revenue: 6746.2
+    cost_of_revenue: 3333.0
+    rd: 947.9
+    operating_income: 2205.0
+    pretax_income: 2217.2
+    income_tax: 302.6
+    net_income: 1955.8
+    diluted_eps: 4.95
+    diluted_shares: 394.8
+    cfo: 733.6
+    depreciation_amortization: 170.3
+    sbc: 18.3
+    capex: 532.0
+    dividends_paid: 541.1
+    treasury_purchase: 396.2
+- period: 2023Q2
+  start: '2023-04-03'
+  end: '2023-07-02'
+  filed: '2023-07-19'
+  source: https://sec.gov/Archives/edgar/data/937966/000093796624000003/financialstatementsusgaapq.htm
+  instant:
+    cash: 6341.3
+    current_assets: 22398.2
+    total_assets: 36928.5
+    current_liabilities: 16754.3
+    long_term_debt: 4517.8
+    equity: 10604.9
+  three_months:
+    revenue: 6902.3
+    cost_of_revenue: 3358.3
+    rd: 999.9
+    operating_income: 2263.0
+    pretax_income: 2279.7
+    income_tax: 403.9
+    net_income: 1941.7
+    diluted_eps: 4.93
+    diluted_shares: 394.0
+    cfo: 384.7
+    depreciation_amortization: 181.2
+    sbc: 33.4
+    capex: 537.8
+    dividends_paid: 666.1
+    treasury_purchase: 492.6
+- period: 2023Q3
+  start: '2023-07-03'
+  end: '2023-10-01'
+  filed: '2023-10-11'
+  source: https://sec.gov/Archives/edgar/data/937966/000093796624000003/financialstatementsusgaapq.htm
+  instant:
+    cash: 4975.5
+    current_assets: 21655.7
+    total_assets: 37513.5
+    current_liabilities: 16309.5
+    long_term_debt: 4522.3
+    equity: 11994.9
+  three_months:
+    revenue: 6673.0
+    cost_of_revenue: 3211.4
+    rd: 991.4
+    operating_income: 2182.4
+    pretax_income: 2189.5
+    income_tax: 343.7
+    net_income: 1893.4
+    diluted_eps: 4.81
+    diluted_shares: 393.7
+    cfo: 1128.1
+    depreciation_amortization: 176.2
+    sbc: 41.5
+    capex: 501.8
+    dividends_paid: 570.4
+    treasury_purchase: 111.1
+- period: 2023Q4
+  start: '2023-10-02'
+  end: '2023-12-31'
+  filed: '2024-01-24'
+  source: https://sec.gov/Archives/edgar/data/937966/000093796624000003/financialstatementsusgaapq.htm
+  three_months:
+    revenue: 7237.0
+    cost_of_revenue: 3519.7
+    rd: 1041.3
+    operating_income: 2391.9
+    pretax_income: 2397.1
+    income_tax: 385.6
+    net_income: 2048.1
+    diluted_eps: 5.2
+    diluted_shares: 393.8
+    cfo: 3197.0
+    depreciation_amortization: 212.1
+    sbc: 41.6
+    capex: 584.0
+    dividends_paid: 570.8
+    treasury_purchase: 0
+- period: 2024Q1
+  start: '2024-01-01'
+  end: '2024-03-31'
+  filed: '2024-04-17'
+  source: https://ourbrand.asml.com/m/52891a783efb65cf/original/Financial-statements-US-GAAP-Q4-2024.pdf
+  instant:
+    cash: 5100.8
+    current_assets: 23139.7
+    total_assets: 39042.6
+    current_liabilities: 15048.7
+    long_term_debt: 4612.0
+    equity: 13794.1
+  three_months:
+    revenue: 5290.0
+    cost_of_revenue: 2593.4
+    rd: 1031.9
+    operating_income: 1391.4
+    pretax_income: 1417.6
+    income_tax: 224.0
+    net_income: 1223.8
+    diluted_eps: 3.11
+    diluted_shares: 393.7
+    cfo: -251.9
+    depreciation_amortization: 214.4
+    sbc: 19.8
+    capex: 417.3
+    dividends_paid: 571.0
+    treasury_purchase: 385.1
+- period: 2024Q2
+  start: '2024-04-01'
+  end: '2024-06-30'
+  filed: '2024-07-17'
+  source: https://ourbrand.asml.com/m/52891a783efb65cf/original/Financial-statements-US-GAAP-Q4-2024.pdf
+  instant:
+    cash: 4813.6
+    current_assets: 24453.2
+    total_assets: 40741.0
+    current_liabilities: 16132.3
+    long_term_debt: 4608.2
+    equity: 14711.2
+  three_months:
+    revenue: 6242.8
+    cost_of_revenue: 3030.6
+    rd: 1100.6
+    operating_income: 1834.6
+    pretax_income: 1822.7
+    income_tax: 291.6
+    net_income: 1577.9
+    diluted_eps: 4.01
+    diluted_shares: 393.5
+    cfo: 923.4
+    depreciation_amortization: 227.5
+    sbc: 46.5
+    capex: 531.0
+    dividends_paid: 688.3
+    treasury_purchase: 114.9
+- period: 2024Q3
+  start: '2024-07-01'
+  end: '2024-09-29'
+  filed: '2024-10-15'
+  source: https://ourbrand.asml.com/m/52891a783efb65cf/original/Financial-statements-US-GAAP-Q4-2024.pdf
+  instant:
+    cash: 4979.3
+    current_assets: 24864.0
+    total_assets: 41766.1
+    current_liabilities: 16025.8
+    long_term_debt: 4692.2
+    equity: 16151.6
+  three_months:
+    revenue: 7467.3
+    cost_of_revenue: 3673.9
+    rd: 1055.2
+    operating_income: 2441.2
+    pretax_income: 2440.4
+    income_tax: 441.2
+    net_income: 2076.5
+    diluted_eps: 5.28
+    diluted_shares: 393.6
+    cfo: 949.9
+    depreciation_amortization: 235.7
+    sbc: 53.3
+    capex: 414.9
+    dividends_paid: 595.8
+    treasury_purchase: 0
+- period: 2024Q4
+  start: '2024-09-30'
+  end: '2024-12-31'
+  filed: '2025-01-29'
+  source: https://ourbrand.asml.com/m/52891a783efb65cf/original/Financial-statements-US-GAAP-Q4-2024.pdf
+  three_months:
+    revenue: 9262.8
+    cost_of_revenue: 4473.0
+    rd: 1116.0
+    operating_income: 3355.4
+    pretax_income: 3361.7
+    income_tax: 723.8
+    net_income: 2693.4
+    diluted_eps: 6.84
+    diluted_shares: 393.6
+    cfo: 9544.8
+    depreciation_amortization: 241.0
+    sbc: 53.0
+    capex: 704.0
+    dividends_paid: 597.8
+    treasury_purchase: 0
+- period: 2025Q1
+  start: '2025-01-01'
+  end: '2025-03-30'
+  filed: '2025-04-16'
+  source: https://investor.asml.com/static-files/aa0c0d33-e7b4-48d3-9715-1b70c6335dfb
+  instant:
+    cash: 9098.4
+    current_assets: 27524.4
+    total_assets: 45478.8
+    current_liabilities: 18123.9
+    long_term_debt: 3681.0
+    equity: 17500.7
+  three_months:
+    revenue: 7741.5
+    cost_of_revenue: 3561.8
+    rd: 1161.1
+    operating_income: 2737.9
+    pretax_income: 2787.1
+    income_tax: 465.1
+    net_income: 2355.0
+    diluted_eps: 6.0
+    diluted_shares: 392.5
+    cfo: -58.6
+    depreciation_amortization: 241.3
+    sbc: 40.0
+    capex: 415.0
+    dividends_paid: 597.2
+    treasury_purchase: 2592.6
+- period: 2025Q2
+  start: '2025-03-31'
+  end: '2025-06-29'
+  filed: '2025-07-16'
+  source: https://investor.asml.com/static-files/aa0c0d33-e7b4-48d3-9715-1b70c6335dfb
+  instant:
+    cash: 7243.5
+    current_assets: 26710.5
+    total_assets: 44849.1
+    current_liabilities: 18616.0
+    long_term_debt: 3698.9
+    equity: 17618.2
+  three_months:
+    revenue: 7691.7
+    cost_of_revenue: 3562.2
+    rd: 1166.7
+    operating_income: 2664.1
+    pretax_income: 2688.9
+    income_tax: 487.4
+    net_income: 2290.3
+    diluted_eps: 5.9
+    diluted_shares: 388.4
+    cfo: 747.7
+    depreciation_amortization: 254.9
+    sbc: 49.0
+    capex: 414.8
+    dividends_paid: 714.4
+    treasury_purchase: 1485.2
+- period: 2025Q3
+  start: '2025-06-30'
+  end: '2025-09-28'
+  filed: '2025-10-15'
+  source: https://investor.asml.com/static-files/aa0c0d33-e7b4-48d3-9715-1b70c6335dfb
+  instant:
+    cash: 5126.5
+    current_assets: 25146.3
+    total_assets: 45097.1
+    current_liabilities: 19224.9
+    long_term_debt: 2704.7
+    equity: 18993.5
+  three_months:
+    revenue: 7516.0
+    cost_of_revenue: 3635.7
+    rd: 1108.7
+    operating_income: 2468.4
+    pretax_income: 2487.8
+    income_tax: 442.2
+    net_income: 2124.5
+    diluted_eps: 5.48
+    diluted_shares: 387.6
+    cfo: 559.1
+    depreciation_amortization: 274.6
+    sbc: 57.7
+    capex: 295.9
+    dividends_paid: 619.6
+    treasury_purchase: 172.2
+- period: 2025Q4
+  start: '2025-09-29'
+  end: '2025-12-31'
+  filed: '2026-01-28'
+  source: https://investor.asml.com/static-files/aa0c0d33-e7b4-48d3-9715-1b70c6335dfb
+  three_months:
+    revenue: 9718.1
+    cost_of_revenue: 4649.5
+    rd: 1262.3
+    operating_income: 3431.1
+    pretax_income: 3442.3
+    income_tax: 618.7
+    net_income: 2839.6
+    diluted_eps: 7.34
+    diluted_shares: 387.0
+    cfo: 11410.3
+    depreciation_amortization: 255.2
+    sbc: 55.6
+    capex: 447.9
+    dividends_paid: 619.2
+    treasury_purchase: 1700.0
+- period: 2026Q1
+  start: '2026-01-01'
+  end: '2026-03-29'
+  filed: '2026-04-15'
+  source: https://investor.asml.com/static-files/d310262b-d037-485d-83b5-92c93cc462f0
+  accession: 0001628280-26-025147
+  instant:
+    cash: 7970.4
+    current_assets: 27583.8
+    total_assets: 48060.5
+    current_liabilities: 20288.0
+    long_term_debt: 2705.6
+    equity: 20829.5
+  three_months:
+    revenue: 8766.9
+    cost_of_revenue: 4121.9
+    rd: 1184.9
+    operating_income: 3157.8
+    pretax_income: 3198.7
+    income_tax: 546.6
+    net_income: 2756.7
+    diluted_eps: 7.15
+    diluted_shares: 385.7
+    cfo: -2185.6
+    depreciation_amortization: 259.4
+    sbc: 31.1
+    capex: 402.4
+    dividends_paid: 617.0
+    treasury_purchase: 1000.0
+- period: 2026Q2
+  start: '2026-03-30'
+  end: '2026-06-28'
+  filed: '2026-07-15'
+  source: https://investor.asml.com/static-files/d310262b-d037-485d-83b5-92c93cc462f0
+  accession: 0001628280-26-048235
+  instant:
+    cash: 6671.9
+    current_assets: 29549.2
+    total_assets: 50214.8
+    current_liabilities: 22154.6
+    long_term_debt: 1984.4
+    equity: 21825.4
+  three_months:
+    revenue: 9326.5
+    cost_of_revenue: 4291.1
+    rd: 1276.6
+    operating_income: 3456.1
+    pretax_income: 3486.1
+    income_tax: 609.6
+    net_income: 2917.6
+    diluted_eps: 7.58
+    diluted_shares: 384.9
+    cfo: 1703.0
+    depreciation_amortization: 246.9
+    sbc: 58.5
+    capex: 299.4
+    dividends_paid: 1038.5
+    treasury_purchase: 1077.5
+- period: 2026Q3
+  start: '2026-06-29'
+  end: '2026-09-27'
+  filed: '2026-10-14'
+  source: https://investor.asml.com/static-files/d310262b-d037-485d-83b5-92c93cc462f0
+  accession: 0001628280-26-065813
+  instant:
+    cash: 8030.9
+    current_assets: 37025.9
+    total_assets: 58981.2
+    current_liabilities: 24904.3
+    long_term_debt: 1963.0
+    equity: 22063.9
+  three_months:
+    revenue: 11662.0
+    cost_of_revenue: 4962.2
+    rd: 1174.4
+    operating_income: 5172.8
+    pretax_income: 5750.7
+    income_tax: 925.0
+    net_income: 4960.4
+    diluted_eps: 12.93
+    diluted_shares: 383.5
+    cfo: 11797.6
+    depreciation_amortization: 262.9
+    sbc: 73.2
+    capex: 413.3
+    dividends_paid: 721.3
+    treasury_purchase: 4071.0

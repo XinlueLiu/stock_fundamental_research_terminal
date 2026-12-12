@@ -455,3 +455,28 @@ keeps a company's first-filed numbers in most places but not all; the difference
 - Q3 2026 IFRS revenue EUR8,890M (nine months EUR26,135M) differs from adjusted EUR9,003M
   (EUR26,574M); the adjusted series is what Safran discusses and would feed the charts.
 
+## ASML (2026-12-12)
+
+- SEC companyfacts holds ASML's 20-F years only (us-gaap, EUR, FY2016-FY2025); the 6-Ks have
+  no XBRL, and the 2026 6-Ks give the statements only as pictures. The quarters are typed
+  from the five-quarter "quarterly summary" tables of ASML's US GAAP statements (SEC 6-K
+  exhibit for 2023, ASML's PDFs for 2024-2026). 2023, 2024 and 2025 quarters add up to the
+  20-F years exactly for every typed flow (tests/test_asml_quarters.py).
+- Quarters end on a Sunday (decision 128). Q4 balances come from the 20-F, so a Q4 report
+  has no instant block. Vintage: the Q4 2023 document shows Dec 31, 2023 current
+  liabilities EUR16,274.8M and equity EUR13,452.3M; companyfacts and the 2024 document show
+  16,274.7 and 13,452.4 (the 20-F's figures stand).
+- The current portion of long-term debt is inside current liabilities in the quarterly
+  summary, so short-term debt is blank in Q1-Q3 and net debt at those quarter ends counts
+  the long-term line only (at Q3 2026 EUR1,963.0M). companyfacts has LongTermDebtCurrent at
+  each year end (Dec 31, 2025: EUR1,681.9M).
+- Dividends: companyfacts has PaymentsOfDividends only to FY2018; the typed quarters use the
+  same concept from 2023.
+- Q3 2026: "Gain (loss) on equity investments" EUR509.7M (the Mistral AI revaluation, per
+  the write-up) inside pre-tax income; one-off in adjustments.yaml, tax nil [est].
+- ASML stopped reporting quarterly net bookings after Q4 2025 (EUR13,158M); non-current
+  contract liabilities (EUR3,570.3M at Jun 28 to EUR9,300.6M at Sep 27, 2026) are charted
+  in their place.
+- Short-term investments (EUR4,704.2M at Sep 27, 2026) are not in `cash`: the framework has
+  no metric for them. Cash plus short-term investments was EUR12,735.1M.
+

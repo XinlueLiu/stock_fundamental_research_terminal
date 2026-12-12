@@ -111,6 +111,16 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
         fy = fys.get(start)
         if fy is not None and months(start, end) in (3, 6, 9) and end not in fy.ytd_ends:
             fy.ytd_ends.append(end)
+    for start, end, _ in durations:
+        # A 20-F filer's typed quarters are three-month facts (decision 110). When its
+        # quarters end on a Sunday (ASML: Jun 28, 2026) they are not calendar quarters, so
+        # each three-month end inside the year is a quarter end of that year (decision 128).
+        if months(start, end) != 3:
+            continue
+        for fy in fys.values():
+            inside = fy.start < start and (fy.end is None or end < fy.end)
+            if fy.start in annual_only and inside and end not in fy.ytd_ends:
+                fy.ytd_ends.append(end)
     for fy in fys.values():
         if fy.start in annual_only:
             # A 20-F or 40-F filer files few quarters in XBRL: none (TSMC), or only a

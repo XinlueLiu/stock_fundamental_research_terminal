@@ -1067,4 +1067,18 @@ Each entry: the decision, why, and what would change it.
     to June 30 (`year_to_date`), so the calendar quarters exist but Q2 has no flows of its
     own and quarterly owner EPS is blank until half years are supported (05). The one-offs
     sit on each half's last quarter and already make the fiscal years' clean figures.
+128. **A 20-F filer under US GAAP, with quarters that end on a Sunday (ASML)** (Claude, Dec 12
+    2026, adding ASML at Lue's ask; for Lue's review). ASML files a 20-F with us-gaap XBRL
+    in euros (companyfacts: years only) and 6-Ks with no XBRL; its quarters are 13-week
+    periods ending on a Sunday (Q3 2026: Jun 29 to Sep 27), Q4 ending Dec 31. Three
+    additions, each with tests: (1) typed.py has a us-gaap figure map (`US_GAAP_CONCEPTS`,
+    the concepts ASML's 20-F uses) and takes the taxonomy from company.yaml, so the typed
+    quarters sit in the same candidate lists as the filed years; (2) a report in
+    filed_quarters.yaml may give `start:`, the three-month start, for a quarter that does
+    not end on a month end; (3) in a 20-F or 40-F year the calendar takes the end of every
+    three-month duration inside the year as a quarter end, so a year whose quarters start
+    mid-month has four quarters, not a Q1 and a nine-month Q2. ASML's Q4 is typed as a
+    three-month quarter (ASML prints it), which the build uses directly. Month-end filers
+    are unchanged (their three-month ends are the calendar quarter ends already used), and
+    IFRS files keep the IFRS map.
 

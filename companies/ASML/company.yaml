@@ -1,0 +1,52 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session, where
+# `terminal add` cannot reach SEC: name, CIK and fiscal year end from ASML's 20-F for 2025
+# (filed Feb 25, 2026, accession 0001628280-26-011378) and its 6-Ks; edit by hand.
+# `terminal add ASML` leaves this file as it is (it never overwrites).
+#
+# ASML Holding N.V. is a foreign private issuer (decision 109) that reports under US GAAP in
+# euros: its 20-F carries us-gaap XBRL in EUR (companyfacts: FY2016-FY2025, years only), and
+# its quarterly 6-Ks carry none. The quarters come from filed_quarters.yaml, typed from the
+# five-quarter tables of ASML's own US GAAP statements (decisions 110, 128). ASML's quarters
+# are 13-week periods ending on a Sunday (Q3 2026: Jun 29 to Sep 27), so the typed file gives
+# each quarter's start and the calendar takes its ends (decision 128).
+#
+# Everything is built in euros and translated to US$ per ADR on the way out: periods at the
+# period's average rate, balances at the period-end rate (FRED DEXUSEU, quoted in US$ per
+# euro, hence fx_inverted). One NASDAQ share = one ordinary share.
+ticker: ASML
+name: ASML Holding N.V.
+cik: "0000937966"
+fiscal_year_end: "12-31"   # [filed] calendar year (20-F); quarters end on a Sunday, Q4 on Dec 31
+currency: EUR              # [filed] 20-F and quarterly statements in EUR millions
+taxonomy: us-gaap          # [filed] 20-F XBRL in us-gaap (EUR units)
+fx_series: DEXUSEU         # FRED daily noon buying rate, US$ per euro
+fx_inverted: true          # DEXUSEU is US$ per euro (decision 123)
+adr_ratio: 1               # [L] write-up: "1 ADR = 1 ordinary share" (the NASDAQ line is New York registry shares, one per ordinary share); check against the 20-F cover (05)
+tier: 1                    # [L] Lue's ASML Phases 1-4 + 3.5 write-up, Nov 24 2026: "Tier 1, borderline" (Lue to confirm Tier 1 or 2; 05)
+correlation_group: AI-capex supplier   # [L] the write-up: "AI-capex, supplier side (with TSM)"; TSM's group is not set yet (05)
+coverage_start: 2023Q1     # the first quarter in filed_quarters.yaml
+history_start: 2023        # fiscal years built (the typed quarters start in 2023; companyfacts has FY2016 on, 05)
+
+# No split inside the history (ASML's 2012 capital repayment with share consolidation is
+# before it) [filed: 20-F share capital notes].
+splits: []
+
+# None yet. The us-gaap default candidates (normalize/concepts.py) include the concepts
+# ASML's 20-F uses for every metric typed in filed_quarters.yaml (checked Dec 12 through
+# companyconcept, stored copies). One gap: companyfacts has PaymentsOfDividends only to
+# FY2018, so fiscal-year dividends from FY2019 come from the typed quarters or stay blank
+# until `uv run terminal onboard ASML` shows the 20-F's concept (05).
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+concept_sums: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile:
+  website: "https://www.asml.com"   # [L]
+  description: "Lithography systems for chipmaking: the only maker of EUV (extreme ultraviolet) scanners, plus DUV scanners, metrology and inspection, and service and upgrades of the installed base (Installed Base Management); Veldhoven, Netherlands; NASDAQ and Euronext Amsterdam ASML."

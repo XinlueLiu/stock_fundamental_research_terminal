@@ -1,0 +1,90 @@
+# Operations charts for ASML. Fields as in docs/examples/kpis.yaml.
+#
+# ASML files no quarterly XBRL (its quarters are 6-Ks), so no `kpi:` series here. The charts
+# read:
+# - core: the quarters built from filed_quarters.yaml (decisions 110, 128), translated to US$
+#   at the quarter's average rate (decision 109); margins are ratios, so no exchange-rate
+#   effect;
+# - manual: manual_kpis.yaml, typed from the five-quarter tables of ASML's US GAAP
+#   statements: system vs service sales, units, bookings, down payments, staff. Euro amounts
+#   are shown in euros (manual inputs are not translated).
+# Built Dec 12, 2026 (the brief asked for an Operations tab with what the filings support).
+# Not built yet: sales by technology (EUV, ArFi, ArF dry, KrF, i-line, metrology and
+# inspection), by end use (logic, memory) and by region. ASML gives them in its quarterly
+# presentation (pictures) and the 20-F (years); each needs a typed source (05).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: sales_mix
+    title: Systems and installed base
+    sub: "Net system sales and Installed Base Management sales in EUR (bars, stacked); Installed Base Management share of sales (line, right)."
+    y: {div: 1000, prefix: "€", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:system_sales, name: Net system sales, kind: bar, color: accent}
+      - {series: manual:ibm_sales, name: Installed Base Management, kind: bar, color: teal}
+      - {ratio: [manual:ibm_sales, core:revenue], scale: 100, name: Installed base share, kind: line, color: orange, axis: y2}
+    explain:
+      text: "ASML sells new machines (system sales, lumpy with customers' fab spending) and services and upgrades the machines already installed (Installed Base Management, steadier and growing with every tool shipped). The service share falls in a boom quarter and rises in a slowdown."
+      how: ["Net system sales and net service and field option sales (ASML's Installed Base Management), three months, from the quarterly summary statement of operations in ASML's US GAAP statements.", "Share: Installed Base Management ÷ total net sales (both in the same currency, so no exchange-rate effect)."]
+  - id: margins
+    title: Margins
+    sub: "Gross margin and operating margin (lines); the write-up's gross-margin tripwire at 52% (dotted)."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 52, color: red}]
+    traces:
+      - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Gross margin, kind: line, color: accent}
+      - {ratio: [core:operating_income, core:revenue], scale: 100, name: Operating margin, kind: line, color: teal}
+    explain:
+      text: "Whether customers pay ASML's prices and how full its factories are. Gross margin held at 50-54% from 2023 to mid-2026 and reached 57.5% in Q3 2026 as EUV volume and pricing rose. Lue's write-up sets a tripwire at below 52% for two quarters in a row."
+      how: ["Gross profit and income from operations ÷ total net sales, per quarter, from filed_quarters.yaml.", "The red line is tripwire T1 of the Nov 24 write-up (gross margin below 52% for two consecutive quarters)."]
+  - id: units
+    title: Lithography systems sold
+    sub: "Lithography systems sold, new and used (bars); net system sales per system in EUR (line, right)."
+    y: {decimals: 0}
+    y2: {prefix: "€", suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:litho_units, name: Systems sold, kind: bar, color: accent}
+      - {ratio: [manual:system_sales, manual:litho_units], name: System sales per system, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How many scanners ASML ships and how much each brings in. Fewer, dearer machines (EUV at roughly ten times a DUV tool's price) lift sales per system even when units fall, as in 2025."
+      how: ["Sales of lithography systems in units (new and used; excludes metrology and inspection), from the quarterly summary ratios table.", "Per system: net system sales ÷ units. Net system sales include metrology and inspection, which the unit count leaves out, so the line overstates the price of a scanner a little."]
+  - id: bookings
+    title: Orders and down payments
+    sub: "Net bookings in EUR (bars; reported to Q4 2025); customer down payments due after a year (line, right)."
+    y: {div: 1000, prefix: "€", suffix: "B", decimals: 1}
+    y2: {div: 1000, prefix: "€", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:net_bookings, name: Net bookings, kind: bar, color: accent, mark_gaps: true}
+      - {series: manual:down_payments, name: Down payments (non-current), kind: line, color: orange, axis: y2}
+    explain:
+      text: "What customers have ordered. ASML stopped publishing quarterly bookings after Q4 2025 (EUR13.2B, a record), so customer down payments for tools due more than a year out are the nearest public sign of the order book now: they jumped from EUR3.6B to EUR9.3B in Q3 2026."
+      how: ["Net bookings (all system orders with accepted written authorizations), from the quarterly summary ratios table; quarters crossed out from 2026 on are quarters ASML no longer reports it.", "Down payments: contract liabilities, non-current, at the quarter end, from the quarterly summary balance sheet (typed from Q4 2024)."]
+  - id: cash_conversion
+    title: Cash from operations
+    sub: "Operating cash flow and net income per quarter (bars)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: bar, color: accent}
+      - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
+    explain:
+      text: "ASML's cash swings far more than its profit because customers pay large down payments before delivery. Q4 and Q3 2026 brought in most of the year's cash; Q1 quarters often run negative as those payments turn into shipments."
+      how: ["Net cash provided by operating activities and net income, three months, from filed_quarters.yaml, in US$ at each quarter's average rate."]
+  - id: shareholder_returns
+    title: Buybacks and dividends
+    sub: "Buybacks and dividends paid per quarter (bars); diluted shares vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends, kind: bar, color: grey}
+      - {series: core:diluted_shares, transform: yoy, name: Diluted shares vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How much cash goes back to shareholders. Buybacks stepped up from 2025 (EUR4.1B in Q3 2026 alone) and diluted shares are falling about 1% a year."
+      how: ["Purchases of treasury shares and dividends paid, three months, from filed_quarters.yaml, in US$ at each quarter's average rate.", "Diluted weighted-average shares vs the same quarter a year earlier."]
+
+glossary: {}
