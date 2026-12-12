@@ -33,6 +33,9 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "total_assets": ("Assets", "money"),
     "short_term_loans": ("ShorttermBorrowings", "money"),
     "current_portion_lt": ("CurrentPortionOfLongtermBorrowings", "money"),
+    # notes (bonds) due within a year, a line of its own in Tencent's balance sheet; summed
+    # into short-term debt by a company.yaml concept_sums entry (decision 124)
+    "notes_payable_current": ("CurrentPortionOfNoncurrentBondsIssued", "money"),
     "current_liabilities": ("CurrentLiabilities", "money"),
     "bonds_payable": ("NoncurrentPortionOfNoncurrentBondsIssued", "money"),
     "lt_bank_loans": ("LongtermBorrowings", "money"),
@@ -49,6 +52,9 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "diluted_eps": ("DilutedEarningsLossPerShare", "per_share"),
     "diluted_shares": ("AdjustedWeightedAverageShares", "shares"),
     "cfo": ("CashFlowsFromUsedInOperatingActivities", "money"),
+    # stock pay in the period (Tencent: the share-based compensation column of its non-IFRS
+    # reconciliation, operating-profit row; decision 124)
+    "sbc": ("AdjustmentsForSharebasedPayments", "money"),
     "depreciation": ("AdjustmentsForDepreciationExpense", "money"),
     "amortization": ("AdjustmentsForAmortisationExpense", "money"),
     "capex": ("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "money"),

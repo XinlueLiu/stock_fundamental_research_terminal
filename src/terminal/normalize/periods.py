@@ -120,6 +120,14 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
         for fy in fys.values():
             inside = fy.start < start and (fy.end is None or end < fy.end)
             if fy.start in annual_only and inside and end not in fy.ytd_ends:
+    if annual_only:
+        # Quarters typed from releases that give three-month figures only, with no
+        # year-to-date column (Tencent, decision 124): a three-month period inside a year
+        # marks a quarter end of that year as a year-to-date one does. An open year then
+        # runs to its last typed quarter, not only to Q1.
+        for start, end, _ in durations:
+            fy = _year_holding(fys, start, end)
+            if fy is not None and months(start, end) == 3 and end not in fy.ytd_ends:
                 fy.ytd_ends.append(end)
     for fy in fys.values():
         if fy.start in annual_only:
@@ -136,6 +144,14 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
                 fy.ytd_ends = months_q
         fy.ytd_ends.sort()
     return sorted(fys.values(), key=lambda f: f.start)
+
+
+def _year_holding(fys: dict[date, FiscalYear], start: date, end: date) -> FiscalYear | None:
+    """The fiscal year a period ending before that year's end falls inside, if any."""
+    for fy in fys.values():
+        if fy.start <= start and (fy.end is None or end < fy.end):
+            return fy
+    return None
 
 
 def _year_later(d: date) -> date:

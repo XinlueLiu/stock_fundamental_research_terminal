@@ -1123,3 +1123,15 @@ Each entry: the decision, why, and what would change it.
     are left in rather than taxed at a guessed rate. Discontinued operations are entered at
     any size: they are filed net of tax.
 
+124. **Quarters typed from three-month columns only; stock pay and current notes as typed
+    lines (Tencent)** (Claude, Dec 12 2026, adding TCEHY at Lue's ask; for Lue's review).
+    Builds on decision 121. Tencent's quarterly releases print three-month columns only (no
+    year-to-date column; the interim release included), so for a company whose years are
+    annual-only (20-F, 40-F, AR) a three-month period inside a year now marks a quarter end
+    of that year as a year-to-date one does, and an open year runs to its last typed quarter
+    (without this, 2026Q2-Q3 were dropped). Q4 is typed from the annual release's
+    fourth-quarter column and `quarter_sum` ties the four quarters to the typed year. Two typed
+    keys: `sbc` (AdjustmentsForSharebasedPayments; for Tencent the share-based compensation
+    column of its non-IFRS reconciliation, operating-profit row) and `notes_payable_current`
+    (CurrentPortionOfNoncurrentBondsIssued), which company.yaml `concept_sums` adds to current
+    borrowings. TSM, BN, CNSWF and SAFRY are unchanged (they type year-to-date columns).
