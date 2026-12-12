@@ -1169,6 +1169,27 @@ Each entry: the decision, why, and what would change it.
     whose exhibit is in is not looked at again; an 8-K with no Exhibit 99 at all reads
     its cached index on each run and stays as it is. `terminal archive` prints the
     refilled count.
+
+136. **A re-filed year-to-date figure can be set back to its first-filed value (WM)** (Claude,
+    Dec 12 2026, fixing Lue's first WM run; for Lue's review). Lue's run failed 21
+    quarter_sum checks, none from rounding, so no tolerance was added. (1) Capex and FCF
+    FY2016-2022: WM's cash flow line "Capital expenditures" is PaymentsToAcquireProductiveAssets
+    in every 10-Q and 10-K, but the FY2016-2022 10-Ks also tag an annual-only figure as
+    PaymentsToAcquirePropertyPlantAndEquipment (FY2022 $2,809M against $2,587M on the cash
+    flow statement), the first default candidate, so the year came from one figure and the
+    quarters from the other. company.yaml `concept_overrides` names the cash flow tag alone.
+    (2) Depreciation and EBITDA FY2025: from 2026 WM moved landfill accretion into the line
+    ("Depreciation, depletion, amortization and accretion") and the 2026 10-Qs re-file 2025's
+    year-to-date figures on that basis (nine months $2,093M -> $2,199M), while the FY2025
+    10-K ($2,863M) is on the old one; the build takes latest values, so Q4 2025 became FY old
+    minus nine months new. A `fact_exclusions` entry may now say `first_filed: true`: it
+    matches only the re-filed value and the build keeps the fact as first filed (value,
+    accession, filing date) instead of dropping it, so 2025 stays wholly on the FY2025 10-K's
+    basis. 2026 quarters carry accretion (about $35M a quarter), a stated break in D&A and
+    EBITDA between 2025 and 2026. When the FY2026 10-K re-files FY2025 with accretion, the
+    entries come out and the 2025 Q2 and Q3 three-month values are left out instead
+    (decision 112), moving 2025 wholly to the new basis. Other companies are unchanged
+    (`first_filed` defaults to false).
 146. **CEG: owner EPS = Constellation's adjusted operating earnings, from 2023** (Claude, Dec
     12 2026, adding CEG; for Lue's review). Every line Constellation takes from GAAP net
     income to adjusted operating earnings is a one-off in every quarter (hedge and fair

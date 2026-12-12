@@ -16,9 +16,58 @@ history_start: 2016        # fiscal years built (10-year charts need eleven)
 # Stock splits inside the history: none (WM has not split since 1998).
 splits: []
 
-concept_overrides: {}
+# Capex: the cash flow statement's "Capital expenditures" is PaymentsToAcquireProductiveAssets
+# in every 10-Q and 10-K (FY2022 $2,587M; nine months 2025 $2,339M, Q3 2026 10-Q
+# 0001628280-26-067830, cash flow statement). The FY2016-FY2022 10-Ks also tag a different,
+# annual-only figure as PaymentsToAcquirePropertyPlantAndEquipment (FY2022 $2,809M, FY2021
+# $2,039M, FY2017 $1,568M; SEC companyconcept), which the default candidate order took for
+# the year while the quarters came from the cash flow tag: Lue's first run failed quarter_sum
+# for capex and FCF FY2016-2022 (decision 136).
+concept_overrides:
+  capex: ["PaymentsToAcquireProductiveAssets"]
 
-fact_exclusions: []
+# Depreciation and amortization: from 2026 WM moved landfill accretion into the line, now
+# "Depreciation, depletion, amortization and accretion" (Q3 2026 10-Q, statements of
+# operations and cash flows: nine months 2025 recast from $2,093M to $2,199M, Q3 2025 from
+# $729M to $764M). The 2026 10-Qs re-file 2025's year-to-date figures on that basis, but the
+# FY2025 10-K (0001104659-26-012049, $2,863M) is on the old one, so Q4 2025 came out as FY old
+# minus nine months new ($664M) and FY2025 quarter_sum failed by $71M. Until the FY2026 10-K
+# re-files FY2025 with accretion, 2025 stays as first filed (Q1 $656M, Q2 $708M, Q3 $729M, Q4
+# $770M); 2026 is on the new basis, about $35M a quarter higher (decision 136). When the
+# FY2026 10-K is in, remove these three and leave out the 2025 Q2 and Q3 three-month values
+# instead (AAPL precedent, decision 112), so 2025 moves wholly to the new basis.
+fact_exclusions:
+  - concept: DepreciationDepletionAndAmortization
+    start: 2025-01-01
+    end: 2025-03-31
+    value: 691000000
+    first_filed: true
+    accessions: ["0001104659-26-051283 (10-Q Q1 2026, re-filed)", "0001558370-25-005805 (10-Q Q1 2025, $656M first filed)"]
+    reason: >-
+      Q1 2025 re-filed with accretion ($691M vs $656M first filed) in the Q1 2026 10-Q; the
+      FY2025 10-K ($2,863M) has no accretion.
+    decided: "Claude, 2026-12-12, fixing Lue's first WM run; for Lue's review"
+  - concept: DepreciationDepletionAndAmortization
+    start: 2025-01-01
+    end: 2025-06-30
+    value: 1435000000
+    first_filed: true
+    accessions: ["0001104659-26-088016 (10-Q Q2 2026, re-filed)", "0001558370-25-009726 (10-Q Q2 2025, $1,364M first filed)"]
+    reason: >-
+      First half 2025 re-filed with accretion ($1,435M vs $1,364M first filed) in the Q2 2026
+      10-Q; the FY2025 10-K ($2,863M) has no accretion.
+    decided: "Claude, 2026-12-12, fixing Lue's first WM run; for Lue's review"
+  - concept: DepreciationDepletionAndAmortization
+    start: 2025-01-01
+    end: 2025-09-30
+    value: 2199000000
+    first_filed: true
+    accessions: ["0001628280-26-067830 (10-Q Q3 2026, re-filed)", "0001104659-25-103136 (10-Q Q3 2025, $2,093M first filed)"]
+    reason: >-
+      Nine months 2025 re-filed with accretion ($2,199M vs $2,093M first filed) in the Q3 2026
+      10-Q (cash flow statement: "Depreciation, depletion, amortization and accretion"); the
+      FY2025 10-K ($2,863M) has no accretion.
+    decided: "Claude, 2026-12-12, fixing Lue's first WM run; for Lue's review"
 
 # Stericycle: acquired Nov 4, 2024, now the Healthcare Solutions segment ($651M of Q3 2026
 # revenue, 10-Q 0001628280-26-067830 segment note), so 2024 and 2025 are different businesses. Advanced

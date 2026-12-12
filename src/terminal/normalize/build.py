@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 
 from terminal.company import Acquisition, Company, ConceptSum, Restatement, Split
@@ -159,7 +159,17 @@ class FactIndex:
                 _d(r["of"]),
             )
             e = excl.get((f.concept, f.start, f.end))
-            if e is not None and e.value in (f.value, f.original_value):
+            if e is not None and e.first_filed:
+                if e.value == f.value and f.value != f.original_value:
+                    # leave out the re-filed vintage only: back to the fact as first filed
+                    self.excluded.append((e, f))
+                    f = replace(
+                        f,
+                        value=f.original_value,
+                        accession=f.original_accession,
+                        filed=f.original_filed,
+                    )
+            elif e is not None and e.value in (f.value, f.original_value):
                 self.excluded.append((e, f))
                 continue
             self._by_key[(f.concept, f.unit, f.start, f.end)] = f

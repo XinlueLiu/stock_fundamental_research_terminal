@@ -123,6 +123,19 @@ lives, what is left.
 - Left (05): the Mac run, the restatement bridge, pre-2022 one-offs, Lue's choices (stock pay
   deducted twice in the write-up's owner EPS, base year, correlation group, Lehigh West).
 
+## 2026-12-12: WM check fails fixed (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "seems like wm has a lot of error?" after the first Mac run (525 pass,
+  21 fail, 36 flag).
+- Done: found the two causes in SEC companyconcept and the Q3 2026 10-Q (decision 136). Capex
+  now reads the cash flow tag only (`concept_overrides`); 2025 D&A stays as first filed
+  through three `first_filed` fact exclusions, a new option (company.py, build.py, the
+  exclusion line in the check report). Test `tests/test_wm_capex_dda.py`.
+- Checked: 495 tests and ruff pass; FY2022 capex $2,587M = the cash flow statement; 2025 D&A
+  quarters $656M / $708M / $729M / $770M add to the FY2025 10-K's $2,863M.
+- Not checked: the rerun on the Mac; the 36 flags.
+- Left (05): WM entry (rerun; undo the D&A entries after the FY2026 10-K).
+
 ## 2026-12-12: ASML added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the ASML Phases 1-4 + 3.5 write-up

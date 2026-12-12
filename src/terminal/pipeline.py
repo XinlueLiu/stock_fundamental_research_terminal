@@ -182,8 +182,13 @@ def exclusion_results(ctx: Context) -> list[rules.CheckResult]:
                 None,
                 "pass" if id(e) in hit else "flag",
                 (
-                    f"{e.concept} {period} = {e.value:,.0f} excluded from the build "
-                    f"(company.yaml, {e.decided or 'undated'}): {e.reason}"
+                    f"{e.concept} {period} = {e.value:,.0f} "
+                    + (
+                        "(re-filed) left out, first-filed value kept "
+                        if e.first_filed
+                        else "excluded from the build "
+                    )
+                    + f"(company.yaml, {e.decided or 'undated'}): {e.reason}"
                 )
                 if id(e) in hit
                 else f"exclusion matches no filed fact ({e.concept} {period} = {e.value:,.0f})",

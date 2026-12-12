@@ -539,6 +539,13 @@ Lue reopens them:
     states none, so the build default applies to amortization; the report uses 21.4%);
     Stericycle integration costs excluded every quarter, as WM does; `correlation_group`
     `physical-moat-waste` should match GFL's spelling.
+  - First run on Lue's Mac (Dec 12): 525 pass, 21 fail, 36 flag, plus one SEC 504 on a
+    2024 10-Q page (a rerun fetches it). The fails were capex/FCF FY2016-2022 (a second,
+    annual-only capex tag) and D&A/EBITDA FY2025 (accretion moved into D&A in 2026): fixed by
+    decision 136; rerun `run / check / verify WM`. The 36 flags are not reviewed yet.
+  - When the FY2026 10-K is filed (Feb 2027): take out the three `first_filed` D&A entries in
+    company.yaml and leave out the 2025 Q2 and Q3 three-month D&A values instead (the
+    company.yaml comment says how), so 2025 carries accretion like 2026.
   - No Qualtrim crosscheck file yet (needs Lue's Chrome).
 - **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; nothing run yet):
   - Run on Lue's Mac: `terminal add SPGI` (keeps the files), `run SPGI`, `onboard`, `check`,

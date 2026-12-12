@@ -61,6 +61,11 @@ class FactExclusion(BaseModel):
     accessions: list[str] = Field(default_factory=list)  # informational: where it was filed
     reason: str
     decided: str | None = None  # who decided and when, e.g. "Lue, 2026-12-04"
+    # True: only the later vintage is left out (`value` is the re-filed figure) and the
+    # build keeps the fact as first filed, value and filing date. For a year-to-date figure
+    # re-filed on a new basis after the year's 10-K, when the annual figure on that basis is
+    # not filed yet (WM's 2026 accretion move, decision 136).
+    first_filed: bool = False
 
 
 class ConceptSum(BaseModel):
