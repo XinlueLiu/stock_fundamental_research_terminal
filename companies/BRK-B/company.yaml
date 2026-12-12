@@ -1,7 +1,6 @@
-# Identity and per-company configuration. Drafted on 2026-12-12 by hand in the cloud session,
-# where SEC (www.sec.gov, data.sec.gov) cannot be reached: nothing here has been read from a
-# Berkshire filing yet. `terminal add BRK-B` leaves this file as it is (it never overwrites);
-# confirm every line against `terminal onboard BRK-B` on the Mac (05).
+# Identity and per-company configuration. Drafted on 2026-12-12 in the cloud session and
+# corrected the same day from Lue's Mac output in sources/ (onboard.txt, survey-classb.txt,
+# revenue-2016-2020.csv; decision 159).
 #
 # Ticker: BRK-B, the form SEC's ticker list and Tiingo use for the class B shares (Tiingo
 # replaces the dot with a hyphen; "brk.b" would not price). The site shows "BRK-B".
@@ -13,8 +12,14 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, BRK.B Phases 1-4 (Oct 2, 2026; update Oct 8)
 correlation_group: null    # the write-up compares BRK with BN ("one thesis shape twice") but names no group; Lue to set (05)
-coverage_start: 2016Q1     # no golden window: the rules check the whole history
-history_start: 2016
+# History from 2017 (decision 159, MSFT decision 88 pattern): the 2018 10-K re-presented
+# FY2016 revenues without investment gains ($215,114M, filed 2019-02-25, against $223,604M
+# first filed), but Berkshire never re-filed the 2016 quarters, so they could not add to the
+# year; and the operating-earnings one-offs (adjustments.yaml) start with the 2017Q1 10-Q,
+# the first whose MD&A table Lue's source dump holds, so a 2016 owner EPS would still carry
+# the gains.
+coverage_start: 2017Q1     # no golden window: the rules check the whole history
+history_start: 2017
 
 # Stock splits inside the history: none. The class B 50-for-1 split was January 2010, before
 # the history. One class A share converts into 1,500 class B shares.
@@ -22,22 +27,25 @@ splits: []
 
 # Share classes (decision 117 pattern, Visa). Berkshire reports net earnings "per average
 # equivalent Class A share" and "per average equivalent Class B share", with average
-# equivalent Class A and Class B shares outstanding; there is no dilution, so it reports no
-# separate diluted figures. Both share counts are the whole company in one class's units
-# (class B = class A x 1,500), so class B EPS x class B equivalent shares = net earnings
-# attributable to Berkshire shareholders. The terminal prices the class B share, so EPS and
-# shares are read for the class B member only. The candidates are the expected tags, NOT YET
-# SEEN in a Berkshire instance: if `terminal onboard BRK-B` shows eps_diluted or
-# diluted_shares blank, read `terminal survey BRK-B --match ClassB` and correct the names.
+# equivalent Class A and Class B shares outstanding; there is no dilution, so it files basic
+# figures only. Both counts are the whole company in one class's units (class B = class A x
+# 1,500), so class B EPS x class B equivalent shares = net earnings attributable to Berkshire
+# shareholders. The terminal prices the class B share, so EPS and shares are read for the
+# Equivalent Class B member: Lue's survey (sources/survey-classb.txt) shows EarningsPerShareBasic
+# and WeightedAverageNumberOfSharesOutstandingBasic on StatementClassOfStockAxis=
+# EquivalentClassBMember for 2015-12-31..2026-09-30 (latest $26.92 and 2,150,404,500). The
+# survey prints members without their prefix; the member is Berkshire's own (brka:), with the
+# us-gaap spelling as a harmless second candidate. Not CommonClassBMember: there EPS stops at
+# FY2016 and the shares are the class B shares actually issued, not the whole company.
 # There is deliberately no undimensioned fallback: Berkshire's undimensioned per-share figure
 # is per class A share, 1,500 times the class B figure, and a blank is safer than that.
 concept_overrides:
   eps_diluted:
-    - "us-gaap:EarningsPerShareBasic[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
-    - "us-gaap:EarningsPerShareBasicAndDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
+    - "us-gaap:EarningsPerShareBasic[us-gaap:StatementClassOfStockAxis=brka:EquivalentClassBMember]"
+    - "us-gaap:EarningsPerShareBasic[us-gaap:StatementClassOfStockAxis=us-gaap:EquivalentClassBMember]"
   diluted_shares:
-    - "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
-    - "us-gaap:WeightedAverageNumberOfShareOutstandingBasicAndDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassBMember]"
+    - "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic[us-gaap:StatementClassOfStockAxis=brka:EquivalentClassBMember]"
+    - "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic[us-gaap:StatementClassOfStockAxis=us-gaap:EquivalentClassBMember]"
 
 # The cover page counts class A and class B apart, so it has no total in one unit. Market cap
 # uses the quarter's average class B equivalent shares (Visa precedent, decision 117). That is
@@ -46,7 +54,19 @@ market_cap_shares:
   basis: diluted
   reason: "Berkshire counts class A and class B shares separately on the 10-K / 10-Q cover; average equivalent Class B shares (statement of earnings) are the whole company in class B units"
 
-fact_exclusions: []
+fact_exclusions:
+  - concept: Revenues
+    start: 2020-01-01
+    end: 2020-12-31
+    value: 245579000000
+    first_filed: true
+    accessions: ["0000950170-23-004451 (10-K FY2022, re-filed)", "0001564590-21-009611 (10-K FY2020, $245,510M first filed)"]
+    reason: >-
+      FY2020 revenues re-filed at $245,579M in the FY2022 10-K (filed 2023-02-27), $69M above
+      the $245,510M of the FY2020 and FY2021 10-Ks; the four 2020 quarters ($61,265M,
+      $56,840M, $63,024M, $64,381M) were never re-filed and add to $245,510M
+      (sources/revenue-2016-2020.csv). The cause of the $69M is not read.
+    decided: "Claude, 2026-12-12, fixing Lue's first BRK-B run; for Lue's review"
 
 # Basis breaks: none declared yet. Candidates to decide after onboarding (05): OxyChem
 # (closed Jan 2, 2026, ~$9.4B) and Taylor Morrison (closed Jul 24, 2026, ~$6.8B) are each

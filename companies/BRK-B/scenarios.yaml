@@ -1,12 +1,14 @@
 # Phase 4 valuation inputs (judgment), from Lue's BRK.B Phases 1-4 write-up (Oct 2, 2026 at
 # ~$498; update Oct 8). Fields as in companies/NFLX/scenarios.yaml. US$ per class B share.
 #
-# NOT YET CHECKED AGAINST THE FILINGS. The write-up predates the Q3 2026 10-Q (its entry band
-# expired at that report, its own dead-anchor rule), and this file was written where SEC
-# cannot be reached. Only the price is current. Re-base `base.owner_eps` to the trailing four
-# quarters to 2026Q3 from the 10-Qs once adjustments.yaml holds the after-tax investment
-# gains (05). Market coverage (not an input) puts Q3 2026 operating earnings at $12.7B, down
-# 5.8% from Q3 2025, so the write-up's FY2026E may be high.
+# Re-based Dec 12, 2026 to the filings (decision 179). Trailing four quarters to 2026Q3,
+# Berkshire's operating earnings after tax (net earnings less investment gains and the 2025
+# impairments, adjustments.yaml): 2025Q4 $10,200M + 2026Q1 $11,346M + Q2 $12,983M + Q3
+# $12,705M = $47,234M, over 2,150,404,500 average equivalent class B shares in Q3 2026 (10-Q,
+# XBRL) = $21.97. Plus the write-up's after-tax amortization, $0.62 [L, not yet read from the
+# filings] = $22.59. Q3 2026 operating earnings were $12.7B, down 5.8% from $13.5B in Q3 2025.
+# The write-up's FX step (it subtracts FX gains on non-USD notes, $0.27 for FY2026E) is left
+# out until the FX line is read from the 10-Qs (05).
 #
 # Owner EPS (write-up, Phase 2) = operating EPS (net earnings less after-tax investment and
 # derivative gains) less FX gains on non-USD debt plus after-tax amortization; SBC ~0 (cash
@@ -23,7 +25,7 @@
 # Exit multiple: rule min(10-year median, 25x, current). The write-up's median (~22x owner,
 # ~23x operating) is reconstructed from year-end market cap / operating earnings 2016-2025,
 # not a published series, and includes the zero-rate years; flagged by the write-up itself.
-# Current at $560.72 on $22.6 is 24.8x, so the rule gives 22x. 25x is in the grid as the
+# Current at $560.72 on $22.59 is 24.8x, so the rule gives 22x. 25x is in the grid as the
 # write-up's second figure (7.4% at ~$498).
 as_of: 2026-12-11
 entry_price: 560.72           # [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
@@ -31,9 +33,9 @@ treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 22.6             # [L, to check] write-up FY2026E: consensus $22.25 - FX gains $0.27 + after-tax amortization $0.62 (Oct 2 consensus, before the Q3 10-Q)
+  owner_eps: 22.59            # [derived] TTM operating EPS to 2026Q3 $21.97 ($47,234M / 2,150.4M class B shares, 10-Qs) + after-tax amortization $0.62 [L]; the write-up's FY2026E was $22.6
   dividend_payout: 0.0        # Berkshire pays no dividend
-  source: "[L] BRK.B Phases 1-4 write-up, Oct 2 2026, Phase 2 anchor; to be re-based to the trailing four quarters to 2026Q3 from the 10-Qs (05)"
+  source: "[derived] Berkshire MD&A after-tax tables, 10-K FY2025 less 10-Q Q3 2025 nine months, 10-Qs Q1-Q3 2026 (manual_kpis.yaml operating_earnings); amortization [L] BRK.B write-up Oct 2 2026"
 rules:
   exit_multiples: [17, 20, 22, 25]
   own_history_cap: 22         # [L] reconstructed 10-year median owner multiple (write-up; not a published series)

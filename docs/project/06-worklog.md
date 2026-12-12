@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BRK-B from the filings (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12: pushed companies/BRK-B/sources, a51fbd5): fix the two revenue fails
+  and the class B tags, build the one-offs, re-base owner EPS and the Operations charts.
+- Done: company.yaml history from 2017, FY2020 revenue as first filed, class B overrides on
+  the Equivalent Class B member (decision 159); adjustments.yaml with 39 quarters of
+  investment gains plus the Tax Act gain, the 2025 impairments and the 2020Q2 goodwill
+  charge, and manual_kpis.yaml with nine after-tax series per quarter, 2017Q1-2026Q3, from
+  the MD&A tables (decision 178); kpis.yaml with six Operations charts; owner EPS base $22.59
+  (decision 179). tests/test_brkb.py re-reads the source dump and checks every value.
+- Checked: all 40 tables add to their printed net earnings; FY2025 operating EPS $20.62 as
+  in the write-up; TTM $47,234M. Not checked: the Mac run (no SEC here), so the class B
+  member's prefix and the 0-fail result are not seen yet.
+- Left (05): the rerun, FX and amortization from the MD&A text, cash / T-bills / equity
+  portfolio / float charts, Lue's choices.
+
 ## 2026-12-12: MLM after the second Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the rerun: 437 pass, 14 fail, 263 flag): fix the fails at the
@@ -27,7 +43,6 @@ lives, what is left.
   CostOfGoodsAndServicesSold counts as a restatement; the summary fail followed from it.
   Test in tests/test_phase6.py.
 - Left (05): rerun `terminal run ISRG && terminal check ISRG && terminal verify ISRG`.
-
 ## 2026-12-12: QCOM after the Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the Mac run): fix QCOM's two check fails (594 pass, 91 flag).

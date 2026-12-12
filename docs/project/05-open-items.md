@@ -579,35 +579,34 @@ Lue reopens them:
     chart; fee cuts, Capital IQ proceeds and leverage are events or release figures);
     Qualtrim readings; Market Intelligence and Energy charts (recast and renamed, see
     DATA_NOTES); Lue's position and sizing stay out of the public repository.
-- **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up; a
-  scaffold: SEC could not be reached in that session, so no Berkshire filing was read):
-  - Mac run Dec 12: 243 pass, 2 fail (quarter_sum revenue FY2016 and FY2020), 86 flag;
-    diluted shares blank in every quarter. Next on the Mac: the sources commands in the
-    worklog entry "BRK-B after the Mac run" (textscan --full of the MD&A after-tax table,
-    onboard, survey ClassB / CommonClass, revenue facts of every vintage for 2016 and 2020),
-    pushed to companies/BRK-B/sources/; then the fails, tags, one-offs, owner EPS and KPIs
-    are built from them (decision 158).
-  - Run on Lue's Mac: `terminal run BRK-B`, `onboard BRK-B`, `survey BRK-B --match ClassB`,
-    `check BRK-B`. The class B EPS and share candidates in company.yaml are the expected tags,
-    not yet seen; blank eps_diluted or diluted_shares means the names need correcting (there
-    is no undimensioned fallback on purpose: that figure is per class A share, 1,500x).
-  - adjustments.yaml is empty: after-tax investment and derivative gains (losses) and FX on
-    non-USD notes, per quarter 2016Q1-2026Q3, from each 10-Q / 10-K MD&A table. Until then
-    owner EPS = GAAP EPS, which swings with the equity marks; the Framework tab is not usable.
-  - scenarios.yaml: base owner EPS $22.6 and FY2031 $28.5 are the write-up's (before the Q3
-    2026 10-Q); re-base to the trailing four quarters to 2026Q3 once the adjustments exist.
-    Entry $560.72 (Dec 11 close, a quote page): the consolidated case returns 2.3% at 22x
-    (4.9% at 25x), against the write-up's 4.7% at ~$498.
-  - Lue's choices: the look-through valuation (the write-up's primary method) is not in the
-    engine, which values one owner-EPS stream x a multiple; build it, or keep it in the
-    write-up with the engine as cross-check. Correlation group (BN overlap). Ticker shown as
-    BRK-B (Tiingo and SEC's form).
-  - Operations KPIs (segment after-tax earnings: underwriting, investment income, BNSF, BHE,
-    manufacturing/service/retailing; cash and T-bills; equity portfolio; buybacks; float; book
-    value per share) not built: they wait for `terminal survey BRK-B` and the MD&A wording.
-    Tripwires R1-R4 wait for those metrics. Since the write-up (market coverage, not inputs):
-    Buffett's death announced Dec 2, 2026; California suit against subsidiaries; buybacks
-    resumed in Q3 2026 (~$9.6B).
+- **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up;
+  filings read from Lue's Mac dump in companies/BRK-B/sources, decisions 158-159, 178-179):
+  1. **Rerun on Lue's Mac**: `terminal run BRK-B && terminal check BRK-B`, then
+     `onboard BRK-B` (expect 0 fails: history now starts 2017, FY2020 revenue kept as first
+     filed). eps_diluted and diluted_shares now read the Equivalent Class B member; if
+     either is still blank, `terminal survey BRK-B --match EquivalentClassB` and send the
+     concept lines (the member's prefix is the one thing not seen).
+  2. **Not yet in owner EPS**: FX gains (losses) on non-USD notes and after-tax acquisition
+     amortization (the write-up's two steps; $0.62 amortization is in the base as [L]);
+     `terminal textscan BRK-B --full "non-U.S. Dollar denominated debt"` and
+     `--full "amortization of"` print the MD&A wording. Also the annual-only goodwill
+     impairments (2018 $3.0B, 2019 $435M, 2021 $259M, 2022 $157M): no quarter is stated, so
+     they are not placed; Lue's call whether to place them in Q4.
+  3. **Operations charts still to add**: cash and Treasury Bills (`survey BRK-B --match
+     Treasury`), the equity portfolio (`--match EquitySecurities`) and float (10-K text).
+     Built: operating earnings by business, insurance, BNSF and BHE, gains vs operating vs
+     net, GAAP vs operating EPS per class B share, buybacks and book value per share.
+  4. **Lue's choices**: the look-through valuation (the write-up's primary method) is not
+     in the engine, which values one owner-EPS stream x a multiple; build it, or keep it in
+     the write-up with the engine as cross-check (suggestion: keep it in the write-up; the
+     engine's consolidated case is the cross-check the write-up prescribes). Correlation
+     group (suggestion: one group with BN, which the write-up calls the same thesis shape).
+     Ticker shown as BRK-B (Tiingo and SEC's form).
+  5. scenarios.yaml: base owner EPS $22.59 (decision 179), FY2031 $28.5 still the
+     write-up's [L]. Entry $560.72 (Dec 11 close; Tiingo matches): 2.3% at 22x, 4.9% at 25x.
+     Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
+     not inputs): Buffett's death announced Dec 2, 2026; California suit against
+     subsidiaries; buybacks resumed in Q3 2026 (~$9.6B).
 - **KKR** (added Dec 12, cloud, from Lue's Nov 30 Phases 1-4 write-up; first Mac run Dec 12:
   199 pass, 2 fail, 32 flag; both fails fixed at the source, decisions 166-167):
   1. **Rerun on Lue's Mac**: `terminal run KKR` and `check` (expect 0 fails; the 2022Q2 share

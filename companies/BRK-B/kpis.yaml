@@ -1,0 +1,89 @@
+# Operations charts for Berkshire Hathaway (class B). Fields as in docs/examples/kpis.yaml.
+#
+# Berkshire files no XBRL for its after-tax earnings by business, so the business lines are
+# manual: series, transcribed by script from the MD&A after-tax table of every 10-Q and 10-K,
+# 2017Q1-2026Q3 (manual_kpis.yaml, companies/BRK-B/sources/mdna-after-tax.txt; decision 178).
+# Per-share lines divide by the quarter's average equivalent class B shares as filed
+# (company.yaml diluted_shares, decision 159).
+#
+# Not built yet, each waiting on a survey on the Mac (05):
+# - Cash and Treasury Bills: Berkshire tags "Short-term investments in U.S. Treasury Bills"
+#   apart from cash; the concept name is to read with `terminal survey BRK-B --match Treasury`.
+# - The equity portfolio at fair value: `terminal survey BRK-B --match EquitySecurities`.
+# - Float: stated in the 10-K text only (`terminal textscan BRK-B --full "float"`).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: operating_earnings
+    title: Operating earnings by business
+    sub: "After-tax earnings of each business (bars, stacked) and operating earnings (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:uw_after_tax, name: Insurance underwriting, kind: bar, color: accent}
+      - {series: manual:inv_income_after_tax, name: Insurance investment income, kind: bar, color: teal}
+      - {series: manual:bnsf_after_tax, name: BNSF, kind: bar, color: orange}
+      - {series: manual:bhe_after_tax, name: BHE, kind: bar, color: green}
+      - {series: manual:msr_after_tax, name: Manufacturing, service and retailing, kind: bar, color: grey}
+      - {series: manual:other_ops_after_tax, name: Other, kind: bar, color: red}
+      - {series: manual:operating_earnings, name: Operating earnings, kind: line, color: grey, dash: dot}
+    explain:
+      text: "What the businesses earn after tax, without the swings of the stock portfolio. Manufacturing, service and retailing is the largest line ($4.0B in Q3 2026); insurance investment income rose from about $1.2B a quarter in 2021 to $2.6-4.1B a quarter since 2024; underwriting swings most and goes negative in heavy-loss quarters."
+      how: ["Berkshire's MD&A table of net earnings by business, after tax and after minority interests, from each 10-Q (quarter column) and 10-K (year less the nine months).", "Manufacturing, service and retailing includes Finance and financial products for 2017-2018 and Pilot for 2023-2024, which Berkshire later folded into it; Other includes Non-controlled businesses (2023-2024) and, in 2020 Q2, the $10.9B goodwill impairment.", "Operating earnings = net earnings less investment gains, the 2017 Tax Act gain and the 2025 Kraft Heinz / Occidental impairments."]
+  - id: insurance
+    title: Insurance
+    sub: "Underwriting and investment income, after tax."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:uw_after_tax, name: Underwriting, kind: bar, color: accent}
+      - {series: manual:inv_income_after_tax, name: Investment income, kind: bar, color: teal}
+    explain:
+      text: "Underwriting profit is what the float costs (a profit means it was free); investment income is what the float and insurance capital earn, mostly in Treasury Bills, so it follows short-term rates."
+      how: ["MD&A after-tax table, as for the chart above."]
+  - id: rail_energy
+    title: BNSF and BHE
+    sub: "After-tax earnings of the railroad and the energy business."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:bnsf_after_tax, name: BNSF, kind: line, color: orange}
+      - {series: manual:bhe_after_tax, name: BHE, kind: line, color: green}
+    explain:
+      text: "The two capital-heavy businesses. Since 2021 BNSF has earned $1.1-1.7B a quarter after tax and BHE $0.4-1.6B (usually highest in the third quarter)."
+      how: ["MD&A after-tax table, Berkshire's share (Railroad and Utilities and energy before 2023, renamed BNSF and BHE)."]
+  - id: earnings_bridge
+    title: Operating earnings and investment gains
+    sub: "Operating earnings and investment gains (bars) and net earnings (line), after tax."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: manual:operating_earnings, name: Operating earnings, kind: bar, color: accent}
+      - {series: manual:investment_gains_after_tax, name: Investment gains, kind: bar, color: orange}
+      - {series: manual:net_earnings, name: Net earnings, kind: line, color: grey}
+    explain:
+      text: "Since 2018 GAAP earnings carry the stock portfolio's mark every quarter, which dwarfs what the businesses earn. Owner EPS takes those gains out (adjustments.yaml)."
+      how: ["MD&A after-tax table: investment and derivative contract gains (losses) and net earnings attributable to Berkshire shareholders."]
+  - id: per_share
+    title: Earnings per class B share
+    sub: "GAAP EPS and operating EPS per average equivalent class B share."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: GAAP EPS, kind: bar, color: grey}
+      - {ratio: [manual:operating_earnings, core:diluted_shares], name: Operating EPS, kind: line, color: accent}
+    explain:
+      text: "Operating EPS is the base owner EPS starts from; per share it also shows what the buybacks did."
+      how: ["GAAP EPS: net earnings per average equivalent class B share as filed (XBRL, EquivalentClassBMember).", "Operating EPS = operating earnings ÷ average equivalent class B shares as filed."]
+  - id: capital
+    title: Buybacks and book value
+    sub: "Share repurchases (bars) and book value per class B share (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {prefix: "$", decimals: 0}
+    traces:
+      - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {ratio: [core:stockholders_equity, core:diluted_shares], name: Book value per class B share, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Cash spent on Berkshire's own shares each quarter, and book value per class B share."
+      how: ["Buybacks: payments for repurchase of common stock (cash flow statement, XBRL).", "Book value per class B share = shareholders' equity ÷ the quarter's average equivalent class B shares (an average, so it reads slightly high after heavy buybacks)."]
+
+glossary: {}

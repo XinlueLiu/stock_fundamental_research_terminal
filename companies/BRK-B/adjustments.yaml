@@ -1,20 +1,541 @@
 # One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: amount is the item's effect on net income (positive = raised it).
 #
-# PENDING (05): none entered yet, because SEC could not be reached when this file was made and
-# no number is entered unread. Until they are in, the clean view and owner EPS equal GAAP
-# EPS, which for Berkshire swings by tens of dollars a share with the equity portfolio's
-# marks; do not read the Framework tab for BRK-B before this file is filled.
+# Owner EPS for BRK-B starts from Berkshire's own operating earnings (decision 178): net
+# earnings attributable to Berkshire shareholders less the lines its MD&A after-tax table
+# shows apart from the businesses. Transcribed by script from companies/BRK-B/sources/
+# mdna-after-tax.txt (every 10-Q and 10-K, 2017Q1-2026Q3); tests/test_brkb.py checks each
+# amount against that file and that net earnings less these items equals operating earnings
+# in manual_kpis.yaml.
+# - Investment and derivative contract gains (losses), every quarter. Before 2018 realized
+#   gains only; from 2018 (ASU 2016-01) the equity portfolio's marks too, so they swing by tens
+#   of billions a quarter.
+# - The 2017 Tax Act gain (2017Q4, $29,106M) and the Kraft Heinz / Occidental impairments
+#   (2025Q2 $3,760M; 2025Q4 $4,495M, the year less the nine months).
+# - The 2020Q2 goodwill and intangible impairment, $10.9B, inside Other (the table's footnote).
 #
-# To enter, one item per quarter 2016Q1-2026Q3, after-tax amounts as Berkshire states them
-# (decision 91, `amount_after_tax_musd`, no tax rate assumed):
-# - investment and derivative contract gains (losses): the MD&A table "Net earnings
-#   attributable to Berkshire Hathaway shareholders" in each 10-Q / 10-K (operating earnings
-#   = net earnings less this line). Before 2018 (ASU 2016-01) the line holds realized gains
-#   only and is small; from 2018 it includes unrealized marks.
-# - foreign currency exchange gains (losses) on non-U.S. Dollar senior notes, after tax, as
-#   the MD&A states them (the write-up takes them out of owner EPS too).
-# - one-offs the write-up names: the 2025 OXY writedown sits inside investment gains (check),
-#   and any goodwill or PacifiCorp wildfire charge Berkshire states separately.
-# Check: net earnings less the items should tie to Berkshire's own operating earnings for each
-# quarter.
-[]
+# After tax as printed; Berkshire's table gives no pre-tax figure, so amount_pretax_musd is 0
+# and the items sit in net income only (as the AXON Tax Act line).
+#
+# Not in yet (05):
+# - Goodwill and intangible impairments the 10-Ks state only for the year (Other footnote):
+#   $3.0B in 2018 (incl. Berkshire's share of Kraft Heinz's charges), $435M in 2019, $259M in
+#   2021, $157M in 2022. The quarter is not stated in the table, so none is placed.
+# - Foreign-currency gains (losses) on non-USD notes and after-tax acquisition amortization
+#   (the write-up's two owner-EPS steps): in the MD&A text, not this table; textscan next.
+
+- id: brkb-2017q1-gains
+  period: 2017Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 504
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-17-160889, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2017q2-gains
+  period: 2017Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 143
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-17-248832, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2017q3-gains
+  period: 2017Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 623
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-17-332829, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2017q4-gains
+  period: 2017Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 107
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001193125-18-057033 less nine months from 10-Q 0001193125-17-332829, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2017q4-tax-act
+  period: 2017Q4
+  item: "Tax Cuts and Jobs Act of 2017"
+  label: Tax Act gain
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 29106
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001193125-18-057033 less nine months from 10-Q 0001193125-17-332829, MD&A after-tax earnings table; the deferred-tax remeasurement gain, a line of its own in the table"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2018q1-gains
+  period: 2018Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -6426
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-18-153460, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2018q2-gains
+  period: 2018Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5118
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-18-238892, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2018q3-gains
+  period: 2018Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 11660
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-18-317734, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2018q4-gains
+  period: 2018Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -28089
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001193125-19-048926 less nine months from 10-Q 0001193125-18-317734, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2019q1-gains
+  period: 2019Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 16106
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-19-137433, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2019q2-gains
+  period: 2019Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 7934
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-19-028491, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2019q3-gains
+  period: 2019Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 8666
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950123-19-009995, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2019q4-gains
+  period: 2019Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 24739
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001564590-20-005874 less nine months from 10-Q 0000950123-19-009995, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2020q1-gains
+  period: 2020Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -55617
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-20-020599, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q2-gains
+  period: 2020Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 31645
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-20-038544, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q2-impairment
+  period: 2020Q2
+  item: "Goodwill and indefinite-lived asset impairment charges (in Other)"
+  label: 2020 goodwill impairment
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10900
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-20-038544, footnote to Other in the MD&A after-tax table: 'Includes goodwill and indefinite-lived asset impairment charges of $10.9 billion' (printed in $ billions to one decimal; the Q3 10-Q: '$11.0 billion in the first nine months of 2020, substantially all of which was recorded in the second quarter')"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q3-gains
+  period: 2020Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 24737
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-20-052144, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2020q4-gains
+  period: 2020Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 30826
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001564590-21-009611 less nine months from 10-Q 0001564590-20-052144, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2021q1-gains
+  period: 2021Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 4693
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-21-022703, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2021q2-gains
+  period: 2021Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21408
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-21-042312, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2021q3-gains
+  period: 2021Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3878
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-21-055032, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2021q4-gains
+  period: 2021Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 32361
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001564590-22-007322 less nine months from 10-Q 0001564590-21-055032, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2022q1-gains
+  period: 2022Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1580
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-22-016907, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2022q2-gains
+  period: 2022Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -53038
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001564590-22-028282, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2022q3-gains
+  period: 2022Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10449
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-22-022287, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2022q4-gains
+  period: 2022Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 11455
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0000950170-23-004451 less nine months from 10-Q 0000950170-22-022287, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2023q1-gains
+  period: 2023Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 27439
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-23-018438, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2023q2-gains
+  period: 2023Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 25869
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-23-038705, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2023q3-gains
+  period: 2023Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -23528
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-23-058993, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2023q4-gains
+  period: 2023Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 29093
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0000950170-24-019719 less nine months from 10-Q 0000950170-23-058993, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2024q1-gains
+  period: 2024Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 1480
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-24-053185, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2024q2-gains
+  period: 2024Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 18750
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-24-090305, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2024q3-gains
+  period: 2024Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 16161
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-24-120241, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2024q4-gains
+  period: 2024Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 5167
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0000950170-25-025210 less nine months from 10-Q 0000950170-24-120241, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2025q1-gains
+  period: 2025Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -5038
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-25-063112, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q2-gains
+  period: 2025Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 4970
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-25-101578, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q2-otti
+  period: 2025Q2
+  item: "Other-than-temporary impairment of investment in Kraft Heinz"
+  label: Kraft Heinz / Occidental impairment
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -3760
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0000950170-25-101578, MD&A after-tax earnings table (quarter column); after tax as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q3-gains
+  period: 2025Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 17311
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-25-261548, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2025q4-gains
+  period: 2025Q4
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 13494
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001193125-26-083899 less nine months from 10-Q 0001193125-25-261548, MD&A after-tax earnings table; after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2025q4-otti
+  period: 2025Q4
+  item: "Other-than-temporary impairment of investments in Kraft Heinz and Occidental"
+  label: Kraft Heinz / Occidental impairment
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -4495
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire FY from 10-K 0001193125-26-083899 less nine months from 10-Q 0001193125-25-261548, MD&A after-tax earnings table; after tax as printed; 2025Q4 = FY2025 $(8,255)M less the nine months' $(3,760)M"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: brkb-2026q1-gains
+  period: 2026Q1
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1240
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-26-202243, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2026q2-gains
+  period: 2026Q2
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 12684
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-26-341032, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: brkb-2026q3-gains
+  period: 2026Q3
+  item: "Investment and derivative contract gains (losses), after tax"
+  label: Investment gains
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 9407
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Berkshire 10-Q 0001193125-26-452412, MD&A after-tax earnings table (quarter column); after tax as printed (pre-tax not in this table, unused: net income only)"
+  decided: 2026-12-12
+  tags: [filed]

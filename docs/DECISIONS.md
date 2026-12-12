@@ -1580,3 +1580,45 @@ Each entry: the decision, why, and what would change it.
     a tenth of the value, and the earlier value not already that coarse), with "same figure
     rounded to ..." in its detail. Every other change is still flagged. How many of MLM's 222
     are precision-only is not known here (no SEC access in the cloud); the Mac rerun shows it.
+159. **BRK-B: history from 2017, FY2020 revenue as first filed, class B shares from the
+    Equivalent Class B member** (Claude, Dec 12 2026, from Lue's Mac sources in
+    companies/BRK-B/sources; for Lue's review). Both quarter_sum revenue fails were vintages,
+    not tags (revenue-2016-2020.csv): (1) the FY2018 10-K re-presented FY2016 revenues
+    without investment gains ($215,114M, filed 2019-02-25, against $223,604M in the FY2016
+    and FY2017 10-Ks), and Berkshire never re-filed the 2016 quarters, which add to
+    $223,604M. history_start 2017 / coverage_start 2017Q1 (the MSFT decision-88 pattern),
+    which also matches the one-offs (decision 178), whose first MD&A table is the 2017Q1
+    10-Q. (2) The FY2022 10-K re-filed FY2020 revenues at $245,579M, $69M above the $245,510M
+    the 2020 quarters add to and the FY2020 and FY2021 10-Ks show; a `first_filed`
+    exclusion keeps $245,510M (decision 136 pattern). The $69M is not explained; it is under
+    0.03% of the year. The class B EPS and share overrides now name
+    StatementClassOfStockAxis=EquivalentClassBMember (survey: EPS 61 periods, shares 59,
+    2015-12-31..2026-09-30, latest $26.92 and 2,150,404,500), the member Berkshire uses for
+    "per average equivalent Class B share". The survey prints members without prefix, so the
+    brka: and us-gaap: spellings are both candidates. CommonClassBMember was wrong: EPS stops
+    at FY2016 and its shares are the B shares issued, not the whole company in B units.
+178. **BRK-B owner EPS = Berkshire's operating earnings; business lines from the MD&A table**
+    (Claude, Dec 12 2026; for Lue's review). Berkshire's MD&A opens each 10-Q and 10-K with
+    net earnings by business "after deducting income taxes". The 40 tables in
+    sources/mdna-after-tax.txt (2016 10-K to Q3 2026 10-Q) were transcribed by script; every
+    column's rows add exactly to its printed net earnings (no tolerance), and
+    tests/test_brkb.py re-reads the file and checks each value in manual_kpis.yaml and
+    adjustments.yaml. Quarters are as first filed: 10-Q quarter columns, Q4 = the 10-K year
+    less the Q3 10-Q nine months; each 10-Q's six- and nine-month columns equal its own
+    quarters, so no recast falls inside a year. adjustments.yaml takes out, after tax and from
+    net income only (amount_pretax_musd 0, the AXON Tax Act precedent): investment and
+    derivative gains every quarter 2017Q1-2026Q3; the 2017 Tax Act gain ($29,106M, 2017Q4);
+    the Kraft Heinz / Occidental impairments (2025Q2 $3,760M, 2025Q4 $4,495M); and the
+    2020Q2 goodwill impairment, $10.9B from the table's footnote (printed to one decimal).
+    The same lines less the 2020Q2 charge are Berkshire's own operating earnings (FY2025
+    $44,486M / ~2,157M shares = $20.62, the write-up's figure). Not placed: the annual-only
+    impairments of 2018, 2019, 2021 and 2022 (no quarter is stated), FX on non-USD notes and
+    acquisition amortization (MD&A text, next textscan). The business lines (manual_kpis)
+    fold Finance (2017-2018) and Pilot (2023-2024) into manufacturing, service and retailing
+    and Non-controlled businesses into Other, as Berkshire later presented them.
+179. **BRK-B owner EPS base re-based to the filings: $22.59** (Claude, Dec 12 2026). Trailing
+    operating earnings 2025Q4-2026Q3 $47,234M over Q3 2026's 2,150,404,500 class B
+    equivalent shares = $21.97, plus the write-up's after-tax amortization $0.62 [L]. The
+    write-up's FX step (-$0.27 for FY2026E) is left out until FX is read from the 10-Qs.
+    The base moves from $22.6 to $22.59, so the IRRs are unchanged at $560.72 (2.3% at 22x,
+    4.9% at 25x); the FY2031 $28.5 stays the write-up's [L].
