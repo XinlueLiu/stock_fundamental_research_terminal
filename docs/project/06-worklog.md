@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: GOOGL deploy checks (`v0.6`, main fast-forwarded)
+
+- Asked (Lue, "how to fix them?", the nightly deploy's 7 GOOGL fails, run 48943356979).
+- Found and fixed: (1) decumulation Q3 2025 revenue and cost of revenue, $1M rounding
+  (year-to-date figures in whole millions): `rounding_tolerances` $1.5M. (2) quarter_sum
+  2015FY capex, fcf, fcf_ex_sbc, $23M: Q1-Q2 2015 filed only before the Q3 2016 10-Q's
+  reclassification: a $25M tolerance for 2015FY alone (new `periods` key). (3) eps_rebuild
+  and owner_eps_rebuild Q3 2026, $2.12 vs $2.14: preferred dividends come before common;
+  the rebuild now divides net income to common where filed (decision 113). Base owner EPS
+  $10.82. Tests: tests/test_phase3.py.
+- Left: Q4 2026 has no filed to-common figure (decision 113); recheck after the FY2026 10-K.
+
 ## 2026-12-12: AAPL dividends quarter_sum, nightly deploy (`v0.6`, `main`)
 
 - Asked (Lue, after the nightly from `main` failed twice on Dec 12): fix the two AAPL

@@ -896,3 +896,18 @@ Each entry: the decision, why, and what would change it.
     it; the quarter then comes from the re-filed YTD values. Where no re-filed figure exists
     for a quarter (AAPL FY2016 Q1-Q2) the next derived quarter carries the change. Not a
     company-wide `bases` restatement (decision 99), which would move every metric.
+
+113. **Diluted EPS is rebuilt from net income to common stockholders where it is filed**
+    (Lue, Dec 12 2026: "how to fix them?", on the deploy's failing GOOGL checks). Alphabet's
+    convertible preferred (from Q2 2026) takes its dividends before common: Q3 2026 diluted
+    EPS $2.12 is $26,170M (NetIncomeLossAvailableToCommonStockholdersDiluted) / 12,368M
+    shares, not net income $26,468M / shares ($2.14). `eps_rebuild` and `owner_eps_rebuild`
+    use the filed to-common figure for the exact period where there is one and net income
+    otherwise; owner EPS subtracts the same claim. The figure is not additive (Alphabet's
+    nine months use the if-converted method and equal net income), so it is read per period,
+    not built as a quarterly metric. Limit: a fourth quarter has no filed figure, so if the
+    preferred dividends continue, Q4 2026 rebuilds from net income and may fail after the
+    FY2026 10-K. GOOGL base owner EPS moves from $10.85 to $10.82. A company.yaml
+    `rounding_tolerances` entry may now name `periods`, to excuse a one-off gap in old
+    filings without loosening the rest (GOOGL 2015 capex, $23M: the Q3 2016 10-Q restated
+    nine months and the year but Q1-Q2 2015 were never refiled).

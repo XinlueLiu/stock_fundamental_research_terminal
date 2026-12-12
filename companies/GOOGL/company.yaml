@@ -30,6 +30,34 @@ concept_overrides:
   # list does not hold (read in the Q3 2026 10-Q's XBRL, Dec 11).
   dividends: ["PaymentsOfOrdinaryDividends"]
 
+# Gaps the nightly check found (run 48943356979, 2026-12-12), each checked in the filed XBRL.
+rounding_tolerances:
+  # Alphabet files in whole millions and rounds each statement on its own: Q3 2025 revenue
+  # from year to date is $289,007M - $186,662M = $102,345M against $102,346M tagged; cost of
+  # revenue $116,768M - $75,400M = $41,368M against $41,369M.
+  revenue:
+    usd: 1500000
+    reason: "filed in whole millions, each period rounded on its own (Q3 2025: $1M)"
+  cost_of_revenue:
+    usd: 1500000
+    reason: "filed in whole millions, each period rounded on its own (Q3 2025: $1M)"
+  # 2015 capex: the Q3 2016 10-Q (0001652044-16-000038) reclassified 2015 capex up ($7,815M to
+  # $7,848M for nine months; the FY2016 10-K moved the year from $9,915M to $9,950M), but
+  # Q1 and Q2 2015 were filed only before it ($2,927M, $2,515M) and never again, so the four
+  # quarters add to $9,927M, $23M under the restated year. FCF carries the same $23M.
+  capex:
+    usd: 25000000
+    periods: ["2015FY"]
+    reason: "Q1-Q2 2015 never restated for the Q3 2016 reclassification ($23M of $9,950M)"
+  fcf:
+    usd: 25000000
+    periods: ["2015FY"]
+    reason: "capex: Q1-Q2 2015 never restated for the Q3 2016 reclassification ($23M)"
+  fcf_ex_sbc:
+    usd: 25000000
+    periods: ["2015FY"]
+    reason: "capex: Q1-Q2 2015 never restated for the Q3 2016 reclassification ($23M)"
+
 fact_exclusions: []
 
 # Optional: accounting-basis breaks (a disposal restated as continuing operations, a

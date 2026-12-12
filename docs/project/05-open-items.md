@@ -134,8 +134,10 @@ Lue reopens them:
     each scenario.
   - Consensus path 2031 EPS $25.57 is carried forward from the report's rule ($14.89, $18.20,
     then +12%): confirm $18.20 is 2028.
-  - Entry $268.85 is the Dec 11 close as Qualtrim showed it; check it against the Tiingo close
-    after `terminal run GOOGL`.
+  - Entry $268.85 matches the Tiingo close in the Dec 12 nightly run.
+  - Nightly checks (Dec 12): the 7 fails are fixed (rounding, 2015 capex, EPS after preferred
+    dividends, decision 113). Recheck Q4 2026 EPS after the FY2026 10-K: no filed to-common
+    figure for a fourth quarter, so it rebuilds from net income.
   - Tax on the equity marks: 21% is the report's assumption (decision 106).
   - Operations charts: the ten Lue approved on Dec 11 are in kpis.yaml (member names read
     from every 10-Q / 10-K since 2019, text patterns run on every 10-Q since 2021). Confirm

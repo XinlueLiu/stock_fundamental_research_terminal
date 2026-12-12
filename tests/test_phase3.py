@@ -220,3 +220,62 @@ def test_decide_appends_to_yaml(tmp_path, monkeypatch):
     assert res.exit_code == 0, res.output
     assert "Trend tripwire A (revenue YoY): met" in res.output
     assert "2026-11-22 doubt mode" in res.output
+
+
+def test_eps_rebuilds_divide_what_is_left_for_common_stockholders(tmp_path):
+    """GOOGL Q3 2026 (decision 113): preferred dividends of $298M come before common, so
+    diluted EPS $2.12 is $26,170M / 12,368M shares, not net income $26,468M / shares ($2.14).
+    A quarter with no filed figure for common stockholders keeps net income."""
+    from terminal.checks import framework_checks, rules
+    from terminal.store import connect
+
+    conn = connect(tmp_path / "t.db")
+    q = [("2026Q3", "2026-07-01", "2026-09-30"), ("2026Q4", "2026-10-01", "2026-12-31")]
+    for fp, s, e in q:
+        conn.execute(
+            'INSERT INTO periods (ticker, fiscal_period, period_type, start, "end") '
+            "VALUES ('G', ?, 'Q', ?, ?)",
+            (fp, s, e),
+        )
+    vals = {  # metric -> (Q3, Q4, status, refs)
+        "eps_diluted": (2.12, 2.00, "filed", "[]"),
+        "net_income": (26468e6, 24736e6, "filed", "[]"),
+        "diluted_shares": (12368e6, 12368e6, "filed", "[]"),
+        "owner_net_income": (26468e6 + 6844.56e6, 24736e6, "derived", '["adj:x"]'),
+        "owner_eps": (2.12 + 6844.56e6 / 12368e6, 2.00, "derived", '["adj:x"]'),
+    }
+    for m, (v3, v4, st, refs) in vals.items():
+        for (fp, s, e), v in zip(q, (v3, v4), strict=True):
+            conn.execute(
+                "INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start, "
+                '"end", value, unit, status, input_refs) VALUES '
+                "('G', ?, 'reported', 'Q', ?, ?, ?, ?, 'USD', ?, ?)",
+                (m, fp, s, e, v, st, refs),
+            )
+    conn.execute(
+        "INSERT INTO facts (ticker, taxonomy, concept, unit, start, \"end\", value, form, "
+        "accession, filed, is_original, is_latest) VALUES ('G', 'us-gaap', ?, 'USD', "
+        "'2026-07-01', '2026-09-30', 26170e6, '10-Q', 'a', '2026-10-30', 1, 1)",
+        (rules.EPS_NUMERATOR,),
+    )
+    conn.commit()
+    eps = {r.period: r for r in rules.eps_rebuild(conn, "G")}
+    assert eps["2026Q3"].status == "pass" and round(eps["2026Q3"].actual, 4) == 2.1159
+    assert "to common" in eps["2026Q3"].detail
+    assert eps["2026Q4"].status == "pass" and "to common" not in eps["2026Q4"].detail
+    owner = {r.period: r.status for r in framework_checks.owner_eps_rebuild(conn, "G")}
+    assert owner == {"2026Q3": "pass", "2026Q4": "pass"}
+    # without the filed figure, Q3 rebuilds from net income and is off by $0.02
+    conn.execute("DELETE FROM facts")
+    assert {r.period: r.status for r in rules.eps_rebuild(conn, "G")}["2026Q3"] == "fail"
+
+
+def test_tolerance_limited_to_periods_holds_only_there():
+    """GOOGL capex: a $25M tolerance for 2015FY only (Q1-Q2 2015 never restated)."""
+    from terminal.checks.rules import _tolerance
+
+    r = {"capex": {"usd": 25e6, "periods": ["2015FY"], "reason": "x"}, "revenue": {"usd": 1.5e6}}
+    assert _tolerance(r, "capex", "2015FY")["usd"] == 25e6
+    assert _tolerance(r, "capex", "2016FY") is None
+    assert _tolerance(r, "revenue", "2025Q3")["usd"] == 1.5e6
+    assert _tolerance(r, "fcf", "2015FY") is None

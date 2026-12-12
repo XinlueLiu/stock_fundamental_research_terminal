@@ -28,7 +28,7 @@ treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.0
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5
 base:
-  owner_eps: 10.85            # [derived] TTM owner EPS to 2026Q3: GAAP net income less the equity-security gain (loss) at 21%, over diluted shares ($2.671 + $2.730 + $2.759 + $2.693)
+  owner_eps: 10.82            # [derived] TTM owner EPS to 2026Q3: GAAP net income to common stockholders less the equity-security gain (loss) at 21%, over diluted shares ($2.671 + $2.730 + $2.752 + $2.669; preferred dividends $86M in Q2 and $298M in Q3 2026 come out, decision 113)
   source: "[derived] four quarters to 2026Q3 from the 10-Qs / 10-K (net income, EquitySecuritiesFvNiGainLoss, diluted shares; Q4 2025 shares from net income / EPS). The report: $10.83, the sum of the rounded quarters."
 rules:
   exit_multiples: [18, 20, 22, 24.5]   # the report's grid (18x: the re-rating test and the video-risk case)

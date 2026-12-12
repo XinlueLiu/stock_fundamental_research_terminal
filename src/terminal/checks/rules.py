@@ -47,6 +47,15 @@ def _q(conn, ticker, view="reported", ptype=None):
     return {(r["fiscal_period"], r["metric"]): r for r in conn.execute(sql, args)}
 
 
+def _tolerance(rounding: dict[str, dict], metric: str, period: str) -> dict | None:
+    """A metric's company.yaml tolerance, if it covers `period`: one with `periods` (e.g.
+    ["2015FY"]) holds only there, so a one-off gap in old filings doesn't loosen the rest."""
+    r = rounding.get(metric)
+    if r and r.get("periods") and period not in r["periods"]:
+        return None
+    return r
+
+
 def quarter_sum(
     conn: sqlite3.Connection, ticker: str, rounding: dict[str, dict] | None = None
 ) -> list[CheckResult]:
@@ -98,7 +107,7 @@ def quarter_sum(
                 )
                 continue
             s = sum(q["value"] for q in qs)
-            r = rounding.get(m)
+            r = _tolerance(rounding, m, fy)
             tol = r["usd"] if r else USD_1M
             ok = abs(s - total["value"]) <= tol
             why = f"tolerance ${tol / 1e6:,.0f}M: {r['reason']}" if r else "tolerance $1M"
@@ -188,7 +197,7 @@ def decumulation(
     for (fp, m), r in sorted(_q(conn, ticker, ptype="Q").items()):
         if r["alt_value"] is None or r["value"] is None:
             continue
-        rt = rounding.get(m)  # a figure the company files rounded (company.yaml)
+        rt = _tolerance(rounding, m, fp)  # a figure the company files rounded (company.yaml)
         ok = abs(r["alt_value"] - r["value"]) < (rt["usd"] if rt else 0.5)  # else exact, in dollars
         detail = "YTD-derived quarter vs tagged 3-month value, " + (
             f"tolerance ${rt['usd'] / 1e6:,.0f}M: {rt['reason']}" if rt else "exact"
@@ -263,8 +272,28 @@ def company_reported(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]
     return out
 
 
+# Diluted EPS divides what is left for common stockholders, not net income, when preferred
+# dividends (or another claim) come first: Alphabet's 2026 convertible preferred, Q3 2026
+# $26,170M against net income $26,468M (decision 113). The filed figure for the exact period
+# is used where there is one; a quarter with none (a fourth quarter) keeps net income.
+EPS_NUMERATOR = "NetIncomeLossAvailableToCommonStockholdersDiluted"
+
+
+def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
+    """(start, end) -> net income available to common stockholders, diluted, as filed."""
+    return {
+        (r["start"], r["end"]): r["value"]
+        for r in conn.execute(
+            """SELECT start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+               AND concept=? AND start IS NOT NULL""",
+            (ticker, EPS_NUMERATOR),
+        )
+    }
+
+
 def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
     rows = _q(conn, ticker)
+    nums = eps_numerators(conn, ticker)
     out = []
     for (fp, m), r in sorted(rows.items()):
         # a filed EPS, or one translated from a filed EPS (a 20-F filer, decision 109)
@@ -274,8 +303,10 @@ def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
         ni, sh = rows.get((fp, "net_income")), rows.get((fp, "diluted_shares"))
         if not ni or not sh or ni["value"] is None or not sh["value"]:
             continue
-        rebuilt = ni["value"] / sh["value"]
+        num = nums.get((r["start"], r["end"]))
+        rebuilt = (ni["value"] if num is None else num) / sh["value"]
         ok = abs(rebuilt - r["value"]) <= EPS_TOL
+        what = "net income" if num is None else "net income to common stockholders (filed)"
         out.append(
             CheckResult(
                 "eps_rebuild",
@@ -284,7 +315,7 @@ def eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
                 r["value"],
                 rebuilt,
                 "pass" if ok else "fail",
-                "net income / diluted shares vs reported diluted EPS, $0.01",
+                f"{what} / diluted shares vs reported diluted EPS, $0.01",
             )
         )
     return out

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from terminal.checks.rules import EPS_TOL, CheckResult
+from terminal.checks.rules import EPS_TOL, CheckResult, eps_numerators
 from terminal.company import Company
 from terminal.metrics import framework as fw
 from terminal.metrics.series import Store
@@ -18,6 +18,8 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
     store = Store(conn, ticker)
     oni = {p.fiscal_period: p for p in store.series("owner_net_income")}
     sh = {p.fiscal_period: p.value for p in store.series("diluted_shares")}
+    ni = {p.fiscal_period: p.value for p in store.series("net_income")}
+    nums = eps_numerators(conn, ticker)  # preferred claims come first, as in eps_rebuild
     out = []
     for p in store.series("owner_eps"):
         if p.value is None or not any(r.startswith("adj:") for r in p.refs):
@@ -25,7 +27,9 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
         n, s = oni.get(p.fiscal_period), sh.get(p.fiscal_period)
         if n is None or n.value is None or not s:
             continue
-        rebuilt = n.value / s
+        num = nums.get((p.start.isoformat(), p.end.isoformat()))
+        claim = ni[p.fiscal_period] - num if num is not None and ni.get(p.fiscal_period) else 0.0
+        rebuilt = (n.value - claim) / s
         ok = abs(rebuilt - p.value) <= EPS_TOL
         out.append(
             CheckResult(

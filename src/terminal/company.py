@@ -134,8 +134,9 @@ class CompanyConfig(BaseModel):
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
     fact_exclusions: list[FactExclusion] = Field(default_factory=list)
     bases: Bases | None = None  # restatements / acquisitions; see docs/DECISIONS.md 99
-    # metric -> {usd, reason}: the quarter_sum tolerance for a figure the company files
-    # rounded (the reason quotes the filing)
+    # metric -> {usd, reason, periods?}: the quarter_sum and decumulation tolerance for a
+    # figure the company files rounded (the reason quotes the filing); `periods`, when given,
+    # limits it to those fiscal periods (e.g. ["2015FY"], for a one-off gap in old filings)
     rounding_tolerances: dict[str, dict] = Field(default_factory=dict)
     # metric -> reason: its candidate concepts tag one statement line (the 10-K one tag, the
     # 10-Qs another), so a quarter may be a YTD difference across them (decision 102). Never
