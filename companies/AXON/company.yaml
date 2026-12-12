@@ -1,0 +1,66 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC filings (CIK 0001069183: Axon Enterprise, Inc., formerly TASER International,
+# fiscal year end 12-31, Nasdaq), read in the cloud session where `terminal add` cannot reach
+# SEC; edit by hand. `terminal add AXON` leaves this file as it is (it never overwrites).
+ticker: AXON
+name: Axon Enterprise, Inc.
+cik: "0001069183"
+fiscal_year_end: "12-31"   # [filed] calendar year
+currency: USD
+taxonomy: us-gaap
+tier: 3                    # [L] Lue, AXON Phases 1-4 + 3.5, Nov 9 2026: "Tier 2 on the franchise; Tier 3 on the financial profile ... Size it by the stricter of the two" (05)
+correlation_group: "public-safety / government tech"   # [L] same report: a new group, no overlap with the others
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# No stock split since 2016 (the last TASER splits were in 2003-2004). To confirm with the
+# price check after `terminal run AXON`.
+splits: []
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard AXON`, shows what each metric used).
+# intangible_amortization: Axon's cash-flow statement tags one "depreciation and
+# amortization" line; the releases' acquired-intangible amortization ($13.4M in 2026Q3) sits
+# in the intangible-assets note. Which concept the default finds is to confirm with
+# `terminal onboard AXON` (05).
+concept_overrides: {}
+
+fact_exclusions: []
+
+# Axon restated 2023 and Q1 2024 in 2025 (Q3 2023 GAAP net income $59.4M as first released,
+# $61.3M in the Q3 2024 release; Q1 2024 $133.2M -> $133.4M). Whether the filings carry the
+# restated quarters as new facts, and whether a basis needs declaring, is to confirm with
+# `terminal onboard AXON` (05).
+bases: {}
+
+# Axon files every dollar figure in thousands (decimals -3: Q3 2026 10-Q revenue $908,554
+# thousand [filed]), so a year-to-date difference or four quarters against the year can miss
+# by a thousand dollars or two (decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 1000
+    reason: "filed in thousands (decimals -3): Q3 2026 10-Q 0001628280-26-071242 revenue $908,554 thousand [filed]"
+
+# The rate Axon applies to its non-GAAP adjustments, implied by its releases: the year's
+# "income tax effects" line over the year's pre-tax adjustments (stock pay, from 2026
+# amortization, and the one-offs), from each year's twelve-month column. A quarter's own
+# implied rate swings (Q1 2026: 1%; Q2: 25%) with discrete effects; the year's does not.
+# Axon's non-GAAP effective rate is far lower (~12% in 2025) because windfall tax benefits on
+# vesting stock stay in GAAP tax. Used for after-tax amortization (decision 100) and the
+# after-tax one-offs (decision 148). 2016 has no non-GAAP release: the engine's default.
+non_gaap_tax_rates:
+  2017: {rate: 0.3764, source: "[derived] 8-K Ex. 99.1 0001069183-19-000019 (FY2017 column of the Q4 2018 release): income tax effects $6.4M / pre-tax adjustments $17.0M (before the Tax Act; the charge itself is a one-off)"}
+  2018: {rate: 0.2479, source: "[derived] 8-K Ex. 99.1 0001069183-19-000019 (Q4 2018 release, twelve months): income tax effects $6.4M / pre-tax adjustments $25.7M"}
+  2019: {rate: 0.2467, source: "[derived] 8-K Ex. 99.1 0001558370-21-001811 (FY2019 column of the Q4 2020 release): income tax effects $20.1M / pre-tax adjustments $81.3M"}
+  2020: {rate: 0.2483, source: "[derived] 8-K Ex. 99.1 0001558370-21-001811 (Q4 2020 release, twelve months): income tax effects $38.2M / pre-tax adjustments $153.7M"}
+  2021: {rate: 0.2490, source: "[derived] 8-K Ex. 99.1 0001558370-22-001951 (Q4 2021 release, twelve months): income tax effects $75.3M / pre-tax adjustments $302.3M"}
+  2022: {rate: 0.2506, source: "[derived] 8-K Ex. 99.1 0001069183-24-000003 (FY2022 column of the Q4 2023 release): income tax effects $3.9M / pre-tax adjustments $15.7M"}
+  2023: {rate: 0.2503, source: "[derived] 8-K Ex. 99.1 0001069183-24-000003 (Q4 2023 release, twelve months): income tax effects $46.0M / pre-tax adjustments $183.8M"}
+  2024: {rate: 0.2542, source: "[derived] 8-K Ex. 99.1 0001069183-25-000015 (Q4 2024 release, twelve months): income tax effects $30.4M / pre-tax adjustments $119.7M"}
+  2025: {rate: 0.2444, source: "[derived] 8-K Ex. 99.1 0001628280-26-011106 (Q4 2025 release, twelve months): income tax effects $142.1M / pre-tax adjustments $581.4M"}
+  2026: {rate: 0.2849, source: "[derived] 8-K Ex. 99.1 0001628280-26-071086 (Q3 2026 release, nine months): income tax effects $70.2M / pre-tax adjustments $246.4M (nine months; replace with the full year after the Q4 release)"}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

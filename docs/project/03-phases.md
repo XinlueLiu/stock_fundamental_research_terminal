@@ -381,3 +381,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   FY2031 cases at 18x from the Dec 11 close $155.65 (base FY2026 owner EPS $7.73, weights
   left for Lue, decision 143), five Operations charts (QCT end markets, segment margins,
   licensing, buybacks and dividends, stock pay per share). Not run yet (05).
+- **AXON (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code: company.yaml (tier 3,
+  from 2016, non-GAAP tax rates by year), 130 one-offs 2017Q4-2026Q3 from every release
+  reconciliation (decision 148; each quarter ties to the thousand), the write-up's three
+  FY2031 paths at 22x from the Dec 11 close $394.08 (base FY2026 owner EPS $1.60, decision
+  149), ten Operations charts (product lines, growth, adjusted gross margin by segment,
+  ARR and net revenue retention, RPO and future contracted bookings, contract assets
+  against revenue, stock pay, shares, cash flow, EPS). Not run yet (05).

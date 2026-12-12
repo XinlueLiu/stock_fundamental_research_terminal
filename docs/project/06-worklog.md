@@ -3,6 +3,27 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: AXON added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the AXON Phases 1-4 + 3.5 full
+  redo (Nov 9, 2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/AXON/` (company, adjustments, scenarios, thesis, kpis, manual_kpis,
+  decisions, estimates). 130 one-offs from every release reconciliation 2017Q4-2026Q3,
+  taxed at each year's non-GAAP rate (decision 148); the write-up's FY2031 paths (bear
+  $7.41 / base $14.50 / bull $19.27, 20/55/25) at 22x from the Dec 11 close $394.08, base
+  FY2026 owner EPS $1.60, $23 a share of investments (decision 149); ten Operations
+  charts; ARR, net revenue retention and future contracted bookings 2024Q1-2026Q3 by hand.
+  tests/test_axon.py rebuilds every release, the yearly owner net income and the product
+  members.
+- Checked: every quarterly reconciliation ties, and quarters sum to the years 2018-2026;
+  Q3 2026 against the 10-Q and release (revenue $908.6M by line, adjusted gross margin
+  59.2%, 9M non-GAAP net income $432.0M and EPS $5.21, ARR $1.75B, NRR 126%, bookings
+  $15.8B, contract assets, RPO, shares, notes, 9M free cash flow -$74.5M), all as the
+  write-up. The price differs (see decision 149).
+- Not checked: `terminal run / check / verify AXON` (no SEC access here); the 10-K's 2025
+  stock pay $634.2M (the release reconciles $610.2M); older product members; Qualtrim.
+- Left (05): the Mac run and Lue's choices.
+
 ## 2026-12-12: QCOM added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the QCOM Phases 1-4 write-up

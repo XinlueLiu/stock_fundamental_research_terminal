@@ -1,0 +1,22 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. From Lue's AXON
+# Phases 1-4 + 3.5 (Nov 9, 2026), which passed at $297.21 (not held). The position plan,
+# sizes and tranches stay out of this repo (it is public).
+#
+# Tripwires: the report's operational tripwires apply "if ever owned" and need two quarters
+# running: revenue growth < 20% (revenue_yoy), net revenue retention < 120% (manual KPI
+# nrr), TASER revenue down a year on year (kpi taser_revenue), RPO flat or down (kpi rpo),
+# stock pay rising faster than revenue, FCF conversion < 40% of adjusted EBITDA in 2027, a
+# second city or state lost to Motorola on price, a stake or deal > $500M before conversion
+# reaches 60%. The engine reads one latest value, so none is entered; the Operations tab
+# shows each series. Lue to choose whether to enter them (05).
+premises: []
+debates:
+  - {id: cash-conversion, question: "Do contract assets and inventory stop absorbing the profit, so free cash flow reaches ~60% of adjusted EBITDA by 2028 (management) rather than ~48% (Morgan Stanley)?", resolvable: true, settling_evidence: "FY2026 FCF vs the $350-400M guide (Q4 ~$450M implied); contract assets vs revenue and the inventory build through 2027 (Operations tab).", by: "Q1 2027 print (May 2027)", status: open}
+  - {id: stock-pay-path, question: "Does stock pay level off after 2026 (the report's base: $620M in 2027 to $780M in 2031), or does a new XSP-style grant follow?", resolvable: true, settling_evidence: "The 2027 stock pay guide on Feb 23, 2027 (positive at or below $600M, negative above $620M); the FY2026 10-K and 2027 proxy for any new performance grant.", by: "Q4 2026 print, 2027-02-23", by_date: 2027-02-23, status: open}
+tripwires: []
+position: null
+tranches: []
+checkpoints:
+  - {date: 2027-02-23, event: "Q4 2026 print and 2027 guide (the report's reversal checks: 2027 revenue guide >= ~28%, stock pay guide <= $600M, EBITDA margin guide >= 26.5%, Q4 TASER growth in double digits, RPO >= $11.5B, Q4 FCF >= $430M; negative below 24% growth, stock pay above $620M, RPO <= $10.5B). The report's levels expire unless reconfirmed.", kind: print}
+  - {date: 2027-03-01, event: "FY2026 10-K notes (date est): organic growth, XSP status, covenant terms, Skydio carrying value", kind: event}
+  - {date: 2027-05-06, event: "Q1 2027 print (date est): inventory build ends, free cash flow positive", kind: print}

@@ -1,0 +1,1597 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: amount is the item's effect on the lines it sits in (positive = raised them).
+#
+# Owner EPS for AXON is Axon's non-GAAP EPS with stock pay kept as a cost (decision 148, as
+# decision 120 for ISRG). Every reconciliation Axon has published (8-K Ex. 99.1, Q4 2017 to
+# Q3 2026) bridges GAAP to non-GAAP net income. Its items, except stock-based compensation
+# and, from 2026, acquired-intangible amortization (owner_eps_full adds that back once, every
+# year), are listed here. Checked Dec 12, 2026: each quarter's GAAP net income + every line =
+# its non-GAAP net income, the quarters' items add up to each year's column, and
+# tests/test_axon.py rebuilds every year's non-GAAP net income from this file.
+#
+# - Strategic investment gains (losses): marks and sales of Axon's stakes (other income);
+#   from 2020Q4. Large: they are most of GAAP net income in 2024-2026. Minority-interest
+#   investment gains: the release's separate line for 2024-2025.
+# - Deal costs, litigation (the FTC case to 2023, then litigation and regulatory costs), XSP
+#   payroll taxes (employer taxes when the XSP and CEO awards vest or are exercised),
+#   severance (2025Q4-2026Q2), debt inducement (2027 convertible notes, 2025), inventory
+#   step-up, insurance recoveries (2023) and asset disposal losses. Axon excludes them; deal
+#   costs, litigation and the payroll taxes recur most years (Lue to confirm, 05).
+# - Tax lines only (pre-tax 0, after tax as printed): the Tax Act charge (2017Q4) and the
+#   tax benefit of the CEO's option exercises (2018).
+# - Tariff refunds for 2025 costs (2026Q2): Axon keeps them in non-GAAP; Lue's write-up takes
+#   the prior-year $18.1M out as one-time, so it is here (positive: it raised income).
+#
+# After-tax amounts: the release prints pre-tax items and one "income tax effects" line for
+# them and stock pay together. Each pre-tax item here carries the fiscal year's rate: the
+# year's tax line / its pre-tax adjustments (stock pay included), 24.4-25.4% for 2018-2025,
+# 37.6% for 2017 (before the Tax Act), 28.5% for nine months of 2026 (company.yaml
+# non_gaap_tax_rates, which the amortization add-back uses too).
+#
+# Sources per quarter: the quarter's own release, or the prior-period column of the next one
+# where that release was not read; 2018Q1, 2019Q2, 2022Q2 and 2024Q1 are a year-to-date
+# column less the other quarters (each entry's provenance says which). Before Q4 2017 Axon
+# published no non-GAAP net income; its adjusted EBITDA tables then show only stock pay and
+# disposal gains or losses under $0.1M a quarter, so nothing is listed for 2016-2017Q3. The
+# FY2017 column of the Q4 2018 release also shows $0.3M of 2017 deal costs that no quarterly
+# column carries; not listed.
+
+- id: axon-2017q4-disposal
+  period: 2017Q4
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -1.118
+  amount_after_tax_musd: -0.697
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-19-000019, prior-year column of the Q4 2018 release, non-GAAP reconciliation (GAAP net income -$2.1M, non-GAAP $9.2M); after tax [derived] at 37.6%, Axon's implied non-GAAP rate for FY2017 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2017q4-tax-act
+  period: 2017Q4
+  item: "One-time charge related to the Tax Cuts and Jobs Act"
+  label: Tax Act charge
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -8.012
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-19-000019, prior-year column of the Q4 2018 release, non-GAAP reconciliation (GAAP net income -$2.1M, non-GAAP $9.2M); a tax line only, after tax as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: axon-2018q1-disposal
+  period: 2018Q1
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.034
+  amount_after_tax_musd: -0.026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-19-000019, derived: FY2018 column of the Q4 2018 release less Q2-Q4 (the Q1 2018 release gives no tax line), non-GAAP reconciliation (GAAP net income $12.9M, non-GAAP $16.1M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2018q2-ceo-option-tax
+  period: 2018Q2
+  item: "Income tax benefit of CEO stock option exercise"
+  label: CEO option tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3.362
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-18-000112, prior-quarter column of the Q3 2018 release, non-GAAP reconciliation (GAAP net income $8.5M, non-GAAP $10.1M); a tax line only, after tax as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: axon-2018q2-deal-costs
+  period: 2018Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -1.382
+  amount_after_tax_musd: -1.039
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-18-000112, prior-quarter column of the Q3 2018 release, non-GAAP reconciliation (GAAP net income $8.5M, non-GAAP $10.1M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2018q2-disposal
+  period: 2018Q2
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.173
+  amount_after_tax_musd: -0.13
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-18-000112, prior-quarter column of the Q3 2018 release, non-GAAP reconciliation (GAAP net income $8.5M, non-GAAP $10.1M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2018q3-disposal
+  period: 2018Q3
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -2.186
+  amount_after_tax_musd: -1.644
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-18-000112, Q3 2018 release, non-GAAP reconciliation (GAAP net income $5.7M, non-GAAP $12.1M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2018q4-ceo-option-tax
+  period: 2018Q4
+  item: "Income tax benefit of CEO stock option exercise"
+  label: CEO option tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2.321
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-19-000019, Q4 2018 release, non-GAAP reconciliation (GAAP net income $2.1M, non-GAAP $4.6M); a tax line only, after tax as printed"
+  decided: 2026-12-12
+  tags: [filed]
+
+- id: axon-2018q4-disposal
+  period: 2018Q4
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.027
+  amount_after_tax_musd: -0.02
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-19-000019, Q4 2018 release, non-GAAP reconciliation (GAAP net income $2.1M, non-GAAP $4.6M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2018 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2019q1-disposal
+  period: 2019Q1
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.26
+  amount_after_tax_musd: -0.196
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-20-005726, prior-year column of the Q1 2020 release, non-GAAP reconciliation (GAAP net income $6.4M, non-GAAP $12.6M); after tax [derived] at 24.7%, Axon's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2019q2-disposal
+  period: 2019Q2
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -1.321
+  amount_after_tax_musd: -0.995
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, derived: nine-month 2019 column of the Q3 2020 release less Q1 (Q1 2020 release) and Q3, non-GAAP reconciliation (GAAP net income $0.7M, non-GAAP $8.2M); after tax [derived] at 24.7%, Axon's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2019q3-disposal
+  period: 2019Q3
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.878
+  amount_after_tax_musd: -0.661
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, prior-year column of the Q3 2020 release, non-GAAP reconciliation (GAAP net income $6.1M, non-GAAP $17.0M); after tax [derived] at 24.7%, Axon's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2019q4-disposal
+  period: 2019Q4
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.15
+  amount_after_tax_musd: -0.113
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-21-001811, prior-year column of the Q4 2020 release, non-GAAP reconciliation (GAAP net income -$12.4M, non-GAAP $24.4M); after tax [derived] at 24.7%, Axon's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2019q4-litigation
+  period: 2019Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.24
+  amount_after_tax_musd: -0.181
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-21-001811, prior-year column of the Q4 2020 release, non-GAAP reconciliation (GAAP net income -$12.4M, non-GAAP $24.4M); after tax [derived] at 24.7%, Axon's implied non-GAAP rate for FY2019 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q1-deal-costs
+  period: 2020Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.833
+  amount_after_tax_musd: -0.626
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-20-005726, Q1 2020 release, non-GAAP reconciliation (GAAP net income $4.1M, non-GAAP $23.9M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q1-disposal
+  period: 2020Q1
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.53
+  amount_after_tax_musd: -0.398
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-20-005726, Q1 2020 release, non-GAAP reconciliation (GAAP net income $4.1M, non-GAAP $23.9M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q1-litigation
+  period: 2020Q1
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -6.135
+  amount_after_tax_musd: -4.612
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-20-005726, Q1 2020 release, non-GAAP reconciliation (GAAP net income $4.1M, non-GAAP $23.9M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q2-deal-costs
+  period: 2020Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.09
+  amount_after_tax_musd: -0.068
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, prior-quarter column of the Q3 2020 release, non-GAAP reconciliation (GAAP net income -$30.8M, non-GAAP -$0.6M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q2-disposal
+  period: 2020Q2
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.888
+  amount_after_tax_musd: -0.667
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, prior-quarter column of the Q3 2020 release, non-GAAP reconciliation (GAAP net income -$30.8M, non-GAAP -$0.6M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q2-litigation
+  period: 2020Q2
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -3.834
+  amount_after_tax_musd: -2.882
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, prior-quarter column of the Q3 2020 release, non-GAAP reconciliation (GAAP net income -$30.8M, non-GAAP -$0.6M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q3-disposal
+  period: 2020Q3
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.263
+  amount_after_tax_musd: -0.198
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, Q3 2020 release, non-GAAP reconciliation (GAAP net income -$0.9M, non-GAAP $25.4M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q3-litigation
+  period: 2020Q3
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -8.573
+  amount_after_tax_musd: -6.444
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-20-000073, Q3 2020 release, non-GAAP reconciliation (GAAP net income -$0.9M, non-GAAP $25.4M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q4-deal-costs
+  period: 2020Q4
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.109
+  amount_after_tax_musd: -0.082
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-21-001811, Q4 2020 release, non-GAAP reconciliation (GAAP net income $25.8M, non-GAAP $65.0M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q4-disposal
+  period: 2020Q4
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.361
+  amount_after_tax_musd: -0.271
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-21-001811, Q4 2020 release, non-GAAP reconciliation (GAAP net income $25.8M, non-GAAP $65.0M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q4-investments
+  period: 2020Q4
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 2.055
+  amount_after_tax_musd: 1.545
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-21-001811, Q4 2020 release, non-GAAP reconciliation (GAAP net income $25.8M, non-GAAP $65.0M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2020q4-litigation
+  period: 2020Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.522
+  amount_after_tax_musd: -0.392
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-21-001811, Q4 2020 release, non-GAAP reconciliation (GAAP net income $25.8M, non-GAAP $65.0M); after tax [derived] at 24.8%, Axon's implied non-GAAP rate for FY2020 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q1-deal-costs
+  period: 2021Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.385
+  amount_after_tax_musd: -0.289
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000008, Q1 2021 release, non-GAAP reconciliation (GAAP net income -$47.9M, non-GAAP $21.0M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q1-disposal
+  period: 2021Q1
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.056
+  amount_after_tax_musd: -0.042
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000008, Q1 2021 release, non-GAAP reconciliation (GAAP net income -$47.9M, non-GAAP $21.0M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q1-litigation
+  period: 2021Q1
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.233
+  amount_after_tax_musd: -0.175
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000008, Q1 2021 release, non-GAAP reconciliation (GAAP net income -$47.9M, non-GAAP $21.0M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q1-xsp-payroll-tax
+  period: 2021Q1
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -1.452
+  amount_after_tax_musd: -1.09
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000008, Q1 2021 release, non-GAAP reconciliation (GAAP net income -$47.9M, non-GAAP $21.0M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q2-deal-costs
+  period: 2021Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.11
+  amount_after_tax_musd: -0.083
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, prior-quarter column of the Q3 2021 release, non-GAAP reconciliation (GAAP net income -$47.1M, non-GAAP $27.3M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q2-disposal
+  period: 2021Q2
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.117
+  amount_after_tax_musd: -0.088
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, prior-quarter column of the Q3 2021 release, non-GAAP reconciliation (GAAP net income -$47.1M, non-GAAP $27.3M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q2-investments
+  period: 2021Q2
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 40.855
+  amount_after_tax_musd: 30.681
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, prior-quarter column of the Q3 2021 release, non-GAAP reconciliation (GAAP net income -$47.1M, non-GAAP $27.3M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q2-litigation
+  period: 2021Q2
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.147
+  amount_after_tax_musd: -0.11
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, prior-quarter column of the Q3 2021 release, non-GAAP reconciliation (GAAP net income -$47.1M, non-GAAP $27.3M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q2-xsp-payroll-tax
+  period: 2021Q2
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -2.217
+  amount_after_tax_musd: -1.665
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, prior-quarter column of the Q3 2021 release, non-GAAP reconciliation (GAAP net income -$47.1M, non-GAAP $27.3M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q3-deal-costs
+  period: 2021Q3
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.393
+  amount_after_tax_musd: -0.295
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, Q3 2021 release, non-GAAP reconciliation (GAAP net income $48.5M, non-GAAP $84.9M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q3-disposal
+  period: 2021Q3
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.031
+  amount_after_tax_musd: -0.023
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, Q3 2021 release, non-GAAP reconciliation (GAAP net income $48.5M, non-GAAP $84.9M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q3-investments
+  period: 2021Q3
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -6.66
+  amount_after_tax_musd: -5.001
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, Q3 2021 release, non-GAAP reconciliation (GAAP net income $48.5M, non-GAAP $84.9M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q3-litigation
+  period: 2021Q3
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.242
+  amount_after_tax_musd: -0.182
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, Q3 2021 release, non-GAAP reconciliation (GAAP net income $48.5M, non-GAAP $84.9M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q3-xsp-payroll-tax
+  period: 2021Q3
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -6.069
+  amount_after_tax_musd: -4.558
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-21-000020, Q3 2021 release, non-GAAP reconciliation (GAAP net income $48.5M, non-GAAP $84.9M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q4-deal-costs
+  period: 2021Q4
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -1.18
+  amount_after_tax_musd: -0.886
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-22-001951, Q4 2021 release, non-GAAP reconciliation (GAAP net income -$13.5M, non-GAAP $33.7M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q4-disposal
+  period: 2021Q4
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.034
+  amount_after_tax_musd: -0.026
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-22-001951, Q4 2021 release, non-GAAP reconciliation (GAAP net income -$13.5M, non-GAAP $33.7M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q4-investments
+  period: 2021Q4
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -11.16
+  amount_after_tax_musd: -8.381
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-22-001951, Q4 2021 release, non-GAAP reconciliation (GAAP net income -$13.5M, non-GAAP $33.7M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q4-litigation
+  period: 2021Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.119
+  amount_after_tax_musd: -0.089
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-22-001951, Q4 2021 release, non-GAAP reconciliation (GAAP net income -$13.5M, non-GAAP $33.7M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2021q4-xsp-payroll-tax
+  period: 2021Q4
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -9.195
+  amount_after_tax_musd: -6.905
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001558370-22-001951, Q4 2021 release, non-GAAP reconciliation (GAAP net income -$13.5M, non-GAAP $33.7M); after tax [derived] at 24.9%, Axon's implied non-GAAP rate for FY2021 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q1-deal-costs
+  period: 2022Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.871
+  amount_after_tax_musd: -0.653
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, prior-year column of the Q1 2023 release, non-GAAP reconciliation (GAAP net income $54.9M, non-GAAP $32.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q1-disposal
+  period: 2022Q1
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.146
+  amount_after_tax_musd: -0.109
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, prior-year column of the Q1 2023 release, non-GAAP reconciliation (GAAP net income $54.9M, non-GAAP $32.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q1-investments
+  period: 2022Q1
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 55.851
+  amount_after_tax_musd: 41.856
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, prior-year column of the Q1 2023 release, non-GAAP reconciliation (GAAP net income $54.9M, non-GAAP $32.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q1-litigation
+  period: 2022Q1
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.004
+  amount_after_tax_musd: -0.003
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, prior-year column of the Q1 2023 release, non-GAAP reconciliation (GAAP net income $54.9M, non-GAAP $32.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q2-deal-costs
+  period: 2022Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.964
+  amount_after_tax_musd: -0.722
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, derived: nine-month 2022 column of the Q3 2023 release less Q1 (Q1 2023 release) and Q3, non-GAAP reconciliation (GAAP net income $51.0M, non-GAAP $31.8M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q2-disposal
+  period: 2022Q2
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.091
+  amount_after_tax_musd: -0.068
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, derived: nine-month 2022 column of the Q3 2023 release less Q1 (Q1 2023 release) and Q3, non-GAAP reconciliation (GAAP net income $51.0M, non-GAAP $31.8M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q2-investments
+  period: 2022Q2
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 47.985
+  amount_after_tax_musd: 35.961
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, derived: nine-month 2022 column of the Q3 2023 release less Q1 (Q1 2023 release) and Q3, non-GAAP reconciliation (GAAP net income $51.0M, non-GAAP $31.8M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q2-litigation
+  period: 2022Q2
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.291
+  amount_after_tax_musd: -0.218
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, derived: nine-month 2022 column of the Q3 2023 release less Q1 (Q1 2023 release) and Q3, non-GAAP reconciliation (GAAP net income $51.0M, non-GAAP $31.8M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q3-deal-costs
+  period: 2022Q3
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.469
+  amount_after_tax_musd: -0.351
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-year column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.1M, non-GAAP $43.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q3-disposal
+  period: 2022Q3
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -1.795
+  amount_after_tax_musd: -1.345
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-year column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.1M, non-GAAP $43.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q3-investments
+  period: 2022Q3
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -11.338
+  amount_after_tax_musd: -8.497
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-year column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.1M, non-GAAP $43.5M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q4-deal-costs
+  period: 2022Q4
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.064
+  amount_after_tax_musd: -0.048
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, prior-year column of the Q4 2023 release, non-GAAP reconciliation (GAAP net income $29.2M, non-GAAP $51.0M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q4-disposal
+  period: 2022Q4
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -3.53
+  amount_after_tax_musd: -2.645
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, prior-year column of the Q4 2023 release, non-GAAP reconciliation (GAAP net income $29.2M, non-GAAP $51.0M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q4-investments
+  period: 2022Q4
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 6.445
+  amount_after_tax_musd: 4.83
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, prior-year column of the Q4 2023 release, non-GAAP reconciliation (GAAP net income $29.2M, non-GAAP $51.0M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2022q4-litigation
+  period: 2022Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.25
+  amount_after_tax_musd: -0.187
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, prior-year column of the Q4 2023 release, non-GAAP reconciliation (GAAP net income $29.2M, non-GAAP $51.0M); after tax [derived] at 25.1%, Axon's implied non-GAAP rate for FY2022 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q1-deal-costs
+  period: 2023Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.843
+  amount_after_tax_musd: -0.632
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, Q1 2023 release, non-GAAP reconciliation (GAAP net income $45.1M, non-GAAP $64.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q1-disposal
+  period: 2023Q1
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.156
+  amount_after_tax_musd: -0.117
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, Q1 2023 release, non-GAAP reconciliation (GAAP net income $45.1M, non-GAAP $64.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q1-investments
+  period: 2023Q1
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 15.57
+  amount_after_tax_musd: 11.672
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, Q1 2023 release, non-GAAP reconciliation (GAAP net income $45.1M, non-GAAP $64.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q1-xsp-payroll-tax
+  period: 2023Q1
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -6.392
+  amount_after_tax_musd: -4.792
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000027, Q1 2023 release, non-GAAP reconciliation (GAAP net income $45.1M, non-GAAP $64.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q2-deal-costs
+  period: 2023Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.455
+  amount_after_tax_musd: -0.341
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-quarter column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.4M, non-GAAP $83.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q2-disposal
+  period: 2023Q2
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.024
+  amount_after_tax_musd: -0.018
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-quarter column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.4M, non-GAAP $83.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q2-insurance
+  period: 2023Q2
+  item: "Insurance recoveries"
+  label: Insurance recoveries
+  amount_pretax_musd: 0.789
+  amount_after_tax_musd: 0.591
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-quarter column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.4M, non-GAAP $83.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q2-investments
+  period: 2023Q2
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -61.912
+  amount_after_tax_musd: -46.413
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-quarter column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.4M, non-GAAP $83.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q2-litigation
+  period: 2023Q2
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.001
+  amount_after_tax_musd: -0.001
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-quarter column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.4M, non-GAAP $83.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q2-xsp-payroll-tax
+  period: 2023Q2
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -2.368
+  amount_after_tax_musd: -1.775
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, prior-quarter column of the Q3 2023 release, non-GAAP reconciliation (GAAP net income $12.4M, non-GAAP $83.7M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q3-deal-costs
+  period: 2023Q3
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -0.495
+  amount_after_tax_musd: -0.371
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, Q3 2023 release, non-GAAP reconciliation (GAAP net income $59.4M, non-GAAP $77.5M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q3-disposal
+  period: 2023Q3
+  item: "Loss on disposal and abandonment of intangible assets and on disposal and impairment of property and equipment, net"
+  label: Asset disposal losses
+  amount_pretax_musd: -0.137
+  amount_after_tax_musd: -0.103
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, Q3 2023 release, non-GAAP reconciliation (GAAP net income $59.4M, non-GAAP $77.5M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q3-insurance
+  period: 2023Q3
+  item: "Insurance recoveries"
+  label: Insurance recoveries
+  amount_pretax_musd: 2.615
+  amount_after_tax_musd: 1.96
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, Q3 2023 release, non-GAAP reconciliation (GAAP net income $59.4M, non-GAAP $77.5M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q3-investments
+  period: 2023Q3
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 4.036
+  amount_after_tax_musd: 3.026
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, Q3 2023 release, non-GAAP reconciliation (GAAP net income $59.4M, non-GAAP $77.5M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q3-litigation
+  period: 2023Q3
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.071
+  amount_after_tax_musd: -0.053
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, Q3 2023 release, non-GAAP reconciliation (GAAP net income $59.4M, non-GAAP $77.5M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q3-xsp-payroll-tax
+  period: 2023Q3
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -0.201
+  amount_after_tax_musd: -0.151
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-23-000058, Q3 2023 release, non-GAAP reconciliation (GAAP net income $59.4M, non-GAAP $77.5M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q4-deal-costs
+  period: 2023Q4
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -2.708
+  amount_after_tax_musd: -2.03
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, Q4 2023 release, non-GAAP reconciliation (GAAP net income $57.3M, non-GAAP $85.4M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q4-investments
+  period: 2023Q4
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 0.521
+  amount_after_tax_musd: 0.391
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, Q4 2023 release, non-GAAP reconciliation (GAAP net income $57.3M, non-GAAP $85.4M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q4-litigation
+  period: 2023Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.169
+  amount_after_tax_musd: -0.127
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, Q4 2023 release, non-GAAP reconciliation (GAAP net income $57.3M, non-GAAP $85.4M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2023q4-xsp-payroll-tax
+  period: 2023Q4
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -0.05
+  amount_after_tax_musd: -0.037
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000003, Q4 2023 release, non-GAAP reconciliation (GAAP net income $57.3M, non-GAAP $85.4M); after tax [derived] at 25.0%, Axon's implied non-GAAP rate for FY2023 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q1-deal-costs
+  period: 2024Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -6.357
+  amount_after_tax_musd: -4.741
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, derived: nine-month 2024 column of the Q3 2024 release less Q2 and Q3 (as restated; the Q1 2024 release printed GAAP $133.2M, non-GAAP $88.9M), non-GAAP reconciliation (GAAP net income $133.4M, non-GAAP $89.6M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q1-investments
+  period: 2024Q1
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 97.419
+  amount_after_tax_musd: 72.659
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, derived: nine-month 2024 column of the Q3 2024 release less Q2 and Q3 (as restated; the Q1 2024 release printed GAAP $133.2M, non-GAAP $88.9M), non-GAAP reconciliation (GAAP net income $133.4M, non-GAAP $89.6M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q1-litigation
+  period: 2024Q1
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.224
+  amount_after_tax_musd: -0.167
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, derived: nine-month 2024 column of the Q3 2024 release less Q2 and Q3 (as restated; the Q1 2024 release printed GAAP $133.2M, non-GAAP $88.9M), non-GAAP reconciliation (GAAP net income $133.4M, non-GAAP $89.6M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q1-minority-gains
+  period: 2024Q1
+  item: "Gains on minority-interest investments"
+  label: Minority-interest investment gains
+  amount_pretax_musd: 42.292
+  amount_after_tax_musd: 31.543
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, derived: nine-month 2024 column of the Q3 2024 release less Q2 and Q3 (as restated; the Q1 2024 release printed GAAP $133.2M, non-GAAP $88.9M), non-GAAP reconciliation (GAAP net income $133.4M, non-GAAP $89.6M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q2-deal-costs
+  period: 2024Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -4.136
+  amount_after_tax_musd: -3.085
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, prior-quarter column of the Q3 2024 release, non-GAAP reconciliation (GAAP net income $41.5M, non-GAAP $94.9M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q2-investments
+  period: 2024Q2
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 7.967
+  amount_after_tax_musd: 5.942
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, prior-quarter column of the Q3 2024 release, non-GAAP reconciliation (GAAP net income $41.5M, non-GAAP $94.9M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q2-minority-gains
+  period: 2024Q2
+  item: "Gains on minority-interest investments"
+  label: Minority-interest investment gains
+  amount_pretax_musd: 0.021
+  amount_after_tax_musd: 0.016
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, prior-quarter column of the Q3 2024 release, non-GAAP reconciliation (GAAP net income $41.5M, non-GAAP $94.9M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q3-deal-costs
+  period: 2024Q3
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -2.652
+  amount_after_tax_musd: -1.978
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, Q3 2024 release, non-GAAP reconciliation (GAAP net income $67.0M, non-GAAP $113.5M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q3-investments
+  period: 2024Q3
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 44.459
+  amount_after_tax_musd: 33.159
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, Q3 2024 release, non-GAAP reconciliation (GAAP net income $67.0M, non-GAAP $113.5M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q3-xsp-payroll-tax
+  period: 2024Q3
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -1.727
+  amount_after_tax_musd: -1.288
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-24-000055, Q3 2024 release, non-GAAP reconciliation (GAAP net income $67.0M, non-GAAP $113.5M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q4-deal-costs
+  period: 2024Q4
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -2.104
+  amount_after_tax_musd: -1.569
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000015, Q4 2024 release, non-GAAP reconciliation (GAAP net income $135.2M, non-GAAP $168.3M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q4-inventory-step-up
+  period: 2024Q4
+  item: "Inventory step-up amortization"
+  label: Inventory step-up
+  amount_pretax_musd: -0.609
+  amount_after_tax_musd: -0.454
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000015, Q4 2024 release, non-GAAP reconciliation (GAAP net income $135.2M, non-GAAP $168.3M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q4-investments
+  period: 2024Q4
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 39.432
+  amount_after_tax_musd: 29.41
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000015, Q4 2024 release, non-GAAP reconciliation (GAAP net income $135.2M, non-GAAP $168.3M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q4-litigation
+  period: 2024Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -1.537
+  amount_after_tax_musd: -1.146
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000015, Q4 2024 release, non-GAAP reconciliation (GAAP net income $135.2M, non-GAAP $168.3M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q4-minority-gains
+  period: 2024Q4
+  item: "Gains on minority-interest investments"
+  label: Minority-interest investment gains
+  amount_pretax_musd: 51.627
+  amount_after_tax_musd: 38.506
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000015, Q4 2024 release, non-GAAP reconciliation (GAAP net income $135.2M, non-GAAP $168.3M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2024q4-xsp-payroll-tax
+  period: 2024Q4
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -0.918
+  amount_after_tax_musd: -0.685
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000015, Q4 2024 release, non-GAAP reconciliation (GAAP net income $135.2M, non-GAAP $168.3M); after tax [derived] at 25.4%, Axon's implied non-GAAP rate for FY2024 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q1-deal-costs
+  period: 2025Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -2.727
+  amount_after_tax_musd: -2.061
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000074, Q1 2025 release, non-GAAP reconciliation (GAAP net income $88.0M, non-GAAP $114.9M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q1-debt-inducement
+  period: 2025Q1
+  item: "Debt inducement expense (2027 convertible notes)"
+  label: Debt inducement expense
+  amount_pretax_musd: -28.666
+  amount_after_tax_musd: -21.661
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000074, Q1 2025 release, non-GAAP reconciliation (GAAP net income $88.0M, non-GAAP $114.9M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q1-inventory-step-up
+  period: 2025Q1
+  item: "Inventory step-up amortization"
+  label: Inventory step-up
+  amount_pretax_musd: -0.607
+  amount_after_tax_musd: -0.459
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000074, Q1 2025 release, non-GAAP reconciliation (GAAP net income $88.0M, non-GAAP $114.9M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q1-investments
+  period: 2025Q1
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 143.921
+  amount_after_tax_musd: 108.753
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000074, Q1 2025 release, non-GAAP reconciliation (GAAP net income $88.0M, non-GAAP $114.9M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q1-litigation
+  period: 2025Q1
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -2.049
+  amount_after_tax_musd: -1.548
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001069183-25-000074, Q1 2025 release, non-GAAP reconciliation (GAAP net income $88.0M, non-GAAP $114.9M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q2-deal-costs
+  period: 2025Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -2.23
+  amount_after_tax_musd: -1.685
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, prior-quarter column of the Q3 2025 release, non-GAAP reconciliation (GAAP net income $36.1M, non-GAAP $173.7M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q2-investments
+  period: 2025Q2
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: -32.167
+  amount_after_tax_musd: -24.307
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, prior-quarter column of the Q3 2025 release, non-GAAP reconciliation (GAAP net income $36.1M, non-GAAP $173.7M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q2-litigation
+  period: 2025Q2
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -0.774
+  amount_after_tax_musd: -0.585
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, prior-quarter column of the Q3 2025 release, non-GAAP reconciliation (GAAP net income $36.1M, non-GAAP $173.7M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q2-xsp-payroll-tax
+  period: 2025Q2
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -9.782
+  amount_after_tax_musd: -7.392
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, prior-quarter column of the Q3 2025 release, non-GAAP reconciliation (GAAP net income $36.1M, non-GAAP $173.7M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q3-deal-costs
+  period: 2025Q3
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -4.774
+  amount_after_tax_musd: -3.607
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, Q3 2025 release, non-GAAP reconciliation (GAAP net income -$2.2M, non-GAAP $97.6M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q3-investments
+  period: 2025Q3
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 22.893
+  amount_after_tax_musd: 17.299
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, Q3 2025 release, non-GAAP reconciliation (GAAP net income -$2.2M, non-GAAP $97.6M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q3-litigation
+  period: 2025Q3
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -5.49
+  amount_after_tax_musd: -4.148
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-25-048845, Q3 2025 release, non-GAAP reconciliation (GAAP net income -$2.2M, non-GAAP $97.6M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-deal-costs
+  period: 2025Q4
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -5.857
+  amount_after_tax_musd: -4.426
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-debt-inducement
+  period: 2025Q4
+  item: "Debt inducement expense (2027 convertible notes)"
+  label: Debt inducement expense
+  amount_pretax_musd: -10.202
+  amount_after_tax_musd: -7.709
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-investments
+  period: 2025Q4
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 3.129
+  amount_after_tax_musd: 2.364
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-litigation
+  period: 2025Q4
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -1.266
+  amount_after_tax_musd: -0.957
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-minority-gains
+  period: 2025Q4
+  item: "Gains on minority-interest investments"
+  label: Minority-interest investment gains
+  amount_pretax_musd: 2.193
+  amount_after_tax_musd: 1.657
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-severance
+  period: 2025Q4
+  item: "Severance costs"
+  label: Severance costs
+  amount_pretax_musd: -31.816
+  amount_after_tax_musd: -24.041
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2025q4-xsp-payroll-tax
+  period: 2025Q4
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -4.986
+  amount_after_tax_musd: -3.768
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-011106, Q4 2025 release, non-GAAP reconciliation (GAAP net income $2.7M, non-GAAP $177.8M); after tax [derived] at 24.4%, Axon's implied non-GAAP rate for FY2025 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q1-deal-costs
+  period: 2026Q1
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -6.488
+  amount_after_tax_musd: -4.639
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-031285, Q1 2026 release, non-GAAP reconciliation (GAAP net income $169.3M, non-GAAP $132.9M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q1-investments
+  period: 2026Q1
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 191.089
+  amount_after_tax_musd: 136.64
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-031285, Q1 2026 release, non-GAAP reconciliation (GAAP net income $169.3M, non-GAAP $132.9M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q1-litigation
+  period: 2026Q1
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -1.334
+  amount_after_tax_musd: -0.954
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-031285, Q1 2026 release, non-GAAP reconciliation (GAAP net income $169.3M, non-GAAP $132.9M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q1-severance
+  period: 2026Q1
+  item: "Severance costs"
+  label: Severance costs
+  amount_pretax_musd: -2.049
+  amount_after_tax_musd: -1.465
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-031285, Q1 2026 release, non-GAAP reconciliation (GAAP net income $169.3M, non-GAAP $132.9M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q1-xsp-payroll-tax
+  period: 2026Q1
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -0.115
+  amount_after_tax_musd: -0.082
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-031285, Q1 2026 release, non-GAAP reconciliation (GAAP net income $169.3M, non-GAAP $132.9M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q2-deal-costs
+  period: 2026Q2
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -4.56
+  amount_after_tax_musd: -3.261
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, prior-quarter column of the Q3 2026 release, non-GAAP reconciliation (GAAP net income $29.4M, non-GAAP $155.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q2-investments
+  period: 2026Q2
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 6.784
+  amount_after_tax_musd: 4.851
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, prior-quarter column of the Q3 2026 release, non-GAAP reconciliation (GAAP net income $29.4M, non-GAAP $155.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q2-litigation
+  period: 2026Q2
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -1.886
+  amount_after_tax_musd: -1.349
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, prior-quarter column of the Q3 2026 release, non-GAAP reconciliation (GAAP net income $29.4M, non-GAAP $155.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q2-severance
+  period: 2026Q2
+  item: "Severance costs"
+  label: Severance costs
+  amount_pretax_musd: -0.681
+  amount_after_tax_musd: -0.487
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, prior-quarter column of the Q3 2026 release, non-GAAP reconciliation (GAAP net income $29.4M, non-GAAP $155.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q2-tariff-refund
+  period: 2026Q2
+  item: "Global tariff refunds for costs expensed in 2025 (cost of sales, Connected Devices)"
+  label: Tariff refunds for 2025
+  amount_pretax_musd: 18.1
+  amount_after_tax_musd: 12.943
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-053363 (Q2 2026 release: 'Total cash received from tariff refunds was $47 million, including $18 million in expenses realized in 2025'); $18.1M as in the Q2 2026 10-Q per Lue's write-up (not reread). Axon keeps the refunds in non-GAAP; excluded here as the prior-year part, as the write-up does (Lue to confirm, 05). After tax [derived] at 28.5%, FY2026 rate"
+  decided: 2026-12-12
+  tags: [filed, L, derived]
+
+- id: axon-2026q2-xsp-payroll-tax
+  period: 2026Q2
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -9.417
+  amount_after_tax_musd: -6.734
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, prior-quarter column of the Q3 2026 release, non-GAAP reconciliation (GAAP net income $29.4M, non-GAAP $155.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q3-deal-costs
+  period: 2026Q3
+  item: "Transaction costs related to strategic investments and acquisitions"
+  label: Deal costs
+  amount_pretax_musd: -7.242
+  amount_after_tax_musd: -5.178
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, Q3 2026 release, non-GAAP reconciliation (GAAP net income $57.0M, non-GAAP $143.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q3-investments
+  period: 2026Q3
+  item: "(Income) losses from strategic investments and marketable securities, net"
+  label: Strategic investment gains (losses)
+  amount_pretax_musd: 59.741
+  amount_after_tax_musd: 42.718
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, Q3 2026 release, non-GAAP reconciliation (GAAP net income $57.0M, non-GAAP $143.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q3-litigation
+  period: 2026Q3
+  item: "Costs related to FTC litigation (to 2023); litigation and regulatory costs (from 2024)"
+  label: Litigation costs
+  amount_pretax_musd: -2.38
+  amount_after_tax_musd: -1.702
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, Q3 2026 release, non-GAAP reconciliation (GAAP net income $57.0M, non-GAAP $143.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]
+
+- id: axon-2026q3-xsp-payroll-tax
+  period: 2026Q3
+  item: "Payroll (compensation) taxes related to XSP vesting and CEO award option exercises"
+  label: XSP payroll taxes
+  amount_pretax_musd: -0.185
+  amount_after_tax_musd: -0.132
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001628280-26-071086, Q3 2026 release, non-GAAP reconciliation (GAAP net income $57.0M, non-GAAP $143.5M); after tax [derived] at 28.5%, Axon's implied non-GAAP rate for FY2026 (company.yaml non_gaap_tax_rates)"
+  decided: 2026-12-12
+  tags: [filed, derived]

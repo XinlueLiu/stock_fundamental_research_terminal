@@ -1,0 +1,76 @@
+# Phase 4 valuation inputs (judgment), from Lue's AXON Phases 1-4 + 3.5 report (full redo,
+# Nov 9 2026, at $297.21, Lue's intraday price). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is Axon's non-GAAP EPS with stock pay kept as a cost, the tariff refunds for
+# 2025 costs taken out (adjustments.yaml, decision 148). The report's owner EPS is non-GAAP EPS
+# less stock pay at a flat 21% tax shield (its 10-K reading: $131.0M tax benefit on $634.2M of
+# stock pay in 2025); the engine keeps stock pay at the tax effect Axon's own reconciliation
+# gives it (28.5% for nine months of 2026). For 9M 2026 the engine's method gives ~$1.51
+# against the report's $1.12 [derived: Q3 2026 release 0001628280-26-071086, non-GAAP net
+# income $432.0M - stock pay $429.3M x (1 - rate), / 82.9M diluted shares]. Not corrected
+# (decision 94); Lue to choose (05).
+#
+# Checked Dec 12 against the filings: Q3 2026 revenue $908.6M (Software & Services $437.0M,
+# TASER $233.0M, Personal Sensors $113.5M, Platform Solutions $125.0M), 9M $2,620.3M;
+# adjusted gross margin 59.2% (S&S 75.0%, Connected Devices 44.6%); 9M non-GAAP net income
+# $432.0M, EPS $5.21 ($1.61 + $1.88 + $1.72); ARR $1.75B, net revenue retention 126%, future
+# contracted bookings $15.8B (release); contract assets $760.9M -> $1,165.8M, RPO ~$10.2B,
+# 81.43M shares at Oct 30, long-term notes $2,868.0M net, 9M operating cash flow $8.2M less
+# capex $82.8M = -$74.5M (10-Q 0001628280-26-071242) = the report. Not rechecked: the 10-K's
+# $634.2M of 2025 stock pay (the Q4 2025 release reconciles $610.2M), Q3 2025 basic shares,
+# Skydio terms, consensus. The report's price is not used: entry_price below is a newer close,
+# 33% above it.
+#
+# The report's FY2031 owner EPS (bear $7.41, base $14.50, bull $19.27) and probabilities
+# (20/55/25) are entered as written [L]. They grow from its FY2026 bridge: 9M non-GAAP $432.0M
+# + Q4 at the guidance midpoints ~$163M = ~$595M / ~83.3M shares = ~$7.15, less after-tax
+# stock pay $5.55 ($585M guide x 0.79 / 83.3M) = ~$1.60.
+#
+# Exit multiple: owner EPS has been near zero for a decade, so no own history: the report's
+# short-history rule gives 20x / 22x / 25x, 22x base and 25x upside only, so every scenario
+# carries 22x. The 20x dead-anchor cap is not triggered (one decelerating quarter). The
+# report credits Axon's strategic investments at book after Skydio, ~$2.15B = ~$23 a share
+# [est], held flat (non_core_per_share, decision 125); without it its base return is 1.4%
+# a year at 22x instead of 2.9% at $297.21.
+as_of: 2026-12-11
+entry_price: 394.08           # [cf] Dec 11 close (in.investing.com historical data and data.finzdata.com, read Dec 12; Dec 10 $385.31); check against the Tiingo close in terminal.db after `terminal run AXON`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 1.60             # [L/est] the report's FY2026 bridge (above): 9M filed non-GAAP + Q4 guidance midpoints, less after-tax stock pay at 21%
+  dividend_payout: 0.0        # [filed] Axon pays no dividend
+  non_core_per_share: 23.0    # [L/est] strategic investments at book after Skydio (~$925M + $1,223.5M) / 2031 shares, held flat; the report's credit
+  source: "[L] AXON Phases 1-4 + 3.5, Nov 9 2026, Phase 2 tie-out to guidance; Q4 is guidance (Axon reports Q4 on Feb 23, 2027). Replace with the filed FY2026 owner EPS after the 10-K."
+rules:
+  exit_multiples: [20, 22, 25, 30]
+  own_history_cap: null       # [L] no usable owner-multiple history; the short-history rule (20 / 22 / 25x)
+  dead_anchor_cap: 20         # [L] not triggered: one decelerating quarter, not two; the engine applies it only while its trend tripwire is met
+  re_rating_test: 20          # the report: at the 22x entry prices a 20x exit still returns ~13%
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.15, 0.18]
+  line_multiples: [22, 25]    # 22x is the buy line; 25x upside only
+scenarios:
+  - id: base
+    label: Base
+    probability: 0.55
+    exit_multiple: 22          # [L] short-history rule, base
+    fy_end_owner_eps: 14.50    # [L] revenue +26/24/21/18/16%, adjusted EBITDA margin 25.5% to 28.8%, stock pay $620M to $780M, FCF 45-60% of EBITDA, 1.5% dilution, $300M a year of deals
+    source: "[L] AXON Phases 1-4 + 3.5, Nov 9 2026, scenarios: FY2031 $14.50 (FY2027 $3.22, FY2028 $5.68; non-GAAP EPS FY2031 $21.23)"
+  - id: bear
+    label: Bear
+    probability: 0.20
+    exit_multiple: 22
+    fy_end_owner_eps: 7.41     # [L] revenue +20% falling to +11%, margin 24.5% to 26.0%, stock pay $640M to $850M, FCF 40-50% of EBITDA
+    source: "[L] AXON Phases 1-4 + 3.5, Nov 9 2026, scenarios: FY2031 $7.41 (FY2027 $2.20, FY2028 $3.25)"
+  - id: bull
+    label: Bull
+    probability: 0.25
+    exit_multiple: 22
+    fy_end_owner_eps: 19.27    # [L] management's plan in full ($6.0B revenue in 2028), margin 26.2% to 31.0%, stock pay $620M to $770M, 2% dilution
+    source: "[L] AXON Phases 1-4 + 3.5, Nov 9 2026, scenarios: FY2031 $19.27 (FY2027 $3.73, FY2028 $7.15)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [22, 25]    # the report's owner case is FY2027 owner EPS flat at 22x; its other stresses are on non-GAAP EPS, which the engine does not model

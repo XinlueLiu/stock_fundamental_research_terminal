@@ -591,3 +591,18 @@ keeps a company's first-filed numbers in most places but not all; the difference
   from Q4 FY2022 to Q4 FY2024.
 - QCT revenue by end market (handsets, automotive, IoT) starts in FY2021, with RFFE as a
   fourth line until FY2022.
+
+## AXON (2026-12-12)
+
+- Calendar year. No stock split since 2016. Axon files in thousands (decimals -3): the
+  $1K rounding tolerance applies.
+- Non-GAAP net income starts in the Q4 2017 release; before that the releases reconcile
+  only to adjusted EBITDA, so no one-offs are entered for 2016-2017Q3. The 2017 year column
+  carries $290K of deal costs that no quarter shows; it is not entered.
+- Axon restated 2023 and Q1 2024 (Q3 2023 GAAP net income $59.4M first released, $61.3M
+  later), and later releases recast earlier quarters' tax-effect lines; the files follow
+  the latest release that prints each quarter.
+- Product lines were renamed over time (TASER, Personal Sensors, Platform Solutions,
+  Software & Services from 2024); members before that are to confirm with `terminal
+  survey`.
+- Tariff refunds in Q2 2026 were $47M, of which $18M relates to 2025 costs.

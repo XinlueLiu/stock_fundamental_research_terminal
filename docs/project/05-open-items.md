@@ -727,6 +727,35 @@ Lue reopens them:
      Tiingo after `terminal run QCOM`. The write-up used $173.19 (Nov 4).
   5. **Not done**: Qualtrim readings; text patterns for the releases. Lue's position and
      sizing stay out of the public repository.
+- **AXON** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 + 3.5 full redo; nothing run
+  yet; decisions 148-149):
+  1. **Run on Lue's Mac**: `terminal run AXON`, `onboard`, `check`, `verify`. `terminal
+     survey AXON --match TASER` and `--match AdjustedGrossMargins` to confirm the product
+     members before 2024 (Axon renamed its lines) and the Software & Services segment
+     member; check which concept intangible_amortization picks, and whether the restated
+     2023 and Q1 2024 quarters need a basis.
+  2. **Owner EPS check**: owner net income should equal non-GAAP net income less stock pay
+     after tax at the year's rate, with the 2026 tariff refund out.
+  3. **Lue's choices** (each with a suggestion):
+     - Stock pay tax: the write-up uses a flat 21%; the files use Axon's own rate (28.5% for
+       9M 2026), ~$1.51 against $1.12 for 9M 2026. Suggest Axon's rate, which ties to the
+       releases, and keeping 21% as the write-up's stress view.
+     - The $18.1M tariff refund for 2025 costs: taken out as a one-off. Suggest keeping it
+       out.
+     - Litigation, deal costs and payroll tax on stock pay recur most years but are treated
+       as one-offs, as Axon reports them. Suggest keeping that and watching the yearly
+       total; payroll tax on stock pay is the one most like a running cost.
+     - The $23 a share investment credit (non_core_per_share): suggest keeping it, marked
+       [est], and revisiting after the 10-K's Skydio carrying value.
+     - Tier 3: suggest keeping it, as the write-up says.
+     - Tripwires: the write-up's operational tripwires are listed in thesis.yaml as
+       comments; suggest entering revenue growth, net revenue retention and RPO after the
+       Feb 23 print.
+  4. **Price**: $394.08 is the Dec 11 close from investing.com and finzdata; check against
+     Tiingo after `terminal run AXON`. The write-up used $297.21 (Nov 9).
+  5. **Not done**: ARR, net revenue retention and future contracted bookings before 2024
+     (manual_kpis.yaml starts 2024Q1); Qualtrim readings; text patterns. Lue's position and
+     sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and
   2025Q4 are off by $400M in opposite directions (Qualtrim 13,638 / 5,499; terminal 13,238 /

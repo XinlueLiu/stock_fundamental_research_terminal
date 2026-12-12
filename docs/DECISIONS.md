@@ -1204,3 +1204,31 @@ Each entry: the decision, why, and what would change it.
     Operations chart uses the after-tax figure each release prints (manual_kpis.yaml,
     44 quarters). The write-up gives bear, base and bull values with no weights, so the
     scenario probabilities are null rather than invented; Lue sets them.
+
+148. **AXON: owner EPS = Axon's non-GAAP earnings with stock pay kept, taxed at each year's
+    own rate** (Claude, Dec 12 2026, adding AXON at Lue's ask; for Lue's review). Every
+    column Axon takes from GAAP to non-GAAP net income except stock pay and acquired
+    intangible amortization is a one-off in every quarter from Q4 2017 (the first release
+    with non-GAAP net income): investment gains and losses, minority-stake results,
+    disposals, deal and integration costs, litigation, payroll tax on stock pay, insurance,
+    inventory step-up, debt items, severance, and the tax-only lines (the 2017 tax law, the
+    CEO option award). Each item is taxed at the year's implied non-GAAP rate (the year's
+    tax-effect lines over its pre-tax items, stock pay included, as decision 120), stored
+    in company.yaml non_gaap_tax_rates (2017 37.6% ... 2025 24.4%, nine months of 2026
+    28.5%), so each quarter's after-tax total equals the release's reconciliation to the
+    thousand (tests/test_axon.py). The releases recast earlier quarters' tax lines and
+    Axon restated 2023 and Q1 2024; the files follow the latest release that prints each
+    quarter. The $18.1M of 2026 tariff refunds for costs booked in 2025 (Q2 2026 release:
+    "$47 million, including $18 million in expenses realized in 2025") is a one-off, taxed
+    at 28.5% [derived]; Axon keeps it in non-GAAP. Stock pay is not deducted again
+    (decision 100). The write-up's owner EPS taxes stock pay at a flat 21% (its 10-K
+    reading), which gives $1.12 for 9M 2026 against the engine's ~$1.51; not corrected
+    (decision 94), Lue to choose (05).
+149. **AXON: scenarios as written, at the Dec 11 close** (Claude, Dec 12 2026). The
+    write-up's FY2031 owner EPS (bear $7.41, base $14.50, bull $19.27; 20/55/25) and base
+    FY2026 owner EPS $1.60 (9M filed non-GAAP plus Q4 guidance, less stock pay at 21%) are
+    entered as written [L], at 22x (its short-history rule; no own owner-multiple history,
+    as owner EPS has been near zero). The $23 a share for strategic investments at book is
+    entered as non_core_per_share (decision 125). The entry price is the Dec 11 close
+    $394.08 [cf], 33% above the write-up's $297.21, so the write-up's returns do not carry
+    over. Tier 3 (the write-up: the stricter of Tier 2 franchise and Tier 3 financials).

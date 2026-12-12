@@ -1,0 +1,199 @@
+# Operating metrics for Axon Enterprise, from its 10-Q / 10-K XBRL and the tables of its
+# earnings releases (manual_kpis.yaml). Fields as in docs/examples/kpis.yaml.
+#
+# Written in the cloud on Dec 12, 2026, where the SEC archive cannot be fetched from the shell,
+# so nothing here has been run yet. Read in the Q3 2026 10-Q (0001628280-26-071242: schema,
+# R39 "Revenues by Products and Service Offerings", R70 "Segment Data"):
+# - Revenue by offering on the product axis: axon:TASERDevicesProfessionalMember (TASER),
+#   axon:PersonalSensorsMember, axon:PlatformSolutionsMember, axon:SoftwareAndServicesMember
+#   (Q3 2026: 233,040 / 113,532 / 124,952 / 437,030 thousand; the 10-Q also tags each with its
+#   segment, which the matcher skips as an extra dimension). The first three make up the
+#   Connected Devices segment, the last is the Software and Services segment. These four lines
+#   start with the 2024-2025 filings; older filings split revenue another way (TASER weapons,
+#   Axon body cameras, Axon Fleet, Axon Evidence and cloud), so the history before that is to
+#   find with `uv run terminal survey AXON --match TASER` and add as separate series (05).
+# - Adjusted gross margin by segment: axon:AdjustedGrossMargins on the segment axis,
+#   axon:ConnectedDevicesMember (Q3 2026: 210,475) and the Software and Services segment
+#   (327,765). The schema defines both axon:SoftwareAndSensorsMember (documentation: "Software
+#   And Sensors Segment") and axon:SoftwareAndServicesSegmentMember; which one carries the
+#   segment figures is to confirm with `terminal survey AXON --match AdjustedGrossMargins` (05).
+#   Segment reporting in this form starts with ASU 2023-07 (FY2024).
+# - Contract assets (us-gaap:ContractWithCustomerAssetNetCurrent and ...Noncurrent: 866,856
+#   and 298,906 at Sep 30, 2026), deferred revenue (ContractWithCustomerLiability current and
+#   non-current: 742,247 and 435,326), remaining performance obligations ("approximately
+#   $10.2 billion"; concept to confirm with survey).
+# - ARR, net revenue retention and future contracted bookings: releases only
+#   (manual_kpis.yaml).
+# No reference lines: Lue passed on AXON (not held), so no owner-set levels.
+ignore_dims:
+  - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+  - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
+
+member_aliases: {}
+
+metrics:
+  taser_revenue:
+    concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax", "us-gaap:Revenues"]
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "axon:TASERDevicesProfessionalMember"}
+  personal_sensors_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "axon:PersonalSensorsMember"}
+  platform_solutions_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "axon:PlatformSolutionsMember"}
+  software_services_revenue:
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ProductOrServiceAxis": "axon:SoftwareAndServicesMember"}
+  cd_adj_gross_margin:
+    concepts: &agm ["axon:AdjustedGrossMargins"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "axon:ConnectedDevicesMember"}
+  ss_adj_gross_margin:
+    concepts: *agm
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "axon:SoftwareAndSensorsMember"}
+  contract_assets_current:
+    concepts: ["us-gaap:ContractWithCustomerAssetNetCurrent"]
+    kind: instant
+  contract_assets_noncurrent:
+    concepts: ["us-gaap:ContractWithCustomerAssetNetNoncurrent"]
+    kind: instant
+  deferred_revenue_current:
+    concepts: ["us-gaap:ContractWithCustomerLiabilityCurrent"]
+    kind: instant
+  deferred_revenue_noncurrent:
+    concepts: ["us-gaap:ContractWithCustomerLiabilityNoncurrent"]
+    kind: instant
+  rpo:
+    concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
+    kind: instant
+
+derived:
+  connected_devices_revenue: [[1, taser_revenue], [1, personal_sensors_revenue], [1, platform_solutions_revenue]]
+  adj_gross_margin: [[1, cd_adj_gross_margin], [1, ss_adj_gross_margin]]
+  contract_assets: [[1, contract_assets_current], [1, contract_assets_noncurrent]]
+  deferred_revenue: [[1, deferred_revenue_current], [1, deferred_revenue_noncurrent]]
+
+text_metrics: []
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: revenue_mix
+    title: Software and devices
+    sub: "Software and Services, TASER, Personal Sensors and Platform Solutions revenue (bars, stacked); software share of revenue (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:software_services_revenue, name: Software and Services, kind: bar, color: accent}
+      - {series: kpi:taser_revenue, name: TASER, kind: bar, color: orange}
+      - {series: kpi:personal_sensors_revenue, name: Personal Sensors, kind: bar, color: teal}
+      - {series: kpi:platform_solutions_revenue, name: Platform Solutions, kind: bar, color: grey}
+      - {ratio: [kpi:software_services_revenue, core:revenue], scale: 100, name: Software share, kind: line, color: red, axis: y2}
+    explain:
+      text: "Axon sells devices (TASER weapons, body cameras, fleet and drone systems) and the cloud software that stores and works with what they record. Software is the recurring, high-margin part; Platform Solutions (drones, counter-drone, fleet, VR training) is the fastest-growing and lowest-margin."
+      how: ["Revenue by product and service offering as filed in the 10-Q / 10-K revenue note (XBRL); fourth quarters = year − nine months.", "Software share = Software and Services ÷ revenue."]
+  - id: growth
+    title: Growth by line
+    sub: "Revenue growth vs a year earlier: Software and Services, TASER, Personal Sensors and Platform Solutions."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:software_services_revenue, transform: yoy, name: Software and Services, kind: line, color: accent}
+      - {series: kpi:taser_revenue, transform: yoy, name: TASER, kind: line, color: orange}
+      - {series: kpi:personal_sensors_revenue, transform: yoy, name: Personal Sensors, kind: line, color: teal}
+      - {series: kpi:platform_solutions_revenue, transform: yoy, name: Platform Solutions, kind: line, color: grey}
+    explain:
+      text: "The report's tripwires read here: TASER down a year on year (it fell 2% in Q3 2026 after +20% in the first half) and total growth below 20%."
+      how: ["Growth of each filed revenue line against the same quarter a year earlier."]
+  - id: margins
+    title: Adjusted gross margin by segment
+    sub: "Adjusted gross margin: Software and Services, Connected Devices and total."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {ratio: [kpi:ss_adj_gross_margin, kpi:software_services_revenue], scale: 100, name: Software and Services, kind: line, color: accent}
+      - {ratio: [kpi:cd_adj_gross_margin, kpi:connected_devices_revenue], scale: 100, name: Connected Devices, kind: line, color: orange}
+      - {ratio: [kpi:adj_gross_margin, core:revenue], scale: 100, name: Total, kind: line, color: grey}
+    explain:
+      text: "Software earns ~75% and devices ~45-50%. Device margin fell 7.5 points in Q3 2026 on counter-drone mix and memory costs, which management expects to weigh more in 2027."
+      how: ["Adjusted gross margin by segment as filed in the segment note (Axon's measure: gross margin before stock pay and acquired-intangible amortization in cost of sales), from FY2024.", "Margin = segment adjusted gross margin ÷ segment revenue."]
+  - id: recurring
+    title: Annual recurring revenue and retention
+    sub: "Annual recurring revenue (bars); net revenue retention (line, right)."
+    y: {prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:arr, name: ARR, kind: bar, color: accent}
+      - {series: manual:nrr, name: Net revenue retention, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How fast the software base grows and how much more existing agencies buy each year. The report's tripwire is retention below 120%."
+      how: ["As stated in each earnings release's key-metrics table (manual_kpis.yaml), from Q1 2024.", "Net revenue retention is Axon's trailing-twelve-month measure."]
+  - id: backlog
+    title: Bookings vs firm backlog
+    sub: "Future contracted bookings and remaining performance obligations, end of quarter."
+    y: {div: 1.0e+3, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:future_contracted_bookings, name: Future contracted bookings, kind: line, color: accent}
+      - {series: kpi:rpo, scale: 1.0e-6, name: Remaining performance obligations, kind: line, color: orange}
+    explain:
+      text: "Bookings include contracts an agency can cancel or that hold options; the 10-Q's remaining performance obligations count only the firm part. The gap was $5.6B (35%) at Sep 30, 2026, and firm backlog grew 3% in nine months against 10% for bookings."
+      how: ["Future contracted bookings as stated in each release ($ millions as typed).", "Remaining performance obligations as filed in the revenue note, in $ millions to match."]
+  - id: unbilled
+    title: Unbilled revenue
+    sub: "Contract assets and deferred revenue (bars); contract assets ÷ annualized quarterly revenue (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: kpi:contract_assets, name: Contract assets, kind: bar, color: orange}
+      - {series: kpi:deferred_revenue, name: Deferred revenue, kind: bar, color: accent}
+      - {ratio: [kpi:contract_assets, core:revenue], scale: 25, name: Contract assets vs revenue, kind: line, color: red, axis: y2}
+    explain:
+      text: "Axon ships devices now and bills over the contract, so revenue is booked before it is billed. Contract assets rose 53% in nine months of 2026 against revenue +32%: revenue and EBITDA are running ahead of cash."
+      how: ["Contract assets (current + non-current) and deferred revenue (current + non-current), as filed.", "Contract assets ÷ (quarter's revenue × 4)."]
+  - id: stock_pay
+    title: Stock pay and shares
+    sub: "Stock-based compensation (bars); stock pay ÷ revenue (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: red}
+      - {ratio: [core:sbc, core:revenue], scale: 100, name: Stock pay ÷ revenue, kind: line, color: grey, axis: y2}
+    explain:
+      text: "The report's main disagreement with the bulls: stock pay is ~16% of revenue in 2026, ~$240M of it the XSP and CEO awards. Owner EPS keeps it as a cost."
+      how: ["Stock-based compensation as filed in the cash-flow statement (it runs a little above the releases' reconciliation figure).", "Stock pay ÷ revenue."]
+  - id: share_count
+    title: Share count
+    sub: "Shares outstanding (end of quarter) and diluted weighted shares."
+    y: {div: 1.0e+6, suffix: "M", decimals: 1}
+    traces:
+      - {series: core:shares_outstanding, name: Shares outstanding, kind: line, color: accent}
+      - {series: core:diluted_shares, name: Diluted shares, kind: line, color: grey}
+    explain:
+      text: "Dilution from XSP vesting, at-the-market stock sales (2025-2026) and stock paid for Skydio. Axon targets under 2.5% a year; basic shares rose 3.4% in the year to Q3 2026."
+      how: ["Shares outstanding from the cover page or balance sheet; diluted weighted average shares as filed."]
+  - id: cash
+    title: Free cash flow vs stock pay
+    sub: "Free cash flow (bars); operating cash flow and stock-based compensation (lines)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
+      - {series: core:operating_cash_flow, name: Operating cash flow, kind: line, color: teal}
+      - {series: core:sbc, name: Stock-based compensation, kind: line, color: red}
+    explain:
+      text: "Cash arrives in the fourth quarter (agencies' budget cycles): nine months of 2026 were -$75M of free cash flow and the $350-400M year needs ~$450M in Q4. Free cash flow less stock pay is the report's spread check."
+      how: ["Free cash flow = operating cash flow − capital expenditures, as filed; fourth quarters = year − nine months."]
+  - id: eps
+    title: Reported vs owner EPS
+    sub: "Diluted EPS as reported and owner EPS."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
+      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "GAAP profit in 2024-2026 is mostly gains on Axon's strategic investments; owner EPS takes them and the other release items out and keeps stock pay as a cost (decision 148)."
+      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml (each quarter's release reconciliation)."]
+
+glossary: {}
