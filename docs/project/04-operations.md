@@ -40,8 +40,8 @@ Other environment variables:
 | `uv run terminal survey MSFT [--match azure]` | every dimensioned or company-specific fact in the archived 10-Q / 10-K XBRL: concept, member, periods and quarters covered, latest value (the raw material for kpis.yaml) |
 | `uv run terminal textscan MSFT '<regex>' [--docs primary] [--anchor ...]` | test a kpis.yaml `text_metrics` pattern against every archived earnings release (or 10-Q / 10-K): the sentence matched in each, or no match |
 | `uv run terminal onboard MSFT` | the onboarding report: XBRL concept used per metric, periods with no value and why, override leads, `bases` and the restatement bridge, all checks → `data/reports/MSFT-onboarding-<date>.md` |
-| `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, then the technical map and the site (`data/site/index.html`), then the quarterly table |
-| `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, technical map per company, site export. It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
+| `uv run terminal run NFLX` | everything in order: fetch, build, filings, archive, Treasury, prices (if the key is set), check, then the technical map and the site (`data/site/index.html`, with every company built on this machine; any not built yet are named and left off), then the quarterly table |
+| `uv run terminal update` | the daily job for all companies: closes, Treasury, filing index and new filings into the archive, checks, technical map per company, site export (every built company, as `run`). It does not refresh companyfacts: after a new 10-Q or 10-K, run `fetch NFLX --refresh` then `build NFLX` |
 | `uv run terminal fetch NFLX [--refresh]` | SEC companyfacts → cache + facts |
 | `uv run terminal build NFLX` | normalize to quarters / FY, reported and clean |
 | `uv run terminal check NFLX` | all checks + golden values; writes `data/reports/` |

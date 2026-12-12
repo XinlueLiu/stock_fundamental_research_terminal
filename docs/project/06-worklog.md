@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: `run` and `update` keep every company on the local site (`v0.6`)
+
+- Asked (Lue): after `terminal run AAPL` the local site showed only AAPL; fix run to keep all.
+- Cause: `run` and `update` called `site(ticker, ...)`, so data/site/manifest.js listed only
+  that ticker.
+- Done: `cli._refresh_local_site()` rewrites data/site with every company that has built
+  data in terminal.db and names the configured ones not built yet (instead of failing on
+  them); `run` and `update` call it. `site`, `dashboard` and `publish` are unchanged. Test
+  added (an unbuilt company is skipped and named); 04 updated.
+- Checked: 196 tests, ruff clean.
+
 ## 2026-12-12: AAPL Operations charts (`v0.6`, cloud)
 
 - Asked (Lue): build all eight proposed charts.

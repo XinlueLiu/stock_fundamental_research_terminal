@@ -107,3 +107,24 @@ def test_held_values_export_as_null(market_home, tmp_path):
     from terminal import pipeline
 
     pipeline.check(ctx)
+
+
+def test_run_refreshes_the_site_with_every_built_company(market_home, monkeypatch, capsys):
+    """`run` / `update` rebuild data/site with all built companies, not just their own; a
+    company with no built data yet is named and skipped, not an error."""
+    import shutil
+    from pathlib import Path
+
+    from terminal.cli import _refresh_local_site
+
+    paths, _ = market_home
+    monkeypatch.setenv("TERMINAL_HOME", str(paths.root))
+    unbuilt = paths.companies / "AAPL"  # configured here, never fetched or built
+    shutil.copytree(Path(__file__).resolve().parents[1] / "companies" / "AAPL", unbuilt)
+    try:
+        _refresh_local_site()
+    finally:
+        shutil.rmtree(unbuilt)
+    manifest = _load(paths.data / "site" / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
+    assert manifest["tickers"] == ["NFLX"]
+    assert "Not on the site yet (run `terminal run <T>` first): AAPL" in capsys.readouterr().out

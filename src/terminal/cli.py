@@ -437,7 +437,7 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
         except typer.Exit as e:
             failed = failed or e.exit_code != 0
         _technical_map(t)
-    site(ticker, None, False, False, False)  # refresh the local site with today's data
+    _refresh_local_site()  # the local site with today's data, every built company
     if failed:
         raise typer.Exit(1)
 
@@ -1062,6 +1062,32 @@ def technicals(
     echo(f"Technical map written to {out}")
 
 
+def _refresh_local_site() -> None:
+    """Rewrite data/site with every company that has built data on this machine.
+
+    `run` and `update` used to pass their own ticker, which left only that company in the
+    local site's list; companies not yet built here are skipped with a note."""
+    from terminal.site.export import export_site
+    from terminal.store import connect
+
+    p = paths()
+    configured = sorted(x.name for x in p.companies.iterdir() if (x / "company.yaml").is_file())
+    conn = connect(p.db)
+    built = [
+        t
+        for t in configured
+        if conn.execute("SELECT 1 FROM quarters WHERE ticker=? LIMIT 1", (t,)).fetchone()
+    ]
+    missing = [t for t in configured if t not in built]
+    out = p.data / "site"
+    sizes = export_site(p, built, out)
+    for t, n in sizes.items():
+        typer.echo(f"{t}: {n / 1e6:.1f} MB")
+    if missing:
+        typer.echo(f"Not on the site yet (run `terminal run <T>` first): {', '.join(missing)}")
+    typer.echo(f"Site written to {(out / 'index.html').resolve()}")
+
+
 @app.command()
 def site(
     ticker: str = typer.Argument(None, help="One company; default: all built companies."),
@@ -1154,7 +1180,7 @@ def run(ticker: str, refresh: bool = typer.Option(False)):
         check(ticker)
     finally:
         _technical_map(ticker)
-        site(ticker, None, False, False, False)
+        _refresh_local_site()
         show(ticker, None, View.quarterly, False, Convention.a, False)
 
 
