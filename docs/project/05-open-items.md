@@ -318,20 +318,17 @@ Lue reopens them:
   - ASC 606 (adopted fiscal 2019): whether prior years were restated is not checked.
   - Correlation group: the report reads V alongside MA; Lue to set the group (e.g.
     `payments` for both).
-  - Operations charts (proposed, not built): net revenue by line (service, data processing,
-    international transaction, other) with client incentives as a negative bar; client
-    incentives growth against gross revenue growth (the first thesis-breaker); value-added
-    services revenue and growth with the 15% line (the third, where the 10-Q names the
-    member); U.S. against international revenue; operating cash flow against net income;
-    buybacks and dividends against operating cash flow. Members read from the FY2026 10-K
-    (srt:ProductOrServiceAxis: ServiceMember, v:DataProcessingRevenuesMember,
-    v:InternationalTransactionRevenuesMember, ServiceOtherMember, v:ClientIncentivesMember,
-    v:ValueAddedServicesMember; srt:StatementGeographicalAxis country:US and NonUsMember);
-    older filings not checked: confirm with `terminal survey V --match Revenue`. Payments
-    volume is not in XBRL (manual_kpis from the releases). Waiting for Lue's OK.
+  - Operations charts: the six Lue approved on Dec 12 are in kpis.yaml (revenue by line
+    against net revenue; client incentives growth against gross revenue growth; value-added
+    services with the 15% line; U.S. against international; operating cash flow against net
+    income; buybacks and dividends against operating cash flow). Members read from the
+    FY2026 10-K only: confirm with `terminal survey V --match Revenue` and add older names
+    to member_aliases. Client incentives' sign as filed is not checked (the growth line is
+    the same either way). Value-added services starts in FY2025; growth is in US$, the
+    thesis-breaker is in constant currency (release only). Payments volume is not in XBRL.
   - Entry $429.40 is the Dec 11 close (stockanalysis.com); check against Tiingo after
     `terminal run V`. own_history_cap 31 is the report's ten-year median, not rechecked.
-  - Not done: Qualtrim readings (Lue's Chrome was disconnected; `crosscheck/` is empty);
+  - Not done: Qualtrim readings (moved to the check of all companies against Qualtrim);
     thesis-breakers (they read release figures; after the charts); probabilities (null).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to

@@ -287,6 +287,6 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   Visa tags EPS and shares only for class A). company.yaml (tier 1, from FY2016, Visa
   Europe acquisition), Visa's own non-GAAP items as one-offs for every quarter FY2016-FY2026
   (108 items), the report's three cases at 25x from the Dec 11 close $429.40, base owner EPS
-  $13.19. Not yet run: `terminal add / run / onboard V` on Lue's Mac; Operations charts and
-  Qualtrim readings wait (05).
+  $13.19. Run clean on Lue's Mac (0 fails). Six Operations charts (Dec 12, Lue's OK), members
+  to confirm with `terminal survey V`; Qualtrim readings wait (05).
 

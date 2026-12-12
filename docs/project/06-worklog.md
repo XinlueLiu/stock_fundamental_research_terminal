@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: V Operations charts (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "build those operation charts" ("yes ok build them"); Lue's Mac run of
+  V before this: 379 pass, 0 fail, 19 flag, verify 1 pass.
+- Done: `companies/V/kpis.yaml`, six charts: revenue by line (service, data processing,
+  international transaction, other) with net revenue; client incentives growth against
+  gross revenue growth (the thesis-breaker); value-added services with growth and Lue's
+  15% line; U.S. against international with the international share; operating cash flow
+  against net income; buybacks and dividends against operating cash flow.
+  tests/test_visa.py: the files load, FY2026 items tie to non-GAAP net income, every chart
+  series is defined, the members match. 357 tests, ruff clean.
+- Not checked: the members in filings before FY2026 (written in the cloud; no archive here).
+- Left (05): `terminal survey V --match Revenue` and `terminal run V` on Lue's Mac.
+
 ## 2026-12-12: V added: class-tagged EPS and shares, one-offs, scenarios (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, "based on our framework, add the attached stocks respectively", with
