@@ -603,9 +603,10 @@ Lue reopens them:
     Tripwires R1-R4 wait for those metrics. Since the write-up (market coverage, not inputs):
     Buffett's death announced Dec 2, 2026; California suit against subsidiaries; buybacks
     resumed in Q3 2026 (~$9.6B).
-- **KKR** (added Dec 12, cloud, from Lue's Nov 30 Phases 1-4 write-up; nothing run yet):
-  1. **Run on Lue's Mac**: `terminal run KKR`, `onboard`, `check`, `verify` (no SEC access in
-     the cloud). In `onboard`, net income should be the line attributable to KKR & Co. Inc.
+- **KKR** (added Dec 12, cloud, from Lue's Nov 30 Phases 1-4 write-up; first Mac run Dec 12:
+  199 pass, 2 fail, 32 flag; both fails fixed at the source, decisions 166-167):
+  1. **Rerun on Lue's Mac**: `terminal run KKR` and `check` (expect 0 fails; the 2022Q2 share
+     step now shows as a flag), then `onboard` and `verify`, not yet run. In `onboard`, net income should be the line attributable to KKR & Co. Inc.
      common stockholders (Q3 2026 diluted EPS $1.19); add a concept_override if not.
      `terminal survey KKR --match FeeRelated` shows whether the 10-Q segment table is tagged;
      if so the Operations series can read XBRL and go back to 2024Q1.

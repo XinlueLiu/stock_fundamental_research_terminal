@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: KKR after the Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the Mac run: 199 pass, 2 fail, 32 flag): fix KKR's two fails at
+  the source.
+- Done: split_continuity shares_outstanding 2022Q2 (592.6M to 859.8M): the May 31, 2022
+  Reorganization Mergers, 266,759,143 shares issued for KKR Holdings (Q2 2022 10-Q equity
+  statement), not a split and not an acquisition. New company.yaml `bases.share_steps`, read
+  by split_continuity, flags a declared step (decision 166; KKR's entry quotes the filing).
+  decumulation sbc 2024Q3 ($184,668K tagged vs $184,669K from YTD): KKR files in thousands,
+  so `rounding_tolerances.default.unit_usd: 1000` (decision 167). Tests in
+  tests/test_kkr_checks.py. SPGI-CNSWF-fixes.patch applied first (SPGI's acquisition step).
+- Left: Lue reruns `terminal run KKR` and `check` on the Mac (expect 0 fails), then
+  `onboard` and `verify`; the choices in 05 are unchanged.
 ## 2026-12-12: CEG run fixes (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, after the Mac run): "so i did those. what should i do now?"; CEG had 7

@@ -531,6 +531,11 @@ keeps a company's first-filed numbers in most places but not all; the difference
   Management "transaction-related and non-operating items" ($236.4M in Q3 2026).
 - Q4 2025 ANI includes a $207M net carried-interest repayment obligation ($0.18 a share).
   Q3 2026 insurance OE includes a $26M actuarial charge (Q3 2025: $41M benefit).
+- Share count: the cover count rises 1.45x in 2022Q2 (592.6M to 859.8M) because the May 31,
+  2022 Reorganization Mergers turned the KKR Holdings units into 266.8M shares of common
+  stock. Earlier per-share figures cover only the public float, not the whole firm.
+- KKR files in thousands of dollars: a $1K gap between a tagged quarter and the year-to-date
+  difference is rounding (decision 167).
 
 ## MLM (2026-12-12)
 

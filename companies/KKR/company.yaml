@@ -38,7 +38,14 @@ splits: []
 # margins from it.
 concept_overrides: {}
 
-rounding_tolerances: {}
+# KKR files every statement "(Amounts in Thousands)" (10-Q headers; Q1 2022 10-Q checked), so a quarter taken from
+# two year-to-date totals can be $1,000 off the tagged three-month figure: equity-based
+# compensation in 2024Q3 is $184,668K tagged against $184,669K from the nine- and six-month
+# totals (Lue's Mac run, Dec 12 2026). Half a unit per rounded figure (decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 1000
+    reason: "KKR's statements are in thousands of dollars: \"(Amounts in Thousands)\" (10-Q statement headers, e.g. Q1 2022, 0001404912-22-000009)"
 
 fact_exclusions: []
 
@@ -57,6 +64,15 @@ bases:
       label: "Arctos acquired (KKR Solutions)"
       closed: 2026-05-04
       source: "[filed] Q2 2026 release (8-K Ex. 99.1, Jul 30 2026, sec.gov 0001404912-26-000022): Arctos closed May 4, 2026; AUM acquired $16.0B (fee-paying $10.1B, Q3 2026 release)"
+  # Not an acquisition and not a split (decision 166): on May 31, 2022 KKR acquired KKR
+  # Holdings in the Reorganization Mergers and its units became common stock, so the cover
+  # count goes from 592,607,251 (Q1 2022 10-Q, as of May 4 2022) to 859,833,444 (Q2 2022 10-Q, as of Aug 4
+  # 2022). KKR Holdings was already consolidated, so revenue and costs do not step.
+  share_steps:
+    - id: kkr_holdings_reorganization
+      label: "Reorganization Mergers: KKR Holdings units become common stock"
+      date: 2022-05-31
+      source: "[filed] Q2 2022 10-Q (0001404912-22-000015): statement of changes in equity, Holdings Merger 266,759,143 shares of common stock; Series II preferred cancelled 258,259,143; cover 859,833,444 shares as of Aug 4, 2022"
 
 kpis: []
 

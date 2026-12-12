@@ -1430,3 +1430,24 @@ Each entry: the decision, why, and what would change it.
     eps_rebuild adds EPS x half a unit / shares to its tolerance (FY2024 $0.019, FY2025
     $0.012) and the check's text shows it. Companies without the entry are unchanged; an
     EPS off by more than both roundings still fails (tests/test_ceg.py).
+
+166. **A declared share step that is neither a split nor an acquisition is flagged, not failed**
+    (Claude, Dec 12 2026, fixing KKR's Mac run at Lue's ask; for Lue's review). KKR's
+    cover-page count went from 592,607,251 (Q1 2022 10-Q, as of May 4 2022) to 859,833,444
+    (Q2 2022 10-Q, as of Aug 4 2022), 1.45x. The Q2 2022 10-Q's statement of changes in equity
+    gives the cause: the Reorganization Mergers of May 31, 2022, in which KKR acquired KKR
+    Holdings and issued 266,759,143 shares of common stock (the Series II preferred, 258,259,143
+    shares, cancelled). It is not Global Atlantic (bought for cash, Feb 2021 and Jan 2024).
+    KKR Holdings was already consolidated, so revenue and costs do not step: declaring it as an
+    acquisition (decision 154) would wrongly stop growth comparisons across 2022Q2. company.yaml
+    `bases.share_steps` now lists such a step with its date and the filing that gives the
+    count, and split_continuity flags a step outside 0.8x-1.25x between two points whose
+    window (after the earlier quarter's end, up to the later one's) holds a declared date.
+    An undeclared step still fails.
+
+167. **KKR's figures get the thousands rounding tolerance** (Claude, Dec 12 2026, same run).
+    KKR's statements are "(Amounts in Thousands)". 2024Q3 equity-based compensation is
+    $184,668K tagged against $184,669K from the nine- and six-month totals: three figures each
+    rounded to $1K. company.yaml gives a `default` entry of `unit_usd: 1000` (decision 119),
+    which allows $1,500 in decumulation and $2,500 in quarter_sum for every dollar metric. A
+    gap of $2,000 or more still fails.

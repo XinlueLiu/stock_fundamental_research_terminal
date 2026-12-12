@@ -411,8 +411,9 @@ def eps_rebuild(
     return out
 
 
-def split_continuity(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+def split_continuity(conn: sqlite3.Connection, ticker: str, bases=None) -> list[CheckResult]:
     out = []
+    steps = bases.share_steps if bases else []
     store = Store(conn, ticker)
     for m in ("diluted_shares", "shares_outstanding"):
         pts = [p for p in store.series(m) if p.value]
@@ -430,9 +431,16 @@ def split_continuity(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]
                 for k in set(a.footprint) | set(b.footprint)
                 if a.footprint.get(k) != b.footprint.get(k)
             )
+            # A declared share step that is not an acquisition (decision 166: KKR's
+            # reorganization exchanged the KKR Holdings units into 266.8M shares of common
+            # stock on May 31, 2022) is flagged the same way, by its date.
+            stepped = [s.id for s in steps if a.end < s.date <= b.end]
             if not ok and moved:
                 status = "flag"
                 detail += f"; acquisition break ({', '.join(moved)}), not a split"
+            elif not ok and stepped:
+                status = "flag"
+                detail += f"; declared share step ({', '.join(stepped)}), not a split"
             out.append(
                 CheckResult(
                     "split_continuity", m, b.fiscal_period, a.value, b.value, status, detail
@@ -596,7 +604,7 @@ def run_all(
         + decumulation(conn, ticker, rounding)
         + company_reported(conn, ticker)
         + eps_rebuild(conn, ticker, in_diluted_eps, rounding)
-        + split_continuity(conn, ticker)
+        + split_continuity(conn, ticker, bases)
         + restatements(conn, ticker)
         + restatement_bridge(conn, ticker, bases)
     )

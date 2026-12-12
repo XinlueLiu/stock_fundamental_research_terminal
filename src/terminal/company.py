@@ -125,12 +125,26 @@ class Acquisition(BaseModel):
     source: str
 
 
+class ShareStep(BaseModel):
+    """A one-time change in the share count that is neither a split nor an acquisition:
+    units of a holding partnership exchanged into common stock, say (decision 166: KKR's
+    reorganization of May 31, 2022 added 266.8M shares). It leaves the footprint as it is,
+    so growth comparisons still run across it; split_continuity flags the step for review
+    instead of failing it. `source` quotes the filing that gives the share count."""
+
+    id: str
+    label: str
+    date: dt.date
+    source: str
+
+
 class Bases(BaseModel):
     """Optional company.yaml block: the restatement and acquisition history. With no
     block, every period is `as_first_filed` and comparisons are unrestricted (as today)."""
 
     restatements: list[Restatement] = Field(default_factory=list)
     acquisitions: list[Acquisition] = Field(default_factory=list)
+    share_steps: list[ShareStep] = Field(default_factory=list)
 
 
 class CompanyConfig(BaseModel):
