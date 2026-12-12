@@ -24,6 +24,31 @@ lives, what is left.
 - Left (05): run on the Mac; Lue's choices (tier, correlation group, exit rule exception,
   Mistral tax, history start); the technology, end-use and region mix.
 
+## 2026-12-12: KKR added (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "also build these companies", with the KKR Phases 1-4 write-up (Nov 30,
+  2026); the files are often out of date, so check prices and numbers.
+- Done: `companies/KKR/` (company, adjustments, scenarios, thesis, kpis, manual_kpis,
+  decisions, estimates). No new code. Release measures typed from four quarterly releases
+  (8-K Ex. 99.1) for 2024Q4-2026Q3: management fees, FRE, insurance and Strategic Holdings
+  operating earnings, TOE, ANI, the per-share figures, AUM, fee-paying AUM, capital raised
+  and invested, uncalled commitments, adjusted shares (120 values); eight Operations charts
+  from them. The write-up's base case (FY2031 owner EPS $9.84) at 18x from the Dec 10 close
+  $87.98, base FY2026 owner EPS $5.69 [L] (ANI ex-USI less after-tax equity pay); premises
+  L1-L5 and debates D1-D4 in thesis.yaml. No one-offs entered (USI not reported yet; the Q4
+  2025 clawback sits inside ANI; reasons in adjustments.yaml). tests/test_kkr_kpis.py.
+- Checked: the quarters against the releases' own totals (2025 full year, LTM to Q3 2026,
+  TOE = FRE + insurance OE + Strategic Holdings OE every quarter); Q3 2026 segments against
+  the 10-Q segment table (equal); the write-up's figures against the releases (differences
+  in scenarios.yaml: nine-month FRE/share $3.88 not $3.87, adjusted shares 922.2M and +2.4%
+  not ~925M and +2.6%, clawback $207M net not $350M). Engine at $87.98: base 13.3% at 16x,
+  16.0% at 18x; 15% entry $91.63 at 18x.
+- Not checked: `terminal run / onboard / check / verify KKR` (no SEC access here); the 10-Q
+  MD&A (the Q3 impairment and reserve release); the segment XBRL element names; Qualtrim
+  readings; the Dec 11 close.
+- Left (05): run on the Mac; Lue's choices (correlation group, D3 half-tier, exit multiple
+  after the price drop, the other four cases' FY2031 figures, the clawback, tripwires).
+
 ## 2026-12-12: ISRG added (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "also build these companies", with the ISRG Phases 1-4 + 3.5 write-up

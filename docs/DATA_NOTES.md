@@ -480,3 +480,20 @@ keeps a company's first-filed numbers in most places but not all; the difference
 - Short-term investments (EUR4,704.2M at Sep 27, 2026) are not in `cash`: the framework has
   no metric for them. Cash plus short-term investments was EUR12,735.1M.
 
+## KKR (2026-12-12)
+
+- KKR's operating measures (FRE, insurance and Strategic Holdings operating earnings, TOE,
+  ANI, per adjusted share, AUM, fee-paying AUM, capital raised and invested, uncalled
+  commitments, adjusted shares) are typed from the quarterly releases (8-K Ex. 99.1), which
+  print US$ thousands for earnings and US$ millions for AUM and flows. The Q3 2026 10-Q
+  segment table (R140) matches the release; its element names were not read.
+- Each release's prior-year column is used for 2025 Q1-Q3 (2026 basis). They add to the Q4
+  2025 release's full year exactly.
+- From Q2 2026 K-Series private-equity performance fees are in fee related performance
+  revenues (FRE; ~$220M in Q3 2026, $380M in the nine months); earlier quarters not recast.
+- ANI excludes all equity-based compensation (time-based, market-condition and insurance
+  awards: $195.6M in Q3 2026, ~$755M LTM in the release's reconciliation) and the Asset
+  Management "transaction-related and non-operating items" ($236.4M in Q3 2026).
+- Q4 2025 ANI includes a $207M net carried-interest repayment obligation ($0.18 a share).
+  Q3 2026 insurance OE includes a $26M actuarial charge (Q3 2025: $41M benefit).
+

@@ -541,6 +541,33 @@ Lue reopens them:
     Tripwires R1-R4 wait for those metrics. Since the write-up (market coverage, not inputs):
     Buffett's death announced Dec 2, 2026; California suit against subsidiaries; buybacks
     resumed in Q3 2026 (~$9.6B).
+- **KKR** (added Dec 12, cloud, from Lue's Nov 30 Phases 1-4 write-up; nothing run yet):
+  1. **Run on Lue's Mac**: `terminal run KKR`, `onboard`, `check`, `verify` (no SEC access in
+     the cloud). In `onboard`, net income should be the line attributable to KKR & Co. Inc.
+     common stockholders (Q3 2026 diluted EPS $1.19); add a concept_override if not.
+     `terminal survey KKR --match FeeRelated` shows whether the 10-Q segment table is tagged;
+     if so the Operations series can read XBRL and go back to 2024Q1.
+  2. **Correlation group**: null. The write-up proposes "alt managers" with BN/BAM (both now
+     "brookfield"). Suggestion: one group for all three, renaming BN/BAM's too.
+  3. **D3 (the PE-owned insurer tail)**: thesis-breaking for the half-tier cap or not, Lue's
+     call. Suggestion: yes, since a GA capital call would hit both earnings and the multiple.
+  4. **Exit multiple**: 18x as written (current-multiple cap at $96.43). At the Dec 10 close
+     $87.98 the same cap gives 16.7x. Suggestion: keep 18x, since the cap is meant to stop a
+     rich price from lifting the exit, and read 16x as the re-rating test (13.3%).
+  5. **The other cases** (bear, history-anchored, base with flat shares, management-like):
+     the write-up gives growth rules and returns, not FY2031 owner EPS; Lue's figures needed
+     (decision 94).
+  6. **The Q4 2025 clawback** ($207M net, $0.18 a share; the write-up names Asia II): inside
+     ANI and not entered. Suggestion: leave it in (carry repayments recur in this business)
+     and keep counting it in tripwire K8.
+  7. **USI** (Q4 2026, ~$2B of ANI): enter as a one-off from the Q4 2026 release / 10-K, with
+     the GAAP line and tax. Also the Q3 2026 impairment ($230M per the write-up) and reserve
+     release ($75M) once the 10-Q MD&A is read; the release shows only $236.4M of
+     transaction-related and non-operating items, already out of ANI.
+  8. **Tripwires K1-K8**: not entered (a manual KPI tripwire reads the level only, no
+     growth). K3 (insurance OE) could be a level tripwire on `ioe` if Lue wants it.
+  9. **Entry price** $87.98 is the Dec 10 close (massive.com); check against Tiingo after
+     `terminal run KKR`. Lue's position and sizing stay out of the public repository.
 - **ASML** (added Dec 12, cloud, from Lue's Nov 24 Phases 1-4 + 3.5 admiration-flag
   write-up; nothing run yet; decision 128):
   1. **Run on Lue's Mac**: `terminal run ASML`, `onboard`, `check`, `verify` (no SEC access in

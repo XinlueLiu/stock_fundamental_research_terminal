@@ -1,0 +1,26 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. From Lue's KKR
+# Phases 1-4 (Nov 30, 2026), the premises (L1-L5) and debates (D1-D4) in its words.
+#
+# Tripwires: the write-up's K1-K8 read release measures (management fees ex catch-up,
+# FRE per share ex fee related performance revenues, insurance OE ex items, adjusted share
+# growth). Those are manual KPIs here, and a tripwire on a manual KPI reads its latest level
+# only (no `_yoy`), so none is entered yet; Lue to set them (05). The position card, size and
+# tranches stay out of this repo (it is public). Statuses follow the write-up's Q3 2026 readings
+# (K3 insurance OE ex items $257M: ok; K5 adjusted shares: fired, first reading).
+premises:
+  - {id: lp-re-ups, text: "LPs keep re-upping into KKR flagships at equal or larger sizes because through-cycle returns hold.", status: holding, evidence: "[mgmt] NA XIV closed at $23B vs ~$19B; Global Infra V $19.2B vs $17B (write-up 1.4).", last_reviewed: 2026-11-30}
+  - {id: credit-contained, text: "Private-credit stress stays confined to legacy BDCs like FSK; KKR's ABF and insurance credit book doesn't take losses that hit GA earnings or third-party credit raising.", status: holding, evidence: "[filed, FSK] non-accruals 6.4% at cost in Q3 2026; [mgmt] third-party credit raise on track for a record year.", last_reviewed: 2026-11-30}
+  - {id: ga-grows, text: "GA grows insurance OE at mid-to-high single digits without capital from KKR or reaching down in credit quality.", status: holding, evidence: "[filed] insurance OE $230M in Q3 2026 vs $305M a year earlier ($257M vs $264M ex the actuarial items; Q3 2026 release).", last_reviewed: 2026-12-12}
+  - {id: holdings-compound, text: "Strategic Holdings compounds toward ~$1B by 2030 with retained cash, not new shares.", status: holding, evidence: "[filed] LTM Strategic Holdings OE $321M to Q3 2026 (Q3 $192M); USI sale in Q4 2026.", last_reviewed: 2026-12-12}
+  - {id: shares-flat, text: "The adjusted share count stays roughly flat (buybacks offset SBC and deal equity).", status: weakening, evidence: "[filed] adjusted shares 900.5M (Q3 2025) -> 922.2M (Q3 2026), +2.4%, after ~$0.9B of 2026 buybacks; Arctos paid largely in stock.", last_reviewed: 2026-12-12}
+debates:
+  - {id: credit-spread, question: "Does private-credit stress spread from FSK into KKR's fees and Global Atlantic?", resolvable: true, settling_evidence: "Q4 2026 and Q1 2027: third-party credit fundraising, K-Series flows, any gating, GA impairments, FSK non-accrual trend.", by: "Q1 2027 print (May 2027)", status: open}
+  - {id: fee-growth-2027, question: "Does fee growth hold into a lighter 2027 flagship calendar?", resolvable: true, settling_evidence: "Management fees ex catch-up: >20% (Q1 2026), 18% (Q2), 16% (Q3) [mgmt]; Q4 2026 and Q1/Q2 2027 growth, and 2027 flagship launches and first closes.", by: "Q4 2026 print (early Feb 2027)", status: open}
+  - {id: pe-insurer-model, question: "Does the PE-owned annuity-writer model hold through a credit cycle or new capital rules (NAIC, Bermuda, Treasury)?", resolvable: false, settling_evidence: "Research can't time a credit cycle or a rule change; handled by sizing. Whether it counts as thesis-breaking (half-tier cap) is Lue's call (05).", status: open}
+  - {id: multiple, question: "What multiple does a manager with ~30% non-fee earnings (insurance spread, holdings dividends, carry) deserve?", resolvable: false, settling_evidence: "Handled by the current-multiple rule and the exit sensitivities, not by more research.", status: open}
+tripwires: []
+position: null
+tranches: []
+checkpoints:
+  - {date: 2026-12-31, event: "Founder control (Series I preferred) ends; one share, one vote [filed, Feb 2026 proxy, per the write-up]", kind: event}
+  - {date: 2027-02-05, event: "Q4 2026 print (date est, early February): USI gain, management fees ex catch-up, insurance OE, adjusted shares; the write-up's buy band lapses unless reconfirmed", kind: print}

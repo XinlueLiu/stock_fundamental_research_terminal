@@ -1,0 +1,24 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# None entered yet, on purpose. KKR's GAAP EPS is far from owner EPS for recurring reasons
+# (equity-based comp, unrealized carry and investment marks, Global Atlantic's marks,
+# intangibles amortization, consolidated funds and non-controlling interests), and the
+# scenarios use the write-up's ANI-based owner EPS directly. The write-up's one-offs:
+#
+# 1. USI sale gain (Q4 2026). Expected to close in Q4 2026 for about $2.0B of ANI (over $2.00
+#    an adjusted share) and ~$3.3B of after-tax proceeds [mgmt, Q3 2026 release]. Not yet
+#    reported; enter it from the Q4 2026 10-K/release (February 2027) with the GAAP line and
+#    tax (05).
+# 2. Carried-interest repayment (clawback, Q4 2025). The Q4 2025 release: the repayment
+#    obligation reduced net realized performance income by $207M (net of recoupment from
+#    employees); ANI per share $1.30 without it vs $1.12 reported (FY2025 $5.05 vs $4.87). The
+#    write-up names the fund (Asia II) and calls it a "$350M carry refund" [mgmt]; the release
+#    does not name it. It is inside ANI and the release gives no GAAP-line split, so it is not
+#    entered against GAAP net income here. Whether to treat it as a one-off in owner EPS
+#    history is Lue's call (05; tripwire K8 counts it).
+# 3. Q3 2026 GAAP items. The write-up cites a $230M impairment of an equity-method asset-
+#    management partnership, partly offset by a $75M contingent-reserve release [3P]. The
+#    release shows only "transaction-related and non-operating items" of $236.4M in Asset
+#    Management for Q3 2026, already excluded from ANI; the split was not confirmed (the 10-Q
+#    MD&A was not readable here). Enter from the 10-Q once read (05).
+[]

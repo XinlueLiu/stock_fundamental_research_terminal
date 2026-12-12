@@ -1,0 +1,64 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session, where
+# `terminal add` cannot reach SEC: name, CIK and fiscal year end from KKR's quarterly earnings
+# releases (8-K Ex. 99.1, filer 0001404912) and its Q3 2026 10-Q; edit by hand. `terminal add
+# KKR` leaves this file as it is (it never overwrites).
+#
+# How KKR files (checked Dec 12, 2026): KKR & Co. Inc. files 10-K/10-Q in U.S. GAAP and US$
+# (a C-corp since July 2018; before, KKR & Co. L.P., same CIK). Global Atlantic is consolidated
+# from Feb 1, 2021 (63% then, the rest bought Jan 2, 2024), so the GAAP statements hold an
+# insurer's balance sheet and policy liabilities from 2021. The three segments (Asset
+# Management, Insurance, Strategic Holdings) start with the 2024 filings; the operating
+# measures (FRE, insurance and Strategic Holdings operating earnings, ANI) are in the
+# releases and the segment note, and the Operations charts read them from manual_kpis.yaml.
+# The Q3 2026 10-Q segment table (R140) matches the Q3 2026 release line for line.
+#
+# History from 2019 (first full year as a C-corp). GAAP EPS is noisy for this business
+# (unrealized carry, insurance marks, equity comp in full); the scenarios use the write-up's
+# owner basis (ANI less after-tax equity comp), not GAAP EPS.
+ticker: KKR
+name: KKR & Co. Inc.
+cik: "0001404912"
+fiscal_year_end: "12-31"   # [filed] calendar year (releases: "year ended December 31, 2025")
+currency: USD
+taxonomy: us-gaap          # [filed] 10-Q: U.S. GAAP
+tier: 2                    # [L] Lue's KKR Phases 1-4, Nov 30 2026 ("Tier 2")
+correlation_group: null    # Lue's call (05): the write-up proposes a new "alt managers" group with BN/BAM, which today sit in "brookfield"
+coverage_start: 2019Q1     # no golden window: the rules check the whole history
+history_start: 2019        # first full year as KKR & Co. Inc. (C-corp from July 1, 2018)
+
+# No stock splits inside the history [filed: none since the 2010 NYSE listing].
+splits: []
+
+# None yet: `terminal onboard KKR` shows what each metric used. To check there: net income
+# should read "Net income (loss) attributable to KKR & Co. Inc. common stockholders" (the one
+# KKR's diluted EPS uses; Q3 2026 diluted EPS $1.19, release), not net income including
+# non-controlling and redeemable interests, which for KKR are large (consolidated funds and
+# CLOs). Revenue for an alternative manager plus insurer is a mix of fees, carry, net premiums
+# and investment income; take whatever total-revenue fact the onboard shows and do not read
+# margins from it.
+concept_overrides: {}
+
+rounding_tolerances: {}
+
+fact_exclusions: []
+
+# Growth across these dates is not organic. The Strategic Holdings segment and the three-
+# segment layout start with the 2024 filings. From Q2 2026 KKR moved K-Series private-equity
+# performance fees into fee-related performance revenues (inside FRE: about $220M in Q3 2026,
+# $380M in the nine months) without recasting earlier periods (Q3 2026 release), so FRE growth
+# from 2026Q2 is partly a reclassification.
+bases:
+  acquisitions:
+    - id: global_atlantic_remainder
+      label: "Global Atlantic: remaining ~37% bought"
+      closed: 2024-01-02
+      source: "[cf] KKR 10-K for 2023 and 2024 filings (consolidated since Feb 1, 2021; the minority interest bought Jan 2, 2024); not re-read Dec 12"
+    - id: arctos
+      label: "Arctos acquired (KKR Solutions)"
+      closed: 2026-05-04
+      source: "[filed] Q2 2026 release (8-K Ex. 99.1, Jul 30 2026, sec.gov 0001404912-26-000022): Arctos closed May 4, 2026; AUM acquired $16.0B (fee-paying $10.1B, Q3 2026 release)"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

@@ -1,0 +1,107 @@
+# Operations charts for KKR. Fields as in docs/examples/kpis.yaml.
+#
+# KKR's operating measures (fee related earnings, insurance and Strategic Holdings operating
+# earnings, adjusted net income, fee-paying AUM, capital raised and invested) are in its
+# quarterly earnings releases and its segment note, so every series here reads
+# manual_kpis.yaml (typed from the releases, Dec 12, 2026; 2024Q4 to 2026Q3). The brief asked
+# for these KPIs (Lue, Dec 12: "also build these companies"). The segment table's XBRL
+# element names were not confirmed here; `terminal survey KKR --match FeeRelated` would show
+# whether the 10-Q tags them, which would let the series come from XBRL instead (05).
+# No tripwire lines: the write-up's K1-K8 are Lue's to set (05).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: segments
+    title: Segment operating earnings
+    sub: "Fee related earnings, insurance and Strategic Holdings operating earnings each quarter (stacked: total operating earnings)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    stack_total: true
+    traces:
+      - {series: manual:fre, name: Fee related earnings, kind: bar, color: accent}
+      - {series: manual:ioe, name: Insurance operating earnings, kind: bar, color: teal}
+      - {series: manual:shoe, name: Strategic Holdings operating earnings, kind: bar, color: orange}
+    explain:
+      text: "KKR's three recurring earnings engines. Fee related earnings are the asset manager's fees less its operating costs; insurance operating earnings are Global Atlantic's spread income; Strategic Holdings are dividends and operating earnings of KKR's long-hold company stakes. Together they are total operating earnings, before investing earnings (carry and balance-sheet gains), interest and tax."
+      how: ["All three as stated in KKR's quarterly earnings releases (8-K Ex. 99.1); each bar's total equals the release's total operating earnings.", "From Q2 2026, K-Series private-equity performance fees are inside FRE (about $220M in Q3 2026), earlier quarters not recast.", "Q3 2026 Strategic Holdings ($192M) is lumpy; USI, its largest holding, is being sold in Q4 2026."]
+  - id: fre
+    title: Fee related earnings
+    sub: "Fee related earnings each quarter (bars) and growth vs a year earlier (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:fre, name: Fee related earnings, kind: bar, color: accent}
+      - {series: manual:fre, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The core of KKR's earnings: management fees, transaction and capital-markets fees and fee related performance revenues, less compensation and other operating costs. Part of it moves with deal activity (capital-markets fees) rather than with assets."
+      how: ["As stated in the releases.", "Growth from Q2 2026 includes the K-Series reclassification (not organic)."]
+  - id: mgmt_fees
+    title: Management fees
+    sub: "Management fees each quarter (bars) and growth vs a year earlier (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:mgmt_fees, name: Management fees, kind: bar, color: accent}
+      - {series: manual:mgmt_fees, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The steadiest line: fees on fee-paying AUM. The write-up's trend test (Trend A) watches this growth, ex catch-up fees, for three straight decelerating quarters."
+      how: ["Asset Management segment management fees as stated in the releases, including catch-up fees (the release does not split them out in the table read), so growth here differs from management's 'ex catch-up' figure (+16% in Q3 2026)."]
+  - id: per_share
+    title: ANI and FRE per adjusted share
+    sub: "Adjusted net income per adjusted share (bars), fee related earnings and total operating earnings per adjusted share (lines)."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: manual:ani_ps, name: ANI per share, kind: bar, color: accent}
+      - {series: manual:fre_ps, name: FRE per share, kind: line, color: teal}
+      - {series: manual:toe_ps, name: TOE per share, kind: line, color: orange}
+    explain:
+      text: "ANI is KKR's after-tax earnings measure: total operating earnings plus net investing earnings (realized carry and balance-sheet gains), less interest and tax. It excludes all equity-based compensation, so owner EPS in the scenarios is ANI less after-tax stock pay. Q4 2025 includes a $207M net carried-interest repayment ($1.12; $1.30 without it)."
+      how: ["Per adjusted share as stated in the releases (adjusted shares count the exchangeable and convertible securities)."]
+  - id: aum
+    title: Fee-paying AUM
+    sub: "Fee-paying assets under management at quarter end (bars), total AUM (line) and fee-paying AUM growth vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:fpaum, name: Fee-paying AUM, kind: bar, color: accent}
+      - {series: manual:aum, name: Total AUM, kind: line, color: grey}
+      - {series: manual:fpaum, transform: yoy, name: Fee-paying AUM growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The assets KKR charges management fees on, and its total assets under management. Management fees follow fee-paying AUM. Arctos added $10.1B of fee-paying AUM in Q2 2026."
+      how: ["Both as stated in the releases (US$ millions)."]
+  - id: capital
+    title: Capital raised and invested
+    sub: "Capital raised (bars) and capital invested (line) each quarter."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: manual:capital_raised, name: Capital raised, kind: bar, color: accent}
+      - {series: manual:capital_invested, name: Capital invested, kind: line, color: teal}
+    explain:
+      text: "New money committed to KKR's funds and accounts in the quarter, and money it put to work. Raising is lumpy around flagship closes; invested capital starts paying fees on committed-but-not-yet-paying AUM."
+      how: ["As stated in the releases (US$ millions)."]
+  - id: uncalled
+    title: Uncalled commitments
+    sub: "Uncalled commitments (dry powder) at quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    traces:
+      - {series: manual:uncalled, name: Uncalled commitments, kind: bar, color: grey}
+    explain:
+      text: "Money investors have promised but KKR has not yet drawn. It supports future investing and, where fees start on investment, future management fees."
+      how: ["As stated in the releases (US$ millions)."]
+  - id: shares
+    title: Adjusted share count
+    sub: "Adjusted shares at quarter end (bars) and growth vs a year earlier (line, right)."
+    y: {suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:adj_shares, name: Adjusted shares, kind: bar, color: grey}
+      - {series: manual:adj_shares, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The share count KKR divides its per-share measures by. The write-up's tripwire K5 is growth above 2% a year; Q3 2026 was +2.4% (900.5M to 922.2M), mostly Arctos stock and equity pay, despite about $0.9B of buybacks in 2026."
+      how: ["The releases' 'Adjusted Shares' row at period end (millions)."]
+
+# The company's wording for a standard term (the boxes on the other tabs).
+glossary: {}

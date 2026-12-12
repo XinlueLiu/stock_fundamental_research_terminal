@@ -1,0 +1,62 @@
+# Phase 4 valuation inputs (judgment), from Lue's KKR Phases 1-4 (Nov 30, 2026, after the Q3
+# print, at $96.43). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is the write-up's basis: adjusted net income (ANI) per adjusted share less
+# after-tax equity-based compensation (ANI excludes all of it; about $0.66-0.69 a share). It is
+# not the terminal's GAAP-based owner EPS, which for KKR moves with unrealized carry,
+# insurance marks and consolidated funds. The USI sale (~$2B of ANI expected in Q4 2026) is
+# left out of the base as a one-off, as in the write-up.
+#
+# Only the case whose FY2031 owner EPS the write-up prints is entered: base $9.84 (its 2.4
+# table: FY27 $6.02, FY28 $6.85, FY29 $7.76, FY30 $8.78; adjusted shares 934M -> 972M). The
+# bear, history-anchored, base-shares-flat and management-like cases are given as growth
+# rules and returns only; they wait for Lue's FY2031 figures (05), never solved from the
+# returns (decision 94). No probabilities in the write-up.
+#
+# Checked Dec 12 against the releases (8-K Ex. 99.1): Q3 2026 ANI $1.78, LTM $5.92 (1.12 +
+# 1.39 + 1.63 + 1.78), FRE $1.42, nine months ANI $4.80, GAAP diluted EPS $1.19, dividend
+# $0.195 = the write-up. Differences, filings kept: nine months FRE per share $3.88 (write-up
+# $3.87); adjusted shares 922.2M at Q3 2026, +2.4% on a year (write-up ~925M, +2.6%); the Q4
+# 2025 clawback is $207M net, $0.18 a share (write-up "$350M carry refund", which may be
+# gross; the $0.18 matches); equity-based comp, LTM to Q3 2026, about $755M in the release's
+# ANI reconciliation (write-up $722M for 2025, from a third-party copy of the cash flow).
+#
+# Returns differ from the write-up's in method, not inputs. The write-up taxes dividends at
+# 28% and grows them 6% a year from Nov 30; the engine counts dividends before tax at a
+# constant payout of owner EPS (decision 111): $0.78 declared rate / FY2026 $5.69 = 0.137.
+# At the write-up's $96.43 and 18x: engine 13.8%, write-up 13.3%.
+#
+# Exit multiple: history too short and distorted for a ten-year median (C-corp since 2018,
+# Global Atlantic consolidated 2021/2024), so the write-up uses the current-multiple cap:
+# $96.43 / LTM owner EPS $5.26 = 18.3x -> base 18x, grid 16/18/20/22. At the Dec 10 close the
+# same cap gives $87.98 / $5.26 = 16.7x; whether the base exit follows the price down to 16x
+# or stays at the write-up's 18x is Lue's call (05). 18x kept as written.
+as_of: 2026-12-11
+entry_price: 87.98            # [cf] Dec 10 close (massive.com page read Dec 12, "Prev close $87.98" on Dec 11, which traded $87.55-89.91 intraday); Dec 11 close not read; check against the Tiingo close in terminal.db after `terminal run KKR`
+treasury_10y: null            # null -> FRED DGS10 on as_of (write-up: ~5.05% on Nov 19)
+base_year: 2026               # five years, FY26 -> FY31
+horizon_years: 5
+base:
+  owner_eps: 5.69             # [L/est] write-up 2.2: nine months ANI $4.80 [filed: 1.39 + 1.63 + 1.78] + Q4 ex-USI ~$1.58 [est] = FY26E ANI ex-USI ~$6.38, less after-tax equity comp ~$0.69 [est: $800M x 80% / ~925M]
+  dividend_payout: 0.137      # [filed/derived] annual dividend $0.78 ($0.195 a quarter from 1Q26, Q4 2025 and Q1-Q3 2026 releases) / $5.69
+  source: "[L] KKR Phases 1-4, Nov 30 2026, 2.2 FY26 base (ex-USI); 9M ANI per share checked against the Q1-Q3 2026 releases. KKR reports Q4 2026 in early February 2027."
+rules:
+  exit_multiples: [16, 18, 20, 22]   # the write-up's grid (3.1)
+  own_history_cap: null       # no reliable ten-year median (see above)
+  dead_anchor_cap: null       # the write-up does not apply it; Trend A (management-fee deceleration) is two of three quarters, Q4 2026 decides
+  re_rating_test: 16          # the write-up: base at 16x 10.7% (at $96.43, its method)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [16, 18]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 18          # [L] the write-up's base (current-multiple cap at $96.43)
+    fy_end_owner_eps: 9.84     # [L] FRE +13% FY27 then +15%/yr, insurance OE +8%/yr, Strategic Holdings 80% of management's targets, net investing earnings $1.30/sh FY27 then +5%/yr, conversion 0.77, shares +1%/yr, SBC $800M +5%/yr
+    source: "[L] KKR Phases 1-4, Nov 30 2026, 2.4 owner-EPS table: FY2031 $9.84 (FY2027 $6.02; CAGR 13.1%)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [16, 18]
