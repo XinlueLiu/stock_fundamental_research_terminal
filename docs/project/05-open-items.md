@@ -173,6 +173,34 @@ Lue reopens them:
     reads; short_term_debt reads term debt only, without commercial paper ($1,997M).
   - Entry $338.65 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
     `terminal run AAPL`. own_history_cap 25.2 is the report's ten-year median, not rechecked.
+- **BAM** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
+  - Run on Lue's Mac: `terminal add BAM`, `run`, `onboard`, then fix company.yaml until
+    `terminal check BAM` has 0 fails; `terminal verify BAM` against
+    `crosscheck/qualtrim-2026-12-12.yaml` (7 series, 2024Q1-2026Q3; four Qualtrim quarters
+    differ from the 10-Qs, listed in the file). Check that revenue reads total revenues
+    (Q3 2026 $2,149M) and net income reads the amount to common ($2,645M, not $2,999M), and
+    that no facts of the old BAM Ltd (the 25% holder) load for 2024.
+  - Operations charts (proposed, not built): FRE and FRE margin; DE per share against FRE
+    per share; fee-bearing capital by strategy; capital raised and deployed; uncalled
+    commitments not yet earning fees; dividend against DE and corporate borrowings;
+    realized carry. They come from the 8-K release tables (manual_kpis), not XBRL.
+    Waiting for Lue's OK.
+  - Scenarios: only the report's base case ($3.39 FY2031) and an ex-carry case ($3.14) are
+    entered, at 22x. Bear, history-anchored and management-like FY2031 EPS: Lue to give.
+    Probabilities null. Base owner EPS $1.79 is the report's DE-based figure (9M DE per
+    share $1.34 + Q4 $0.48 - SBC), not the GAAP owner EPS the engine builds.
+  - Returns: the engine adds pre-tax dividends on the owner EPS path (decision 111), so at
+    $51.21 and 22x it gives 12.8% and a 15% entry of $46.77; the report's own method
+    (after-tax dividends growing 9%) gives 11.0% and $43.26. Lue to say which to show.
+  - 22x is the report's exit (the rule gives 25x: no 10-year median, current 28.6x). Lue to
+    confirm it as the recorded exception.
+  - Oaktree remeasurement gain (Q3 2026): $2.0B after tax is the release's round figure;
+    replace with the gain and its tax from the 2026 10-K note. Unrealized carry ($604M in
+    Q3 2026) is not entered as a one-off: Lue to decide.
+  - Entry $51.21 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
+    `terminal run BAM`. Tier 2 and correlation_group `brookfield` (with BN) to confirm.
+  - Not done: thesis and the report's tripwires (they read release figures; after the
+    charts).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BAM added (`v0.6`, cloud)
+
+- Asked (Lue, "based on our framework, add the attached stocks respectively", with the
+  Nov 9 Phases 1-4 report; "still in 0.6").
+- Checked first: BAM files 10-K / 10-Q in US GAAP since 2025 (CIK 0001937926; 40-F before),
+  so no foreign-filer path is needed. The Feb 2025 arrangement makes the old whole asset
+  manager the predecessor, so 2024 quarters are comparable. The Q3 2026 release figures in
+  the report match the 8-K (fee revenues, FRE, DE, carry, FBC, fundraising, dividend).
+- Done: `companies/BAM/` (company.yaml with the Oaktree acquisition from Jul 31 2026; the
+  Q3 2026 Oaktree remeasurement gain out of owner EPS, decision 114; the report's base case
+  and an ex-carry case at 22x from the Dec 11 close $51.21; thesis / decisions / estimates
+  left empty; Qualtrim readings in `crosscheck/qualtrim-2026-12-12.yaml`, read in Lue's
+  Chrome, four Qualtrim quarters differ from the 10-Qs).
+- Left (05): run on Lue's Mac; the Operations chart list waits for Lue's OK; bear and
+  other cases; the gain's tax; unrealized carry.
+
 ## 2026-12-12: TSM revenue by region, every quarter (`v0.6`, main fast-forwarded)
 
 - Asked (Lue, "Add the chart", after the Qualtrim comparison listed Q4 geography as missing).

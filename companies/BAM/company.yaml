@@ -1,0 +1,52 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session, where
+# `terminal add` cannot reach SEC: name, CIK and fiscal year end from BAM's 10-K for 2025
+# (accession 0001628280-26-013098) and its 10-Qs; edit by hand. `terminal add BAM` leaves
+# this file as it is (it never overwrites).
+#
+# How BAM files (checked Dec 12, 2026): Brookfield Asset Management Ltd. files as a U.S.
+# domestic filer from 2025, 10-Q from Q1 2025 (0001937926-25-000018) and a 10-K for 2025, in
+# U.S. GAAP and US$. Before that it filed 40-F; its 40-F/6-K facts are not periodic forms here
+# and stay out of the series. The 2025 10-Qs and the 10-K present the periods before the Feb 4,
+# 2025 arrangement (BAM Ltd acquiring BN's ~73% of the asset management company) as the
+# Predecessor, the asset management business itself, so 2024 quarters (10-Q prior-year
+# columns, with diluted EPS: Q3 2024 $0.34 on 1,621.8M shares) and FY2023-FY2024 (10-K) are
+# the same business as 2025. Hence history from 2024: FY2023 has no quarters.
+ticker: BAM
+name: Brookfield Asset Management Ltd.
+cik: "0001937926"
+fiscal_year_end: "12-31"   # [filed] calendar year (10-K for the year ended Dec 31, 2025)
+currency: USD
+taxonomy: us-gaap          # [filed] 10-K: "in conformity with ... U.S. GAAP"
+tier: 2                    # [L] Lue, BAM Phases 1-4, Nov 9 2026 (Tier 2)
+correlation_group: brookfield   # [L] same report ("Correlation group: Brookfield (with BN)")
+coverage_start: 2024Q1     # no golden window: the rules check the whole history
+history_start: 2024        # first year with quarters (the 2025 10-Qs' prior-year columns)
+
+# No stock splits inside the history [filed: no split 8-K since BAM Ltd listed in Dec 2022].
+splits: []
+
+# None yet. `terminal onboard BAM` shows what each metric used. To check there: revenue should
+# read the statement's "Total revenues" (Q3 2026 $2,149M, Q3 2025 $1,252M), and net income
+# the line "Net income attributable to the common stockholders" (Q3 2026 $2,645M), not net
+# income before non-controlling interests ($2,999M): BAM's diluted EPS ($1.64) is the former
+# over 1,612.7M shares. If 2024 quarters pick up facts from BAM Ltd's old 6-Ks (the 25%
+# holder, a different entity), exclude them here rather than mix the two.
+concept_overrides: {}
+
+fact_exclusions: []
+
+# Oaktree: BAM bought the remaining interest and consolidated Oaktree from July 31, 2026
+# (before, an equity-method investment). Fee revenue, expenses and debt from Q3 2026 include
+# Oaktree line by line, so growth across it is not organic. The remeasurement gain on the
+# interest BAM already held is in adjustments.yaml.
+bases:
+  acquisitions:
+    - id: oaktree
+      label: "Oaktree consolidated"
+      closed: 2026-07-31
+      source: "[filed] 10-Q 0001628280-26-071827 (Q3 2026), Note 1: 'On July 31, 2026, BAM and BN completed the Oaktree Acquisition, which was originally announced on October 13, 2025'"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

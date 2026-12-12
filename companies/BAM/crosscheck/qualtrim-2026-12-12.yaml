@@ -1,0 +1,61 @@
+# Cross-check values read from Qualtrim Insights for BAM, in Lue's own Chrome session (read
+# only): the chart data the page itself loads, read on Dec 12, 2026 (data to Q3 2026). A
+# cross-check only: no number in the terminal is taken from here. Only 2024Q1 on is stored
+# (our history starts there; see company.yaml).
+#
+# Read in the cloud session, where the terminal's BAM data cannot be built (no SEC access), so
+# `terminal verify BAM` has not been run against it yet: run it locally.
+#
+# Against the 10-Qs read on Dec 12, Qualtrim is not consistent in four places, so expect
+# verify to flag them; the filings win:
+# - revenue 2025Q3 $1,140M vs total revenues $1,252M (Q3 2025 10-Q and the Q3 2026 10-Q's
+#   prior-year column alike); 2026Q2 $1,708.5M vs $1,753M (Q2 2026 10-Q); 2026Q1 $1,319.5M
+#   vs $1,338M derived (nine months $5,240M - Q2 $1,753M - Q3 $2,149M).
+# - net income 2025Q3 $716.0M vs $724M to common stockholders (Q3 2025 10-Q); 2026Q1 $608.5M
+#   vs $617M derived ($4,166M - $904M - $2,645M).
+# Checked and matching: revenue 2024Q3 $1,117M (the Predecessor column) and 2026Q3 $2,149M;
+# net income 2024Q3 $544M, 2026Q2 $904M, 2026Q3 $2,645M; EPS 2024Q3 $0.34, 2025Q3 $0.44,
+# 2026Q2 $0.56, 2026Q3 $1.64. Other quarters not checked by hand.
+#
+# Non-GAAP readings (from BAM's releases; not stored as series, they go with the Operations
+# charts, which wait for Lue's OK). DE per share, 2024Q1 to 2026Q3: 0.34, 0.34, 0.38, 0.40,
+# 0.40, 0.38, 0.41, 0.47, 0.43, 0.44, 0.47 (Q3 2026 release: $0.47). Q3 2026 only: fee-bearing
+# capital by strategy, $B, credit 341.4, energy 70.7, real estate 104.2, infrastructure 112.9,
+# private equity 52.6 (release $682B); capital raised $24.5B (release "$25 billion"); deployed
+# $18.4B (release "$18 billion" invested); uncalled commitments not yet earning fees $68B.
+# Summary panel at the Dec 11 close $51.21 (+$0.23, +0.45%; after hours $51.22): market cap
+# $81.83B, P/E TTM 17.42 (GAAP, with the Oaktree gain; NTM 24.47, 2027 24.16), dividend yield
+# 3.79%, cash $657M, debt $5.99B (incl. Oaktree's; corporate borrowings were $3,466M). Next
+# earnings shown as Feb 3, 2027.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/BAM
+read_on: 2026-12-12
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2024Q1: 884, 2024Q2: 916, 2024Q3: 1117, 2024Q4: 1063, 2025Q1: 1081, 2025Q2: 1090, 2025Q3: 1140, 2025Q4: 1236, 2026Q1: 1319.5, 2026Q2: 1708.5, 2026Q3: 2149}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    note: "Qualtrim's net income = BAM's net income attributable to the common stockholders."
+    values: {2024Q1: 441, 2024Q2: 495, 2024Q3: 544, 2024Q4: 688, 2025Q1: 581, 2025Q2: 620, 2025Q3: 716, 2025Q4: 560, 2026Q1: 608.5, 2026Q2: 904, 2026Q3: 2645}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    values: {2024Q1: 0.28, 2024Q2: 0.31, 2024Q3: 0.34, 2024Q4: 0.43, 2025Q1: 0.36, 2025Q2: 0.38, 2025Q3: 0.44, 2025Q4: 0.34, 2026Q1: 0.38, 2026Q2: 0.56, 2026Q3: 1.64}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    values: {2024Q1: 513, 2024Q2: 393, 2024Q3: 567, 2024Q4: -849, 2025Q1: 265, 2025Q2: 529, 2025Q3: 741, 2025Q4: 706, 2026Q1: 339, 2026Q2: 545, 2026Q3: 554}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2024Q1: 20, 2024Q2: 19, 2024Q3: 42, 2024Q4: -78, 2025Q1: 35, 2025Q2: 27, 2025Q3: 32, 2025Q4: 258, 2026Q1: 37, 2026Q2: 42, 2026Q3: 40}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e6
+    values: {2024Q1: 620, 2024Q2: 619, 2024Q3: 620, 2024Q4: 1229, 2025Q1: 707, 2025Q2: 702, 2025Q3: 706, 2025Q4: 703, 2026Q1: 809, 2026Q2: 802, 2026Q3: 802}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2025Q1: 116, 2025Q2: 0, 2025Q3: 69, 2025Q4: 227, 2026Q1: 376, 2026Q2: 200, 2026Q3: 10}

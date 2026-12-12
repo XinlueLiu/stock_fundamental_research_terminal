@@ -1,0 +1,7 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# The report's tripwires (B1 FRE/share growth, B2 DE ex-carry / FRE, B3 dividend vs DE, T2
+# fundraising ex-BWS, T3 non-credit fee rate, ...) read non-GAAP figures from BAM's earnings
+# releases, which are not stored metrics yet. They wait on the Operations charts (05).
+premises: []
+debates: []
+tripwires: []

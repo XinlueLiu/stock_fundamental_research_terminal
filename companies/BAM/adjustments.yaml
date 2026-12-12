@@ -1,0 +1,32 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# BAM's GAAP EPS is far from owner EPS, and only one item of the gap is a one-off. Lue's owner
+# EPS for BAM (Phases 1-4, Nov 9 2026) is distributable earnings (DE) less after-tax stock pay,
+# a non-GAAP figure from BAM's earnings release that no XBRL fact carries. GAAP net income also
+# moves with unrealized carried interest (Q3 2026 $604M before its compensation), equity-
+# method income in place of the FRE share, and amortization of intangibles (larger since
+# Oaktree). Those are recurring and are not entered here; whether to treat unrealized carry as
+# a mark (as GOOGL's equity-security marks, decision 106) is open for Lue (05). The scenarios
+# use the report's DE basis directly.
+#
+# 1. Oaktree remeasurement gain (Q3 2026). On consolidating Oaktree (July 31, 2026) BAM
+#    remeasured the interest it already held to fair value; the gain sits in "Other income
+#    (expenses), net" (10-Q Note 2 policy for business combinations achieved in stages; the
+#    line was +$1,835M in Q3 2026 against -$97M a year earlier). The release states the amount
+#    rounded ("a $2.0 billion non-cash gain on our acquisition and consolidation of Oaktree").
+#    Neither the release nor the 10-Q pages read state the tax on it or its split with
+#    non-controlling interests, so the after-tax amount is taken as the stated $2.0B [est];
+#    Q3's effective rate was 9.9% ($331M on $3,330M), which would put it near $1.8B.
+- id: bam-2026q3-oaktree-remeasurement
+  period: 2026Q3
+  item: Gain on remeasuring the previously held Oaktree interest at consolidation
+  label: Oaktree remeasurement gain
+  amount_pretax_musd: 2000
+  amount_after_tax_musd: 2000
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 2026 8-K Ex. 99.1 (Nov 6, 2026): 'including a $2.0 billion non-cash gain on our acquisition and consolidation of Oaktree'; 10-Q 0001628280-26-071827: other income (expenses), net +$1,835M in Q3 2026; after tax [est] = the stated amount"
+  notes: "US$ millions, rounded to $0.1B in the release. About $1.24 a diluted share (1,612.7M). Pre-tax line only (below operating income)."
+  decided: 2026-12-12
+  tags: [filed, est]
+  settle: "Replace with the gain and its tax from the Oaktree note of the 2026 10-K (February 2027)."

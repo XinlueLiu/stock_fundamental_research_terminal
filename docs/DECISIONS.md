@@ -911,3 +911,14 @@ Each entry: the decision, why, and what would change it.
     `rounding_tolerances` entry may now name `periods`, to excuse a one-off gap in old
     filings without loosening the rest (GOOGL 2015 capex, $23M: the Q3 2016 10-Q restated
     nine months and the year but Q1-Q2 2015 were never refiled).
+
+114. **BAM: GAAP owner EPS minus the Oaktree remeasurement gain; the report's DE-based base
+    and 22x exit** (Claude, Dec 12 2026, adding BAM at Lue's ask; for Lue's review). BAM
+    files US GAAP 10-K / 10-Q since 2025, so it uses the ordinary path. Its Q3 2026 net
+    income to common ($2,645M, $1.64 diluted) includes a non-cash gain of about $2.0B on
+    acquiring and consolidating Oaktree (8-K release); that gain is an adjustment out of
+    owner EPS, EPS and TTM ([est] after tax until the 2026 10-K states it). Unrealized carry
+    stays in. The scenario base ($1.79, FY2026) is the report's distributable-earnings
+    figure, not the GAAP owner EPS, because BAM guides and pays on DE; the two are shown
+    side by side once the charts exist. Exit 22x as the report has it, below the rule's 25x
+    (fewer than four years of trading, no ten-year median).

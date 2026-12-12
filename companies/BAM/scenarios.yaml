@@ -1,0 +1,65 @@
+# Phase 4 valuation inputs (judgment), from Lue's BAM Phases 1-4 (Nov 9, 2026, after the Q3
+# print, at $51.50 / $54.07). Fields as in companies/NFLX/scenarios.yaml.
+#
+# Owner EPS here is the report's basis: distributable earnings (DE) per share less after-tax
+# stock pay ($0.03-0.04), DE ex-carry at 82% of FRE plus realized carry at about a third of
+# management's guide. It is not the terminal's GAAP-based owner EPS (adjustments.yaml), which
+# moves with unrealized carry and Oaktree's consolidation.
+#
+# Only cases whose FY2031 owner EPS the report prints are entered: base $3.39 and ex-carry
+# $3.14 (its owner-EPS table, "DE ex-carry (82%) less SBC" row). The bear (7% FRE growth, 80%
+# conversion, no carry), history-anchored (10% FRE growth) and management-like (14%, 84%, 2x
+# carry) cases are given as rules and returns only; they wait for Lue's FY2031 figures (05),
+# never solved from the returns (decision 94). No probabilities in the report.
+#
+# Checked Dec 12 against the filings: Q3 2026 fee revenues $1,624M, FRE $864M ($0.54), DE
+# $763M ($0.47), realized carry $48M, FBC $682B, LTM FRE $3,311M and DE $2,939M ($1.82),
+# corporate borrowings $3,466M, dividend $0.5025 (Q3 2026 8-K Ex. 99.1, Nov 6) = the report.
+#
+# Returns differ from the report's in method, not inputs. Reproduced exactly (9.7% at $54.07,
+# 10.8% at $51.50, 22x; 15% entry $43.3) the report taxes dividends and grows the dividend 9%
+# a year from $2.01 (payout falling 110% -> 91%). The engine counts dividends before tax at a
+# constant payout of owner EPS (decision 111), here the declared $2.01 / FY2026 $1.79 = 1.12,
+# so dividends grow with owner EPS. At $51.21 and 22x: base 12.8% and 15% entry $46.77 in the
+# engine; the report's method gives 11.0% and $43.26. About $2.40 of the $3.50 is tax, the
+# rest the dividend path. Lue to choose (05).
+#
+# Exit multiple: BAM Ltd has traded since Dec 2022, under the four years the 10-year-median
+# rule needs, so the report's short-history rule applies: 20x / 22x / 25x, base 22x (Lue's
+# choice, Oct 8, recorded in the report). The framework rule min(median, 25x, current) would
+# give 25x today (current 28.6x on $1.79; no median). 22x is Lue's recorded exception.
+as_of: 2026-12-11
+entry_price: 51.21            # [cf] Dec 11 close (Qualtrim quote read in Lue's Chrome, Dec 12; massive.com the same, prev close $50.98); check against the Tiingo close in terminal.db after `terminal run BAM`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+horizon_years: 5
+base:
+  owner_eps: 1.79             # [est] FY2026: nine months' DE per share as released ($0.43 + $0.44 + $0.47 = $1.34) plus Q4 at the report's $0.47-0.49 (midpoint $0.48), less after-tax stock pay $0.035 (report $0.03-0.04)
+  dividend_payout: 1.12       # [filed/derived] declared $0.5025 a quarter (Q3 2026 release; paid Dec 31, 2026) x 4 = $2.01 / $1.79. The report: 110% of FY27 DE, falling to 91% by FY31 on +9% a year [est]
+  source: "[est] Q1-Q3 2026 8-K Ex. 99.1 DE per share; Q4 is the report's estimate (BAM reports Q4 on Feb 3, 2027). The report starts its growth from FY2027 ($1.99, after the BIF VI fee step-up); FY2026 is the engine's year 0."
+rules:
+  exit_multiples: [16, 20, 22, 25]   # the report's short-history grid plus 16x (peer level, its re-rating test)
+  own_history_cap: null       # under four years of trading as BAM Ltd: no ten-year median
+  dead_anchor_cap: null       # the report does not apply it (FRE growing 15%; FY27 step-up)
+  re_rating_test: 20          # the report: base at 20x 7.8%, at 16x 3.5% (at $54.07, its method)
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 22]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 22          # [L] the report's base (Lue's choice, Oct 8)
+    fy_end_owner_eps: 3.39     # [L] FRE $3.90B FY27 then +12.5% a year (management's ~14% x 0.9), DE ex-carry 82% of FRE, carry ~1/3 of the ~$3B guide, shares flat 1.61B
+    source: "[L] BAM Phases 1-4, Nov 9 2026, 2.4 owner-EPS table: FY2031 $3.39 (FY2027 $1.99; CAGR 14.3%)"
+  - id: ex_carry
+    label: Ex-carry
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 3.14     # [L] the base without realized carry
+    source: "[L] BAM Phases 1-4, Nov 9 2026, 2.4 owner-EPS table, 'DE ex-carry (82%) less SBC' FY2031 $3.14 (CAGR 12.6%)"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [16, 20, 22]
