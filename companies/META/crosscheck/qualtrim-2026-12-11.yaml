@@ -1,0 +1,109 @@
+# Cross-check values read from Qualtrim Insights for META, in Lue's own browser session
+# (read only, as for AMZN and GOOGL). The quarterly values are the chart data the page itself
+# loads, read in the page, so they are exact rather than read off a tooltip. Meta's fiscal year
+# is the calendar year. A cross-check only: no number in the terminal is taken from here.
+# Fields as in companies/NFLX/crosscheck.
+#
+# Read in the cloud session, where the terminal's META data cannot be built (no SEC access), so
+# `terminal verify META` has not been run against it yet: run it locally.
+#
+# Checked when read, against Meta's filings (Dec 12):
+# - Revenue 2026Q3 $64,601M and the segments add up: Family of Apps $64,158M + Reality Labs
+#   $443M; operating income FoA $17,117M + RL -$4,129M = $12,988M (10-Q). So the $9.89B
+#   attorneys general charge sits in Family of Apps: FoA operating income without it $27,007M,
+#   +8.2% on Q3 2025's $24,971M (Lue's report: ~+8%).
+# - FCF: Qualtrim's is operating cash flow less purchases of property and equipment (2026Q3
+#   -$1,156M); Meta's own definition also takes out finance-lease principal (-$2,120M in the
+#   Q3 2026 release). Ours (quarters.fcf) is Qualtrim's definition; the Operations chart shows
+#   Meta's.
+# - EPS 2025Q4: Qualtrim $8.87 (the year less nine months: $23.49 - $6.43 - $7.14 - $1.05);
+#   Meta's release $8.88.
+# - Dividends 2025Q4: Qualtrim $1,338M; the year less nine months in companyfacts
+#   (PaymentsOfDividends) reads $1,328M. To settle with `terminal verify`.
+# - SG&A = Meta's marketing and sales + general and administrative; legal charges sit in G&A
+#   (2019Q1 includes the $3.0B FTC accrual, 2026Q3 the $9.89B charge).
+#
+# Not stored as series: they go with the Operations charts, which wait for Lue's OK (09,
+# step 2); turn them into `filing_kpis.<id>` series once kpis.yaml exists. Quarterly:
+# - Family of Apps revenue ($M, 2020Q4 to 2026Q3): 27355, 25637, 28772, 28452, 32794, 27213,
+#   28370, 27429, 31438, 28306, 31723, 33936, 39040, 36015, 38718, 40319, 47302, 41902, 47146,
+#   50772, 58938, 55909, 60370, 64158
+# - Family of Apps operating income: 14874, 13205, 14799, 13054, 15889, 11484, 11164, 9336,
+#   10678, 11219, 13131, 17490, 21030, 17664, 19335, 21778, 28332, 21765, 24971, 24967, 30766,
+#   26900, 23394, 17117
+# - Reality Labs revenue: 717, 534, 305, 558, 877, 695, 452, 285, 727, 339, 276, 210, 1071, 440,
+#   353, 270, 1083, 412, 370, 470, 955, 402, 431, 443
+# - Reality Labs operating income: -2099, -1827, -2432, -2631, -3304, -2960, -2806, -3672,
+#   -4279, -3992, -3739, -3742, -4646, -3846, -4488, -4428, -4967, -4210, -4530, -4432, -6021,
+#   -4028, -4619, -4129
+# - Family of Apps other revenue: 168, 198, 192, 176, 155, 215, 218, 192, 184, 205, 225, 293,
+#   334, 380, 389, 434, 519, 510, 583, 690, 801, 885, 1007, 1097
+# - DAP (millions, 2019Q1 to 2026Q3): 2100, 2140, 2200, 2260, 2360, 2470, 2540, 2600, 2720,
+#   2760, 2810, 2820, 2870, 2880, 2930, 2960, 3020, 3070, 3140, 3190, 3240, 3270, 3290, 3350,
+#   3430, 3480, 3540, 3580, 3560, 3600, 3640
+# - Ad impressions growth (2016Q1 to 2026Q3): 0.5, 0.49, 0.5, 0.49, 0.32, 0.19, 0.1, 0.04, 0.08,
+#   0.21, 0.25, 0.34, 0.32, 0.33, 0.37, 0.31, 0.39, 0.4, 0.35, 0.25, 0.12, 0.06, 0.09, 0.13,
+#   0.15, 0.15, 0.17, 0.23, 0.26, 0.34, 0.31, 0.21, 0.2, 0.1, 0.07, 0.06, 0.05, 0.11, 0.14,
+#   0.18, 0.19, 0.14, 0.1
+# - Average price per ad growth (2016Q1 to 2026Q3): 0.05, 0.09, 0.06, 0.03, 0.14, 0.24, 0.35,
+#   0.43, 0.39, 0.17, 0.07, -0.02, -0.04, -0.04, -0.06, -0.05, -0.16, -0.21, -0.09, 0.05, 0.3,
+#   0.47, 0.22, 0.06, -0.08, -0.14, -0.18, -0.22, -0.17, -0.16, -0.06, 0.02, 0.06, 0.1, 0.11,
+#   0.14, 0.1, 0.09, 0.1, 0.06, 0.12, 0.12, 0.14
+# - Average revenue per person, ARPP ($, 2022Q1 to 2026Q3): 9.57, 9.87, 9.44, 10.68, 9.47,
+#   10.42, 10.93, 12.33, 11.2, 11.89, 12.29, 14.25, 12.36, 13.65, 14.46, 16.56, 15.66, 16.86,
+#   17.72
+# Summary panel at the Dec 11 close $687.34 (+$38.00, +5.85%; after hours $689.55): market cap
+# $1.76T, P/E TTM 23.15 (NTM 20.57, 2027 20.22; GAAP, so with the one-offs), P/S 7.27,
+# EV/EBITDA 17.41, P/B 6.44, FCF yield 1.88% (FCF per share $12.94), SBC-adjusted FCF yield
+# 0.11% ($0.77), profit margin 31.15%, operating margin 32.86%, quarterly revenue YoY 26.07%,
+# cash $82.45B (cash and marketable securities, as in Meta's release), debt $80.92B, dividend
+# yield 0.31%, next earnings Jan 27, 2027.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/META
+read_on: 2026-12-11
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2016Q1: 5382, 2016Q2: 6436, 2016Q3: 7011, 2016Q4: 8809, 2017Q1: 8032, 2017Q2: 9321, 2017Q3: 10328, 2017Q4: 12972, 2018Q1: 11966, 2018Q2: 13231, 2018Q3: 13727, 2018Q4: 16914, 2019Q1: 15077, 2019Q2: 16886, 2019Q3: 17652, 2019Q4: 21082, 2020Q1: 17737, 2020Q2: 18687, 2020Q3: 21470, 2020Q4: 28072, 2021Q1: 26171, 2021Q2: 29077, 2021Q3: 29010, 2021Q4: 33671, 2022Q1: 27908, 2022Q2: 28822, 2022Q3: 27714, 2022Q4: 32165, 2023Q1: 28645, 2023Q2: 31999, 2023Q3: 34146, 2023Q4: 40111, 2024Q1: 36455, 2024Q2: 39071, 2024Q3: 40589, 2024Q4: 48385, 2025Q1: 42314, 2025Q2: 47516, 2025Q3: 51242, 2025Q4: 59894, 2026Q1: 56311, 2026Q2: 60801, 2026Q3: 64601}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    values: {2016Q1: 1732, 2016Q2: 2276, 2016Q3: 2620, 2016Q4: 3560, 2017Q1: 3059, 2017Q2: 3890, 2017Q3: 4704, 2017Q4: 4268, 2018Q1: 4988, 2018Q2: 5106, 2018Q3: 5137, 2018Q4: 6882, 2019Q1: 2429, 2019Q2: 2616, 2019Q3: 6091, 2019Q4: 7349, 2020Q1: 4902, 2020Q2: 5178, 2020Q3: 7846, 2020Q4: 11219, 2021Q1: 9497, 2021Q2: 10394, 2021Q3: 9194, 2021Q4: 10285, 2022Q1: 7465, 2022Q2: 6687, 2022Q3: 4395, 2022Q4: 4653, 2023Q1: 5709, 2023Q2: 7788, 2023Q3: 11583, 2023Q4: 14017, 2024Q1: 12369, 2024Q2: 13465, 2024Q3: 15688, 2024Q4: 20838, 2025Q1: 16644, 2025Q2: 18337, 2025Q3: 2709, 2025Q4: 22768, 2026Q1: 26773, 2026Q2: 15848, 2026Q3: 9860}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    note: "Qualtrim's FCF = operating cash flow - purchases of property and equipment (finance-lease principal not deducted, unlike Meta's own definition)."
+    values: {2016Q1: 1851, 2016Q2: 2203, 2016Q3: 2482, 2016Q4: 3661, 2017Q1: 3787, 2017Q2: 3916, 2017Q3: 4373, 2017Q4: 5408, 2018Q1: 5048, 2018Q2: 2840, 2018Q3: 4153, 2018Q4: 3318, 2019Q1: 5471, 2019Q2: 4982, 2019Q3: 5775, 2019Q4: 4983, 2020Q1: 7443, 2020Q2: 623, 2020Q3: 6139, 2020Q4: 9427, 2021Q1: 7970, 2021Q2: 8634, 2021Q3: 9778, 2021Q4: 12734, 2022Q1: 8635, 2022Q2: 4625, 2022Q3: 316, 2022Q4: 5468, 2023Q1: 7156, 2023Q2: 11093, 2023Q3: 13859, 2023Q4: 11739, 2024Q1: 12846, 2024Q2: 11197, 2024Q3: 16466, 2024Q4: 13563, 2025Q1: 11085, 2025Q2: 9023, 2025Q3: 11170, 2025Q4: 14831, 2026Q1: 13229, 2026Q2: 1746, 2026Q3: -1156}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2016Q1: 747, 2016Q2: 805, 2016Q3: 819, 2016Q4: 831, 2017Q1: 867, 2017Q2: 1032, 2017Q3: 1010, 2017Q4: 814, 2018Q1: 955, 2018Q2: 1186, 2018Q3: 1040, 2018Q4: 971, 2019Q1: 1010, 2019Q2: 1303, 2019Q3: 1249, 2019Q4: 1273, 2020Q1: 1335, 2020Q2: 1695, 2020Q3: 1722, 2020Q4: 1784, 2021Q1: 1830, 2021Q2: 2548, 2021Q3: 2379, 2021Q4: 2406, 2022Q1: 2498, 2022Q2: 3351, 2022Q3: 3134, 2022Q4: 3008, 2023Q1: 3051, 2023Q2: 4060, 2023Q3: 3492, 2023Q4: 3424, 2024Q1: 3562, 2024Q2: 4616, 2024Q3: 4250, 2024Q4: 4262, 2025Q1: 4147, 2025Q2: 4834, 2025Q3: 5556, 2025Q4: 5890, 2026Q1: 6032, 2026Q2: 7658, 2026Q3: 7363}
+  fcf_ex_sbc:
+    ours: quarters.fcf_ex_sbc
+    scale: 1e6
+    values: {2016Q1: 1104, 2016Q2: 1398, 2016Q3: 1663, 2016Q4: 2830, 2017Q1: 2920, 2017Q2: 2884, 2017Q3: 3363, 2017Q4: 4594, 2018Q1: 4093, 2018Q2: 1654, 2018Q3: 3113, 2018Q4: 2347, 2019Q1: 4461, 2019Q2: 3679, 2019Q3: 4526, 2019Q4: 3710, 2020Q1: 6108, 2020Q2: -1072, 2020Q3: 4417, 2020Q4: 7643, 2021Q1: 6140, 2021Q2: 6086, 2021Q3: 7399, 2021Q4: 10328, 2022Q1: 6137, 2022Q2: 1274, 2022Q3: -2818, 2022Q4: 2460, 2023Q1: 4105, 2023Q2: 7033, 2023Q3: 10367, 2023Q4: 8315, 2024Q1: 9284, 2024Q2: 6581, 2024Q3: 12216, 2024Q4: 9301, 2025Q1: 6938, 2025Q2: 4189, 2025Q3: 5614, 2025Q4: 8941, 2026Q1: 7197, 2026Q2: -5912, 2026Q3: -8519}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    note: "Fourth quarters on Qualtrim are the year less nine months (2025Q4 $8.87; Meta's release $8.88)."
+    values: {2016Q1: 0.60, 2016Q2: 0.78, 2016Q3: 0.90, 2016Q4: 1.21, 2017Q1: 1.04, 2017Q2: 1.32, 2017Q3: 1.59, 2017Q4: 1.44, 2018Q1: 1.69, 2018Q2: 1.74, 2018Q3: 1.76, 2018Q4: 2.38, 2019Q1: 0.85, 2019Q2: 0.91, 2019Q3: 2.12, 2019Q4: 2.56, 2020Q1: 1.71, 2020Q2: 1.80, 2020Q3: 2.71, 2020Q4: 3.88, 2021Q1: 3.30, 2021Q2: 3.61, 2021Q3: 3.22, 2021Q4: 3.68, 2022Q1: 2.72, 2022Q2: 2.46, 2022Q3: 1.64, 2022Q4: 1.76, 2023Q1: 2.20, 2023Q2: 2.98, 2023Q3: 4.39, 2023Q4: 5.33, 2024Q1: 4.71, 2024Q2: 5.16, 2024Q3: 6.03, 2024Q4: 8.02, 2025Q1: 6.43, 2025Q2: 7.14, 2025Q3: 1.05, 2025Q4: 8.87, 2026Q1: 10.44, 2026Q2: 6.18, 2026Q3: 3.83}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2016Q1: 0, 2016Q2: 0, 2016Q3: 6, 2016Q4: 0, 2017Q1: 228, 2017Q2: 150, 2017Q3: 640, 2017Q4: 958, 2018Q1: 1774, 2018Q2: 3349, 2018Q3: 4256, 2018Q4: 3500, 2019Q1: 613, 2019Q2: 1145, 2019Q3: 1148, 2019Q4: 1296, 2020Q1: 1250, 2020Q2: 1368, 2020Q3: 1725, 2020Q4: 1929, 2021Q1: 3939, 2021Q2: 7079, 2021Q3: 13458, 2021Q4: 20061, 2022Q1: 9506, 2022Q2: 5233, 2022Q3: 6354, 2022Q4: 6863, 2023Q1: 9365, 2023Q2: 898, 2023Q3: 3569, 2023Q4: 5942, 2024Q1: 15008, 2024Q2: 6299, 2024Q3: 8818, 2024Q4: 3857, 2025Q1: 12754, 2025Q2: 10167, 2025Q3: 3327, 2025Q4: 0, 2026Q1: 0, 2026Q2: 0, 2026Q3: 0}
+  tech_dev:
+    ours: quarters.tech_dev
+    scale: 1e6
+    note: "Qualtrim's R&D = Meta's research and development."
+    values: {2016Q1: 1343, 2016Q2: 1463, 2016Q3: 1539, 2016Q4: 1563, 2017Q1: 1834, 2017Q2: 1919, 2017Q3: 2052, 2017Q4: 1949, 2018Q1: 2238, 2018Q2: 2523, 2018Q3: 2657, 2018Q4: 2855, 2019Q1: 2860, 2019Q2: 3315, 2019Q3: 3548, 2019Q4: 3877, 2020Q1: 4015, 2020Q2: 4462, 2020Q3: 4763, 2020Q4: 5208, 2021Q1: 5197, 2021Q2: 6096, 2021Q3: 6316, 2021Q4: 7046, 2022Q1: 7707, 2022Q2: 8690, 2022Q3: 9170, 2022Q4: 9771, 2023Q1: 9381, 2023Q2: 9344, 2023Q3: 9241, 2023Q4: 10517, 2024Q1: 9978, 2024Q2: 10537, 2024Q3: 11177, 2024Q4: 12180, 2025Q1: 12150, 2025Q2: 12942, 2025Q3: 15144, 2025Q4: 17136, 2026Q1: 17699, 2026Q2: 21656, 2026Q3: 20054}
+  sga:
+    ours: quarters.marketing+quarters.g_and_a
+    scale: 1e6
+    note: "Qualtrim's SG&A = Meta's marketing and sales + general and administrative (legal accruals and settlements in G&A)."
+    values: {2016Q1: 1192, 2016Q2: 1311, 2016Q3: 1363, 2016Q4: 1633, 2017Q1: 1712, 2017Q2: 1764, 2017Q3: 1706, 2017Q4: 2060, 2018Q1: 2352, 2018Q2: 2631, 2018Q3: 2871, 2018Q4: 3443, 2019Q1: 6084, 2019Q2: 5638, 2019Q3: 3764, 2019Q4: 4855, 2020Q1: 4370, 2020Q2: 4433, 2020Q3: 4473, 2020Q4: 4879, 2021Q1: 4465, 2021Q2: 5215, 2021Q3: 6500, 2021Q4: 7692, 2022Q1: 5672, 2022Q2: 6582, 2022Q3: 7164, 2022Q4: 7659, 2023Q1: 5929, 2023Q2: 7318, 2023Q3: 4947, 2023Q4: 5515, 2024Q1: 6019, 2024Q2: 6379, 2024Q3: 4687, 2024Q4: 4002, 2025Q1: 5037, 2025Q2: 5642, 2025Q3: 6357, 2025Q4: 7107, 2026Q1: 5522, 2026Q2: 9040, 2026Q3: 18190}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e6
+    note: "From 2024Q1, Meta's first dividend."
+    values: {2024Q1: 1273, 2024Q2: 1266, 2024Q3: 1263, 2024Q4: 1270, 2025Q1: 1329, 2025Q2: 1327, 2025Q3: 1330, 2025Q4: 1338, 2026Q1: 1346, 2026Q2: 1353, 2026Q3: 1361}

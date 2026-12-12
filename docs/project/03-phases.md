@@ -265,3 +265,9 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   owner EPS (decision 114), the report's base and ex-carry cases at 22x from the Dec 11
   close $51.21, Qualtrim readings. Not yet run: `terminal add / run / onboard BAM` on Lue's
   Mac; Operations charts wait for Lue's OK (05).
+- **META (Dec 12, `v0.6`, cloud)**: company.yaml (tier 2, AI-capex group, no splits), four
+  one-offs out of owner EPS (Q3 2025 tax charge, Q1 2026 tax benefit, Q2 2026 legal and
+  severance, Q3 2026 attorneys general charge), the report's two scenarios at 22x from the
+  Dec 11 close $687.34 (base TTM owner EPS $30.95), Qualtrim readings. Not yet run: `terminal
+  add / run / onboard META` on Lue's Mac; twelve Operations charts drafted, waiting for Lue's
+  OK (05).

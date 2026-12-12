@@ -201,6 +201,38 @@ Lue reopens them:
     `terminal run BAM`. Tier 2 and correlation_group `brookfield` (with BN) to confirm.
   - Not done: thesis and the report's tripwires (they read release figures; after the
     charts).
+- **META** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 report; nothing run yet):
+  - Run on Lue's Mac: `terminal add META` (keeps the files here), `run`, `onboard`, then fix
+    company.yaml until `terminal check META` has 0 fails; `terminal verify META` against
+    `crosscheck/qualtrim-2026-12-11.yaml` (10 series, 2016Q1-2026Q3). Qualtrim's FCF leaves
+    finance-lease principal in (Meta's own FCF takes it out); 2025Q4 dividends read $1,338M
+    on Qualtrim and $1,328M in companyfacts.
+  - Operations charts (drafted and tested on an empty store, not committed; 09 step 2):
+    segments with the Family of Apps margin; Reality Labs loss; advertising revenue and
+    growth with Lue's 15% line; ad impressions vs price per ad (release text from Q1 2022,
+    10-Q text before, no fourth quarters 2016-2021); daily active people; capex incl.
+    finance leases vs D&A; cash costs / revenue with the 50% A/B line; FCF (Meta's
+    definition), SBC and dividends; diluted shares and buybacks; SBC vs headcount; revenue by
+    user geography; GAAP vs owner net income. Members read in the FY2021 / FY2023 10-K and
+    Q3 2022 / Q3 2026 10-Q XBRL; text patterns tried on ten releases and two 10-Qs. Waiting
+    for Lue's OK.
+  - Exit multiple: 22x on both cases, the report's choice; the rule gives 22.2x at $687.34
+    (min of the report's 24.5x median [cf, approximate], 25x and the current 22.2x). Lue to
+    confirm. Probabilities null (the report gives only 50/50, 60/40, 70/30 blends).
+  - Base owner EPS $30.95 is the last four filed quarters (the report's $30.1-30.4 is calendar
+    2026 with Q4 consensus).
+  - One-offs: Q2 2026 after-tax at the quarter's 15.5% rate [est]; Q3 2026 after-tax from the
+    rounded $3.57 EPS effect. Not entered: the 2017Q4 tax reform charge, the 2019 FTC
+    accruals ($3.0B Q1, $2.0B Q2) and the 2022-2023 restructuring. Lue to decide, and whether
+    youth litigation counts as a one-off at all (the report's open question).
+  - Entry $687.34 is the Dec 11 close as Qualtrim showed it (a web search could not confirm
+    it); check against Tiingo after `terminal run META`. own_history_cap 24.5 is the report's
+    ten-year median, not rechecked.
+  - Not done: thesis and the report's three thesis-breakers (ad growth under 15% constant
+    currency two quarters running while capex rises; equity issuance over $25B in 12 months
+    beyond what is announced; a 2027 capex guide over $210B with no new revenue line
+    quantified); the capital-structure items (Class C from Jan 19, 2027, the $25B forward
+    sale, the 6.50% mandatory convertible preferred) are not modelled in the share count.
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

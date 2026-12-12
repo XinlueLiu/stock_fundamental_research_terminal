@@ -1,0 +1,77 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Meta's GAAP EPS is close to owner EPS: SBC is kept as a real cost and amortization of
+# acquired intangibles is negligible (Lue's META Phases 1-4 report, Nov 2 2026, Phase 2). The
+# items below are the ones Meta itself names in its earnings releases as one-time, each read in
+# the 8-K Ex. 99.1 on Dec 12, 2026. TTM owner EPS to 2026Q3 with them: $8.88 + ($10.44 - $3.13)
+# + ($6.18 + $1.18) + ($3.83 + $3.57) = $30.95 [derived] (GAAP $29.33).
+#
+# 1. Q3 2025 income tax charge, $15.93B, non-cash: a valuation allowance against U.S. federal
+#    deferred tax assets after the One Big Beautiful Bill Act (the corporate alternative minimum
+#    tax). Tax only (no pre-tax amount).
+# 2. Q1 2026 income tax benefit, $8.03B: U.S. Treasury Notice 2026-7 on the alternative minimum
+#    tax treatment of capitalized R&D; Meta: EPS would have been $3.13 lower without it.
+# 3. Q2 2026 legal and severance, $3.58B before tax: $2.40B of legal proceedings charges and
+#    $1.18B of severance (the May 2026 headcount reduction), both in costs and expenses. The
+#    release gives no after-tax figure: at Q2's effective rate, 15.5% ($2,908M tax / $18,756M
+#    pre-tax), it is $3,025M, $1.18 a share (the report's figure) [derived, est].
+# 4. Q3 2026 charge for the August 2026 agreement with 52 state attorneys general (youth
+#    mental-health litigation; payments up to about $18.59B over time), $9.89B before tax, in
+#    Family of Apps costs. Meta: excluding it, EPS $7.40 (+$3.57) and the tax rate 17% (24%
+#    reported). After tax: $3.57 x 2,573M diluted shares = $9,186M [derived] (implied tax
+#    benefit about 7%: much of a settlement of this kind is not deductible).
+#
+# Not entered (Lue to decide, 05): the 2017Q4 tax reform charge, the 2019 FTC accruals ($3.0B in
+# Q1, $2.0B in Q2) and the 2022-2023 restructuring charges (facilities consolidation,
+# severance). Their quarter amounts are in those years' releases; until they are entered the
+# 10-year owner P/E history includes them. The "how to treat litigation cost" question is open
+# in the report (item 5 of its open questions): if youth litigation recurs, Lue may prefer to
+# keep item 4 in owner EPS.
+- id: meta-2025q3-tax-charge
+  period: 2025Q3
+  item: One-time non-cash income tax charge (valuation allowance on U.S. federal deferred tax assets, One Big Beautiful Bill Act)
+  label: OBBBA tax charge
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -15930
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 2025 8-K Ex. 99.1 (0001628280-25-047114): 'one-time, non-cash income tax charge of $15.93 billion'; net income $2,709M, $18.64B excluding it, effective tax rate 14% excluding it"
+  decided: 2026-12-12
+  tags: [filed]
+- id: meta-2026q1-tax-benefit
+  period: 2026Q1
+  item: Income tax benefit, U.S. Treasury Notice 2026-7 (alternative minimum tax on capitalized R&D)
+  label: Notice 2026-7 tax benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 8030
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 2026 8-K Ex. 99.1 (0001628280-26-028364, Apr 29 2026): $8.03B income tax benefit; diluted EPS $10.44, $3.13 lower without it; income tax provision -$5,021M (companyfacts)"
+  decided: 2026-12-12
+  tags: [filed]
+- id: meta-2026q2-legal-severance
+  period: 2026Q2
+  item: Legal proceedings charges ($2.40B) and severance ($1.18B, May 2026 headcount reduction)
+  label: Legal and severance
+  amount_pretax_musd: -3580
+  amount_after_tax_musd: -3025
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 2026 8-K Ex. 99.1 (0001628280-26-050596, Jul 29 2026): costs and expenses include $2.40B legal and $1.18B severance (SeveranceCosts1 $1,180M in the 10-Q XBRL); after tax [derived] at the quarter's 15.5% effective rate"
+  notes: "After-tax amount derived ($3,025M, $1.18 a share on 2,566M shares); Meta states no tax effect."
+  decided: 2026-12-12
+  tags: [filed, derived, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect of these charges."
+- id: meta-2026q3-ag-settlement
+  period: 2026Q3
+  item: Charge for the agreement with 52 state attorneys general (youth mental-health litigation)
+  label: Attorneys general charge
+  amount_pretax_musd: -9890
+  amount_after_tax_musd: -9186
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 2026 8-K Ex. 99.1 (0001628280-26-066700, Oct 21 2026): $9.89B charge in costs and expenses; excluding it operating income $22.88B, diluted EPS $7.40 (+$3.57), tax rate 17%; after tax [derived] $3.57 x 2,573M diluted shares"
+  notes: "After-tax derived from the rounded EPS effect (+/- $13M). The charge sits in Family of Apps (FoA $17,117M + Reality Labs -$4,129M = $12,988M total)."
+  decided: 2026-12-12
+  tags: [filed, derived]
+  settle: "Replace the after-tax amount if the 10-K states the tax effect of the charge."

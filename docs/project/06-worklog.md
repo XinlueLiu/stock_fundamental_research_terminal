@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: META added: one-offs, scenarios, Qualtrim readings (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, "based on our framework, add the attached stocks respectively", with
+  the META Phases 1-4 report of Nov 2; "still in 0.6"). Lue, Dec 11: the report's prices
+  and numbers are to be checked.
+- Done: `companies/META/`: company.yaml (CIK 0001326801, tier 2, ai-capex-megacaps, no
+  splits); adjustments.yaml (Q3 2025 $15.93B tax charge, Q1 2026 $8.03B tax benefit, Q2 2026
+  $3.58B legal and severance, Q3 2026 $9.89B attorneys general charge, each from Meta's 8-K
+  Ex. 99.1); scenarios.yaml (base TTM owner EPS $30.95 [derived], the report's A $54.02 and
+  B $30.51 FY2031 owner EPS at 22x, entry $687.34, the Dec 11 close on Qualtrim); blank
+  thesis, decisions, estimates and manual_kpis; `crosscheck/qualtrim-2026-12-11.yaml`.
+- Checked (SEC filings read in Lue's Chrome): quarterly EPS, net income, revenue, operating
+  income, tax and shares in companyfacts; the one-off amounts in the releases; segment,
+  revenue-type and geography members in four XBRL instances. At $687.34 the engine gives A
+  9.8 / 11.9 / 14.3% at 20 / 22 / 24.5x (15% entry $547 / $600 / $668), B -2.0 / -0.2 /
+  2.0%; at the report's $606.73 it matches the report within 0.6 points (five years vs
+  5.16). Twelve Operations charts drafted and resolved on an empty store, held for Lue's OK.
+  330 tests, ruff clean.
+- Not checked: no data built here (no SEC access in the cloud); the Dec 11 close against a
+  second source.
+- Left (05): run on Lue's Mac; the chart list waits for Lue's OK; the exit multiple; the
+  older one-offs; thesis-breakers.
+
 ## 2026-12-12: BAM added (`v0.6`, cloud)
 
 - Asked (Lue, "based on our framework, add the attached stocks respectively", with the
