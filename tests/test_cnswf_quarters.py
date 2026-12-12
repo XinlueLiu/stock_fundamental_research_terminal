@@ -98,7 +98,7 @@ def test_eps_rebuilds_within_net_income_rounding(store):
     conn, company, _ = store
     tight = {r.period: r.status for r in rules.eps_rebuild(conn, "CNSWF")}
     assert tight["2025Q2"] == "fail"  # 56 / 21.19 = 2.643 against 2.66
-    checked = rules.eps_rebuild(conn, "CNSWF", company.config.rounding_tolerances)
+    checked = rules.eps_rebuild(conn, "CNSWF", rounding=company.config.rounding_tolerances)
     assert {r.status for r in checked} == {"pass"}
     assert len(checked) == 11  # nine quarters and two years (Q4 EPS is derived)
 
