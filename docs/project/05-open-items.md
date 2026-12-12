@@ -588,8 +588,8 @@ Lue reopens them:
      concept lines (the member's prefix is the one thing not seen).
   2. **Not yet in owner EPS**: FX gains (losses) on non-USD notes and after-tax acquisition
      amortization (the write-up's two steps; $0.62 amortization is in the base as [L]);
-     `terminal textscan BRK-B --full "non-U.S. Dollar denominated debt"` and
-     `--full "amortization of"` print the MD&A wording. Also the annual-only goodwill
+     `terminal textscan BRK-B "non-U.S. Dollar denominated debt" --docs primary --full` and
+     the same with "amortization of" print the MD&A wording. Also the annual-only goodwill
      impairments (2018 $3.0B, 2019 $435M, 2021 $259M, 2022 $157M): no quarter is stated, so
      they are not placed; Lue's call whether to place them in Q4.
   3. **Operations charts still to add**: cash and Treasury Bills (`survey BRK-B --match
