@@ -1,0 +1,62 @@
+# Phase 4 valuation inputs (judgment), from Lue's AAPL Phases 1-4 report (Nov 1, 2026, at
+# $344.63, before the Q4 FY2026 print). Fields as in companies/NFLX/scenarios.yaml.
+#
+# The report sets each case as an owner-EPS growth rate from FY2026 to FY2031 (bear 5%, base
+# 8.5%, bull 12% a year) on its estimated clean FY2026 owner EPS of $8.69. Q4 is now filed, so
+# the cases are re-based to the filed FY2026 owner EPS, $8.81 (base below), at the report's own
+# growth rates: FY2031 owner EPS = $8.81 x (1 + g)^5. On the report's $8.69 they would be
+# $11.09 / $13.07 / $15.31 (the report prints $11.1 / $13.1 / $15.3). The report gives no
+# probabilities (null: no weighted IRR).
+#
+# The report's returns add ~$6 of dividends over five years; the engine's IRR has none (the
+# expected-return breakdown adds the trailing yield). At the report's $344.63 and $8.69 the
+# engine reproduces its table less the dividends (base 25x: -0.7% with them, -1.1% without).
+#
+# Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
+# are to be checked).
+#
+# Exit multiple: 25x, the report's exit (Apple's ~25x ten-year median P/E). The report also
+# names the dead-anchor test (20x cap if revenue growth decelerates two quarters running):
+# Q4 FY2026 decelerated (+16% -> +12%) and the Dec-quarter guide (+7-10%, vs +16% a year
+# earlier) would be the second if it holds. Not applied yet; Lue to decide after the
+# Dec-quarter print (05). The grid shows 20x.
+as_of: 2026-12-11
+entry_price: 338.65           # [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (-$2.78, -0.81%; after hours $339.21); check against the Tiingo close in terminal.db after `terminal run AAPL`
+treasury_10y: null            # null -> FRED DGS10 on as_of
+base_year: 2026               # five years, FY26 -> FY31 (Sep 2026 -> Sep 2031)
+horizon_years: 5
+base:
+  owner_eps: 8.81             # [derived] FY2026 owner EPS: quarterly net income less the tariff refunds (adjustments.yaml), over each quarter's diluted shares ($2.842 + $2.009 + $1.914 + $2.049)
+  source: "[derived] 10-Qs and 10-K 0000320193-26-000026 (net income, diluted shares), Q3/Q4 tariff-refund effects from the earnings releases; GAAP $8.98. The report: $8.69 clean, estimated before Q4."
+rules:
+  exit_multiples: [20, 25, 30, 37]   # 20x dead-anchor cap, 25x the report's exit, 30x, 37x ~today's multiple
+  own_history_cap: 25.2       # [cf] report: ten-year median P/E ~25x (not rechecked)
+  dead_anchor_cap: 20         # the engine applies it only while its trend tripwire is met (company level)
+  re_rating_test: 20          # one tier lower than the 25x exit
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 25]
+scenarios:
+  - id: base
+    label: Base
+    probability: null
+    exit_multiple: 25          # [L] the report's exit
+    fy_end_owner_eps: 13.25    # [derived] $8.81 x 1.085^5 (the report's base, 8.5% a year)
+    source: "[L] AAPL Phases 1-4 report, Nov 1 2026, Phase 2-3 (base 8.5% owner-EPS CAGR, FY2031 $13.1 on $8.69); re-based to the filed FY2026"
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 11.24    # [derived] $8.81 x 1.05^5
+    source: "[L] AAPL Phases 1-4 report, Nov 1 2026 (bear 5% CAGR, FY2031 $11.1 on $8.69); re-based to the filed FY2026"
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 15.53    # [derived] $8.81 x 1.12^5
+    source: "[L] AAPL Phases 1-4 report, Nov 1 2026 (bull 12% CAGR, FY2031 $15.3 on $8.69); re-based to the filed FY2026"
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
+stress_multiples: [20, 25]

@@ -1,0 +1,63 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# Apple's GAAP EPS is close to owner EPS: it has no equity-security marks, no amortization of
+# acquired intangibles worth adjusting, and SBC is kept as a real cost. Three items are
+# excluded, each one Apple itself names as one-time in its results.
+#
+# 1. European Commission State Aid decision (Q4 FY2024). The one-time income tax charge Apple
+#    excludes in its non-GAAP reconciliation: $10,246M net ($15.8B payable to Ireland, less a
+#    $4.8B U.S. foreign tax credit and an $823M decrease in unrecognized tax benefits). It is a
+#    tax line, so only net income and EPS carry it (no pre-tax amount). FY2025 has no further
+#    EPS item: its lower tax rate is the absence of this charge, not a new benefit. The $15.8B
+#    escrow paid out in FY2025 depresses FY2025 operating cash flow; no quarterly amount is
+#    stated, so FCF is not adjusted (05).
+# 2-3. IEEPA tariff refunds (Q3 and Q4 FY2026). After the Supreme Court struck down the IEEPA
+#    tariffs (Feb 20, 2026), Apple recognized refunds received as a reduction of products cost
+#    of sales. The filings give no dollar amount; the earnings releases state the EPS effect
+#    ($0.11 in Q3, $0.05 in Q4) and the gross-margin effect ("approximately 2 points", "about
+#    1 point"). Q1 and Q2 FY2026 releases name none.
+#    amount_after_tax_musd: the stated EPS effect x the quarter's diluted shares [derived].
+#    amount_pretax_musd: the after-tax amount / (1 - 17.0%), FY2026's effective tax rate
+#    ($27,062M / $159,237M) [derived, est]; consistent with the stated margin points ($1.95B
+#    is 2.1% of Q3 revenue, $0.88B 0.8% of Q4's). The EPS effects are rounded to the cent, so
+#    the amounts carry about +/-5% (Q3) and +/-10% (Q4).
+#
+# Not entered (no quarter split in the filings; Lue to decide, 05): the TCJA lines of the
+# rate reconciliation, FY2018 +$1,515M, FY2020 -$582M, FY2022 +$542M.
+- id: aapl-2024q4-state-aid
+  period: 2024Q4
+  item: One-time income tax charge, European Commission State Aid decision
+  label: State Aid tax charge
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -10246
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000320193-24-000123 (FY2024, income taxes note: $10.2B one-time net charge); Q4 FY2024 8-K Ex. 99.1 non-GAAP reconciliation ($10,246M; diluted EPS $0.97 GAAP, $1.64 excluding it)"
+  decided: 2026-12-12
+  tags: [filed]
+- id: aapl-2026q3-tariff-refunds
+  period: 2026Q3
+  item: IEEPA tariff refunds recognized in products cost of sales
+  label: Tariff refunds
+  amount_pretax_musd: 1950
+  amount_after_tax_musd: 1619
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[derived] Q3 FY2026 earnings release (Jul 30, 2026): EPS $2.02 'includes $0.11 favorable impact from tariff refunds', gross margin 50.1% incl. ~2 pts; x diluted shares 14,714.676M (10-Q 0000320193-26-000020); pre-tax at FY2026's 17.0% rate"
+  notes: "Amounts derived from the rounded EPS effect (+/-5%); pre-tax [est]."
+  decided: 2026-12-12
+  tags: [derived, est]
+  settle: "Apple files no dollar amount; replace if a later filing states one."
+- id: aapl-2026q4-tariff-refunds
+  period: 2026Q4
+  item: IEEPA tariff refunds recognized in products cost of sales
+  label: Tariff refunds
+  amount_pretax_musd: 882
+  amount_after_tax_musd: 732
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[derived] Q4 FY2026 earnings release (8-K 0000320193-26-000024, Nov 2, 2026): EPS $2.10 incl. $0.05 from tariff refunds, gross margin incl. about 1 pt; x Q4 diluted shares 14,630.318M (same 8-K, three-month column); pre-tax at FY2026's 17.0% rate"
+  notes: "Amounts derived from the rounded EPS effect (+/-10%); pre-tax [est]."
+  decided: 2026-12-12
+  tags: [derived, est]
+  settle: "Apple files no dollar amount; replace if a later filing states one."

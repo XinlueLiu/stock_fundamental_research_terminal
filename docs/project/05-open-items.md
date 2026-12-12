@@ -139,6 +139,27 @@ Lue reopens them:
     `filing_kpis.<id>` series for verify.
   - Not done: thesis and tripwires (decision layer), the research's open items (whether the
     $265.1B cash includes the SpaceX stake; the 2025 10-K notes).
+- **AAPL** (added Dec 12, cloud, from Lue's Nov 1 Phases 1-4 report; nothing run yet):
+  - Run on Lue's Mac: `terminal add AAPL` (keeps the files here), `run`, `onboard`, then fix
+    company.yaml until `terminal check AAPL` has 0 fails; `terminal verify AAPL` against
+    `crosscheck/qualtrim-2026-12-11.yaml` (9 series, FY2016Q1-FY2026Q4).
+  - Operations charts: proposed list waits for Lue's OK (09, step 2); confirm member names
+    with `terminal survey AAPL --match Product` and `--match Segment` first.
+  - Dead-anchor exit: Q4 FY2026 decelerated (+16% -> +12%); the Dec-quarter guide (+7-10%)
+    would be a second quarter. Lue to decide after that print (late Jan / early Feb 2027)
+    whether the cases exit at 20x instead of 25x (the grid shows both).
+  - Scenarios re-based to the filed FY2026 owner EPS ($8.81 vs the report's $8.69): Lue to
+    confirm, or keep the report's FY2031 EPS ($11.1 / $13.1 / $15.3) as for GOOGL.
+  - correlation_group: the report names none (null).
+  - Tariff refunds: amounts derived from the cent-rounded EPS effects (decision 108); replace
+    if a filing states dollars.
+  - Not entered: the TCJA rate-reconciliation lines (FY2018 +$1,515M, FY2020 -$582M, FY2022
+    +$542M; no quarter split) and the FY2025 State Aid escrow payout in operating cash flow
+    (no quarterly amount stated). Lue to decide whether either is an adjustment.
+  - SG&A: Apple files one line (SellingGeneralAndAdministrativeExpense), which no metric
+    reads; short_term_debt reads term debt only, without commercial paper ($1,997M).
+  - Entry $338.65 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
+    `terminal run AAPL`. own_history_cap 25.2 is the report's ten-year median, not rechecked.
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

@@ -1,0 +1,46 @@
+# Identity and per-company configuration. Drafted on 2026-12-12 with `terminal add`'s template
+# from SEC's submissions index (CIK 0000320193: name, fiscal year end 0925, Nasdaq, SIC 3571),
+# read in the cloud session where `terminal add` cannot reach SEC; edit by hand. `terminal add
+# AAPL` leaves this file as it is (it never overwrites).
+ticker: AAPL
+name: Apple Inc.
+cik: "0000320193"
+fiscal_year_end: "09-25"   # [filed] SEC submissions index; 52/53-week year ending the last Saturday of September
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, AAPL Phases 1-4 report, Nov 1 2026 (Tier 2)
+correlation_group: null    # the report names none; Lue to set (05)
+coverage_start: 2016Q1   # no golden window: the rules check the whole history
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+
+# Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
+# check compares these with the split events in the price feed and flags any it misses.
+# The 7-for-1 split of June 2014 is before the history and is not listed.
+splits:
+  - ratio: 4
+    # 4-for-1: holders of record Aug 24, 2020 received three more shares after the close on
+    # Aug 28, 2020; split-adjusted trading began Aug 31, 2020, so Aug 28 is the last day on
+    # the old basis (the same rule as NFLX, AMZN and GOOGL).
+    effective: 2020-08-28
+    source: "[filed] 8-K 0001193125-20-213158 (filed 2020-08-07, Item 5.03: 'as of 5 p.m., Pacific daylight time, on August 28, 2020, each share ... split into four shares')"
+
+# Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
+# (the onboarding report, `terminal onboard AAPL`, shows what each metric used).
+# None yet. Read in the companyfacts index (Dec 12), to check in the onboarding report:
+# - revenue: "Revenues" (FY2016-FY2018, 10-K of Nov 2018) and
+#   "RevenueFromContractWithCustomerExcludingAssessedTax" (FY2017 on) hold the same annual
+#   values in the overlap ($229,234M FY2017, $265,595M FY2018), so ASC 606 did not restate.
+# - SG&A: Apple files one line, SellingGeneralAndAdministrativeExpense, which neither
+#   marketing nor g_and_a reads; it is left out rather than shown under either name (05).
+# - short_term_debt: no ShortTermBorrowings, so the default reads LongTermDebtCurrent (term
+#   debt only); commercial paper ($1,997M at Sep 26, 2026, CommercialPaper) is not in it (05).
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

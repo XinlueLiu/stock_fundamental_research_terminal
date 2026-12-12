@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: AAPL added: one-offs, scenarios, Qualtrim readings (`v0.6`, cloud)
+
+- Asked (Lue): AAPL next, the same way as GOOGL, from Lue's Nov 1 Phases 1-4 report (written
+  before the Q4 FY2026 print), checking prices and numbers against current data.
+- Done: `companies/AAPL/`: company.yaml from `terminal add`'s template with SEC's
+  submissions data (CIK 0000320193, fiscal year end 0925), tier 2 from the report, the
+  4-for-1 split (8-K 0001193125-20-213158, effective 2020-08-28), history from FY2016; blank
+  judgment files. `adjustments.yaml`: the Q4 FY2024 State Aid tax charge ($10,246M, after tax
+  only) and the Q3 / Q4 FY2026 tariff refunds (from the stated EPS effects, decision 108).
+  `scenarios.yaml`: the report's bear / base / bull growth rates (5%, 8.5%, 12% a year)
+  re-based to the filed FY2026 owner EPS $8.81, exit 25x, entry the Dec 11 close $338.65.
+  `crosscheck/qualtrim-2026-12-11.yaml`: 9 series FY2016Q1-FY2026Q4 from the page's chart
+  data in Lue's Chrome (Qualtrim's dates mapped to Apple's fiscal quarters); categories,
+  segments and gross margins as comments until the charts exist.
+- Checked: FY2026 figures from the 10-K (revenue $478,834M, net income $132,175M, EPS $8.98)
+  and quarterly net income and diluted shares from the 10-Qs and the Q4 8-K; the tariff
+  effects from the four FY2026 releases (only Q3 and Q4 name them); the State Aid amount from
+  the FY2024 non-GAAP reconciliation; Revenues and the ASC 606 revenue concept agree in
+  FY2017-FY2018; Qualtrim's categories and segments add to the 10-K's revenue; the engine
+  reproduces the report's table at its own $344.63 (less dividends). 195 tests, ruff clean.
+- Not checked: no data built here (no SEC access in the cloud).
+- Left (05): run on Lue's Mac; the chart list waits for Lue's OK; the dead-anchor exit.
+
 ## 2026-12-11: GOOGL Operations charts, 20x exit (`v0.6`, cloud)
 
 - Asked (Lue): build all ten proposed charts; use 20x.

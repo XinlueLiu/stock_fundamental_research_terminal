@@ -796,3 +796,12 @@ Each entry: the decision, why, and what would change it.
     Google Services, the segment with most of the profit (growth 16.0% -> 14.5% -> 10.6%),
     not the whole company (accelerating on Cloud, which would exit at the current 24.5x-24.8x).
     All five scenarios exit at 20x; the grid keeps 24.5x to show the difference.
+
+108. **AAPL one-offs: the State Aid tax charge and the tariff refunds, from Apple's own
+    figures** (lead, Dec 12 2026, adding AAPL; Lue may change, 05). Apple's GAAP EPS is close
+    to owner EPS, so only items Apple itself calls one-time are excluded. The Q4 FY2024
+    State Aid charge is a tax line: `amount_after_tax_musd` -10,246 from Apple's non-GAAP
+    reconciliation, no pre-tax amount. The FY2026 IEEPA tariff refunds (Q3, Q4) are filed
+    only as an EPS effect ($0.11, $0.05) and gross-margin points: after tax = EPS effect x
+    the quarter's diluted shares, pre-tax = that / (1 - FY2026's 17.0% effective rate),
+    tagged [derived, est] with the rounding they carry. FY2026 owner EPS: $8.81 (GAAP $8.98).
