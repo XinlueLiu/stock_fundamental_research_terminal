@@ -157,7 +157,8 @@ class Pool:
             pts = self.raw(t["series"])
         else:
             op = next(k for k in ("ratio", "diff", "sum") if k in t)
-            parts = [self.raw(r) for r in t[op]]
+            # a part may itself be a trace (e.g. a diff inside a ratio, decision 163)
+            parts = [self.trace_points(r) if isinstance(r, dict) else self.raw(r) for r in t[op]]
             pts = {}
             for fp in set.intersection(*(set(p) for p in parts)):
                 vs = [p[fp].value for p in parts]

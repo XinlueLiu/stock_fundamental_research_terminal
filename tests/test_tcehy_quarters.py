@@ -124,3 +124,22 @@ def test_tencent_fcf_is_not_the_same_definition_check():
     metrics = [r["metric"] for r in rows]
     assert "company_reported_fcf" not in metrics
     assert metrics.count("tencent_fcf") == 9
+
+
+def test_nested_trace_in_a_ratio(tmp_path):
+    """Decision 163: a part of a ratio may be a trace itself (owner EPS in RMB)."""
+    from terminal.metrics.operations import Pool, Pt
+
+    class P(Pool):
+        def __init__(self):
+            pass
+
+        def raw(self, ref):
+            return {
+                "manual:a": {"2026Q3": Pt("2026-09-30", 66519.0, "filed")},
+                "manual:b": {"2026Q3": Pt("2026-09-30", 7834.0, "filed")},
+                "core:s": {"2026Q3": Pt("2026-09-30", 9156.8e6, "derived")},
+            }[ref]
+
+    t = {"ratio": [{"diff": ["manual:a", "manual:b"]}, "core:s"], "scale": 1e6}
+    assert P().trace_points(t)["2026Q3"].value == pytest.approx(6.409, abs=1e-3)

@@ -366,8 +366,8 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   less stock pay, both attributable). The report's five cases converted to US$ per ADR at the
   Dec 11 close HK$347.20 ($44.63), core owner EPS $3.28, stakes $9.47, exit 10.7x (the rule
   at today's price; the report used 13.6x at HK$418.40). Tripwire T4 (net cash) has fired:
-  3Q 2026 net debt RMB13.7B. Not yet run: `terminal run / check TCEHY` on Lue's Mac;
-  Operations charts wait for Lue's OK (05).
+  3Q 2026 net debt RMB13.7B. First Mac run Dec 12: 9 FCF fails, fixed by decision 162;
+  five Operations charts built on Lue's OK (decision 163). Rerun on the Mac (05).
 
 - **GFL (Dec 12, `v0.6`, cloud)**: a 40-F filer in C$, read like BN with no new code
   (decision 144): the Environmental Services sale as a restatement, SECURE (Sep 1, 2026)

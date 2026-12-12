@@ -1513,3 +1513,12 @@ Each entry: the decision, why, and what would change it.
     charts, and the check no longer runs for Tencent. No figure is estimated to fill the
     gap. Typing operating cash flow would need the interim and annual reports' cash flow
     statements (half years and years only).
+
+163. **A chart trace's ratio, diff or sum may take a trace as a part (Tencent's owner EPS in
+    RMB)** (Claude, Dec 12 2026, building the TCEHY Operations charts on Lue's OK). Owner
+    EPS in RMB is (non-IFRS profit less stock pay, both typed in RMB) / diluted shares; the
+    core owner EPS is in US$ per ADR, and mixing it with RMB figures would put an exchange
+    rate in one chart. kpis.yaml traces now allow `ratio: [{diff: [a, b]}, c]`: a part
+    that is a mapping is computed as a trace first (operations.py `trace_points`). Plain
+    references work as before. Tencent's five charts keep every series in RMB as filed or
+    use core figures only in ratios or as a share count, so no exchange rate enters them.

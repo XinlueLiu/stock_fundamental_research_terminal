@@ -76,7 +76,8 @@ text_metrics:
 # core:<standard metric, e.g. revenue, net_income, capex>. A list = the first that has the
 # quarter (filed XBRL first, then a recast 8-K transcription in manual:).
 # A trace is `series:` or one of ratio: [a, b] | diff: [a, b] | sum: [a, b, ...], plus
-# transform: yoy (growth vs a year earlier, %), scale: 100 (a ratio as %).
+# transform: yoy (growth vs a year earlier, %), scale: 100 (a ratio as %). A part of a
+# ratio / diff / sum may itself be such a trace, e.g. ratio: [{diff: [a, b]}, c] (decision 163).
 # kind: bar | line | dots; color: accent | orange | teal | green | red | grey;
 # axis: y2; dash: dot | dash; fill: true; mark_gaps: true (cross each reported quarter the
 # figure was not given: a metric management stopped disclosing).

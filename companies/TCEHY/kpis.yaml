@@ -1,9 +1,79 @@
 # Operations charts for TCEHY. Fields as in docs/examples/kpis.yaml.
 #
-# None built yet: the proposed charts wait for Lue's OK (05). Tencent files no XBRL, so the
-# charts would read the typed quarters (core) and manual_kpis.yaml (manual).
+# Tencent files no XBRL (decision 121), so no `kpi:` series here. The charts read:
+# - manual: figures typed from Tencent's quarterly results releases (manual_kpis.yaml,
+#   2024Q1-2026Q3), kept in RMB as filed (not translated);
+# - core: the quarters built from filed_quarters.yaml, used here only in ratios (capex over
+#   revenue) or for the share count, so no exchange rate enters a chart.
+# Proposed Dec 12, 2026; built after Lue's OK the same day ("Build all five").
 ignore_dims: []
 member_aliases: {}
 metrics: {}
 derived: {}
-charts: []
+
+charts:
+  - id: segment_revenue
+    title: Revenue by segment
+    sub: "Revenue by segment, RMB billions (bars, stacked)."
+    y: {div: 1000, prefix: "RMB ", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:rev_vas, name: Value-added services, kind: bar, color: accent}
+      - {series: manual:rev_marketing_services, name: Marketing services, kind: bar, color: orange}
+      - {series: manual:rev_fintech_business, name: FinTech and business services, kind: bar, color: teal}
+      - {series: manual:rev_others, name: Others, kind: bar, color: grey}
+    explain:
+      text: "Where Tencent's revenue comes from. Value-added services (games and social networks) is still close to half; marketing services (ads, mostly inside Weixin) grew fastest, from RMB26.5B in Q1 2024 to RMB43.0B in Q3 2026."
+      how: ["The four revenue lines of the income statement in each quarterly results release, RMB millions as filed.", "Not translated to US$, so the bars show the business without currency moves."]
+
+  - id: games_social_growth
+    title: Games and social networks growth
+    sub: "Growth year on year as Tencent states it (lines); the red line is tripwire T8 (5%)."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 5, color: red}]
+    traces:
+      - {series: manual:domestic_games_yoy, name: Domestic games, kind: line, color: accent}
+      - {series: manual:international_games_yoy, name: International games, kind: line, color: teal}
+      - {series: manual:social_networks_yoy, name: Social networks, kind: line, color: orange}
+    explain:
+      text: "Whether the games engine is still growing. Domestic games grew 11% in Q3 2026 (6% in Q1, near the 5% tripwire); international games turned negative in Q2 and Q3 2026 after the 2025 launch quarters; social networks are roughly flat."
+      how: ["The growth percentages in the text of each quarterly results release (Tencent rounds most to whole percent).", "Tripwire T8 (thesis.yaml): domestic games growth below 5% for two quarters in a row."]
+
+  - id: weixin_users
+    title: Weixin and WeChat users
+    sub: "Combined monthly active users, millions (bars); growth year on year (line, right)."
+    y: {suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:weixin_mau, name: Monthly active users, kind: bar, color: accent}
+      - {series: manual:weixin_mau, transform: yoy, name: Growth year on year, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The reach every other business sells into. 1,449 million users at Sep 30, 2026, still adding about 2-3% a year at that size."
+      how: ["Combined MAU of Weixin and WeChat at each quarter end, from the operating-metrics table of the quarterly results release.", "Growth is computed against the same quarter a year earlier."]
+
+  - id: net_cash_capex
+    title: Net cash and capex
+    sub: "Net cash and Tencent's free cash flow, RMB billions (bars, line); capex as % of revenue (line, right)."
+    y: {div: 1000, prefix: "RMB ", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 0, color: red}]
+    traces:
+      - {series: manual:net_cash, name: Net cash, kind: bar, color: accent}
+      - {series: manual:tencent_fcf, scale: 1000, name: Free cash flow (Tencent's definition), kind: line, color: teal}
+      - {ratio: [core:capex, core:revenue], scale: 100, name: Capex % of revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "What the AI build-out costs. Capex ran between 5% and 26% of revenue from 2024 to Q2 2026 and reached 39% in Q3 2026 (RMB81.4B); free cash flow turned negative in Q2 and Q3 2026, and net cash fell below zero at Sep 30, 2026, which is tripwire T4 (the red line)."
+      how: ["Net cash and free cash flow: the figures Tencent states in each quarterly results release (net cash in the financial-information table; free cash flow in the text, not stated for fourth quarters). Tencent's free cash flow also subtracts payments for media content and leases (decision 162).", "Capex % of revenue: the release's capital expenditure over revenue, both typed in filed_quarters.yaml, so the exchange rate cancels. It starts in 2024: the 2023 quarters' capex is not in the releases typed."]
+
+  - id: owner_vs_nonifrs_eps
+    title: Owner EPS and non-IFRS EPS
+    sub: "Earnings per share, RMB (lines): Tencent's non-IFRS, and owner EPS with stock pay deducted."
+    y: {prefix: "RMB ", decimals: 2}
+    traces:
+      - {ratio: [manual:nonifrs_ni_attributable, core:diluted_shares], scale: 1000000, name: Non-IFRS EPS, kind: line, color: grey}
+      - {ratio: [{diff: [manual:nonifrs_ni_attributable, manual:sbc_attributable]}, core:diluted_shares], scale: 1000000, name: Owner EPS, kind: line, color: accent}
+    explain:
+      text: "How much of Tencent's headline profit is paid in stock. Owner EPS deducts stock pay, which Tencent adds back; the gap is between RMB0.6 and RMB0.9 a share in most quarters (RMB1.16 in Q1 2025)."
+      how: ["Non-IFRS profit attributable to equity holders and the share-based compensation in its reconciliation (attributable row), from each quarterly results release, RMB millions.", "Divided by diluted shares, which are derived as profit attributable / diluted EPS (Tencent prints no diluted count in its releases), so both lines run slightly low."]
+
+glossary: {}

@@ -504,6 +504,15 @@ lives, what is left.
   consensus and the amortization estimate.
 - Left (05): WM entry.
 
+## 2026-12-12: Tencent's Operations charts (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): "Build all five" (the proposed TCEHY charts).
+- Done: companies/TCEHY/kpis.yaml: revenue by segment, games and social growth (with the T8
+  line), Weixin users, net cash and capex (with the T4 line), owner vs non-IFRS EPS, all in
+  RMB as filed or as ratios. Nested traces in a ratio / diff / sum (decision 163) and a
+  test. Checked: every chart's points from an offline build (owner EPS 2026Q3 RMB6.41).
+- Not checked: the charts in a browser (screenshot and console) on the Mac.
+
 ## 2026-12-12: Tencent's FCF check fails fixed (`v0.6`, cloud)
 
 - Asked: fix the 9 `company_reported_fcf` fails from Lue's first Mac run of TCEHY (101 pass,

@@ -76,8 +76,7 @@ Lue reopens them:
   a payout); (5) 2023 has no balance-sheet figures (the 2024 releases restate only the
   income statement); (6) the HK$ per US$ rate (7.78) is the report's [cf]: check against the
   day's rate; (7) check the Dec 11 price against Tiingo's TCEHY close; (8) Operations charts
-  proposed, waiting on Lue's OK (segment revenue, games and social growth, Weixin MAU, net
-  cash against capex, owner vs non-IFRS EPS); (9) no Qualtrim crosscheck yet (needs Lue's
+  built Dec 12 on Lue's OK (five, kpis.yaml; decision 163): check them on the Mac; (9) no Qualtrim crosscheck yet (needs Lue's
   Chrome); (10) T1, T2, T6, T7 are comments only (no series for them yet); (11) Mac run Dec 12: 9 FCF
   fails fixed by decision 162 (rerun); two `quarter_sum` flags for 2023 stay: 2023 quarterly
   capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
