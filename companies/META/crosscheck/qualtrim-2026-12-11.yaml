@@ -4,14 +4,15 @@
 # is the calendar year. A cross-check only: no number in the terminal is taken from here.
 # Fields as in companies/NFLX/crosscheck.
 #
-# Read in the cloud session, where the terminal's META data cannot be built (no SEC access), so
-# `terminal verify META` has not been run against it yet: run it locally.
+# Read in the cloud session, where the terminal's META data cannot be built (no SEC access).
+# Lue's first local `terminal verify META` (Dec 12): 6 pass, 25 flag, 0 fail, before the
+# segment series were added.
 #
 # Checked when read, against Meta's filings (Dec 12):
 # - Revenue 2026Q3 $64,601M and the segments add up: Family of Apps $64,158M + Reality Labs
 #   $443M; operating income FoA $17,117M + RL -$4,129M = $12,988M (10-Q). So the $9.89B
 #   attorneys general charge sits in Family of Apps: FoA operating income without it $27,007M,
-#   +8.2% on Q3 2025's $24,971M (Lue's report: ~+8%).
+#   +8.2% on Q3 2025's $24,967M (Lue's report: ~+8%).
 # - FCF: Qualtrim's is operating cash flow less purchases of property and equipment (2026Q3
 #   -$1,156M); Meta's own definition also takes out finance-lease principal (-$2,120M in the
 #   Q3 2026 release). Ours (quarters.fcf) is Qualtrim's definition; the Operations chart shows
@@ -23,21 +24,12 @@
 # - SG&A = Meta's marketing and sales + general and administrative; legal charges sit in G&A
 #   (2019Q1 includes the $3.0B FTC accrual, 2026Q3 the $9.89B charge).
 #
-# Not stored as series: they go with the Operations charts, which wait for Lue's OK (09,
-# step 2); turn them into `filing_kpis.<id>` series once kpis.yaml exists. Quarterly:
-# - Family of Apps revenue ($M, 2020Q4 to 2026Q3): 27355, 25637, 28772, 28452, 32794, 27213,
-#   28370, 27429, 31438, 28306, 31723, 33936, 39040, 36015, 38718, 40319, 47302, 41902, 47146,
-#   50772, 58938, 55909, 60370, 64158
-# - Family of Apps operating income: 14874, 13205, 14799, 13054, 15889, 11484, 11164, 9336,
-#   10678, 11219, 13131, 17490, 21030, 17664, 19335, 21778, 28332, 21765, 24971, 24967, 30766,
-#   26900, 23394, 17117
-# - Reality Labs revenue: 717, 534, 305, 558, 877, 695, 452, 285, 727, 339, 276, 210, 1071, 440,
-#   353, 270, 1083, 412, 370, 470, 955, 402, 431, 443
-# - Reality Labs operating income: -2099, -1827, -2432, -2631, -3304, -2960, -2806, -3672,
-#   -4279, -3992, -3739, -3742, -4646, -3846, -4488, -4428, -4967, -4210, -4530, -4432, -6021,
-#   -4028, -4619, -4129
-# - Family of Apps other revenue: 168, 198, 192, 176, 155, 215, 218, 192, 184, 205, 225, 293,
-#   334, 380, 389, 434, 519, 510, 583, 690, 801, 885, 1007, 1097
+# Stored as filing_kpis series below, with the Operations charts (Lue's OK, Dec 12): Family of
+# Apps and Reality Labs revenue and operating income from 2020Q4, Family of Apps other revenue
+# from 2022Q1 (Qualtrim's 2020Q4-2021Q4 readings, not compared: 168, 198, 192, 176, 155).
+# FoA + RL revenue equals total revenue in every quarter but 2025Q4 ($1M: Qualtrim's fourth
+# quarters are the year less nine months). Kept as comments, because the crosscheck compares
+# stored series only and these are text figures or Qualtrim's own:
 # - DAP (millions, 2019Q1 to 2026Q3): 2100, 2140, 2200, 2260, 2360, 2470, 2540, 2600, 2720,
 #   2760, 2810, 2820, 2870, 2880, 2930, 2960, 3020, 3070, 3140, 3190, 3240, 3270, 3290, 3350,
 #   3430, 3480, 3540, 3580, 3560, 3600, 3640
@@ -107,3 +99,28 @@ series:
     scale: 1e6
     note: "From 2024Q1, Meta's first dividend."
     values: {2024Q1: 1273, 2024Q2: 1266, 2024Q3: 1263, 2024Q4: 1270, 2025Q1: 1329, 2025Q2: 1327, 2025Q3: 1330, 2025Q4: 1338, 2026Q1: 1346, 2026Q2: 1353, 2026Q3: 1361}
+  foa_revenue:
+    ours: filing_kpis.foa_revenue
+    scale: 1e6
+    note: "Family of Apps segment revenue; Meta tags segments from the FY2021 10-K (Q4 2020 on)."
+    values: {2020Q4: 27355, 2021Q1: 25637, 2021Q2: 28772, 2021Q3: 28452, 2021Q4: 32794, 2022Q1: 27213, 2022Q2: 28370, 2022Q3: 27429, 2022Q4: 31438, 2023Q1: 28306, 2023Q2: 31723, 2023Q3: 33936, 2023Q4: 39040, 2024Q1: 36015, 2024Q2: 38718, 2024Q3: 40319, 2024Q4: 47302, 2025Q1: 41902, 2025Q2: 47146, 2025Q3: 50772, 2025Q4: 58938, 2026Q1: 55909, 2026Q2: 60370, 2026Q3: 64158}
+  foa_operating_income:
+    ours: filing_kpis.foa_operating_income
+    scale: 1e6
+    note: "Family of Apps segment operating income (2026Q3 includes the $9.89B attorneys general charge)."
+    values: {2020Q4: 14874, 2021Q1: 13205, 2021Q2: 14799, 2021Q3: 13054, 2021Q4: 15889, 2022Q1: 11484, 2022Q2: 11164, 2022Q3: 9336, 2022Q4: 10678, 2023Q1: 11219, 2023Q2: 13131, 2023Q3: 17490, 2023Q4: 21030, 2024Q1: 17664, 2024Q2: 19335, 2024Q3: 21778, 2024Q4: 28332, 2025Q1: 21765, 2025Q2: 24971, 2025Q3: 24967, 2025Q4: 30766, 2026Q1: 26900, 2026Q2: 23394, 2026Q3: 17117}
+  rl_revenue:
+    ours: filing_kpis.rl_revenue
+    scale: 1e6
+    note: "Reality Labs segment revenue."
+    values: {2020Q4: 717, 2021Q1: 534, 2021Q2: 305, 2021Q3: 558, 2021Q4: 877, 2022Q1: 695, 2022Q2: 452, 2022Q3: 285, 2022Q4: 727, 2023Q1: 339, 2023Q2: 276, 2023Q3: 210, 2023Q4: 1071, 2024Q1: 440, 2024Q2: 353, 2024Q3: 270, 2024Q4: 1083, 2025Q1: 412, 2025Q2: 370, 2025Q3: 470, 2025Q4: 955, 2026Q1: 402, 2026Q2: 431, 2026Q3: 443}
+  rl_operating_income:
+    ours: filing_kpis.rl_operating_income
+    scale: 1e6
+    note: "Reality Labs segment operating income."
+    values: {2020Q4: -2099, 2021Q1: -1827, 2021Q2: -2432, 2021Q3: -2631, 2021Q4: -3304, 2022Q1: -2960, 2022Q2: -2806, 2022Q3: -3672, 2022Q4: -4279, 2023Q1: -3992, 2023Q2: -3739, 2023Q3: -3742, 2023Q4: -4646, 2024Q1: -3846, 2024Q2: -4488, 2024Q3: -4428, 2024Q4: -4967, 2025Q1: -4210, 2025Q2: -4530, 2025Q3: -4432, 2025Q4: -6021, 2026Q1: -4028, 2026Q2: -4619, 2026Q3: -4129}
+  foa_other_revenue:
+    ours: filing_kpis.foa_other_revenue
+    scale: 1e6
+    note: "Family of Apps other revenue; tagged with the segment from 2022Q1 only (Qualtrim's earlier readings are in the header)."
+    values: {2022Q1: 215, 2022Q2: 218, 2022Q3: 192, 2022Q4: 184, 2023Q1: 205, 2023Q2: 225, 2023Q3: 293, 2023Q4: 334, 2024Q1: 380, 2024Q2: 389, 2024Q3: 434, 2024Q4: 519, 2025Q1: 510, 2025Q2: 583, 2025Q3: 690, 2025Q4: 801, 2026Q1: 885, 2026Q2: 1007, 2026Q3: 1097}

@@ -8,8 +8,8 @@ shares). A **flag** goes in the report for review and holds nothing.
 
 | Check | Rule | Tolerance | On mismatch |
 | --- | --- | --- | --- |
-| quarter_sum | Q1+Q2+Q3+Q4 equals the fiscal-year value, for every additive flow metric plus FCF and FCF ex-SBC | $1M | fail; flag if a quarter or the FY is missing, or "basis break" when the FY and its quarters are on different bases (decision 99) |
-| decumulation | Where a quarter has a tagged 3-month value, the YTD difference for the same quarter equals it | exact (whole dollars) | fail |
+| quarter_sum | Q1+Q2+Q3+Q4 equals the fiscal-year value, for every additive flow metric plus FCF and FCF ex-SBC | $1M, or company.yaml `rounding_tolerances` (decision 119: `unit_usd` gives the filed precision, half a unit per figure) | fail; flag if a quarter or the FY is missing, or "basis break" when the FY and its quarters are on different bases (decision 99) |
+| decumulation | Where a quarter has a tagged 3-month value, the YTD difference for the same quarter equals it | exact (whole dollars), or `rounding_tolerances` | fail |
 | company_reported_fcf | Computed FCF equals the company's own FCF in `manual_kpis.yaml` | $1M | fail |
 | eps_rebuild | Net income / diluted shares equals the reported diluted EPS, where EPS is filed | $0.01 | fail |
 | split_continuity | (1) quarter-on-quarter diluted and cover-page share counts stay within 0.8x to 1.25x (a missed split shows as ~10x); (2) every fact restated across a split equals the original x ratio | 0.1% (+ half a cent for per-share values, which are re-rounded) | fail |

@@ -3,6 +3,31 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: META rounding tolerance from the filed precision; Operations charts built (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): ran every company on the Mac, then "build those operation charts and
+  verify each company we have with qualtrim data"; "yes ok build them". META's first run: 70
+  check fails, all $1M, $2M or $10M differences.
+- Done: decision 119: a `rounding_tolerances` entry may give `unit_usd` (the unit the company
+  rounds to); the tolerance is half a unit per rounded figure compared (decumulation 3,
+  quarter_sum 5), a `default` entry covers every dollar metric, and a built metric without an
+  entry adds its parts' (checks/rules.py, tests in test_normalize.py). META sets default $1M
+  (every dollar concept it files is in whole millions) and depreciation $10M (us-gaap:Depreciation
+  in tens of millions: 2019 Q1-Q3 $3,810M vs nine months $3,820M), so decumulation allows
+  $1.5M ($15M depreciation) and quarter_sum $2.5M ($25M; gross profit $5M). No other company
+  sets these, so their checks are unchanged. `companies/META/kpis.yaml`: the twelve
+  Operations charts; the Qualtrim crosscheck gets FoA and RL revenue and operating income
+  (2020Q4-2026Q3) and FoA other revenue (2022Q1-) as `filing_kpis` series.
+- Checked: every us-gaap dollar concept META's build reads is filed in whole millions and
+  Depreciation in tens (companyfacts, Lue's Chrome); simulated over 2015-2026 the largest
+  YTD-difference and quarter-sum misses are $1M and $10M. FoA + RL revenue = total revenue in
+  every quarter but Qualtrim's 2025Q4 ($1M). Fixed the FoA margin text (27% with the Q3 2026
+  charge, 42% without, 49% a year earlier) and Q3 2025 FoA operating income ($24,967M).
+- Not checked: the other 45 fails in Lue's run log (not seen here; the coordinator's note says
+  all rounding); the charts against built data (no SEC access here).
+- Left (05): rerun META on the Mac; exit multiple, older one-offs and youth litigation for
+  Lue. Qualtrim checks for the other companies are not part of this entry.
+
 ## 2026-12-12: BN Operations charts on, Q1 EPS check fixed (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): "build those operation charts and verify each company we have with

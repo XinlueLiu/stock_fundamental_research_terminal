@@ -21,7 +21,20 @@ splits: []
 # known yet: `terminal onboard META` shows what each metric used.
 concept_overrides: {}
 
-rounding_tolerances: {}
+# Meta files every dollar figure in whole millions (all the us-gaap concepts the build reads,
+# companyfacts read Dec 12), so a quarter taken as a year-to-date difference, or four quarters
+# against the year, can miss by $1M: Lue's run on Dec 12 failed 2015Q2 revenue, cost of
+# revenue, marketing and tech_dev by exactly $1M, and 2024 gross profit by $2M. PP&E
+# depreciation (us-gaap:Depreciation, from the property note) is filed in tens of millions:
+# 2019 Q1 $1,200M + Q2 $1,340M + Q3 $1,270M = $3,810M against nine months $3,820M, FY $5,180M.
+# `unit_usd` allows half a unit per rounded figure a check compares (decision 119).
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole millions: 2015Q2 revenue, cost of revenue, marketing and tech_dev YTD differences off $1M [filed]"
+  depreciation:
+    unit_usd: 10000000
+    reason: "us-gaap:Depreciation filed in tens of millions: 2019 Q1-Q3 $3,810M vs nine months $3,820M [filed]"
 
 fact_exclusions: []
 

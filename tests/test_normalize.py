@@ -302,3 +302,39 @@ def test_40f_half_year_6k_keeps_calendar_quarters():
     assert [(q.start, q.end) for q in y23.quarters()][1] == (date(2023, 4, 1), date(2023, 6, 30))
     assert y24.end is None
     assert [q.end for q in y24.quarters()] == [date(2024, 3, 31), date(2024, 6, 30)]
+
+
+def test_unit_tolerance_follows_the_precision_a_company_files_at():
+    # Meta files in whole millions and its PP&E depreciation in tens of millions: each rounded
+    # figure can be off half a unit, so a check comparing n figures allows n half-units.
+    rnd = {
+        "default": {"unit_usd": 1e6, "reason": "whole millions"},
+        "depreciation": {"unit_usd": 1e7, "reason": "tens of millions"},
+    }
+    assert rules._tolerance(rnd, "revenue", "2015Q2", figures=3)["usd"] == 1.5e6
+    assert rules._tolerance(rnd, "depreciation", "2019FY", figures=5)["usd"] == 2.5e7
+    # share counts and per-share figures are not dollars: the default does not reach them
+    assert rules._tolerance(rnd, "diluted_shares", "2019FY", figures=5) is None
+    assert rules._tolerance(rnd, "eps_diluted", "2019FY", figures=5) is None
+    # a built metric adds its parts' tolerances (gross profit: revenue and cost of revenue)
+    gp = rules._sum_tolerance(rnd, "gross_profit", "2024FY")
+    assert gp["usd"] == 5e6 and "whole millions" in gp["reason"]
+    # without a default, a built metric whose part has no entry keeps the plain check
+    assert (
+        rules._sum_tolerance({"revenue": {"usd": 3e6, "reason": "r"}}, "gross_profit", "x") is None
+    )
+    # companies without the entries are unchanged
+    assert rules._tolerance({}, "revenue", "2015Q2", figures=3) is None
+
+
+def test_quarter_sum_default_unit_tolerance(built):
+    conn, _ = built()
+    conn.execute("""UPDATE quarters SET value = value + 2e6 WHERE metric='capex'
+                    AND fiscal_period='2024Q1' AND view='reported'""")
+    assert [r.metric for r in rules.quarter_sum(conn, "TST") if r.status == "fail"]
+    rnd = {"default": {"unit_usd": 1e6, "reason": "whole millions"}}
+    assert not [r for r in rules.quarter_sum(conn, "TST", rnd) if r.status == "fail"]
+    conn.execute("""UPDATE quarters SET value = value + 1e6 WHERE metric='capex'
+                    AND fiscal_period='2024Q1' AND view='reported'""")  # now $3M: too far
+    bad = [r for r in rules.quarter_sum(conn, "TST", rnd) if r.status == "fail"]
+    assert {r.metric for r in bad} >= {"capex"}

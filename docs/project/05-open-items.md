@@ -204,21 +204,25 @@ Lue reopens them:
     `terminal run BAM`. Tier 2 and correlation_group `brookfield` (with BN) to confirm.
   - Not done: thesis and the report's tripwires (they read release figures; after the
     charts).
-- **META** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 report; nothing run yet):
-  - Run on Lue's Mac: `terminal add META` (keeps the files here), `run`, `onboard`, then fix
-    company.yaml until `terminal check META` has 0 fails; `terminal verify META` against
-    `crosscheck/qualtrim-2026-12-11.yaml` (10 series, 2016Q1-2026Q3). Qualtrim's FCF leaves
+- **META** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 report; first run on Lue's Mac
+  Dec 12: check 534 pass / 70 fail / 103 flag, verify 6 pass / 25 flag / 0 fail):
+  - Rerun on Lue's Mac after the rounding fix and the charts: `terminal run META`, `check`
+    (the 70 rounding fails should pass under decision 119; any fail left is not rounding and
+    needs a look), `verify` against `crosscheck/qualtrim-2026-12-11.yaml` (now 15 series:
+    the 10 from 2016Q1 plus the four segment lines from 2020Q4 and FoA other revenue from
+    2022Q1), `survey META --match Segment` and `textscan META 'DAP was'` to confirm the
+    members and the text patterns, then the dashboard. Qualtrim's FCF leaves
     finance-lease principal in (Meta's own FCF takes it out); 2025Q4 dividends read $1,338M
     on Qualtrim and $1,328M in companyfacts.
-  - Operations charts (drafted and tested on an empty store, not committed; 09 step 2):
+  - Operations charts (built Dec 12 after Lue's OK; loaded and tested on an empty store):
     segments with the Family of Apps margin; Reality Labs loss; advertising revenue and
     growth with Lue's 15% line; ad impressions vs price per ad (release text from Q1 2022,
     10-Q text before, no fourth quarters 2016-2021); daily active people; capex incl.
     finance leases vs D&A; cash costs / revenue with the 50% A/B line; FCF (Meta's
     definition), SBC and dividends; diluted shares and buybacks; SBC vs headcount; revenue by
     user geography; GAAP vs owner net income. Members read in the FY2021 / FY2023 10-K and
-    Q3 2022 / Q3 2026 10-Q XBRL; text patterns tried on ten releases and two 10-Qs. Waiting
-    for Lue's OK.
+    Q3 2022 / Q3 2026 10-Q XBRL; text patterns tried on ten releases and two 10-Qs. A chart
+    whose series find no facts is left off the tab: check on the Mac that all twelve show.
   - Exit multiple: 22x on both cases, the report's choice; the rule gives 22.2x at $687.34
     (min of the report's 24.5x median [cf, approximate], 25x and the current 22.2x). Lue to
     confirm. Probabilities null (the report gives only 50/50, 60/40, 70/30 blends).

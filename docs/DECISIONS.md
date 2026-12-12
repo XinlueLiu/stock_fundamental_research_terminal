@@ -987,3 +987,16 @@ Each entry: the decision, why, and what would change it.
     diluted shares, slightly above the period-end count while Visa buys back. Visa's own
     one-offs are taken from its non-GAAP reconciliations, as for MA (decision 115);
     acquired-intangible amortization is added back by `owner_eps_full`, not as an item.
+
+119. **Rounding tolerance from the precision a company files at (META)** (Claude, Dec 12
+    2026, adding META at Lue's ask; for Lue's review). Meta files every dollar figure in whole
+    millions, and its PP&E depreciation in tens of millions, so a year-to-date difference or
+    four quarters against the year can miss by a unit (Lue's run: 70 fails, all $1M, $2M or
+    $10M). A `rounding_tolerances` entry may now give `unit_usd`, the unit the company rounds
+    to, in place of a fixed `usd`: the tolerance is half a unit for each rounded figure the
+    check compares (decumulation three: the year-to-date figure, the one before and the
+    tagged quarter; quarter_sum five). A `default` entry covers every dollar metric with no
+    entry of its own; share counts and per-share figures keep their own checks. A built
+    metric (FCF, EBITDA, gross profit, total costs) without an entry adds its parts'
+    tolerances. Companies without these entries are unchanged, and the tolerance never
+    exceeds what the filed precision can explain.

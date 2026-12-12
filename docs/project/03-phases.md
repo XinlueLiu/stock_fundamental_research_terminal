@@ -268,9 +268,11 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
 - **META (Dec 12, `v0.6`, cloud)**: company.yaml (tier 2, AI-capex group, no splits), four
   one-offs out of owner EPS (Q3 2025 tax charge, Q1 2026 tax benefit, Q2 2026 legal and
   severance, Q3 2026 attorneys general charge), the report's two scenarios at 22x from the
-  Dec 11 close $687.34 (base TTM owner EPS $30.95), Qualtrim readings. Not yet run: `terminal
-  add / run / onboard META` on Lue's Mac; twelve Operations charts drafted, waiting for Lue's
-  OK (05).
+  Dec 11 close $687.34 (base TTM owner EPS $30.95), Qualtrim readings. First run on Lue's
+  Mac (Dec 12): 70 check fails, all rounding (Meta files in whole millions, depreciation in
+  tens of millions), now inside a filed-precision tolerance (decision 119). Twelve Operations
+  charts built after Lue's OK (Dec 12), with the segment series in the Qualtrim crosscheck;
+  to rerun on the Mac (05).
 - **MA (Dec 12, `v0.6`, cloud)**: a US GAAP filer, no new code; company.yaml (tier 1, from
   2016), MA's own adjusted-EPS items as one-offs for every quarter 2016-2026 (litigation,
   equity-investment marks, restructuring, tax; decision 115), the report's three cases at

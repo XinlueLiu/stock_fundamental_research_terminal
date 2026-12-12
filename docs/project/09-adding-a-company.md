@@ -34,6 +34,7 @@ check TICKER` has 0 fails:
 | A metric picked the wrong concept | `concept_overrides` | none |
 | One bad fact | `fact_exclusions` | none |
 | Quarters miss the year by a rounding | `rounding_tolerances` (cite the rounded text) | depreciation "$11.1 billion" (decision 93) |
+| A company files every dollar figure in whole millions, so YTD differences and quarter sums miss by $1M | `rounding_tolerances: {default: {unit_usd: 1000000, reason}}`, and a metric filed coarser gets its own `unit_usd` | META: depreciation in tens of millions (decision 119) |
 | A metric missing that is a sum of two others | a fallback in `normalize/build.py derive` | D&A = depreciation + amortization (decision 95) |
 | A split in the history | `splits` with the 8-K | none |
 

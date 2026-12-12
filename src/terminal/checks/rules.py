@@ -15,7 +15,7 @@ import yaml
 
 from terminal.judgment.adjustments import DEPENDS_ON
 from terminal.metrics.series import Store, ttm
-from terminal.normalize.concepts import FILED_METRICS, candidates_for
+from terminal.normalize.concepts import FILED_METRICS, UNITS, candidates_for
 from terminal.normalize.fx import is_translated
 
 USD_1M = 1_000_000.0
@@ -47,13 +47,51 @@ def _q(conn, ticker, view="reported", ptype=None):
     return {(r["fiscal_period"], r["metric"]): r for r in conn.execute(sql, args)}
 
 
-def _tolerance(rounding: dict[str, dict], metric: str, period: str) -> dict | None:
+# The built metrics quarter_sum checks besides the filed ones, as the filed metrics they are
+# computed from (normalize/build.py): their rounding is the sum of their parts'.
+DERIVED_PARTS = {
+    "fcf": ("operating_cash_flow", "capex"),
+    "fcf_ex_sbc": ("operating_cash_flow", "capex", "sbc"),
+    "ebitda": ("operating_income", "depreciation_amortization"),
+    "gross_profit": ("revenue", "cost_of_revenue"),
+    "total_costs": ("revenue", "operating_income"),
+}
+
+
+def _tolerance(
+    rounding: dict[str, dict], metric: str, period: str, figures: int = 1
+) -> dict | None:
     """A metric's company.yaml tolerance, if it covers `period`: one with `periods` (e.g.
-    ["2015FY"]) holds only there, so a one-off gap in old filings doesn't loosen the rest."""
+    ["2015FY"]) holds only there, so a one-off gap in old filings doesn't loosen the rest.
+
+    An entry gives either `usd` (a fixed tolerance) or `unit_usd`, the unit the company
+    rounds the figure to (1e6: whole millions); the tolerance is then half a unit for each
+    rounded figure the check compares (`figures`). The `default` entry covers every dollar
+    metric that has none of its own (a company that files all its figures in whole
+    millions); share counts and per-share figures keep their own checks."""
     r = rounding.get(metric)
-    if r and r.get("periods") and period not in r["periods"]:
+    if r is None and UNITS.get(metric) == "USD":
+        r = rounding.get("default")
+    if r is None or (r.get("periods") and period not in r["periods"]):
         return None
+    if "unit_usd" in r:
+        return {**r, "usd": r["unit_usd"] / 2 * figures}
     return r
+
+
+def _sum_tolerance(rounding: dict[str, dict], metric: str, period: str) -> dict | None:
+    """quarter_sum's tolerance: four quarters and the year are five rounded figures; a built
+    metric without its own entry adds its parts' tolerances (gross profit = revenue - cost)."""
+    if metric in rounding or metric not in DERIVED_PARTS:
+        return _tolerance(rounding, metric, period, figures=5)
+    parts = [_tolerance(rounding, p, period, figures=5) for p in DERIVED_PARTS[metric]]
+    if any(p is None for p in parts):
+        return None
+    reasons = sorted({p["reason"] for p in parts})
+    return {
+        "usd": sum(p["usd"] for p in parts),
+        "reason": "sum of its parts: " + "; ".join(reasons),
+    }
 
 
 def quarter_sum(
@@ -107,10 +145,10 @@ def quarter_sum(
                 )
                 continue
             s = sum(q["value"] for q in qs)
-            r = _tolerance(rounding, m, fy)
+            r = _sum_tolerance(rounding, m, fy)
             tol = r["usd"] if r else USD_1M
             ok = abs(s - total["value"]) <= tol
-            why = f"tolerance ${tol / 1e6:,.0f}M: {r['reason']}" if r else "tolerance $1M"
+            why = f"tolerance ${tol / 1e6:,.1f}M: {r['reason']}" if r else "tolerance $1M"
             out.append(
                 CheckResult(
                     "quarter_sum",
@@ -197,10 +235,12 @@ def decumulation(
     for (fp, m), r in sorted(_q(conn, ticker, ptype="Q").items()):
         if r["alt_value"] is None or r["value"] is None:
             continue
-        rt = _tolerance(rounding, m, fp)  # a figure the company files rounded (company.yaml)
+        # a figure the company files rounded (company.yaml): two year-to-date totals and the
+        # tagged quarter are three rounded figures
+        rt = _tolerance(rounding, m, fp, figures=3)
         ok = abs(r["alt_value"] - r["value"]) < (rt["usd"] if rt else 0.5)  # else exact, in dollars
         detail = "YTD-derived quarter vs tagged 3-month value, " + (
-            f"tolerance ${rt['usd'] / 1e6:,.0f}M: {rt['reason']}" if rt else "exact"
+            f"tolerance ${rt['usd'] / 1e6:,.1f}M: {rt['reason']}" if rt else "exact"
         )
         status = "pass" if ok else "fail"
         if not ok and r["alt_original_ok"] == 2:
