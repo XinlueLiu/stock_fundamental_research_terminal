@@ -935,3 +935,22 @@ Each entry: the decision, why, and what would change it.
     (not subtracted again, decision 100). `intangible_amortization` has no candidate concept:
     MA's AmortizationOfIntangibleAssets includes capitalized software and the filings do not
     state the acquired part, so `owner_eps_full` is blank rather than overstated.
+116. **BN: a 40-F is read like a 20-F; BN is valued on distributable earnings, typed from its
+    releases** (Claude, Dec 12 2026, adding BN at Lue's ask; for Lue's review). A Canadian
+    issuer under the multijurisdictional system files a 40-F where others file a 20-F, so
+    `40-F` and `40-F/A` join the periodic forms and the annual-only calendar (decision 109):
+    its year gets its calendar quarters, empty until quarters are typed. BN reports in US$,
+    so nothing is translated. BN's own measure, distributable earnings (DE), is not in XBRL
+    and is what BN, the report and the market value it on; IFRS net income swings with
+    fair-value changes across the consolidated businesses. So DE and its segment lines are
+    typed from the quarterly releases (manual_kpis.yaml), on BN's 2026 basis only (2025 from
+    the 2026 releases' prior-year columns; Q4 2025 derived from their LTM columns, which all
+    agree), and scenarios.yaml takes owner EPS as total DE per share less stock pay ($2.67
+    TTM to 2026Q3). No one-offs are stripped from IFRS EPS, and the Framework tab's owner EPS
+    from the filings is not BN's (05). For the Operations tab, a quarter past the filed
+    calendar exists when a reported manual figure covers it (filed, derived or stated; never
+    an estimate), with the last filed quarter's basis, so a 40-F filer's release figures
+    draw through the latest quarter. Exit multiple: the rule gives 15.6x (no ten-year
+    median; current multiple at $41.62); the report's 17x is in the grid until Lue records
+    it as an exception.
+

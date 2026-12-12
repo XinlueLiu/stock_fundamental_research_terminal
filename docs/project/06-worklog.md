@@ -3,6 +3,39 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: BN added: 40-F path, distributable earnings, scenarios, Qualtrim readings (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, "based on our framework, add the attached stocks respectively", with
+  the BN Phases 1-4 report of Nov 9; "still in 0.6"). Lue, Dec 11: the report's prices and
+  numbers are to be checked.
+- Done: the 40-F path (decision 116: `40-F` in PERIODIC_FORMS and the annual-only calendar;
+  Operations quarters past the filed calendar where a reported manual figure covers them).
+  `companies/BN/`: company.yaml (old CIK 0001001085, ifrs-full, US$, tier 2, `brookfield`
+  group with BAM, history from 2023, the Oct 2025 3-for-2 split); manual_kpis.yaml (DE
+  before realizations, per share, the four segment lines, realized carry, LTM DE and carry,
+  2025Q1-2026Q3, and corporate borrowings from Dec 2025, from the Q1-Q3 2026 releases);
+  scenarios.yaml (entry $41.62, the Dec 11 close [cf]; base owner EPS $2.67 = TTM total DE
+  per share $2.72 less $0.05 stock pay; dividend payout 0.105; the report's base $4.07 and
+  ex-legacy-carry $3.75 FY2031 owner EPS at the rule's 15.6x); adjustments.yaml empty (BN is
+  valued on DE); blank thesis, decisions and estimates; five Operations charts drafted in
+  `proposed/kpis.yaml`, held for Lue's OK (09 step 2); `crosscheck/qualtrim-2026-12-12.yaml`.
+- Checked: every DE figure against the Q1, Q2 and Q3 2026 releases (segments add to the
+  total; the three releases' LTM columns give the same Q4 2025; tests/test_bn_de.py) and
+  against Qualtrim's BN KPI charts in Lue's Chrome (all 2025Q1-2026Q3 values match, the
+  derived Q4 2025 included). The report's Nov 12 scorecard against the Q3 release: DE before
+  realizations per share +14% (N1 clean), Wealth Solutions DE +22% (N9 clean), carry $222M
+  in the quarter and $588M LTM (N6: quarter below $250M, LTM above $400M). The drafted charts
+  build through 2026Q3 on a store with the 40-F years only. 350 tests, ruff clean.
+- Found: the Dec 1, 2026 reorganization (new Bermuda parent, CIK 0002161815, NYSE BN from
+  Dec 3; 10-K from FY2026 and US GAAP from Q1 2027 per market coverage). Its F-3 counts
+  1,759.6M Class A plus 723.8M issuable on exchange of the Canadian exchangeable shares,
+  2,483.4M in all, against 2,346.9M shares and equivalents in Q3: +5.8%, above the report's
+  +2.4% worst case, or a different count (05).
+- Not checked: no data built here (no SEC access in the cloud); the Dec 11 close against
+  Tiingo; BN's 40-F concepts.
+- Left (05): run on Lue's Mac; the chart list; the exit multiple; the other cases; the
+  share count; the CIK switch and the US GAAP break.
+
 ## 2026-12-12: META added: one-offs, scenarios, Qualtrim readings (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, "based on our framework, add the attached stocks respectively", with

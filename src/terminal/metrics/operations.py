@@ -16,6 +16,7 @@ trace may combine them: `ratio: [a, b]` (a / b), `diff: [a, b]` (a - b), `sum: [
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 
@@ -68,8 +69,38 @@ class Pool:
         if self.ends:
             last = max(self.ends, key=lambda fp: self.ends[fp])
             self.ends[_next_quarter(last)] = _plus_months(self.ends[last], 3)
+            self._extend_to_reported_manual()
         self._kpis = kpi_mod.series(conn, ticker)
         self._text = textkpis.series(conn, ticker)
+
+    def _extend_to_reported_manual(self) -> None:
+        """Quarters past the filed calendar that a reported manual figure covers: a 40-F or
+        20-F filer whose 6-K quarters are not typed has no periods after its last annual
+        report, while its releases' figures are in manual_kpis.yaml (BN, decision 116).
+        Estimates do not extend it."""
+        latest = [
+            r[0]
+            for r in self.conn.execute(
+                "SELECT fiscal_period FROM manual_inputs WHERE ticker=? AND status IN "
+                "('filed', 'derived', 'stated')",
+                (self.ticker,),
+            )
+            if re.fullmatch(r"\d{4}Q[1-4]", r[0] or "")
+        ]
+        if not latest:
+            return
+        target = max(latest)
+        filed = max(self.reported, key=lambda fp: self.ends[fp])
+        # No restatement can be known past the filings: each added quarter keeps the basis
+        # of the last filed one, so growth runs across it (decision 99).
+        key = self.keys.get(filed)
+        last = filed
+        while last < target:
+            nxt = _next_quarter(last)
+            self.ends.setdefault(nxt, _plus_months(self.ends[last], 3))
+            if key is not None:
+                self.keys.setdefault(nxt, key)
+            last = nxt
 
     def raw_has_period(self, fp: str) -> bool:
         """A quarter already reported (not the guidance slot after the last one)."""

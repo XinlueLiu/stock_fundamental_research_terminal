@@ -263,6 +263,39 @@ Lue reopens them:
     Tier 1; correlation_group: the report names none (null).
   - Not done: thesis and the report's thesis-breakers (they read release figures; after
     the charts); probabilities (null).
+- **BN** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
+  - Run on Lue's Mac: `terminal add BN` (keeps the files here), `run`, `onboard`, then fix
+    company.yaml (concept_overrides for BN's own IFRS tags) until `terminal check BN` has 0
+    fails; `terminal verify BN` against `crosscheck/qualtrim-2026-12-12.yaml`.
+  - Operations charts (drafted in `companies/BN/proposed/kpis.yaml`, tested, not drawn; 09
+    step 2): DE before realizations per share with growth and the 8% line (N1); DE by
+    business with corporate costs; Wealth Solutions DE with growth and the 10% line (N9);
+    realized carry, quarter and LTM, with the $400M line (N6); corporate borrowings and
+    borrowings / LTM DE. On Lue's OK, the file replaces `companies/BN/kpis.yaml`. Not
+    drafted: BWS gross spread (N2), buybacks (N8), real-estate marks (N7), debt coverage
+    (N4); corporate borrowings before Dec 2025.
+  - Exit multiple: the rule gives 15.6x (no ten-year median; $41.62 on $2.67). The report's
+    17x ("Lue's choice; evidence thin") predates the rule: Lue to record it as an exception
+    or keep 15.6x. At $41.62 the base returns about 9.5% a year with dividends at 15.6x and
+    11.4% at 17x (pre-tax; checked by hand, not by the engine).
+  - Scenarios: only base ($4.07 FY2031) and ex-legacy-carry ($3.75) are entered. Bear (3.4%
+    a year), history-anchored (7.0%) and management-like (13.2%) have no FY2031 owner EPS in
+    the report: Lue to give them. Probabilities null.
+  - Owner EPS: BN is valued on DE (decision 116); the engine's owner EPS from the 40-F is
+    IFRS net income and is not comparable. Lue to decide whether the Framework tab should
+    show DE for BN.
+  - Share count after the reorganization: 2,483.4M (Dec 3 F-3: 1,759.6M Class A + 723.8M
+    issuable on exchange) vs 2,346.9M shares and equivalents in Q3 (+5.8%; the report's
+    scorecard allowed +2.4%). Settle against the Q4 2026 release (Feb 2027): a real
+    dilution or a different count.
+  - CIK and accounting basis: fiscal 2026 on is filed by the new parent (CIK 0002161815) on
+    10-K / 10-Q, US GAAP from Q1 2027. The terminal reads one CIK per company: decide how to
+    join the two histories when the first 10-K arrives, and treat 2027 as a new basis.
+  - Quarters: BN's 6-K quarters are not typed (IFRS statements; DE is the measure), so the
+    Financials tab has 40-F years with empty quarters until the 10-K / 10-Q filings.
+  - Entry $41.62 is the Dec 11 close from market coverage; check against Tiingo after
+    `terminal run BN`. history_start 2023 (the 2021 and 2022 spin-offs) for Lue to confirm.
+  - Not done: thesis and the report's other scorecard items (N3-N5, N7, N8).
 - **Repo visibility**: GitHub shows the repo as public (checked Dec 11), while 01 and the
   README say it is private and `investment_framework.md` is committed on that basis. Lue to
   decide: make the repo private, or take the framework file out. The GOOGL report text was

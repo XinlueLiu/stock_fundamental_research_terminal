@@ -20,9 +20,13 @@ PERIODIC_FORMS = (
     "10-KT",
     "10-KT/A",
     # A foreign private issuer (decision 109): the 20-F annual report, and the 6-K that
-    # carries its quarterly statements (in companyfacts only if furnished with XBRL).
+    # carries its quarterly statements (in companyfacts only if furnished with XBRL). A
+    # Canadian issuer under the multijurisdictional system files a 40-F instead (BN, decision
+    # 116); it is read the same way.
     "20-F",
     "20-F/A",
+    "40-F",
+    "40-F/A",
     "6-K",
     "6-K/A",
 )

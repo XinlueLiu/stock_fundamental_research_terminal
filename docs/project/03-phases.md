@@ -276,3 +276,10 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   equity-investment marks, restructuring, tax; decision 115), the report's three cases at
   25x from the Dec 11 close $661.33, Qualtrim readings. Not yet run: `terminal add / run /
   onboard MA` on Lue's Mac; Operations charts wait for Lue's OK (05).
+- **BN (Dec 12, `v0.6`, cloud)**: the terminal reads a 40-F filer like a 20-F filer
+  (decision 116); BN is valued on distributable earnings typed from its releases
+  (manual_kpis.yaml, 2025Q1-2026Q3), base owner EPS $2.67 TTM, the report's base and
+  ex-carry cases at the rule's 15.6x from the Dec 11 close $41.62, Qualtrim readings. Not
+  yet run: `terminal add / run / onboard BN` on Lue's Mac; five Operations charts drafted in
+  `companies/BN/proposed/kpis.yaml`, waiting for Lue's OK (05).
+

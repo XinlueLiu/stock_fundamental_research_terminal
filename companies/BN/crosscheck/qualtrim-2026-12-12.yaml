@@ -1,0 +1,51 @@
+# Cross-check values read from Qualtrim Insights for BN, in Lue's own Chrome session (read
+# only; the method in 04, "Reading Qualtrim"). The quarterly values are the chart data the
+# page itself loads (its kpi-charts-flexible and chart-flex endpoints), read in the page, so
+# they are exact rather than read off a tooltip. A cross-check only: no number in the
+# terminal is taken from here. Fields as in companies/NFLX/crosscheck.
+#
+# Read Dec 12, 2026. Qualtrim's BN KPI charts: "DE Before Realizations by Business" and
+# "Distributable Earnings per Share" match every quarter typed in manual_kpis.yaml from BN's
+# releases, 2025Q1-2026Q3, including the derived 2025Q4 (746 / 430 / 460 / -137; $0.63).
+# Its 2024 quarters are on BN's old basis (before the 2026 revision of direct-investment
+# FFO), so they are not compared: asset management 621, 636, 694, 694; wealth solutions 273,
+# 292, 364, 421; operating 337, 371, 356, 562; corporate -230, -186, -155, -179; DE before
+# realizations per share 0.42, 0.47, 0.53, 0.63; total DE per share 0.51, 0.90, 0.56, 0.67.
+#
+# Not stored as series (no matching series of ours yet; BN's quarters are not typed, 05):
+# - Total DE per share, 2025Q1-2026Q3: 0.65, 0.59, 0.63, 0.67, 0.66, 0.66, 0.73 (the releases'
+#   figures; 2025Q4 0.67 = 0.63 + carry 88 / ~2,360M).
+# - Net income to shareholders ($M), 2025Q1-2026Q3: 73, 272, 219, 743, 101, 355, 1283 (the
+#   releases: 2026Q2 364, 2026Q3 1305; Qualtrim's later quarters differ slightly).
+# - Diluted EPS, 2025Q1-2026Q3: 0.0142, 0.0988, 0.0752, 0.30, 0.0425, 0.14, 0.54 (Qualtrim
+#   divides by its own share count for some quarters; the releases give 0.01, 0.10, 0.08, -,
+#   0.03, 0.14, 0.54).
+# - Unrealized carried interest net to BN ($M), 2025Q1-2026Q3: 7059, 6745, 6474, 6369, 6420,
+#   6778, 7320. Corporate liquidity ($M): 5484, 5713, 5528, 5943, 5481, 5636, 5402.
+#   Invested insurance assets ($M): 109203, 110828, 114621, 119593, 119742, 167297, 166398.
+#   Blended net capital value per share ($): 62.69, 67.68, 69.23, 68.08, 66.37, 66.64, 64.12.
+# - Quarterly dividend per share as Qualtrim lists it: $0.07 from 2026Q1 (2025 quarters at
+#   $0.09 before the 3-for-2 split, $0.06 after).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/BN
+read_on: 2026-12-12
+display_decimals: 2
+series:
+  de_asset_management:
+    ours: manual_inputs.de_am
+    scale: 1e6
+    values: {2025Q1: 684, 2025Q2: 650, 2025Q3: 687, 2025Q4: 746, 2026Q1: 765, 2026Q2: 740, 2026Q3: 755}
+  de_wealth_solutions:
+    ours: manual_inputs.de_ws
+    scale: 1e6
+    values: {2025Q1: 430, 2025Q2: 391, 2025Q3: 420, 2025Q4: 430, 2026Q1: 430, 2026Q2: 480, 2026Q3: 511}
+  de_operating_businesses:
+    ours: manual_inputs.de_ob
+    scale: 1e6
+    values: {2025Q1: 426, 2025Q2: 350, 2025Q3: 366, 2025Q4: 460, 2026Q1: 360, 2026Q2: 361, 2026Q3: 467}
+  de_corporate:
+    ours: manual_inputs.de_corp
+    scale: 1e6
+    values: {2025Q1: -239, 2025Q2: -138, 2025Q3: -140, 2025Q4: -137, 2026Q1: -162, 2026Q2: -154, 2026Q3: -237}
+  de_before_realizations_per_share:
+    ours: manual_inputs.de_br_ps
+    values: {2025Q1: 0.55, 2025Q2: 0.53, 2025Q3: 0.56, 2025Q4: 0.63, 2026Q1: 0.59, 2026Q2: 0.61, 2026Q3: 0.64}

@@ -270,3 +270,18 @@ def test_quarter_sum_fails_and_holds(built):
         "fcf_per_share",
         "fcf_ex_sbc_per_share",
     }
+
+
+def test_40f_year_is_a_foreign_annual_year_with_calendar_quarters():
+    # A Canadian issuer files a 40-F (BN, decision 116): read like a 20-F, its year has the
+    # three calendar quarter ends, not one 12-month "Q1".
+    d = [(date(2025, 1, 1), date(2025, 12, 31), "40-F")]
+    fys = build_calendar(d)
+    assert [(f.label, f.end) for f in fys] == [(2025, date(2025, 12, 31))]
+    assert fys[0].ytd_ends == [date(2025, 3, 31), date(2025, 6, 30), date(2025, 9, 30)]
+
+
+def test_40f_facts_feed_the_series():
+    from terminal.sec.facts import PERIODIC_FORMS
+
+    assert {"40-F", "40-F/A", "20-F", "6-K"} <= set(PERIODIC_FORMS)

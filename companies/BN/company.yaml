@@ -1,0 +1,66 @@
+# Identity and per-company configuration. Written on 2026-12-12 in the cloud session, where
+# `terminal add` cannot reach SEC: name, CIK and fiscal year end from Brookfield's filings as
+# cited below; edit by hand. `terminal add BN` leaves this file as it is (it never overwrites).
+#
+# Brookfield Corporation (BN) is a Canadian issuer under the multijurisdictional system: it
+# files a 40-F each year (IFRS, US$) and furnishes its quarters on 6-K without XBRL, so it is
+# read like a 20-F filer (decisions 109, 116) with no currency translation (it reports in US$).
+# Built today the terminal has the 40-F fiscal years and empty quarters: the quarters are not
+# typed (filed_quarters.yaml), because BN's consolidated IFRS statements are not what BN is
+# valued on (05). Its own measure, distributable earnings (DE), is in manual_kpis.yaml from the
+# quarterly releases; the Operations charts that draw it are drafted in proposed/kpis.yaml
+# and wait for Lue's OK.
+#
+# Corporate reorganization (decision 116, 05): on Dec 1, 2026 Brookfield Corporation and
+# Brookfield Wealth Solutions (BNT) became subsidiaries of a new Bermuda parent, Brookfield
+# Corporation Ltd. (CIK 0002161815), which took the BN ticker on the NYSE on Dec 3 (6-K signed
+# Dec 7, 2026, accession 0001104659-26-135293; the succession was filed as an 8-K12B on Dec 1).
+# BN Class A shares were exchanged one for one, BWS class A exchangeable shares one for one.
+# The new parent is to report as a US domestic issuer (10-K / 10-Q) from its fiscal 2026
+# annual report and adopt US GAAP from Q1 2027 [3P: market coverage of the reorganization;
+# to confirm in the first 10-K]. So: the history below is the old CIK's 40-Fs;
+# fiscal 2026 on will be filed under the new CIK, and 2027 is a new accounting basis. The
+# terminal reads one CIK per company today: switching CIKs and the IFRS -> US GAAP break are
+# open items (05), to settle when the first 10-K is filed (early 2027).
+ticker: BN
+name: Brookfield Corporation
+cik: "0001001085"          # [filed] Brookfield Corp /ON/ (old CIK; its 6-Ks and 40-F for 2025). Successor: 0002161815 (05)
+fiscal_year_end: "12-31"   # [filed] calendar year
+currency: USD              # [filed] BN reports in US$ (40-F and quarterly reports)
+taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; US GAAP from Q1 2027 (05)
+tier: 2                    # [L] Lue, BN Phases 1-4, Nov 9 2026 (Tier 2)
+correlation_group: brookfield   # [L] same report ("Correlation group: Brookfield", with BAM; spelled as in companies/BAM)
+coverage_start: 2023Q1     # no golden window; the rules check the whole history
+# Fiscal years built from 2023: the Phases doc calls BN's per-share history before then broken by
+# the 2021 (BAM Reinsurance) and Dec 2022 (25% of the asset manager, BAM) spin-offs. Neither
+# spin-off is entered as a `bases` break (whether the 40-F statements were restated is not
+# read yet, 05); history_start keeps them out of every growth rate instead. Lue can move it
+# back (05).
+history_start: 2023
+
+# Stock splits inside the history ([filed]). The price check compares these with the split
+# events in the price feed and flags any it misses. The 3-for-2 split of April 2020 is before
+# the history and not listed. The Dec 2022 BAM distribution is a spin-off, not a split: the
+# price series is not adjusted for it (before 2023 anyway).
+splits:
+  - ratio: 1.5
+    # 3-for-2: holders of record Oct 3, 2025 received one more share for every two held;
+    # post-split trading began at the open on Oct 10, 2025, so Oct 9 is the last day on the old
+    # basis (the same rule as the other companies).
+    effective: 2025-10-09
+    source: "[filed] 6-K 0001171843-25-006382 (filed 2025-10-09, Ex. 99.1: 'three-for-two stock split', record date October 3, 2025, Class A Shares trade on a post-split basis 'as of market open on Friday, October 10, 2025')"
+
+# None yet. BN's 40-F XBRL has not been read here (the cloud session cannot reach data.sec.gov):
+# `uv run terminal onboard BN` shows what each IFRS metric used; a BN concept that differs from
+# the defaults goes here (05). BN tags many lines with its own extension concepts.
+concept_overrides: {}
+
+fact_exclusions: []
+
+bases: {}
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile:
+  website: https://bn.brookfield.com

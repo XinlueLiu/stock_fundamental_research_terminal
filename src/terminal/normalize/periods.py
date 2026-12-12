@@ -11,6 +11,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+# A foreign private issuer's annual report: 20-F, or 40-F for a Canadian issuer under the
+# multijurisdictional system (decisions 109, 116). Its quarters are 6-Ks, usually without XBRL.
+FOREIGN_ANNUAL_FORMS = ("20-F", "40-F")
+
 BUCKETS = {3: (80, 100), 6: (172, 192), 9: (263, 284), 12: (350, 380)}
 
 
@@ -76,11 +80,11 @@ def fy_label(end: date) -> int:
 def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
     """`durations` holds (start, end, form) of anchor-concept duration facts."""
     fys: dict[date, FiscalYear] = {}
-    annual_only: set[date] = set()  # years seen in a 20-F (decision 109)
+    annual_only: set[date] = set()  # years seen in a 20-F or 40-F (decisions 109, 116)
     for start, end, form in durations:
-        if months(start, end) == 12 and (form or "").startswith(("10-K", "20-F")):
+        if months(start, end) == 12 and (form or "").startswith(("10-K", *FOREIGN_ANNUAL_FORMS)):
             fys.setdefault(start, FiscalYear(label=fy_label(end), start=start, end=end))
-            if (form or "").startswith("20-F"):
+            if (form or "").startswith(FOREIGN_ANNUAL_FORMS):
                 annual_only.add(start)
     if fys:
         last = max(fys.values(), key=lambda f: f.end)

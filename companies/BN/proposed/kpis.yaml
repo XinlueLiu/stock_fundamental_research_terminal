@@ -1,0 +1,84 @@
+# PROPOSED Operations charts for BN, waiting for Lue's OK (09, step 2; 05). Not read by the
+# terminal: on Lue's OK this file replaces companies/BN/kpis.yaml. Fields as in
+# docs/examples/kpis.yaml. tests/test_bn_de.py builds every chart from it on a store that
+# has BN's 40-F years only.
+#
+# BN files a 40-F and furnishes its quarters on 6-K without XBRL, and its earnings measure,
+# distributable earnings (DE), is not in XBRL at all, so no `kpi:` series here. The charts
+# read manual_kpis.yaml: DE and its parts as BN's quarterly releases state them, 2025Q1 to
+# 2026Q3 on BN's 2026 basis (Q4 2025 derived from the releases' LTM columns; decision 116).
+# Earlier quarters are on BN's old basis and are left out rather than mixed.
+# Tripwire lines are Lue's (the Nov 12 scorecard in the BN Phases 1-4 report): N1 DE before
+# realizations per share up at least 8% a year, N9 Wealth Solutions DE up at least 10%, N6
+# realized carry LTM at least $400M.
+# Drafted Dec 12, 2026. Not drafted (05): BWS gross spread (N2), buybacks (N8), real-estate
+# marks (N7), corporate plus BWS debt coverage (N4); each needs another typed source.
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: de_per_share
+    title: DE before realizations per share
+    sub: "Distributable earnings before realizations per share (bars) and growth vs a year earlier (line, right; red: 8%, N1)."
+    y: {prefix: "$", decimals: 2}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 8, axis: y2, color: red}]
+    traces:
+      - {series: manual:de_br_ps, name: DE before realizations per share, kind: bar, color: accent}
+      - {series: manual:de_br_ps, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "BN's recurring cash earnings per share, before carried interest and gains on selling assets. It is the number the valuation compounds; Lue's check is growth of at least 8% a year."
+      how: ["As stated in BN's quarterly press releases (furnished on 6-K), on BN's 2026 basis; 2025 from the 2026 releases' prior-year columns.", "Q4 2025: the Q3 2026 release's LTM figure less Q1-Q3 2026 (rounded per-share figures, so plus or minus one cent)."]
+  - id: de_by_engine
+    title: DE by business
+    sub: "DE before realizations by business (bars, stacked), corporate costs (line, negative) and the total (line)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:de_am, name: Asset management, kind: bar, color: accent}
+      - {series: manual:de_ws, name: Wealth solutions, kind: bar, color: teal}
+      - {series: manual:de_ob, name: Operating businesses, kind: bar, color: grey}
+      - {series: manual:de_corp, name: Corporate costs and other, kind: line, color: red}
+      - {series: manual:de_br, name: DE before realizations, kind: line, color: orange}
+    explain:
+      text: "Where BN's cash earnings come from: its share of the asset manager (BAM), the insurer (Wealth Solutions) and the operating businesses (infrastructure, renewables, private equity, real estate), less corporate interest and costs. The insurer is the part BN expects to grow fastest."
+      how: ["Segment lines of the distributable earnings table in BN's quarterly releases. The total is their sum (asset management + wealth solutions + operating businesses + corporate costs, which include preferred dividends).", "Corporate costs are drawn as a line because a negative bar in a stack misreads."]
+  - id: wealth_solutions
+    title: Wealth Solutions DE
+    sub: "The insurer's distributable earnings (bars) and growth vs a year earlier (line, right; red: 10%, N9)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 10, axis: y2, color: red}]
+    traces:
+      - {series: manual:de_ws, name: Wealth Solutions DE, kind: bar, color: teal}
+      - {series: manual:de_ws, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Brookfield Wealth Solutions, the annuity and life insurer. BN's plan needs it to compound fast; Lue's base case assumes 12% a year, with a check of at least 10%."
+      how: ["Wealth solutions line of the distributable earnings table in BN's quarterly releases."]
+  - id: carry
+    title: Realized carried interest
+    sub: "Realized carry net to BN, each quarter (bars) and last twelve months (line; red: $400M, N6)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    refs: [{y: 4.0e+8, color: red}]
+    traces:
+      - {series: manual:carry, name: Quarter, kind: bar, color: accent}
+      - {series: manual:carry_ltm, name: Last twelve months, kind: line, color: orange}
+    explain:
+      text: "Performance fees BN keeps when its older funds sell assets above their hurdle. Lumpy, and about a tenth of BN's earnings; BN's guide of $5B over three years needs about $420M a quarter."
+      how: ["Realized carried interest, net, from the distributable earnings table in BN's quarterly releases; LTM as the releases state it (Q4 2025 derived)."]
+  - id: corporate_debt
+    title: Corporate borrowings vs DE
+    sub: "Corporate borrowings at quarter end (bars) and borrowings ÷ DE before realizations over the last twelve months (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "x", decimals: 1}
+    traces:
+      - {series: manual:corp_borrowings, name: Corporate borrowings, kind: bar, color: grey}
+      - {ratio: [manual:corp_borrowings, manual:de_br_ltm], name: Borrowings ÷ LTM DE, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Debt at the BN parent itself, not at the businesses it owns. It rose $1.8B in the first nine months of 2026, $1.3B of it in Q3."
+      how: ["Corporate borrowings from the balance sheet in BN's quarterly releases.", "Ratio: borrowings ÷ DE before realizations over the last twelve months. Only from Q4 2025 so far (earlier quarter ends not typed yet, 05)."]
+
+# The company's wording for a standard term (the boxes on the other tabs).
+glossary: {}

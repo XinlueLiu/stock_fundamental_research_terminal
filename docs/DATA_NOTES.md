@@ -253,3 +253,22 @@ section.
   short- or long-term debt.
 - Cadence states no per-item tax on its non-GAAP adjustments, only one "income tax effect"
   line (it taxes non-GAAP income at 16.5%); one-offs are taxed at 16.5% each.
+
+## BN (2026-12-12)
+
+- Filings: 40-F each year (IFRS, US$) under CIK 0001001085; quarters furnished on 6-K with
+  no XBRL. From Dec 1, 2026 the parent is Brookfield Corporation Ltd. (Bermuda, CIK
+  0002161815), which is to file 10-K / 10-Q from fiscal 2026 and use US GAAP from Q1 2027.
+- Distributable earnings: in Q1 2026 BN revised its 2025 figures (returns on capital as the
+  basis for FFO from direct investments). The 2025 quarters are taken from the 2026
+  releases' prior-year columns; the 2025 releases are on the old basis and are not mixed in.
+  Qualtrim's 2024 quarters are on the old basis too.
+- Q4 2025 is not in any 2026 release as a quarter: it is each 2026 release's LTM column less
+  the 2026 quarters, and the Q1, Q2 and Q3 releases all give the same figure. Per share it
+  is $0.63 from rounded figures (+/- $0.01).
+- Diluted EPS (IFRS) is small and erratic beside DE ($0.54 vs $0.64 DE before realizations in
+  Q3 2026, $0.03 vs $0.59 in Q1); Qualtrim's quarterly net income differs slightly from the
+  releases for Q2 and Q3 2026.
+- Split: 3-for-2, record Oct 3, 2025, post-split from Oct 10, 2025. Dividend $0.07 a quarter
+  after the split ($0.09 before, as Qualtrim lists it).
+

@@ -1,0 +1,10 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+#
+# None entered. BN is valued on distributable earnings (DE), its own measure from the
+# quarterly releases (manual_kpis.yaml, decision 116), not on IFRS EPS. IFRS net income to
+# shareholders swings with fair-value changes, revaluation and disposition gains across the
+# consolidated operating businesses (diluted EPS $0.36 LTM to 2025Q3, $1.00 LTM to 2026Q3,
+# while DE per share moved $2.54 to $2.72), so stripping one-offs from it would not give
+# owner earnings. The Framework tab's owner EPS from the filings is therefore not BN's owner
+# EPS; scenarios.yaml enters the DE-based figure by hand (open item in 05).
+[]

@@ -1,0 +1,11 @@
+# Operations charts for BN. Fields as in docs/examples/kpis.yaml.
+#
+# None yet: five charts of BN's distributable earnings (from manual_kpis.yaml) are drafted in
+# proposed/kpis.yaml and wait for Lue's OK (09, step 2; 05). BN's earnings measure is not in
+# XBRL, so there are no `kpi:` series.
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+charts: []
+glossary: {}
