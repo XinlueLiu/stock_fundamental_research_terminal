@@ -12,8 +12,8 @@ shares). A **flag** goes in the report for review and holds nothing.
 | decumulation | Where a quarter has a tagged 3-month value, the YTD difference for the same quarter equals it | exact (whole dollars), or `rounding_tolerances` (`unit_usd_from` where the filed unit changed, decision 168) | fail |
 | company_reported_fcf | Computed FCF equals the company's own FCF in `manual_kpis.yaml` | $1M | fail |
 | split_continuity | (1) quarter-on-quarter diluted and cover-page share counts stay within 0.8x to 1.25x (a missed split shows as ~10x); (2) every fact restated across a split equals the original x ratio | 0.1% (+ half a cent for per-share values, which are re-rounded) | fail; flag for a step at an acquisition declared in company.yaml `bases` (decision 154), or at a declared `bases.share_steps` entry that is neither a split nor an acquisition (decision 166) |
-| eps_rebuild | Net income / diluted shares equals the reported diluted EPS, where EPS is filed | $0.01, plus net income's rounding tolerance per share where company.yaml gives one (decision 160), plus EPS x diluted shares' rounding / shares where it gives a `diluted_shares` entry (decision 173) | fail |
-| restatement | Same period, different value in a later periodic filing (not explained by a split): both are logged in `restatements`, the latest is used | any change | flag |
+| eps_rebuild | Net income (available to common; under the two-class method net income less the participating securities' tagged share, decision 169) / diluted shares equals the reported diluted EPS, where EPS is filed | $0.01, plus net income's rounding tolerance per share where company.yaml gives one (decision 160), plus EPS x diluted shares' rounding / shares where it gives a `diluted_shares` entry (decision 173) | fail |
+| restatement | Same period, different value in a later periodic filing (not explained by a split): both are logged in `restatements`, the latest is used | any change; a later value that is only the earlier one rounded to 10^j passes (decision 181) | flag |
 | restatement_bridge | For a `bases.restatements` bridge entry: first-filed value minus the restated value equals the divested amount the filing states (`usd`), for the metric and period given | $1M | fail; flag when the metric/period is missing |
 | golden | Frozen values in `tests/golden/<ticker>.yaml`: OCF, capex, FCF, SBC, FCF ex-SBC, diluted shares, per-share (reported and clean), TTM per-share (convention a, reported and clean), annual FCF, and the accession each quarter is built from | money 0.0005 $M; shares 0.0005 M; per-share 0.00005 | fail; stop and show the raw facts, never tune code to the number |
 
@@ -26,7 +26,7 @@ Market data (Phase 2):
 | price_continuity | No split-adjusted move over 40% in a day (an unrecorded split shows up here) | flag |
 | price_staleness | Latest close no older than 5 days | flag |
 | treasury_values / treasury_staleness | DGS10 within 0-20%; latest no older than 7 days | fail / flag |
-| owner_eps_rebuild | Where a one-off is removed, owner net income / diluted shares equals owner EPS (two independent paths) | fail ($0.01) |
+| owner_eps_rebuild | Where a one-off is removed, owner net income / diluted shares equals owner EPS (two independent paths) | $0.01, plus net income and diluted-share rounding as eps_rebuild (decision 180) | fail |
 | buyback_price | Average buyback price (cash paid / shares repurchased) within the quarter's split-adjusted closing range, 10% margin (cash timing) | flag |
 | golden (phase 3) | Spec values: Q3 2026 buybacks, average price, % of FCF, diluted share change; trend tripwire readings and status. Entries marked `pending` in the golden file wait for an input from Lue and report as flags; they are never back-solved | per-value tolerance in the golden file |
 | insider_values / insider_price | Form 4 shares and prices are non-negative (fail); open-market prices within 10% of the day's split-adjusted close (flag) | fail / flag |

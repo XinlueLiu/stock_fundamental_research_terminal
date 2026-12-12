@@ -1552,3 +1552,31 @@ Each entry: the decision, why, and what would change it.
     still needs a later filing that holds our exact number, and it counts as "restated or
     reclassified" in the summary. Test: tests/test_phase6.py
     ::test_tieout_reads_a_restating_filing_under_the_concept_the_build_used.
+169. **EPS numerator under the two-class method: net income less the participating
+    securities' share (MLM)** (Claude, Dec 12 2026, after Lue's second MLM run; for Lue's
+    review). Martin Marietta's unvested awards earn dividends, so diluted EPS divides net
+    income less their share. It tags only that share
+    (ParticipatingSecuritiesDistributedAndUndistributedEarningsLossDiluted: 2016 $1,775K, 2017
+    $2,029K, 2018 $806K, 2019 $900K, 2020 $600K, 0 from 2022) and its own mlm: concept for the
+    rest, which companyfacts does not carry, so eps_rebuild on net income failed 2016-2020 by
+    up to $0.03. Where no numerator is tagged, `eps_numerators` now takes NetIncomeLoss less
+    that share: 2016 $425,386K - $1,775K = $423,611K / 63,861K = $6.633 vs $6.63 (10-K
+    0001193125-17-056282). A tagged numerator still ranks first, so other companies change
+    only where they tag the share and no numerator.
+180. **owner_eps_rebuild allows for rounding like eps_rebuild** (Claude, Dec 12 2026, same
+    run). Owner EPS is filed EPS less after-tax one-offs per share and owner net income is
+    filed net income less the same one-offs, so the check's gap is filed EPS against filed net
+    income / shares. MLM files both in whole millions from 2024 (shares to 0.1M), and 2024Q1-Q3
+    and 2026Q1 missed $0.01 by up to half a cent. The check now adds the net income and
+    diluted-share rounding tolerances company.yaml gives (decisions 160, 173), as eps_rebuild
+    does. MLM gains `rounding_tolerances.diluted_shares.unit_usd_from` (thousands to Q3 2019,
+    0.1M after), which also clears eps_rebuild 2024FY ($1,995M / 61.6M = $32.39 vs $32.41).
+181. **A restatement that is only the same figure printed coarser passes, not flags**
+    (Claude, Dec 12 2026, same run; Lue asked why MLM has 263 flags, 222 of them
+    restatements). The check flagged every later-filing value that differs. A filer that
+    moves from thousands to millions refiles each comparative year rounded (MLM's FY2019
+    10-K gives 2017 net income $713.3M for $713,342K), which is no restatement. The check now
+    passes a change where the later value is the earlier one rounded to 10^j (j = 1..6, at most
+    a tenth of the value, and the earlier value not already that coarse), with "same figure
+    rounded to ..." in its detail. Every other change is still flagged. How many of MLM's 222
+    are precision-only is not known here (no SEC access in the cloud); the Mac rerun shows it.

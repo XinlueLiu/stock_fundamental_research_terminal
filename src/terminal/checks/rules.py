@@ -376,7 +376,44 @@ def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str
         k, i = (r["start"], r["end"]), rank[r["concept"]]
         if k not in best or i < best[k][0]:
             best[k] = (i, r["value"])
-    return {k: v for k, (_, v) in best.items()}
+    out = {k: v for k, (_, v) in best.items()}
+    # No numerator tagged, but the earnings allocated to participating securities are:
+    # net income less them (decision 169).
+    for k, v in participating_numerators(conn, ticker).items():
+        out.setdefault(k, v)
+    return out
+
+
+# Two-class method: unvested awards that earn dividends take a share of earnings before
+# common stockholders. Martin Marietta tags only that share (ParticipatingSecurities...,
+# 2016 $1,775K) and its own mlm: concept for the remainder, which companyfacts does not
+# carry, so the diluted numerator is NetIncomeLoss less it: 2016 $425,386K - $1,775K =
+# $423,611K / 63,861K shares = $6.633 against $6.63 filed (10-K 0001193125-17-056282, EPS
+# note). Diluted first: it is the diluted numerator's own deduction (decision 169).
+PARTICIPATING_DEDUCTIONS = (
+    "ParticipatingSecuritiesDistributedAndUndistributedEarningsLossDiluted",
+    "ParticipatingSecuritiesDistributedAndUndistributedEarningsLossBasic",
+)
+
+
+def participating_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
+    """(start, end) -> NetIncomeLoss less the earnings allocated to participating
+    securities, both as filed in US dollars, where the allocation is tagged."""
+    concepts = ("NetIncomeLoss", *PARTICIPATING_DEDUCTIONS)
+    got: dict[tuple[str, str], dict[str, float]] = {}
+    for r in conn.execute(
+        f"""SELECT concept, start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+            AND unit='USD' AND start IS NOT NULL
+            AND concept IN ({",".join("?" * len(concepts))})""",
+        (ticker, *concepts),
+    ):
+        got.setdefault((r["start"], r["end"]), {})[r["concept"]] = r["value"]
+    out = {}
+    for k, c in got.items():
+        cut = next((c[d] for d in PARTICIPATING_DEDUCTIONS if d in c), None)
+        if cut is not None and c.get("NetIncomeLoss") is not None:
+            out[k] = c["NetIncomeLoss"] - cut
+    return out
 
 
 # IFRS filers tag no numerator for common shareholders; they tag what comes off profit
@@ -525,23 +562,52 @@ def split_continuity(conn: sqlite3.Connection, ticker: str, bases=None) -> list[
     return out
 
 
+def coarser_precision(original: float, latest: float, max_power: int = 6) -> int | None:
+    """The power of ten a later filing rounded `original` to, when `latest` is just
+    `original` printed coarser (Martin Marietta's FY2019 10-K gives 2017 net income
+    $713.3M for the FY2017 10-K's $713,342K): the smallest 10^j, finer than or equal to
+    whole millions (`max_power`), with round(original, -j) == latest and `original` not
+    already a multiple of 10^j, keeping at least two figures (10^j at most a tenth of the
+    value). None when the change is more than that (decision 181)."""
+    if latest == original or latest == 0:
+        return None
+    for j in range(1, max_power + 1):
+        unit = 10**j
+        if unit * 10 > abs(original):
+            return None
+        if original % unit == 0:
+            continue  # the original was already this coarse: no rounding to explain
+        if abs(round(original / unit) * unit - latest) < 0.5:
+            return j
+    return None
+
+
 def restatements(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
-    return [
-        CheckResult(
-            "restatement",
-            r["concept"],
-            f"{r['start'] or ''}..{r['end']}",
-            r["original_value"],
-            r["latest_value"],
-            "flag",
-            f"{r['original_accn']} -> {r['latest_accn']}; latest is used",
+    """A later filing's different value for the same period: flagged for review. One that
+    is only the same figure printed at a coarser precision (thousands, then millions) is
+    passed with that said, not flagged: it changes nothing (decision 181)."""
+    out = []
+    for r in conn.execute(
+        """SELECT * FROM restatements WHERE ticker=?
+                                 AND kind='restatement'""",
+        (ticker,),
+    ):
+        j = coarser_precision(r["original_value"], r["latest_value"])
+        detail = f"{r['original_accn']} -> {r['latest_accn']}; latest is used"
+        if j is not None:
+            detail = f"same figure rounded to {10**j:,}: {detail}"
+        out.append(
+            CheckResult(
+                "restatement",
+                r["concept"],
+                f"{r['start'] or ''}..{r['end']}",
+                r["original_value"],
+                r["latest_value"],
+                "flag" if j is None else "pass",
+                detail,
+            )
         )
-        for r in conn.execute(
-            """SELECT * FROM restatements WHERE ticker=?
-                                     AND kind='restatement'""",
-            (ticker,),
-        )
-    ]
+    return out
 
 
 def load_golden(path: Path) -> dict | None:

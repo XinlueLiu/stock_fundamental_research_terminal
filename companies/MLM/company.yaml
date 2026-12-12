@@ -23,7 +23,19 @@ splits: []
 # discontinued operations (adjustments.yaml takes them out of the clean view).
 concept_overrides: {}
 
-fact_exclusions: []
+fact_exclusions:
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2017-01-01
+    end: 2017-03-31
+    value: 0.265
+    accessions: ["0001564590-18-017737 (10-Q Q2 2018)"]
+    reason: >-
+      Mis-tagged: the Q2 2018 10-Q's income tax detail (R56) puts 26.50% on a January to
+      March 2017 context, but 26.5% is the 2017 six-month rate the Q2 2017 10-Q tagged
+      (0001564590-17-014636, Jan 1 to Jun 30 2017). The Q1 2017 10-Q (0001564590-17-010260)
+      and the Q1 2018 10-Q (0001564590-18-011888) both state 25.6% for the quarter, and its
+      taxes on income $14,528K / earnings before taxes $56,835K = 25.56%. 25.6% is used.
+    decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
 
 # Martin Marietta changed the precision it files at twice (statement headers, read Dec 12):
 # "$ in Thousands" through the Q3 2019 10-Q (Q2 2018 0001564590-18-017737, Q2 2019
@@ -40,6 +52,13 @@ rounding_tolerances:
       "2019Q4": 100000
       "2024Q1": 1000000
     reason: "filed in $ thousands to Q3 2019, $0.1M from the FY2019 10-K to FY2023, whole millions from Q1 2024 (statement headers) [filed]"
+  # Diluted shares: "shares in Thousands" to Q3 2019, then millions to one decimal to date
+  # (2024: 62.0, 61.6, 61.3; FY 61.6 against about 61.55 implied by $32.41 on $1,995M).
+  diluted_shares:   # a share count; the key is in the metric's own unit
+    unit_usd_from:
+      "2015Q1": 1000
+      "2019Q4": 100000
+    reason: "diluted shares filed in thousands to Q3 2019, in 0.1M from the FY2019 10-K (statement headers) [filed]"
 
 bases:
   # The Quikrete asset exchange (announced Aug 3, 2025, closed Feb 23, 2026): the Midlothian

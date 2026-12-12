@@ -149,7 +149,9 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
         ctx.paths.data,
         (framework(ctx).get("verification") or {}).get("tolerance", 0.005),
     )
-    results += framework_checks.owner_eps_rebuild(ctx.conn, ctx.ticker)
+    results += framework_checks.owner_eps_rebuild(
+        ctx.conn, ctx.ticker, ctx.company.config.rounding_tolerances
+    )
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
     results += framework_checks.tax_rate_tieout(
         ctx.conn,

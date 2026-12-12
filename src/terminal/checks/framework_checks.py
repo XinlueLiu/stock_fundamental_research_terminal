@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from terminal.checks.rules import EPS_TOL, CheckResult, eps_numerators
+from terminal.checks.rules import EPS_TOL, CheckResult, _tolerance, eps_numerators
 from terminal.company import Company
 from terminal.metrics import framework as fw
 from terminal.metrics.series import Store
@@ -14,10 +14,18 @@ from terminal.prices.store import adjusted
 from terminal.sec.facts import PERIODIC_FORMS
 
 
-def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult]:
+def owner_eps_rebuild(
+    conn: sqlite3.Connection, ticker: str, rounding: dict[str, dict] | None = None
+) -> list[CheckResult]:
     """Where a one-off is removed, owner net income / diluted shares must equal owner EPS
-    (the two are computed along different paths: per-share subtraction vs dollars)."""
+    (the two are computed along different paths: per-share subtraction vs dollars).
+
+    Owner EPS starts from the filed EPS and owner net income from filed net income, so the
+    two differ by whatever eps_rebuild allows: where company.yaml says net income or diluted
+    shares are filed rounded, the same rounding is allowed here (decision 180: Martin
+    Marietta's 2024 net income in whole millions over 62.0M shares, filed to 0.1M)."""
     store = Store(conn, ticker)
+    rounding = rounding or {}
     oni = {p.fiscal_period: p for p in store.series("owner_net_income")}
     sh = {p.fiscal_period: p.value for p in store.series("diluted_shares")}
     ni = {p.fiscal_period: p.value for p in store.series("net_income")}
@@ -32,7 +40,16 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
         num = nums.get((p.start.isoformat(), p.end.isoformat()))
         claim = ni[p.fiscal_period] - num if num is not None and ni.get(p.fiscal_period) else 0.0
         rebuilt = (n.value - claim) / s
-        ok = abs(rebuilt - p.value) <= EPS_TOL
+        t = _tolerance(rounding, "net_income", p.fiscal_period)
+        extra = t["usd"] / s if t else 0.0
+        ts = _tolerance(rounding, "diluted_shares", p.fiscal_period)
+        extra_sh = abs(rebuilt) * ts["usd"] / s if ts else 0.0
+        ok = abs(rebuilt - p.value) <= EPS_TOL + extra + extra_sh
+        tol = (
+            f"${EPS_TOL:.2f} (EPS is rounded)"
+            + (f" + ${extra:.3f} (net income rounding)" if extra else "")
+            + (f" + ${extra_sh:.3f} (share rounding)" if extra_sh else "")
+        )
         out.append(
             CheckResult(
                 "owner_eps_rebuild",
@@ -41,7 +58,7 @@ def owner_eps_rebuild(conn: sqlite3.Connection, ticker: str) -> list[CheckResult
                 p.value,
                 rebuilt,
                 "pass" if ok else "fail",
-                "owner net income / diluted shares vs owner EPS, $0.01 (EPS is rounded)",
+                f"owner net income / diluted shares vs owner EPS, {tol}",
             )
         )
     return out

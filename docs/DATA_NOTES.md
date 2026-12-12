@@ -554,6 +554,11 @@ keeps a company's first-filed numbers in most places but not all; the difference
   to one decimal from the FY2019 10-K through the FY2023 10-K, whole millions from the Q1 2024
   10-Q (statement headers, read Dec 12). Lue's Dec 12 run failed 25 decumulations by exactly
   one such unit; company.yaml `rounding_tolerances.default.unit_usd_from` (decision 168).
+- Two-class EPS: unvested awards take a share of earnings (tagged as
+  ParticipatingSecurities..., $0.6-2.0M a year 2016-2020, 0 from 2022); the numerator for
+  common is an mlm: concept outside companyfacts (decision 169).
+- The Q2 2018 10-Q tags the six-month 2017 tax rate (26.5%) on a Jan-Mar 2017 context; Q1
+  2017 was 25.6%. Excluded in company.yaml `fact_exclusions`.
 
 ## INTC (2026-12-12)
 

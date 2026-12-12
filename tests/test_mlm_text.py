@@ -115,4 +115,82 @@ def test_mlm_rounding_follows_the_precision_filed_each_year():
     assert abs(1247000000 - 1246000000) < tol["2024Q2"] < 2e6
     # the fiscal year takes the coarsest unit filed that year (FY2019: the 10-K's $0.1M)
     assert rules._tolerance(rnd, "revenue", "2019FY", figures=5)["usd"] == 250000
-    assert rules._tolerance(rnd, "diluted_shares", "2019FY") is None
+    # diluted shares have their own entry: thousands to Q3 2019, then 0.1M (decision 180)
+    assert rules._tolerance(rnd, "diluted_shares", "2019Q3")["usd"] == 500
+    assert rules._tolerance(rnd, "diluted_shares", "2024FY")["usd"] == 50000
+    assert rules._tolerance(rnd, "eps_diluted", "2024FY") is None
+
+
+def test_mlm_eps_and_owner_eps_rebuild_from_the_filings(tmp_path):
+    """Lue's Dec 12 rerun: diluted EPS rebuilt $0.01-0.03 high for 2016-2020 (two-class
+    method, decision 169) and owner EPS off $0.010-0.015 in 2024 and 2026Q1 (net income in
+    whole millions, shares in 0.1M; decision 180)."""
+    from terminal import store
+    from terminal.checks import framework_checks, rules
+    from terminal.company import load_company
+
+    rnd = load_company(ROOT / "companies" / "MLM").config.rounding_tolerances
+    conn = store.connect(tmp_path / "t.db")
+    rows = {  # period -> (start, end, type, net income, diluted shares, diluted EPS)
+        # 10-K 0001193125-17-056282: $425,386K, 63,861K shares, $6.63; unvested $1,775K
+        "2016FY": ("2016-01-01", "2016-12-31", "FY", 425386e3, 63861e3, 6.63),
+        # the run: Q1 2024, net income in whole millions, 62.0M shares, owner EPS 1.9297
+        "2024Q1": ("2024-01-01", "2024-03-31", "Q", 1035e6, 62.0e6, 16.69),
+    }
+    for fp, (s, e, pt, ni, sh, eps) in rows.items():
+        conn.execute(
+            'INSERT INTO periods (ticker, fiscal_period, period_type, start, "end") '
+            "VALUES ('MLM', ?, ?, ?, ?)",
+            (fp, pt, s, e),
+        )
+        vals = {"eps_diluted": eps, "net_income": ni, "diluted_shares": sh}
+        if fp == "2024Q1":  # a one-off taken out: owner EPS from EPS, owner NI from NI
+            vals |= {"owner_net_income": ni - 916e6, "owner_eps": 1.9297}
+        for m, v in vals.items():
+            derived = m.startswith("owner")
+            conn.execute(
+                "INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start, "
+                '"end", value, unit, status, input_refs) VALUES '
+                "('MLM', ?, 'reported', ?, ?, ?, ?, ?, 'USD', ?, ?)",
+                (
+                    m,
+                    pt,
+                    fp,
+                    s,
+                    e,
+                    v,
+                    "derived" if derived else "filed",
+                    '["adj:x"]' if derived else "[]",
+                ),
+            )
+    for concept, v in (
+        ("NetIncomeLoss", 425386e3),
+        ("ParticipatingSecuritiesDistributedAndUndistributedEarningsLossDiluted", 1775e3),
+    ):
+        conn.execute(
+            'INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form, '
+            "accession, filed, is_original, is_latest) VALUES ('MLM', 'us-gaap', ?, 'USD', "
+            "'2016-01-01', '2016-12-31', ?, '10-K', '0001193125-17-056282', '2017-02-24', 1, 1)",
+            (concept, v),
+        )
+    conn.commit()
+    eps = {r.period: r for r in rules.eps_rebuild(conn, "MLM", rounding=rnd)}
+    assert eps["2016FY"].status == "pass"
+    assert round(eps["2016FY"].actual, 4) == 6.6333  # $423,611K / 63,861K
+    owner = {r.period: r for r in framework_checks.owner_eps_rebuild(conn, "MLM", rnd)}
+    assert owner["2024Q1"].status == "pass" and "share rounding" in owner["2024Q1"].detail
+    # without the rounding entries the 2024 quarter fails, as in the run
+    assert framework_checks.owner_eps_rebuild(conn, "MLM")[0].status == "fail"
+    # without the participating line, 2016 rebuilds from net income and fails ($6.661)
+    conn.execute("DELETE FROM facts")
+    assert {r.period: r.status for r in rules.eps_rebuild(conn, "MLM")}["2016FY"] == "fail"
+
+
+def test_mlm_q1_2017_tax_rate_mis_tag_is_left_out():
+    from terminal.company import load_company
+
+    ex = load_company(ROOT / "companies" / "MLM").config.fact_exclusions
+    assert [(str(e.start), str(e.end), e.value) for e in ex] == [
+        ("2017-01-01", "2017-03-31", 0.265)
+    ]
+    assert round(14528 / 56835, 3) == 0.256  # Q1 2017 10-Q, $ thousands

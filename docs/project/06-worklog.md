@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-12: MLM after the second Mac run (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12, via the rerun: 437 pass, 14 fail, 263 flag): fix the fails at the
+  source and look at why there are so many flags.
+- Done: two-class EPS numerator (decision 169); owner_eps_rebuild rounding and MLM's
+  diluted-share unit (decision 180); the Q2 2018 10-Q's 26.5% tagged on Q1 2017 excluded;
+  precision-only restatements pass (decision 181). Tests in tests/test_mlm_text.py and
+  tests/test_restatement_precision.py.
+- Checked: the participating-securities amounts and 2016 EPS against companyconcept and the
+  FY2016 10-K; the Q1 2017 rate against the Q1 2017 and Q1 2018 10-Qs.
+- Not checked: `terminal run MLM` with the fixes (no SEC access here), so the flag count after
+  decision 181 is not known.
+- Left (05): the Mac rerun.
+
 ## 2026-12-12: ISRG verify after the second Mac run (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12, via the rerun: 550 pass, 2 fail, 81 flag): fix the verify_filing
