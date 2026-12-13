@@ -9,6 +9,7 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -381,6 +382,31 @@ def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str
     # net income less them (decision 169).
     for k, v in participating_numerators(conn, ticker).items():
         out.setdefault(k, v)
+    return out
+
+
+def derived_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
+    """(start, end) -> net income available to common stockholders for a period no fact
+    covers, as year to date less the previous year to date in the same concept (both from
+    one fiscal-year start). This is the numerator the build divides by diluted shares where
+    a quarter has no tagged EPS (decision 205: Broadcom Q4 FY2021 $6,437M - $4,523M =
+    $1,914M), so owner_eps_rebuild can take the same claim off net income (decision 208).
+    Diluted first, then basic, as in the build."""
+    out: dict[tuple[str, str], float] = {}
+    for c in (EPS_NUMERATOR, "NetIncomeLossAvailableToCommonStockholdersBasic"):
+        by_start: dict[str, dict[str, float]] = {}
+        for r in conn.execute(
+            """SELECT start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+                AND unit='USD' AND start IS NOT NULL AND concept=?""",
+            (ticker, c),
+        ):
+            by_start.setdefault(r["start"], {})[r["end"]] = r["value"]
+        for ends in by_start.values():
+            for e, v in ends.items():
+                for pe, pv in ends.items():
+                    if pe < e:
+                        qs = (date.fromisoformat(pe) + timedelta(days=1)).isoformat()
+                        out.setdefault((qs, e), v - pv)
     return out
 
 

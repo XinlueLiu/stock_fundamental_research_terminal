@@ -226,3 +226,50 @@ def test_q4_fy2022_diluted_shares_not_derived_across_bases(tmp_path):
     _, b = _builder(tmp_path, facts, {"WeightedAverageNumberOfDilutedSharesOutstanding": "shares"})
     qs, _ = _quarters(b, "diluted_shares", FY22)
     assert qs[3].value is None
+
+
+def test_owner_eps_rebuild_takes_the_derived_q4_claim(tmp_path):
+    """Lue's Dec 13 run: owner EPS for Q4 FY2021 rebuilt $0.4743 against $0.4568 once
+    diluted EPS divided the numerator to common (decision 205). The check now takes the
+    same $75M preferred claim off owner net income (decision 208). Shares after the 10-for-1
+    split, as the run printed them."""
+    from terminal.checks import framework_checks
+    from terminal.checks.rules import derived_numerators
+
+    conn = connect(tmp_path / "t.db")
+    s, e = "2021-08-02", "2021-10-31"
+    conn.execute(
+        'INSERT INTO periods (ticker, fiscal_period, period_type, start, "end") '
+        "VALUES ('AVGO', '2021Q4', 'Q', ?, ?)",
+        (s, e),
+    )
+    vals = {  # metric -> (value, status, refs)
+        "net_income": (1989e6, "filed", "[]"),
+        "diluted_shares": (4290e6, "derived", "[]"),
+        "eps_diluted": (1914 / 4290, "derived", "[]"),
+        "owner_net_income": (2034.76e6, "derived", '["adj:x"]'),
+        "owner_eps": (0.45682051282051284, "derived", '["adj:x"]'),
+    }
+    for m, (v, st, refs) in vals.items():
+        conn.execute(
+            "INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start, "
+            '"end", value, unit, status, input_refs) VALUES '
+            "('AVGO', ?, 'reported', 'Q', '2021Q4', ?, ?, ?, 'USD', ?, ?)",
+            (m, s, e, v, st, refs),
+        )
+    for end, v, accn in (("2021-08-01", 4523e6, "21-000120"), ("2021-10-31", 6437e6, "21-000148")):
+        conn.execute(
+            'INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form, '
+            "accession, filed, is_original, is_latest) VALUES ('AVGO', 'us-gaap', "
+            "'NetIncomeLossAvailableToCommonStockholdersBasic', 'USD', '2020-11-02', ?, ?, "
+            "'10-Q', ?, '2021-12-17', 1, 1)",
+            (end, v, f"0001730168-{accn}"),
+        )
+    conn.commit()
+    assert derived_numerators(conn, "AVGO")[(s, e)] == 1914e6
+    (r,) = framework_checks.owner_eps_rebuild(conn, "AVGO")
+    assert r.status == "pass" and abs(r.actual - 0.45682) < 1e-4
+    # a filed EPS quarter keeps the old rule: no derived claim is taken
+    conn.execute("UPDATE quarters SET status='filed' WHERE metric='eps_diluted'")
+    (r,) = framework_checks.owner_eps_rebuild(conn, "AVGO")
+    assert r.status == "fail"

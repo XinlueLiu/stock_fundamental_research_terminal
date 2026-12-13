@@ -1773,3 +1773,31 @@ Each entry: the decision, why, and what would change it.
     undimensioned total where filed, else class A (which counts class B as converted, per
     the EPS note) plus class C (tagged CapitalClassC to 2026-03-31); its EPS falls back to
     class A's, the same for every class.
+
+205. **A quarter with no tagged diluted EPS divides net income to common stockholders where
+    it is tagged** (Qualtrim verify, Dec 13 2026: Broadcom's Q4 EPS high while its mandatory
+    convertible preferred was outstanding). The fallback was net income / diluted shares;
+    where `NetIncomeLossAvailableToCommonStockholdersDiluted` (or Basic) gives the quarter,
+    filed or as year to date less the previous year to date in the same concept, and it
+    differs from net income by $0.5 or more, it is the numerator instead (build.py
+    `_eps_to_common`). Broadcom Q4 FY2021: $6,437M - $4,523M = $1,914M, not $1,989M.
+    Broadcom's nine-month FY2022 diluted shares (435M, preferred as converted) are left out
+    beside the year's 423M (not converted), so Q4 FY2022 shares and EPS are blank.
+
+206. **Axon's re-filed FY2021 and FY2022 kept as first filed** (Qualtrim verify, Dec 13
+    2026). The Q3 2024 10-Q and the FY2024 10-K re-filed both years for seven lines without
+    re-filing a quarter, so Q4 = re-filed year - first-filed nine months mixed two bases.
+    company.yaml fact_exclusions with `first_filed: true` keep the first-filed vintage.
+
+207. **Qualtrim differences sorted in the reading files** (Dec 13 2026). A difference that is
+    a definition gets `definition` text (Broadcom and Martin Marietta buybacks include shares
+    withheld for taxes; Broadcom dividends include the preferred); a Qualtrim slip, a
+    re-filed quarter or an estimated Q4 EPS is left out of `values` with a note.
+
+208. **owner_eps_rebuild takes the same claim off owner net income as decision 205 takes
+    off net income** (Lue's Mac run, Dec 13 2026: AVGO 2021Q4 owner EPS $0.4568 against
+    $0.4743 rebuilt). The check took a preferred claim only where a numerator was filed for
+    the exact period; a quarter whose diluted EPS is derived now also uses the year to date
+    less previous year to date in `NetIncomeLossAvailableToCommonStockholdersDiluted`, then
+    Basic (rules.py `derived_numerators`). Broadcom Q4 FY2021: ($2,034.8M - $75M) / 4,290M =
+    $0.4568, as owner EPS.

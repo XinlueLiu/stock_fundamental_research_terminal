@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-13: AVGO owner EPS check for Q4 FY2021 (`v0.6`, cloud)
+
+- Asked (via the coordinator, after Lue's Dec 13 run of `terminal run AVGO`): one new fail,
+  owner_eps_rebuild 2021Q4, $0.4568 against $0.4743; AVGO should run with 0 fails.
+- Done: the check took a preferred claim only where a numerator is filed for the exact
+  period, so the Q4 that decision 205 divides to common was rebuilt from net income. It now
+  uses the same year-to-date difference (rules.py `derived_numerators`, decision 208).
+  Decisions 205-207 written into DECISIONS.md (the previous commit cited them only).
+- Checked: 625 tests pass, ruff clean; a test with the run's figures.
+- Left (05): `terminal run AVGO` and verify on the Mac.
+
 ## 2026-12-13: the Qualtrim `differs` flags sorted and fixed (`v0.6`, cloud)
 
 - Asked (Lue, Dec 13, by running verify for the 12 and printing the `differs` lines): sort

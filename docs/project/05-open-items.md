@@ -73,8 +73,8 @@ Lue reopens them:
 
 - **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) verify ran Dec 13
   (0 fails); its 77 `differs` lines are sorted (DATA_NOTES "Verify on Lue's Mac", decisions
-  205-207): rerun `terminal run AVGO AXON` and verify for the 12, expecting no `differs`
-  line; AVGO 2022Q4 diluted EPS is blank by design; open choice for Lue: whether buybacks
+  205-207): AXON reran clean; AVGO's one owner EPS fail (2021Q4) is fixed by decision 208:
+  rerun `terminal run AVGO` and verify, expecting 0 fails and no `differs` line; AVGO 2022Q4 diluted EPS is blank by design; open choice for Lue: whether buybacks
   should count shares withheld for employees' taxes, as Qualtrim does (AVGO, MLM);
   (2) unsettled small FCF differences: ISRG 2021Q4-2022Q1, BRK-B 2022Q4, INTC 2020Q4-2021Q4,
   ROAD SBC in three quarters; (3) terminal blanks seen beside Qualtrim, for the gap-report

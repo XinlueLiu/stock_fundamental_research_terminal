@@ -5,7 +5,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from terminal.checks.rules import EPS_TOL, CheckResult, _tolerance, eps_numerators
+from terminal.checks.rules import (
+    EPS_TOL,
+    CheckResult,
+    _tolerance,
+    derived_numerators,
+    eps_numerators,
+)
 from terminal.company import Company
 from terminal.metrics import framework as fw
 from terminal.metrics.series import Store
@@ -30,6 +36,10 @@ def owner_eps_rebuild(
     sh = {p.fiscal_period: p.value for p in store.series("diluted_shares")}
     ni = {p.fiscal_period: p.value for p in store.series("net_income")}
     nums = eps_numerators(conn, ticker)  # preferred claims come first, as in eps_rebuild
+    # A quarter with no tagged EPS divides a derived numerator (decision 205): take the
+    # same claim off here, or Broadcom's Q4 FY2021 preferred dividends count as a miss.
+    derived = {p.fiscal_period for p in store.series("eps_diluted") if p.status == "derived"}
+    dnums = derived_numerators(conn, ticker) if derived else {}
     out = []
     for p in store.series("owner_eps"):
         if p.value is None or not any(r.startswith("adj:") for r in p.refs):
@@ -37,7 +47,10 @@ def owner_eps_rebuild(
         n, s = oni.get(p.fiscal_period), sh.get(p.fiscal_period)
         if n is None or n.value is None or not s:
             continue
-        num = nums.get((p.start.isoformat(), p.end.isoformat()))
+        key = (p.start.isoformat(), p.end.isoformat())
+        num = nums.get(key)
+        if num is None and p.fiscal_period in derived:
+            num = dnums.get(key)
         claim = ni[p.fiscal_period] - num if num is not None and ni.get(p.fiscal_period) else 0.0
         rebuilt = (n.value - claim) / s
         t = _tolerance(rounding, "net_income", p.fiscal_period)
