@@ -1712,3 +1712,18 @@ Each entry: the decision, why, and what would change it.
     rounding (decision 119) stay as general features; their tests now live in
     tests/test_share_steps.py with KKR's figures as a fixture. Decisions 132-133, 166-167 and
     the DATA_NOTES entries stay as the record.
+
+200. **A gap report: every blank on the dashboard with its reason** (Lue, Dec 12 2026: "check
+    each company throughly, and if there are empty ones, root cause them"). `terminal gaps
+    [TICKER] [--info]` reads the built site files (`data/site/data/<T>.js`), so it checks
+    exactly what the browser shows, tab by tab, and follows each blank back through the
+    export: a blank Metrics field names the input missing in its basis quarter and that
+    input's own null or held reason (a quarter missing, a basis break, no concept, a loss
+    under a multiple, decision 99 across an acquisition). It names kpis.yaml charts the
+    export left off (no trace has a point) with each reference's point count and its rows in
+    manual_inputs; manual_kpis.yaml rows the last `terminal run` did not load; and company
+    files changed after the site was written (build "stale"). Core Financials metrics
+    (revenue, operating income, net income, EPS, EBITDA, FCF, SBC, shares, owner EPS, cash,
+    debt) count as blanks; optional ones (dividends, buybacks, cost lines) only with
+    `--info`. It computes no number and changes nothing; output to
+    `data/reports/gaps-latest.md` (one company: `gaps-<T>.md`).

@@ -34,6 +34,14 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
+Dashboard gaps (decision 200, Dec 13): run `terminal run` for BAM and SAFRY, then
+`terminal site` and `terminal gaps` for every company, and send the report. Waiting on it:
+BAM's share count, operating income and total debt (cover page with two share classes, an
+asset manager with no operating-income subtotal: `terminal onboard BAM` shows the
+concepts); the half-year choice for SAFRY (B); SAFRY charts for kpis.yaml (Lue's OK);
+CNSWF scenarios (Lue's inputs); TCEHY D&A and operating cash flow, CNSWF operating income
+and SBC, to type from the reports where they are stated (never estimated).
+
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
 changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):
 settle with a third source if they matter.

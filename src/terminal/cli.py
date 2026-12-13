@@ -1149,6 +1149,54 @@ def site(
 
 
 @app.command()
+def gaps(
+    ticker: str = typer.Argument(None, help="One company; default: every company on the site."),
+    info: bool = typer.Option(False, "--info", help="Also list optional items with no data."),
+):
+    """Every blank or thin spot on the dashboard, tab by tab, with the reason the data gives
+    (decision 200). Reads data/site (run `terminal site` first); writes
+    data/reports/gaps-latest.md (one company: gaps-<T>.md)."""
+    from terminal.metrics import kpis
+    from terminal.site import gaps as gp
+
+    p = paths()
+    folder = p.data / "site" / "data"
+    tickers = (
+        [ticker.upper()]
+        if ticker
+        else sorted(x.name for x in p.companies.iterdir() if (x / "company.yaml").is_file())
+    )
+    rows, parts, missing = [], [], []
+    for t in tickers:
+        f = folder / f"{t}.js"
+        if not f.is_file():
+            missing.append(t)
+            continue
+        cfg = kpis.load_config(p.company_dir(t))
+        charts = {c["id"]: c for c in (cfg.charts if cfg else [])}
+        found = gp.company_gaps(gp.load_payload(f), list(charts))
+        ctx = _ctx(t)
+        for g in found:
+            if g.tab == "operations" and g.item in charts and g.detail.startswith("in kpis"):
+                g.reasons = gp.dropped_reasons(ctx.conn, t, charts[g.item])
+        stale = gp.stale_manual(
+            ctx.conn, t, {(k.metric, k.period) for k in ctx.company.manual_kpis}
+        )
+        if stale:
+            found.insert(0, stale)
+        old = gp.stale_site(f, p.company_dir(t))
+        if old:
+            found.insert(0, old)
+        rows.append(gp.summary_row(t, found))
+        parts.append(gp.markdown(t, found, info))
+    text = gp.report(rows, parts, missing)
+    p.reports.mkdir(parents=True, exist_ok=True)
+    name = f"gaps-{ticker.upper()}.md" if ticker else "gaps-latest.md"
+    (p.reports / name).write_text(text, encoding="utf-8")
+    typer.echo(text)
+
+
+@app.command()
 def dashboard():
     """Write the static site from the latest data and open it in the browser."""
     site(None, None, False, True, False)

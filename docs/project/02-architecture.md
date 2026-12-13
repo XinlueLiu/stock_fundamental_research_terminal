@@ -85,6 +85,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `checks/` | rules (Phase 1, incl. `restatement_bridge`), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
 | `reportgen.py` | Markdown research report with computed numbers filled in, judgment left to write |
 | `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js`; the static site (index.html, app.js, styles.css); builds that leave the PC add `robots.txt` and `_headers` (noindex) |
+| `site/gaps.py` | `terminal gaps`: reads the built `data/site/data/<T>.js` and lists every blank or thin spot per tab with the reason the export holds for it (decision 200); computes nothing |
 | `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the single commit of the orphan `publisher` branch and force-push it there only (decision 66) |
 
 (`src/terminal/dashboard/` only holds stale `__pycache__` from the removed Streamlit app.)

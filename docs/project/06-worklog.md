@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-13: gap report for blank spots (`v0.6`, cloud)
+
+- Asked (Lue, Dec 12): BAM shows no metrics and empty Operations and Valuation tabs, SAFRY
+  many blanks; check every company, root-cause each blank and supply the fix.
+- Done: `terminal gaps` (src/terminal/site/gaps.py, decision 200) with tests
+  (tests/test_gaps.py). Root causes found so far, from the configs, Lue's Mac runs and
+  SAFRY/TCEHY/CNSWF rebuilt here with stand-in prices: BAM and SAFRY were never re-run on
+  the Mac after their files landed (no `terminal run` for either in the Dec 12 runs), so
+  BAM's seven manual-series Operations charts have no rows in the database; SAFRY reports
+  half years, so every TTM and the Metrics panel are blank (engine choice in 05) and it
+  has no kpis.yaml; TCEHY's typed quarters lack D&A and operating cash flow (EBITDA, FCF and
+  their multiples blank); CNSWF's lack operating income and SBC, and it has no
+  scenarios.yaml.
+- Checked: 604 tests pass, ruff clean.
+- Left (05): Lue's Mac run of the gap report for every company, then round two (BAM share
+  count, operating income and debt concepts from `terminal onboard BAM`).
+
 ## 2026-12-12: KKR removed (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): delete the KKR tab and related information.

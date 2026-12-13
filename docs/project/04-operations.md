@@ -62,6 +62,7 @@ Other environment variables:
 | `uv run terminal verify NFLX` | Phase 6 verification report (exit code 1 on a fail) |
 | `uv run terminal technicals NFLX` | technical map: prints trend, momentum, zone and 1Y levels; writes `data/reports/NFLX-Technical-Map-MonDD-YYYY.md` |
 | `uv run terminal site [--no-prices] [--no-private] [--out DIR]` | export + write `data/site/`; `--no-prices` for anything others can see; `--no-private` drops only the Position tab (Lue's hosted copy) |
+| `uv run terminal gaps [TICKER] [--info]` | every blank or thin spot on the dashboard, tab by tab, with the reason the data gives (decision 200); reads `data/site/` (run `terminal site` first); writes `data/reports/gaps-latest.md` |
 | `uv run terminal publish` | `site --no-private` into `data/publish/` (this repo, orphan branch `publisher`), commit, force-push to `publisher` only; Cloudflare Pages serves it (see Publishing) |
 | `uv run terminal dashboard` | `site`, then open it in the browser |
 
