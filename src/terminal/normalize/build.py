@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 
@@ -184,11 +185,15 @@ class FactIndex:
                 continue
             self._by_key[(f.concept, f.unit, f.start, f.end)] = f
             self._by_concept.setdefault(f.concept, []).append(f)
-        # Balance-sheet values by date (no start date), for debt lines (decision 203).
+        # Balance-sheet values by date (no start date), for debt lines (decision 203), and
+        # flows by period, for cash-flow lines with no tag (decision 210).
         self._instants: dict[date, list[Fact]] = {}
+        self._durations: dict[tuple[date, date], list[Fact]] = {}
         for f in self._by_key.values():
             if f.start is None:
                 self._instants.setdefault(f.end, []).append(f)
+            else:
+                self._durations.setdefault((f.start, f.end), []).append(f)
 
     def get(self, concept: str, unit: str, start: date | None, end: date) -> Fact | None:
         return self._by_key.get((concept, unit, start, end))
@@ -199,6 +204,10 @@ class FactIndex:
     def instants_at(self, end: date) -> list[Fact]:
         """Every balance-sheet value dated `end` (no start date), whatever its concept."""
         return self._instants.get(end, [])
+
+    def durations_over(self, start: date, end: date) -> list[Fact]:
+        """Every flow value over exactly `start`..`end`, whatever its concept."""
+        return self._durations.get((start, end), [])
 
     def balance_date_before(self, end: date) -> date | None:
         """The latest balance-sheet date (an `Assets` value) before `end`, if any."""
@@ -298,7 +307,10 @@ class Builder:
         missing = f"no instant value at {end} for {', '.join(cands)}"
         if self.cfg.taxonomy != "us-gaap":
             return V.null(missing)
-        facts = self.idx.instants_at(end)
+        if self.cfg.debt_tagged_by_dimension:
+            return V.null(f"{missing}; {self.cfg.debt_tagged_by_dimension}")
+        # A debt tag filed as zero (a credit line with nothing drawn) is not debt (decision 210).
+        facts = [f for f in self.idx.instants_at(end) if f.concept == "Assets" or f.value]
         if not any(f.concept == "Assets" for f in facts):
             return V.null(missing)
         current = mdef.name == "short_term_debt"
@@ -311,7 +323,9 @@ class Builder:
         # earlier tag says nothing about today (decision 209).
         prev = None if current else self.idx.balance_date_before(end)
         before = (
-            debt_concepts((f.concept for f in self.idx.instants_at(prev)), current) if prev else []
+            debt_concepts((f.concept for f in self.idx.instants_at(prev) if f.value), current)
+            if prev
+            else []
         )
         if before:
             return V.null(f"{missing}; {before[0]} is tagged at {prev}, not at {end}")
@@ -411,6 +425,9 @@ class Builder:
                     return v
                 if derived:
                     return derived
+                first = self._first_paid(mdef, cands, ytd, fy, q, prev_end, get, restatement)
+                if first:
+                    return first
                 # Q1 on a new basis has no earlier YTD to subtract from; the restated
                 # half-year minus the restated Q2 three-month gives it (not per share,
                 # where the two vintages are not additive).
@@ -457,9 +474,80 @@ class Builder:
                     f"{prev.concept} (same line, company.yaml same_line_concepts)",
                     [ytd.ref(), prev.ref()],
                 )
+        if (
+            mdef.name in ZERO_FLOWS
+            and not basis_reason
+            and self.cfg.taxonomy == "us-gaap"
+            and not any(get(c, fy.start, q.end) or get(c, q.start, q.end) for c in cands)
+        ):
+            why = self._flow_not_none(mdef, fy.start, q.end)
+            if why is None:
+                return V(
+                    0.0,
+                    "derived",
+                    None,
+                    f"none on the cash flow statement for {fy.start}..{q.end} (decision 210)",
+                )
+            reasons.append(why)
         if basis_reason and not reasons:
             return V.null(basis_reason)
         return V.null("; ".join(reasons) or basis_reason or "no candidate concept")
+
+    def _flow_not_none(self, mdef: MetricDef, start: date, end: date) -> str | None:
+        """Why the cash flow statement for `start`..`end` does not show `mdef` as none paid
+        (decision 210), or None when it does: the statement is tagged (operating cash flow)
+        and nothing else of this kind (a dividend declared, shares repurchased in the equity
+        statement, a filer's own payment tag) has a value for the period. Wider than the cash
+        flow statement on purpose: a blank is safer than a false zero."""
+        facts = self.idx.durations_over(start, end)
+        if not any(f.concept in OPERATING_CASH_FLOW for f in facts):
+            return f"no cash flow statement tagged for {start}..{end}"
+        other = sorted(
+            {
+                f.concept
+                for f in facts
+                if f.value
+                and ZERO_FLOWS[mdef.name].search(f.concept)
+                and not _RECEIVED.search(f.concept)
+            }
+        )
+        if other:
+            return f"the filings tag {', '.join(other[:3])} for {start}..{end}"
+        return None
+
+    def _first_paid(
+        self,
+        mdef: MetricDef,
+        cands: tuple[str, ...],
+        ytd: Fact | None,
+        fy: FiscalYear,
+        q: Quarter,
+        prev_end: date | None,
+        get: Callable[[str, date | None, date], Fact | None],
+        restatement: Restatement | None,
+    ) -> V | None:
+        """A quarter whose year-to-date has the flow and the earlier year-to-date has none
+        (GOOGL's first dividend, Q2 2024): the quarter is the year-to-date (decision 210)."""
+        if (
+            mdef.name not in ZERO_FLOWS
+            or self.cfg.taxonomy != "us-gaap"
+            or ytd is None
+            or q.q == 1
+            or prev_end is None
+            or restatement is not None
+            or any(get(c, fy.start, prev_end) for c in cands)
+            or self._flow_not_none(mdef, fy.start, prev_end) is not None
+        ):
+            return None
+        a, note = self._adjusted(mdef, ytd, restatement)
+        return V(
+            a,
+            "derived",
+            ytd.concept,
+            f"YTD({fy.start}..{q.end}); none on the cash flow statement for "
+            f"{fy.start}..{prev_end} (decision 210)" + (f" [{note}]" if note else ""),
+            [ytd.ref()],
+        )
 
     def _cover(self, mdef: MetricDef, cands: tuple[str, ...], accn: str | None) -> V:
         if not accn:
@@ -595,7 +683,18 @@ class Builder:
                 return self._filed(mdef, f, restatement)
         if restatement:
             return V.null(f"no value on the {restatement.id} basis")
-        return V.null(f"no 12-month value for {', '.join(cands)}")
+        missing = f"no 12-month value for {', '.join(cands)}"
+        if mdef.name in ZERO_FLOWS and self.cfg.taxonomy == "us-gaap":
+            why = self._flow_not_none(mdef, fy.start, fy.end)
+            if why is None:
+                return V(
+                    0.0,
+                    "derived",
+                    None,
+                    f"none on the cash flow statement for {fy.start}..{fy.end} (decision 210)",
+                )
+            return V.null(f"{missing}; {why}")
+        return V.null(missing)
 
     # ---- build ---------------------------------------------------------------------
     def build(self) -> BuildResult:
@@ -737,6 +836,20 @@ def _op(a: V, b: V, fn, formula: str, name_a: str, name_b: str) -> V:
 # that date is there (total assets tagged) and carries no other debt-like value of the same
 # kind: a debt concept the candidates miss keeps the line blank and is named instead.
 DEBT_LINES = ("long_term_debt", "short_term_debt")
+# Cash-flow lines a company tags only when it pays them: no tag in a period whose cash flow
+# statement is tagged means none paid (decision 210). The words find another tag of the
+# same kind, which keeps the line blank (a dividend to noncontrolling interests, say).
+ZERO_FLOWS = {
+    "dividends": re.compile(r"Dividend"),
+    "buybacks": re.compile(r"Repurchase|TreasuryStock"),
+}
+# Money coming in, not paid out: dividend income does not say a dividend was paid.
+_RECEIVED = re.compile(r"Income|Receiv|Proceeds|Revenue")
+OPERATING_CASH_FLOW = (
+    "NetCashProvidedByUsedInOperatingActivities",
+    "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+)
+
 _DEBT_WORDS = re.compile(
     r"Debt|Borrowing|NotesPayable|CommercialPaper|LinesOfCredit|LineOfCredit|LoansPayable"
     r"|ConvertibleNotes|SeniorNotes|BondsIssued"
@@ -745,6 +858,7 @@ _NOT_DEBT = re.compile(
     r"Securit|Investment|Receivable|FairValue|Interest|Maturit|Instrument|Issuance|Proceeds"
     r"|Repayment|Payment|Covenant|Ratio|Percent|Rate|Discount|Premium|Unamortized|Weighted"
     r"|Capacity|Remaining|Increase|Decrease|Gain|Loss|Expense|Amortization|Extinguishment"
+    r"|OtherThan"
 )
 _CURRENT = re.compile(r"(?<!Non)[Cc]urrent|CommercialPaper|ShortTerm|Shortterm")
 

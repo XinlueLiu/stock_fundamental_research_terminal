@@ -39,6 +39,15 @@ splits: []
 # FY2016 and the shares are the class B shares actually issued, not the whole company.
 # There is deliberately no undimensioned fallback: Berkshire's undimensioned per-share figure
 # is per class A share, 1,500 times the class B figure, and a blank is safer than that.
+
+# Debt with no undimensioned tag is not zero here (decision 210): Berkshire's balance sheet
+# splits its notes payable and borrowings between "Insurance and other" and "Railroad,
+# utilities and energy", so decision 203 read 2017Q1-2019Q3 and 2025Q1-2026Q3 as zero debt
+# (Lue's round-four gap report, Dec 13 2026). Blank until an override names the segment parts.
+debt_tagged_by_dimension: >-
+  Berkshire tags its debt by business segment (insurance and other; railroad, utilities and
+  energy), so no undimensioned tag does not mean no debt
+
 concept_overrides:
   eps_diluted:
     - "us-gaap:EarningsPerShareBasic[us-gaap:StatementClassOfStockAxis=brka:EquivalentClassBMember]"

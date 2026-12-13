@@ -149,6 +149,9 @@ target.
 - **One line, two tags** (10-K vs 10-Q concept): `same_line_concepts`, with the caption
   from both filings. **One metric, two lines** (amortization in opex and in cost of
   revenue): `concept_sums`; compare with the release's reconciliation total.
+- **Debt tagged only by segment or entity** (Berkshire, decision 210): decision 203 would
+  read the missing undimensioned tag as zero debt. Set `debt_tagged_by_dimension` to the
+  reason and the lines stay blank until an override names the parts.
 - **Exhibit names** come in four styles (the fourth spelled out, "exhibit991_...", ROAD);
   `SELECT kind, count(*) FROM archive` should show exhibit99 rows. When the pattern is
   widened, `terminal archive` refills earnings 8-Ks archived without their exhibit

@@ -324,7 +324,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
     # trailing dividend yield: TTM dividends paid / (price x diluted shares) [derived]
     divs = [p for p in ttm(store, "dividends") if p.value is not None]
     sh = [p for p in store.series("diluted_shares") if p.value]
-    if divs and sh and price:
+    if divs and divs[-1].value and sh and price:
         dy = divs[-1].value / (price * sh[-1].value)
         dy_note = f"TTM dividends to {divs[-1].fiscal_period} / (price x diluted shares)"
     else:

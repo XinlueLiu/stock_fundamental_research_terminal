@@ -23,7 +23,11 @@ splits: []
 # amortization" line; the releases' acquired-intangible amortization ($13.4M in 2026Q3) sits
 # in the intangible-assets note. Which concept the default finds is to confirm with
 # `terminal onboard AXON` (05).
-concept_overrides: {}
+# long_term_debt: Axon's 2022-2024 balance sheets tag its convertible senior notes only as
+# ConvertibleLongTermNotesPayable (Lue's round-four gap report, Dec 13 2026: blank
+# 2022Q4-2024Q3 with that concept tagged); decision 210.
+concept_overrides:
+  long_term_debt: [LongTermDebtNoncurrent, LongTermDebt, ConvertibleLongTermNotesPayable]
 
 # Filed facts left out of the build (decisions 155 and 176), each shown by the filings'
 # own figures. Found by Lue's first Mac run (Dec 12 2026).

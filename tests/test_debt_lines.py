@@ -68,9 +68,9 @@ def test_an_untagged_kind_of_debt_keeps_the_line_blank_and_names_it(tmp_path):
     v = build(tmp_path, {"Assets": 9_000, "CommercialPaper": 700, "LongTermDebtNoncurrent": 1})
     assert v["short_term_debt"].value is None
     assert v["short_term_debt"].null_reason.endswith("the balance sheet tags CommercialPaper")
-    v = build(tmp_path / "b", {"Assets": 9_000, "LongTermDebtAndCapitalLeaseObligations": 5})
+    v = build(tmp_path / "b", {"Assets": 9_000, "ConvertibleLongTermNotesPayable": 5})
     assert v["long_term_debt"].value is None
-    assert "LongTermDebtAndCapitalLeaseObligations" in v["long_term_debt"].null_reason
+    assert "ConvertibleLongTermNotesPayable" in v["long_term_debt"].null_reason
     assert v["total_debt"].value is None
 
 
@@ -119,3 +119,22 @@ def test_debt_concepts_tell_current_from_long_term():
         "ShortTermBorrowings",
     ]
     assert debt_concepts(names, False) == ["LongTermDebtNoncurrent"]
+
+
+def test_debt_and_lease_obligations_is_long_term_debt(tmp_path):
+    """WM and AVGO tag long-term debt only with leases folded in (decision 210)."""
+    v = build(tmp_path, {"Assets": 9_000, "LongTermDebtAndCapitalLeaseObligations": 5_000})
+    assert v["long_term_debt"].value == 5_000
+
+
+def test_other_than_debt_is_not_debt(tmp_path):
+    """ISRG's 'liabilities other than long-term debt' names no debt (decision 210)."""
+    v = build(tmp_path, {"Assets": 9_000, "LiabilitiesOtherThanLongtermDebtNoncurrent": 300})
+    assert v["long_term_debt"].value == 0.0
+
+
+def test_an_undrawn_credit_line_is_not_debt(tmp_path):
+    """AXON tags LineOfCredit as 0 at year ends: nothing drawn (decision 210)."""
+    v = build(tmp_path, {"Assets": 9_000, "LineOfCredit": 0}, {"Assets": 8_000, "LineOfCredit": 0})
+    assert v["long_term_debt"].value == 0.0
+    assert v["short_term_debt"].value == 0.0

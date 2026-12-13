@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-13: gap report round five (`v0.6`, cloud)
+
+From Lue's round-four Mac run (`mac-run-2026-12-13-gaps-round4.txt`, on be5b94e: 14 of 15
+companies 0 fails; BAM 5).
+- Decision 210: dividends and buybacks with no tag are 0 when the cash flow statement is
+  tagged and no other payment of that kind is (quarters and years; a dividend first paid in
+  Q2 is the year to date). Tests in `tests/test_zero_flows.py`.
+- Debt (decision 210): "OtherThan" is not debt (ISRG); a debt tag filed as 0 is not debt
+  (AXON); `LongTermDebtAndCapitalLeaseObligations` (and its current part) are defaults (WM,
+  AVGO, CEG); AXON convertible notes override; BRK-B `debt_tagged_by_dimension` (no false
+  zeros). Tests in `tests/test_debt_lines.py`. 09-adding-a-company names the new field.
+- The dividend yield note says "no dividends" when the TTM is 0.
+- Left: BAM capex 2024 and 2024Q1 EPS need the filings' own figures (Mac block); BRK-B debt
+  parts and SBC; D&A for GOOGL, MSFT, AVGO, ISRG, ROAD; INTC cash; QCOM OCF 2016-2017.
+
 ## 2026-12-13: gap report round four (`v0.6`, cloud)
 
 From Lue's round-three Mac run (`mac-run-2026-12-12-1724-gaps-round3.txt`, on 40c2f15: all

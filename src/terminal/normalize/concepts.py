@@ -151,7 +151,7 @@ FILED_METRICS: dict[str, MetricDef] = {
             "instant",
             "USD",
             "balance",
-            ("LongTermDebtNoncurrent", "LongTermDebt"),
+            ("LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations"),
         ),
         MetricDef(
             "short_term_debt",
@@ -159,7 +159,12 @@ FILED_METRICS: dict[str, MetricDef] = {
             "instant",
             "USD",
             "balance",
-            ("ShortTermBorrowings", "LongTermDebtCurrent", "DebtCurrent"),
+            (
+                "ShortTermBorrowings",
+                "LongTermDebtCurrent",
+                "DebtCurrent",
+                "LongTermDebtAndCapitalLeaseObligationsCurrent",
+            ),
         ),
         MetricDef(
             "cost_of_revenue",

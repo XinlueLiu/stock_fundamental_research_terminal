@@ -1815,3 +1815,21 @@ Each entry: the decision, why, and what would change it.
     BRK-B cash `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` from 2018
     (includes restricted cash); QCOM and V equity including the nil noncontrolling interest
     (the AVGO precedent).
+
+210. **Dividends and buybacks with no tag are zero when the cash flow statement is tagged;
+    more debt tags read** (Lue's round-four gap run, Dec 13 2026). Companies tag no zero for
+    a payment they did not make, so a non-payer's dividends or buybacks were blank (META 15
+    quarters, AMZN 13, ROAD 12, AXON 8, ISRG 3, GOOGL 2). A quarter or year with no
+    candidate value is 0 when operating cash flow is tagged for the same year to date and no
+    other concept of that kind (Dividend; Repurchase or TreasuryStock; not income, proceeds
+    or receivables) has a value for the period, including a dividend declared or shares
+    repurchased in the equity statement; otherwise blank, naming what is tagged. A dividend first paid in Q2 or later (no
+    earlier year to date) is the year to date (GOOGL Q2 2024). us-gaap only, not on a
+    restated basis. Debt: `LiabilitiesOtherThanLongtermDebtNoncurrent` is not debt ("OtherThan",
+    ISRG, which has none); a debt tag filed as 0 (an undrawn credit line, AXON's year ends)
+    does not stop decision 203's zero; `LongTermDebtAndCapitalLeaseObligations` joins the
+    long-term defaults (WM every quarter, AVGO 2022Q4-2025Q3) and
+    `LongTermDebtAndCapitalLeaseObligationsCurrent` the short-term ones (CEG); AXON's
+    2022-2024 convertible notes are an override. Berkshire tags debt only by segment, so
+    decision 203 gave false zeros (2017Q1-2019Q3, 2025Q1-2026Q3): company.yaml
+    `debt_tagged_by_dimension` turns decision 203 off for a company, with the reason.

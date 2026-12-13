@@ -188,6 +188,10 @@ class CompanyConfig(BaseModel):
     # metric -> {concepts, reason}: the metric is the sum of lines tagged separately (CDNS
     # amortization: operating expenses + cost of revenue); blank when a part is missing.
     concept_sums: dict[str, ConceptSum] = Field(default_factory=dict)
+    # Why a debt line with no undimensioned tag is not zero for this company (decision 210):
+    # its balance sheet tags debt only by business or entity, so decision 203's zero does
+    # not apply. None: decision 203 applies.
+    debt_tagged_by_dimension: str | None = None
     # fiscal year -> {rate, source}: the tax rate the company applies to its non-GAAP
     # adjustments. Used for after-tax amortization when given (decision 100), because a
     # quarter's filed effective rate can be negative (SNPS FY2025 Q3: -28%).
