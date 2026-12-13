@@ -175,6 +175,11 @@ class FactIndex:
                 continue
             self._by_key[(f.concept, f.unit, f.start, f.end)] = f
             self._by_concept.setdefault(f.concept, []).append(f)
+        # Balance-sheet values by date (no start date), for debt lines (decision 203).
+        self._instants: dict[date, list[Fact]] = {}
+        for f in self._by_key.values():
+            if f.start is None:
+                self._instants.setdefault(f.end, []).append(f)
 
     def get(self, concept: str, unit: str, start: date | None, end: date) -> Fact | None:
         return self._by_key.get((concept, unit, start, end))
@@ -184,16 +189,10 @@ class FactIndex:
 
     def instants_at(self, end: date) -> list[Fact]:
         """Every balance-sheet value dated `end` (no start date), whatever its concept."""
-        if not hasattr(self, "_instants"):
-            self._instants: dict[date, list[Fact]] = {}
-            for f in self._by_key.values():
-                if f.start is None:
-                    self._instants.setdefault(f.end, []).append(f)
         return self._instants.get(end, [])
 
     def balance_date_before(self, end: date) -> date | None:
         """The latest balance-sheet date (an `Assets` value) before `end`, if any."""
-        self.instants_at(end)
         dates = [
             d
             for d, fs in self._instants.items()
