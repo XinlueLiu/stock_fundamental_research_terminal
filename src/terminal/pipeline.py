@@ -217,6 +217,7 @@ def prices(ctx: Context, refresh: bool = False, provider=None) -> dict:
     from terminal.prices.tiingo import Tiingo
 
     provider = provider or Tiingo(ctx.paths.data / "cache" / "prices" / "tiingo")
+    calls_before = getattr(provider, "network_calls", 0)  # `update` shares one session
     start = date(ctx.company.config.history_start_year, 1, 1)
     bars = provider.daily(ctx.ticker, start, refresh=refresh)
     n = save_prices(ctx.conn, ctx.ticker, bars, provider.name)
@@ -227,7 +228,7 @@ def prices(ctx: Context, refresh: bool = False, provider=None) -> dict:
         "bars": n,
         "first": bars[0].date if bars else None,
         "last": bars[-1].date if bars else None,
-        "network_calls": getattr(provider, "network_calls", 0),
+        "network_calls": getattr(provider, "network_calls", 0) - calls_before,
     }
 
 

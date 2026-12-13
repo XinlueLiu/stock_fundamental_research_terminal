@@ -51,7 +51,10 @@ fail, GOOGL, META and MA 0 fails; market cap now fills for all four).
   warning (run summary), anything else as a failure, as before (04).
 - Checked: `tests/test_nightly_resilience.py` (7 tests); the workflow's shell step run with
   stub commands (75 -> warning, 1 -> fail); 613 tests pass, ruff clean.
-- Left (05): reaches the nightly job when `v0.6` is merged to `main`.
+- Rerun on `main` (run 49049489872, Dec 13): all 29 companies priced and checked with 30
+  Tiingo calls, no skipped downloads; one BAM check fails, so the job is red for that
+  alone. The per-company "Network calls" line printed a running total in the shared
+  session; it now counts each company's own calls.
 
 ## 2026-12-13: gap report round two (`v0.6`, cloud)
 

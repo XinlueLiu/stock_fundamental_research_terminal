@@ -146,3 +146,14 @@ def test_update_still_fails_on_a_hard_error(built_home, monkeypatch):
     res = CliRunner().invoke(app, ["update"])
     assert res.exit_code == 1, res.output
     assert "failed: NFLX filings" in res.output and "skipped: NFLX prices" in res.output
+
+
+def test_price_calls_are_counted_per_company_in_a_shared_session(tmp_path, monkeypatch):
+    """The Dec 13 rerun printed a running total (2, 3, ... 30) because `update` shares one
+    session; each company's line counts its own calls."""
+    make_home(tmp_path)
+    monkeypatch.setenv("TERMINAL_HOME", str(tmp_path))
+    t, _, _ = _tiingo(tmp_path / "px", [200, 200])
+    ctx = pipeline.open_context(pipeline.Paths(tmp_path), "NFLX")
+    assert pipeline.prices(ctx, refresh=True, provider=t)["network_calls"] == 2  # NFLX, SPY
+    assert pipeline.prices(ctx, refresh=True, provider=t)["network_calls"] == 0  # same run
