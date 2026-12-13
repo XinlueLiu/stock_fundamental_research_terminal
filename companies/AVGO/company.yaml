@@ -105,6 +105,13 @@ fact_exclusions:
     accessions: ["0001730168-18-000039 (10-Q Q3 FY2018)"]
     reason: "nine months FY2017 diluted shares include the exchangeable limited partnership units (numerator $1,223M, net income before the noncontrolling interest); the FY2018 10-K's FY2017 diluted shares (421M) do not (numerator $1,692M), so no Q4 can be derived from the pair"
     decided: "Claude, 2026-12-12 (Lue's Mac run: eps_rebuild 2017Q4)"
+  - concept: WeightedAverageNumberOfDilutedSharesOutstanding
+    start: 2021-11-01
+    end: 2022-07-31
+    value: 435000000
+    accessions: ["0001730168-22-000094 (10-Q Q3 FY2022)", "0001730168-23-000077 (10-Q Q3 FY2023)"]
+    reason: "nine months FY2022 diluted shares (435M) count the mandatory convertible preferred as converted: the nine months' diluted numerator is $8,136M, net income to common $7,912M plus the $224M preferred dividends. FY2022 (423M, 10-K 0001730168-22-000118) leaves it out as anti-dilutive (numerator $11,223M, EPS $26.53), so 4 x FY - 3 x 9M gives 387M for Q4, against quarters of 424M to 430M. Q4 FY2022 diluted shares and EPS stay blank rather than $8.66 (Qualtrim's Q4 is $0.77 after the split)."
+    decided: "Claude, 2026-12-13 (Qualtrim review: eps_diluted 2022Q4; decision 205)"
 
 # Broadcom files every dollar figure in whole millions, so YTD differences and quarter sums
 # can miss by $1M (META precedent, decision 119).

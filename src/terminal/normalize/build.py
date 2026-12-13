@@ -120,6 +120,15 @@ def _d(s: str | None) -> date | None:
     return date.fromisoformat(s) if s else None
 
 
+# Net income available to common stockholders, as US GAAP filers tag it; the first concept
+# with a value for the quarter wins (the order of checks.rules.EPS_NUMERATORS). Basic is the
+# diluted numerator where only basic is tagged: Broadcom FY2020-FY2022 (decision 150).
+COMMON_NUMERATORS = (
+    "NetIncomeLossAvailableToCommonStockholdersDiluted",
+    "NetIncomeLossAvailableToCommonStockholdersBasic",
+)
+
+
 class FactIndex:
     def __init__(self, conn: sqlite3.Connection, ticker: str, exclusions: list | None = None):
         # company.yaml fact_exclusions: proven mis-tags, matched on concept, period and the
@@ -484,6 +493,62 @@ class Builder:
             d.refs,
         )
 
+    def common_numerator(
+        self, fy: FiscalYear, q: Quarter, prev_end: date | None, rest: Restatement | None
+    ) -> V | None:
+        """Net income available to common stockholders for quarter q, as filed: the
+        three-month figure, or year to date less the previous year to date in the same
+        concept (both vintages of one concept, so a diluted add-back never meets a basic
+        one). None where no concept gives one."""
+        money = fact_unit("USD", self.cfg.currency)
+
+        def get(c: str, start: date | None, end: date) -> Fact | None:
+            f = self.idx.get(c, money, start, end)
+            return f if self._usable(f, rest) else None
+
+        for c in COMMON_NUMERATORS:
+            f = get(c, q.start, q.end)
+            if f:
+                return V(f.value, "filed", c, c, [f.ref()])
+            ytd = get(c, fy.start, q.end)
+            prev = get(c, fy.start, prev_end) if q.q > 1 and prev_end else None
+            if ytd and prev:
+                return V(
+                    ytd.value - prev.value,
+                    "derived",
+                    c,
+                    f"YTD({fy.start}..{q.end}) - YTD({fy.start}..{prev_end})",
+                    [ytd.ref(), prev.ref()],
+                )
+        return None
+
+    def _eps_to_common(
+        self,
+        filed: dict[str, V],
+        fy: FiscalYear,
+        q: Quarter,
+        prev_end: date | None,
+        rest: Restatement | None,
+    ) -> None:
+        """A quarter with no tagged diluted EPS (most fourth quarters) gets net income /
+        diluted shares in derive. Where something comes before common stockholders, such as
+        Broadcom's preferred dividends while the preferred was anti-dilutive, the numerator
+        is what is left for common stockholders instead (decision 205): Q4 FY2021 $6,437M -
+        $4,523M = $1,914M, not net income $1,989M."""
+        eps, ni, sh = filed["eps_diluted"], filed["net_income"], filed["diluted_shares"]
+        if eps.value is not None or ni.value is None or not sh.value:
+            return
+        num = self.common_numerator(fy, q, prev_end, rest)
+        if num is None or num.value is None or abs(num.value - ni.value) < 0.5:
+            return
+        filed["eps_diluted"] = V(
+            num.value / sh.value,
+            "derived",
+            num.concept,
+            f"{num.concept} [{num.formula}] / diluted_shares (no tagged EPS; decision 205)",
+            num.refs + sh.refs,
+        )
+
     def filing_for(self, fy: FiscalYear, q: Quarter) -> str | None:
         """Accession of the 10-Q/10-K that first reported the period ending q.end: the
         earliest original filing among the anchors (year-to-date cash flow, revenue and net
@@ -549,6 +614,7 @@ class Builder:
                     for m, d in FILED_METRICS.items()
                 }
                 self._market_cap_shares(filed)
+                self._eps_to_common(filed, fy, q, prev_end, rest)
                 reported_q[q.label] = filed
                 periods[q.label] = PeriodInfo(
                     "Q",

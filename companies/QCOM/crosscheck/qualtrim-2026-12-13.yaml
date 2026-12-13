@@ -26,7 +26,8 @@ series:
   eps_diluted:
     ours: quarters.eps_diluted
     scale: 0.01
-    values: {2020Q1: 80, 2020Q2: 41, 2020Q3: 74, 2020Q4: 258, 2021Q1: 212, 2021Q2: 153, 2021Q3: 177, 2021Q4: 245, 2022Q1: 298, 2022Q2: 257, 2022Q3: 329, 2022Q4: 253, 2023Q1: 198, 2023Q2: 152, 2023Q3: 160, 2023Q4: 132, 2024Q1: 246, 2024Q2: 206, 2024Q3: 188, 2024Q4: 258, 2025Q1: 283, 2025Q2: 252, 2025Q3: 243, 2025Q4: -277, 2026Q1: 278, 2026Q2: 688, 2026Q3: 187, 2026Q4: 117}
+    values: {2020Q1: 80, 2020Q2: 41, 2020Q3: 74, 2020Q4: 258, 2021Q1: 212, 2021Q2: 153, 2021Q3: 177, 2021Q4: 245, 2022Q1: 298, 2022Q2: 257, 2022Q3: 329, 2022Q4: 253, 2023Q1: 198, 2023Q2: 152, 2023Q3: 160, 2023Q4: 132, 2024Q1: 246, 2024Q2: 206, 2024Q3: 188, 2024Q4: 258, 2025Q1: 283, 2025Q2: 252, 2025Q3: 243, 2026Q1: 278, 2026Q2: 688, 2026Q3: 187, 2026Q4: 117}
+    note: '2025Q4 left out (a loss quarter): no diluted EPS is filed for this quarter, so the terminal divides net income by a share count estimated from the year and nine months (4 x FY - 3 x 9M); that estimate can miss by a few cents, most when the year mixes loss and profit quarters (decision 207).'
   fcf:
     ours: quarters.fcf
     scale: 1e+06

@@ -26,7 +26,8 @@ series:
   eps_diluted:
     ours: quarters.eps_diluted
     scale: 0.01
-    values: {2019Q4: 158, 2020Q1: 131, 2020Q2: 119, 2020Q3: 102, 2020Q4: 142, 2021Q1: 82, 2021Q2: 124, 2021Q3: 167, 2021Q4: 113, 2022Q1: 198, 2022Q2: -11, 2022Q3: 25, 2022Q4: -16, 2023Q1: -66, 2023Q2: 35, 2023Q3: 7, 2023Q4: 63, 2024Q1: -9, 2024Q2: -38, 2024Q3: -388, 2024Q4: -3, 2025Q1: -19, 2025Q2: -67, 2025Q3: 90, 2025Q4: -12, 2026Q1: -73, 2026Q2: -216, 2026Q3: 60}
+    values: {2019Q4: 158, 2020Q1: 131, 2020Q2: 119, 2020Q3: 102, 2020Q4: 142, 2021Q1: 82, 2021Q2: 124, 2021Q3: 167, 2021Q4: 113, 2022Q1: 198, 2022Q2: -11, 2022Q3: 25, 2022Q4: -16, 2023Q1: -66, 2023Q2: 35, 2023Q3: 7, 2024Q1: -9, 2024Q2: -38, 2024Q3: -388, 2024Q4: -3, 2025Q1: -19, 2025Q2: -67, 2025Q3: 90, 2025Q4: -12, 2026Q1: -73, 2026Q2: -216, 2026Q3: 60}
+    note: '2023Q4 left out: no diluted EPS is filed for this quarter, so the terminal divides net income by a share count estimated from the year and nine months (4 x FY - 3 x 9M); that estimate can miss by a few cents, most when the year mixes loss and profit quarters (decision 207).'
   fcf:
     ours: quarters.fcf
     scale: 1e+06
@@ -39,7 +40,8 @@ series:
   buybacks:
     ours: quarters.buybacks
     scale: 1e+06
-    values: {2019Q4: 3476, 2020Q1: 4229, 2020Q2: 0, 2020Q3: 10000, 2020Q4: 0, 2021Q1: 2301, 2021Q2: 114, 2021Q3: 0, 2021Q4: 0, 2022Q1: 0, 2022Q2: 0, 2022Q3: 0, 2022Q4: 0, 2023Q1: 0, 2023Q2: 0, 2023Q3: 0, 2023Q4: 534, 2024Q1: 0, 2024Q2: 0, 2024Q3: 0, 2024Q4: 0, 2025Q1: 0, 2025Q2: 181, 2025Q3: 0, 2025Q4: 0, 2026Q1: 0, 2026Q2: 0, 2026Q3: 0}
+    values: {2019Q4: 3476, 2020Q1: 4229, 2020Q2: 0, 2021Q1: 2301, 2021Q2: 114, 2021Q3: 0, 2021Q4: 0, 2022Q1: 0, 2022Q2: 0, 2022Q3: 0, 2022Q4: 0, 2023Q1: 0, 2023Q2: 0, 2023Q3: 0, 2023Q4: 534, 2024Q1: 0, 2024Q2: 0, 2024Q3: 0, 2024Q4: 0, 2025Q1: 0, 2025Q2: 181, 2025Q3: 0, 2025Q4: 0, 2026Q1: 0, 2026Q2: 0, 2026Q3: 0}
+    note: 'Left out: 2020Q3 and 2020Q4. Intel''s cash flow statements give nine months 12,229 less six months 4,229 = 8,000 for Q3 and year 14,229 less nine months = 2,000 for Q4 (SEC companyfacts, read Dec 13), as the terminal shows; Qualtrim puts the whole $10B accelerated repurchase in Q3.'
   dividends:
     ours: quarters.dividends
     scale: 1e+06

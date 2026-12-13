@@ -518,6 +518,37 @@ MLM, BRK-B, INTC, QCOM, CEG, AXON, CNSWF (`crosscheck/qualtrim-2026-12-13.yaml`)
   external vs total revenue. ROAD, WM, MLM, QCOM, CEG, AXON, GFL, TCEHY, CNSWF and SAFRY
   have no KPI charts on Qualtrim.
 
+### Verify on Lue's Mac (Dec 13): the `differs` flags sorted
+
+Lue's run (verify 0 fails for all 12) left 77 `differs` lines. Each was checked against SEC
+companyfacts in Lue's Chrome (Dec 13) where the filings decide it:
+
+- Terminal fixes. AVGO Q4 diluted EPS while the preferred was outstanding: no Q4 EPS is
+  filed, and the fallback divided net income, not net income to common (Q4 FY2021 $1,989M
+  against $1,914M; decision 205); Q4 FY2022 diluted shares and EPS are now blank, since the
+  nine months count the preferred as converted and the year does not (435M vs 423M gave
+  387M for Q4). AXON FY2021 and FY2022 were re-filed in the Q3 2024 10-Q with no quarter
+  re-filed, so Q4 = re-filed year - first-filed nine months mixed two bases (revenue Q4
+  2021 $219.8M, Q4 2022 $333.4M against $217.6M and $336.1M); the years stay as first
+  filed for the seven lines the build reads (decision 206).
+- Definitions, marked in the files: AVGO and MLM buybacks (Qualtrim adds shares withheld
+  for employees' taxes on vesting: AVGO FY2023 Q1 $1,188M + $333M = $1,521M); AVGO
+  dividends (Qualtrim adds the preferred dividends, about $75M a quarter).
+- Re-filed quarters, terminal on the re-filed basis (values left out): MLM revenue 2024Q3-
+  2025Q2 (Quikrete exchange as discontinued operations); AXON 2023 (FY2024 10-K).
+- Qualtrim slips against the filings (left out): SPGI buybacks 2025Q3 (the six months) and
+  2025Q4 (the year); BRK-B buybacks 2024Q4 (the year: $2,562M + $356M); INTC buybacks
+  2020Q3-Q4 (the whole $10B accelerated repurchase in Q3; the cash flow statements give
+  $8,000M and $2,000M); ISRG EPS 2021Q4 (filed $1.03). Not traced, left out: SPGI buybacks
+  2024Q4 ($64M over the filed $1,300M), WM buybacks 2019Q4 ($1M), BRK-B revenue 2019Q4
+  (appears to include that quarter's investment gains).
+- Fourth-quarter EPS with no filed figure (decision 207): ROAD 2025Q4, INTC 2023Q4, QCOM
+  2025Q4, CEG 2023Q4 and 2024Q4, AXON 2020Q4 and 2024Q4, CNSWF 2025Q4. The terminal
+  divides by 4 x FY - 3 x 9M diluted shares, an estimate that misses by a few cents (INTC's
+  nine months were a loss, on basic shares, and its year a profit). Left out of the files.
+- CNSWF: EPS 2024Q1 and 2025Q2 are the reports' own figures (Qualtrim divides its own);
+  dividends differ by $1M in four quarters (rounding of $1.00 x 21.19M shares).
+
 ## SAFRY (2026-12-12)
 
 - Typed from Safran's consolidated (IFRS) statements, not its adjusted figures. The two

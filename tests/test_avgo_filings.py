@@ -160,3 +160,69 @@ def test_basic_numerator_where_only_basic_is_filed(tmp_path):
     nums = eps_numerators(conn, "AVGO")
     assert nums[("2019-11-04", "2020-02-02")] == 311e6
     assert nums[("2022-05-02", "2022-07-31")] == 3074e6
+
+
+FY21 = FiscalYear(
+    2021,
+    date(2020, 11, 2),
+    date(2021, 10, 31),
+    [date(2021, 1, 31), date(2021, 5, 2), date(2021, 8, 1)],
+)
+FY22 = FiscalYear(
+    2022,
+    date(2021, 11, 1),
+    date(2022, 10, 30),
+    [date(2022, 1, 30), date(2022, 5, 1), date(2022, 7, 31)],
+)
+
+
+def _f(s, e, v, accn, filed, form="10-Q"):
+    return {"start": s, "end": e, "val": v, "accn": accn, "filed": filed, "form": form}
+
+
+def test_q4_eps_divides_net_income_to_common(tmp_path):
+    """Q4 FY2021 has no tagged EPS; the preferred was anti-dilutive, so the numerator is
+    FY $6,437M - nine months $4,523M to common, not net income (decision 205)."""
+    k, q = ("21-000148", "2021-12-17"), ("21-000120", "2021-09-09")
+    facts = {
+        "NetIncomeLoss": [
+            _f("2020-11-02", "2021-08-01", 4747e6, q[0], q[1]),
+            _f("2020-11-02", "2021-10-31", 6736e6, k[0], k[1], "10-K"),
+        ],
+        "NetIncomeLossAvailableToCommonStockholdersBasic": [
+            _f("2020-11-02", "2021-08-01", 4523e6, q[0], q[1]),
+            _f("2020-11-02", "2021-10-31", 6437e6, k[0], k[1], "10-K"),
+        ],
+        "WeightedAverageNumberOfDilutedSharesOutstanding": [
+            _f("2020-11-02", "2021-08-01", 429e6, q[0], q[1]),
+            _f("2020-11-02", "2021-10-31", 429e6, k[0], k[1], "10-K"),
+        ],
+    }
+    _, b = _builder(tmp_path, facts, {"WeightedAverageNumberOfDilutedSharesOutstanding": "shares"})
+    qs = FY21.quarters()
+    q4, prev = qs[3], qs[2].end
+    filed = {
+        m: b.quarter_value(FILED_METRICS[m], FY21, q4, prev, None)
+        for m in ("net_income", "eps_diluted", "diluted_shares")
+    }
+    assert filed["net_income"].value == 1989e6
+    assert filed["eps_diluted"].value is None
+    b._eps_to_common(filed, FY21, q4, prev, None)
+    eps = filed["eps_diluted"]
+    assert eps.status == "derived"
+    assert abs(eps.value * 10 - 1914 / 429) < 1e-9  # $4.46 before the 10-for-1 split
+    assert "NetIncomeLossAvailableToCommonStockholdersBasic" in eps.formula
+
+
+def test_q4_fy2022_diluted_shares_not_derived_across_bases(tmp_path):
+    """The nine months FY2022 (435M) count the preferred as converted, the year (423M)
+    does not: no Q4 is derived from the pair (company.yaml fact_exclusions)."""
+    facts = {
+        "WeightedAverageNumberOfDilutedSharesOutstanding": [
+            _f("2021-11-01", "2022-07-31", 435e6, "0001730168-22-000094", "2022-09-08"),
+            _f("2021-11-01", "2022-10-30", 423e6, "0001730168-22-000118", "2022-12-16", "10-K"),
+        ]
+    }
+    _, b = _builder(tmp_path, facts, {"WeightedAverageNumberOfDilutedSharesOutstanding": "shares"})
+    qs, _ = _quarters(b, "diluted_shares", FY22)
+    assert qs[3].value is None

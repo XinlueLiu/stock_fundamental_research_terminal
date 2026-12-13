@@ -274,3 +274,47 @@ def test_tax_tieout_skips_the_rate_stated_before_the_revision(tmp_path):
     company = load_company(DIR)
     assert tax_rate_tieout(conn, "AXON", None, company.config.fact_exclusions) == []
     assert [r.status for r in tax_rate_tieout(conn, "AXON")] == ["fail"]
+
+
+def test_q4_revenue_on_the_first_filed_year(tmp_path):
+    """FY2021 and FY2022 revenue were re-filed in the Q3 2024 10-Q with no quarter or nine
+    months re-filed; the year stays as first filed, so Q4 = year - nine months on one basis
+    (decision 206). Values as in SEC companyfacts, $ thousands."""
+    rev = "RevenueFromContractWithCustomerExcludingAssessedTax"
+    k21, k22 = "0001558370-22-002006", "0001558370-23-002413"
+    q21, q22, r = "0001558370-21-016019", "0001069183-22-000055", "0001069183-24-000061"
+    rs = [
+        ("2021-01-01", "2021-09-30", 645_803, q21, "2021-11-05", "10-Q"),
+        ("2021-01-01", "2021-12-31", 863_381, k21, "2022-02-25", "10-K"),
+        ("2021-01-01", "2021-12-31", 865_638, r, "2024-11-08", "10-Q"),
+        ("2022-01-01", "2022-09-30", 853_793, q22, "2022-11-08", "10-Q"),
+        ("2022-01-01", "2022-12-31", 1_189_935, k22, "2023-02-28", "10-K"),
+        ("2022-01-01", "2022-12-31", 1_187_143, r, "2024-11-08", "10-Q"),
+    ]
+    conn = connect(tmp_path / "t.db")
+    store_facts(
+        conn,
+        "AXON",
+        payload(
+            {
+                rev: [
+                    {"start": s, "end": e, "val": v * 1000, "accn": a, "filed": f, "form": fm}
+                    for s, e, v, a, f, fm in rs
+                ]
+            }
+        ),
+    )
+    company = load_company(DIR)
+    b = Builder(FactIndex(conn, "AXON", company.config.fact_exclusions), company)
+    mdef = FILED_METRICS["revenue"]
+    got = []
+    for y in (2021, 2022):
+        fy = FiscalYear(
+            y,
+            date(y, 1, 1),
+            date(y, 12, 31),
+            [date(y, 3, 31), date(y, 6, 30), date(y, 9, 30)],
+        )
+        qs = fy.quarters()
+        got.append(b.quarter_value(mdef, fy, qs[3], qs[2].end, None).value / 1000)
+    assert got == [217_578, 336_142]

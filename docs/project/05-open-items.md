@@ -71,11 +71,11 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) `terminal verify`
-  for SPGI, ROAD, AVGO, ISRG, WM, MLM, BRK-B, INTC, QCOM, CEG, AXON and CNSWF against their new
-  `crosscheck/qualtrim-2026-12-13.yaml` (revenue, net income, EPS, buybacks and dividends are
-  checked there for the first time; FCF and SBC were checked in the cloud against the Dec 12
-  run); a `differs` flag is new and needs a look, `definition` flags are known (DATA_NOTES);
+- **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) verify ran Dec 13
+  (0 fails); its 77 `differs` lines are sorted (DATA_NOTES "Verify on Lue's Mac", decisions
+  205-207): rerun `terminal run AVGO AXON` and verify for the 12, expecting no `differs`
+  line; AVGO 2022Q4 diluted EPS is blank by design; open choice for Lue: whether buybacks
+  should count shares withheld for employees' taxes, as Qualtrim does (AVGO, MLM);
   (2) unsettled small FCF differences: ISRG 2021Q4-2022Q1, BRK-B 2022Q4, INTC 2020Q4-2021Q4,
   ROAD SBC in three quarters; (3) terminal blanks seen beside Qualtrim, for the gap-report
   work: SPGI 2026Q3 and MLM 2024Q3 cash flow, CEG 2026Q3 and SBC, GFL quarters, TCEHY

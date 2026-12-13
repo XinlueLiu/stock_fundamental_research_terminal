@@ -26,8 +26,8 @@ series:
   eps_diluted:
     ours: quarters.eps_diluted
     scale: 0.01
-    note: '2024Q4 left out: Qualtrim shows -75 cents beside its own net income of +29.3M (the 10-K quarter is a profit), an error on Qualtrim''s side.'
-    values: {2020Q1: 11, 2020Q2: 3, 2020Q3: 30, 2020Q4: 34, 2021Q1: 15, 2021Q2: -10, 2021Q3: 18, 2021Q4: 15, 2022Q1: 11, 2022Q2: -18, 2022Q3: 23, 2022Q4: 25, 2023Q1: 4, 2023Q2: -11, 2023Q3: 41, 2023Q4: 59, 2024Q1: 19, 2024Q2: -2, 2024Q3: 59, 2025Q1: -6, 2025Q2: 8, 2025Q3: 79, 2025Q4: 101, 2026Q1: 31, 2026Q2: 16, 2026Q3: 106, 2026Q4: 100}
+    note: '2024Q4 left out: Qualtrim shows -75 cents beside its own net income of +29.3M (the 10-K quarter is a profit), an error on Qualtrim''s side. 2025Q4 left out: no diluted EPS is filed for this quarter, so the terminal divides net income by a share count estimated from the year and nine months (4 x FY - 3 x 9M); that estimate can miss by a few cents, most when the year mixes loss and profit quarters (decision 207).'
+    values: {2020Q1: 11, 2020Q2: 3, 2020Q3: 30, 2020Q4: 34, 2021Q1: 15, 2021Q2: -10, 2021Q3: 18, 2021Q4: 15, 2022Q1: 11, 2022Q2: -18, 2022Q3: 23, 2022Q4: 25, 2023Q1: 4, 2023Q2: -11, 2023Q3: 41, 2023Q4: 59, 2024Q1: 19, 2024Q2: -2, 2024Q3: 59, 2025Q1: -6, 2025Q2: 8, 2025Q3: 79, 2026Q1: 31, 2026Q2: 16, 2026Q3: 106, 2026Q4: 100}
   fcf:
     ours: quarters.fcf
     scale: 1e+06

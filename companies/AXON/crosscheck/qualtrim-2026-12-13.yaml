@@ -17,15 +17,18 @@ series:
   revenue:
     ours: quarters.revenue
     scale: 1e+06
-    values: {2019Q4: 172, 2020Q1: 147, 2020Q2: 141, 2020Q3: 166, 2020Q4: 226, 2021Q1: 195, 2021Q2: 219, 2021Q3: 232, 2021Q4: 218, 2022Q1: 256, 2022Q2: 286, 2022Q3: 312, 2022Q4: 336, 2023Q1: 343, 2023Q2: 375, 2023Q3: 413, 2023Q4: 430, 2024Q1: 460, 2024Q2: 503, 2024Q3: 544, 2024Q4: 575, 2025Q1: 604, 2025Q2: 669, 2025Q3: 711, 2025Q4: 797, 2026Q1: 807, 2026Q2: 904, 2026Q3: 909}
+    values: {2019Q4: 172, 2020Q1: 147, 2020Q2: 141, 2020Q3: 166, 2020Q4: 226, 2021Q1: 195, 2021Q2: 219, 2021Q3: 232, 2021Q4: 218, 2022Q1: 256, 2022Q2: 286, 2022Q3: 312, 2022Q4: 336, 2023Q1: 343, 2023Q3: 413, 2023Q4: 430, 2024Q1: 460, 2024Q2: 503, 2024Q3: 544, 2024Q4: 575, 2025Q1: 604, 2025Q2: 669, 2025Q3: 711, 2025Q4: 797, 2026Q1: 807, 2026Q2: 904, 2026Q3: 909}
+    note: '2023Q2 left out: Axon re-filed 2023''s quarters in its FY2024 10-K (374.6 first filed, 372.7 re-filed); the terminal shows the re-filed figure, Qualtrim the first-filed one. 2021Q4 and 2022Q4 now match: the terminal keeps FY2021 and FY2022 as first filed, since no quarter was re-filed with them (decision 206).'
   net_income:
     ours: quarters.net_income
     scale: 1e+06
-    values: {2019Q4: -12, 2020Q1: 4, 2020Q2: -31, 2020Q3: -1, 2020Q4: 26, 2021Q1: -48, 2021Q2: -47, 2021Q3: 49, 2021Q4: -14, 2022Q1: 55, 2022Q2: 51, 2022Q3: 12, 2022Q4: 29, 2023Q1: 45, 2023Q2: 12, 2023Q3: 61, 2023Q4: 57, 2024Q1: 133, 2024Q2: 41, 2024Q3: 67, 2024Q4: 135, 2025Q1: 88, 2025Q2: 36, 2025Q3: -2, 2025Q4: 3, 2026Q1: 169, 2026Q2: 29, 2026Q3: 57}
+    values: {2019Q4: -12, 2020Q1: 4, 2020Q2: -31, 2020Q3: -1, 2020Q4: 26, 2021Q1: -48, 2021Q2: -47, 2021Q3: 49, 2021Q4: -14, 2022Q1: 55, 2022Q2: 51, 2022Q3: 12, 2022Q4: 29, 2023Q2: 12, 2023Q3: 61, 2023Q4: 57, 2024Q1: 133, 2024Q2: 41, 2024Q3: 67, 2024Q4: 135, 2025Q1: 88, 2025Q2: 36, 2025Q3: -2, 2025Q4: 3, 2026Q1: 169, 2026Q2: 29, 2026Q3: 57}
+    note: '2023Q1 left out: re-filed in the FY2024 10-K (45.9); Qualtrim shows the first-filed 45.'
   eps_diluted:
     ours: quarters.eps_diluted
     scale: 0.01
-    values: {2019Q4: -21, 2020Q1: 7, 2020Q2: -51, 2020Q3: -1, 2020Q4: 40, 2021Q1: -75, 2021Q2: -72, 2021Q3: 67, 2021Q4: -19, 2022Q1: 76, 2022Q2: 71, 2022Q3: 17, 2022Q4: 40, 2023Q1: 61, 2023Q2: 16, 2023Q3: 78, 2023Q4: 75, 2024Q1: 173, 2024Q2: 53, 2024Q3: 86, 2024Q4: 167, 2025Q1: 108, 2025Q2: 44, 2025Q3: -3, 2025Q4: 3, 2026Q1: 205, 2026Q2: 36, 2026Q3: 68}
+    values: {2019Q4: -21, 2020Q1: 7, 2020Q2: -51, 2020Q3: -1, 2021Q1: -75, 2021Q2: -72, 2021Q3: 67, 2021Q4: -19, 2022Q1: 76, 2022Q2: 71, 2022Q3: 17, 2022Q4: 40, 2023Q4: 75, 2024Q1: 173, 2024Q2: 53, 2024Q3: 86, 2025Q1: 108, 2025Q2: 44, 2025Q3: -3, 2025Q4: 3, 2026Q1: 205, 2026Q2: 36, 2026Q3: 68}
+    note: 'Left out: 2023Q1 to 2023Q3, re-filed in the FY2024 10-K (the terminal shows the re-filed EPS); 2020Q4 and 2024Q4: no diluted EPS is filed for this quarter, so the terminal divides net income by a share count estimated from the year and nine months (4 x FY - 3 x 9M); that estimate can miss by a few cents, most when the year mixes loss and profit quarters (decision 207).'
   fcf:
     ours: quarters.fcf
     scale: 1e+06

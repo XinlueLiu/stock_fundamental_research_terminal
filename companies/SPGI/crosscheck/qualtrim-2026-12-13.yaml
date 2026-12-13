@@ -37,7 +37,8 @@ series:
   buybacks:
     ours: quarters.buybacks
     scale: 1e+06
-    values: {2019Q4: 96, 2020Q1: 1153, 2020Q2: 0, 2020Q3: 11, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 0, 2021Q4: 0, 2022Q1: 7003, 2022Q2: 1500, 2022Q3: 2500, 2022Q4: 1001, 2023Q1: 500, 2023Q2: 1001, 2023Q3: 500, 2023Q4: 1300, 2024Q1: 500, 2024Q2: 0, 2024Q3: 1501, 2024Q4: 1364, 2025Q1: 650, 2025Q2: 651, 2025Q3: 1301, 2025Q4: 5001, 2026Q1: 1000, 2026Q2: 500, 2026Q3: 2600}
+    values: {2019Q4: 96, 2020Q1: 1153, 2020Q2: 0, 2020Q3: 11, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 0, 2021Q4: 0, 2022Q1: 7003, 2022Q2: 1500, 2022Q3: 2500, 2022Q4: 1001, 2023Q1: 500, 2023Q2: 1001, 2023Q3: 500, 2023Q4: 1300, 2024Q1: 500, 2024Q2: 0, 2024Q3: 1501, 2025Q1: 650, 2025Q2: 651, 2026Q1: 1000, 2026Q2: 500, 2026Q3: 2600}
+    note: 'Left out against the filings (SEC companyfacts, read Dec 13): 2025Q3 (Qualtrim 1,301 is the six months'' cash; nine months 2,501 less six months 1,301 = 1,200) and 2025Q4 (5,001 is the year; year 5,001 less nine months 2,501 = 2,500); 2024Q4 (1,364 against year 3,301 less nine months 2,001 = 1,300; the 64 is not traced).'
   dividends:
     ours: quarters.dividends
     scale: 1e+06

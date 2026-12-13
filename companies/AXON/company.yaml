@@ -53,6 +53,108 @@ fact_exclusions:
       count was re-filed on that basis, so FY2021 stays as first filed, on its quarters'
       basis (decision 151's mechanism): -$60,018K / 66,191K diluted shares = -$0.907.
     decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: RevenueFromContractWithCustomerExcludingAssessedTax
+    start: 2021-01-01
+    end: 2021-12-31
+    value: 865638000
+    first_filed: true              # keeps 863,381K, as first filed in 0001558370-22-002006 (10-K FY2021)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)"]
+    reason: &axon_years >-
+      The Q3 2024 10-Q (note 1) and the FY2024 10-K re-file FY2021 and FY2022 with
+      corrected errors, but no 2021 or 2022 quarter or nine-month figure was re-filed. With
+      the re-filed year, Q4 = re-filed year - first-filed nine months mixes the two:
+      revenue Q4 2021 came out $219.8M and Q4 2022 $333.4M against $217.6M and $336.1M on
+      one basis. The year stays as first filed, on its quarters' basis (decision 151's
+      mechanism; decision 206).
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: RevenueFromContractWithCustomerExcludingAssessedTax
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 1187143000
+    first_filed: true              # keeps 1,189,935K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: OperatingIncomeLoss
+    start: 2021-01-01
+    end: 2021-12-31
+    value: -163149000
+    first_filed: true              # keeps -168,123K, as first filed in 0001558370-22-002006 (10-K FY2021)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: OperatingIncomeLoss
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 92973000
+    first_filed: true              # keeps 93,253K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: NetIncomeLoss
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 146930000
+    first_filed: true              # keeps 147,139K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest
+    start: 2021-01-01
+    end: 2021-12-31
+    value: -136401000
+    first_filed: true              # keeps -141,375K, as first filed in 0001558370-22-002006 (10-K FY2021)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 196238000
+    first_filed: true              # keeps 196,518K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: IncomeTaxExpenseBenefit
+    start: 2021-01-01
+    end: 2021-12-31
+    value: -80062000
+    first_filed: true              # keeps -81,357K, as first filed in 0001558370-22-002006 (10-K FY2021)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: IncomeTaxExpenseBenefit
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 49308000
+    first_filed: true              # keeps 49,379K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2021-01-01
+    end: 2021-12-31
+    value: 319916000
+    first_filed: true              # keeps 322,471K, as first filed in 0001558370-22-002006 (10-K FY2021)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 461030000
+    first_filed: true              # keeps 461,297K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-24-000061 (10-Q Q3 2024)", "0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
+  - concept: DepreciationDepletionAndAmortization
+    start: 2022-01-01
+    end: 2022-12-31
+    value: 23116000
+    first_filed: true              # keeps 24,381K, as first filed in 0001558370-23-002413 (10-K FY2022)
+    accessions: ["0001069183-25-000019 (10-K FY2024)"]
+    reason: *axon_years
+    decided: "Claude, 2026-12-13 (Qualtrim review: revenue 2021Q4 and 2022Q4)"
   - concept: EffectiveIncomeTaxRateContinuingOperations
     start: 2023-01-01
     end: 2023-03-31

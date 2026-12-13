@@ -30,8 +30,8 @@ series:
   eps_diluted:
     ours: quarters.eps_diluted
     scale: 0.01
-    note: 'Left out: 2025Q1 (Qualtrim 544 cents beside its own net income of 136M on 21.19M shares, $6.42; the release says $6.41) and 2026Q1 (see revenue).'
-    values: {2019Q4: 434, 2020Q1: 392, 2020Q2: 392, 2020Q3: 576, 2020Q4: 698, 2021Q1: -42, 2021Q2: 415, 2021Q3: 505, 2021Q4: 585, 2022Q1: 462, 2022Q2: 595, 2022Q3: 642, 2022Q4: 718, 2023Q1: 444, 2023Q2: 492, 2023Q3: 825, 2023Q4: 921, 2024Q1: 489, 2024Q2: 835, 2024Q3: 774, 2024Q4: 1345, 2025Q2: 264, 2025Q3: 989, 2025Q4: 527, 2026Q2: 1293, 2026Q3: 1001}
+    note: 'Left out: 2025Q1 (Qualtrim 544 cents beside its own net income of 136M on 21.19M shares, $6.42; the release says $6.41) and 2026Q1 (see revenue). Also left out: 2024Q1 and 2025Q2, where the terminal shows the EPS Constellation''s reports print (495 and 266 cents) and Qualtrim''s (489, 264) is its own division; 2025Q4: no diluted EPS is filed for this quarter, so the terminal divides net income by a share count estimated from the year and nine months (4 x FY - 3 x 9M); that estimate can miss by a few cents, most when the year mixes loss and profit quarters (decision 207).'
+    values: {2019Q4: 434, 2020Q1: 392, 2020Q2: 392, 2020Q3: 576, 2020Q4: 698, 2021Q1: -42, 2021Q2: 415, 2021Q3: 505, 2021Q4: 585, 2022Q1: 462, 2022Q2: 595, 2022Q3: 642, 2022Q4: 718, 2023Q1: 444, 2023Q2: 492, 2023Q3: 825, 2023Q4: 921, 2024Q2: 835, 2024Q3: 774, 2024Q4: 1345, 2025Q3: 989, 2026Q2: 1293, 2026Q3: 1001}
   fcf:
     ours: quarters.fcf
     scale: 1e+06
@@ -40,4 +40,5 @@ series:
   dividends:
     ours: quarters.dividends
     scale: 1e+06
-    values: {2019Q4: 21, 2020Q1: 20, 2020Q2: 21, 2020Q3: 22, 2020Q4: 22, 2021Q1: 21, 2021Q2: 21, 2021Q3: 22, 2021Q4: 21, 2022Q1: 28, 2022Q2: 21, 2022Q3: 21, 2022Q4: 21, 2023Q1: 21, 2023Q2: 21, 2023Q3: 22, 2023Q4: 22, 2024Q1: 21, 2024Q2: 21, 2024Q3: 22, 2024Q4: 20, 2025Q1: 21, 2025Q2: 21, 2025Q3: 22, 2025Q4: 21, 2026Q1: 21, 2026Q2: 20, 2026Q3: 21}
+    values: {2019Q4: 21, 2020Q1: 20, 2020Q2: 21, 2020Q3: 22, 2020Q4: 22, 2021Q1: 21, 2021Q2: 21, 2021Q3: 22, 2021Q4: 21, 2022Q1: 28, 2022Q2: 21, 2022Q3: 21, 2022Q4: 21, 2023Q1: 21, 2023Q2: 21, 2023Q3: 22, 2023Q4: 22, 2024Q1: 21, 2024Q2: 21, 2025Q1: 21, 2025Q2: 21, 2025Q4: 21, 2026Q1: 21, 2026Q3: 21}
+    note: 'Left out: 2024Q3, 2024Q4, 2025Q3, 2026Q2. Each is 1 off either way: the dividend is $1.00 a share on 21.19M shares, about 21.2 a quarter, and the two sides round the quarter''s cash differently.'

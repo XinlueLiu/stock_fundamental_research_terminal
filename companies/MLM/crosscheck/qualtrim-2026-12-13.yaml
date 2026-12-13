@@ -16,7 +16,8 @@ series:
   revenue:
     ours: quarters.revenue
     scale: 1e+06
-    values: {2019Q4: 1100, 2020Q1: 958, 2020Q2: 1271, 2020Q3: 1321, 2020Q4: 1180, 2021Q1: 982, 2021Q2: 1378, 2021Q3: 1557, 2021Q4: 1496, 2022Q1: 1231, 2022Q2: 1642, 2022Q3: 1812, 2022Q4: 1477, 2023Q1: 1354, 2023Q2: 1821, 2023Q3: 1994, 2023Q4: 1608, 2024Q1: 1251, 2024Q2: 1764, 2024Q3: 1889, 2024Q4: 1631, 2025Q1: 1353, 2025Q2: 1811, 2025Q3: 1846, 2025Q4: 1533, 2026Q1: 1362, 2026Q2: 1947, 2026Q3: 2369}
+    values: {2019Q4: 1100, 2020Q1: 958, 2020Q2: 1271, 2020Q3: 1321, 2020Q4: 1180, 2021Q1: 982, 2021Q2: 1378, 2021Q3: 1557, 2021Q4: 1496, 2022Q1: 1231, 2022Q2: 1642, 2022Q3: 1812, 2022Q4: 1477, 2023Q1: 1354, 2023Q2: 1821, 2023Q3: 1994, 2023Q4: 1608, 2024Q1: 1251, 2024Q2: 1764, 2025Q3: 1846, 2025Q4: 1533, 2026Q1: 1362, 2026Q2: 1947, 2026Q3: 2369}
+    note: 'Left out: 2024Q3 to 2025Q2. Martin Marietta re-filed those quarters without the Texas cement and ready mixed concrete it exchanged with Quikrete (discontinued operations from Q3 2025, see DATA_NOTES); the terminal shows the re-filed figures (2024Q3 1,642), Qualtrim the first-filed ones (1,889).'
   net_income:
     ours: quarters.net_income
     scale: 1e+06
@@ -37,6 +38,7 @@ series:
     ours: quarters.buybacks
     scale: 1e+06
     values: {2019Q4: 44, 2020Q1: 63, 2020Q2: 0, 2020Q3: 0, 2020Q4: 2, 2021Q1: 16, 2021Q2: 1, 2021Q3: 0, 2021Q4: 3, 2022Q1: 74, 2022Q2: 1, 2022Q3: 101, 2022Q4: 3, 2023Q1: 92, 2023Q2: 76, 2023Q3: 1, 2023Q4: 3, 2024Q1: 177, 2024Q2: 300, 2024Q3: 0, 2024Q4: 0, 2025Q1: 450, 2025Q2: 8, 2025Q3: 8, 2025Q4: 2, 2026Q1: 200, 2026Q2: 0, 2026Q3: 0}
+    definition: 'Ours: the cash-flow line for repurchases of common stock (PaymentsForRepurchaseOfCommonStock). Qualtrim adds the shares withheld for employees'' taxes on vesting: 2022 Q1 50 + 24 = 74, Q3 100 + 1 = 101 (SEC companyfacts, read Dec 13). Small quarters with ours at 0 are withholding alone.'
   dividends:
     ours: quarters.dividends
     scale: 1e+06

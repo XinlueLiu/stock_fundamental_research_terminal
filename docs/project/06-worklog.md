@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-13: the Qualtrim `differs` flags sorted and fixed (`v0.6`, cloud)
+
+- Asked (Lue, Dec 13, by running verify for the 12 and printing the `differs` lines): sort
+  each into terminal bug, Qualtrim error or definition, fix the terminal's at the source.
+- Done: checked the lines against SEC companyfacts (Lue's Chrome). Fixes: a quarter with
+  no filed EPS divides net income to common where it is tagged (build.py
+  `_eps_to_common`, decision 205); AVGO's nine-month FY2022 diluted shares left out (two
+  dilution bases); AXON's re-filed FY2021 and FY2022 kept as first filed for seven lines
+  (decision 206). Crosscheck files: definitions for AVGO buybacks and dividends and MLM
+  buybacks; Qualtrim slips, re-filed quarters and estimated Q4 EPS left out with notes
+  (decision 207). Findings: DATA_NOTES "Verify on Lue's Mac (Dec 13)". Tests for both fixes.
+- Checked: 609 tests pass, ruff clean.
+- Left (05): `terminal run AVGO AXON` and verify for the 12 on the Mac; the differs grep
+  should print nothing; AVGO 2022Q4 EPS is now a blank on the dashboard.
+
 ## 2026-12-13: Qualtrim review of every company (`v0.6`, cloud)
 
 - Asked (Lue, Dec 13): review each company against its Qualtrim company page for data
