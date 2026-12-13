@@ -1,0 +1,39 @@
+# Cross-check values read from Qualtrim Insights for BRK-B (Berkshire Hathaway).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, 2019Q4 to 2026Q3,
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify BRK-B`.
+#
+# EPS is per class B share (Berkshire's "per average equivalent Class B share"), the
+# terminal's basis. Not stored: SBC (Berkshire reports none; Qualtrim shows 0 with one
+# 1,392 in 2023Q3) and dividends (none paid).
+#
+# Dec 12 run: FCF matches 27 of 28 quarters (definition on the series).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/BRK-B
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2019Q4: 96678, 2020Q1: 61265, 2020Q2: 56840, 2020Q3: 63024, 2020Q4: 64381, 2021Q1: 64599, 2021Q2: 69114, 2021Q3: 70583, 2021Q4: 71798, 2022Q1: 70843, 2022Q2: 76201, 2022Q3: 76904, 2022Q4: 78072, 2023Q1: 85393, 2023Q2: 92503, 2023Q3: 93210, 2023Q4: 93376, 2024Q1: 89869, 2024Q2: 93653, 2024Q3: 92995, 2024Q4: 94916, 2025Q1: 89725, 2025Q2: 92515, 2025Q3: 94972, 2025Q4: 94232, 2026Q1: 93675, 2026Q2: 101808, 2026Q3: 105647}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2019Q4: 29159, 2020Q1: -49746, 2020Q2: 26295, 2020Q3: 30137, 2020Q4: 35835, 2021Q1: 11711, 2021Q2: 28094, 2021Q3: 10344, 2021Q4: 39646, 2022Q1: 5580, 2022Q2: -43621, 2022Q3: -2798, 2022Q4: 18164, 2023Q1: 35504, 2023Q2: 35912, 2023Q3: -12767, 2023Q4: 37574, 2024Q1: 12702, 2024Q2: 30348, 2024Q3: 26251, 2024Q4: 19694, 2025Q1: 4603, 2025Q2: 12370, 2025Q3: 30796, 2025Q4: 19199, 2026Q1: 10106, 2026Q2: 25667, 2026Q3: 22112}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    values: {2019Q4: 1194, 2020Q1: -2044, 2020Q2: 1088, 2020Q3: 1266, 2020Q4: 1534, 2021Q1: 509, 2021Q2: 1233, 2021Q3: 459, 2021Q4: 1779, 2022Q1: 252, 2022Q2: -1977, 2022Q3: -127, 2022Q4: 824, 2023Q1: 1625, 2023Q2: 1652, 2023Q3: -588, 2023Q4: 1736, 2024Q1: 588, 2024Q2: 1408, 2024Q3: 1218, 2024Q4: 913, 2025Q1: 213, 2025Q2: 573, 2025Q3: 1428, 2025Q4: 890, 2026Q1: 468, 2026Q2: 1191, 2026Q3: 1033}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    definition: '2022Q4: Qualtrim 5,644 vs the terminal''s 5,754 ($M); not settled. Every other quarter matches.'
+    values: {2019Q4: 7237, 2020Q1: 3830, 2020Q2: 7449, 2020Q3: 8432, 2020Q4: 7050, 2021Q1: 6787, 2021Q2: 7109, 2021Q3: 8486, 2021Q4: 3763, 2022Q1: 3739, 2022Q2: 4789, 2022Q3: 7588, 2022Q4: 5644, 2023Q1: 4980, 2023Q2: 7749, 2023Q3: 8366, 2023Q4: 8692, 2024Q1: 6173, 2024Q2: 9067, 2024Q3: -2898, 2024Q4: -726, 2025Q1: 6622, 2025Q2: 5227, 2025Q3: 8203, 2025Q4: 4990, 2026Q1: 5452, 2026Q2: 5570, 2026Q3: 6755}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2019Q4: 2043, 2020Q1: 1741, 2020Q2: 4998, 2020Q3: 8973, 2020Q4: 8994, 2021Q1: 6580, 2021Q2: 5980, 2021Q3: 7632, 2021Q4: 6869, 2022Q1: 3180, 2022Q2: 1011, 2022Q3: 1055, 2022Q4: 2608, 2023Q1: 4450, 2023Q2: 1400, 2023Q3: 1128, 2023Q4: 2193, 2024Q1: 2562, 2024Q2: 356, 2024Q3: 0, 2024Q4: 2918, 2025Q1: 0, 2025Q2: 0, 2025Q3: 0, 2025Q4: 0, 2026Q1: 235, 2026Q2: 4209, 2026Q3: 9313}

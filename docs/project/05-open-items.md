@@ -63,6 +63,17 @@ Lue reopens them:
 
 ## B. Next work, not started
 
+- **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) `terminal verify`
+  for SPGI, ROAD, AVGO, ISRG, WM, MLM, BRK-B, INTC, QCOM, CEG, AXON and CNSWF against their new
+  `crosscheck/qualtrim-2026-12-13.yaml` (revenue, net income, EPS, buybacks and dividends are
+  checked there for the first time; FCF and SBC were checked in the cloud against the Dec 12
+  run); a `differs` flag is new and needs a look, `definition` flags are known (DATA_NOTES);
+  (2) unsettled small FCF differences: ISRG 2021Q4-2022Q1, BRK-B 2022Q4, INTC 2020Q4-2021Q4,
+  ROAD SBC in three quarters; (3) terminal blanks seen beside Qualtrim, for the gap-report
+  work: SPGI 2026Q3 and MLM 2024Q3 cash flow, CEG 2026Q3 and SBC, GFL quarters, TCEHY
+  operating cash flow; (4) no reading file for ASML, GFL, TCEHY or SAFRY (Qualtrim's native
+  series carry conversion artifacts; DATA_NOTES has the comparison).
+
 - **CNSWF, waiting on Lue and the Mac (Dec 12)**: (1) done Dec 12: six Operations charts
   built in `companies/CNSWF/kpis.yaml` with Lue's OK (tests/test_cnswf_charts.py); no
   tripwire lines, since the research gives no thresholds for these measures; (2) no scenarios.yaml: the Constellation research so far is the
@@ -71,7 +82,7 @@ Lue reopens them:
   membership-liability revaluation and the Q3 2025 US$260M Asseco charge come out (the
   releases state no tax on either; adjustments.yaml); (4) run on the Mac Dec 12 (107 pass,
   4 fail, 10 flag; Tiingo has CNSWF in US$): the four EPS fails were net income rounding,
-  fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings need Lue's Chrome (no crosscheck file yet); (6) thesis,
+  fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`; FCF differs by definition, DATA_NOTES); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
 - **TCEHY, on Lue's Mac (Dec 12)**: (1) run `terminal run / check TCEHY` (FX from FRED
@@ -83,8 +94,7 @@ Lue reopens them:
   a payout); (5) 2023 has no balance-sheet figures (the 2024 releases restate only the
   income statement); (6) the HK$ per US$ rate (7.78) is the report's [cf]: check against the
   day's rate; (7) check the Dec 11 price against Tiingo's TCEHY close; (8) Operations charts
-  built Dec 12 on Lue's OK (five, kpis.yaml; decision 163): check them on the Mac; (9) no Qualtrim crosscheck yet (needs Lue's
-  Chrome); (10) T1, T2, T6, T7 are comments only (no series for them yet); (11) Mac run Dec 12: 9 FCF
+  built Dec 12 on Lue's OK (five, kpis.yaml; decision 163): check them on the Mac; (9) Qualtrim read Dec 13 in RMB: no reading file, as for TSM (DATA_NOTES); (10) T1, T2, T6, T7 are comments only (no series for them yet); (11) Mac run Dec 12: 9 FCF
   fails fixed by decision 162 (rerun); two `quarter_sum` flags for 2023 stay: 2023 quarterly
   capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
 
@@ -394,7 +404,7 @@ Lue reopens them:
 - **AVGO** (added Dec 12, cloud, from Lue's Dec 11 Phases 1-4 + 3.5 write-up):
   - Mac run Dec 12: 511 pass, 27 fail, 42 flag. All 27 traced to the filings and fixed in the
     cloud (decisions 150, 151; DATA_NOTES AVGO); re-run `terminal run AVGO && terminal check
-    AVGO` to confirm 0 fails, then `onboard`, `survey`, `verify` (no crosscheck file yet). The
+    AVGO` to confirm 0 fails, then `onboard`, `survey`, `verify` (crosscheck file `qualtrim-2026-12-13.yaml`). The
     42 flags are not read yet.
   - Owner EPS: compare 2026FY owner_eps_full with the scenarios base $10.75 [derived] and put
     the engine's figure in. The write-up's $10.30 (non-GAAP EPS less after-tax SBC) is a
@@ -411,15 +421,15 @@ Lue reopens them:
     Member`, then `terminal textscan AVGO` for the AI revenue sentence on every release from
     Q1 FY2025. Segment series may start in FY2019.
   - FY2026 10-K (due about late Dec 2026): recheck FY2026 segment figures and the Q4 tax items.
-  - Not done: thesis tripwires (in comments only); Qualtrim readings; Lue's position and
+  - Not done: thesis tripwires (in comments only); Lue's position and
     sizing stay out of the public repository.
 - **ROAD** (added Dec 12, cloud, from Lue's Nov 7 Phases 1-4 + 3.5 write-up; Lue's Dec 12
   Mac run: 416 pass, 4 fail, 52 flag; the fails fixed by decisions 119, 138, 139):
   - Re-run on the Mac: `terminal run ROAD` (refills the release exhibits), then
     `terminal textscan ROAD 'Project backlog'`; expect far more than the 9 documents of Dec 12. Check that
     the tax-rate fails are gone and whether Jul-Sep 2023 pretax is blank (decision 138).
-  - Run on Lue's Mac: `terminal run ROAD`, `onboard`, `check`, `verify` (no crosscheck file
-    yet, so verify has nothing to compare). Early quarters: FY2018 Q1-Q2 come only from the
+  - Run on Lue's Mac: `terminal run ROAD`, `onboard`, `check`, `verify` (crosscheck file
+    `qualtrim-2026-12-13.yaml`, Dec 13). Early quarters: FY2018 Q1-Q2 come only from the
     FY2019 10-Q comparatives; if the onboarding report shows gaps, move history_start to 2019.
   - Owner EPS: the terminal's owner_eps_full is the write-up's measure (GAAP + after-tax
     amortization + after-tax Lone Star financing fees). Amortization is tagged for fiscal
@@ -441,7 +451,7 @@ Lue reopens them:
   - Entry $76.14 is the Dec 11 close from the company's investor site (QuoteMedia); check
     against Tiingo after `terminal run ROAD`.
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
-    Qualtrim readings; Lue's position and sizing stay out of the public repository.
+    Lue's position and sizing stay out of the public repository.
 - **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up):
   - Lue's Mac runs Dec 12: 399 pass, 44 fail, 271 flag; after decision 168, 437 pass, 14
     fail, 263 flag. The 14 fails are covered by decisions 169 (two-class EPS 2016-2020), 180
@@ -449,7 +459,7 @@ Lue reopens them:
     mis-tag exclusion. Decision 181 passes restatements that are only a coarser printing.
     Rerun `terminal run MLM && terminal check MLM` and read what flags are left (quarter_sum
     40, restatement up to 222, treasury_staleness 1).
-  - `onboard` and `verify` (no crosscheck file yet). Read in the onboarding report what each metric used; NetIncomeLoss includes
+  - `onboard` and `verify` (crosscheck file `qualtrim-2026-12-13.yaml`). Read in the onboarding report what each metric used; NetIncomeLoss includes
     discontinued operations, which adjustments.yaml takes out.
   - Restatement: annual_from 2024, not 2023 (decision 134); add the bridge (divested revenue
     for FY2024 from the 2025 10-K discontinued operations note) so `restatement_bridge` runs.
@@ -473,13 +483,13 @@ Lue reopens them:
     (manual_kpis.yaml). Cash gross profit per ton is printed only from Q3 2026.
   - Entry $561.00 is the Dec 11 close from a delayed quote page; check against Tiingo. Not
     rechecked: 71.118M shares at Oct 30, the $3.36 dividend, the ~27x 10-year median P/E.
-  - Not done: thesis tripwires (listed in thesis.yaml); Qualtrim readings; Lue's position and
+  - Not done: thesis tripwires (listed in thesis.yaml); Lue's position and
     sizing stay out of the public repository.
 - **ISRG** (added Dec 12, cloud, from Lue's Nov 20 Phases 1-4 + 3.5 write-up; Mac runs Dec 12:
   596 pass, 15 fail, then after decisions 152-153 550 pass, 2 fail (verify_filing cost of
   revenue 2017Q3 and its summary), fixed by decision 182, not yet rerun):
   - Rerun on Lue's Mac: `terminal run ISRG && terminal check ISRG && terminal verify ISRG`
-    (no crosscheck file yet). History starts in 2017 (decision 153).
+    (crosscheck file `qualtrim-2026-12-13.yaml`). History starts in 2017 (decision 153).
   - `terminal survey ISRG --match InstrumentsandAccessories` to confirm which revenue
     concept carries the I&A / systems / services split and from which quarter (the members
     are in the 2020 schema, not the 2017 one: expect 2018 onward).
@@ -504,7 +514,7 @@ Lue reopens them:
     should state the quarter before the year; check that the first match is the quarter.
   - Entry $395.64 is the Dec 10 close from Intuitive's investor site (LSEG); check against
     Tiingo after `terminal run ISRG`.
-  - Not done: Qualtrim readings; Lue's position and sizing stay out of the public repository.
+  - Not done: Lue's position and sizing stay out of the public repository.
 - **SAFRY** (added Dec 12, cloud, from Lue's Nov 9 Safran Phases 1-4 report; nothing run
   yet; decisions 120, 121):
   1. **Half-year support (engine).** Safran reports full statements twice a year and
@@ -535,7 +545,7 @@ Lue reopens them:
      operating income against S3's 60% line; capex as % of revenue against S8's 7%;
      adjusted vs IFRS net income (the hedge swings); share count and buybacks; LEAP
      deliveries. All from the releases (manual_kpis.yaml, `stated`).
-  8. **Qualtrim**: not read (Chrome not connected in this session).
+  8. **Qualtrim**: read Dec 13 (half years, native EUR); no reading file, as for TSM (DATA_NOTES).
 - **WM** (added Dec 12, cloud, from Lue's Nov 13 Phases 1-4 + 3.5 report, session two;
   nothing run yet):
   - Run on Lue's Mac: `add / run / onboard / check / verify WM`. Owner EPS should equal WM's
@@ -562,12 +572,12 @@ Lue reopens them:
   - When the FY2026 10-K is filed (Feb 2027): take out the three `first_filed` D&A entries in
     company.yaml and leave out the 2025 Q2 and Q3 three-month D&A values instead (the
     company.yaml comment says how), so 2025 carries accretion like 2026.
-  - No Qualtrim crosscheck file yet (needs Lue's Chrome).
+  - Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`); four Qualtrim SBC quarters left out (DATA_NOTES).
 - **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; first Mac run Dec 12:
   613 pass, 11 fail, 88 flag; the 11 fixed at the source, decisions 154-155; second run
   625 pass, 2 fail: verify on the Q2 2019 cost-of-revenue quarter, fixed in decision 184):
   - Re-run on Lue's Mac: `terminal run SPGI`, `check SPGI`; expected 0 fails (2022Q1 share
-    count now a flag). Then `onboard`, `verify` (no crosscheck file yet), `survey SPGI
+    count now a flag). Then `onboard`, `verify` (crosscheck file `qualtrim-2026-12-13.yaml`), `survey SPGI
     --match Revenue` to confirm the members. The 88 flags are not reviewed yet.
     Expected: TTM and growth blank for 2026Q3 (Mobility restatement; restated Q1-Q2 2026 are
     not filed), filled again with the FY2026 10-K. 2025Q4 segment operating profit is the
@@ -586,7 +596,7 @@ Lue reopens them:
     after `terminal run SPGI`.
   - Not done: thesis tripwires (Ratings non-transaction two quarters down reads the Operations
     chart; fee cuts, Capital IQ proceeds and leverage are events or release figures);
-    Qualtrim readings; Market Intelligence and Energy charts (recast and renamed, see
+    Market Intelligence and Energy charts (recast and renamed, see
     DATA_NOTES); Lue's position and sizing stay out of the public repository.
 - **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up;
   filings read from Lue's Mac dump in companies/BRK-B/sources, decisions 158-159, 178-179):
@@ -652,8 +662,8 @@ Lue reopens them:
      sizing stay out of the public repository.
 - **INTC** (added Dec 12, cloud, from Lue's Nov 24 Phases 1-4 + 3.5 report; nothing run yet;
   decision 126):
-  1. **Run on Lue's Mac**: `terminal run INTC`, `onboard`, `check`, `verify` (no crosscheck
-     file yet). `terminal survey INTC --match Client` and `--match Foundry` to confirm the
+  1. **Run on Lue's Mac**: `terminal run INTC`, `onboard`, `check`, `verify` (crosscheck
+     file `qualtrim-2026-12-13.yaml`). `terminal survey INTC --match Client` and `--match Foundry` to confirm the
      segment members from 2024 and the CCG to CCPG rename (kpis.yaml aliases them).
      Check tagged intangible_amortization against the releases' line (DATA_NOTES).
   2. **Owner EPS check**: FY2026 owner EPS should come out near $1.06 after the Q4 release
@@ -678,13 +688,12 @@ Lue reopens them:
   4a. **Mac run Dec 12** (542 pass, 4 fail, 41 flag): the D&A/EBITDA 2016FY quarter_sum
      fails and the 2026Q3 eps_rebuild and owner_eps_rebuild fails are fixed at the source
      (decisions 156-157); rerun `terminal run INTC && terminal check INTC` to confirm.
-  5. **Not done**: Qualtrim readings; Lue's position and sizing stay out of the public
+  5. **Not done**: Lue's position and sizing stay out of the public
      repository.
 - **CEG** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written before the
   Q3 print; decision 146; first Mac run Dec 12: 155 pass, 7 fail, 3 flag, the fails fixed
   by decisions 172-173):
-  1. **Re-run on Lue's Mac**: `terminal run CEG`, `check`, `onboard`, `verify` (no
-     crosscheck file yet). `terminal survey CEG --match Constellation` to confirm the
+  1. **Re-run on Lue's Mac**: `terminal run CEG`, `check`, `onboard`, `verify` (crosscheck file `qualtrim-2026-12-13.yaml`). `terminal survey CEG --match Constellation` to confirm the
      segment axis, the line item (revenue net of purchased power and fuel) and the members
      before 2026. Read the 3 flags in the report (not in the pasted output).
      The first run built 14 quarters, to 2026Q2: the Q3 2026 10-Q (0001868275-26-000119,
@@ -712,7 +721,7 @@ Lue reopens them:
        $225.93 is inside the Start band (<= ~$238).
   4. **Price**: $225.93 is the Dec 11 close from a GuruFocus article; check against Tiingo
      after `terminal run CEG`.
-  5. **Not done**: Qualtrim readings; text patterns for the release (generation and capacity
+  5. **Not done**: text patterns for the release (generation and capacity
      factor are typed from the tables); thesis tripwires T1-T10 (in Lue's earlier phase
      documents). Lue's position and sizing stay out of the public repository.
 - **QCOM** (added Dec 12, cloud, from Lue's Nov 4 Phases 1-4 fresh pass, written after the
@@ -743,7 +752,7 @@ Lue reopens them:
        as tripwires after the February print.
   4. **Price**: $155.65 is the Dec 11 close from MarketBeat and StatMuse; check against
      Tiingo after `terminal run QCOM`. The write-up used $173.19 (Nov 4).
-  5. **Not done**: Qualtrim readings; text patterns for the releases. Lue's position and
+  5. **Not done**: text patterns for the releases. Lue's position and
      sizing stay out of the public repository.
 - **AXON** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 + 3.5 full redo; decisions
   148-149; first Mac run Dec 12: 13 fails, fixed in decisions 176-177, rerun to confirm):
@@ -772,7 +781,7 @@ Lue reopens them:
   4. **Price**: $394.08 is the Dec 11 close from investing.com and finzdata; check against
      Tiingo after `terminal run AXON`. The write-up used $297.21 (Nov 9).
   5. **Not done**: ARR, net revenue retention and future contracted bookings before 2024
-     (manual_kpis.yaml starts 2024Q1); Qualtrim readings; text patterns. Lue's position and
+     (manual_kpis.yaml starts 2024Q1); text patterns. Lue's position and
      sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
   and META notes; TSM none by design). Open from the comparison: GOOGL buybacks 2025Q2 and

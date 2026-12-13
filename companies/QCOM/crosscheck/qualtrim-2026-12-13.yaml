@@ -1,0 +1,46 @@
+# Cross-check values read from Qualtrim Insights for QCOM (Qualcomm).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, fiscal 2020Q1 (Dec 2019) to fiscal 2026Q4 (Sep 2026),
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify QCOM`.
+#
+# Fiscal labels: 52/53-week years ending the last Sunday of September, so Qualtrim's Dec
+# quarter is our fiscal Q1 of the next year (Dec 29, 2019 = 2020Q1).
+#
+# Dec 12 run: FCF matches every quarter; SBC matches except 2026Q4 (note).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/QCOM
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2020Q1: 5077, 2020Q2: 5216, 2020Q3: 4893, 2020Q4: 8346, 2021Q1: 8235, 2021Q2: 7935, 2021Q3: 8060, 2021Q4: 9336, 2022Q1: 10705, 2022Q2: 11164, 2022Q3: 10936, 2022Q4: 11395, 2023Q1: 9463, 2023Q2: 9275, 2023Q3: 8451, 2023Q4: 8631, 2024Q1: 9935, 2024Q2: 9389, 2024Q3: 9393, 2024Q4: 10244, 2025Q1: 11669, 2025Q2: 10979, 2025Q3: 10365, 2025Q4: 11271, 2026Q1: 12252, 2026Q2: 10599, 2026Q3: 9947, 2026Q4: 10322}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2020Q1: 925, 2020Q2: 468, 2020Q3: 845, 2020Q4: 2960, 2021Q1: 2455, 2021Q2: 1762, 2021Q3: 2027, 2021Q4: 2798, 2022Q1: 3399, 2022Q2: 2934, 2022Q3: 3730, 2022Q4: 2873, 2023Q1: 2235, 2023Q2: 1704, 2023Q3: 1803, 2023Q4: 1490, 2024Q1: 2767, 2024Q2: 2326, 2024Q3: 2129, 2024Q4: 2920, 2025Q1: 3180, 2025Q2: 2812, 2025Q3: 2666, 2025Q4: -3117, 2026Q1: 3004, 2026Q2: 7370, 2026Q3: 2002, 2026Q4: 1251}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    values: {2020Q1: 80, 2020Q2: 41, 2020Q3: 74, 2020Q4: 258, 2021Q1: 212, 2021Q2: 153, 2021Q3: 177, 2021Q4: 245, 2022Q1: 298, 2022Q2: 257, 2022Q3: 329, 2022Q4: 253, 2023Q1: 198, 2023Q2: 152, 2023Q3: 160, 2023Q4: 132, 2024Q1: 246, 2024Q2: 206, 2024Q3: 188, 2024Q4: 258, 2025Q1: 283, 2025Q2: 252, 2025Q3: 243, 2025Q4: -277, 2026Q1: 278, 2026Q2: 688, 2026Q3: 187, 2026Q4: 117}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    values: {2020Q1: 822, 2020Q2: 738, 2020Q3: 1454, 2020Q4: 1393, 2021Q1: 2706, 2021Q2: 2428, 2021Q3: 2867, 2021Q4: 647, 2022Q1: 1474, 2022Q2: 2207, 2022Q3: 2341, 2022Q4: 812, 2023Q1: 2697, 2023Q2: 1004, 2023Q3: 2351, 2023Q4: 3797, 2024Q1: 2735, 2024Q2: 3370, 2024Q3: 2665, 2024Q4: 2391, 2025Q1: 4310, 2025Q2: 2340, 2025Q3: 2581, 2025Q4: 3589, 2026Q1: 4416, 2026Q2: 1916, 2026Q3: 495, 2026Q4: 1824}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    note: '2026Q4 left out: Qualtrim shows -15 where Qualcomm''s fiscal 2026 10-K adds back 873 for the quarter (FY less nine months); an error on Qualtrim''s side.'
+    values: {2020Q1: 294, 2020Q2: 309, 2020Q3: 296, 2020Q4: 313, 2021Q1: 392, 2021Q2: 422, 2021Q3: 424, 2021Q4: 425, 2022Q1: 496, 2022Q2: 498, 2022Q3: 516, 2022Q4: 521, 2023Q1: 634, 2023Q2: 628, 2023Q3: 614, 2023Q4: 608, 2024Q1: 602, 2024Q2: 705, 2024Q3: 644, 2024Q4: 697, 2025Q1: 759, 2025Q2: 702, 2025Q3: 659, 2025Q4: 663, 2026Q1: 888, 2026Q2: 861, 2026Q3: 830}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2020Q1: 762, 2020Q2: 1578, 2020Q3: 110, 2020Q4: 0, 2021Q1: 444, 2021Q2: 1521, 2021Q3: 630, 2021Q4: 771, 2022Q1: 1178, 2022Q2: 951, 2022Q3: 500, 2022Q4: 500, 2023Q1: 1270, 2023Q2: 903, 2023Q3: 400, 2023Q4: 400, 2024Q1: 784, 2024Q2: 731, 2024Q3: 1303, 2024Q4: 1303, 2025Q1: 1750, 2025Q2: 1748, 2025Q3: 2849, 2025Q4: 2444, 2026Q1: 2650, 2026Q2: 2792, 2026Q3: 1364, 2026Q4: 1011}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e+06
+    values: {2020Q1: 710, 2020Q2: 705, 2020Q3: 733, 2020Q4: 734, 2021Q1: 739, 2021Q2: 734, 2021Q3: 767, 2021Q4: 768, 2022Q1: 765, 2022Q2: 764, 2022Q3: 842, 2022Q4: 841, 2023Q1: 842, 2023Q2: 834, 2023Q3: 893, 2023Q4: 893, 2024Q1: 895, 2024Q2: 895, 2024Q3: 949, 2024Q4: 948, 2025Q1: 942, 2025Q2: 938, 2025Q3: 968, 2025Q4: 957, 2026Q1: 949, 2026Q2: 946, 2026Q3: 973, 2026Q4: 986}

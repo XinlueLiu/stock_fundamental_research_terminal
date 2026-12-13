@@ -1,0 +1,46 @@
+# Cross-check values read from Qualtrim Insights for INTC (Intel).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, 2019Q4 to 2026Q3,
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify INTC`.
+#
+# Fiscal labels: 52/53-week years ending the last Saturday of December; Qualtrim dates some
+# quarters a few days into the next month (Apr 3, 2021 = 2021Q1).
+#
+# Dec 12 run: SBC matches every quarter; FCF matches except 2020Q4-2021Q4 (definition).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/INTC
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2019Q4: 20209, 2020Q1: 19828, 2020Q2: 19728, 2020Q3: 18333, 2020Q4: 19978, 2021Q1: 19673, 2021Q2: 19631, 2021Q3: 19192, 2021Q4: 20528, 2022Q1: 18353, 2022Q2: 15321, 2022Q3: 15338, 2022Q4: 14042, 2023Q1: 11715, 2023Q2: 12949, 2023Q3: 14158, 2023Q4: 15406, 2024Q1: 12724, 2024Q2: 12833, 2024Q3: 13284, 2024Q4: 14260, 2025Q1: 12667, 2025Q2: 12859, 2025Q3: 13653, 2025Q4: 13674, 2026Q1: 13577, 2026Q2: 16128, 2026Q3: 16513}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2019Q4: 6905, 2020Q1: 5661, 2020Q2: 5105, 2020Q3: 4276, 2020Q4: 5857, 2021Q1: 3361, 2021Q2: 5061, 2021Q3: 6823, 2021Q4: 4623, 2022Q1: 8113, 2022Q2: -454, 2022Q3: 1019, 2022Q4: -664, 2023Q1: -2758, 2023Q2: 1481, 2023Q3: 297, 2023Q4: 2669, 2024Q1: -381, 2024Q2: -1610, 2024Q3: -16639, 2024Q4: -126, 2025Q1: -821, 2025Q2: -2918, 2025Q3: 4063, 2025Q4: -591, 2026Q1: -3728, 2026Q2: -11033, 2026Q3: 3320}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    values: {2019Q4: 158, 2020Q1: 131, 2020Q2: 119, 2020Q3: 102, 2020Q4: 142, 2021Q1: 82, 2021Q2: 124, 2021Q3: 167, 2021Q4: 113, 2022Q1: 198, 2022Q2: -11, 2022Q3: 25, 2022Q4: -16, 2023Q1: -66, 2023Q2: 35, 2023Q3: 7, 2023Q4: 63, 2024Q1: -9, 2024Q2: -38, 2024Q3: -388, 2024Q4: -3, 2025Q1: -19, 2025Q2: -67, 2025Q3: 90, 2025Q4: -12, 2026Q1: -73, 2026Q2: -216, 2026Q3: 60}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    definition: '2020Q4-2021Q4 differ (Qualtrim vs terminal, $M: 5,829 vs 6,503; 1,160 vs 1,376; 4,878 vs 5,199; 5,459 vs 5,899; -1,357 vs -1,751). These are the quarters with Intel''s capex for the NAND business it was selling; the likely cause is how that capex is split between quarters. Not settled.'
+    values: {2019Q4: 5222, 2020Q1: 2890, 2020Q2: 7749, 2020Q3: 4463, 2020Q4: 5829, 2021Q1: 1160, 2021Q2: 4878, 2021Q3: 5459, 2021Q4: -1357, 2022Q1: 1287, 2022Q2: -6446, 2022Q3: -6269, 2022Q4: 2004, 2023Q1: -9198, 2023Q2: -3080, 2023Q3: 71, 2023Q4: -2072, 2024Q1: -7193, 2024Q2: -3390, 2024Q3: -2404, 2024Q4: -2669, 2025Q1: -4370, 2025Q2: -1500, 2025Q3: 121, 2025Q4: 800, 2026Q1: -2540, 2026Q2: 4450, 2026Q3: 1058}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    values: {2019Q4: 415, 2020Q1: 449, 2020Q2: 492, 2020Q3: 452, 2020Q4: 461, 2021Q1: 425, 2021Q2: 619, 2021Q3: 543, 2021Q4: 449, 2022Q1: 707, 2022Q2: 892, 2022Q3: 793, 2022Q4: 736, 2023Q1: 739, 2023Q2: 922, 2023Q3: 772, 2023Q4: 796, 2024Q1: 1179, 2024Q2: 780, 2024Q3: 800, 2024Q4: 651, 2025Q1: 684, 2025Q2: 664, 2025Q3: 548, 2025Q4: 538, 2026Q1: 621, 2026Q2: 686, 2026Q3: 587}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2019Q4: 3476, 2020Q1: 4229, 2020Q2: 0, 2020Q3: 10000, 2020Q4: 0, 2021Q1: 2301, 2021Q2: 114, 2021Q3: 0, 2021Q4: 0, 2022Q1: 0, 2022Q2: 0, 2022Q3: 0, 2022Q4: 0, 2023Q1: 0, 2023Q2: 0, 2023Q3: 0, 2023Q4: 534, 2024Q1: 0, 2024Q2: 0, 2024Q3: 0, 2024Q4: 0, 2025Q1: 0, 2025Q2: 181, 2025Q3: 0, 2025Q4: 0, 2026Q1: 0, 2026Q2: 0, 2026Q3: 0}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e+06
+    values: {2019Q4: 1362, 2020Q1: 1408, 2020Q2: 1403, 2020Q3: 1404, 2020Q4: 1353, 2021Q1: 1411, 2021Q2: 1410, 2021Q3: 1410, 2021Q4: 1413, 2022Q1: 1487, 2022Q2: 1499, 2022Q3: 1502, 2022Q4: 1509, 2023Q1: 1512, 2023Q2: 524, 2023Q3: 525, 2023Q4: 527, 2024Q1: 529, 2024Q2: 534, 2024Q3: 536, 2024Q4: 0, 2025Q1: 0, 2025Q2: 0, 2025Q3: 0, 2025Q4: 0, 2026Q1: 0, 2026Q2: 0, 2026Q3: 0}

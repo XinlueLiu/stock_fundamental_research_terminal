@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-13: Qualtrim review of every company (`v0.6`, cloud)
+
+- Asked (Lue, Dec 13): review each company against its Qualtrim company page for data
+  accuracy and for blanks.
+- Done: read Qualtrim (in Lue's Chrome, the page's own chart data) for the 17 companies with
+  no reading file; reading files for SPGI, ROAD, AVGO, ISRG, WM, MLM, BRK-B, INTC, QCOM, CEG,
+  AXON and CNSWF (`crosscheck/qualtrim-2026-12-13.yaml`); FCF and SBC checked against Lue's
+  Dec 12 run, the foreign filers in their own currency against `filed_quarters.yaml`.
+  Findings, Qualtrim slips left out of the files and the conversion artifacts that keep
+  ASML, GFL, TCEHY and SAFRY without a file: DATA_NOTES "Qualtrim cross-check, Dec 12
+  additions". The first 13 companies stand as checked Dec 12; BAM and BN are other work.
+- Checked: verify's comparison run on Lue's Dec 12 cash flow figures for the 12 files (FCF
+  and SBC: matches or stated definitions only); 604 tests pass, ruff clean.
+- Left (05): `terminal verify` on the Mac for the 12, which checks revenue, net income, EPS,
+  buybacks and dividends for the first time.
+
 ## 2026-12-13: gap report for blank spots (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): BAM shows no metrics and empty Operations and Valuation tabs, SAFRY

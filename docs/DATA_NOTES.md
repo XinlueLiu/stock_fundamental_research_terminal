@@ -476,6 +476,48 @@ keeps a company's first-filed numbers in most places but not all; the difference
 - Cash. Qualtrim's cash includes investment securities for V (not stored).
 - TSM: no reading file, Qualtrim translates all history at one rate (above).
 
+
+## Qualtrim cross-check, Dec 12 additions (2026-12-13)
+
+Read in Lue's Chrome from the chart data Qualtrim's company page loads (quarters from the Dec
+2019 quarter, fiscal labels per company.yaml). US$ filers were checked here against Lue's
+Dec 12 Mac run (FCF and SBC; revenue, net income, EPS, buybacks and dividends are left to
+`terminal verify`); foreign filers against the typed `filed_quarters.yaml`, in their own
+currency (Qualtrim's `meta.original` series). Reading files: SPGI, ROAD, AVGO, ISRG, WM,
+MLM, BRK-B, INTC, QCOM, CEG, AXON, CNSWF (`crosscheck/qualtrim-2026-12-13.yaml`).
+
+- Match: AVGO, AXON and QCOM FCF and SBC every quarter (QCOM bar one Qualtrim slip); SPGI,
+  WM, MLM FCF every quarter the terminal has; CEG FCF 2023Q1-2026Q2.
+- Qualtrim slips, left out of the files: ROAD EPS 2024Q4 (-75 cents beside +$29.3M net
+  income); WM SBC 2025Q2-Q4 and 2026Q2 (-100, 0, 0, -52); QCOM SBC 2026Q4 (-15); SPGI SBC
+  2026Q2-Q3 (0, a blank); CNSWF EPS 2025Q1 (544 cents; its own net income gives $6.42);
+  BRK-B SBC 2023Q3 (1,392; Berkshire reports none).
+- Unsettled small differences, stored as definitions: ISRG FCF 2021Q4-2022Q1 ($13.8M and
+  $1.4M), BRK-B FCF 2022Q4 ($110M), ROAD SBC 2024Q4, 2025Q3-Q4 (under $1.1M), INTC FCF
+  2020Q4-2021Q4 (the quarters of capex for the NAND business Intel was selling).
+- Conversion artifacts: Qualtrim's native series are not always the filed figures. Each of
+  these quarters is off by one factor on every line, which points to a currency conversion
+  on Qualtrim's side, not a different filing: TCEHY revenue and profit 2025Q3 (0.52% low),
+  2025Q4 (1.4%) and 2026Q1 (0.6%); CNSWF 2026Q1 (1.4%, though Constellation reports in US$);
+  SAFRY H1 2026 (revenue, profit, dividends and buybacks all 2.0% high) and H2 2025 (revenue
+  and profit 0.75% low).
+  With TSM's flat-rate history, this is why ASML, GFL, TCEHY and SAFRY have no reading file.
+- ASML (native EUR, 2023Q1-2026Q3): revenue, net income, EPS, dividends and buybacks match
+  every quarter; FCF is EUR7-25M apart in nine quarters (cause not settled); SBC: Qualtrim
+  shows 35 vs 49 in 2025Q2 and 0 (a blank) in 2026Q2-Q3.
+- TCEHY: SBC differs in six quarters (2023Q1 Qualtrim 7,313 vs 5,844): the terminal types the
+  operating-profit row of Tencent's non-IFRS reconciliation; Qualtrim's line is likely
+  wider. Qualtrim's 2026Q3 FCF of RMB-67.9B follows the capex jump in the release.
+- CNSWF: revenue and net income match (2024Q1-2026Q2); Qualtrim's FCF is $12-103M below
+  operating cash flow less capex in most quarters (likely lease or interest payments too).
+- SAFRY: Qualtrim has half years; FY2024 and H1 2025 match the typed figures (FCF there
+  is operating cash flow less PP&E only in H1 2025, so Qualtrim mixes definitions).
+- GFL: the terminal has no quarters (40-F years only), so nothing quarterly to compare.
+- Qualtrim KPI charts with no terminal chart: SPGI ratings billed issuance and ETF assets;
+  ASML sales by technology and by region (kpis.yaml lists them as not built); INTC Foundry
+  external vs total revenue. ROAD, WM, MLM, QCOM, CEG, AXON, GFL, TCEHY, CNSWF and SAFRY
+  have no KPI charts on Qualtrim.
+
 ## SAFRY (2026-12-12)
 
 - Typed from Safran's consolidated (IFRS) statements, not its adjusted figures. The two

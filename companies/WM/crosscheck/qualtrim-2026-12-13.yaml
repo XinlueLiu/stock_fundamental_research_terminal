@@ -1,0 +1,44 @@
+# Cross-check values read from Qualtrim Insights for WM (WM (Waste Management)).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, 2019Q4 to 2026Q3,
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify WM`.
+#
+# Dec 12 run: FCF matches every quarter; SBC matches except four quarters Qualtrim shows as
+# zero or negative (note on the series).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/WM
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2019Q4: 3846, 2020Q1: 3729, 2020Q2: 3561, 2020Q3: 3861, 2020Q4: 4067, 2021Q1: 4112, 2021Q2: 4476, 2021Q3: 4665, 2021Q4: 4678, 2022Q1: 4661, 2022Q2: 5027, 2022Q3: 5075, 2022Q4: 4935, 2023Q1: 4892, 2023Q2: 5119, 2023Q3: 5198, 2023Q4: 5217, 2024Q1: 5159, 2024Q2: 5402, 2024Q3: 5609, 2024Q4: 5893, 2025Q1: 6018, 2025Q2: 6430, 2025Q3: 6443, 2025Q4: 6313, 2026Q1: 6227, 2026Q2: 6684, 2026Q3: 6846}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2019Q4: 447, 2020Q1: 361, 2020Q2: 307, 2020Q3: 390, 2020Q4: 438, 2021Q1: 421, 2021Q2: 351, 2021Q3: 538, 2021Q4: 506, 2022Q1: 513, 2022Q2: 587, 2022Q3: 639, 2022Q4: 499, 2023Q1: 533, 2023Q2: 615, 2023Q3: 663, 2023Q4: 493, 2024Q1: 708, 2024Q2: 680, 2024Q3: 760, 2024Q4: 598, 2025Q1: 637, 2025Q2: 726, 2025Q3: 603, 2025Q4: 742, 2026Q1: 723, 2026Q2: 785, 2026Q3: 820}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    values: {2019Q4: 105, 2020Q1: 85, 2020Q2: 72, 2020Q3: 92, 2020Q4: 103, 2021Q1: 99, 2021Q2: 83, 2021Q3: 128, 2021Q4: 120, 2022Q1: 123, 2022Q2: 141, 2022Q3: 154, 2022Q4: 121, 2023Q1: 130, 2023Q2: 151, 2023Q3: 163, 2023Q4: 122, 2024Q1: 175, 2024Q2: 169, 2024Q3: 188, 2024Q4: 148, 2025Q1: 158, 2025Q2: 180, 2025Q3: 149, 2025Q4: 183, 2026Q1: 179, 2026Q2: 195, 2026Q3: 205}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    values: {2019Q4: 736, 2020Q1: 306, 2020Q2: 420, 2020Q3: 686, 2020Q4: 359, 2021Q1: 850, 2021Q2: 647, 2021Q3: 720, 2021Q4: 217, 2022Q1: 840, 2022Q2: 497, 2022Q3: 425, 2022Q4: 187, 2023Q1: 384, 2023Q2: 510, 2023Q3: 590, 2023Q4: 340, 2024Q1: 699, 2024Q2: 487, 2024Q3: 577, 2024Q4: 396, 2025Q1: 377, 2025Q2: 813, 2025Q3: 816, 2025Q4: 810, 2026Q1: 851, 2026Q2: 1096, 2026Q3: 983}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    note: 'Left out: Qualtrim shows -100 (2025Q2), 0 (2025Q3), 0 (2025Q4) and -52 (2026Q2), $M, where WM''s cash flow statement adds back $34-46M a quarter; an error on Qualtrim''s side.'
+    values: {2019Q4: 24, 2020Q1: 13, 2020Q2: 10, 2020Q3: 51, 2020Q4: 20, 2021Q1: 23, 2021Q2: 22, 2021Q3: 36, 2021Q4: 27, 2022Q1: 25, 2022Q2: 26, 2022Q3: 20, 2022Q4: 13, 2023Q1: 26, 2023Q2: 21, 2023Q3: 24, 2023Q4: 22, 2024Q1: 30, 2024Q2: 27, 2024Q3: 27, 2024Q4: 34, 2025Q1: 51, 2026Q1: 52, 2026Q3: 41}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2019Q4: 1, 2020Q1: 402, 2020Q2: 0, 2020Q3: 0, 2020Q4: 0, 2021Q1: 250, 2021Q2: 250, 2021Q3: 500, 2021Q4: 350, 2022Q1: 250, 2022Q2: 270, 2022Q3: 541, 2022Q4: 439, 2023Q1: 350, 2023Q2: 270, 2023Q3: 370, 2023Q4: 312, 2024Q1: 250, 2024Q2: 12, 2024Q3: 0, 2024Q4: 0, 2025Q1: 0, 2025Q2: 0, 2025Q3: 0, 2025Q4: 1, 2026Q1: 344, 2026Q2: 659, 2026Q3: 580}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e+06
+    values: {2019Q4: 218, 2020Q1: 236, 2020Q2: 230, 2020Q3: 230, 2020Q4: 231, 2021Q1: 247, 2021Q2: 242, 2021Q3: 241, 2021Q4: 240, 2022Q1: 275, 2022Q2: 269, 2022Q3: 267, 2022Q4: 266, 2023Q1: 289, 2023Q2: 283, 2023Q3: 283, 2023Q4: 281, 2024Q1: 307, 2024Q2: 301, 2024Q3: 301, 2024Q4: 301, 2025Q1: 336, 2025Q2: 333, 2025Q3: 332, 2025Q4: 333, 2026Q1: 385, 2026Q2: 379, 2026Q3: 377}

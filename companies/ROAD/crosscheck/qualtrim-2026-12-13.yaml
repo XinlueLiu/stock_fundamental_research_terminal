@@ -1,0 +1,43 @@
+# Cross-check values read from Qualtrim Insights for ROAD (Construction Partners).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, fiscal 2020Q1 (Dec 2019) to fiscal 2026Q4 (Sep 2026),
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify ROAD`.
+#
+# Fiscal labels: the year ends Sep 30, so Qualtrim's Dec quarter is our fiscal Q1 of the next
+# year (Dec 2019 = 2020Q1), Mar Q2, Jun Q3, Sep Q4. ROAD pays no dividend (not stored).
+#
+# Dec 12 run: FCF matches every quarter; SBC matches 25 of 28 (note on the series).
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/ROAD
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2020Q1: 175, 2020Q2: 169, 2020Q3: 217, 2020Q4: 225, 2021Q1: 191, 2021Q2: 179, 2021Q3: 262, 2021Q4: 279, 2022Q1: 285, 2022Q2: 243, 2022Q3: 380, 2022Q4: 393, 2023Q1: 342, 2023Q2: 325, 2023Q3: 422, 2023Q4: 475, 2024Q1: 397, 2024Q2: 371, 2024Q3: 518, 2024Q4: 538, 2025Q1: 562, 2025Q2: 572, 2025Q3: 779, 2025Q4: 900, 2026Q1: 809, 2026Q2: 769, 2026Q3: 999, 2026Q4: 1096}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2020Q1: 5, 2020Q2: 2, 2020Q3: 16, 2020Q4: 18, 2021Q1: 8, 2021Q2: -5, 2021Q3: 9, 2021Q4: 8, 2022Q1: 6, 2022Q2: -9, 2022Q3: 12, 2022Q4: 13, 2023Q1: 2, 2023Q2: -5, 2023Q3: 22, 2023Q4: 31, 2024Q1: 10, 2024Q2: -1, 2024Q3: 31, 2024Q4: 29, 2025Q1: -3, 2025Q2: 4, 2025Q3: 44, 2025Q4: 57, 2026Q1: 17, 2026Q2: 9, 2026Q3: 60, 2026Q4: 56}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    note: '2024Q4 left out: Qualtrim shows -75 cents beside its own net income of +29.3M (the 10-K quarter is a profit), an error on Qualtrim''s side.'
+    values: {2020Q1: 11, 2020Q2: 3, 2020Q3: 30, 2020Q4: 34, 2021Q1: 15, 2021Q2: -10, 2021Q3: 18, 2021Q4: 15, 2022Q1: 11, 2022Q2: -18, 2022Q3: 23, 2022Q4: 25, 2023Q1: 4, 2023Q2: -11, 2023Q3: 41, 2023Q4: 59, 2024Q1: 19, 2024Q2: -2, 2024Q3: 59, 2025Q1: -6, 2025Q2: 8, 2025Q3: 79, 2025Q4: 101, 2026Q1: 31, 2026Q2: 16, 2026Q3: 106, 2026Q4: 100}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    values: {2020Q1: -22, 2020Q2: 8, 2020Q3: 24, 2020Q4: 43, 2021Q1: -10, 2021Q2: -15, 2021Q3: -6, 2021Q4: 22, 2022Q1: -16, 2022Q2: -16, 2022Q3: -31, 2022Q4: 10, 2023Q1: -3, 2023Q2: -12, 2023Q3: 30, 2023Q4: 44, 2024Q1: 34, 2024Q2: -11, 2024Q3: 20, 2024Q4: 78, 2025Q1: 14, 2025Q2: 14, 2025Q3: 46, 2025Q4: 79, 2026Q1: 47, 2026Q2: 19, 2026Q3: 31, 2026Q4: 65}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    definition: Qualtrim's 2024Q4 (4.2 vs the terminal's 4.8), 2025Q3 (8.0 vs 9.1) and 2025Q4 (10.1 vs 10.6), $M, differ by under $1.1M; not settled which side is right.
+    values: {2020Q1: 0, 2020Q2: 0, 2020Q3: 0, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 1, 2021Q4: 1, 2022Q1: 2, 2022Q2: 2, 2022Q3: 2, 2022Q4: 3, 2023Q1: 2, 2023Q2: 3, 2023Q3: 3, 2023Q4: 3, 2024Q1: 3, 2024Q2: 3, 2024Q3: 4, 2024Q4: 4, 2025Q1: 14, 2025Q2: 4, 2025Q3: 8, 2025Q4: 10, 2026Q1: 15, 2026Q2: 8, 2026Q3: 9, 2026Q4: 7}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2020Q1: 0, 2020Q2: 0, 2020Q3: 0, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 0, 2021Q4: 0, 2022Q1: 0, 2022Q2: 0, 2022Q3: 0, 2022Q4: 0, 2023Q1: 0, 2023Q2: 0, 2023Q3: 0, 2023Q4: 0, 2024Q1: 1, 2024Q2: 0, 2024Q3: 5, 2024Q4: 5, 2025Q1: 12, 2025Q2: 8, 2025Q3: 1, 2025Q4: 3, 2026Q1: 22, 2026Q2: 4, 2026Q3: 4, 2026Q4: 4}

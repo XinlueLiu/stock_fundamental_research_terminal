@@ -1,0 +1,40 @@
+# Cross-check values read from Qualtrim Insights for AXON (Axon Enterprise).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, 2019Q4 to 2026Q3,
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify AXON`.
+#
+# Axon pays no dividend (not stored). FCF and SBC from 2021 are Qualtrim's unrounded figures.
+#
+# Dec 12 run: FCF and SBC match every quarter.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/AXON
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2019Q4: 172, 2020Q1: 147, 2020Q2: 141, 2020Q3: 166, 2020Q4: 226, 2021Q1: 195, 2021Q2: 219, 2021Q3: 232, 2021Q4: 218, 2022Q1: 256, 2022Q2: 286, 2022Q3: 312, 2022Q4: 336, 2023Q1: 343, 2023Q2: 375, 2023Q3: 413, 2023Q4: 430, 2024Q1: 460, 2024Q2: 503, 2024Q3: 544, 2024Q4: 575, 2025Q1: 604, 2025Q2: 669, 2025Q3: 711, 2025Q4: 797, 2026Q1: 807, 2026Q2: 904, 2026Q3: 909}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2019Q4: -12, 2020Q1: 4, 2020Q2: -31, 2020Q3: -1, 2020Q4: 26, 2021Q1: -48, 2021Q2: -47, 2021Q3: 49, 2021Q4: -14, 2022Q1: 55, 2022Q2: 51, 2022Q3: 12, 2022Q4: 29, 2023Q1: 45, 2023Q2: 12, 2023Q3: 61, 2023Q4: 57, 2024Q1: 133, 2024Q2: 41, 2024Q3: 67, 2024Q4: 135, 2025Q1: 88, 2025Q2: 36, 2025Q3: -2, 2025Q4: 3, 2026Q1: 169, 2026Q2: 29, 2026Q3: 57}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    values: {2019Q4: -21, 2020Q1: 7, 2020Q2: -51, 2020Q3: -1, 2020Q4: 40, 2021Q1: -75, 2021Q2: -72, 2021Q3: 67, 2021Q4: -19, 2022Q1: 76, 2022Q2: 71, 2022Q3: 17, 2022Q4: 40, 2023Q1: 61, 2023Q2: 16, 2023Q3: 78, 2023Q4: 75, 2024Q1: 173, 2024Q2: 53, 2024Q3: 86, 2024Q4: 167, 2025Q1: 108, 2025Q2: 44, 2025Q3: -3, 2025Q4: 3, 2026Q1: 205, 2026Q2: 36, 2026Q3: 68}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    values: {2019Q4: 42, 2020Q1: 11, 2020Q2: -26, 2020Q3: -47, 2020Q4: 28, 2021Q1: 50.418, 2021Q2: 20.564, 2021Q3: 3.979, 2021Q4: -0.69, 2022Q1: 26.829, 2022Q2: 6.627, 2022Q3: 26.53, 2022Q4: 119.422, 2023Q1: -64.961, 2023Q2: 29.457, 2023Q3: 48.526, 2023Q4: 115.971, 2024Q1: -32.132, 2024Q2: 71.445, 2024Q3: 64.849, 2024Q4: 225.365, 2025Q1: 0.932, 2025Q2: -114.657, 2025Q3: 33.379, 2025Q4: 155.427, 2026Q1: -54.642, 2026Q2: -0.972, 2026Q3: -18.901}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    values: {2019Q4: 48, 2020Q1: 20, 2020Q2: 34, 2020Q3: 26, 2020Q4: 53, 2021Q1: 89.61, 2021Q2: 137.549, 2021Q3: 35.062, 2021Q4: 41.11, 2022Q1: 25.088, 2022Q2: 21.162, 2022Q3: 28.204, 2022Q4: 31.722, 2023Q1: 34.35, 2023Q2: 31.891, 2023Q3: 29.987, 2023Q4: 35.13, 2024Q1: 75.115, 2024Q2: 74.821, 2024Q3: 101.78, 2024Q4: 130.888, 2025Q1: 140.239, 2025Q2: 139.244, 2025Q3: 146.152, 2025Q4: 208.596, 2026Q1: 134.701, 2026Q2: 143.996, 2026Q3: 156.365}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2019Q4: 0, 2020Q1: 0, 2020Q2: 0, 2020Q3: 0, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 0, 2021Q4: 0, 2022Q1: 0, 2022Q2: 0, 2022Q3: 0, 2022Q4: 0, 2023Q1: 0, 2023Q2: 0, 2023Q3: 0, 2023Q4: 0, 2024Q1: 0, 2024Q2: 0, 2024Q3: 0, 2024Q4: 0, 2025Q1: 0, 2025Q2: 0, 2025Q3: 0, 2025Q4: 0, 2026Q1: 0, 2026Q2: 130, 2026Q3: 27}

@@ -1,0 +1,43 @@
+# Cross-check values read from Qualtrim Insights for CNSWF (Constellation Software).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, 2019Q4 to 2026Q3,
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify CNSWF`.
+#
+# Constellation reports in US$ (Qualtrim's rate 1.0), so this is the one foreign filer with
+# a file. Not stored: SBC and buybacks (none). Diluted EPS is per common share.
+#
+# Checked against the typed quarters (filed_quarters.yaml, 2024Q1-2026Q3): revenue and net
+# income match except 2026Q1 (note), EPS matches except 2025Q1 and 2026Q1 (note), FCF differs
+# by definition.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/CNSWF
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    note: '2026Q1 left out: Qualtrim 3,137 vs the release''s 3,181, and its net income 362 vs 367; both are 1.4% low, the same factor on every line, which points to a currency conversion on Qualtrim''s side.'
+    values: {2019Q4: 956, 2020Q1: 953, 2020Q2: 922, 2020Q3: 1002, 2020Q4: 1091, 2021Q1: 1176, 2021Q2: 1249, 2021Q3: 1299, 2021Q4: 1382, 2022Q1: 1431, 2022Q2: 1618, 2022Q3: 1725, 2022Q4: 1848, 2023Q1: 1919, 2023Q2: 2039, 2023Q3: 2126, 2023Q4: 2323, 2024Q1: 2353, 2024Q2: 2468, 2024Q3: 2541, 2024Q4: 2703, 2025Q1: 2654, 2025Q2: 2844, 2025Q3: 2948, 2025Q4: 3177, 2026Q2: 3335, 2026Q3: 3512}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    note: 2026Q1 left out (see revenue).
+    values: {2019Q4: 92, 2020Q1: 83, 2020Q2: 83, 2020Q3: 122, 2020Q4: 148, 2021Q1: -9, 2021Q2: 88, 2021Q3: 107, 2021Q4: 124, 2022Q1: 98, 2022Q2: 126, 2022Q3: 136, 2022Q4: 152, 2023Q1: 94, 2023Q2: 103, 2023Q3: 227, 2023Q4: 141, 2024Q1: 105, 2024Q2: 177, 2024Q3: 164, 2024Q4: 285, 2025Q1: 136, 2025Q2: 56, 2025Q3: 210, 2025Q4: 110, 2026Q2: 274, 2026Q3: 212}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    note: 'Left out: 2025Q1 (Qualtrim 544 cents beside its own net income of 136M on 21.19M shares, $6.42; the release says $6.41) and 2026Q1 (see revenue).'
+    values: {2019Q4: 434, 2020Q1: 392, 2020Q2: 392, 2020Q3: 576, 2020Q4: 698, 2021Q1: -42, 2021Q2: 415, 2021Q3: 505, 2021Q4: 585, 2022Q1: 462, 2022Q2: 595, 2022Q3: 642, 2022Q4: 718, 2023Q1: 444, 2023Q2: 492, 2023Q3: 825, 2023Q4: 921, 2024Q1: 489, 2024Q2: 835, 2024Q3: 774, 2024Q4: 1345, 2025Q2: 264, 2025Q3: 989, 2025Q4: 527, 2026Q2: 1293, 2026Q3: 1001}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    definition: 'Qualtrim''s FCF is below cash from operations less capex by $12-103M in most quarters (2024Q1: 624 vs 727); it likely also takes off lease or interest payments, which Constellation shows under financing. Not settled.'
+    values: {2019Q4: 242, 2020Q1: 327, 2020Q2: 231, 2020Q3: 218, 2020Q4: 350, 2021Q1: 489, 2021Q2: 149, 2021Q3: 275, 2021Q4: 318, 2022Q1: 486, 2022Q2: 56, 2022Q3: 273, 2022Q4: 359, 2023Q1: 599, 2023Q2: 77, 2023Q3: 465, 2023Q4: 473, 2024Q1: 624, 2024Q2: 226, 2024Q3: 448, 2024Q4: 665, 2025Q1: 759, 2025Q2: 406, 2025Q3: 614, 2025Q4: 748, 2026Q1: 818, 2026Q2: 482, 2026Q3: 697}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e+06
+    values: {2019Q4: 21, 2020Q1: 20, 2020Q2: 21, 2020Q3: 22, 2020Q4: 22, 2021Q1: 21, 2021Q2: 21, 2021Q3: 22, 2021Q4: 21, 2022Q1: 28, 2022Q2: 21, 2022Q3: 21, 2022Q4: 21, 2023Q1: 21, 2023Q2: 21, 2023Q3: 22, 2023Q4: 22, 2024Q1: 21, 2024Q2: 21, 2024Q3: 22, 2024Q4: 20, 2025Q1: 21, 2025Q2: 21, 2025Q3: 22, 2025Q4: 21, 2026Q1: 21, 2026Q2: 20, 2026Q3: 21}

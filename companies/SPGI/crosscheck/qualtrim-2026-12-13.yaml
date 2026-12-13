@@ -1,0 +1,44 @@
+# Cross-check values read from Qualtrim Insights for SPGI (S&P Global).
+#
+# Read in the cloud session from the chart data the page itself loads, in Lue's own Chrome
+# session (read only), on Dec 13, 2026. A cross-check only: no number in the terminal is
+# taken from here. Values: Qualtrim's quarters, 2019Q4 to 2026Q3,
+# in $ millions (EPS in cents, scale 0.01, so display_decimals 0 checks it to the cent),
+# as the page rounds them. Checked here against Lue's Dec 12 Mac run (cash flow table: FCF and SBC);
+# revenue, net income, EPS, buybacks and dividends are checked by `terminal verify SPGI`.
+#
+# Dec 12 run: FCF matches 2019Q4-2026Q2; SBC matches to 2026Q1. The terminal's 2026Q3
+# cash flow lines are blank in that run, so 2026Q3 FCF is not compared yet.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/SPGI
+read_on: 2026-12-13
+display_decimals: 0
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e+06
+    values: {2019Q4: 1735, 2020Q1: 1786, 2020Q2: 1943, 2020Q3: 1846, 2020Q4: 1867, 2021Q1: 2016, 2021Q2: 2106, 2021Q3: 2087, 2021Q4: 2088, 2022Q1: 2389, 2022Q2: 2993, 2022Q3: 2861, 2022Q4: 2937, 2023Q1: 3160, 2023Q2: 3101, 2023Q3: 3084, 2023Q4: 3152, 2024Q1: 3491, 2024Q2: 3549, 2024Q3: 3575, 2024Q4: 3592, 2025Q1: 3777, 2025Q2: 3755, 2025Q3: 3888, 2025Q4: 3916, 2026Q1: 4171, 2026Q2: 4146, 2026Q3: 3678}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e+06
+    values: {2019Q4: 541, 2020Q1: 639, 2020Q2: 792, 2020Q3: 455, 2020Q4: 454, 2021Q1: 755, 2021Q2: 798, 2021Q3: 797, 2021Q4: 675, 2022Q1: 1235, 2022Q2: 972, 2022Q3: 608, 2022Q4: 433, 2023Q1: 795, 2023Q2: 511, 2023Q3: 742, 2023Q4: 579, 2024Q1: 991, 2024Q2: 1011, 2024Q3: 971, 2024Q4: 880, 2025Q1: 1090, 2025Q2: 1072, 2025Q3: 1176, 2025Q4: 1134, 2026Q1: 1395, 2026Q2: 1217, 2026Q3: 1240}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 0.01
+    values: {2019Q4: 220, 2020Q1: 262, 2020Q2: 328, 2020Q3: 188, 2020Q4: 188, 2021Q1: 312, 2021Q2: 330, 2021Q3: 330, 2021Q4: 279, 2022Q1: 447, 2022Q2: 286, 2022Q3: 184, 2022Q4: 133, 2023Q1: 247, 2023Q2: 160, 2023Q3: 233, 2023Q4: 183, 2024Q1: 316, 2024Q2: 323, 2024Q3: 312, 2024Q4: 285, 2025Q1: 354, 2025Q2: 350, 2025Q3: 386, 2025Q4: 375, 2026Q1: 469, 2026Q2: 412, 2026Q3: 425}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e+06
+    values: {2019Q4: 966, 2020Q1: 669, 2020Q2: 930, 2020Q3: 784, 2020Q4: 1108, 2021Q1: 750, 2021Q2: 916, 2021Q3: 959, 2021Q4: 938, 2022Q1: 206, 2022Q2: 430, 2022Q3: 793, 2022Q4: 1085, 2023Q1: 566, 2023Q2: 738, 2023Q3: 977, 2023Q4: 1286, 2024Q1: 924, 2024Q2: 1524, 2024Q3: 1410, 2024Q4: 1707, 2025Q1: 910, 2025Q2: 1384, 2025Q3: 1460, 2025Q4: 1702, 2026Q1: 1010, 2026Q2: 1401, 2026Q3: 1528}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e+06
+    note: Qualtrim shows 0 for 2026Q2 and 2026Q3 (a blank on its side; the terminal has 56 for 2026Q2), so those two quarters are left out.
+    values: {2019Q4: 25, 2020Q1: 11, 2020Q2: 11, 2020Q3: 38, 2020Q4: 30, 2021Q1: 19, 2021Q2: 31, 2021Q3: 40, 2021Q4: 32, 2022Q1: 94, 2022Q2: 49, 2022Q3: 17, 2022Q4: 54, 2023Q1: 46, 2023Q2: 51, 2023Q3: 46, 2023Q4: 28, 2024Q1: 33, 2024Q2: 49, 2024Q3: 95, 2024Q4: 70, 2025Q1: 47, 2025Q2: 45, 2025Q3: 75, 2025Q4: 69, 2026Q1: 39}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e+06
+    values: {2019Q4: 96, 2020Q1: 1153, 2020Q2: 0, 2020Q3: 11, 2020Q4: 0, 2021Q1: 0, 2021Q2: 0, 2021Q3: 0, 2021Q4: 0, 2022Q1: 7003, 2022Q2: 1500, 2022Q3: 2500, 2022Q4: 1001, 2023Q1: 500, 2023Q2: 1001, 2023Q3: 500, 2023Q4: 1300, 2024Q1: 500, 2024Q2: 0, 2024Q3: 1501, 2024Q4: 1364, 2025Q1: 650, 2025Q2: 651, 2025Q3: 1301, 2025Q4: 5001, 2026Q1: 1000, 2026Q2: 500, 2026Q3: 2600}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e+06
+    values: {2019Q4: 139, 2020Q1: 161, 2020Q2: 162, 2020Q3: 161, 2020Q4: 161, 2021Q1: 186, 2021Q2: 185, 2021Q3: 186, 2021Q4: 186, 2022Q1: 186, 2022Q2: 286, 2022Q3: 277, 2022Q4: 275, 2023Q1: 290, 2023Q2: 288, 2023Q3: 286, 2023Q4: 283, 2024Q1: 286, 2024Q2: 286, 2024Q3: 282, 2024Q4: 280, 2025Q1: 295, 2025Q2: 294, 2025Q3: 291, 2025Q4: 290, 2026Q1: 288, 2026Q2: 287, 2026Q3: 281}
