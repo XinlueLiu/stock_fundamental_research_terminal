@@ -1727,3 +1727,25 @@ Each entry: the decision, why, and what would change it.
     debt) count as blanks; optional ones (dividends, buybacks, cost lines) only with
     `--info`. It computes no number and changes nothing; output to
     `data/reports/gaps-latest.md` (one company: `gaps-<T>.md`).
+
+201. **A cover page that counts each share class apart adds the classes up** (Lue's gap
+    report run, Dec 13 2026: BAM, GOOGL, META and MA had no market cap, "no cover-page shares
+    in filing"). These companies tag `dei:EntityCommonStockSharesOutstanding` only by
+    `us-gaap:StatementClassOfStockAxis` member, with no total, and companyfacts carries no
+    dimensional facts. A concept_overrides entry `prefix:Concept[axis=*]` now loads, from the
+    archived XBRL instances, the sum over that axis's members per filing and period (each
+    member counted once; facts on any other axis, or on more than one, left out), stored
+    under the entry as written so the cover-page match by accession (`Builder._cover`) reads
+    it like any filed count. Exact-member entries still load beside it. It fits only where
+    the classes share one economic unit: BAM (class B 21,280 shares beside 1.598B class A),
+    Alphabet (A, B and C), Meta and Mastercard (B converts one to one); a company whose
+    classes convert at other rates keeps `market_cap_shares: diluted` (Visa, decision 117).
+    BAM also reads class A diluted EPS and diluted shares, as Visa does (Q3 2026: 1,612.7M x
+    $1.64 = $2,645M, net income to the common stockholders).
+
+202. **The gap report lists single missing quarters** (Qualtrim review, Dec 13 2026: SPGI
+    2026Q3 and MLM 2024Q3 cash flow, CEG 2026Q3, all blank where Qualtrim has a value, none
+    in the report). Counting filled points hid one empty quarter in a long series. For core
+    Financials metrics, every empty quarterly point after the series' first value is now a
+    "partial" gap naming its periods (six listed, then a count) with the null reasons; the
+    empty start of the history is not one.

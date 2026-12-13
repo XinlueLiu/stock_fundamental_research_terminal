@@ -92,6 +92,29 @@ def test_financials_blank_partial_and_optional():
     assert gaps[("sbc", "blank")].detail == "empty: ttm"
 
 
+def test_financials_lists_single_missing_quarters():
+    """A core series mostly filled but missing one quarter inside its history and the latest
+    one (SPGI 2026Q3, MLM 2024Q3 cash flow): the holes are listed by period (decision 202);
+    the empty start of the history is not a hole."""
+
+    def row(p, v, null=None):
+        return {"p": p, "end": p, "v": v, "k": None, "null": null, "held": None}
+
+    q = [row("2023Q4", None, "before history")] + [row(f"2024Q{i}", 1.0) for i in (1, 2)]
+    q += [row("2024Q3", None, "YTD pair incomplete"), row("2024Q4", 1.0)]
+    q += [row(f"2025Q{i}", 1.0) for i in (1, 2, 3, 4)] + [row("2026Q1", None, "not filed")]
+    d = {"series": {"fcf": {f"reported.{v}": q for v in gp.VIEWS}}}
+    (g,) = [g for g in gp.financials(d) if g.item == "fcf"]
+    assert (g.kind, g.detail) == ("partial", "quarters missing: 2024Q3, 2026Q1")
+    assert sorted(g.reasons) == ["YTD pair incomplete (1)", "not filed (1)"]
+    many = [row("2020Q1", 1.0)] + [row(f"2021Q{i}", None, "x") for i in (1, 2, 3, 4)]
+    many += [row(f"2022Q{i}", None, "x") for i in (1, 2, 3)] + [row("2022Q4", 1.0)] * 9
+    many_d = {"series": {"fcf": {f"reported.{v}": many for v in gp.VIEWS}}}
+    (g,) = [g for g in gp.financials(many_d) if g.item == "fcf"]
+    assert g.detail.endswith("2022Q2 and 1 more")
+    assert gp._holes([row("2026Q1", None)]) == []
+
+
 def test_operations_names_charts_left_off_the_site():
     d = {
         "operations": [

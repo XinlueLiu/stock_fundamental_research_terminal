@@ -19,6 +19,22 @@ lives, what is left.
 - Left (05): `terminal verify` on the Mac for the 12, which checks revenue, net income, EPS,
   buybacks and dividends for the first time.
 
+## 2026-12-13: gap report round two (`v0.6`, cloud)
+
+- Asked (Lue, Dec 13, by running the gap report on the Mac): fix what it found, with the
+  blanks the Qualtrim review found (SPGI 2026Q3 and MLM 2024Q3 cash flow, CEG 2026Q3 and
+  SBC, GFL quarters, TCEHY operating cash flow).
+- Done: `[axis=*]` overrides add a concept over one axis's members (decision 201); BAM reads
+  class A EPS and diluted shares and the summed cover count; GOOGL, META and MA the summed
+  cover count, so their market cap and multiples have shares. The gap report lists single
+  missing quarters of core metrics (decision 202).
+- Checked: tests for the class sum (tests/test_share_classes.py) and the holes
+  (tests/test_gaps.py); full suite and ruff. The real effect waits on Lue's Mac run.
+- Left (05): MA net income empty in every view; BAM operating income, capex and debt
+  concepts; CEG SBC; debt concepts for ISRG, WM, META, ASML; BRK-B cash and debt at 2026Q3;
+  QCOM and V P/B; SPGI TTMs across the continuing-ops break (Lue's choice); GFL and BN
+  quarters (no XBRL); GOOGL diluted shares and D&A.
+
 ## 2026-12-13: gap report for blank spots (`v0.6`, cloud)
 
 - Asked (Lue, Dec 12): BAM shows no metrics and empty Operations and Valuation tabs, SAFRY

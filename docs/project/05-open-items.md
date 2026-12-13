@@ -34,13 +34,18 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decision 200, Dec 13): run `terminal run` for BAM and SAFRY, then
-`terminal site` and `terminal gaps` for every company, and send the report. Waiting on it:
-BAM's share count, operating income and total debt (cover page with two share classes, an
-asset manager with no operating-income subtotal: `terminal onboard BAM` shows the
-concepts); the half-year choice for SAFRY (B); SAFRY charts for kpis.yaml (Lue's OK);
-CNSWF scenarios (Lue's inputs); TCEHY D&A and operating cash flow, CNSWF operating income
-and SBC, to type from the reports where they are stated (never estimated).
+Dashboard gaps (decisions 200-202, Dec 13). Fixed in the cloud, waiting on a Mac run: BAM,
+GOOGL, META and MA share counts (cover page by class) and BAM's class A EPS. Waiting on Mac
+surveys: MA net income empty in every view ("no 3-month value and YTD pair incomplete");
+BAM operating income (no OperatingIncomeLoss), capex and total debt (LongTermDebt only by
+ConsolidatedEntitiesAxis, from 2026Q1); CEG SBC; debt concepts for ISRG, WM, META and ASML;
+BRK-B cash and debt at 2026Q3; QCOM and V P/B (no equity at the quarter end); GOOGL diluted
+shares (14 of 47) and D&A; the single missing quarters decision 202 now lists (SPGI 2026Q3,
+MLM 2024Q3 cash flow, CEG 2026Q3). Lue's choices: SPGI's TTMs are blank across the
+continuing-operations break at 2026Q3 (keep blank, or show a mixed basis); the half-year
+choice for SAFRY (B); SAFRY charts for kpis.yaml; CNSWF scenarios. Typed from reports where
+stated (never estimated): TCEHY D&A and operating cash flow, CNSWF operating income and SBC,
+GFL and BN quarters (40-F filers, no quarterly XBRL; ASML and TSM have no cover shares).
 
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
 changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):

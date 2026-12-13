@@ -29,6 +29,12 @@ concept_overrides:
   # Dividends (from Q2 2024): Alphabet tags "PaymentsOfOrdinaryDividends", which the standard
   # list does not hold (read in the Q3 2026 10-Q's XBRL, Dec 11).
   dividends: ["PaymentsOfOrdinaryDividends"]
+  # The cover page counts each class apart with no total, so market cap had no shares (gap
+  # report on Lue's Mac, Dec 13: "no cover-page shares in filing"). The classes convert one
+  # to one, so their sum is the company's share count (decision 201).
+  shares_outstanding:
+    - "dei:EntityCommonStockSharesOutstanding[us-gaap:StatementClassOfStockAxis=*]"
+    - "EntityCommonStockSharesOutstanding"
 
 # Gaps the nightly check found (run 48943356979, 2026-12-12), each checked in the filed XBRL.
 rounding_tolerances:

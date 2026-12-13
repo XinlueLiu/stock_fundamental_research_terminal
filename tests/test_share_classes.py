@@ -92,7 +92,7 @@ def config(**kw) -> CompanyConfig:
     )
 
 
-def built(tmp_path, cfg: CompanyConfig):
+def built(tmp_path, cfg: CompanyConfig, instance: str = INSTANCE, concepts=(EPS_A, SHARES_A)):
     conn = connect(tmp_path / "t.db")
     revenue = [
         {
@@ -117,12 +117,12 @@ def built(tmp_path, cfg: CompanyConfig):
     cache = tmp_path / "cache"
     p = path_of(cache, "1", ACCN, DOC)
     p.parent.mkdir(parents=True)
-    p.write_text(INSTANCE)
+    p.write_text(instance)
     conn.execute(
         "INSERT INTO archive VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         ("TCL", ACCN, "10-Q", "2026-04-28", "2026-03-31", DOC, "xbrl", "x", 1, "now", 1),
     )
-    n = store_archive_facts(conn, "TCL", "1", cache, [EPS_A, SHARES_A])
+    n = store_archive_facts(conn, "TCL", "1", cache, list(concepts))
     company = Company(config=cfg, adjustments=[], manual_kpis=[], thesis=ThesisFile())
     return n, Builder(FactIndex(conn, "TCL"), company).build()
 
@@ -144,3 +144,57 @@ def test_market_cap_shares_take_the_diluted_count(tmp_path):
     so = res.values[("reported", "2026Q1", "shares_outstanding")]
     assert (so.value, so.status) == (2_000_000_000, "derived")
     assert "market_cap_shares" in so.formula
+
+
+COVER_ALL = "dei:EntityCommonStockSharesOutstanding[" + AXIS + "=*]"
+
+
+def cover_instance(values: dict[str, str]) -> str:
+    """A 10-Q instance whose cover page counts each class apart (BAM, GOOGL, META, MA):
+    dei shares as of the cover date by class, and one fact on another axis too."""
+    cover = "<xbrli:period><xbrli:instant>2026-04-25</xbrli:instant></xbrli:period>"
+    ctxs, facts = [], []
+    for i, (member, v) in enumerate(values.items()):
+        seg = (
+            f'<xbrli:segment><xbrldi:explicitMember dimension="{AXIS}">{member}'
+            "</xbrldi:explicitMember></xbrli:segment>"
+        )
+        ctxs.append(
+            f'<xbrli:context id="c{i}"><xbrli:entity><xbrli:identifier scheme="x">1'
+            f"</xbrli:identifier>{seg}</xbrli:entity>{cover}</xbrli:context>"
+        )
+        facts.append(
+            f'<dei:EntityCommonStockSharesOutstanding contextRef="c{i}" unitRef="sh">{v}'
+            "</dei:EntityCommonStockSharesOutstanding>"
+        )
+    # the same class repeated (counted once) and a listing-axis fact (left out)
+    facts.append(facts[0])
+    ctxs.append(
+        '<xbrli:context id="x"><xbrli:entity><xbrli:identifier scheme="x">1'
+        '</xbrli:identifier><xbrli:segment><xbrldi:explicitMember dimension="dei:'
+        'EntityListingsExchangeAxis">exch:XNYS</xbrldi:explicitMember></xbrli:segment>'
+        f"</xbrli:entity>{cover}</xbrli:context>"
+    )
+    facts.append(
+        '<dei:EntityCommonStockSharesOutstanding contextRef="x" unitRef="sh">999'
+        "</dei:EntityCommonStockSharesOutstanding>"
+    )
+    body = INSTANCE.replace(
+        ' xmlns:iso4217="http://www.xbrl.org/2003/iso4217">',
+        ' xmlns:iso4217="http://www.xbrl.org/2003/iso4217"'
+        ' xmlns:dei="http://xbrl.sec.gov/dei/2025">',
+    )
+    return body.replace("</xbrli:xbrl>", "\n".join(ctxs + facts) + "\n</xbrli:xbrl>")
+
+
+def test_cover_classes_add_up_for_market_cap(tmp_path):
+    """`[axis=*]` adds every class on the cover page (decision 201): class A plus class B,
+    each counted once, other axes left out, and exact-member entries still load."""
+    classes = {"us-gaap:CommonClassAMember": "1597856916", "us-gaap:CommonClassBMember": "21280"}
+    cfg = config()
+    cfg.concept_overrides["shares_outstanding"] = [COVER_ALL, "EntityCommonStockSharesOutstanding"]
+    n, res = built(tmp_path, cfg, cover_instance(classes), (EPS_A, SHARES_A, COVER_ALL))
+    assert n == 3  # EPS A, shares A, one summed cover row
+    so = res.values[("reported", "2026Q1", "shares_outstanding")]
+    assert (so.value, so.concept) == (1_597_878_196, COVER_ALL)
+    assert archive_concept(COVER_ALL) == ("dei:EntityCommonStockSharesOutstanding", ((AXIS, "*"),))

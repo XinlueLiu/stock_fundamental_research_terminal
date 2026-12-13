@@ -115,7 +115,8 @@ def archive_concept(name: str) -> tuple[str, tuple[tuple[str, str], ...]]:
     """Split a concept_overrides entry into the instance concept and the dimensions its
     facts must carry, exactly. `us-gaap:X[axis=member]` is the figure for one member, for a
     company that files EPS only by share class (Visa's class A, decision 117); no brackets
-    means the undimensioned fact."""
+    means the undimensioned fact. `[axis=*]` is the sum over every member of one axis (a
+    cover page that counts each share class apart, decision 201)."""
     if not name.endswith("]") or "[" not in name:
         return name, ()
     concept, inner = name[:-1].split("[", 1)
@@ -139,7 +140,8 @@ def store_archive_facts(
 ) -> int:
     """Concepts named in concept_overrides with a prefix are not in companyfacts, which
     carries undimensioned us-gaap and dei facts only: company-specific ones (`snps:...`) and
-    a standard concept for one dimension member (`us-gaap:X[axis=member]`, decision 117).
+    a standard concept for one dimension member (`us-gaap:X[axis=member]`, decision 117)
+    or summed over an axis's members (`[axis=*]`, decision 201).
     Load their facts from the archived 10-Q / 10-K XBRL instances into `facts` (taxonomy =
     the prefix, concept = the entry as written), so the build treats them like any filed
     fact: original and latest by filing date. Returns the number of facts seen."""
@@ -149,6 +151,14 @@ def store_archive_facts(
     wanted = {archive_concept(c): c for c in concepts if ":" in c}
     if not wanted:
         return 0
+    # `[axis=*]` entries: concept -> (axis, entry); facts carrying that axis alone are added
+    # up per filing and period, one value per member (a repeated fact counts once).
+    summed = {
+        k[0]: (k[1][0][0], name)
+        for k, name in wanted.items()
+        if len(k[1]) == 1 and k[1][0][1] == "*"
+    }
+    parts: dict[tuple, dict[str, float]] = {}
     rows = []
     for r in docs_of(conn, ticker, "xbrl"):
         if r["form"] not in PERIODIC_FORMS:
@@ -157,6 +167,11 @@ def store_archive_facts(
         if not p.is_file():
             continue
         for f in parse_instance(p.read_bytes()):
+            axis, total = summed.get(f.concept, (None, None))
+            if axis and len(f.dims) == 1 and f.dims[0][0] == axis:
+                key = (total, f.concept, archive_unit(f.unit), f.start, f.end, r["form"])
+                key += (r["accession"], r["filed"])
+                parts.setdefault(key, {})[f.dims[0][1]] = f.value
             name = wanted.get((f.concept, f.dims))
             if name is None:
                 continue
@@ -177,6 +192,24 @@ def store_archive_facts(
                     None,
                 )
             )
+    for (name, concept, unit, start, end, form, accn, filed), members in parts.items():
+        rows.append(
+            (
+                ticker,
+                concept.split(":")[0],
+                name,
+                unit,
+                start.isoformat() if start else None,
+                end.isoformat(),
+                sum(members.values()),
+                form,
+                accn,
+                filed,
+                None,
+                None,
+                None,
+            )
+        )
     conn.executemany(
         """INSERT OR IGNORE INTO facts
            (ticker, taxonomy, concept, unit, start, "end", value, form, accession, filed,

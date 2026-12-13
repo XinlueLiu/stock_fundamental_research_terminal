@@ -31,7 +31,22 @@ splits: []
 # income before non-controlling interests ($2,999M): BAM's diluted EPS ($1.64) is the former
 # over 1,612.7M shares. If 2024 quarters pick up facts from BAM Ltd's old 6-Ks (the 25%
 # holder, a different entity), exclude them here rather than mix the two.
-concept_overrides: {}
+#
+# BAM tags diluted EPS, diluted shares and the cover-page share count only by class of stock,
+# with no undimensioned total (survey on Lue's Mac, Dec 12: class A diluted 1,612.8M, class B
+# 0; cover class A 1,597,856,916 and class B 21,280), so the default concepts find nothing and
+# EPS, market cap and every multiple on it were blank. Class A is the listed share and carries
+# the earnings (Q3 2026: 1,612.7M x $1.64 = $2,645M, net income to the common stockholders).
+# The cover count adds both classes (decision 201); Qualtrim's market cap ($81.83B at $51.21,
+# Dec 12) implies the same ~1,598M shares.
+concept_overrides:
+  eps_diluted:
+    - "us-gaap:EarningsPerShareDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
+  diluted_shares:
+    - "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
+  shares_outstanding:
+    - "dei:EntityCommonStockSharesOutstanding[us-gaap:StatementClassOfStockAxis=*]"
+    - "EntityCommonStockSharesOutstanding"
 
 # BAM's own 2025 operating cash flow does not add up, by $7M, in any vintage (read Dec 12 in
 # each filing's cash flow statement): nine months $1,395M less Q3 $745M is $650M (Q3 2025 10-Q

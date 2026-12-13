@@ -27,6 +27,12 @@ splits: []
 # DepreciationDepletionAndAmortization.
 concept_overrides:
   intangible_amortization: []
+  # The cover page counts each class apart with no total, so market cap had no shares (gap
+  # report on Lue's Mac, Dec 13: "no cover-page shares in filing"). The classes convert one
+  # to one, so their sum is the company's share count (decision 201).
+  shares_outstanding:
+    - "dei:EntityCommonStockSharesOutstanding[us-gaap:StatementClassOfStockAxis=*]"
+    - "EntityCommonStockSharesOutstanding"
 
 fact_exclusions: []
 

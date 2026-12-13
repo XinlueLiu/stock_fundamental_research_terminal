@@ -121,6 +121,17 @@ def _why(rows: list[dict]) -> list[str]:
     return [f"{k} ({n})" for k, n in c.most_common(4)]
 
 
+HOLES_LISTED = 6
+
+
+def _holes(rows: list[dict]) -> list[dict]:
+    """The empty points after a series' first filled one (decision 202): a single missing
+    quarter, inside the history or the latest, which a count of filled points hides. Points
+    before the first value are the history's start, not holes."""
+    first = next((i for i, r in enumerate(rows) if _num(r["v"])), None)
+    return [] if first is None else [r for r in rows[first:] if not _num(r["v"])]
+
+
 def _row_at(d: dict, metric: str, view: str, period: str) -> dict | None:
     return next((r for r in _rows(d, metric, view) if r["p"] == period), None)
 
@@ -199,6 +210,14 @@ def financials(d: dict) -> list[Gap]:
             elif v == "quarterly" and n < len(rows) / 2:
                 out.append(
                     Gap("financials", m, "partial", f"quarterly: {n} of {len(rows)}", _why(rows))
+                )
+            elif v == "quarterly" and core and (holes := _holes(rows)):
+                listed = ", ".join(r["p"] for r in holes[:HOLES_LISTED])
+                more = f" and {len(holes) - HOLES_LISTED} more" if len(holes) > HOLES_LISTED else ""
+                out.append(
+                    Gap(
+                        "financials", m, "partial", f"quarters missing: {listed}{more}", _why(holes)
+                    )
                 )
         if empty:
             reasons = _why([r for v in empty for r in _rows(d, m, v)])
