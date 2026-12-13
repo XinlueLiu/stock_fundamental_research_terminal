@@ -65,24 +65,38 @@ jobs:
 
       - name: Fetch, build, update
         # fetch --refresh + build bring in a new 10-Q / 10-K (one companyfacts call per
-        # company); on Lue's PC this was a manual step after earnings. `update` exits 1
-        # when a check fails: failing values are held back, and the site is still
-        # published, so the exit code is kept and reported at the end.
+        # company); on Lue's PC this was a manual step after earnings. A command exits 75
+        # when a download failed on SEC's or Tiingo's side after its retries (an SEC 502,
+        # Tiingo's hourly limit): the stored data is kept, the run goes on, and the step is
+        # listed as a warning at the end. Any other non-zero exit, including `update`'s 1
+        # for a failing check (failing values are held back), fails the job after publish.
         id: update
         run: |
           status=0
+          : > skipped.txt
+          step() { # step LABEL COMMAND...
+            label=$1; shift
+            "$@" && return 0
+            rc=$?
+            if [ "$rc" -eq 75 ]; then echo "$label" >> skipped.txt; else status=1; fi
+          }
           for dir in companies/*/; do
             t=$(basename "$dir")
             [ -f "$dir/company.yaml" ] || continue
-            uv run terminal fetch "$t" --refresh || status=1
+            step "$t fetch" uv run terminal fetch "$t" --refresh
             # Archive before the build: company concepts (snps:...) are read from the
             # archived filings, so a new 10-Q (or a newly released company) is built the
             # same night. Only new filings are downloaded.
-            uv run terminal archive "$t" || status=1
-            uv run terminal build "$t" || status=1
+            step "$t archive" uv run terminal archive "$t"
+            step "$t build" uv run terminal build "$t"
           done
-          uv run terminal update || status=1
+          # update prints "skipped: <ticker> <step> ..." for each download it had to skip
+          uv run terminal update 2>&1 | tee update.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 75 ]; then status=1; fi
+          sed -n 's/^skipped: \([^(]*\) (.*/\1/p' update.log >> skipped.txt
           echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "skipped=$(wc -l < skipped.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Publish
         run: uv run terminal publish
@@ -97,6 +111,16 @@ jobs:
             data/terminal.db
             data/cache
           key: terminal-data-${{ github.run_id }}
+
+      - name: Report skipped downloads
+        # A warning, not a failure: the next night fetches them again.
+        if: steps.update.outputs.skipped != '0'
+        run: |
+          {
+            echo "### Downloads skipped tonight (kept the stored data; retried next run)"
+            sed 's/^/- /' skipped.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r line; do echo "::warning::skipped after retries: $line"; done < skipped.txt
 
       - name: Report a failed update
         if: steps.update.outputs.status != '0'

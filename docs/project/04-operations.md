@@ -94,6 +94,16 @@ run) the same steps rebuild everything from SEC, Tiingo and FRED. A failing chec
 publishes (failing values are held back) and marks the run failed. The job sees only what
 is committed on `main`; its database is separate from the PC's.
 
+A download that fails on the provider's side does not fail the night (run #15, Dec 12:
+Tiingo refused the 51st call of the hour, and one SEC 502 failed KKR's archive). Tiingo's
+free plan allows 50 calls an hour; `update` makes one per company plus one for SPY (the
+beta benchmark, shared), 31 for 30 companies. Tiingo and SEC retry 5xx and network errors
+(Tiingo 3 tries, SEC 5, waits 1, 2, 4, 8 s); after a Tiingo 429 no more price calls are
+made that run. Such a failure exits 75 and keeps the stored data; `update` goes on to the
+next step and company and ends with `skipped: <ticker> <step>` lines. The job lists those
+as warnings in the run summary and stays green; any other failure (a failing check, a
+404, a missing key) still fails it.
+
 Setup (Lue, once): repo Settings > Secrets and variables > Actions: add `TIINGO_API_KEY` and
 `SEC_USER_AGENT` (same values as on the PC). The workflow must be on `main` (GitHub runs
 schedules only from the default branch). Start the first run by hand: Actions > Nightly

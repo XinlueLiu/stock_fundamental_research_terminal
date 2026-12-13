@@ -814,7 +814,9 @@ Lue reopens them:
   run green (run #1, 3m 38s; see 06); the PC task `ResearchTerminalNightly` is disabled
   (2026-12-04; `Enable-ScheduledTask` brings it back as a fallback). Left: the first scheduled run and
   the cache round trip (a restored database) are confirmed after tonight. Tiingo's terms:
-  their data is now processed on GitHub's servers (Lue to re-read).
+  their data is now processed on GitHub's servers (Lue to re-read). Dec 13: the retry and
+  skip fix (06) is on `v0.6`; the job runs `main`'s code, so it takes effect when `v0.6`
+  reaches `main`.
 - **Public site for other people** (`--no-prices`, or a price licence): not chosen.
 
 - **GFL** (added Dec 12, cloud, from Lue's Nov 11 Phases 1-4 + 3.5 write-up; nothing run yet):

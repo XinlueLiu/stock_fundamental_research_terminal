@@ -19,6 +19,22 @@ lives, what is left.
 - Left (05): `terminal verify` on the Mac for the 12, which checks revenue, net income, EPS,
   buybacks and dividends for the first time.
 
+## 2026-12-13: nightly job survives rate limits and outages (`v0.6`, cloud)
+
+- Asked (Lue, Dec 13): Nightly site run #15 published but failed. Cause: `update` made two
+  Tiingo calls per company (its own and SPY), so the 51st call of the hour (SPGI) got 429,
+  `prices` raised and `update` stopped: SPGI, TCEHY, TSM, V and WM got no new prices,
+  checks or technical map. Separately, a KKR document returned SEC 502 three times in
+  `archive` (the later `update` archived it).
+- Done: one Tiingo session per `update` (SPY once: 31 calls for 30 companies); 5xx and
+  network errors retried (Tiingo 3 tries, SEC 5); after a 429 no more calls. Provider-side
+  failures are `transient` and exit 75; `update` runs each step through `_update_step`,
+  keeps going, and prints `skipped:` / `failed:` lines. The workflow treats 75 as a
+  warning (run summary), anything else as a failure, as before (04).
+- Checked: `tests/test_nightly_resilience.py` (7 tests); the workflow's shell step run with
+  stub commands (75 -> warning, 1 -> fail); 613 tests pass, ruff clean.
+- Left (05): reaches the nightly job when `v0.6` is merged to `main`.
+
 ## 2026-12-13: gap report round two (`v0.6`, cloud)
 
 - Asked (Lue, Dec 13, by running the gap report on the Mac): fix what it found, with the

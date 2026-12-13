@@ -18,9 +18,16 @@ from pathlib import Path
 
 import httpx
 
+RETRY_STATUS = (429, 500, 502, 503, 504)
+
 
 class SecAccessError(RuntimeError):
-    pass
+    """`transient` is True when SEC kept answering 429 or 5xx (or the network failed) for
+    every try: nothing was wrong with the request, so a later run can fetch it."""
+
+    def __init__(self, message: str, transient: bool = False):
+        super().__init__(message)
+        self.transient = transient
 
 
 class RateLimiter:
@@ -52,7 +59,7 @@ class SecClient:
         user_agent: str | None,
         max_rps: float = 10.0,
         transport: httpx.BaseTransport | None = None,
-        max_retries: int = 3,
+        max_retries: int = 5,
     ):
         if max_rps > 10:
             raise ValueError("SEC fair access allows at most 10 requests a second")
@@ -102,6 +109,8 @@ class SecClient:
         last: Exception | None = None
         with httpx.Client(transport=self._transport, headers=headers, timeout=60.0) as http:
             for attempt in range(self.max_retries):
+                if attempt:
+                    time.sleep(2 ** (attempt - 1))  # 1, 2, 4, 8 s: a 502 usually clears
                 self.limiter.wait()
                 self.network_calls += 1
                 try:
@@ -111,8 +120,9 @@ class SecClient:
                 else:
                     if r.status_code == 200:
                         return r.content
-                    if r.status_code not in (429, 500, 502, 503, 504):
+                    if r.status_code not in RETRY_STATUS:
                         raise SecAccessError(f"GET {url} returned {r.status_code}")
                     last = SecAccessError(f"GET {url} returned {r.status_code}")
-                time.sleep(2**attempt)
-        raise SecAccessError(f"GET {url} failed after {self.max_retries} tries: {last}")
+        raise SecAccessError(
+            f"GET {url} failed after {self.max_retries} tries: {last}", transient=True
+        )

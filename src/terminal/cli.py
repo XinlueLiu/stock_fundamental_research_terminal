@@ -16,6 +16,10 @@ from terminal.metrics.series import Point, Store, view_series
 from terminal.normalize.concepts import INSTANT, PER_SHARE, UNITS, label
 from terminal.sec.client import SecAccessError
 
+# sysexits' EX_TEMPFAIL: a download failed on the provider's side (Tiingo's hourly limit, an
+# SEC 502, a network error) after the retries. The nightly job reports it as a warning.
+TRANSIENT_EXIT = 75
+
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
@@ -93,8 +97,7 @@ def fetch(ticker: str, refresh: bool = typer.Option(False, help="Re-download fro
     try:
         r = pipeline.fetch(ctx, refresh=refresh)
     except SecAccessError as e:
-        typer.echo(f"error: {e}", err=True)
-        raise typer.Exit(2) from e
+        raise _download_error(e) from e
     typer.echo(
         f"{ctx.ticker}: {r['seen']} facts seen, {r['new']} new, {r['total']} stored. "
         f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
@@ -407,17 +410,28 @@ def export(
     typer.echo(f"wrote {len(rows)} rows to {out}")
 
 
+def _download_error(e: Exception) -> typer.Exit:
+    """Print a failed download and pick the exit code: 75 when only a later run can help
+    (the error says `transient`), 2 when the request itself is wrong (no key, a 404)."""
+    typer.echo(f"error: {e}", err=True)
+    return typer.Exit(TRANSIENT_EXIT if getattr(e, "transient", False) else 2)
+
+
 @app.command()
 def prices(ticker: str, refresh: bool = typer.Option(False, help="Re-download from Tiingo.")):
     """Load daily closes (Tiingo, disk-cached) from the first history year on."""
+    _load_prices(ticker, refresh)
+
+
+def _load_prices(ticker: str, refresh: bool, provider=None) -> None:
+    """`provider` lets `update` share one Tiingo session across companies."""
     from terminal.prices.tiingo import PriceAccessError
 
     ctx = _ctx(ticker)
     try:
-        r = pipeline.prices(ctx, refresh=refresh)
+        r = pipeline.prices(ctx, refresh=refresh, provider=provider)
     except PriceAccessError as e:
-        typer.echo(f"error: {e}", err=True)
-        raise typer.Exit(2) from e
+        raise _download_error(e) from e
     typer.echo(
         f"{ctx.ticker}: {r['bars']} daily bars, {r['first']} to {r['last']}. "
         f"Network calls: {r['network_calls']}."
@@ -427,8 +441,16 @@ def prices(ticker: str, refresh: bool = typer.Option(False, help="Re-download fr
 @app.command()
 def treasury(refresh: bool = typer.Option(False, help="Re-download from FRED.")):
     """Load the 10-year Treasury yield (FRED DGS10)."""
+    import httpx
+
+    from terminal.prices.treasury import TreasuryAccessError
+
     ctx = _ctx(_any_ticker())
-    r = pipeline.treasury(ctx, refresh=refresh)
+    try:
+        r = pipeline.treasury(ctx, refresh=refresh)
+    except (TreasuryAccessError, httpx.HTTPError) as e:  # FRED's URL is fixed: always transient
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(TRANSIENT_EXIT) from e
     d, v = r["last"]
     typer.echo(f"DGS10: {r['rows']} observations, latest {v:.2f}% on {d}.")
 
@@ -438,26 +460,60 @@ def update(ticker: str = typer.Argument(None, help="One company; default: all.")
     """The once-a-day job, scheduled for 1:05 PM Pacific (after the 4:00 PM ET close):
     refresh the latest closes, the Treasury yield and the EDGAR filing index (new Form 4s
     and 8-Ks), then re-run the checks. SEC filings
-    are refreshed with `fetch --refresh` after a new 10-Q or 10-K."""
+    are refreshed with `fetch --refresh` after a new 10-Q or 10-K.
+
+    A step that fails does not stop the run: a download that fails on the provider's side
+    (Tiingo's hourly limit, an SEC 502) keeps the stored data, and the run ends with a list
+    of what was skipped. Exit 1 when a check fails or a step fails for another reason, else
+    75 when something was skipped, else 0."""
+    from terminal.prices.tiingo import Tiingo
+
+    p = paths()
     tickers = (
         [ticker.upper()]
         if ticker
-        else sorted(p.name for p in paths().companies.iterdir() if (p / "company.yaml").is_file())
+        else sorted(x.name for x in p.companies.iterdir() if (x / "company.yaml").is_file())
     )
-    treasury(refresh=True)
-    failed = False
+    # one Tiingo session for all companies: SPY (the beta benchmark) is downloaded once, and
+    # after a 429 no more calls are spent in this hour
+    provider = Tiingo(p.data / "cache" / "prices" / "tiingo")
+    skipped: list[str] = []
+    errors: list[str] = []
+    _update_step("treasury", skipped, errors, treasury, True)
     for t in tickers:
-        prices(t, refresh=True)
-        filings(t, False)  # new Form 4s and 8-Ks (one index call; filed documents are cached)
-        archive(t, False)  # new 10-Q / 10-K / earnings 8-K only
-        try:
-            check(t)
-        except typer.Exit as e:
-            failed = failed or e.exit_code != 0
+        _update_step(f"{t} prices", skipped, errors, _load_prices, t, True, provider)
+        # new Form 4s and 8-Ks (one index call; filed documents are cached)
+        _update_step(f"{t} filings", skipped, errors, filings, t, False)
+        _update_step(f"{t} archive", skipped, errors, archive, t, False)  # new 10-Q/10-K/8-K
+        _update_step(f"{t} checks", skipped, errors, check, t)
         _technical_map(t)
     _refresh_local_site()  # the local site with today's data, every built company
-    if failed:
+    for s in skipped:
+        typer.echo(f"skipped: {s} (download failed after retries; the stored data was kept)")
+    for s in errors:
+        typer.echo(f"failed: {s}")
+    if errors:
         raise typer.Exit(1)
+    if skipped:
+        raise typer.Exit(TRANSIENT_EXIT)
+
+
+def _update_step(label: str, skipped: list[str], errors: list[str], fn, *args) -> None:
+    """Run one step of `update` and file its outcome, so one company cannot end the run.
+    A failing check exits 1 and lands in `errors`, as does any unexpected exception (its
+    traceback is printed)."""
+    import traceback
+
+    try:
+        fn(*args)
+    except typer.Exit as e:
+        if e.exit_code == TRANSIENT_EXIT:
+            skipped.append(label)
+        elif e.exit_code:
+            errors.append(label)
+    except Exception:  # noqa: BLE001 - reported and failed below, never swallowed
+        traceback.print_exc()
+        errors.append(label)
 
 
 def _technical_map(ticker: str) -> None:
@@ -698,8 +754,7 @@ def filings(
     try:
         r = pipeline.filings(ctx, refresh_index=not offline)
     except SecAccessError as e:
-        typer.echo(f"error: {e}", err=True)
-        raise typer.Exit(2) from e
+        raise _download_error(e) from e
     typer.echo(
         f"{ctx.ticker}: {r['filings']} filings indexed, {r['form4_docs']} Form 4s "
         f"({r['insider_lines']} lines), headcount {r['headcount'] or '—'}. "
@@ -718,8 +773,7 @@ def archive(
     try:
         r = pipeline.archive(ctx, refresh_index=not offline)
     except SecAccessError as e:
-        typer.echo(f"error: {e}", err=True)
-        raise typer.Exit(2) from e
+        raise _download_error(e) from e
     typer.echo(
         f"{ctx.ticker}: {r['new_filings']} new filings, {r['refilled']} refilled "
         f"({r['new_documents']} documents); archive holds {r['filings']} filings, "
