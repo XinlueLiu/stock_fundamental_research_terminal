@@ -8,6 +8,7 @@ adjustments.yaml. Output: rows in `quarters` for both views (reported, clean), a
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
@@ -181,6 +182,25 @@ class FactIndex:
     def of_concept(self, concept: str) -> list[Fact]:
         return self._by_concept.get(concept, [])
 
+    def instants_at(self, end: date) -> list[Fact]:
+        """Every balance-sheet value dated `end` (no start date), whatever its concept."""
+        if not hasattr(self, "_instants"):
+            self._instants: dict[date, list[Fact]] = {}
+            for f in self._by_key.values():
+                if f.start is None:
+                    self._instants.setdefault(f.end, []).append(f)
+        return self._instants.get(end, [])
+
+    def balance_date_before(self, end: date) -> date | None:
+        """The latest balance-sheet date (an `Assets` value) before `end`, if any."""
+        self.instants_at(end)
+        dates = [
+            d
+            for d, fs in self._instants.items()
+            if d < end and any(f.concept == "Assets" for f in fs)
+        ]
+        return max(dates, default=None)
+
 
 @dataclass(frozen=True)
 class PeriodInfo:
@@ -263,6 +283,35 @@ class Builder:
         val, note = self._adjusted(mdef, f, restatement)
         return V(val, "filed", f.concept, note, [f.ref()])
 
+    def _debt_line_absent(self, mdef: MetricDef, cands: tuple[str, ...], end: date) -> V:
+        """No candidate for a debt line at `end` (decision 203): zero when the balance sheet
+        is tagged that day and holds no debt of this kind, that day or at the balance sheet
+        before; else blank, naming what is tagged so an override can pick it."""
+        missing = f"no instant value at {end} for {', '.join(cands)}"
+        if self.cfg.taxonomy != "us-gaap":
+            return V.null(missing)
+        facts = self.idx.instants_at(end)
+        if not any(f.concept == "Assets" for f in facts):
+            return V.null(missing)
+        current = mdef.name == "short_term_debt"
+        other = debt_concepts((f.concept for f in facts), current)
+        if other:
+            return V.null(f"{missing}; the balance sheet tags {', '.join(other[:3])}")
+        # Tagged on the balance sheet before and gone now: more often the line moved into a
+        # dimension (BAM's long-term debt by consolidated entity) than the debt was repaid.
+        prev = self.idx.balance_date_before(end)
+        before = (
+            debt_concepts((f.concept for f in self.idx.instants_at(prev)), current) if prev else []
+        )
+        if before:
+            return V.null(f"{missing}; {before[0]} is tagged at {prev}, not at {end}")
+        return V(
+            0.0,
+            "derived",
+            None,
+            f"none on the balance sheet at {end}: no debt concept of this kind (decision 203)",
+        )
+
     def calendar(self) -> list[FiscalYear]:
         durations = []
         for m in ANCHORS:
@@ -314,6 +363,8 @@ class Builder:
                     return self._filed(mdef, f, restatement)
             if basis_reason:
                 return V.null(basis_reason)
+            if mdef.name in DEBT_LINES and mdef.name not in self.cfg.concept_sums:
+                return self._debt_line_absent(mdef, cands, q.end)
             return V.null(f"no instant value at {q.end} for {', '.join(cands)}")
 
         reasons = []
@@ -611,6 +662,36 @@ def _op(a: V, b: V, fn, formula: str, name_a: str, name_b: str) -> V:
         missing = [n for n, v in ((name_a, a), (name_b, b)) if v.value is None]
         return V.null(f"input missing: {', '.join(missing)}")
     return V(fn(a.value, b.value), "derived", None, formula, a.refs + b.refs)
+
+
+# Decision 203: a debt line the balance sheet does not print. Companies tag no zero for a
+# line they do not have (Intuitive Surgical has no debt; Cadence most quarters no current
+# debt), so total debt was blank. A line counts as absent only when the balance sheet at
+# that date is there (total assets tagged) and carries no other debt-like value of the same
+# kind: a debt concept the candidates miss keeps the line blank and is named instead.
+DEBT_LINES = ("long_term_debt", "short_term_debt")
+_DEBT_WORDS = re.compile(
+    r"Debt|Borrowing|NotesPayable|CommercialPaper|LinesOfCredit|LineOfCredit|LoansPayable"
+    r"|ConvertibleNotes|SeniorNotes|BondsIssued"
+)
+_NOT_DEBT = re.compile(
+    r"Securit|Investment|Receivable|FairValue|Interest|Maturit|Instrument|Issuance|Proceeds"
+    r"|Repayment|Payment|Covenant|Ratio|Percent|Rate|Discount|Premium|Unamortized|Weighted"
+    r"|Capacity|Remaining|Increase|Decrease|Gain|Loss|Expense|Amortization|Extinguishment"
+)
+_CURRENT = re.compile(r"(?<!Non)[Cc]urrent|CommercialPaper|ShortTerm|Shortterm")
+
+
+def debt_concepts(concepts, current: bool) -> list[str]:
+    """The debt-like balance-sheet concepts among `concepts`: current ones (due within a year,
+    commercial paper, short-term borrowings) or the rest (long-term and total debt)."""
+    out = []
+    for c in concepts:
+        if ":" in c or not _DEBT_WORDS.search(c) or _NOT_DEBT.search(c):
+            continue
+        if bool(_CURRENT.search(c)) == current:
+            out.append(c)
+    return sorted(set(out))
 
 
 def item_view(adjustment_id: str) -> str:

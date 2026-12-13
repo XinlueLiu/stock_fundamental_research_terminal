@@ -223,6 +223,15 @@ class CompanyConfig(BaseModel):
     def history_start_year(self) -> int:
         return self.history_start or self.coverage_start_year
 
+    def archive_concepts(self) -> list[str]:
+        """Every concept the build reads beyond companyfacts' own list: the candidates in
+        concept_overrides and the parts in concept_sums (decision 204). A part tagged by
+        share class lives only in the filing's XBRL, like an override (decision 117)."""
+        names = [c for cands in self.concept_overrides.values() for c in cands]
+        for parts in self.concept_sums.values():
+            names += parts.concepts + parts.or_concepts
+        return list(dict.fromkeys(names))
+
 
 class Tripwire(BaseModel):
     """A company tripwire: fires when the latest reading of `metric` crosses `threshold`.

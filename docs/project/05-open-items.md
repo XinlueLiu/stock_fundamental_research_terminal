@@ -34,18 +34,21 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decisions 200-202, Dec 13). Fixed in the cloud, waiting on a Mac run: BAM,
-GOOGL, META and MA share counts (cover page by class) and BAM's class A EPS. Waiting on Mac
-surveys: MA net income empty in every view ("no 3-month value and YTD pair incomplete");
-BAM operating income (no OperatingIncomeLoss), capex and total debt (LongTermDebt only by
-ConsolidatedEntitiesAxis, from 2026Q1); CEG SBC; debt concepts for ISRG, WM, META and ASML;
-BRK-B cash and debt at 2026Q3; QCOM and V P/B (no equity at the quarter end); GOOGL diluted
-shares (14 of 47) and D&A; the single missing quarters decision 202 now lists (SPGI 2026Q3,
-MLM 2024Q3 cash flow, CEG 2026Q3). Lue's choices: SPGI's TTMs are blank across the
-continuing-operations break at 2026Q3 (keep blank, or show a mixed basis); the half-year
-choice for SAFRY (B); SAFRY charts for kpis.yaml; CNSWF scenarios. Typed from reports where
-stated (never estimated): TCEHY D&A and operating cash flow, CNSWF operating income and SBC,
-GFL and BN quarters (40-F filers, no quarterly XBRL; ASML and TSM have no cover shares).
+Dashboard gaps (decisions 200-204, Dec 13). Round two filled market cap for BAM, GOOGL, META
+and MA (Mac run, Dec 13). Fixed in the cloud, waiting on a Mac run: debt lines with no tag
+(decision 203: zero where the filing shows none, else the concept named), GOOGL diluted
+shares and EPS by class (decision 204), MA net income from ProfitLoss (unchecked: companyfacts
+has no NetIncomeLoss for MA). Waiting on Mac data: BAM long-term debt from 2026Q3 (only by
+ConsolidatedEntitiesAxis; Parent plus Subsidiaries is $5.17B against Qualtrim's $5.99B, so no
+override yet), BAM capex and equity at 2026-09-30 (operating income is blank by design: an
+asset manager prints no operating income line); CEG SBC; GOOGL D&A; BRK-B cash, SBC and debt;
+QCOM and V equity at the quarter end; ASML (no archive yet). BAM net income is NetIncomeLoss
+($2,999M Q3 2026) where Qualtrim shows income to common ($2,645M): a definition, not a blank.
+Lue's choices: SPGI's TTMs are blank across the continuing-operations break at 2026Q3 (keep
+blank, or show a mixed basis); the half-year choice for SAFRY (B); SAFRY charts for
+kpis.yaml; CNSWF scenarios. Typed from reports where stated (never estimated): TCEHY D&A and
+operating cash flow, CNSWF operating income and SBC, GFL and BN quarters (40-F filers, no
+quarterly XBRL; ASML and TSM have no cover shares).
 
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
 changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):

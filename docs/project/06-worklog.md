@@ -19,6 +19,24 @@ lives, what is left.
 - Left (05): `terminal verify` on the Mac for the 12, which checks revenue, net income, EPS,
   buybacks and dividends for the first time.
 
+## 2026-12-13: gap report round three (`v0.6`, cloud)
+
+From Lue's round-two Mac run (`mac-run-2026-12-12-1656-gaps-round2.txt`: BAM 111 pass and 1
+fail, GOOGL, META and MA 0 fails; market cap now fills for all four).
+- Decision 203: a debt line with no tag is 0 when the balance sheet that day and the one
+  before show no debt of that kind; else blank, naming the concept found
+  (`Builder._debt_line_absent`, `debt_concepts`, `FactIndex.instants_at`,
+  `balance_date_before`). Tests: `tests/test_debt_lines.py`.
+- Decision 204: concept_sums parts archive-load (`CompanyConfig.archive_concepts`); GOOGL
+  diluted shares = total, else class A + class C; EPS falls back to class A. Test in
+  `tests/test_share_classes.py`.
+- MA net income: NetIncomeLoss, then ProfitLoss (companyfacts has no NetIncomeLoss for MA).
+  Unchecked until the Mac run.
+- Left open: BAM debt (dimensional only), CEG SBC, GOOGL D&A, BRK-B lines, QCOM and V
+  equity; the Mac block's fact query names their tags. Lue's four choices stay open.
+- Checked that `qualtrim-differs-fix.patch` (AVGO, AXON; decisions 205-207) still applies on
+  top. 613 tests pass; ruff clean.
+
 ## 2026-12-13: nightly job survives rate limits and outages (`v0.6`, cloud)
 
 - Asked (Lue, Dec 13): Nightly site run #15 published but failed. Cause: `update` made two

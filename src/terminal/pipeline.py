@@ -71,12 +71,8 @@ def build(ctx: Context) -> dict:
 
     cfg = ctx.company.config
     if cfg.sec_filer:
-        store_archive_facts(  # company-specific concepts in concept_overrides (decision 100)
-            ctx.conn,
-            ctx.ticker,
-            cfg.cik,
-            ctx.paths.sec_cache,
-            [c for cands in cfg.concept_overrides.values() for c in cands],
+        store_archive_facts(  # company-specific concepts (decisions 100 and 204)
+            ctx.conn, ctx.ticker, cfg.cik, ctx.paths.sec_cache, cfg.archive_concepts()
         )
     from terminal.sec.typed import store_typed_facts
 

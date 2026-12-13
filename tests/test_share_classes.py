@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from terminal.company import Company, CompanyConfig, MarketCapShares, ThesisFile
+from terminal.company import Company, CompanyConfig, ConceptSum, MarketCapShares, ThesisFile
 from terminal.normalize.build import Builder, FactIndex
 from terminal.sec.archive import path_of
 from terminal.sec.facts import archive_concept, archive_unit, store_archive_facts, store_facts
@@ -198,3 +198,34 @@ def test_cover_classes_add_up_for_market_cap(tmp_path):
     so = res.values[("reported", "2026Q1", "shares_outstanding")]
     assert (so.value, so.concept) == (1_597_878_196, COVER_ALL)
     assert archive_concept(COVER_ALL) == ("dei:EntityCommonStockSharesOutstanding", ((AXIS, "*"),))
+
+
+SHARES_B = "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding" + CLASS_A.replace(
+    "ClassA", "ClassB"
+)
+
+
+def test_class_parts_in_concept_sums_load_and_add(tmp_path):
+    """Diluted shares filed only by class (GOOGL before 2023: class A, which counts B as
+    converted, plus class C) add up through concept_sums, and the build archive-loads those
+    parts like overrides (decision 204). The undimensioned total wins where it is filed."""
+    cfg = config(
+        concept_sums={
+            "diluted_shares": ConceptSum(
+                concepts=["WeightedAverageNumberOfDilutedSharesOutstanding"],
+                or_concepts=[SHARES_A, SHARES_B],
+                reason="test: the classes' diluted counts",
+            )
+        }
+    )
+    cfg.concept_overrides.pop("diluted_shares")
+    assert cfg.archive_concepts() == [
+        EPS_A,
+        "WeightedAverageNumberOfDilutedSharesOutstanding",
+        SHARES_A,
+        SHARES_B,
+    ]
+    n, res = built(tmp_path, cfg, concepts=cfg.archive_concepts())
+    assert n == 3  # EPS A and both share classes; the bare name is companyfacts' own
+    sh = res.values[("reported", "2026Q1", "diluted_shares")]
+    assert (sh.value, sh.concept) == (2_040_000_000, f"{SHARES_A} + {SHARES_B}")

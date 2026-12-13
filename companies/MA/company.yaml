@@ -27,6 +27,11 @@ splits: []
 # DepreciationDepletionAndAmortization.
 concept_overrides:
   intangible_amortization: []
+  # Net income: companyfacts holds no undimensioned NetIncomeLoss for any of 53 periods (gap
+  # report on Lue's Mac, Dec 13), so net income, Q4 EPS and the net-income charts were blank.
+  # ProfitLoss (including the small noncontrolling interest) is the fallback, as for AVGO.
+  # Unchecked until the Mac run: eps_rebuild compares it with EPS x diluted shares.
+  net_income: ["NetIncomeLoss", "ProfitLoss"]
   # The cover page counts each class apart with no total, so market cap had no shares (gap
   # report on Lue's Mac, Dec 13: "no cover-page shares in filing"). The classes convert one
   # to one, so their sum is the company's share count (decision 201).

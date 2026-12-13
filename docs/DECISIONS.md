@@ -1749,3 +1749,27 @@ Each entry: the decision, why, and what would change it.
     Financials metrics, every empty quarterly point after the series' first value is now a
     "partial" gap naming its periods (six listed, then a count) with the null reasons; the
     empty start of the history is not one.
+
+203. **A debt line the balance sheet does not print is zero, when that is what the filing
+    shows** (Lue's round-two gap run, Dec 13 2026: total debt blank in 5 to 34 quarters for
+    MA, CDNS, SPGI, V, QCOM, CEG, MLM, SNPS, AVGO, META, GOOGL and AXON, and every quarter for
+    ISRG, because one of long-term or short-term debt had no value and total debt = their
+    sum). Companies tag no zero for a line they do not have. With no candidate value for
+    `long_term_debt` or `short_term_debt` at a quarter end, the build now gives 0 (status
+    derived, formula naming this decision) only when all three hold: the balance sheet is
+    tagged that day (an `Assets` value), no other us-gaap debt concept of that kind is
+    tagged that day (`debt_concepts`: names with Debt, Borrowing, NotesPayable,
+    CommercialPaper and the like, current or not, without Securities, FairValue, Interest,
+    Maturity and other non-balance words), and none was tagged at the balance sheet before.
+    Otherwise the line stays blank and its reason names the concept found, so an override
+    can pick it (WM's long-term debt), or says it was tagged a quarter earlier and is not now
+    (more often a move into a dimension, BAM's by consolidated entity, than a repayment).
+    Not for IFRS filers or a metric with concept_sums.
+
+204. **concept_sums parts load from the archived XBRL like overrides** (GOOGL: no
+    undimensioned diluted share count before 2023Q2, 33 of 47 quarters blank). A part
+    written `us-gaap:X[axis=member]` in `concepts` or `or_concepts` is now archive-loaded by
+    `terminal run` (`CompanyConfig.archive_concepts`). GOOGL's diluted shares are the
+    undimensioned total where filed, else class A (which counts class B as converted, per
+    the EPS note) plus class C (tagged CapitalClassC to 2026-03-31); its EPS falls back to
+    class A's, the same for every class.
