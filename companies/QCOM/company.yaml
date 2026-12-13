@@ -31,6 +31,10 @@ splits: []
 # (decision 115).
 concept_overrides:
   intangible_amortization: []
+  # Equity: StockholdersEquity ends 2019-09-29; Qualcomm tags only the total including
+  # noncontrolling interest since (to 2026-09-27), and its noncontrolling-interest income tag
+  # ends 2019 (sqlite on Lue's Mac, Dec 13), so P/B was blank (AVGO precedent).
+  stockholders_equity: ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
 
 fact_exclusions: []
 

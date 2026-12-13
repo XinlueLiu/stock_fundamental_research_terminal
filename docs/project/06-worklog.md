@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-13: gap report round four (`v0.6`, cloud)
+
+From Lue's round-three Mac run (`mac-run-2026-12-12-1724-gaps-round3.txt`, on 40c2f15: all
+29 companies run, the only fail BAM eps_rebuild 2024Q1). MA net income fills; CDNS debt
+holes 28 to 23.
+- Decision 209: the previous-balance-sheet guard of decision 203 is for long-term debt only,
+  so current debt that fell due is 0 (test in `tests/test_debt_lines.py`).
+- GOOGL class C diluted shares: `goog:CapitalClassCMember` (us-gaap did not load).
+- Overrides: BAM capex, BRK-B cash, QCOM and V equity (`tests/test_visa.py` updated).
+- Left open: GOOGL D&A (only `Depreciation` tagged), CEG SBC (only the expense note, to
+  2025), BRK-B SBC (to check that Berkshire reports none), BAM equity after 2025-09-30
+  (only the total with noncontrolling interest, which BAM has), long-term debt in ISRG,
+  AVGO, AXON and WM (reasons in the Mac block's `show`), BAM 2024Q1 EPS rebuild. Lue's four
+  choices stay open. 625 tests pass; ruff clean.
+
 ## 2026-12-13: AVGO owner EPS check for Q4 FY2021 (`v0.6`, cloud)
 
 - Asked (via the coordinator, after Lue's Dec 13 run of `terminal run AVGO`): one new fail,

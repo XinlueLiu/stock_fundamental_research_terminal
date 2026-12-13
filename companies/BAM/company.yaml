@@ -47,6 +47,13 @@ concept_overrides:
   shares_outstanding:
     - "dei:EntityCommonStockSharesOutstanding[us-gaap:StatementClassOfStockAxis=*]"
     - "EntityCommonStockSharesOutstanding"
+  # BAM tags its fixed-asset purchases only as PaymentsToAcquireOtherPropertyPlantAndEquipment
+  # (18 periods, to 2026-09-30; no PaymentsToAcquirePropertyPlantAndEquipment or
+  # ProductiveAssets; sqlite on Lue's Mac, Dec 13), so FCF was blank in every quarter.
+  capex:
+    - "PaymentsToAcquirePropertyPlantAndEquipment"
+    - "PaymentsToAcquireProductiveAssets"
+    - "PaymentsToAcquireOtherPropertyPlantAndEquipment"
 
 # BAM's own 2025 operating cash flow does not add up, by $7M, in any vintage (read Dec 12 in
 # each filing's cash flow statement): nine months $1,395M less Q3 $745M is $650M (Q3 2025 10-Q

@@ -1801,3 +1801,17 @@ Each entry: the decision, why, and what would change it.
     less previous year to date in `NetIncomeLossAvailableToCommonStockholdersDiluted`, then
     Basic (rules.py `derived_numerators`). Broadcom Q4 FY2021: ($2,034.8M - $75M) / 4,290M =
     $0.4568, as owner EPS.
+
+209. **Decision 203's "tagged at the balance sheet before" applies to long-term debt only;
+    GOOGL's class C member is Alphabet's own** (Lue's round-three gap run, Dec 13 2026).
+    Current debt comes and goes as notes fall due within a year, so a current line tagged a
+    quarter earlier and absent now is 0 when nothing current is tagged that day (short-term
+    holes in MA 2018 and 2020, META, QCOM, SPGI, CEG 2025Q1, ASML and CDNS were this
+    guard). Long-term debt keeps it (BAM's moved into a dimension). The round-three fact
+    query loaded GOOGL's class A diluted shares but no us-gaap CapitalClassC part, so the
+    class C part is now `goog:CapitalClassCMember` (the filer's prefix, like brka: for
+    BRK-B); the Mac block checks it loads. Overrides from the same run, each a tag the
+    company switched to: BAM capex `PaymentsToAcquireOtherPropertyPlantAndEquipment`;
+    BRK-B cash `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` from 2018
+    (includes restricted cash); QCOM and V equity including the nil noncontrolling interest
+    (the AVGO precedent).

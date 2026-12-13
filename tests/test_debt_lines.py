@@ -84,6 +84,18 @@ def test_a_line_tagged_a_quarter_earlier_stays_blank(tmp_path):
     assert v["short_term_debt"].value == 0.0  # no current debt then or now
 
 
+def test_current_debt_repaid_since_last_quarter_is_zero(tmp_path):
+    """Current debt falls due and is gone a quarter later (MA, META, QCOM): zero, not blank."""
+    v = build(
+        tmp_path,
+        {"Assets": 9_000, "LongTermDebtNoncurrent": 4_000},
+        {"Assets": 8_000, "LongTermDebtCurrent": 500, "LongTermDebtNoncurrent": 4_500},
+    )
+    assert v["short_term_debt"].value == 0.0
+    assert "decision 203" in v["short_term_debt"].formula
+    assert v["total_debt"].value == 4_000
+
+
 def test_no_balance_sheet_that_day_stays_blank(tmp_path):
     v = build(tmp_path, {"LongTermDebtNoncurrent": 1_500})
     assert v["short_term_debt"].value is None

@@ -38,6 +38,10 @@ splits: []
 # back less than Visa does (about $0.04 of its $0.09 a share in FY2026): understated, not
 # overstated, and owner EPS itself is unaffected (05).
 concept_overrides:
+  # Equity: StockholdersEquity ends 2011-09-30; Visa tags only the total including
+  # noncontrolling interest since (71 periods, to 2026-09-30), and its noncontrolling-interest
+  # income tag ends 2014 (sqlite on Lue's Mac, Dec 13), so the two are the same (AVGO precedent).
+  stockholders_equity: ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
   eps_diluted:
     - "us-gaap:EarningsPerShareDiluted[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
   diluted_shares:

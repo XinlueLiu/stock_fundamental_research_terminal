@@ -293,8 +293,8 @@ class Builder:
 
     def _debt_line_absent(self, mdef: MetricDef, cands: tuple[str, ...], end: date) -> V:
         """No candidate for a debt line at `end` (decision 203): zero when the balance sheet
-        is tagged that day and holds no debt of this kind, that day or at the balance sheet
-        before; else blank, naming what is tagged so an override can pick it."""
+        is tagged that day and holds no debt of this kind that day (for long-term debt, nor at
+        the balance sheet before); else blank, naming what is tagged so an override can pick it."""
         missing = f"no instant value at {end} for {', '.join(cands)}"
         if self.cfg.taxonomy != "us-gaap":
             return V.null(missing)
@@ -305,9 +305,11 @@ class Builder:
         other = debt_concepts((f.concept for f in facts), current)
         if other:
             return V.null(f"{missing}; the balance sheet tags {', '.join(other[:3])}")
-        # Tagged on the balance sheet before and gone now: more often the line moved into a
-        # dimension (BAM's long-term debt by consolidated entity) than the debt was repaid.
-        prev = self.idx.balance_date_before(end)
+        # Long-term debt tagged on the balance sheet before and gone now: more often the line
+        # moved into a dimension (BAM's long-term debt by consolidated entity) than the debt
+        # was repaid. Current debt comes and goes as notes fall due within a year, so its
+        # earlier tag says nothing about today (decision 209).
+        prev = None if current else self.idx.balance_date_before(end)
         before = (
             debt_concepts((f.concept for f in self.idx.instants_at(prev)), current) if prev else []
         )

@@ -44,13 +44,14 @@ concept_overrides:
 
 # Diluted shares carry no undimensioned total before 2023Q2 (33 of 47 quarters blank). Class A
 # diluted counts class B as converted, so the total is class A plus class C; class C is
-# tagged CapitalClassC to 2026-03-31 (decision 204).
+# tagged CapitalClassC to 2026-03-31 (decision 204). That member is Alphabet's own
+# (goog:), not us-gaap: the round-three run loaded class A only (sqlite, Lue's Mac, Dec 13).
 concept_sums:
   diluted_shares:
     concepts: ["WeightedAverageNumberOfDilutedSharesOutstanding"]
     or_concepts:
       - "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
-      - "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding[us-gaap:StatementClassOfStockAxis=us-gaap:CapitalClassCMember]"
+      - "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding[us-gaap:StatementClassOfStockAxis=goog:CapitalClassCMember]"
     reason: "10-K and 10-Q EPS note: class A diluted shares include class B converted; class C is computed apart"
 
 # Gaps the nightly check found (run 48943356979, 2026-12-12), each checked in the filed XBRL.

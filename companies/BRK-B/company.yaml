@@ -46,6 +46,13 @@ concept_overrides:
   diluted_shares:
     - "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic[us-gaap:StatementClassOfStockAxis=brka:EquivalentClassBMember]"
     - "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic[us-gaap:StatementClassOfStockAxis=us-gaap:EquivalentClassBMember]"
+  # Berkshire stopped tagging CashAndCashEquivalentsAtCarryingValue after 2017 (its balance
+  # sheet splits cash by business); the total it tags since is cash, cash equivalents and
+  # restricted cash (41 periods, to 2026-09-30; sqlite on Lue's Mac, Dec 13), so `cash` from
+  # 2018 includes restricted cash. Treasury bills are their own line and stay out of `cash`.
+  cash:
+    - "CashAndCashEquivalentsAtCarryingValue"
+    - "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
 
 # The cover page counts class A and class B apart, so it has no total in one unit. Market cap
 # uses the quarter's average class B equivalent shares (Visa precedent, decision 117). That is

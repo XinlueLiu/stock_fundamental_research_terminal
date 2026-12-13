@@ -24,7 +24,9 @@ def test_company_files_load():
     cfg = co.config
     assert (cfg.ticker, cfg.fiscal_year_end) == ("V", "09-30")
     assert cfg.market_cap_shares is not None and cfg.market_cap_shares.basis == "diluted"
-    assert all("CommonClassAMember" in c[0] for c in cfg.concept_overrides.values())
+    ov = cfg.concept_overrides
+    assert all("CommonClassAMember" in ov[m][0] for m in ("eps_diluted", "diluted_shares"))
+    assert ov["stockholders_equity"][-1].startswith("StockholdersEquityIncludingPortion")
     assert len({a.id for a in co.adjustments}) == len(co.adjustments) == 108
     sf = load_scenarios(DIR)
     assert sf is not None and sf.base.owner_eps == pytest.approx(13.19)

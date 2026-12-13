@@ -34,16 +34,17 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decisions 200-204, Dec 13). Round two filled market cap for BAM, GOOGL, META
-and MA (Mac run, Dec 13). Fixed in the cloud, waiting on a Mac run: debt lines with no tag
-(decision 203: zero where the filing shows none, else the concept named), GOOGL diluted
-shares and EPS by class (decision 204), MA net income from ProfitLoss (unchecked: companyfacts
-has no NetIncomeLoss for MA). Waiting on Mac data: BAM long-term debt from 2026Q3 (only by
-ConsolidatedEntitiesAxis; Parent plus Subsidiaries is $5.17B against Qualtrim's $5.99B, so no
-override yet), BAM capex and equity at 2026-09-30 (operating income is blank by design: an
-asset manager prints no operating income line); CEG SBC; GOOGL D&A; BRK-B cash, SBC and debt;
-QCOM and V equity at the quarter end; ASML (no archive yet). BAM net income is NetIncomeLoss
-($2,999M Q3 2026) where Qualtrim shows income to common ($2,645M): a definition, not a blank.
+Dashboard gaps (decisions 200-204 and 209, Dec 13). Round three filled MA net income and
+most debt lines (Mac run, Dec 13). Fixed in the cloud, waiting on a Mac run: current debt
+that fell due is 0 (decision 209), GOOGL class C diluted shares (goog: member), BAM capex,
+BRK-B cash, QCOM and V equity. Waiting on Mac data: long-term debt for ISRG, AVGO, AXON, WM
+and BRK-B (the round-four block prints each reason); BAM long-term debt from 2026Q3 (only
+by ConsolidatedEntitiesAxis; Parent plus Subsidiaries is $5.17B against Qualtrim's $5.99B,
+so no override yet) and equity after 2025-09-30 (only the total with noncontrolling
+interest); BRK-B SBC (a textscan checks whether Berkshire reports any); CEG SBC (only the
+expense note, to 2025); GOOGL D&A (only Depreciation tagged). Operating income is blank by
+design for BAM and BRK-B. BAM net income is NetIncomeLoss ($2,999M Q3 2026) where Qualtrim
+shows income to common ($2,645M): a definition, not a blank.
 Lue's choices: SPGI's TTMs are blank across the continuing-operations break at 2026Q3 (keep
 blank, or show a mixed basis); the half-year choice for SAFRY (B); SAFRY charts for
 kpis.yaml; CNSWF scenarios. Typed from reports where stated (never estimated): TCEHY D&A and
