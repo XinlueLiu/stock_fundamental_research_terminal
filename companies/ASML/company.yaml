@@ -44,6 +44,15 @@ bases: {}
 
 concept_sums: {}
 
+# Market cap uses the quarter's diluted weighted-average shares (decision 216): ASML's
+# quarterly 6-Ks carry no cover-page share count (the Q3 2026 6-K, 0001628280-26-065813, has
+# none), so the latest quarter had no market cap, EV or multiple. The diluted count is typed
+# for every quarter in filed_quarters.yaml from ASML's US GAAP statements; it is a period
+# average, so it runs a little above the quarter-end count while ASML buys back shares.
+market_cap_shares:
+  basis: diluted
+  reason: "ASML's quarterly 6-Ks carry no cover-page share count; diluted weighted-average shares from ASML's US GAAP statements, e.g. 383.5M in Q3 2026"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

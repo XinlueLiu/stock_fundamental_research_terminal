@@ -48,6 +48,24 @@ def test_eps_is_net_income_over_shares(period):
     assert y["pretax_income"] - y["income_tax"] >= y["ni_parent"]  # minorities take the rest
 
 
+@pytest.mark.parametrize("period", ["FY2024", "2025H1", "FY2025", "2026H1"])
+def test_every_half_and_year_has_its_balance_sheet(period):
+    """Decision 216: the June 30, 2025 balances were missing, so 2025H1 had no cash or
+    debt. Each half and year now carries the statement of financial position."""
+    b = BY[period]["instant"]
+    assert set(b) == {
+        "cash",
+        "current_assets",
+        "total_assets",
+        "short_term_loans",
+        "current_liabilities",
+        "lt_bank_loans",
+        "equity_parent",
+    }
+    assert b["cash"] < b["current_assets"] < b["total_assets"]
+    assert b["current_liabilities"] + b["lt_bank_loans"] + b["equity_parent"] < b["total_assets"]
+
+
 def test_third_quarter_adds_to_nine_months():
     q3 = BY["2026Q3"]
     assert (

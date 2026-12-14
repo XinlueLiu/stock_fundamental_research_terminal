@@ -5,9 +5,18 @@ the cover page counts each class apart."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from terminal.company import Company, CompanyConfig, ConceptSum, MarketCapShares, ThesisFile
+from terminal.company import (
+    Company,
+    CompanyConfig,
+    ConceptSum,
+    MarketCapShares,
+    ThesisFile,
+    load_company,
+)
 from terminal.normalize.build import Builder, FactIndex
 from terminal.sec.archive import path_of
 from terminal.sec.facts import archive_concept, archive_unit, store_archive_facts, store_facts
@@ -229,3 +238,9 @@ def test_class_parts_in_concept_sums_load_and_add(tmp_path):
     assert n == 3  # EPS A and both share classes; the bare name is companyfacts' own
     sh = res.values[("reported", "2026Q1", "diluted_shares")]
     assert (sh.value, sh.concept) == (2_040_000_000, f"{SHARES_A} + {SHARES_B}")
+
+
+def test_asml_market_cap_takes_the_diluted_count():
+    """Decision 216: ASML's quarterly 6-Ks carry no cover-page share count."""
+    cfg = load_company(Path(__file__).resolve().parent.parent / "companies" / "ASML").config
+    assert cfg.market_cap_shares is not None and cfg.market_cap_shares.basis == "diluted"

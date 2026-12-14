@@ -1918,3 +1918,27 @@ Each entry: the decision, why, and what would change it.
     them. Also: ASML's Installed Base Management share divided a euro figure by US$ revenue
     (a share near zero); it now divides by system plus service sales, both in euros. SAFRY's
     FY2025 and H1 2026 `filed` dates are the release dates (Feb 13 and Jul 28, 2026).
+
+216. **Round eleven: ASML's latest market cap, SAFRY's June 2025 balances, what stays blank**
+    (gap report round eleven, Dec 14 2026). (1) **ASML** uses `market_cap_shares: diluted`
+    (decision 117's mechanism, as for TCEHY and SAFRY): its quarterly 6-Ks carry no cover-page
+    share count (none in the Q3 2026 6-K, 0001628280-26-065813), so 2026Q3 had no market cap,
+    EV or multiple. The diluted weighted-average count is typed every quarter from ASML's US
+    GAAP statements (383.5M in Q3 2026). It is a period average, so it runs a little above
+    the quarter-end count while ASML buys back shares; the prior quarter's count is not
+    carried forward. (2) **SAFRY 2025H1** gets its statement of financial position at June
+    30, 2025 (cash EUR6,707M, borrowings EUR2,427M current and EUR2,411M non-current, equity
+    attributable EUR13,222M; Safran's H1 2025 condensed statements, media 448857, whose Dec
+    31, 2024 column matches the FY2024 figures already typed). (3) **SAFRY net income** is
+    right as built: H1 2025 IFRS EUR5,045M / 0.9154 = US$5,511M; it carries the hedge
+    mark-to-market gain (Safran's adjusted H1 2025 is EUR1,587M), which adjustments.yaml
+    takes out of the clean view. (4) **SAFRY SBC stays blank**: the statement of changes in
+    equity gives the IFRS 2 expense net of tax only (EUR49M H1 2025, EUR81M 2025, EUR79M
+    2024), and the H1 2025 note gives two plans' expense (performance shares EUR41M, free
+    shares EUR26M) without saying they are the whole; nothing gross and complete to type.
+    (5) **ROAD 2023Q4 and 2024Q4 D&A stay blank**: the FY2024 release's $79.1M and $92.9M are
+    the "depreciation, depletion, accretion and amortization" line of its adjusted EBITDA
+    reconciliation, tagged in no filing; typing them would put a release figure on a
+    different definition into a filed series. (6) **SPGI 2026Q3 FCF and SBC** wait on the Mac:
+    whether the nine-month cash flow is on the same basis as H1 decides if Q3 = 9M less H1
+    can be shown on the labelled mixed basis (decision 215).

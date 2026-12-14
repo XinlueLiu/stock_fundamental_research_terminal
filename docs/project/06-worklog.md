@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round eleven (`v0.6`, cloud)
+
+From Lue's round-ten Mac run (on d22ab71: ROAD, SPGI, SAFRY and ASML 0 fails; SAFRY
+Operations tab and ASML systems chart show).
+- Decision 216: ASML market cap on diluted shares (no cover page in the quarterly 6-Ks);
+  SAFRY's June 30, 2025 balance sheet typed; SAFRY net income checked (hedge gain, not FX);
+  SAFRY SBC, ROAD 2023Q4/2024Q4 D&A left blank with reasons.
+- Tests: one in `tests/test_share_classes.py`, four in `tests/test_safry_figures.py`.
+- Left: the Mac run (ASML 2026Q3 multiples, SAFRY 2025H1 cash and debt, SPGI's 2026 cash
+  flow facts for Q3 FCF and SBC).
+
 ## 2026-12-14: gap report round ten (`v0.6`, cloud)
 
 From Lue's four choices (Dec 14) and the round-nine ROAD run (on 508e030: ROAD 0 fails, but
