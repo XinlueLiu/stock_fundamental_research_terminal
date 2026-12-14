@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: META's Scenario A is the base case (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14: "Fix META too", then "Scenario A"): META's gate line was blank because
+  no scenario had the id `base`.
+- Done: decision 221: Scenario A's id is now `base` (label, 22x exit and FY2031 owner EPS
+  unchanged). By hand: growth about 11.8% a year, owner P/E 22.2x, PEG about 1.9 vs 2.
+- Left: rerun `terminal value META` on the Mac; the Q2 2019 Altera charge is still Lue's call.
+
 ## 2026-12-14: BRK-B base scenario id (`v0.6`, cloud)
 
 - Asked (via the coordinator, after Lue's 7:03 AM rerun, 407 pass / 0 fail): why the gate's

@@ -2007,3 +2007,12 @@ Each entry: the decision, why, and what would change it.
     so the line reads "sell most" (a holder's test that starts a written review, never a
     trade). The probability-weighted IRR stays "set probabilities": one scenario and no
     probability in the write-up, as for most companies here; Lue's call whether to set one.
+
+221. **META: Scenario A is the base case** (Claude, Dec 14 2026, at Lue's pick, "Scenario A").
+    The value gate and the hold / trim / sell lines read the scenario whose id is `base`
+    (decision 220); META's two cases had the ids `a_depressed_base` and `b_new_run_rate`, so
+    its gate line was blank. Lue's Nov 2 report names no base case (only 50/50 to 70/30
+    blends leaning to A), so Lue chose: A's id is now `base`, its label ("A: depressed base"),
+    22x exit and FY2031 owner EPS $54.02 unchanged. The gate then reads owner-EPS growth of
+    about 11.8% a year ($30.95 to $54.02 over five years): owner P/E 22.2x at $687.34, PEG
+    about 1.9 vs 2 [derived by hand; the Mac run gives the figures].

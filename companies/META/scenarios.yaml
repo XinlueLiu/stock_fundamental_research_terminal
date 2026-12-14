@@ -25,6 +25,9 @@
 # chose 22x for its base (the zero-rate years 2016-21 lift the median; reported growth slowed
 # three quarters running, 33% -> 28% -> 26%, so the 20x decelerating cap is in play, though
 # constant-currency growth is flat), 20x as the decelerating case and 24.5x as upside only.
+# Scenario A is the base case (Lue, Dec 14): its id is `base`, which the value gate and the
+# hold / trim / sell lines read (decisions 220, 221).
+#
 # Both scenarios carry 22x, confirmed by Lue on Dec 12 ("keep 22") as the exception to the
 # rule's 22.2x; the grid keeps 20x and 24.5x.
 as_of: 2026-12-11
@@ -45,7 +48,7 @@ rules:
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
   line_multiples: [20, 22]
 scenarios:
-  - id: a_depressed_base
+  - id: base                 # Scenario A, the base case (Lue, Dec 14; decision 221)
     label: "A: depressed base"
     probability: null
     exit_multiple: 22          # [L] the report's chosen base exit, kept by Lue Dec 12; the rule gives 22.2x at $687.34
