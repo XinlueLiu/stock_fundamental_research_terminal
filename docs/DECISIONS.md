@@ -2016,3 +2016,11 @@ Each entry: the decision, why, and what would change it.
     22x exit and FY2031 owner EPS $54.02 unchanged. The gate then reads owner-EPS growth of
     about 11.8% a year ($30.95 to $54.02 over five years): owner P/E 22.2x at $687.34, PEG
     about 1.9 vs 2 [derived by hand; the Mac run gives the figures].
+
+222. **META: the 2019 Altera tax charge is a one-off** (Claude, Dec 14 2026, at Lue's word, "Take
+    it out"). In Q2 2019 Meta recorded a cumulative income tax expense of $1.11B after the
+    Ninth Circuit panel reversed the Tax Court in Altera Corp. v. Commissioner (stock pay in
+    cost-sharing arrangements); it catches up several earlier years, so it is left out of
+    owner EPS like the 2017 Tax Act charge (tax only, no pre-tax amount). 2019 owner EPS
+    rises to about $8.55 ($18,485M + $5,000M FTC + $1,110M over 2,876M diluted shares)
+    [derived by hand; the Mac run gives the figure]. TTM owner EPS and the IRRs are unchanged.

@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: META's 2019 Altera tax charge out of owner EPS (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14: "Take it out").
+- Done: decision 222: the $1.11B Q2 2019 Altera tax charge is a tax-only one-off in
+  `companies/META/adjustments.yaml`. 2019 owner EPS about $8.55 (was $8.17) [by hand].
+- Left: rerun META on the Mac; youth litigation as a one-off is still Lue's call.
+
 ## 2026-12-14: META's Scenario A is the base case (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14: "Fix META too", then "Scenario A"): META's gate line was blank because

@@ -306,9 +306,9 @@ Lue reopens them:
     rounded $3.57 EPS effect. Older one-offs entered Dec 14 at Lue's word: 2017Q4 Tax Act
     $2.27B, 2019 FTC accruals ($3.0B Q1, $2.0B Q2, not deductible), 2022-2023 restructuring
     ($4,611M and $3,452M; after tax from Meta's EPS effects, Q3/Q4 2023 at the quarter's rate
-    [est]; Q1 2023's stated $0.44 implies almost no tax benefit). Lue to decide: the Q2 2019
-    Altera tax charge ($1.11B, not entered), and whether youth litigation counts as a one-off
-    at all (the report's open question). The report's 24.5x own-history median was on owner
+    [est]; Q1 2023's stated $0.44 implies almost no tax benefit). The Q2 2019 Altera tax
+    charge ($1.11B) entered Dec 14 at Lue's word (decision 222). Lue to decide whether youth
+    litigation counts as a one-off at all (the report's open question). The report's 24.5x own-history median was on owner
     EPS without these; with them the older P/Es are lower: recheck on the Mac.
   - Entry $687.34 is the Dec 11 close as Qualtrim showed it (a web search could not confirm
     it); check against Tiingo after `terminal run META`. own_history_cap 24.5 is the report's

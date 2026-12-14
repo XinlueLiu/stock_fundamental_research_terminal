@@ -31,8 +31,9 @@
 #    year), 2023 $3,452M (Q1 $1,144M, EPS -$0.44; Q2 $780M, EPS -$0.25; Q3 $380M; Q4 $1,148M,
 #    the year less nine months). After tax from Meta's EPS effect where it gives one, else at the
 #    quarter's effective tax rate [est].
-# Not entered: the Q2 2019 Altera tax charge ($1.11B, cumulative, after the Ninth Circuit panel
-# opinion; a one-off of the same kind, not on Lue's list): Lue to decide (05).
+# 8. Q2 2019 Altera tax charge, $1.11B, tax only: the cumulative income tax expense recorded
+#    after the Ninth Circuit panel reversed the Tax Court in Altera Corp. v. Commissioner (Q2 2019
+#    10-Q). Entered Dec 14 at Lue's word ("Take it out"; decision 222).
 #
 # The "how to treat litigation cost" question is open in the report (item 5 of its open
 # questions): if youth litigation recurs, Lue may prefer to keep item 4 in owner EPS.
@@ -188,3 +189,15 @@
   decided: 2026-12-14
   tags: [filed, derived, est]
   settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2019q2-altera-tax
+  period: 2019Q2
+  item: Cumulative income tax expense after the Altera Corp. v. Commissioner Ninth Circuit panel opinion
+  label: Altera tax charge
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1110
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 2019 10-Q (0001326801-19-000055): 'we recorded a cumulative income tax expense of $1.11 billion in the second quarter of 2019'"
+  decided: 2026-12-14
+  tags: [filed]
+
