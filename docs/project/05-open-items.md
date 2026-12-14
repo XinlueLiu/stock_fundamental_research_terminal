@@ -634,10 +634,13 @@ Lue reopens them:
      from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
      none).
   2. **Owner EPS steps** (decisions 187-188): FX on non-USD debt is placed 2018Q1-2026Q2 and
-     acquisition amortization 2022Q1-2024Q4. Q3 2026 FX is not in the 10-Q's MD&A; look for
-     the pre-tax figure in the notes and XBRL on Lue's Mac (zsh), then commit the file:
-     `uv run terminal textscan BRK-B '(?is).{0,400}exchange rates resulted in pre-tax.{0,400}' --docs primary --full > companies/BRK-B/sources/fx4.txt`
-     and `uv run terminal survey BRK-B --match ForeignCurrency`.
+     acquisition amortization 2022Q1-2024Q4. Q3 2026 FX is not in the 10-Q's MD&A, and the
+     notes' "exchange rates resulted in pre-tax" sentence (fx4.txt) stops after the FY2022
+     10-K. The XBRL tags it (survey, Dec 14): us-gaap:ForeignCurrencyTransactionGainLossBeforeTax
+     with LegalEntityAxis=BHFC, 2020Q1-2026Q3, pre-tax. Next: print every value of that
+     concept from the archived XBRL into companies/BRK-B/sources/fx5.txt (block in the BRK-B
+     thread, Dec 14), check it against the notes' figures (2020Q1 $228M, 2021Q1 $720M), then
+     take Q3 2026 after tax at the 2026 quarters' own after-tax/pre-tax ratio (derived).
      Amortization in the base: Lue picked the filings (Dec 12, decision 189), FY2024 $531M,
      $0.25 a share; base $22.20. Once fx4.txt is in, the FX step takes out the trailing four
      quarters' gains (~$0.55 a share for Q4 2025-Q2 2026 plus
