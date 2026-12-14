@@ -28,7 +28,7 @@ def _row(val, q, start):
     }
 
 
-def build(tmp_path, ytd: dict[str, dict[int, float]], ocf: bool = True):
+def build(tmp_path, ytd: dict[str, dict[int, float]], ocf: bool = True, no_stock_pay=None):
     """`ytd`: concept -> {quarter: year-to-date value}."""
     conn = connect(tmp_path / "t.db")
     fy25 = {"end": "2025-12-31", "start": "2025-01-01", "val": 20_000}
@@ -46,13 +46,14 @@ def build(tmp_path, ytd: dict[str, dict[int, float]], ocf: bool = True):
         fiscal_year_end="12-31",
         coverage_start="2026Q1",
         history_start=2025,
+        no_stock_pay=no_stock_pay,
     )
     company = Company(config=cfg, adjustments=[], manual_kpis=[], thesis=ThesisFile())
     res = Builder(FactIndex(conn, "TZF"), company).build()
     return {
         (q, m): res.values.get(("reported", f"2026Q{q}", m))
         for q in ENDS
-        for m in ("dividends", "buybacks")
+        for m in ("dividends", "buybacks", "sbc")
     }
 
 
@@ -144,3 +145,19 @@ def test_money_received_from_an_investee_or_reissued_shares_is_not_a_payment(tmp
     assert v[(1, "buybacks")].value == 0.0
     v = build(tmp_path / "b", {"TreasuryStockValueAcquiredCostMethod": {1: 30, 2: 60, 3: 90}})
     assert v[(1, "buybacks")].value is None
+
+
+def test_stock_pay_is_zero_only_for_a_company_that_grants_none(tmp_path):
+    """Berkshire grants no stock awards (decision 212): its stock pay is 0 where nothing of
+    the kind is tagged; any other company's missing stock pay stays blank."""
+    v = build(tmp_path, {})
+    assert v[(1, "sbc")].value is None
+    v = build(tmp_path / "b", {}, no_stock_pay="grants no stock awards")
+    assert v[(1, "sbc")].value == 0.0
+    v = build(
+        tmp_path / "c",
+        {"AllocatedShareBasedCompensationExpense": {1: 4, 2: 8, 3: 12}},
+        no_stock_pay="grants no stock awards",
+    )
+    assert v[(1, "sbc")].value is None
+    assert "AllocatedShareBasedCompensationExpense" in v[(1, "sbc")].null_reason

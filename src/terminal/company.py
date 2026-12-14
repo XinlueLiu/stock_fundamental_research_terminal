@@ -192,6 +192,9 @@ class CompanyConfig(BaseModel):
     # its balance sheet tags debt only by business or entity, so decision 203's zero does
     # not apply. None: decision 203 applies.
     debt_tagged_by_dimension: str | None = None
+    # Why this company's stock pay is zero where no stock-pay concept is tagged (decision
+    # 212: Berkshire grants no stock awards). None: a missing stock-pay line stays blank.
+    no_stock_pay: str | None = None
     # fiscal year -> {rate, source}: the tax rate the company applies to its non-GAAP
     # adjustments. Used for after-tax amortization when given (decision 100), because a
     # quarter's filed effective rate can be negative (SNPS FY2025 Q3: -28%).

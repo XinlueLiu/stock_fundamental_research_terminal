@@ -1846,3 +1846,20 @@ Each entry: the decision, why, and what would change it.
     for six months and $124M for Q2, where its later filings give $3M for Q1, $5M for nine
     months and $8M for the year; both facts are excluded with that reason (Claude, for Lue's
     review), so Q2 2024 capex is not $124M.
+
+212. **Current debt from the combined total; stock pay zero for a company that grants none;
+    INTC cash, QCOM operating cash flow** (Lue's round-six gap run, Dec 14 2026). Where the
+    balance sheet tags no current debt line but does tag
+    `DebtLongtermAndShorttermCombinedAmount` beside long-term debt, current debt is the
+    total less long-term debt (Mastercard: $6,357M less $5,858M = $499M at June 30, 2018; 0
+    in Q1-Q3 2020, where the two are equal); no long-term debt that day, or more than the
+    total, leaves it blank. Stock pay with no tag is 0, under decision 210's rule (cash flow
+    statement tagged, nothing of the kind with a value), only for a company whose
+    company.yaml sets `no_stock_pay` with the reason: Berkshire, whose filings tag and
+    describe no stock-based compensation (its only stock options are replacement options
+    from an acquisition), for Lue's review. Intel's cash reads the cash-flow total with
+    restricted cash where the balance-sheet line is missing (2021Q4-2024Q3; the two are equal
+    wherever both are tagged before 2025). Qualcomm's operating cash flow mixes its two
+    operating totals as one line (`same_line_concepts`; it tags no discontinued operations),
+    filling Q4 FY2016 and Q4 FY2017. GOOGL's dividend caption confirmed ("Dividend payments")
+    and its 2015 $47M kept as filed.

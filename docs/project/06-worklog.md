@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round seven (`v0.6`, cloud)
+
+From Lue's round-six Mac run (`mac-run-2026-12-13-gaps-round6.txt`, on 008bee4: 28 of 29
+companies 0 fails; BAM 1, EPS 2024Q1).
+- Decision 212: current debt is the combined debt total less long-term debt where no
+  current line is tagged (MA; test in `tests/test_debt_lines.py`); `no_stock_pay` in
+  company.yaml makes untagged stock pay 0 (BRK-B; test in `tests/test_zero_flows.py`;
+  09-adding-a-company names the field); INTC cash override; QCOM operating cash flow
+  `same_line_concepts`; GOOGL dividend caption confirmed in its comment.
+- Left: BAM 2024Q1 EPS (numerator data in the Mac block); D&A quarters for GOOGL, MSFT,
+  AVGO, ISRG, ROAD; BRK-B debt by segment.
+
 ## 2026-12-14: gap report round six (`v0.6`, cloud)
 
 From Lue's round-five Mac run (`mac-run-2026-12-13-gaps-round5.txt`, on 2239ab0: 28 of 29

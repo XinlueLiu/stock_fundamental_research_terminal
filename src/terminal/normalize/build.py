@@ -315,6 +315,10 @@ class Builder:
             return V.null(missing)
         current = mdef.name == "short_term_debt"
         other = debt_concepts((f.concept for f in facts), current)
+        if current and other == [COMBINED_DEBT]:
+            rest = self._current_from_combined(facts, end)
+            if rest is not None:
+                return rest
         if other:
             return V.null(f"{missing}; the balance sheet tags {', '.join(other[:3])}")
         # Long-term debt tagged on the balance sheet before and gone now: more often the line
@@ -334,6 +338,23 @@ class Builder:
             "derived",
             None,
             f"none on the balance sheet at {end}: no debt concept of this kind (decision 203)",
+        )
+
+    def _current_from_combined(self, facts: list[Fact], end: date) -> V | None:
+        """Current debt as total debt less long-term debt, both tagged at `end`, where the
+        balance sheet tags no current line (decision 212: Mastercard tags its long-term and
+        short-term total, $6,357M at June 30, 2018, beside long-term debt, $5,858M). None
+        when long-term debt is not tagged that day or exceeds the total."""
+        unit = next(f.unit for f in facts if f.concept == COMBINED_DEBT)
+        by = {f.concept: f.value for f in facts if f.unit == unit}
+        lt = next((c for c in self.cands("long_term_debt") if by.get(c) is not None), None)
+        if lt is None or by[lt] > by[COMBINED_DEBT]:
+            return None
+        return V(
+            by[COMBINED_DEBT] - by[lt],
+            "derived",
+            None,
+            f"{COMBINED_DEBT} less {lt} at {end} (decision 212)",
         )
 
     def calendar(self) -> list[FiscalYear]:
@@ -475,7 +496,7 @@ class Builder:
                     [ytd.ref(), prev.ref()],
                 )
         if (
-            mdef.name in ZERO_FLOWS
+            self._zero_words(mdef) is not None
             and not basis_reason
             and self.cfg.taxonomy == "us-gaap"
             and not any(get(c, fy.start, q.end) or get(c, q.start, q.end) for c in cands)
@@ -493,12 +514,20 @@ class Builder:
             return V.null(basis_reason)
         return V.null("; ".join(reasons) or basis_reason or "no candidate concept")
 
+    def _zero_words(self, mdef: MetricDef) -> re.Pattern[str] | None:
+        """What a concept of `mdef`'s kind is called, where a quarter with none tagged can be
+        zero (decision 210; stock pay only for a company that grants none, decision 212)."""
+        if mdef.name == "sbc" and self.cfg.no_stock_pay:
+            return _STOCK_PAY
+        return ZERO_FLOWS.get(mdef.name)
+
     def _flow_not_none(self, mdef: MetricDef, start: date, end: date) -> str | None:
         """Why the cash flow statement for `start`..`end` does not show `mdef` as none paid
         (decision 210), or None when it does: the statement is tagged (operating cash flow)
         and nothing else of this kind (a dividend declared, shares repurchased in the equity
         statement, a filer's own payment tag) has a value for the period. Wider than the cash
         flow statement on purpose: a blank is safer than a false zero."""
+        words = self._zero_words(mdef)
         facts = self.idx.durations_over(start, end)
         if not any(f.concept in OPERATING_CASH_FLOW for f in facts):
             return f"no cash flow statement tagged for {start}..{end}"
@@ -506,9 +535,7 @@ class Builder:
             {
                 f.concept
                 for f in facts
-                if f.value
-                and ZERO_FLOWS[mdef.name].search(f.concept)
-                and not _RECEIVED.search(f.concept)
+                if f.value and words.search(f.concept) and not _RECEIVED.search(f.concept)
             }
         )
         if other:
@@ -529,7 +556,7 @@ class Builder:
         """A quarter whose year-to-date has the flow and the earlier year-to-date has none
         (GOOGL's first dividend, Q2 2024): the quarter is the year-to-date (decision 210)."""
         if (
-            mdef.name not in ZERO_FLOWS
+            self._zero_words(mdef) is None
             or self.cfg.taxonomy != "us-gaap"
             or ytd is None
             or q.q == 1
@@ -684,7 +711,7 @@ class Builder:
         if restatement:
             return V.null(f"no value on the {restatement.id} basis")
         missing = f"no 12-month value for {', '.join(cands)}"
-        if mdef.name in ZERO_FLOWS and self.cfg.taxonomy == "us-gaap":
+        if self._zero_words(mdef) is not None and self.cfg.taxonomy == "us-gaap":
             why = self._flow_not_none(mdef, fy.start, fy.end)
             if why is None:
                 return V(
@@ -843,6 +870,9 @@ ZERO_FLOWS = {
     "dividends": re.compile(r"Dividend"),
     "buybacks": re.compile(r"Repurchase|TreasuryStock"),
 }
+# Stock pay is zero only for a company that says it grants none (company.yaml no_stock_pay,
+# decision 212: Berkshire), and then not where any stock-pay concept has a value.
+_STOCK_PAY = re.compile(r"ShareBased|StockBased|EquityBased|StockOption|RestrictedStock")
 # Money coming in, not paid out: dividend income, a dividend from an equity-method investee
 # (ROAD, BRK-B) or treasury shares reissued (ROAD) do not say a payment was made (decision 211).
 _RECEIVED = re.compile(r"Income|Receiv|Proceeds|Revenue|Investment|Reissued")
@@ -861,6 +891,8 @@ _NOT_DEBT = re.compile(
     r"|Capacity|Remaining|Increase|Decrease|Gain|Loss|Expense|Amortization|Extinguishment"
     r"|OtherThan"
 )
+# Long-term and short-term debt together: a current-debt tag by its name (decision 212).
+COMBINED_DEBT = "DebtLongtermAndShorttermCombinedAmount"
 _CURRENT = re.compile(r"(?<!Non)[Cc]urrent|CommercialPaper|ShortTerm|Shortterm")
 
 

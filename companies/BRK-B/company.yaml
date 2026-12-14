@@ -48,6 +48,17 @@ debt_tagged_by_dimension: >-
   Berkshire tags its debt by business segment (insurance and other; railroad, utilities and
   energy), so no undimensioned tag does not mean no debt
 
+# Stock pay (decision 212, for Lue's review): Berkshire tags no stock-based compensation in any
+# period, and no 10-K or 10-Q from 2016 on mentions stock-based, share-based or equity-based
+# compensation (round-five textscan on Lue's Mac, Dec 13). "Stock options" appears only in
+# the 2016-2021 equity statements, as "exercises of replacement stock options issued in a
+# business acquisition" (round-six textscan, Dec 14): options of an acquired company, not
+# pay. So SBC is 0 where the cash flow statement is tagged and nothing of the kind is.
+no_stock_pay: >-
+  Berkshire's filings tag no stock-based compensation and describe none; the only stock
+  options are replacement options issued in a business acquisition (equity statements,
+  2016-2021 10-Ks and 10-Qs)
+
 concept_overrides:
   eps_diluted:
     - "us-gaap:EarningsPerShareBasic[us-gaap:StatementClassOfStockAxis=brka:EquivalentClassBMember]"

@@ -138,3 +138,18 @@ def test_an_undrawn_credit_line_is_not_debt(tmp_path):
     v = build(tmp_path, {"Assets": 9_000, "LineOfCredit": 0}, {"Assets": 8_000, "LineOfCredit": 0})
     assert v["long_term_debt"].value == 0.0
     assert v["short_term_debt"].value == 0.0
+
+
+def test_current_debt_is_the_combined_total_less_long_term(tmp_path):
+    """Mastercard, June 30 2018: total debt $6,357M beside long-term debt $5,858M and no
+    current line; March 2020: the total equals long-term debt, so no current debt (decision
+    212)."""
+    combined = "DebtLongtermAndShorttermCombinedAmount"
+    v = build(tmp_path, {"Assets": 9_000, combined: 6_357, "LongTermDebtNoncurrent": 5_858})
+    assert v["short_term_debt"].value == 499
+    assert "decision 212" in v["short_term_debt"].formula
+    assert v["total_debt"].value == 6_357
+    v = build(tmp_path / "b", {"Assets": 9_000, combined: 1_000, "LongTermDebtNoncurrent": 1_000})
+    assert v["short_term_debt"].value == 0.0
+    v = build(tmp_path / "c", {"Assets": 9_000, combined: 1_000})
+    assert v["short_term_debt"].value is None

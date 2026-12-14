@@ -28,6 +28,14 @@ concept_overrides:
   # candidate, the build adds Depreciation (cash flow: FY2016 $6,266M) and
   # AmortizationOfIntangibleAssets (FY2016 $1,524M), the decision-95 fallback.
   depreciation_amortization: []
+  # Cash: CashAndCashEquivalentsAtCarryingValue is not tagged at 13 balance sheets from
+  # 2021-12-25 to 2024-09-28 (Lue's round-five and round-six gap reports, Dec 13); there only
+  # the cash-flow total with restricted cash is (2022-04-02 $6,215M, 2024-03-30 $6,923M). The
+  # two are equal wherever both are tagged before 2025 (2021-06-26 $4,746M, 2021-09-25
+  # $7,870M, 2024-12-28 $8,249M; sqlite on Lue's Mac, Dec 13), so Intel held no restricted
+  # cash then; read the total only where the cash line is missing (decision 212). From 2025
+  # they differ (2025-12-27 $14,265M against $14,712M) and the cash line is tagged.
+  cash: ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
 
 fact_exclusions: []
 

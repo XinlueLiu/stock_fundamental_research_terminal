@@ -152,6 +152,8 @@ target.
 - **Debt tagged only by segment or entity** (Berkshire, decision 210): decision 203 would
   read the missing undimensioned tag as zero debt. Set `debt_tagged_by_dimension` to the
   reason and the lines stay blank until an override names the parts.
+- **No stock pay at all** (Berkshire, decision 212): set `no_stock_pay` to the reason, with
+  the filing text, and SBC is 0 where nothing of the kind is tagged; otherwise it stays blank.
 - **Exhibit names** come in four styles (the fourth spelled out, "exhibit991_...", ROAD);
   `SELECT kind, count(*) FROM archive` should show exhibit99 rows. When the pattern is
   widened, `terminal archive` refills earnings 8-Ks archived without their exhibit

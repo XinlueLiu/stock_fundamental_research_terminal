@@ -41,6 +41,16 @@ concept_overrides:
   # (decision 211); the quarter-sum and decumulation checks show whether the two agree.
   operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 
+# Q4 FY2016 and Q4 FY2017 were still blank in Lue's round-six run (Dec 13): each year's
+# total is tagged NetCashProvidedByUsedInOperatingActivities (10-K) and its nine months
+# ...ContinuingOperations (10-Q), so the year less nine months mixed two candidates.
+same_line_concepts:
+  operating_cash_flow: >-
+    the cash flow statement's net cash provided by operating activities: Qualcomm tags no
+    discontinued-operations cash flow (the only operating totals in its facts are these two,
+    sqlite on Lue's Mac, Dec 13), so the continuing-operations total of the FY2016-FY2017
+    10-Qs is the whole line; the round-seven Mac block prints the caption in each filing
+
 fact_exclusions: []
 
 # No basis break declared. QCOM's acquisitions inside the history are small next to its
