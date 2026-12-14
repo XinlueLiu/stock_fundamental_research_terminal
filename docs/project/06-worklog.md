@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: BRK-B Q3 2026 FX and the FX step (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14, XBRL print pushed as c04a406): add Q3 2026 FX, recompute 2031.
+- Done: 2026Q3 FX $(354)M after tax from the XBRL pre-tax $(459)M; owner EPS $21.81 and
+  FY2031 $27.3 (decision 191); tests tie the XBRL rows and the base.
+- Checked: the XBRL figure matches the notes in 2020-2022; IRRs 1.4% at 22x, 4.0% at 25x.
+- Left: roll the four quarters when Q4 2026 is filed.
+
 ## 2026-12-14: foreign listings deep check (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14, "start deep check"): check every foreign listing against its own

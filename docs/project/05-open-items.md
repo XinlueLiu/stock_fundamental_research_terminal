@@ -633,29 +633,22 @@ Lue reopens them:
      group by metric"`: tbills and equities should run to 2026Q3, and one of each eq_ pair
      from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
      none).
-  2. **Owner EPS steps** (decisions 187-188): FX on non-USD debt is placed 2018Q1-2026Q2 and
-     acquisition amortization 2022Q1-2024Q4. Q3 2026 FX is not in the 10-Q's MD&A, and the
-     notes' "exchange rates resulted in pre-tax" sentence (fx4.txt) stops after the FY2022
-     10-K. The XBRL tags it (survey, Dec 14): us-gaap:ForeignCurrencyTransactionGainLossBeforeTax
-     with LegalEntityAxis=BHFC, 2020Q1-2026Q3, pre-tax. Next: print every value of that
-     concept from the archived XBRL into companies/BRK-B/sources/fx5.txt (block in the BRK-B
-     thread, Dec 14), check it against the notes' figures (2020Q1 $228M, 2021Q1 $720M), then
-     take Q3 2026 after tax at the 2026 quarters' own after-tax/pre-tax ratio (derived).
-     Amortization in the base: Lue picked the filings (Dec 12, decision 189), FY2024 $531M,
-     $0.25 a share; base $22.20. Once fx4.txt is in, the FX step takes out the trailing four
-     quarters' gains (~$0.55 a share for Q4 2025-Q2 2026 plus
-     Q3). Also the annual-only goodwill impairments (2018 $3.0B, 2019 $435M, 2021 $259M,
-     2022 $157M), FY2017 FX ($(655)M) and FY2021 amortization ($(690)M): no quarter is
-     stated, so they are not placed; Lue's call whether to place them in Q4.
+  2. **Owner EPS steps** (decisions 187-191): done. FX on non-USD debt placed 2018Q1-2026Q3
+     (2026Q3 from the XBRL pre-tax figure, after tax at 2026's own ratio), acquisition
+     amortization 2022Q1-2024Q4; base $21.81 = operating $21.95 + amortization $0.25 (Lue:
+     filings) - trailing FX gains $0.39. When Q4 2026 is filed, roll the four quarters (and
+     FY2031 = base x 1.046^5). Left: the annual-only goodwill impairments (2018 $3.0B, 2019
+     $435M, 2021 $259M, 2022 $157M), FY2017 FX ($(655)M) and FY2021 amortization ($(690)M):
+     no quarter is stated, so they are not placed; Lue's call whether to place them in Q4.
   3. **Operations charts**: built (decisions 186-187) Treasury Bills, stocks and float, and
      stocks by industry.
   4. **Lue's choices, decided Dec 12**: look-through valuation stays in the write-up, the
      engine's consolidated case is the cross-check; correlation group `brookfield` with BN
      and BAM; ticker BRK-B.
-  5. scenarios.yaml: base owner EPS $22.20 (decision 186: each quarter over its own class B
-     shares; decision 189: FY2024 amortization $0.25), FY2031 $27.8 (decision 190, Lue: the
-     write-up's ~4.6% a year from the base; recompute after the FX step). Entry $560.72 (Dec
-     11 close; Tiingo matches): 1.8% at 22x, 4.4% at 25x; EPS flat at 22x -2.7%.
+  5. scenarios.yaml: base owner EPS $21.81 (decision 186: each quarter over its own class B
+     shares; decision 189: FY2024 amortization $0.25; decision 191: less FX $0.39), so $21.81;
+     FY2031 $27.3 (decision 190, Lue: the write-up's ~4.6% a year from the base). Entry
+     $560.72 (Dec 11 close; Tiingo matches): 1.4% at 22x, 4.0% at 25x; EPS flat at 22x -3.1%.
      Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
      not inputs): Buffett's death announced Dec 2, 2026; California suit against
      subsidiaries; buybacks resumed in Q3 2026 (~$9.6B).

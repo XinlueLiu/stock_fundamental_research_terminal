@@ -1982,3 +1982,16 @@ Each entry: the decision, why, and what would change it.
     9,473.4M vs 9,408M; 2025 annual results announcement, note 6): Tencent's diluted EPS
     also takes subsidiaries' share schemes off the numerator (RMB1,572M in 2025). Market
     cap is therefore about 0.7% high for TCEHY; left for Lue (05).
+
+191. **BRK-B: Q3 2026 FX from the XBRL, owner EPS $21.81, FY2031 $27.3** (Claude, Dec 14
+    2026, from Lue's XBRL print pushed as c04a406; for Lue's review). The notes' FX sentence
+    stops after the FY2022 10-K and the Q3 2026 10-Q's text gives no figure. Its XBRL tags
+    ForeignCurrencyTransactionGainLossBeforeTax on Berkshire's and BHFC's senior notes
+    (companies/BRK-B/sources/fx5.txt), which ties to the notes where both exist (2020Q1
+    $228M, 2021Q1 $720M, 2022Q1 $716M, FY2022 $1.7B): Q3 2026 pre-tax $(459)M, first six
+    months $745M, nine months $286M. After tax at the first six months' own ratio ($575M /
+    $745M): $(354)M, placed as `brkb-2026q3-fx` [filed, derived]. The owner EPS base now
+    takes out the trailing four quarters' FX ($617M, $249M, $326M, $(354)M, each over its
+    quarter's shares, $0.39): $21.95 + $0.25 - $0.39 = $21.81 (was $22.20). FY2031 by
+    decision 190's rule: $21.81 x 1.046^5 = $27.3 (was $27.8). At $560.72 (25.7x, exit rule
+    22x): 1.4% at 22x, 4.0% at 25x, -0.5% at 20x, -3.7% at 17x; EPS flat at 22x -3.1%.

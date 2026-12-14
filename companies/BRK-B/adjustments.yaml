@@ -22,7 +22,7 @@
 #   $3.0B in 2018 (incl. Berkshire's share of Kraft Heinz's charges), $435M in 2019, $259M in
 #   2021, $157M in 2022. The quarter is not stated in the table, so none is placed.
 # - Foreign-currency gains (losses) on non-USD notes: placed 2018Q1-2026Q2 at the end of this
-#   file (decision 187); the Q3 2026 10-Q's MD&A states no figure. After-tax acquisition
+#   file (decision 187); 2026Q3 derived from the XBRL pre-tax figure (decision 191). After-tax acquisition
 #   accounting expenses (mostly amortization, the write-up's add-back): placed 2022Q1-2024Q4
 #   from the Other earnings table (decision 188); Berkshire stopped printing it in 2025.
 
@@ -956,6 +956,18 @@
   provenance: "[filed] Berkshire 0001193125-26-341032: MD&A text: gains of $326 million in the second quarter; filed 2026-08-10"
   decided: 2026-12-12
   tags: [filed]
+
+- id: brkb-2026q3-fx
+  period: 2026Q3
+  item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
+  label: FX on non-USD debt
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -354
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[derived] Berkshire 0001193125-26-452412: XBRL ForeignCurrencyTransactionGainLossBeforeTax (Berkshire and BHFC senior notes), Q3 2026 pre-tax $(459)M (sources/fx5.txt), after tax at the first six months' own ratio, $575M after tax / $745M pre-tax (0001193125-26-341032); the 10-Q's text states no figure; filed 2026-11-09"
+  decided: 2026-12-14
+  tags: [filed, derived]
 
 # ---- Acquisition accounting expenses, after tax (decision 188) ----
 # Mostly amortization of intangibles from past acquisitions, which the write-up's owner EPS
