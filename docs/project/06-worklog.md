@@ -31,6 +31,15 @@ lives, what is left.
   IRRs are unchanged.
 - Left (05): the Q2 2019 Altera tax charge ($1.11B) for Lue; recheck the own-history median
   on the Mac.
+## 2026-12-14: SAFRY exit at 25x (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14): "safry give owner earnings 25x".
+- Done: companies/SAFRY/scenarios.yaml: every case exits at 25x on owner EPS; the
+  dead-anchor (20x) and own-history (22.9x) caps set to null as Lue's exception, so the
+  engine does not cut 25x back; price lines at 20x and 25x. At $88.26 on $2.981 (29.6x),
+  with dividends at 40%: base 8.7% a year, normalizes 6.3%, bull 10.6%, management floor
+  4.2%; weighted 8.6% (was 4.1% at 20x). Base 15% entry $67.17.
+- Not checked: entry price against Tiingo (05, SAFRY item 3).
 
 ## 2026-12-14: gap report round twelve (`v0.6`, cloud)
 

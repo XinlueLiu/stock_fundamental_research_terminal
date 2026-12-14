@@ -551,10 +551,9 @@ Lue reopens them:
      apply to the half of their quarter. Check on the Mac: `run / check SAFRY`, Overview
      and Financials show half years. H1 2024 IFRS figures are not typed (item 5), so 2024's
      halves are blank in the core figures.
-  2. **Dead-anchor exit (Lue's written decision).** The report says the two-decelerating-
-     quarters test is met (Q1 +23.0%, Q2 about +17%, Q3 +13.4% organic) and would keep 23x
-     as base. scenarios.yaml uses the rule's 20x until Lue decides; 23x and 25x are in the
-     grid. Due before the Feb 2027 print (the report).
+  2. ~~Dead-anchor exit~~ Decided (Lue, Dec 14): "safry give owner earnings 25x". All four
+     cases exit at 25x; the 20x dead-anchor cap and the 22.9x own-history cap are null in
+     scenarios.yaml as Lue's exception (values kept in the comments).
   3. **Price and rate.** entry_price $88.26 is SAF EUR325.40 (unconfirmed last close shown
      Dec 11) / 4 x 1.085; check against the Tiingo SAFRY close, and whether Tiingo carries
      SAFRY at all (OTC).
