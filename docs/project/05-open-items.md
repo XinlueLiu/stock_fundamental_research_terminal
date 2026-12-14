@@ -34,17 +34,16 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decisions 200-204 and 209-212, Dec 14). Round six (Mac run, Dec 14, on
-008bee4): 28 of 29 companies 0 fails; BAM 1 (EPS 2024Q1, $0.234 built against $0.28 filed:
-only NetIncomeLoss, $373M, is tagged for Q1 2024, against $0.28 x 1,592.1M = about $446M to
-the common stockholders; the round-seven Mac block prints BAM's 2024 numerators and the Q1
-2025 10-Q's income statement). Filled by round six: GOOGL, ROAD and BRK-B dividends, ROAD
-buybacks, QCOM operating cash flow FY2016-FY2017 except the Q4s, BAM capex. Fixed in the
-cloud, waiting on a Mac run (decision 212): current debt from the combined debt total (MA
-2018Q2, 2020Q1-Q3; may fill others), BRK-B stock pay 0 (for Lue's review), INTC cash
-2021Q4-2024Q3, QCOM operating cash flow Q4 FY2016 and FY2017. Waiting on Mac data: D&A
-quarters for GOOGL (to 2024), MSFT (to FY2024), AVGO (FY2020-FY2024), ISRG (from 2022) and
-ROAD (Q1s): depreciation looks filed yearly only; BRK-B debt by segment. Left as they are:
+Dashboard gaps (decisions 200-204 and 209-213, Dec 14). Round seven (Mac run, Dec 14, on
+9b2679a): 28 of 29 companies 0 fails; BAM 1 (EPS 2024Q1: its Q1 2025 10-Q prints $441M to
+the common stockholders for Q1 2024, tagged only inside the half-year). Confirmed by round
+seven: MA short-term debt, INTC cash, QCOM operating cash flow, BRK-B stock pay 0 (for Lue's
+review). Fixed in the cloud, waiting on a Mac run (decision 213): a first quarter tagged only
+inside the half-year is the half-year less Q2 (ROAD D&A Q1s; may fill others), and the EPS
+check's numerator the same way (BAM 2024Q1). Waiting on Mac data: D&A quarters for GOOGL
+(2015-2024: intangible amortization is tagged from 2025 only), MSFT (to FY2024: depreciation
+yearly only), AVGO (FY2020-FY2024: amortization yearly only), ISRG (from 2022: depreciation
+yearly only); the round-eight block lists every D&A concept they tag. BRK-B debt by segment. Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
 dividends (a declared dividend and a noncontrolling-interest payment are tagged). BAM
 long-term debt from 2026Q3 (only by ConsolidatedEntitiesAxis; Parent plus Subsidiaries is

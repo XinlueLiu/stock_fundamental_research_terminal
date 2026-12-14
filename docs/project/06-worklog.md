@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round eight (`v0.6`, cloud)
+
+From Lue's round-seven Mac run (`mac-run-2026-12-13-gaps-round7.txt`, on 9b2679a: 28 of 29
+companies 0 fails; BAM 1, EPS 2024Q1). Round seven's fixes all show filled.
+- Decision 213: a first quarter tagged only inside the half-year is the half-year less Q2
+  in the build (ROAD D&A Q1s) and in the EPS check's numerator (`leading_numerators`, BAM
+  Q1 2024 $441M); tests in `tests/test_first_quarter.py`.
+- Left: D&A quarters for GOOGL, MSFT, AVGO, ISRG (their D&A concepts in the Mac block);
+  BRK-B debt by segment.
+
 ## 2026-12-14: gap report round seven (`v0.6`, cloud)
 
 From Lue's round-six Mac run (`mac-run-2026-12-13-gaps-round6.txt`, on 008bee4: 28 of 29

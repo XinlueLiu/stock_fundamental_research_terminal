@@ -449,10 +449,12 @@ class Builder:
                 first = self._first_paid(mdef, cands, ytd, fy, q, prev_end, get, restatement)
                 if first:
                     return first
-                # Q1 on a new basis has no earlier YTD to subtract from; the restated
-                # half-year minus the restated Q2 three-month gives it (not per share,
-                # where the two vintages are not additive).
-                if q.q == 1 and restatement and next_q is not None and not mdef.per_share:
+                # Q1 has no earlier YTD to subtract from; the half-year minus the Q2
+                # three-month gives it (not per share, where the two are not additive).
+                # First used on a new basis, where only the restated half-year and Q2 are
+                # filed; decision 213 uses it for any Q1 the company tags only inside its
+                # half-year (ROAD's D&A, Oct-Dec 2023: $44.1M - $23.1M = $21.0M).
+                if q.q == 1 and next_q is not None and not mdef.per_share:
                     h1, q2 = get(c, fy.start, next_q.end), get(c, next_q.start, next_q.end)
                     if h1 and q2:
                         a, _ = self._adjusted(mdef, h1, restatement)

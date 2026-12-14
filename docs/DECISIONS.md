@@ -1863,3 +1863,16 @@ Each entry: the decision, why, and what would change it.
     operating totals as one line (`same_line_concepts`; it tags no discontinued operations),
     filling Q4 FY2016 and Q4 FY2017. GOOGL's dividend caption confirmed ("Dividend payments")
     and its 2015 $47M kept as filed.
+
+213. **A first quarter tagged only inside the half-year is the half-year less Q2** (Lue's
+    round-seven gap run, Dec 14 2026). Where a flow has no three-month value for the first
+    quarter but the half-year and the second quarter are both filed in the same concept,
+    the first quarter is their difference (not per share). Until now this ran only on a new
+    basis (restated half-year less restated Q2); it now runs for any first quarter. ROAD tags
+    October-December D&A only inside the six months: FY2024 $44.1M - $23.1M = $21.0M (the
+    same as its depreciation line), FY2025 $66.5M - $36.2M = $30.3M, FY2026 $87.2M - $44.2M
+    = $43.0M. The EPS check does the same for the numerator: BAM's Q1 2024 net income to
+    common stockholders is tagged only inside the half-year of its Q2 2025 10-Q, $936M -
+    $495M = $441M, the figure its Q1 2025 10-Q prints for the year before ($441M over
+    1,592.1M diluted shares is $0.277 against $0.28 filed). Net income ($373M) stays the
+    company's net income.

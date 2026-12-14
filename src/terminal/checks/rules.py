@@ -471,6 +471,30 @@ def ifrs_common_shares(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str,
     return out
 
 
+def leading_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
+    """(start, end) -> net income available to common stockholders for the first part of a
+    filed period, as the period less its filed later part in the same concept: a first
+    quarter that is tagged only inside the half-year (decision 213: Brookfield Asset
+    Management's Q1 2024, $936M for the half-year less $495M for Q2 = $441M, the figure its
+    Q1 2025 10-Q prints for the year before). Diluted first, then basic, as in the build."""
+    out: dict[tuple[str, str], float] = {}
+    for c in (EPS_NUMERATOR, "NetIncomeLossAvailableToCommonStockholdersBasic"):
+        by_end: dict[str, dict[str, float]] = {}
+        for r in conn.execute(
+            """SELECT start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+                AND unit='USD' AND start IS NOT NULL AND concept=?""",
+            (ticker, c),
+        ):
+            by_end.setdefault(r["end"], {})[r["start"]] = r["value"]
+        for starts in by_end.values():
+            for s, v in starts.items():
+                for ls, lv in starts.items():
+                    if ls > s:
+                        le = (date.fromisoformat(ls) - timedelta(days=1)).isoformat()
+                        out.setdefault((s, le), v - lv)
+    return out
+
+
 def eps_rebuild(
     conn: sqlite3.Connection,
     ticker: str,
@@ -487,10 +511,12 @@ def eps_rebuild(
     millions over 21.19M shares, so half a million moves EPS by $0.024. Where it also says
     how diluted shares are rounded (a `diluted_shares` entry, in shares), their rounding is
     added too, as EPS x half a unit / shares (decision 173): Constellation Energy files
-    diluted shares in whole millions, FY2024 315M for about 315.3M."""
+    diluted shares in whole millions, FY2024 315M for about 315.3M. A first quarter whose
+    numerator is tagged only inside the half-year takes the half-year less Q2 (decision 213)."""
     rows = _q(conn, ticker)
     rounding = rounding or {}
     nums = eps_numerators(conn, ticker)
+    leading = leading_numerators(conn, ticker)
     common_share = ifrs_common_shares(conn, ticker)
     in_diluted_eps = in_diluted_eps or {}
     out = []
@@ -504,6 +530,9 @@ def eps_rebuild(
             continue
         num = nums.get((r["start"], r["end"]))
         what = "net income" if num is None else "net income to common stockholders (filed)"
+        if num is None and (r["start"], r["end"]) in leading:
+            num = leading[(r["start"], r["end"])]
+            what = "net income to common stockholders (filed longer period less its later part)"
         if num is None and (r["start"], r["end"]) in common_share:
             num = ni["value"] * common_share[(r["start"], r["end"])]
             what = "net income less preference share dividends (filed, filing currency)"
