@@ -816,14 +816,14 @@ Each open blank was then looked up in SEC companyfacts in Lue's Chrome. Qualtrim
   31) and CEG Q3 2026 are on Qualtrim from the results releases; SEC has no 10-K or 10-Q for
   them yet (latest XBRL filings: AVGO Sept 10, SNPS Aug 26, CEG Aug 6, read Dec 14), so the
   terminal picks them up when they are filed.
-- Blanks left, with the filing reason: AMZN 2017Q2 capex (the Q2 2017 10-Q tags capex net of
-  incentives as PaymentsForProceedsFromProductiveAssets, $2,501M, re-filed gross in the Q2
-  2018 10-Q at $3,113M, which Qualtrim uses: FCF $737M; Amazon's 2017 quarters mix the two
-  bases, Q1 $1,861M first filed vs $2,148M re-filed, so filling Q2 alone is Lue's call, 05);
-  AVGO 2017Q4 diluted shares (only nine months and the year, 442M and 421M); GOOGL 2015Q2-Q4
+- Lue's choices, applied the same day: AMZN 2017Q2 capex filled at the re-filed $3,113M and
+  2017Q1 moved to the re-filed $2,148M so the year adds up (decision 228); MLM and SNPS cash
+  and debt in the restated quarters shown as first filed (decision 229); META's $201M Dec 31,
+  2015 notes payable kept as debt.
+- Blanks left, with the filing reason: AVGO 2017Q4 diluted shares (only nine months and the year, 442M and 421M); GOOGL 2015Q2-Q4
   EPS (per class only, Google Inc. and Alphabet's first filings); BRK-B 2017Q3-Q4 shares and
-  2017Q4 EPS (Class A equivalents only); MLM 2024Q3 cash flow and the 2024Q3, 2025Q1-Q2
-  balance sheets, SNPS 2023Q1-Q2 flows and 2023-2024 balance sheets (no figure on the
-  restated continuing-operations basis; Qualtrim shows the first-filed ones; 05); CDNS short
+  2017Q4 EPS (Class A equivalents only); MLM 2024Q3 cash flow and SNPS 2023Q1-Q2 flows,
+  and the other balance-sheet lines of those quarters (no figure on the restated
+  continuing-operations basis; cash and debt are now first filed, decision 229); CDNS short
   debt (revolver only); GOOGL, MSFT, AVGO and ISRG D&A, so EBITDA; CEG SBC; BAM and BRK-B
   operating income; the foreign listings' typed gaps (decision 218 choices).

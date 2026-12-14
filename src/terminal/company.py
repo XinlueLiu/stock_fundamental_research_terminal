@@ -118,6 +118,11 @@ class Restatement(BaseModel):
     # quarters were never re-filed on the new basis (SPGI's Mobility spin, decision 215).
     # False: that window is blank ("basis break").
     ttm_across: bool = False
+    # True: cash and the debt lines of a period on this basis with no balance sheet filed
+    # after the change (a disposal restates the income and cash flow statements, rarely the
+    # old balance sheets) are taken as first filed, labelled so (MLM, SNPS; decision 229).
+    # False: they are blank ("no value on the <id> basis").
+    balance_first_filed: bool = False
 
 
 class Acquisition(BaseModel):

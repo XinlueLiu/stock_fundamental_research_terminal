@@ -61,6 +61,10 @@ bases:
       annual_from: 2022
       quarterly_from: 2023Q1
       reason: "SIG divested; FY2024 10-K Note 3 restates FY2022-FY2023 as continuing operations"
+      # The FY2023 quarter-end and Jan 31, 2024 balance sheets were never filed on this basis,
+      # so cash and debt there are taken as first filed. Lue, Dec 14: "show figures as first
+      # filed" (decision 229).
+      balance_first_filed: true
       bridge:
         - metric: revenue
           period: 2022FY

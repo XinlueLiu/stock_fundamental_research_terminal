@@ -29,8 +29,26 @@ concept_overrides:
   # and content" through the FY2022 10-K / Q1 2023 10-Q, then "Technology and infrastructure"
   # (renamed with prior periods recast from Dec 2021; the later name wins where both exist).
   tech_dev: ["amzn:TechnologyAndInfrastructureExpense", "amzn:TechnologyAndContentExpense"]
+  # Capex: the Q2 2017 10-Q tags its capex line only as PaymentsForProceedsFromProductiveAssets
+  # (net of incentives, $2,501M), and the Q2 2018 10-Q re-files that quarter gross on the
+  # same tag ($3,113M), so 2017Q2 had no capex and no FCF. The third candidate fills it from
+  # the latest filing, $3,113M; no other quarter lacks both earlier tags (SEC companyfacts,
+  # Dec 14). Lue, Dec 14: "yes fill it" (decision 228).
+  capex: ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForProceedsFromProductiveAssets"]
 
-fact_exclusions: []
+fact_exclusions:
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2017-01-01
+    end: 2017-03-31
+    value: 1861000000
+    accessions: ["Q1 2017 10-Q"]
+    reason: >-
+      Q1 2017 as first filed, net of property and equipment incentives ($1,861M). The Q1 2018
+      10-Q re-files the quarter gross ($2,148M, PaymentsForProceedsFromProductiveAssets), the
+      basis of 2017Q2 ($3,113M), 2017Q3 ($3,074M) and FY2017 ($11,955M); kept, Q1 would leave
+      the four quarters $287M short of the year. With it left out the quarters add to the year
+      ($11,954M) and Q1 FCF is -$3,767M, as Qualtrim shows (decision 228).
+    decided: "Lue, 2026-12-14 (fill 2017Q2)"
 
 # Amazon files in whole millions and rounds each statement (three months, year to date) on
 # its own, so a quarter derived as YTD minus earlier quarters, or four quarters against the

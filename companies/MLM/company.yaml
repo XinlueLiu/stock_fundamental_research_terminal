@@ -80,6 +80,10 @@ bases:
       annual_from: 2024
       quarterly_from: 2024Q3
       reason: "Quikrete asset exchange: Q3 2025 10-Q 0001193125-25-264566 reports the Midlothian cement plant, cement terminals and Texas ready mixed plants as discontinued operations and restates Q3 and nine months 2024; the 2025 10-K 0001193125-26-059193 restates FY2023-FY2024"
+      # Sept 30, 2024 and Mar 31 / June 30, 2025 balance sheets were never filed on this
+      # basis (the restating filings print other dates), so cash and debt there are taken
+      # as first filed. Lue, Dec 14: "show figures as first filed" (decision 229).
+      balance_first_filed: true
   # The two 2026 transactions change the business: Quikrete's aggregates operations replace
   # cement, then Lhoist North America (lime) adds about a quarter of the enterprise value.
   # Smaller earlier deals (Bluegrass 2018, Lehigh West 2021, Blue Water 2024) are not breaks

@@ -78,14 +78,10 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **Fresh Qualtrim review (Dec 14, decisions 223-227; DATA_NOTES)**: rerun QCOM, AXON, AVGO
-  and META on the Mac (build, check, verify) and the gap report. Left for Lue: (1) AMZN
-  2017Q2 capex: fill it with the Q2 2018 10-Q's re-filed $3,113M (FCF $737M, as Qualtrim),
-  though 2017Q1 stays first filed ($1,861M against $2,148M re-filed), or leave it blank;
-  (2) MLM 2024Q3, 2025Q1-Q2 and SNPS 2023-2024Q1 cash and debt: no balance sheet on the
-  restated basis, so show the first-filed balance sheet (cash and debt do not depend on the
-  discontinued-operations restatement) or leave blank; (3) META 2015Q4 debt is now the
-  $201M notes payable where Qualtrim shows 0 (keep, or treat as no debt).
+- **Fresh Qualtrim review (Dec 14, decisions 223-229; DATA_NOTES)**: rerun AMZN, MLM, SNPS,
+  QCOM, AXON, AVGO and META on the Mac (build, check, verify) and the gap report. Lue's three
+  choices are applied: AMZN 2017Q2 capex filled (228), MLM and SNPS cash and debt as first
+  filed (229), META 2015Q4 debt kept at $201M.
 - **Foreign listings deep check (Dec 14, decision 218; DATA_NOTES)**: TSM, TCEHY, SAFRY and CNSWF
   match their own filings; left for Lue to choose: (1) type GFL's quarterly ledger
   (2024Q1-2026Q3) from its releases' condensed statements, which would fill GFL's quarters,

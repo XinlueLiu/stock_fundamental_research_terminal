@@ -2064,3 +2064,26 @@ Each entry: the decision, why, and what would change it.
     Dec 31, 2014 and 2016), so the absent-line rule (decision 203) left total debt blank in
     2015Q4. It is a filed borrowing, so it is now the last short-term candidate: 2015Q4 total
     debt $201M. Qualtrim shows 0 there (a definition difference, not stored).
+
+228. **AMZN: 2017Q2 capex filled; 2017Q1 on the re-filed figure** (Claude, Dec 14 2026; Lue,
+    Dec 14: "yes fill it"). The Q2 2017 10-Q tags capex only as
+    PaymentsForProceedsFromProductiveAssets ($2,501M net of incentives as first filed; the Q2
+    2018 10-Q re-files it gross at $3,113M), so capex and FCF were blank. That concept is now
+    the third capex candidate, and the quarter takes the re-filed $3,113M (FCF $737M, as
+    Qualtrim). Filling Q2 alone left the four 2017 quarters $287M short of the year's $11,955M
+    (quarter_sum would fail), because Q1 still took the first-filed $1,861M while the Q1 2018
+    10-Q re-files it at $2,148M on the same gross basis. So the first-filed Q1
+    PaymentsToAcquirePropertyPlantAndEquipment fact is excluded (fact_exclusions) and Q1 takes
+    $2,148M: the quarters now add to $11,954M, and Q1 FCF is -$3,767M, as Qualtrim.
+
+229. **MLM and SNPS: restated-period cash and debt as first filed** (Claude, Dec 14 2026; Lue,
+    Dec 14: "show figures as first filed"). A restatement for discontinued operations re-files
+    the income and cash flow statements of the old quarters, but not their balance sheets, so
+    under decision 99 (only facts filed on the restated basis count) cash and debt were blank
+    at MLM's Sept 30, 2024, Mar 31 and June 30, 2025 and at SNPS's FY2023 quarter ends and
+    Jan 31, 2024. New restatement flag `balance_first_filed`: for cash and the debt lines only,
+    a period with no figure on the basis takes the first-filed balance sheet, labelled "as
+    first filed: no balance sheet on the <id> basis (decision 229)". Other balance-sheet lines
+    and every flow stay blank there. Set for MLM and SNPS. First-filed figures (SEC): MLM cash
+    $52M / $101M / $225M, debt $4,043M / $5,414M / $5,416M; SNPS cash $1,155M-$1,686M, debt
+    $17M-$21M.

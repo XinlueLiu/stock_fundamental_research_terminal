@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: Lue's three Qualtrim-review choices applied (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14): "1. yes fill it 2. show figures as first filed ... 3. keep 201m".
+- Done: AMZN 2017Q2 capex from PaymentsForProceedsFromProductiveAssets at the re-filed
+  $3,113M, with 2017Q1 on its re-filed $2,148M so the 2017 quarters add to the year
+  (decision 228, company.yaml only). New restatement flag `balance_first_filed`
+  (`company.py`, `normalize/build.py`): cash and debt of a restated period with no balance
+  sheet on the new basis are taken as first filed, labelled; on for MLM and SNPS (decision
+  229; `tests/test_balance_first_filed.py`). META's $201M stays (decision 227).
+- Left: Lue's Mac rerun of AMZN, MLM, SNPS, QCOM, AXON, AVGO and META and the gap report.
+
 ## 2026-12-14: fresh Qualtrim review of all 29 companies (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14): "do a fresh review for every single company, each one opens qualtrim

@@ -417,8 +417,23 @@ class Builder:
                 f = get(c, None, q.end)
                 if f:
                     return self._filed(mdef, f, restatement)
-            if basis_reason:
+            if basis_reason and not (
+                restatement.balance_first_filed and mdef.name in BALANCE_FIRST_FILED
+            ):
                 return V.null(basis_reason)
+            if basis_reason:
+                for c in cands:
+                    f = self.idx.get(c, unit, None, q.end)
+                    if f:
+                        v = self._filed(mdef, f)
+                        return V(
+                            v.value,
+                            "filed",
+                            f.concept,
+                            f"as first filed: no balance sheet on the {restatement.id} basis "
+                            "(decision 229)",
+                            v.refs,
+                        )
             if mdef.name in DEBT_LINES and mdef.name not in self.cfg.concept_sums:
                 return self._debt_line_absent(mdef, cands, q.end)
             return V.null(f"no instant value at {q.end} for {', '.join(cands)}")
@@ -929,6 +944,9 @@ def _op(a: V, b: V, fn, formula: str, name_a: str, name_b: str) -> V:
 # that date is there (total assets tagged) and carries no other debt-like value of the same
 # kind: a debt concept the candidates miss keeps the line blank and is named instead.
 DEBT_LINES = ("long_term_debt", "short_term_debt")
+# Balance-sheet lines a restatement with `balance_first_filed` takes as first filed where no
+# balance sheet on its basis was filed (decision 229).
+BALANCE_FIRST_FILED = ("cash", *DEBT_LINES)
 # Cash-flow lines a company tags only when it pays them: no tag in a period whose cash flow
 # statement is tagged means none paid (decision 210). The words find another tag of the
 # same kind, which keeps the line blank (a dividend to noncontrolling interests, say).
