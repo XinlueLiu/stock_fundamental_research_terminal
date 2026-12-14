@@ -2087,3 +2087,13 @@ Each entry: the decision, why, and what would change it.
     and every flow stay blank there. Set for MLM and SNPS. First-filed figures (SEC): MLM cash
     $52M / $101M / $225M, debt $4,043M / $5,414M / $5,416M; SNPS cash $1,155M-$1,686M, debt
     $17M-$21M.
+
+230. **AMZN: net sales by country chart dropped** (Claude, Dec 14 2026, Qualtrim review round
+    13). The chart Lue asked for on Dec 11 ("Add both") was built on the assumption that
+    Amazon tags country sales every quarter. It does not: the FY2025 10-K tags
+    RevenueFromContractWithCustomerExcludingAssessedTax on srt:StatementGeographicalAxis
+    (country:US, DE, GB, JP) for the three full years only, the 10-Qs carry no geographic
+    revenue (checked: Q3 2026), and there is no rest-of-world member. A quarterly flow series
+    gets no points (Lue's `terminal survey AMZN` found nothing), so the chart was always
+    empty. Removed with its five metrics, leaving AMZN's seven OK'd charts. If wanted, a
+    yearly version needs annual-only KPI series, which the Operations tab does not have yet.

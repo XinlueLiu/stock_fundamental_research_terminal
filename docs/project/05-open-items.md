@@ -184,11 +184,9 @@ Lue reopens them:
     (`terminal survey AMZN --match Segment`, `--match Member`), that the backlog is tagged
     as plain `RevenueRemainingPerformanceObligation` (no text fallback written: no archive
     to test a pattern on), then `terminal run AMZN` and a look at the Operations tab.
-  - Net sales by country (Lue, Dec 11: "Add both"): an eighth chart, members
-    `country:US/DE/GB/JP` and `amzn:RestOfWorldMember` on `srt:StatementGeographicalAxis`,
-    also to confirm with `terminal survey AMZN --match Geographical`. If Amazon tags the
-    countries in the 10-K only, the chart shows years' fourth quarters only: then drop it
-    or switch it to tiles.
+  - Net sales by country (Lue, Dec 11: "Add both"): dropped Dec 14 (decision 230). Amazon
+    tags the countries in the 10-K only, full years, and has no rest-of-world member, so the
+    quarterly chart was empty. A yearly version would need annual-only KPI series.
   - Qualtrim readings stored (`crosscheck/qualtrim-2026-12-11.yaml`, 19 series, 2020Q3 to
     2026Q3, read from the page's chart data in Lue's Chrome). Run `terminal verify AMZN`
     locally; explain any difference by a definition (DATA_NOTES), never tune. Qualtrim's

@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: round-13 rebuild sorted, AMZN country chart dropped (`v0.6`, cloud)
+
+- Asked (coordinator, from Lue's rebuild of all 29): sort the new overview and valuation
+  blanks into fixable and on purpose; decide the AMZN geography chart.
+- Done: the blanks match the round-8 report and are all documented (DATA_NOTES, "Fresh
+  Qualtrim review"); none can be filled from filings. AMZN's net sales by country chart and
+  its five metrics removed from `companies/AMZN/kpis.yaml` (decision 230): country sales
+  are tagged in the 10-K only, full years, with no rest-of-world member.
+- Left: Lue's foreign fill-in choice (BN, GFL, TSM, TCEHY), CNSWF scenarios, Lue's Mac
+  rebuild of AMZN.
+
 ## 2026-12-14: Lue's three Qualtrim-review choices applied (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14): "1. yes fill it 2. show figures as first filed ... 3. keep 201m".

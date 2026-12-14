@@ -827,3 +827,13 @@ Each open blank was then looked up in SEC companyfacts in Lue's Chrome. Qualtrim
   continuing-operations basis; cash and debt are now first filed, decision 229); CDNS short
   debt (revolver only); GOOGL, MSFT, AVGO and ISRG D&A, so EBITDA; CEG SBC; BAM and BRK-B
   operating income; the foreign listings' typed gaps (decision 218 choices).
+
+Round 13 (Lue's rebuild of all 29 after the `periods.ttm_across` migration emptied 16
+companies' built quarters on his Mac): every company 0 fails. The overview and valuation
+blanks that came back with the quarters are the same as the round-8 report and are
+documented: BN and GFL market cap and multiples (no dei cover shares in their 40-F
+companyfacts, quarters not in XBRL: wait on Lue's foreign fill-in choice), BAM 2026Q3 debt,
+EV and P/B (debt tagged only by consolidated-entity axis, equity only with NCI), CEG
+SBC-based TTMs (SBC not tagged by quarter), TCEHY FCF and EBITDA (no cash flow statement in
+the quarterly releases), CNSWF operating income, EBITDA and SBC (typed only where stated).
+AMZN's country chart was dropped (decision 230).
