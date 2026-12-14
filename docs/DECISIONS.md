@@ -2024,3 +2024,43 @@ Each entry: the decision, why, and what would change it.
     owner EPS like the 2017 Tax Act charge (tax only, no pre-tax amount). 2019 owner EPS
     rises to about $8.55 ($18,485M + $5,000M FTC + $1,110M over 2,876M diluted shares)
     [derived by hand; the Mac run gives the figure]. TTM owner EPS and the IRRs are unchanged.
+
+223. **QCOM: dividends from PaymentsOfOrdinaryDividends** (Claude, Dec 14 2026, fresh Qualtrim
+    review of all companies, Lue's ask). Dividends were blank in all 44 quarters (the
+    Buybacks and dividends chart had no dividend bars): the default candidates
+    PaymentsOfDividends / PaymentsOfDividendsCommonStock end at Dec 2013, and from FY2012
+    Qualcomm tags the cash flow statement's dividends line PaymentsOfOrdinaryDividends, in
+    three-month or year-to-date form every quarter to Q4 FY2026 ($717M in Q1 FY2016, $895M in
+    Q1 FY2024; SEC companyfacts read in Lue's Chrome). Qualtrim shows the same figures
+    (crosscheck file, 2020Q1-2026Q4). Override in companies/QCOM/company.yaml.
+
+224. **QCOM: short-term debt is the balance sheet's DebtCurrent** (Claude, Dec 14 2026, same
+    review). The defaults take LongTermDebtCurrent before DebtCurrent; for Qualcomm that is the
+    current portion of term notes only, without the commercial paper the balance sheet's
+    "short-term debt" line adds (June 25, 2017: $2,495M DebtCurrent = $1,496M current notes +
+    about $1B paper). Total debt was too low by the paper in 18 fiscal quarters (2016Q4,
+    2017Q3-2019Q4, 2020Q3-Q4, 2021Q4, 2022Q3-Q4 and the latest two: Sept 27, 2026 $2,492M
+    against $1,993M), and blank at Dec 25, 2016 and Mar 26, 2017, where only
+    CommercialPaper is tagged ($1,749M, $1,998M). Order now DebtCurrent, ShortTermBorrowings, CommercialPaper,
+    LongTermDebtCurrent. Qualtrim's debt is long-term debt alone for QCOM (2017Q3 $19,403M),
+    so it is no check here; the filings are.
+
+225. **AXON: current convertible notes in short-term debt** (Claude, Dec 14 2026, same review).
+    At Mar 31 and Sept 30, 2024 Axon's 2027 convertible notes were classified current
+    (convertible at the holders' option) and tagged only ConvertibleNotesPayableCurrent
+    ($677.9M, $679.5M), with ConvertibleLongTermNotesPayable zero, so total debt was blank in
+    2024Q1 and 2024Q3. ConvertibleNotesPayableCurrent is now the last short-term candidate.
+    Qualtrim shows the same $677.9M and $679.5M.
+
+226. **AVGO: Q2 FY2021 current debt** (Claude, Dec 14 2026, same review). The 10-Q for May 2,
+    2021 tags the current portion of debt only as LongTermDebtAndCapitalLeaseObligationsCurrent
+    ($278M; the next quarter's LongTermDebtCurrent is $279M), which AVGO's override left out,
+    so total debt was blank that quarter. Added as the third candidate; no other quarter
+    changes (the first two are tagged wherever it is). 2018Q1 stays blank: that quarter was
+    filed by Broadcom Limited under its own CIK, before Broadcom Inc.
+
+227. **META: Dec 31, 2015 notes payable** (Claude, Dec 14 2026, same review). The only debt
+    tagged at Dec 31, 2015 is NotesPayableCurrent, $201M (FY2015 and FY2016 10-Ks; zero at
+    Dec 31, 2014 and 2016), so the absent-line rule (decision 203) left total debt blank in
+    2015Q4. It is a filed borrowing, so it is now the last short-term candidate: 2015Q4 total
+    debt $201M. Qualtrim shows 0 there (a definition difference, not stored).

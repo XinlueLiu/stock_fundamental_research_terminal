@@ -20,6 +20,10 @@ splits: []
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one. None
 # known yet: `terminal onboard META` shows what each metric used.
 concept_overrides:
+  # Short-term debt: at Dec 31, 2015 the only debt tagged is NotesPayableCurrent, $201M (FY2015
+  # and FY2016 10-Ks; zero at Dec 31, 2014 and 2016), so total debt was blank there (decision
+  # 227). Qualtrim shows 0 that quarter.
+  short_term_debt: ["ShortTermBorrowings", "LongTermDebtCurrent", "DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "NotesPayableCurrent"]
   # The cover page counts each class apart with no total, so market cap had no shares (gap
   # report on Lue's Mac, Dec 13: "no cover-page shares in filing"). The classes convert one
   # to one, so their sum is the company's share count (decision 201).

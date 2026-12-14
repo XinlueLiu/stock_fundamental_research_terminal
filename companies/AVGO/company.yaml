@@ -32,8 +32,11 @@ concept_overrides:
   # common, FY2020 10-K).
   dividends: ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"]
   # Current debt: DebtCurrent (commercial paper plus the current portion of term debt) from
-  # Nov 2024; before that only LongTermDebtCurrent. No ShortTermBorrowings tag.
-  short_term_debt: ["DebtCurrent", "LongTermDebtCurrent"]
+  # Nov 2024; before that only LongTermDebtCurrent. No ShortTermBorrowings tag. The Q2 FY2021
+  # 10-Q (May 2, 2021) tags its current portion only as
+  # LongTermDebtAndCapitalLeaseObligationsCurrent ($278M; $279M LongTermDebtCurrent a quarter
+  # later), so total debt was blank there (decision 226).
+  short_term_debt: ["DebtCurrent", "LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"]
 
 # Three filed figures that do not combine with the rest (Lue's Mac run, Dec 12, 2026):
 # - FY2017 restated for ASU 2017-07 (pension cost presentation) in the FY2019 10-K: operating

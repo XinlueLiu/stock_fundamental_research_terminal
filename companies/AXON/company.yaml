@@ -28,6 +28,10 @@ splits: []
 # 2022Q4-2024Q3 with that concept tagged); decision 210.
 concept_overrides:
   long_term_debt: [LongTermDebtNoncurrent, LongTermDebt, ConvertibleLongTermNotesPayable]
+  # short_term_debt: at Mar 31 and Sept 30, 2024 the convertible notes were current (holders
+  # could convert) and tagged only ConvertibleNotesPayableCurrent ($677.9M, $679.5M; SEC
+  # companyfacts read Dec 14, Qualtrim the same), so total debt was blank there (decision 225).
+  short_term_debt: [ShortTermBorrowings, LongTermDebtCurrent, DebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, ConvertibleNotesPayableCurrent]
 
 # Filed facts left out of the build (decisions 155 and 176), each shown by the filings'
 # own figures. Found by Lue's first Mac run (Dec 12 2026).

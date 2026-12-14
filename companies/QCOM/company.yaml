@@ -31,6 +31,17 @@ splits: []
 # (decision 115).
 concept_overrides:
   intangible_amortization: []
+  # Dividends: PaymentsOfDividends ends at Dec 2013; from FY2012 Qualcomm tags the cash flow
+  # statement's dividends line PaymentsOfOrdinaryDividends (every quarter and year to Q4
+  # FY2026, $717M in Q1 FY2016, $895M in Q1 FY2024; SEC companyfacts read Dec 14 in Lue's
+  # Chrome), so dividends were blank in all 44 quarters (decision 223).
+  dividends: ["PaymentsOfOrdinaryDividends", "PaymentsOfDividends"]
+  # Short-term debt: the balance sheet's "short-term debt" line is DebtCurrent (commercial
+  # paper plus the current portion of term notes: $2,495M at June 25, 2017 = $1,496M current
+  # notes + about $1B paper). The defaults took LongTermDebtCurrent first ($1,496M), leaving
+  # the paper out, and found nothing at Dec 25, 2016 and Mar 26, 2017, where only
+  # CommercialPaper is tagged ($1,749M, $1,998M), so total debt was blank there (decision 224).
+  short_term_debt: ["DebtCurrent", "ShortTermBorrowings", "CommercialPaper", "LongTermDebtCurrent"]
   # Equity: StockholdersEquity ends 2019-09-29; Qualcomm tags only the total including
   # noncontrolling interest since (to 2026-09-27), and its noncontrolling-interest income tag
   # ends 2019 (sqlite on Lue's Mac, Dec 13), so P/B was blank (AVGO precedent).

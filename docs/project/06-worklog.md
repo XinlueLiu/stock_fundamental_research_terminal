@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: fresh Qualtrim review of all 29 companies (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14): "do a fresh review for every single company, each one opens qualtrim
+  for every metrics and check, and check for white spaces as well".
+- Done: read every company's Qualtrim charts and overview in Lue's Chrome and compared them
+  with the published data; each open blank (round-eight gap report) looked up in SEC
+  companyfacts. Fixed: QCOM dividends, blank in every quarter (decision 223); QCOM
+  short-term debt missing commercial paper in 18 quarters and blank in two (224); AXON
+  2024Q1 and Q3 debt (225); AVGO 2021Q2 debt (226); META 2015Q4 debt (227). Findings in
+  DATA_NOTES "Fresh Qualtrim review, all 29 companies".
+- Left: Lue's Mac rerun of QCOM, AXON, AVGO and META (build, check, verify) and the gap
+  report; Lue's choices in 05 (AMZN 2017Q2 capex, MLM and SNPS restated-basis blanks).
+
 ## 2026-12-14: META's 2019 Altera tax charge out of owner EPS (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14: "Take it out").

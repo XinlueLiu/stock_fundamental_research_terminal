@@ -785,3 +785,45 @@ statements and releases (WebFetch; the filings' own figures, not an aggregator):
 - FX series directions in company.yaml are right: DEXTAUS, DEXCHUS and DEXCAUS are units per
   US$; DEXUSEU is US$ per euro, inverted (decision 123). Flows at the period average,
   balances at the period-end rate, per-share x shares per ADR (normalize/fx.py).
+
+## Fresh Qualtrim review, all 29 companies (2026-12-14)
+
+Lue's ask (Dec 14): every company against Qualtrim for every metric, and every blank. Read in
+Lue's Chrome from the chart data Qualtrim's page loads (revenue, EBITDA, net income, EPS,
+FCF with SBC, cash and debt, dividends and buybacks, SG&A and R&D, and the overview's market
+cap and multiples), quarters from mid-2015, compared in the page with the published data
+(Dec 13 build) and, for the blanks, with Lue's round-eight gap report on v0.6 (01613ca).
+Each open blank was then looked up in SEC companyfacts in Lue's Chrome. Qualtrim KPI charts
+(segments) were not compared this time.
+
+- Fixed (decisions 223-227): QCOM dividends (all 44 quarters blank) and short-term debt
+  (commercial paper missing in 18 quarters, the latest two included, and two blank quarters); AXON 2024Q1 and 2024Q3 debt;
+  AVGO 2021Q2 debt; META 2015Q4 debt.
+- Definitions, not errors: Qualtrim's cash includes short-term investments (AAPL about 2x,
+  GOOGL 5x, MSFT 8x ours); its debt is long-term only for QCOM and leaves leases out
+  elsewhere; its EBITDA is not operating income plus D&A (AXON EV/EBITDA 175x ours vs 68x);
+  SG&A lines differ where a company splits marketing and G&A (AAPL files one SG&A line, so
+  marketing and G&A are blank by design); TCEHY, TSM and ASML are converted at Qualtrim's
+  own rates (TCEHY about 7%, TSM 6%, ASML 7% in recent quarters).
+- Already settled earlier (decisions 205-217, the Dec 12-13 notes above): AVGO buybacks and
+  preferred dividends, AVGO 2022Q4 EPS, AXON's re-filed years, MA capitalized software, META
+  and V recasts, MLM and SNPS restated quarters, SPGI 2026Q3, CNSWF 2025Q1 EPS (restated in
+  the Q1 2026 release: $6.41 against the first-printed $5.44 Qualtrim keeps).
+- Qualtrim slips seen again: QCOM SBC 2026Q4 (-15), ROAD EPS 2024Q4 (-0.75), ROAD SBC 2018Q4
+  (-19.6), WM SBC 2025Q2-2026Q2, ASML SBC 2026Q2-Q3 (0), AMZN R&D 2016Q1-Q2 (161 against
+  $3.5B), BAM SBC 2024Q4 (-78) and cash 2024Q4 (12).
+- Newer on Qualtrim than in the filings: AVGO Q4 FY2026 (Nov 1, 2026), SNPS Q4 FY2026 (Oct
+  31) and CEG Q3 2026 are on Qualtrim from the results releases; SEC has no 10-K or 10-Q for
+  them yet (latest XBRL filings: AVGO Sept 10, SNPS Aug 26, CEG Aug 6, read Dec 14), so the
+  terminal picks them up when they are filed.
+- Blanks left, with the filing reason: AMZN 2017Q2 capex (the Q2 2017 10-Q tags capex net of
+  incentives as PaymentsForProceedsFromProductiveAssets, $2,501M, re-filed gross in the Q2
+  2018 10-Q at $3,113M, which Qualtrim uses: FCF $737M; Amazon's 2017 quarters mix the two
+  bases, Q1 $1,861M first filed vs $2,148M re-filed, so filling Q2 alone is Lue's call, 05);
+  AVGO 2017Q4 diluted shares (only nine months and the year, 442M and 421M); GOOGL 2015Q2-Q4
+  EPS (per class only, Google Inc. and Alphabet's first filings); BRK-B 2017Q3-Q4 shares and
+  2017Q4 EPS (Class A equivalents only); MLM 2024Q3 cash flow and the 2024Q3, 2025Q1-Q2
+  balance sheets, SNPS 2023Q1-Q2 flows and 2023-2024 balance sheets (no figure on the
+  restated continuing-operations basis; Qualtrim shows the first-filed ones; 05); CDNS short
+  debt (revolver only); GOOGL, MSFT, AVGO and ISRG D&A, so EBITDA; CEG SBC; BAM and BRK-B
+  operating income; the foreign listings' typed gaps (decision 218 choices).
