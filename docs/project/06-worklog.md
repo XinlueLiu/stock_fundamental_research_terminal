@@ -8,7 +8,8 @@ lives, what is left.
 - Asked (Lue, Dec 14: "Take it out").
 - Done: decision 222: the $1.11B Q2 2019 Altera tax charge is a tax-only one-off in
   `companies/META/adjustments.yaml`. 2019 owner EPS about $8.55 (was $8.17) [by hand].
-- Left: rerun META on the Mac; youth litigation as a one-off is still Lue's call.
+- Left: rerun META on the Mac. Lue, Dec 14: the Q3 2026 youth-litigation charge stays a
+  one-off ("Keep it out").
 
 ## 2026-12-14: META's Scenario A is the base case (`v0.6`, cloud)
 
