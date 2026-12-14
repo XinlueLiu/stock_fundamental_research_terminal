@@ -5,9 +5,11 @@
 # ADRs (SAFRY) are an unsponsored-style over-the-counter line, so there is no companyfacts,
 # filing index or archive (decision 121, cik null). Every figure comes from
 # filed_quarters.yaml, typed from Safran's own consolidated (IFRS) statements and releases
-# (decision 123). Safran reports half years in full and quarters as revenue only, so the
-# build has Q2 and Q4 flows from the half years and the year, Q1 and Q3 revenue where the
-# releases give IFRS revenue, and no quarterly net income (see 05: half-year support).
+# (decision 123). Safran reports half years in full and quarters as revenue only, so its
+# interim periods are half years (Lue, Dec 14 2026: "lets just do half year"; decision 215):
+# H1 as filed, H2 the year less H1, TTM the last two halves, nothing split evenly. The
+# quarters stay in the database (Q3 revenue where a release gives IFRS revenue) but the site,
+# TTM and owner EPS use the halves.
 #
 # Everything is built in euros and translated to US$ per ADR on the way out: periods at the
 # period's average rate, balances at the period-end rate, per-share figures x 0.25. FRED
@@ -25,6 +27,7 @@ tier: 2                    # [L] Lue, Safran Phases 1-4 report, Nov 9 2026
 correlation_group: aerospace aftermarket   # [L] Lue's report: Safran, GE, HONA
 coverage_start: 2024Q1     # the first year typed in filed_quarters.yaml
 history_start: 2024
+half_years: true           # decision 215: half years as periods of their own
 
 # No split inside the history [filed: share capital notes 2024-2026; cancellations only].
 splits: []

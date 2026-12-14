@@ -34,12 +34,12 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decisions 200-204 and 209-214, Dec 14). Round eight (Mac run, Dec 14, on
+Dashboard gaps (decisions 200-204 and 209-215, Dec 14). Round ten (decision 215, waiting
+on a Mac run): ROAD's FY2023 and FY2024 annual D&A now left out whole (round nine's
+first-filed figure was the same wrong one); the Mac block finds which concept carries the
+release's $79.1M and $92.9M. Round eight (Mac run, Dec 14, on
 01613ca): all 29 companies 0 fails (BAM 2024Q1 EPS passes on the half-year less Q2, decision
-213; ROAD's first-quarter D&A filled). Fixed in the cloud, waiting on a Mac run (decision
-214): ROAD's FY2023 and FY2024 annual D&A back to the figures as first filed (the latest are
-the prior year's depreciation; Q4s were $11.1M and $12.4M against $21.3M and $25.5M in the
-release). Blank because the filings do not give the quarter: D&A for GOOGL (to 2024), MSFT
+213; ROAD's first-quarter D&A filled). Blank because the filings do not give the quarter: D&A for GOOGL (to 2024), MSFT
 (to FY2025), AVGO (FY2020-FY2024), ISRG (from 2022); BRK-B debt (by segment only). Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
 dividends (a declared dividend and a noncontrolling-interest payment are tagged). BAM
@@ -48,9 +48,9 @@ $5.17B against Qualtrim's $5.99B, so no override yet) and equity after 2025-09-3
 total with noncontrolling interest); CEG SBC (only the expense note, to 2025). Operating
 income is blank by design for BAM and BRK-B. BAM net income is NetIncomeLoss ($2,999M Q3
 2026) where Qualtrim shows income to common ($2,645M): a definition, not a blank.
-Lue's choices: SPGI's TTMs are blank across the continuing-operations break at 2026Q3 (keep
-blank, or show a mixed basis); the half-year choice for SAFRY (B); SAFRY charts for
-kpis.yaml; CNSWF scenarios. Typed from reports where stated (never estimated): TCEHY D&A and
+Lue's choices, settled Dec 14 (decision 215): SPGI's TTMs across 2026Q3 shown on a mixed
+basis, labelled; SAFRY in half years; SAFRY's eight charts built; CNSWF scenarios blank until
+Lue pastes research. Typed from reports where stated (never estimated): TCEHY D&A and
 operating cash flow, CNSWF operating income and SBC, GFL and BN quarters (40-F filers, no
 quarterly XBRL; ASML and TSM have no cover shares).
 
@@ -88,7 +88,7 @@ Lue reopens them:
 
 - **CNSWF, waiting on Lue and the Mac (Dec 12)**: (1) done Dec 12: six Operations charts
   built in `companies/CNSWF/kpis.yaml` with Lue's OK (tests/test_cnswf_charts.py); no
-  tripwire lines, since the research gives no thresholds for these measures; (2) no scenarios.yaml: the Constellation research so far is the
+  tripwire lines, since the research gives no thresholds for these measures; (2) no scenarios.yaml (Lue, Dec 14: leave blank, research to come): the Constellation research so far is the
   management score (Nov 15), with no owner EPS, cases or exit multiple; the Phase 4 inputs
   come from Lue (decision 94, nothing back-solved); (3) owner earnings: whether the
   membership-liability revaluation and the Q3 2025 US$260M Asseco charge come out (the
@@ -529,12 +529,11 @@ Lue reopens them:
   - Not done: Lue's position and sizing stay out of the public repository.
 - **SAFRY** (added Dec 12, cloud, from Lue's Nov 9 Safran Phases 1-4 report; nothing run
   yet; decisions 120, 121):
-  1. **Half-year support (engine).** Safran reports full statements twice a year and
-     quarterly revenue only. The build has the years, Q3 2026 revenue, and no quarterly net
-     income, so owner EPS, TTM and the clean quarters are blank and the 12 one-offs in
-     adjustments.yaml (on 2025Q2, 2025Q4, 2026Q2) change only the fiscal years (FY2025
-     clean net income EUR3,551M = adjusted EUR3,174M + surtax EUR377M). Options: half years
-     as periods of their own, or splitting a half evenly (est). Lue to choose.
+  1. **Half-year support (engine): done Dec 14** (decision 215, Lue: half years). H1 and H2
+     are periods of their own; TTM is the last two halves; the one-offs in adjustments.yaml
+     apply to the half of their quarter. Check on the Mac: `run / check SAFRY`, Overview
+     and Financials show half years. H1 2024 IFRS figures are not typed (item 5), so 2024's
+     halves are blank in the core figures.
   2. **Dead-anchor exit (Lue's written decision).** The report says the two-decelerating-
      quarters test is met (Q1 +23.0%, Q2 about +17%, Q3 +13.4% organic) and would keep 23x
      as base. scenarios.yaml uses the rule's 20x until Lue decides; 23x and 25x are in the
@@ -551,12 +550,10 @@ Lue reopens them:
      multiple leg (above 20x) is not. Dec 7 cancellation of 4,011,445 shares (414,333,181
      outstanding). Leadership change announced Dec 2. Tripwires S1-S9 and premises are for
      Lue to enter in thesis.yaml.
-  7. **Operations charts, proposed (not built; Lue's OK first):** adjusted revenue by segment
-     by quarter with organic growth; recurring operating income and margin by segment by
-     half; civil aftermarket growth in US$ against S1's 10% line; FCF over recurring
-     operating income against S3's 60% line; capex as % of revenue against S8's 7%;
-     adjusted vs IFRS net income (the hedge swings); share count and buybacks; LEAP
-     deliveries. All from the releases (manual_kpis.yaml, `stated`).
+  7. **Operations charts: built Dec 14** with Lue's OK (kpis.yaml, manual_kpis.yaml,
+     tests/test_safry_charts.py; decision 215). Blank where Safran states nothing: Q2 2026
+     organic and aftermarket growth, Q3 2026 segment revenue (a picture in the release),
+     2024 buybacks, LEAP quarters before 2025. Look at them in the browser.
   8. **Qualtrim**: read Dec 13 (half years, native EUR); no reading file, as for TSM (DATA_NOTES).
 - **WM** (added Dec 12, cloud, from Lue's Nov 13 Phases 1-4 + 3.5 report, session two;
   nothing run yet):
@@ -591,8 +588,9 @@ Lue reopens them:
   - Re-run on Lue's Mac: `terminal run SPGI`, `check SPGI`; expected 0 fails (2022Q1 share
     count now a flag). Then `onboard`, `verify` (crosscheck file `qualtrim-2026-12-13.yaml`), `survey SPGI
     --match Revenue` to confirm the members. The 88 flags are not reviewed yet.
-    Expected: TTM and growth blank for 2026Q3 (Mobility restatement; restated Q1-Q2 2026 are
-    not filed), filled again with the FY2026 10-K. 2025Q4 segment operating profit is the
+    Expected: 2026Q3 TTM on a mixed basis, labelled (Lue, Dec 14; decision 215), growth
+    blank (Mobility restatement; restated Q1-Q2 2026 are not filed), both on one basis again
+    with the FY2026 10-K. 2025Q4 segment operating profit is the
     FY2025 10-K less the recast nine months (a few million off); the Operations chart says so.
   - Owner EPS: owner_eps_full is S&P Global's adjusted EPS. Compare 2026Q3 owner_eps_full
     with the release's $4.58; the gap is the tax rate on amortization (the release's

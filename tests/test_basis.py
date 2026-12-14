@@ -19,6 +19,7 @@ from terminal.company import (
     ThesisFile,
 )
 from terminal.metrics import basis, growth
+from terminal.metrics.series import Store, ttm
 from terminal.normalize.build import Builder, FactIndex, write
 from terminal.onboard import report_markdown
 from terminal.sec.facts import store_facts
@@ -225,3 +226,39 @@ def test_onboarding_report_lists_bases_and_the_bridge(built):
     assert "## Bases" in text
     assert "bridge revenue 2022FY: pass" in text
     assert "Acquisition **acq**" in text
+
+
+def _built_with(tmp_path, across: bool):
+    co = company()
+    co.config.bases.restatements[0].ttm_across = across
+    conn = connect(tmp_path / f"t{across}.db")
+    store_facts(conn, "TST", facts())
+    write(conn, "TST", Builder(FactIndex(conn, "TST"), co).build())
+    return conn
+
+
+def test_ttm_across_a_restatement_is_blank_by_default(tmp_path):
+    conn = _built_with(tmp_path, False)
+    pts = {p.fiscal_period: p for p in ttm(Store(conn, "TST"), "revenue")}
+    assert pts["2023Q1"].value is None and pts["2023Q1"].null_reason == "basis break"
+    assert pts["2023Q4"].value == 380_000_000  # all four on the new basis
+
+
+def test_ttm_across_sums_both_bases_marked_mixed(tmp_path):
+    # SPGI's Mobility spin (decision 215): first-filed 2022Q2-Q4 (100 each) + 2023Q1 (95).
+    conn = _built_with(tmp_path, True)
+    pts = {p.fiscal_period: p for p in ttm(Store(conn, "TST"), "revenue")}
+    p = pts["2023Q1"]
+    assert p.value == 395_000_000 and p.basis == "mixed"
+    assert "mixed basis: as_first_filed then continuing_ops" in p.formula
+    assert pts["2023Q4"].basis == "continuing_ops"  # a window wholly on one basis is not mixed
+    # growth never compares a mixed TTM with a single-basis one
+    assert growth.yoy([380, 395], "ttm", [pts["2023Q4"].key, p.key]) == [None, None]
+
+
+def test_mixed_window_needs_the_later_quarters_to_allow_it():
+    a, c = "as_first_filed", "continuing_ops"
+    assert basis.mixed_window([(a, None), (a, None), (c, a), (c, a)]) == f"{a} then {c}"
+    assert basis.mixed_window([(a, None), (a, None), (c, None), (c, None)]) is None
+    assert basis.mixed_window([(c, a), (a, None), (c, a), (c, a)]) is None  # out of order
+    assert basis.mixed_window([(a, None)] * 4) is None

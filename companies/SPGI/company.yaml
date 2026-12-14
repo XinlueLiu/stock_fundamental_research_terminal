@@ -126,6 +126,14 @@ bases:
       annual_from: 2026
       quarterly_from: 2026Q3
       reason: "Mobility spun off; Q3 2026 10-Q 0000064040-26-000058 presents it as discontinued operations and restates the three- and nine-month comparatives (discontinued operations note)"
+      # Lue, Dec 14 2026: restate the earlier quarters ex-Mobility if the releases allow it,
+      # else show a mixed basis, labelled. They do not allow it cleanly: each release gives
+      # Mobility's revenue and segment operating profit, but not its interest, tax, net
+      # income, shares-based EPS or cash flows, and the discontinued-operations note covers
+      # only the three and nine months to Sep 30 (2025 and 2026), not Q4 2025 or Q1/Q2
+      # alone. So TTM windows that span 2026Q3 add the first-filed quarters (Mobility in)
+      # to the continuing ones, marked mixed on the site (decision 215).
+      ttm_across: true
   acquisitions:
     - id: ihs_markit
       label: "IHS Markit merger"

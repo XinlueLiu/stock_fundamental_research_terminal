@@ -26,7 +26,7 @@ from terminal.normalize.concepts import (
     fact_unit,
 )
 from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
-from terminal.normalize.shares import basis_date, q4_from_fy_and_9m, split_factor
+from terminal.normalize.shares import basis_date, last_from_fy_and_ytd, split_factor
 
 ANCHORS = ("revenue", "operating_cash_flow")
 # Fiscal-year values that are the sum of the four quarters, not a filed annual figure:
@@ -228,6 +228,8 @@ class PeriodInfo:
     filed: date | None
     basis: str  # as_first_filed | a restatement id
     acquisitions: dict[str, str]  # acquisition id -> none | partial | full
+    # the earlier basis a TTM window may be summed with, marked mixed (decision 215)
+    ttm_across: str | None = None
 
 
 @dataclass
@@ -263,6 +265,15 @@ class Builder:
     # ---- basis and footprint -------------------------------------------------------
     def restatement_for(self, fiscal_period: str) -> Restatement | None:
         return basis_mod.restatement_for(self.cfg.bases, fiscal_period)
+
+    def ttm_across(self, rest: Restatement | None) -> str | None:
+        """The basis of the quarter before `rest` starts, when `rest.ttm_across` lets a TTM
+        window sum quarters on both (decision 215); None otherwise."""
+        if rest is None or not rest.ttm_across:
+            return None
+        y, q = int(rest.quarterly_from[:4]), int(rest.quarterly_from[5:])
+        before = f"{y - 1}Q4" if q == 1 else f"{y}Q{q - 1}"
+        return basis_mod.period_basis(self.cfg.bases, before)
 
     def footprint(self, start: date, end: date) -> dict[str, str]:
         """Acquisition footprint over a period: none before the close, partial for the
@@ -470,16 +481,24 @@ class Builder:
             else:
                 if tagged:
                     return self._filed(mdef, tagged, restatement)
-                if mdef.share_count and q.q == 4 and fy.end is not None and prev_end:
+                last = q.q == q.per_year
+                if mdef.share_count and last and fy.end is not None and prev_end:
                     fyf = get(c, fy.start, fy.end)
                     nine = get(c, fy.start, prev_end)
                     if fyf and nine:
                         a, na = self._adjusted(mdef, fyf, restatement)
                         b, nb = self._adjusted(mdef, nine, restatement)
                         notes = "; ".join(n for n in (na, nb) if n)
-                        formula = "4 x FY - 3 x 9M" + (f" [{notes}]" if notes else "")
+                        n = q.per_year
+                        formula = ("4 x FY - 3 x 9M" if n == 4 else f"{n} x FY - {n - 1} x H1") + (
+                            f" [{notes}]" if notes else ""
+                        )
                         return V(
-                            q4_from_fy_and_9m(a, b), "derived", c, formula, [fyf.ref(), nine.ref()]
+                            last_from_fy_and_ytd(a, b, n),
+                            "derived",
+                            c,
+                            formula,
+                            [fyf.ref(), nine.ref()],
                         )
                 reasons.append(f"{c}: no 3-month value")
         if mdef.additive and q.q > 1 and prev_end and mdef.name in self.cfg.same_line_concepts:
@@ -754,6 +773,7 @@ class Builder:
                     self.filed_on(accn),
                     rest.id if rest else "as_first_filed",
                     self.footprint(q.start, q.end),
+                    self.ttm_across(rest),
                 )
                 quarters.append(q)
             fy_rest = self.restatement_for(fy.fiscal_period) if fy.end is not None else None
@@ -763,6 +783,7 @@ class Builder:
                 if ngr
                 else None
             )
+            halves = self._build_halves(fy, amort_rate, values, periods)
             for view in self.views():
                 per_q = {}
                 for q in qs:
@@ -794,13 +815,56 @@ class Builder:
                     # keep the year's own filed/derived value, or say why there is none.
                     same_basis = all(periods[q.label].basis == periods[fp].basis for q in qs)
                     for m in FY_FROM_QUARTERS:
-                        if same_basis:
+                        if len(halves) == 2:  # a half-year filer (decision 215)
+                            out[m] = sum_quarters([values[(view, h, m)] for h in halves], m, "half")
+                        elif same_basis:
                             out[m] = sum_quarters([per_q[q.label][m] for q in qs], m)
                         elif out[m].value is None:
                             out[m] = V.null("basis break")
                     for m, v in out.items():
                         values[(view, fp, m)] = v
         return BuildResult(years, quarters, values, periods, self.restatements(years))
+
+    def _build_halves(
+        self,
+        fy: FiscalYear,
+        amort_rate: V | None,
+        values: dict[tuple[str, str, str], V],
+        periods: dict[str, PeriodInfo],
+    ) -> list[str]:
+        """Half years as periods of their own, for a company that files full statements
+        only for the half and the year (company.yaml `half_years`, decision 215): H1 is the
+        six-month figure, H2 the year less H1, per share included (convention a), shares
+        2 x FY - H1. A half takes the one-offs of its two quarters. Returns the half labels
+        built, so the year can sum its per-share values over them."""
+        if not self.cfg.half_years:
+            return []
+        if self.cfg.bases and self.cfg.bases.restatements:
+            raise ValueError("half_years with a restatement is not supported (decision 215)")
+        hs = fy.halves()
+        for i, h in enumerate(hs):
+            prev_end = hs[0].end if i else None
+            accn = self.filing_for(fy, h)
+            filed = {
+                m: self.quarter_value(d, fy, h, prev_end, accn) for m, d in FILED_METRICS.items()
+            }
+            self._market_cap_shares(filed)
+            self._eps_to_common(filed, fy, h, prev_end, None)
+            periods[h.label] = PeriodInfo(
+                "H",
+                h.start,
+                h.end,
+                accn,
+                self.filed_on(accn),
+                "as_first_filed",
+                self.footprint(h.start, h.end),
+            )
+            quarters_in = [f"{fy.label}Q{2 * h.q - 1}", f"{fy.label}Q{2 * h.q}"]
+            adjs = [a for a in self.company.adjustments if a.period in quarters_in]
+            for view in self.views():
+                for m, v in derive(filed, adjs, view, amort_rate).items():
+                    values[(view, h.label, m)] = v
+        return [h.label for h in hs]
 
     def views(self) -> list[str]:
         """reported; clean (every adjustment); and one view per adjustment, `x:<id>`, with
@@ -1263,16 +1327,17 @@ def _owner(out: dict[str, V], adjs: list[Adjustment], filed: dict[str, V]) -> No
         )
 
 
-def sum_quarters(vals: list[V], metric: str) -> V:
+def sum_quarters(vals: list[V], metric: str, part: str = "quarter") -> V:
+    """A fiscal year from its parts: four quarters, or two halves (decision 215)."""
     if any(v.value is None for v in vals):
-        return V.null(f"a quarter of {metric} is missing")
+        return V.null(f"a {part} of {metric} is missing")
     return V(
         sum(v.value for v in vals),
         "derived",
         None,
-        "sum of quarterly per-share values (convention a)"
+        f"sum of {part}ly per-share values (convention a)"
         if metric in PER_SHARE
-        else "sum of the four quarters",
+        else f"sum of the {'four quarters' if part == 'quarter' else 'two halves'}",
         [r for v in vals for r in v.refs],
     )
 
@@ -1291,7 +1356,7 @@ def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
     conn.execute("DELETE FROM periods WHERE ticker=?", (ticker,))
     conn.executemany(
         """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", filing_accn,
-           filed, basis, acquisitions) VALUES (?,?,?,?,?,?,?,?,?)""",
+           filed, basis, acquisitions, ttm_across) VALUES (?,?,?,?,?,?,?,?,?,?)""",
         [
             (
                 ticker,
@@ -1303,6 +1368,7 @@ def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
                 p.filed.isoformat() if p.filed else None,
                 p.basis,
                 json.dumps(p.acquisitions, sort_keys=True),
+                p.ttm_across,
             )
             for fp, p in result.periods.items()
         ],

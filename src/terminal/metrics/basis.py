@@ -3,7 +3,8 @@
 A point is comparable with another only when both are on the same accounting basis and
 carry the same acquisition footprint. The key is (basis id, ((acquisition id, footprint), ...)).
 The build persists the basis and footprint per period in `periods`; a TTM window combines
-its four quarters and is NULL when their bases differ.
+its four quarters and is NULL when their bases differ, unless the restatement lets a window
+span it (`ttm_across`, decision 215): then the sum is kept and marked basis "mixed".
 """
 
 from __future__ import annotations
@@ -61,6 +62,24 @@ def combine(parts: list[tuple[str, dict[str, str]]]) -> BasisKey | None:
         else:
             footprint[i] = "partial"
     return key(parts[0][0], footprint)
+
+
+def mixed_window(parts: list[tuple[str, str | None]]) -> str | None:
+    """Whether a TTM window of (basis, ttm_across) quarters may be summed across a basis
+    change (decision 215): exactly two bases, all quarters on the earlier one first, and
+    every later quarter naming the earlier basis in `ttm_across` (company.yaml
+    `restatements[].ttm_across`). Returns "<earlier> then <later>" for the formula, or None.
+    """
+    ids = [b for b, _ in parts]
+    if len(set(ids)) != 2:
+        return None
+    first, later = ids[0], ids[-1]
+    cut = ids.index(later)
+    if any(b != first for b in ids[:cut]) or any(b != later for b in ids[cut:]):
+        return None
+    if any(across != first for _, across in parts[cut:]):
+        return None
+    return f"{first} then {later}"
 
 
 def period_keys(conn: sqlite3.Connection, ticker: str) -> dict[str, BasisKey]:

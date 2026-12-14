@@ -41,3 +41,10 @@ def q4_from_fy_and_9m(fy_value: float, nine_month_value: float) -> float:
     so Q4 = 4 x FY - 3 x 9M. Quarters differ slightly in length, so this is an
     approximation and is tagged [derived]."""
     return 4 * fy_value - 3 * nine_month_value
+
+
+def last_from_fy_and_ytd(fy_value: float, ytd_value: float, per_year: int) -> float:
+    """The last period's weighted-average shares from the year's and the year to date
+    before it: Q4 = 4 x FY - 3 x 9M (q4_from_fy_and_9m), H2 = 2 x FY - H1 (decision 215).
+    Equal-weight periods assumed, so [derived]."""
+    return per_year * fy_value - (per_year - 1) * ytd_value

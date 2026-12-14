@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS periods (
     filed         TEXT,              -- its filing date: when the numbers became public
     basis         TEXT,              -- as_first_filed | a restatement id (company.yaml bases)
     acquisitions  TEXT,              -- JSON: acquisition id -> none | partial | full
+    ttm_across    TEXT,              -- the earlier basis a TTM may be summed with (mixed)
     PRIMARY KEY (ticker, fiscal_period)
 );
 

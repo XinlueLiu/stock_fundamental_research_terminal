@@ -1,0 +1,115 @@
+# Operations charts for SAFRY. Fields as in docs/examples/kpis.yaml. Proposed Dec 12, 2026
+# (05, SAFRY item 7) and built Dec 14 with Lue's OK ("looks good. build all").
+# tests/test_safry_charts.py builds every chart.
+#
+# Safran files nothing with the SEC and states full figures for the half and the year only
+# (decision 215: half years are periods of their own). The charts read manual_kpis.yaml,
+# typed from Safran's releases, in EUR as printed: adjusted revenue by segment, organic and
+# civil aftermarket growth and LEAP deliveries by quarter; segment recurring operating income,
+# free cash flow, capex, net income and buybacks by half. Every ratio is between figures in
+# the same currency.
+# The red lines are tripwires S1, S3 and S8 of Lue's Nov 9 Safran report, as the Dec 12
+# proposal Lue okayed set them; thesis.yaml has no tripwires yet (Lue to enter them).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+
+charts:
+  - id: revenue_by_segment
+    title: Revenue by segment
+    sub: "Adjusted revenue by segment in EUR (bars, stacked), the Group total (line) and organic growth vs a year earlier (line, right). Q3 2026 has the total only."
+    y: {div: 1000, prefix: "€", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:rev_propulsion, name: Propulsion, kind: bar, color: accent}
+      - {series: manual:rev_equipment_defense, name: Equipment & Defense, kind: bar, color: teal}
+      - {series: manual:rev_interiors, name: Aircraft Interiors, kind: bar, color: violet}
+      - {series: manual:rev_adjusted, name: Group total, kind: line, color: grey}
+      - {series: manual:organic_growth, name: Organic growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Safran's three businesses: Propulsion (CFM's LEAP and CFM56 engines with GE, helicopter engines, and their spare parts and services), Equipment & Defense (landing gear, wiring, nacelles, defense electronics) and Aircraft Interiors (seats, cabins). Organic growth leaves out currency, acquisitions and disposals."
+      how: ["Adjusted revenue (Safran's own measure, before hedge accounting) by segment, three months, from each quarter's release; 2024 quarters from the 2025 releases' prior-year columns. The holding company (EUR2M-5M a quarter) is in the total only.", "Organic growth as each release states it; Safran gives none for Q2 2026 (the half-year release states the half only).", "Q3 2026: the release gives the segment amounts in a picture only, so only the EUR9,003M total is shown.", "From 2026 Safran Ventilation Systems is in Equipment & Defense, not Aircraft Interiors; earlier quarters are as first published."]
+  - id: segment_margins
+    title: Recurring operating income by segment
+    sub: "Recurring operating income by segment each half in EUR (bars) and recurring operating margin (lines, right)."
+    y: {prefix: "€", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:roi_propulsion, name: Propulsion, kind: bar, color: accent}
+      - {series: manual:roi_equipment_defense, name: Equipment & Defense, kind: bar, color: teal}
+      - {series: manual:roi_interiors, name: Aircraft Interiors, kind: bar, color: violet}
+      - {ratio: [manual:roi_propulsion, manual:rev_propulsion_h], scale: 100, name: Propulsion margin, kind: line, color: accent, axis: y2}
+      - {ratio: [manual:roi_equipment_defense, manual:rev_equipment_defense_h], scale: 100, name: Equipment & Defense margin, kind: line, color: teal, axis: y2}
+      - {ratio: [manual:roi_interiors, manual:rev_interiors_h], scale: 100, name: Aircraft Interiors margin, kind: line, color: violet, axis: y2}
+      - {ratio: [manual:roi_total, manual:rev_adjusted_h], scale: 100, name: Group margin, kind: line, color: grey, axis: y2}
+    explain:
+      text: "What each business earns before one-offs. Propulsion earns most, from spare parts and services on the engines already flying; Aircraft Interiors earned close to nothing in 2024 and is recovering."
+      how: ["Recurring operating income and adjusted revenue by segment from the half-year and full-year releases. H2: the year less H1.", "Margin: recurring operating income ÷ adjusted revenue of the same segment and half.", "2025 figures are as first published, before Safran Ventilation Systems moved from Aircraft Interiors to Equipment & Defense on Jan 1, 2026.", "The Group total includes the holding company (a cost in the second half)."]
+  - id: civil_aftermarket
+    title: Civil aftermarket growth
+    sub: "Growth in civil engine spare parts and services revenue in US$ vs the same quarter a year earlier (lines); tripwire S1 at 10% (red)."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 10, color: red}]
+    traces:
+      - {series: manual:spare_parts_growth_usd, name: Spare parts, kind: line, color: accent}
+      - {series: manual:services_growth_usd, name: Services, kind: line, color: teal}
+    explain:
+      text: "Spare parts and service contracts for the CFM56 and LEAP engines in service are where Safran makes most of its profit. Growth in US$ (the currency they are priced in) shows demand without the euro's moves."
+      how: ["As each quarter's release states it, in US$. Safran gives no Q2 2026 figure (the half-year release states H1 2026: spare parts +27.9%, services +40.4%).", "The red line is tripwire S1 of Lue's Nov 9 report (civil aftermarket growth below 10%)."]
+  - id: fcf_conversion
+    title: Free cash flow vs recurring operating income
+    sub: "Free cash flow and recurring operating income each half in EUR (bars) and free cash flow ÷ recurring operating income (line, right); tripwire S3 at 60% (red)."
+    y: {prefix: "€", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 60, axis: y2, color: red}]
+    traces:
+      - {series: manual:fcf, name: Free cash flow, kind: bar, color: accent}
+      - {series: manual:roi_total, name: Recurring operating income, kind: bar, color: grey}
+      - {ratio: [manual:fcf, manual:roi_total], scale: 100, name: Cash conversion, kind: line, color: orange, axis: y2}
+    explain:
+      text: "How much of the profit Safran reports comes in as cash. Working capital moves it from half to half, so read it over a year."
+      how: ["Free cash flow as Safran defines it (operating cash flow less capex, intangible assets and capitalised R&D) and recurring operating income, from the releases. H2: the year less H1.", "The red line is tripwire S3 of Lue's Nov 9 report (cash conversion below 60%)."]
+  - id: capex_intensity
+    title: Capex as a share of revenue
+    sub: "Capex including capitalised R&D each half in EUR (bars) and as a % of adjusted revenue (line, right); tripwire S8 at 7% (red)."
+    y: {prefix: "€", suffix: "M", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    refs: [{y: 7, axis: y2, color: red}]
+    traces:
+      - {series: manual:capex_total, name: Capex, kind: bar, color: accent}
+      - {ratio: [manual:capex_total, manual:rev_adjusted_h], scale: 100, name: Capex ÷ revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "What Safran spends on plants, equipment and development against what it sells. Higher spending lowers free cash flow today."
+      how: ["Capex: property, plant and equipment, intangible assets and capitalised R&D, the three lines Safran takes off operating cash flow for free cash flow. H2: the year less H1.", "÷ adjusted revenue of the same half.", "The red line is tripwire S8 of Lue's Nov 9 report (capex above 7% of revenue)."]
+  - id: net_income
+    title: Adjusted vs IFRS net income
+    sub: "Adjusted and consolidated (IFRS) net income attributable to owners each half, in EUR (bars)."
+    y: {prefix: "€", suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:adj_net_income, name: Adjusted, kind: bar, color: accent}
+      - {series: manual:ifrs_net_income, name: IFRS, kind: bar, color: grey}
+    explain:
+      text: "Safran hedges its US$ sales years ahead. Under IFRS the hedges are marked to market each half, so IFRS net income swings with the dollar (a loss in 2024, a large gain in H1 2025); adjusted net income books the hedges when they settle and leaves out acquisition amortization, which is why Safran guides on it."
+      how: ["Both attributable to owners of the parent, from the half-year and full-year releases. H2: the year less H1.", "The terminal's own one-offs (adjustments.yaml) work from the IFRS figure."]
+  - id: buybacks
+    title: Share count and buybacks
+    sub: "Shares bought back for cancellation each half in EUR (bars) and diluted weighted average shares (line, right)."
+    y: {prefix: "€", suffix: "M", decimals: 0}
+    y2: {suffix: "M", decimals: 1}
+    traces:
+      - {series: manual:buybacks_programme, name: Buybacks, kind: bar, color: accent}
+      - {series: manual:diluted_shares_m, name: Diluted shares, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Safran buys back its own shares and cancels them, so each remaining share owns a little more."
+      how: ["Buybacks: the amount the releases state for shares bought for cancellation (H1 2025 EUR713M, about 2.9M shares; H2 2025 the year's EUR1,345M less H1; H1 2026 EUR804M, about 2.6M shares). 2024's amount is not stated apart from 2025's.", "Diluted weighted average shares from the consolidated statements; H2 2025 is 2 x the year less H1. By Oct 20, 2026 Safran had bought about 4M shares for EUR1.25B in 2026; on Dec 7 it cancelled 4,011,445 (414,333,181 left)."]
+  - id: leap_deliveries
+    title: LEAP deliveries
+    sub: "LEAP engines delivered each quarter (bars)."
+    y: {decimals: 0}
+    traces:
+      - {series: manual:leap_deliveries, name: LEAP engines, kind: bar, color: accent}
+    explain:
+      text: "LEAP is the CFM engine (Safran and GE) on the Airbus A320neo and Boeing 737 MAX. Deliveries set original-equipment revenue now and the size of the fleet that will buy spare parts for decades."
+      how: ["As each quarter's release states it; Q2 2025 is the half (729) less Q1 (319). 2024 quarters are not shown: only Q1 and the half are stated in the releases read.", "2025: 1,802 (the full-year release); nine months 2026: 1,565."]

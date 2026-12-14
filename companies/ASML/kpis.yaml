@@ -27,10 +27,10 @@ charts:
     traces:
       - {series: manual:system_sales, name: Net system sales, kind: bar, color: accent}
       - {series: manual:ibm_sales, name: Installed Base Management, kind: bar, color: teal}
-      - {ratio: [manual:ibm_sales, core:revenue], scale: 100, name: Installed base share, kind: line, color: orange, axis: y2}
+      - {ratio: [manual:ibm_sales, {sum: [manual:system_sales, manual:ibm_sales]}], scale: 100, name: Installed base share, kind: line, color: orange, axis: y2}
     explain:
       text: "ASML sells new machines (system sales, lumpy with customers' fab spending) and services and upgrades the machines already installed (Installed Base Management, steadier and growing with every tool shipped). The service share falls in a boom quarter and rises in a slowdown."
-      how: ["Net system sales and net service and field option sales (ASML's Installed Base Management), three months, from the quarterly summary statement of operations in ASML's US GAAP statements.", "Share: Installed Base Management ÷ total net sales (both in the same currency, so no exchange-rate effect)."]
+      how: ["Net system sales and net service and field option sales (ASML's Installed Base Management), three months, from the quarterly summary statement of operations in ASML's US GAAP statements.", "Share: Installed Base Management ÷ (net system sales + Installed Base Management), both in EUR. Total net sales from the built quarters is in US$ and the manual figures are in EUR, so dividing one by the other gave a share near zero (decision 215)."]
   - id: margins
     title: Margins
     sub: "Gross margin and operating margin (lines); the write-up's gross-margin tripwire at 52% (dotted)."

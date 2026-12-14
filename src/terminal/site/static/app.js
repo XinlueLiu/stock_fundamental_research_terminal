@@ -509,7 +509,7 @@ function metricCagrSpans(metric) {
   const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
   if (!last || !isNum(last.v)) return []; // no newest value: the latest period is the anchor
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
-  const label = (y) => annual ? `${+last.p.slice(0, 4) - y}FY` : `${+last.p.slice(0, 4) - y}Q${last.p.slice(5)}`;
+  const label = (y) => `${+last.p.slice(0, 4) - y}${annual ? "FY" : last.p.slice(4)}`; // Q3 or H1
   // A CAGR over a span that crosses a basis or acquisition break is not computed.
   const sameSpan = (p) => {
     const i = rows.findIndex((r) => r.p === p);
@@ -655,7 +655,7 @@ function seg(el, options, key, labelText) {
     }, text)));
 }
 function renderControls() {
-  seg($("#view"), VIEWS, "v");
+  seg($("#view"), D.cadence === "H" ? { ...VIEWS, quarterly: "Half-yearly" } : VIEWS, "v");
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
     role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); refresh(); },
   }, t)));
@@ -715,15 +715,24 @@ function renderOverview() {
       ["P/E (TTM)", fmtX(s.pe_ttm), "pe_ttm"], ["P/S (TTM)", fmtX(s.ps_ttm), "ps_ttm"], ["EV/EBITDA (TTM)", fmtX(s.ev_ebitda_ttm), "ev_ebitda_ttm"], ["P/B", fmtX(s.pb), "pb"],
       ["FCF yield", fmtPct(s.fcf_yield, 2, false), "fcf_yield"], ["SBC-adjusted FCF yield", fmtPct(s.sbc_adj_fcf_yield, 2, false), "sbc_adj_fcf_yield"],
       ["SBC as % of FCF", fmtPct(s.sbc_pct_fcf, 1, false), "sbc_pct_fcf"], ["Operating margin (TTM)", fmtPct(s.operating_margin, 1, false), "operating_margin"],
-      ["Net margin (TTM)", fmtPct(s.net_margin, 1, false), "net_margin"], ["Revenue growth (Q, YoY)", fmtPct(s.revenue_yoy_q), "revenue_yoy_q"],
-      ["Earnings growth (Q, YoY)", fmtPct(s.earnings_yoy_q), "earnings_yoy_q"], ["Cash", fmtMoney(s.cash), "cash"], ["Total debt", fmtMoney(s.total_debt), "total_debt"],
+      ["Net margin (TTM)", fmtPct(s.net_margin, 1, false), "net_margin"], [`Revenue growth (${D.cadence === "H" ? "half" : "Q"}, YoY)`, fmtPct(s.revenue_yoy_q), "revenue_yoy_q"],
+      [`Earnings growth (${D.cadence === "H" ? "half" : "Q"}, YoY)`, fmtPct(s.earnings_yoy_q), "earnings_yoy_q"], ["Cash", fmtMoney(s.cash), "cash"], ["Total debt", fmtMoney(s.total_debt), "total_debt"],
       ["Net cash (debt)", fmtMoney(s.net_cash), "net_cash"], ["10-year Treasury", fmtPct(s.treasury_10y, 2, false), "treasury_10y"],
       ["SBC-adj. FCF yield − 10Y", fmtPct(s.sbc_adj_fcf_yield_minus_10y, 2), "sbc_adj_fcf_yield_minus_10y"],
     ];
     right.append(h("div", { class: "card" }, h("h3", {}, `Metrics${adjItems().length ? ` (${adjNote()})` : ""}`),
-      h("p", { class: "sub" }, `As of ${s.date}; fundamentals from ${s.basis_quarter} (filed ${s.basis_filed}).`),
+      h("p", { class: "sub" }, `As of ${s.date}; fundamentals from ${s.basis_quarter} (filed ${s.basis_filed}).${mixedTtmNote(s)}`),
       h("table", {}, h("tbody", {}, rows.map(([k, v, g]) => h("tr", {}, h("td", {}, term(k, g)), h("td", { class: "n" }, v)))))));
   }
+}
+
+// A TTM that spans a restatement the company file lets it cross (decision 215): name both
+// bases, so the margins and multiples above read as a mix, not a like-for-like year.
+function mixedTtmNote(s) {
+  if (!s.ttm_mixed) return "";
+  const r = (D.bases?.restatements || []).filter((x) => x.quarterly_from <= s.basis_quarter)
+    .sort((a, b) => (a.quarterly_from < b.quarterly_from ? 1 : -1))[0];
+  return r ? ` TTM figures mix bases: quarters before ${r.quarterly_from} as first filed, from ${r.quarterly_from} ${r.label}.` : " TTM figures mix two bases.";
 }
 
 // ---- financials ------------------------------------------------------------------------

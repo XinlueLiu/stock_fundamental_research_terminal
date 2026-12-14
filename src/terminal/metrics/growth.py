@@ -11,7 +11,7 @@ from __future__ import annotations
 import calendar
 from datetime import date, timedelta
 
-YOY_LAG = {"quarterly": 4, "ttm": 4, "annual": 1}
+YOY_LAG = {"quarterly": 4, "ttm": 4, "annual": 1}  # quarters; halves lag 2 (yoy per_year)
 
 RANGES = ["1D", "1W", "1M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "All"]
 RANGE_YEARS = {"1Y": 1, "2Y": 2, "3Y": 3, "5Y": 5, "10Y": 10}
@@ -33,10 +33,12 @@ def yoy(
     values: list[float | None],
     view: str,
     keys: list[tuple | None] | None = None,
+    per_year: int = 4,
 ) -> list[float | None]:
     """Year-over-year growth. `keys` are the comparability keys (metrics/basis.py) of the
-    same points; a pair across a restatement or acquisition gets None, never a rate."""
-    lag = YOY_LAG[view]
+    same points; a pair across a restatement or acquisition gets None, never a rate.
+    `per_year` is 2 for a half-year filer, whose interim points are halves (decision 215)."""
+    lag = 1 if view == "annual" else per_year
     return [
         growth(values[i - lag], v)
         if i >= lag and (keys is None or (keys[i] is not None and keys[i] == keys[i - lag]))

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from typing import ClassVar
 
 # A foreign private issuer's annual report: 20-F, or 40-F for a Canadian issuer under the
 # multijurisdictional system (decisions 109, 116). Its quarters are 6-Ks, usually without XBRL.
@@ -33,6 +34,7 @@ class Quarter:
     q: int
     start: date
     end: date
+    per_year: ClassVar[int] = 4
 
     @property
     def label(self) -> str:
@@ -41,6 +43,23 @@ class Quarter:
     @property
     def display(self) -> str:
         return f"Q{self.q} {self.fy}"
+
+
+@dataclass(frozen=True)
+class Half(Quarter):
+    """A half year of a company that files full statements twice a year (company.yaml
+    `half_years`, decision 215). `q` is 1 or 2; the build reads it as it reads a quarter's
+    number, so H2 is the year less H1."""
+
+    per_year: ClassVar[int] = 2
+
+    @property
+    def label(self) -> str:
+        return f"{self.fy}H{self.q}"
+
+    @property
+    def display(self) -> str:
+        return f"H{self.q} {self.fy}"
 
 
 @dataclass
@@ -63,6 +82,17 @@ class FiscalYear:
         for i, e in enumerate(ends, start=1):
             out.append(Quarter(self.label, i, prev + timedelta(days=1), e))
             prev = e
+        return out
+
+    def halves(self) -> list[Half]:
+        """H1 to the six-month year-to-date end, and H2 to the year end once the year is
+        complete; empty when no six-month end was seen."""
+        h1_end = next((e for e in sorted(self.ytd_ends) if months(self.start, e) == 6), None)
+        if h1_end is None:
+            return []
+        out = [Half(self.label, 1, self.start, h1_end)]
+        if self.end is not None:
+            out.append(Half(self.label, 2, h1_end + timedelta(days=1), self.end))
         return out
 
     @property

@@ -100,7 +100,7 @@ def _series(store, held, metric, view, clean, conv):
                 "k": _keystr(p.key),
             }
         )
-    for r, g in zip(rows, growth.yoy(vals, view, keys), strict=True):
+    for r, g in zip(rows, growth.yoy(vals, view, keys, store.per_year), strict=True):
         r["yoy"] = _r(g)
     return rows
 
@@ -139,6 +139,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         "name": cfg.name,
         "tier": cfg.tier,
         "currency": cfg.currency,
+        "cadence": store.cadence,  # Q, or H for a half-year filer (decision 215)
         "bases": _bases(cfg),
         "labels": {m: label(m) for m in metrics},
         "units": {m: UNITS[m] for m in metrics},

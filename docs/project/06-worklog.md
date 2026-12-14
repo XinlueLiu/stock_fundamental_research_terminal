@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round ten (`v0.6`, cloud)
+
+From Lue's four choices (Dec 14) and the round-nine ROAD run (on 508e030: ROAD 0 fails, but
+FY2023 and FY2024 D&A unchanged).
+- Decision 215: SPGI TTMs across the Mobility spin summed on a mixed, labelled basis
+  (`ttm_across`); SAFRY half years as periods (`half_years`; `Half` periods, cadence in the
+  store, valuation, owner EPS, FX); SAFRY's eight Operations charts from 132 typed release
+  figures; ROAD's two D&A years left out whole; ASML's installed-base share in euros over
+  euros; SAFRY filed dates. CNSWF scenarios left blank (Lue).
+- Tests: `tests/test_half_years.py`, `tests/test_safry_charts.py`, three in
+  `tests/test_basis.py`.
+- Left: the Mac run (ROAD concept for $79.1M and $92.9M, SPGI and SAFRY on the site), and
+  the charts looked at in the browser.
+
 ## 2026-12-14: gap report round nine (`v0.6`, cloud)
 
 From Lue's round-eight Mac run (`mac-run-2026-12-14-gaps-round8.txt`, on 01613ca: all 29

@@ -73,8 +73,8 @@ def translate(
     ratio = adr_ratio or 1.0
     t = _Translator(result, rates, currency, ratio)
     values = {}
-    # Quarters first: a fiscal year's flows are built from its translated quarters.
-    for key in sorted(result.values, key=lambda k: result.periods[k[1]].period_type != "Q"):
+    # Quarters and halves first: a fiscal year's flows are built from its translated parts.
+    for key in sorted(result.values, key=lambda k: result.periods[k[1]].period_type == "FY"):
         values[key] = t.value(key, values)
     return replace(result, values=values)
 
@@ -82,7 +82,19 @@ def translate(
 class _Translator:
     def __init__(self, result: BuildResult, rates: Rates, currency: str, ratio: float):
         self.r, self.rates, self.cur, self.ratio = result, rates, currency, ratio
-        self.qs_of = {fy.fiscal_period: [q.label for q in fy.quarters()] for fy in result.years}
+        self.qs_of = {fy.fiscal_period: self._parts(fy) for fy in result.years}
+
+    def _parts(self, fy) -> list[str]:
+        """The periods a fiscal year is built from: its two halves for a half-year filer
+        (decision 215), else its quarters."""
+        hs = [h.label for h in fy.halves() if h.label in self.r.periods]
+        return hs if len(hs) == 2 else [q.label for q in fy.quarters()]
+
+    def _whole(self, fp: str, qs: list) -> bool:
+        """A whole year of parts: two halves for a half-year filer (decision 215), else
+        four quarters."""
+        parts = self.qs_of.get(fp, [])
+        return len(qs) == (2 if parts and parts[0].endswith("H1") else 4)
 
     def value(self, key: tuple[str, str, str], done: dict) -> V:
         view, fp, metric = key
@@ -97,8 +109,12 @@ class _Translator:
         if p.period_type == "FY":
             qs = [done.get((view, q, metric)) for q in self.qs_of.get(fp, [])]
             if metric in FY_FROM_QUARTERS:
-                return _sum(qs, metric)
-            if metric in ADDITIVE and len(qs) == 4 and all(q and q.value is not None for q in qs):
+                return _sum(qs, metric, self._whole(fp, qs))
+            if (
+                metric in ADDITIVE
+                and self._whole(fp, qs)
+                and all(q and q.value is not None for q in qs)
+            ):
                 return self._effective(v, key, qs)
             if metric == "eps_diluted":
                 ni = (view, fp, "net_income")
@@ -107,7 +123,7 @@ class _Translator:
                 if (
                     own
                     and own.value
-                    and len(nq) == 4
+                    and self._whole(fp, nq)
                     and all(q and q.value is not None for q in nq)
                 ):
                     e = self._effective(own, ni, nq)
@@ -157,14 +173,14 @@ class _Translator:
         )
 
 
-def _sum(qs: list[V | None], metric: str) -> V:
-    if len(qs) != 4 or any(q is None or q.value is None for q in qs):
-        return V.null(f"a quarter of {metric} is missing")
+def _sum(qs: list[V | None], metric: str, whole: bool) -> V:
+    if not whole or any(q is None or q.value is None for q in qs):
+        return V.null(f"a {'half' if len(qs) == 2 else 'quarter'} of {metric} is missing")
     return V(
         sum(q.value for q in qs),
         "derived",
         None,
-        "sum of the four translated quarters",
+        f"sum of the {'two translated halves' if len(qs) == 2 else 'four translated quarters'}",
         [r for q in qs for r in q.refs],
     )
 

@@ -113,6 +113,11 @@ class Restatement(BaseModel):
     quarterly_from: str  # first fiscal quarter on this basis, e.g. 2023Q1
     reason: str
     bridge: list[Bridge] = Field(default_factory=list)
+    # True: a TTM window that spans the change (quarters as first filed, then quarters on
+    # this basis) is summed anyway and marked basis "mixed", for a change whose earlier
+    # quarters were never re-filed on the new basis (SPGI's Mobility spin, decision 215).
+    # False: that window is blank ("basis break").
+    ttm_across: bool = False
 
 
 class Acquisition(BaseModel):
@@ -201,6 +206,10 @@ class CompanyConfig(BaseModel):
     non_gaap_tax_rates: dict[int, NonGaapTaxRate] = Field(default_factory=dict)
     # Market-cap shares from diluted shares instead of the cover page (decision 117, Visa).
     market_cap_shares: MarketCapShares | None = None
+    # True: the company files full statements for half years only (Safran), so the build also
+    # makes half-year periods (2025H1, 2025H2 = year less H1) and the site, TTM and owner
+    # EPS use them instead of quarters (decision 215). Not combined with restatements.
+    half_years: bool = False
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}

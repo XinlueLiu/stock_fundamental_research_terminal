@@ -42,6 +42,7 @@ class Point:
     held: str | None = None  # set when a failed check holds the value back
     basis: str = "as_first_filed"
     footprint: dict[str, str] = field(default_factory=dict)
+    ttm_across: str | None = None  # the earlier basis a TTM may be summed with (decision 215)
 
     @property
     def key(self):
@@ -53,10 +54,28 @@ class Store:
         self.conn = conn
         self.ticker = ticker
 
-    def series(self, metric: str, view: str = "reported", period_type: str = "Q") -> list[Point]:
+    @property
+    def cadence(self) -> str:
+        """The company's interim period: "H" when the build made half years (company.yaml
+        half_years, decision 215), else "Q"."""
+        row = self.conn.execute(
+            "SELECT 1 FROM periods WHERE ticker=? AND period_type='H' LIMIT 1", (self.ticker,)
+        ).fetchone()
+        return "H" if row else "Q"
+
+    @property
+    def per_year(self) -> int:
+        """Interim periods in a year: 2 for halves, 4 for quarters."""
+        return 2 if self.cadence == "H" else 4
+
+    def series(
+        self, metric: str, view: str = "reported", period_type: str | None = None
+    ) -> list[Point]:
+        """`period_type` defaults to the company's interim period (`cadence`)."""
+        period_type = period_type or self.cadence
         rows = self.conn.execute(
             """SELECT q.fiscal_period, q.start, q."end", q.value, q.status, q.formula,
-                      q.input_refs, q.null_reason, p.basis, p.acquisitions
+                      q.input_refs, q.null_reason, p.basis, p.acquisitions, p.ttm_across
                FROM quarters q LEFT JOIN periods p
                  ON p.ticker = q.ticker AND p.fiscal_period = q.fiscal_period
                WHERE q.ticker=? AND q.metric=? AND q.view=? AND q.period_type=?
@@ -75,6 +94,7 @@ class Store:
                 r["null_reason"],
                 basis=r["basis"] or "as_first_filed",
                 footprint=json.loads(r["acquisitions"] or "{}"),
+                ttm_across=r["ttm_across"],
             )
             for r in rows
         ]
@@ -148,10 +168,14 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                 )
             )
         return out
-    for i in range(3, len(q)):
-        win = q[i - 3 : i + 1]
+    n = store.per_year  # four quarters, or two halves (decision 215)
+    for i in range(n - 1, len(q)):
+        win = q[i - n + 1 : i + 1]
         p = q[i]
         combined = basis.combine([(w.basis, w.footprint) for w in win])
+        mixed = basis.mixed_window([(w.basis, w.ttm_across) for w in win])
+        if combined is None and mixed is not None:
+            combined = basis.combine([("mixed", w.footprint) for w in win])
         if not _consecutive(win):
             out.append(
                 Point(
@@ -159,7 +183,9 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                     win[0].start,
                     p.end,
                     None,
-                    null_reason="four quarters are not consecutive",
+                    null_reason="four quarters are not consecutive"
+                    if n == 4
+                    else "two halves are not consecutive",
                     basis=p.basis,
                     footprint=p.footprint,
                 )
@@ -188,11 +214,14 @@ def ttm(store: Store, metric: str, view: str = "reported", convention: str = "a"
                 )
             )
         else:
+            part = "quarter" if n == 4 else "half"
             f = (
-                "sum of 4 quarterly per-share values (convention a)"
+                f"sum of {n} {part}ly per-share values (convention a)"
                 if metric in PER_SHARE
-                else "sum of 4 quarters"
+                else f"sum of {n} {'quarters' if n == 4 else 'halves'}"
             )
+            if mixed is not None:
+                f += f"; mixed basis: {mixed} (decision 215)"
             out.append(
                 Point(
                     p.fiscal_period,
@@ -214,8 +243,8 @@ def view_series(
 ) -> list[Point]:
     """`clean` is True/False (clean / reported), or a stored view name such as `x:<id>`."""
     view = clean if isinstance(clean, str) else ("clean" if clean else "reported")
-    if view_kind == "quarterly":
-        return store.series(metric, view, "Q")
+    if view_kind == "quarterly":  # quarters, or halves for a half-year filer
+        return store.series(metric, view)
     if view_kind == "annual":
         return store.series(metric, view, "FY")
     if view_kind == "ttm":

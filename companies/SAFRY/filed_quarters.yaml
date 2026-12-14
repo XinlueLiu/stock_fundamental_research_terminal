@@ -70,7 +70,7 @@ reports:
   - period: FY2025
     form: AR
     end: 2025-12-31
-    filed: 2026-02-26   # [est] full-year 2025 results, late February 2026
+    filed: 2026-02-13   # full-year 2025 results release, Feb 13, 2026
     source: "Safran consolidated financial statements at December 31, 2025 (safran-group.com, media 450394)"
     instant:
       cash: 6789
@@ -96,7 +96,7 @@ reports:
       treasury_purchase: 1358
   - period: 2026H1
     end: 2026-06-30
-    filed: 2026-07-30   # [est] first-half 2026 results, end of July
+    filed: 2026-07-28   # first-half 2026 results release, Jul 28, 2026
     source: "Safran condensed consolidated financial statements at June 30, 2026 (safran-group.com, media 451695)"
     instant:
       cash: 6507

@@ -37,6 +37,7 @@ class QuarterBasis:
     filed: date
     values: dict[str, float | None] = field(default_factory=dict)
     key: tuple | None = None  # comparability key (metrics/basis.py)
+    mixed_ttm: bool = False  # a TTM input sums quarters on two bases (decision 215)
 
 
 def quarter_bases(
@@ -46,12 +47,13 @@ def quarter_bases(
     view = clean if isinstance(clean, str) else ("clean" if clean else "reported")
     store = Store(conn, ticker)
     keys = basis.period_keys(conn, ticker)
+    n = store.per_year  # quarters, or halves for a half-year filer (decision 215)
     filed = {
         r["fiscal_period"]: date.fromisoformat(r["filed"])
         for r in conn.execute(
-            "SELECT fiscal_period, filed FROM periods WHERE ticker=? AND period_type='Q' "
+            "SELECT fiscal_period, filed FROM periods WHERE ticker=? AND period_type=? "
             "AND filed IS NOT NULL",
-            (ticker,),
+            (ticker, store.cadence),
         )
     }
     out: dict[str, QuarterBasis] = {
@@ -61,6 +63,8 @@ def quarter_bases(
         for p in ttm(store, m, view):
             if p.fiscal_period in out:
                 out[p.fiscal_period].values[f"ttm_{m}"] = p.value
+                if p.value is not None and p.basis == "mixed":
+                    out[p.fiscal_period].mixed_ttm = True
     for m in INSTANTS + ["revenue", "net_income"]:
         for p in store.series(m, view):
             if p.fiscal_period in out:
@@ -70,13 +74,13 @@ def quarter_bases(
         for i, p in enumerate(pts):
             if (
                 p.fiscal_period in out
-                and i >= 4
-                and pts[i - 4].value
+                and i >= n
+                and pts[i - n].value
                 and p.value is not None
-                and pts[i - 4].value > 0
-                and basis.comparable(p.key, pts[i - 4].key)
+                and pts[i - n].value > 0
+                and basis.comparable(p.key, pts[i - n].key)
             ):
-                out[p.fiscal_period].values[f"{m}_yoy_q"] = p.value / pts[i - 4].value - 1
+                out[p.fiscal_period].values[f"{m}_yoy_q"] = p.value / pts[i - n].value - 1
     return sorted(out.values(), key=lambda b: b.filed)
 
 
@@ -140,6 +144,7 @@ def snapshot(
     out["date"] = d
     out["basis_quarter"] = basis.fiscal_period
     out["basis_filed"] = basis.filed
+    out["ttm_mixed"] = basis.mixed_ttm
     return out
 
 

@@ -6,12 +6,17 @@ A trace names its numbers with a reference:
   kpi:<id>      an operating KPI read from the company's own XBRL (kpis.yaml `metrics`)
   manual:<id>   a value entered by hand in manual_kpis.yaml, with its source and date
   core:<id>     a built series (fcf, sbc, buybacks, net_income, ...), reported, quarterly
+                (and half-yearly for a half-year filer)
   text:<id>     a figure stated in a filing's text (kpis.yaml `text_metrics`), quoted
 A list of references merges them, the first with a value for a period winning (e.g. the
 XBRL figure, then the same figure transcribed from a recast 8-K for earlier quarters). A
 trace may combine them: `ratio: [a, b]` (a / b), `diff: [a, b]` (a - b), `sum: [a, ...]`.
 `transform: yoy` turns the result into growth vs the same quarter a year earlier, in %.
-`scale` multiplies the result (e.g. 100 for a fraction shown in %)."""
+`scale` multiplies the result (e.g. 100 for a fraction shown in %).
+
+A half-year filer (company.yaml `half_years`, decision 215) has half years (2025H1) beside
+its quarters; a chart names one or the other through its references, and growth compares a
+half with the same half a year earlier."""
 
 from __future__ import annotations
 
@@ -35,6 +40,10 @@ def _prev_year(fp: str) -> str:
     return f"{int(fp[:4]) - 1}{fp[4:]}"
 
 
+def _is_quarter(fp: str) -> bool:
+    return re.fullmatch(r"\d{4}Q[1-4]", fp or "") is not None
+
+
 def _next_quarter(fp: str) -> str:
     fy, q = int(fp[:4]), int(fp[5])
     return f"{fy + 1}Q1" if q == 4 else f"{fy}Q{q + 1}"
@@ -56,7 +65,7 @@ class Pool:
         self.conn, self.ticker = conn, ticker
         rows = conn.execute(
             """SELECT fiscal_period, start, "end", basis, acquisitions FROM periods
-               WHERE ticker=? AND period_type='Q'""",
+               WHERE ticker=? AND period_type IN ('Q', 'H')""",
             (ticker,),
         ).fetchall()
         self.ends = {r[0]: r[2] for r in rows}
@@ -66,8 +75,9 @@ class Pool:
         }
         self.reported = set(self.ends)
         # Guidance speaks for the quarter after the last one reported: give it its place.
-        if self.ends:
-            last = max(self.ends, key=lambda fp: self.ends[fp])
+        quarters = [fp for fp in self.ends if _is_quarter(fp)]
+        if quarters:
+            last = max(quarters, key=lambda fp: self.ends[fp])
             self.ends[_next_quarter(last)] = _plus_months(self.ends[last], 3)
             self._extend_to_reported_manual()
         self._kpis = kpi_mod.series(conn, ticker)
@@ -85,12 +95,14 @@ class Pool:
                 "('filed', 'derived', 'stated')",
                 (self.ticker,),
             )
-            if re.fullmatch(r"\d{4}Q[1-4]", r[0] or "")
+            if _is_quarter(r[0])
         ]
         if not latest:
-            return
+            return  # nothing past the calendar to place
         target = max(latest)
-        filed = max(self.reported, key=lambda fp: self.ends[fp])
+        filed = max(
+            (fp for fp in self.reported if _is_quarter(fp)), key=lambda fp: self.ends[fp]
+        )  # the caller runs this only when a quarter is reported
         # No restatement can be known past the filings: each added quarter keeps the basis
         # of the last filed one, so growth runs across it (decision 99).
         key = self.keys.get(filed)
@@ -146,7 +158,8 @@ class Pool:
         if kind == "core":
             rows = self.conn.execute(
                 """SELECT fiscal_period, "end", value, status FROM quarters WHERE ticker=? AND
-                   metric=? AND view='reported' AND period_type='Q' AND value IS NOT NULL""",
+                   metric=? AND view='reported' AND period_type IN ('Q', 'H')
+                   AND value IS NOT NULL""",
                 (self.ticker, name),
             ).fetchall()
             return {r[0]: Pt(r[1], r[2], r[3] or "filed") for r in rows}

@@ -1887,3 +1887,34 @@ Each entry: the decision, why, and what would change it.
     tag depreciation or intangible amortization only for the year in those periods (Microsoft
     states quarterly depreciation in words only from its FY2026 10-Qs), and decision 95 needs
     both parts per quarter. Not estimated.
+
+215. **Lue's four choices of Dec 14, and ROAD's D&A years left out whole** (gap report round
+    ten, Dec 14 2026). (1) **SPGI, mixed basis.** Lue: restate the old quarters ex-Mobility if
+    the releases allow it, else show a mixed basis. They do not allow it cleanly: the
+    releases give Mobility's revenue and segment operating profit, but not its interest,
+    tax, net income, EPS or cash flows, and the discontinued-operations note covers the 3
+    and 9 months only. So `ttm_across: true` on SPGI's continuing-operations restatement
+    lets a TTM window sum quarters on both sides of 2026Q3; the window's basis is `mixed`
+    (periods.ttm_across names the earlier basis; `basis.mixed_window`), its formula says so,
+    and the Overview says "TTM figures mix bases". Growth against a different basis stays
+    blank. Undone by the FY2026 10-K's recast quarters. (2) **SAFRY, half years.** Lue:
+    "lets just do half year". `half_years: true` in company.yaml builds H1 (the six months
+    as filed) and H2 (the year less H1; shares 2 x year - H1) as periods of their own
+    (period_type `H`, labels 2025H1); a year's per-share values sum the halves; TTM is the
+    last two halves; valuation and growth use halves with a lag of two; a half takes the
+    one-offs of its two quarters; FX translates halves before years. Nothing is split
+    evenly. Not combined with a restatement (the build refuses). (3) **SAFRY charts.** The
+    eight charts proposed Dec 12, built from 132 figures typed from seven Safran releases
+    (manual_kpis.yaml, EUR as printed; H2 the year less H1 [derived]); the Operations pool
+    reads half years beside quarters. Blank where Safran states nothing: Q2 2026 organic and
+    aftermarket growth, Q3 2026 segment revenue (a picture only), 2024 buybacks apart from
+    2025, 2024 LEAP quarters after Q1. Tripwire lines S1 10%, S3 60%, S8 7% from Lue's Nov 9
+    report as okayed in the proposal. (4) **CNSWF scenarios** stay blank until Lue pastes
+    the research. (5) **ROAD.** Round nine's `first_filed` changed nothing: every stored
+    filing of FY2023 and FY2024 carries the wrong figure ($68.9M, $80.0M; the earliest is
+    the FY2025 10-K). Both are now excluded whole, so the year falls back to depreciation
+    plus intangible amortization where both are tagged, else stays blank, for Lue's review;
+    the release's $79.1M and $92.9M are not typed until the Mac shows which concept carries
+    them. Also: ASML's Installed Base Management share divided a euro figure by US$ revenue
+    (a share near zero); it now divides by system plus service sales, both in euros. SAFRY's
+    FY2025 and H1 2026 `filed` dates are the release dates (Feb 13 and Jul 28, 2026).

@@ -81,6 +81,11 @@ equal the stated divested amount (SNPS 2022FY $465.828M, 2023FY $524.605M, both 
 the first filing or the amount is not in a filing, leave it out and say so; never infer it
 from the growth you want.
 
+When the restated quarters before the break are never filed and the owner accepts a TTM
+that mixes the two bases (SPGI's Mobility spin, decision 215), set `ttm_across: true` on the
+restatement: TTM windows across the break are summed and marked `mixed` (formula and site
+say so); growth across it stays blank.
+
 ## 2. Operating metrics: kpis.yaml (template: docs/examples/kpis.yaml)
 
 Sources, in order of preference (the status the site shows):
@@ -152,6 +157,10 @@ target.
 - **Debt tagged only by segment or entity** (Berkshire, decision 210): decision 203 would
   read the missing undimensioned tag as zero debt. Set `debt_tagged_by_dimension` to the
   reason and the lines stay blank until an override names the parts.
+- **Full statements only for the half and the year** (Safran, decision 215): set
+  `half_years: true`. The build makes H1 and H2 (the year less H1) as periods, TTM is two
+  halves, and Operations charts can name half-year manual figures (`2025H1`). Not with a
+  restatement.
 - **No stock pay at all** (Berkshire, decision 212): set `no_stock_pay` to the reason, with
   the filing text, and SBC is 0 where nothing of the kind is tagged; otherwise it stays blank.
 - **Exhibit names** come in four styles (the fourth spelled out, "exhibit991_...", ROAD);

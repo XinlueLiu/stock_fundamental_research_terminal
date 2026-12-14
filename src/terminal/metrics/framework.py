@@ -105,8 +105,7 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
     shares = _latest(store.series("diluted_shares"))
     qs: list[OwnerQuarter] = []
     missing = []
-    for i in range(1, 5):
-        fp = f"{year}Q{i}"
+    for fp in _parts(year, store.cadence):
         if fp in own and own[fp].value is not None:
             e = eps[fp].value
             qs.append(
@@ -128,7 +127,7 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
         if snap is None:
             missing.append(fp)
             continue
-        adjs = [a for a in company.adjustments if a.period == fp]
+        adjs = [a for a in company.adjustments if a.period in _quarters_of(fp)]
         per_share = 0.0
         notes = []
         for a in adjs:
@@ -167,10 +166,27 @@ def owner_eps_year(conn: sqlite3.Connection, company: Company, year: int) -> Own
     )
 
 
+def _parts(year: int, cadence: str) -> list[str]:
+    """The interim periods a fiscal year sums: four quarters, or two halves for a half-year
+    filer (decision 215)."""
+    if cadence == "H":
+        return [f"{year}H1", f"{year}H2"]
+    return [f"{year}Q{i}" for i in range(1, 5)]
+
+
+def _quarters_of(fp: str) -> list[str]:
+    """The quarter labels inside an interim period: itself, or a half's two quarters
+    (one-offs are logged by quarter, also for a half-year filer)."""
+    if fp[4] == "H":
+        h = int(fp[5])
+        return [f"{fp[:4]}Q{2 * h - 1}", f"{fp[:4]}Q{2 * h}"]
+    return [fp]
+
+
 def _year_basis(own: dict, year: int) -> str:
     """The basis of the quarters a fiscal year sums. Quarters not yet filed (estimated
     from consensus) do not decide it; a year with no filed quarter stays as first filed."""
-    seen = {own[f"{year}Q{i}"].basis for i in range(1, 5) if f"{year}Q{i}" in own}
+    seen = {own[fp].basis for fp in _parts(year, "H" if f"{year}H1" in own else "Q") if fp in own}
     if not seen:
         return "as_first_filed"
     return next(iter(seen)) if len(seen) == 1 else "mixed"
@@ -458,10 +474,11 @@ def trend_tripwire(conn: sqlite3.Connection, ticker: str, rules: dict) -> dict:
         cfg.get("quarters", 3),
         cfg.get("min_total_points", 5.0),
     )
-    pts = [p for p in Store(conn, ticker).series(metric) if p.value is not None]
+    store = Store(conn, ticker)
+    pts = [p for p in store.series(metric) if p.value is not None]
     yoy = [
         (b.fiscal_period, (b.value / a.value - 1) * 100)
-        for a, b in zip(pts, pts[4:], strict=False)
+        for a, b in zip(pts, pts[store.per_year :], strict=False)
         if a.value > 0 and basis_mod.comparable(a.key, b.key)
     ]
     window = yoy[-(n + 1) :]
