@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: META older one-offs out of owner EPS (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14, "yes leave them off": the 2017 tax, 2019 FTC and 2022-23 restructuring
+  charges).
+- Done: nine adjustments in `companies/META/adjustments.yaml`, each read in the filing in
+  Lue's Chrome: 2017Q4 Tax Act $2.27B (tax only); 2019Q1 and Q2 FTC accruals $3.0B and $2.0B
+  (not deductible); restructuring 2022Q3 $413M, 2022Q4 $4,198M, 2023Q1 $1,144M, Q2 $780M, Q3
+  $380M, Q4 $1,148M (after tax from Meta's stated EPS effects; Q3 and Q4 2023 at the
+  quarter's rate [est]).
+- Effect [derived, by hand from companyfacts]: owner EPS 2017 $6.16 (GAAP $5.39), 2019 $8.17
+  ($6.43), 2022 $9.93 ($8.59), 2023 $16.04 ($14.87). TTM to 2026Q3 ($30.95) and both cases'
+  IRRs are unchanged.
+- Left (05): the Q2 2019 Altera tax charge ($1.11B) for Lue; recheck the own-history median
+  on the Mac.
+
 ## 2026-12-14: gap report round twelve (`v0.6`, cloud)
 
 From Lue's round-eleven run (f11ad50: ASML no blanks, SAFRY H1 2025 cash and debt filled)

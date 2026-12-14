@@ -293,9 +293,13 @@ Lue reopens them:
   - Base owner EPS $30.95 is the last four filed quarters (the report's $30.1-30.4 is calendar
     2026 with Q4 consensus).
   - One-offs: Q2 2026 after-tax at the quarter's 15.5% rate [est]; Q3 2026 after-tax from the
-    rounded $3.57 EPS effect. Not entered: the 2017Q4 tax reform charge, the 2019 FTC
-    accruals ($3.0B Q1, $2.0B Q2) and the 2022-2023 restructuring. Lue to decide, and whether
-    youth litigation counts as a one-off at all (the report's open question).
+    rounded $3.57 EPS effect. Older one-offs entered Dec 14 at Lue's word: 2017Q4 Tax Act
+    $2.27B, 2019 FTC accruals ($3.0B Q1, $2.0B Q2, not deductible), 2022-2023 restructuring
+    ($4,611M and $3,452M; after tax from Meta's EPS effects, Q3/Q4 2023 at the quarter's rate
+    [est]; Q1 2023's stated $0.44 implies almost no tax benefit). Lue to decide: the Q2 2019
+    Altera tax charge ($1.11B, not entered), and whether youth litigation counts as a one-off
+    at all (the report's open question). The report's 24.5x own-history median was on owner
+    EPS without these; with them the older P/Es are lower: recheck on the Mac.
   - Entry $687.34 is the Dec 11 close as Qualtrim showed it (a web search could not confirm
     it); check against Tiingo after `terminal run META`. own_history_cap 24.5 is the report's
     ten-year median, not rechecked.

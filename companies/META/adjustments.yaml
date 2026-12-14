@@ -21,12 +21,21 @@
 #    reported). After tax: $3.57 x 2,573M diluted shares = $9,186M [derived] (implied tax
 #    benefit about 7%: much of a settlement of this kind is not deductible).
 #
-# Not entered (Lue to decide, 05): the 2017Q4 tax reform charge, the 2019 FTC accruals ($3.0B in
-# Q1, $2.0B in Q2) and the 2022-2023 restructuring charges (facilities consolidation,
-# severance). Their quarter amounts are in those years' releases; until they are entered the
-# 10-year owner P/E history includes them. The "how to treat litigation cost" question is open
-# in the report (item 5 of its open questions): if youth litigation recurs, Lue may prefer to
-# keep item 4 in owner EPS.
+# Older one-offs, entered Dec 14 2026 at Lue's word ("yes leave them off"), read in the
+# filings in Lue's Chrome the same day:
+# 5. Q4 2017 Tax Act charge, $2.27B, tax only (FY2017 10-K).
+# 6. 2019 FTC accruals, $3.0B in Q1 and $2.0B in Q2 ($5.0B in all), in G&A, not tax-deductible
+#    (Q1 and Q2 2019 10-Qs), so after tax = before tax.
+# 7. 2022-2023 restructuring (facilities consolidation, severance, data center assets), in costs
+#    and expenses: 2022 $4,611M (Q3 $413M lease impairment, Q4 $4,198M; Meta: EPS -$1.34 for the
+#    year), 2023 $3,452M (Q1 $1,144M, EPS -$0.44; Q2 $780M, EPS -$0.25; Q3 $380M; Q4 $1,148M,
+#    the year less nine months). After tax from Meta's EPS effect where it gives one, else at the
+#    quarter's effective tax rate [est].
+# Not entered: the Q2 2019 Altera tax charge ($1.11B, cumulative, after the Ninth Circuit panel
+# opinion; a one-off of the same kind, not on Lue's list): Lue to decide (05).
+#
+# The "how to treat litigation cost" question is open in the report (item 5 of its open
+# questions): if youth litigation recurs, Lue may prefer to keep item 4 in owner EPS.
 - id: meta-2025q3-tax-charge
   period: 2025Q3
   item: One-time non-cash income tax charge (valuation allowance on U.S. federal deferred tax assets, One Big Beautiful Bill Act)
@@ -75,3 +84,107 @@
   decided: 2026-12-12
   tags: [filed, derived]
   settle: "Replace the after-tax amount if the 10-K states the tax effect of the charge."
+- id: meta-2017q4-tax-act
+  period: 2017Q4
+  item: Tax Cuts and Jobs Act charge (remeasurement of U.S. deferred taxes and transition tax)
+  label: Tax Act charge
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -2270
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2017 10-K (0001326801-18-000009): the Tax Act 'increased our provision for income taxes in 2017 by $2.27 billion'; Q4 2017 provision $3,194M"
+  decided: 2026-12-14
+  tags: [filed]
+- id: meta-2019q1-ftc-accrual
+  period: 2019Q1
+  item: FTC matter, legal accrual (not tax-deductible)
+  label: FTC accrual
+  amount_pretax_musd: -3000
+  amount_after_tax_musd: -3000
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 2019 10-Q (0001326801-19-000037): 'recorded an accrual of $3.0 billion'; the accrual 'is not expected to be tax-deductible'"
+  decided: 2026-12-14
+  tags: [filed]
+- id: meta-2019q2-ftc-accrual
+  period: 2019Q2
+  item: FTC settlement, additional legal accrual (not tax-deductible)
+  label: FTC accrual
+  amount_pretax_musd: -2000
+  amount_after_tax_musd: -2000
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 2019 10-Q (0001326801-19-000055): '$5.0 billion legal accruals recorded in 2019 related to the FTC settlement which is not expected to be tax-deductible', less Q1's $3.0B"
+  decided: 2026-12-14
+  tags: [filed, derived]
+- id: meta-2022q3-lease-impairment
+  period: 2022Q3
+  item: Restructuring, facilities consolidation (impairment of office leases and leasehold improvements)
+  label: Restructuring
+  amount_pretax_musd: -413
+  amount_after_tax_musd: -324
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 2022 10-Q (0001326801-22-000108): 'impairment loss of $413 million'; part of 2022 restructuring $4,611M (FY2022 10-K)"
+  notes: "After tax at the year's ratio from Meta's EPS effect: $1.34 x 2,702M diluted shares = $3,621M on $4,611M (78.5%)."
+  decided: 2026-12-14
+  tags: [filed, derived, est]
+- id: meta-2022q4-restructuring
+  period: 2022Q4
+  item: Restructuring (facilities consolidation, November 2022 layoff of about 11,000, data center assets)
+  label: Restructuring
+  amount_pretax_musd: -4198
+  amount_after_tax_musd: -3297
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2022 10-K (0001326801-23-000013): restructuring charges $4,611M for 2022, 'lowered ... diluted earnings per share (EPS) by $1.34'; less Q3's $413M"
+  notes: "After tax: the year's $3,621M ($1.34 x 2,702M) less Q3's $324M."
+  decided: 2026-12-14
+  tags: [filed, derived, est]
+- id: meta-2023q1-restructuring
+  period: 2023Q1
+  item: Restructuring (facilities consolidation, 2023 layoffs, data center assets)
+  label: Restructuring
+  amount_pretax_musd: -1144
+  amount_after_tax_musd: -1142
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q1 2023 10-Q (0001326801-23-000067): restructuring $1,144M, 'lowered ... diluted EPS by $0.44'; after tax $0.44 x 2,596M diluted shares"
+  notes: "Meta's stated EPS effect implies almost no tax benefit (pre-tax per share is also $0.44); taken as stated."
+  decided: 2026-12-14
+  tags: [filed, derived]
+- id: meta-2023q2-restructuring
+  period: 2023Q2
+  item: Restructuring (facilities consolidation, severance, data center assets)
+  label: Restructuring
+  amount_pretax_musd: -780
+  amount_after_tax_musd: -653
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q2 2023 10-Q (0001326801-23-000093): restructuring $780M, 'lowered ... our diluted EPS by $0.25'; after tax $0.25 x 2,612M diluted shares"
+  decided: 2026-12-14
+  tags: [filed, derived]
+- id: meta-2023q3-restructuring
+  period: 2023Q3
+  item: Restructuring (facilities consolidation, severance, data center assets)
+  label: Restructuring
+  amount_pretax_musd: -380
+  amount_after_tax_musd: -314
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 2023 10-Q (0001326801-23-000103): restructuring $380M; after tax [est] at the quarter's 17.4% effective rate ($2,437M / $14,020M)"
+  decided: 2026-12-14
+  tags: [filed, derived, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2023q4-restructuring
+  period: 2023Q4
+  item: Restructuring (facilities consolidation)
+  label: Restructuring
+  amount_pretax_musd: -1148
+  amount_after_tax_musd: -957
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] FY2023 10-K (0001326801-24-000012): restructuring $3,452M for 2023, less nine months $2,304M (10-Qs); after tax [est] at Q4's 16.6% effective rate ($2,790M / $16,807M, the year less nine months)"
+  decided: 2026-12-14
+  tags: [filed, derived, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
