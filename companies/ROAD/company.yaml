@@ -58,7 +58,34 @@ rounding_tolerances:
     unit_usd: 100000
     reason: "us-gaap:Depreciation filed in $0.1M: Apr-Jun 2019 $7.8M vs nine months $22.1M less six months $14.2M = $7.9M [filed]"
 
-fact_exclusions: []
+# The latest annual D&A tags for FY2023 and FY2024 ($68.9M, $80.0M) are the depreciation
+# note's figures a year early (depreciation FY2022 $68.9M, FY2023 $80.0M), not the cash flow
+# line: the FY2024 results release prints "Depreciation, depletion, accretion and
+# amortization" $79,100K for FY2023 and $92,920K for FY2024, and Q1-Q3 FY2023 add to $57.8M,
+# which left Q4 FY2023 at $11.1M and Q4 FY2024 at $12.4M against $21.3M and $25.5M in the
+# release. Back to the figures as first filed (decision 214); if the first-filed figure is
+# the same, the check report shows this exclusion as matching nothing.
+fact_exclusions:
+  - concept: DepreciationDepletionAndAmortization
+    start: 2022-10-01
+    end: 2023-09-30
+    value: 68900000
+    first_filed: true
+    reason: >-
+      FY2024 results release (Nov 21, 2024), cash flows and Adjusted EBITDA reconciliation:
+      depreciation, depletion, accretion and amortization $79,100K for fiscal 2023, Q4
+      $21,331K; $68.9M is fiscal 2022 depreciation (us-gaap:Depreciation 2021-10-01..2022-09-30)
+    decided: "Claude, 2026-12-14, gap report round nine; for Lue's review"
+  - concept: DepreciationDepletionAndAmortization
+    start: 2023-10-01
+    end: 2024-09-30
+    value: 80000000
+    first_filed: true
+    reason: >-
+      FY2024 results release (Nov 21, 2024), cash flows and Adjusted EBITDA reconciliation:
+      depreciation, depletion, accretion and amortization $92,920K for fiscal 2024, Q4
+      $25,452K; $80.0M is fiscal 2023 depreciation (us-gaap:Depreciation 2022-10-01..2023-09-30)
+    decided: "Claude, 2026-12-14, gap report round nine; for Lue's review"
 
 # Lone Star Paving (Texas): ROAD's largest acquisition, paid with cash, a new term loan and
 # Class A shares (8-K Items 2.01, 2.03, 3.02; the write-up puts it at 8.1x EBITDA [L]).

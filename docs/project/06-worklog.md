@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round nine (`v0.6`, cloud)
+
+From Lue's round-eight Mac run (`mac-run-2026-12-14-gaps-round8.txt`, on 01613ca: all 29
+companies 0 fails; ROAD first-quarter D&A filled).
+- Decision 214: ROAD's FY2023 and FY2024 annual D&A excluded with `first_filed` (the latest
+  figures are the prior year's depreciation; the FY2024 release prints $79.1M and $92.9M).
+- The D&A tag list shows GOOGL, MSFT, AVGO and ISRG tag the missing quarters' depreciation or
+  amortization only for the year: left blank, not estimated.
+
 ## 2026-12-14: gap report round eight (`v0.6`, cloud)
 
 From Lue's round-seven Mac run (`mac-run-2026-12-13-gaps-round7.txt`, on 9b2679a: 28 of 29

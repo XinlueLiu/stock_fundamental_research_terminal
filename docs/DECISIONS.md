@@ -1876,3 +1876,14 @@ Each entry: the decision, why, and what would change it.
     $495M = $441M, the figure its Q1 2025 10-Q prints for the year before ($441M over
     1,592.1M diluted shares is $0.277 against $0.28 filed). Net income ($373M) stays the
     company's net income.
+
+214. **ROAD's FY2023 and FY2024 annual D&A back to the figures as first filed; the other D&A
+    quarters stay blank** (Lue's round-eight gap run, Dec 14 2026). The latest annual
+    `DepreciationDepletionAndAmortization` for ROAD's FY2023 ($68.9M) and FY2024 ($80.0M) are
+    the prior year's depreciation, not the cash flow line: the FY2024 results release prints
+    $79,100K and $92,920K (Q4 $21,331K and $25,452K), and Q4 came out at $11.1M and $12.4M.
+    Both are excluded with `first_filed`, for Lue's review. D&A quarters for GOOGL (to 2024),
+    MSFT (to FY2025 Q4), AVGO (FY2020-FY2024) and ISRG (from 2022) stay blank: their filings
+    tag depreciation or intangible amortization only for the year in those periods (Microsoft
+    states quarterly depreciation in words only from its FY2026 10-Qs), and decision 95 needs
+    both parts per quarter. Not estimated.

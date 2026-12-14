@@ -34,16 +34,13 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decisions 200-204 and 209-213, Dec 14). Round seven (Mac run, Dec 14, on
-9b2679a): 28 of 29 companies 0 fails; BAM 1 (EPS 2024Q1: its Q1 2025 10-Q prints $441M to
-the common stockholders for Q1 2024, tagged only inside the half-year). Confirmed by round
-seven: MA short-term debt, INTC cash, QCOM operating cash flow, BRK-B stock pay 0 (for Lue's
-review). Fixed in the cloud, waiting on a Mac run (decision 213): a first quarter tagged only
-inside the half-year is the half-year less Q2 (ROAD D&A Q1s; may fill others), and the EPS
-check's numerator the same way (BAM 2024Q1). Waiting on Mac data: D&A quarters for GOOGL
-(2015-2024: intangible amortization is tagged from 2025 only), MSFT (to FY2024: depreciation
-yearly only), AVGO (FY2020-FY2024: amortization yearly only), ISRG (from 2022: depreciation
-yearly only); the round-eight block lists every D&A concept they tag. BRK-B debt by segment. Left as they are:
+Dashboard gaps (decisions 200-204 and 209-214, Dec 14). Round eight (Mac run, Dec 14, on
+01613ca): all 29 companies 0 fails (BAM 2024Q1 EPS passes on the half-year less Q2, decision
+213; ROAD's first-quarter D&A filled). Fixed in the cloud, waiting on a Mac run (decision
+214): ROAD's FY2023 and FY2024 annual D&A back to the figures as first filed (the latest are
+the prior year's depreciation; Q4s were $11.1M and $12.4M against $21.3M and $25.5M in the
+release). Blank because the filings do not give the quarter: D&A for GOOGL (to 2024), MSFT
+(to FY2025), AVGO (FY2020-FY2024), ISRG (from 2022); BRK-B debt (by segment only). Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
 dividends (a declared dividend and a noncontrolling-interest payment are tagged). BAM
 long-term debt from 2026Q3 (only by ConsolidatedEntitiesAxis; Parent plus Subsidiaries is
