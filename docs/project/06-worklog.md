@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: BRK-B base scenario id (`v0.6`, cloud)
+
+- Asked (via the coordinator, after Lue's 7:03 AM rerun, 407 pass / 0 fail): why the gate's
+  PEG says growth is not positive, and why the weighted IRR is blank.
+- Done: scenario id `consolidated` to `base` (decision 220), so the gate and the lines read it.
+- Checked: gate now 4.6% growth, PEG 5.6 (veto); weighted IRR blank by design (no
+  probabilities). META also has no `base` scenario, so its gate has the same blank.
+- Left: Lue's rerun of BRK-B.
+
 ## 2026-12-14: BRK-B Q3 2026 FX and the FX step (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14, XBRL print pushed as c04a406): add Q3 2026 FX, recompute 2031.

@@ -108,7 +108,7 @@ def test_company_files_load():
     sf = load_scenarios(DIR)
     assert sf is not None and sf.base.owner_eps == pytest.approx(21.81)
     # FY2031 (decision 190): the write-up's ~4.6% a year grown five years from the base
-    (cons,) = [s for s in sf.scenarios if s.id == "consolidated"]
+    (cons,) = [s for s in sf.scenarios if s.id == "base"]
     assert cons.fy_end_owner_eps == pytest.approx(round(sf.base.owner_eps * 1.046**5, 1))
     assert cfg.correlation_group == load_company(DIR.parent / "BN").config.correlation_group
 

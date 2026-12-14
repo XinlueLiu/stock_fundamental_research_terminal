@@ -1995,3 +1995,15 @@ Each entry: the decision, why, and what would change it.
     quarter's shares, $0.39): $21.95 + $0.25 - $0.39 = $21.81 (was $22.20). FY2031 by
     decision 190's rule: $21.81 x 1.046^5 = $27.3 (was $27.8). At $560.72 (25.7x, exit rule
     22x): 1.4% at 22x, 4.0% at 25x, -0.5% at 20x, -3.7% at 17x; EPS flat at 22x -3.1%.
+
+220. **BRK-B: the cross-check scenario is the base case** (Claude, Dec 14 2026, after Lue's
+    Mac rerun at 2773be2). The valuation reads the gate's growth and the hold / trim / sell
+    lines from the scenario whose id is `base` (valuation/scenarios.py, today_view and run);
+    BRK-B's one scenario had the id `consolidated`, so the gate showed "owner-EPS growth not
+    positive: PEG undefined" and the lines had no base case. A data fix, not a code bug: the
+    scenario's id is now `base`, its label unchanged. The gate now reads 4.6% a year ($21.81 to
+    $27.3): owner P/E 25.7x needs 20% growth above 25x, and PEG 25.7 / 4.6 = 5.6 vs 2, so it
+    still vetoes, now for the stated reasons. Base return 1.4% is below the 10-year Treasury,
+    so the line reads "sell most" (a holder's test that starts a written review, never a
+    trade). The probability-weighted IRR stays "set probabilities": one scenario and no
+    probability in the write-up, as for most companies here; Lue's call whether to set one.

@@ -54,7 +54,7 @@ rules:
   required_returns: [0.08, 0.10, 0.12, 0.15]
   line_multiples: [17, 22]
 scenarios:
-  - id: consolidated
+  - id: base                 # the engine reads the gate and the hold/trim/sell lines from the scenario with id base (decision 220)
     label: Consolidated (cross-check)
     probability: null
     exit_multiple: 22
