@@ -78,6 +78,11 @@ Lue reopens them:
 
 ## B. Next work, not started
 
+- **Foreign listings deep check (Dec 14, decision 218; DATA_NOTES)**: TSM, TCEHY, SAFRY and CNSWF
+  match their own filings; left for Lue to choose: (1) type GFL's quarterly ledger
+  (2024Q1-2026Q3) from its releases' condensed statements, which would fill GFL's quarters,
+  TTMs and market cap; (2) the same for BN's first and third quarters; (3) TSM SBC from the
+  cash flow statements (NT$0.1-0.2B a quarter); (4) TCEHY's printed diluted counts (above).
 - **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) verify ran Dec 13
   (0 fails); its 77 `differs` lines are sorted (DATA_NOTES "Verify on Lue's Mac", decisions
   205-207): AXON reran clean; AVGO's one owner EPS fail (2021Q4) is fixed by decision 208:
@@ -103,8 +108,11 @@ Lue reopens them:
 - **TCEHY, on Lue's Mac (Dec 12)**: (1) run `terminal run / check TCEHY` (FX from FRED
   DEXCHUS, blocked in the cloud; the tests used a flat rate); (2) exit multiple: the rule
   gives 10.7x at today's price, the report used 13.6x; keeping 13.6x is an exception for Lue
-  to record; (3) diluted shares are derived (attributable profit / diluted EPS, a little
-  above the true count; Tencent prints no diluted count in its releases); (4) dividends are
+  to record; (3) diluted shares are derived (attributable profit / diluted EPS), 0.7% above
+  Tencent's own weighted diluted count where one is printed (FY2025 9,309.1M vs 9,244M, FY2024
+  9,473.4M vs 9,408M, annual results note 6; decision 218), so market cap runs ~0.7% high;
+  Lue's call whether to type the printed counts for the years and halves (EPS then no longer
+  rebuilds exactly, since Tencent's diluted numerator is lower); (4) dividends are
   not typed, so the today view's yield shows 0 (scenarios use the HK$5.30 FY2025 dividend as
   a payout); (5) 2023 has no balance-sheet figures (the 2024 releases restate only the
   income statement); (6) the HK$ per US$ rate (7.78) is the report's [cf]: check against the
@@ -113,7 +121,9 @@ Lue reopens them:
   fails fixed by decision 162 (rerun); two `quarter_sum` flags for 2023 stay: 2023 quarterly
   capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
 
-- **TSM, on Lue's Mac (Dec 12)**: (1) companyfacts has no 2025 figures from the 2025 20-F,
+- **TSM, on Lue's Mac (Dec 12)**: (0) Dec 14, decision 218: market cap from the diluted count
+  (the typed 2026Q3 had no cover shares); rerun `run / check TSM` and the gap report, expecting
+  market cap, EV and the multiples filled at 2026Q3; (1) companyfacts has no 2025 figures from the 2025 20-F,
   so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should
   match); rerun `run / check TSM` and confirm 2025Q4 fills; (1b) SBC is blank: not typed (about NT$0.1-0.2B a quarter), type it from the
   cash-flow statements if Lue wants it; (2) the VIS gain's tax (12%) is an estimate until the

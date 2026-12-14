@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: foreign listings deep check (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14, "start deep check"): check every foreign listing against its own
+  filings in its home currency, as ASML was on Dec 12.
+- Done: TSM 2026Q3, TCEHY 2026Q3, 2024Q3 and FY2024-FY2025, SAFRY H1 2026 and H1 2025, CNSWF
+  2026Q3 and GFL's Q3 2026 release KPIs read against the companies' own statements; every
+  typed figure matched (DATA_NOTES "Foreign listings deep check"). ADR ratios and FX series
+  directions confirmed. Decision 218: TSM's market cap from the diluted count (TSMC prints no
+  cover-page shares, so 2026Q3 market cap, EV and multiples were blank). Test in
+  tests/test_share_classes.py.
+- Checked: tests and ruff pass.
+- Left (05): rerun TSM on the Mac; Lue's choices on typing GFL and BN quarters, TSM SBC and
+  TCEHY's printed diluted counts.
+
 ## 2026-12-14: META older one-offs out of owner EPS (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14, "yes leave them off": the 2017 tax, 2019 FTC and 2022-23 restructuring

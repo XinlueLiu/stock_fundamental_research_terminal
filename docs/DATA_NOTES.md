@@ -747,3 +747,41 @@ companyfacts in Lue's Chrome (Dec 13) where the filings decide it:
 - GFL's diluted EPS divides profit to the parent less preferred share dividends, tagged
   AdjustmentToProfitLossForPreferenceShareDividends (C$92.2M / 80.3M / 50.4M, 2023-2025);
   no numerator for ordinary shareholders is tagged (decision 170).
+
+## Foreign listings deep check (2026-12-14)
+
+Lue's "start deep check" (Dec 14): each foreign listing's figures against its own filings in
+its reporting currency. ASML was done on Dec 12. Read in the cloud, from the company's own
+statements and releases (WebFetch; the filings' own figures, not an aggregator):
+
+- **TSM** 2026Q3 (TSMC's reviewed consolidated statements, NT$ thousands): revenue, cost of
+  revenue, R&D, G&A, marketing, operating income, pre-tax, tax, net income to the parent,
+  diluted EPS NT$29.43 and diluted shares 25,931,952K; the Sep 30, 2026 balances (current
+  debt 213,198,411K = bonds 208,685,841K + bank loans 4,512,570K); nine-month operating cash
+  flow, depreciation and amortization. All match. Issued shares 25,932,370K (capital stock
+  note). The cash flow statement also gives share-based compensation (NT$340,324K for the
+  nine months), still untyped (05). Market cap now from the diluted count (decision 218).
+- **TCEHY** 2026Q3 and 2024Q3 (results releases, RMB millions): every typed income line,
+  EPS, capex, SBC and balance match; the 2023Q3 prior-year column (restated) matches too.
+  FY2025 and FY2024 profit attributable (224,842 / 194,073) and diluted EPS (24.153 /
+  20.486) match the annual results announcement's note 6, which also gives the weighted
+  diluted counts (9,244M / 9,408M) the derived ones run 0.7% above (decision 218). Q3 2026
+  segment revenue adds to total revenue. Tencent's quarterly releases print no cash flow
+  statement, so operating cash flow, D&A, FCF and EBITDA stay blank (05).
+- **SAFRY** H1 2026 and H1 2025 (Safran's H1 2026 release, EUR millions, IFRS): revenue
+  17,245 / 14,865, net income group share 1,750 / 5,045, diluted EPS 4.21 / 12.07, cash
+  6,507, dividends paid 1,390, capex 980 (750 PP&E + 230 intangible and R&D), FCF 2,616 =
+  operating cash flow 3,596 less capex. All match. Q3 2026 IFRS revenue 8,890 = nine months
+  26,135 less H1.
+- **CNSWF** 2026Q3 (results release, US$ millions): every typed income, cash flow and balance
+  line matches, including the four debt lines and the membership liability.
+- **GFL**: the Q3 2026 release's segment revenue, Adjusted EBITDA and share counts in
+  manual_kpis.yaml match; the quarterly ledger is still not typed, so GFL's quarters,
+  TTMs and market cap stay blank (the 40-F years are SEC XBRL). The Q3 2026 release prints
+  full condensed statements (statement of operations without an operating income line,
+  financial position, cash flows), so the ledger can be typed from the releases (05).
+- **BN** reports in US$ (no FX); its Q3 2026 distributable earnings segments add to the
+  total. Its quarters other than the half-year are not typed (05).
+- FX series directions in company.yaml are right: DEXTAUS, DEXCHUS and DEXCAUS are units per
+  US$; DEXUSEU is US$ per euro, inverted (decision 123). Flows at the period average,
+  balances at the period-end rate, per-share x shares per ADR (normalize/fx.py).

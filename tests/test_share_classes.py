@@ -240,6 +240,12 @@ def test_class_parts_in_concept_sums_load_and_add(tmp_path):
     assert (sh.value, sh.concept) == (2_040_000_000, f"{SHARES_A} + {SHARES_B}")
 
 
+def test_tsm_market_cap_takes_the_diluted_count():
+    """Decision 218: TSMC's quarterly reports carry no cover-page share count."""
+    cfg = load_company(Path(__file__).resolve().parent.parent / "companies" / "TSM").config
+    assert cfg.market_cap_shares is not None and cfg.market_cap_shares.basis == "diluted"
+
+
 def test_asml_market_cap_takes_the_diluted_count():
     """Decision 216: ASML's quarterly 6-Ks carry no cover-page share count."""
     cfg = load_company(Path(__file__).resolve().parent.parent / "companies" / "ASML").config

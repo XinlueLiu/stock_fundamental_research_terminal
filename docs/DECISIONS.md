@@ -1962,3 +1962,23 @@ Each entry: the decision, why, and what would change it.
     and the build then takes Q3 2026 as nine months less H1, both on the restated basis.
     Until then, the 2026Q3 FCF, SBC and the TTM figures that need them stay blank with the
     reason the build gives.
+
+218. **TSM's market cap from the diluted count; the foreign listings checked against their
+    own filings** (deep check, Dec 14 2026). (1) **TSM** uses `market_cap_shares: diluted`
+    (decision 117's mechanism, as ASML in 216): TSMC's quarterly consolidated statements
+    print no cover-page share count, so the typed 2026Q3 left market cap, EV, P/S,
+    EV/EBITDA, P/B and the FCF yields blank (Lue's Dec 14 gap run). The diluted
+    weighted-average count is typed every quarter (25,931,952 thousand in Q3 2026, against
+    25,932,370 thousand issued at Sep 30, 2026 per the capital stock note, so the two agree
+    within 0.002%); translation divides it by the ADR ratio of 5. (2) **Nothing else was off
+    at the source.** TSM, TCEHY, SAFRY and CNSWF were checked line by line for their latest
+    period, and TCEHY 2024Q3 and FY2024-FY2025, against the company's own statements in its
+    reporting currency (DATA_NOTES, "Foreign listings deep check"); every typed figure
+    matched. (3) **ADR ratios** stand: TSM 5 (20-F cover), TCEHY 1 and SAFRY 0.25
+    (unsponsored programs, "each repr 1 share" and "ADR 1/4" in two brokers' listings;
+    no depositary notice read), GFL, ASML and CNSWF 1. (4) **TCEHY diluted shares stay
+    derived** (profit attributable / diluted EPS) so that EPS rebuilds, though they run
+    0.7% above Tencent's own weighted diluted count (FY2025 9,309.1M vs 9,244M; FY2024
+    9,473.4M vs 9,408M; 2025 annual results announcement, note 6): Tencent's diluted EPS
+    also takes subsidiaries' share schemes off the numerator (RMB1,572M in 2025). Market
+    cap is therefore about 0.7% high for TCEHY; left for Lue (05).

@@ -41,6 +41,12 @@ concept_sums:
     concepts: ["AdjustmentsForDepreciationExpense", "AdjustmentsForAmortisationExpense"]
     reason: "two lines of the operating section of the cash flow statement, e.g. nine months to Sep 30, 2026: depreciation NT$577,300,259K and amortization NT$6,891,921K (TSMC 2026Q3 reviewed consolidated statements)"
 
+# TSMC's quarterly statements print no cover-page share count, so the typed quarters left
+# market cap, EV and every price multiple blank from 2026Q3 (decision 218, as ASML in 216).
+market_cap_shares:
+  basis: diluted
+  reason: "TSMC's quarterly reports carry no cover-page share count; diluted weighted-average shares from its reviewed consolidated statements, e.g. 25,931,952 thousand in Q3 2026 (25,932,370 thousand issued at Sep 30, 2026, capital stock note), / 5 per ADR"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
