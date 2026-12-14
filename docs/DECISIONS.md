@@ -1942,3 +1942,23 @@ Each entry: the decision, why, and what would change it.
     different definition into a filed series. (6) **SPGI 2026Q3 FCF and SBC** wait on the Mac:
     whether the nine-month cash flow is on the same basis as H1 decides if Q3 = 9M less H1
     can be shown on the labelled mixed basis (decision 215).
+
+217. **SPGI 2026Q3 cash flows stay blank until the H1 2026 comparative is restated** (gap
+    report round twelve, Dec 14 2026). The Q3 2026 10-Q (0000064040-26-000058) gives the
+    nine months on continuing operations only: it starts from income from continuing
+    operations, then stock-based compensation $127M, capital expenditures $93M
+    (PaymentsToAcquireProductiveAssets) and operating cash flow from continuing operations
+    $3,661M, with Mobility only as one-line discontinued totals (operating $371M, investing
+    -$15M). The H1 figures it would be subtracted from are as first filed, Mobility in
+    (SBC $95M, capex $65M, operating cash flow $2,476M). Nine months less H1 would therefore
+    understate Q3 by Mobility's H1 share: the same 10-Q's restated 2025 comparative shows
+    Mobility's nine-month 2025 SBC at $12M ($167M first filed vs $155M restated) and capex at
+    $16M ($149M vs $133M), against a Q3 of about $30-40M. Not a mixed basis that a label can
+    carry (decision 215 sums whole quarters), but a wrong quarter, so it is not built.
+    Operating cash flow on the total basis ($4,032M less $2,476M = $1,556M) is not used
+    either: Q3 still has discontinued cash flows (income from discontinued operations -$58M
+    in Q3, separation costs) and capex and SBC have no total nine months to pair with it.
+    The gap closes by itself: the Q2 2027 10-Q restates H1 2026 on continuing operations,
+    and the build then takes Q3 2026 as nine months less H1, both on the restated basis.
+    Until then, the 2026Q3 FCF, SBC and the TTM figures that need them stay blank with the
+    reason the build gives.

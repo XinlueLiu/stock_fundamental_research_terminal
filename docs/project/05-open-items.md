@@ -54,8 +54,8 @@ Lue pastes research. Typed from reports where stated (never estimated): TCEHY D&
 operating cash flow, CNSWF operating income and SBC, GFL and BN quarters (40-F filers, no
 quarterly XBRL; TSM has no cover shares; ASML's market cap uses diluted shares from
 decision 216). Round eleven (decision 216): SAFRY SBC stays blank (net of tax only), ROAD
-2023Q4/2024Q4 D&A stays blank (release figure, untagged); SPGI 2026Q3 FCF/SBC waits on the
-Mac query of its 2026 cash flow facts.
+2023Q4/2024Q4 D&A stays blank (release figure, untagged); SPGI 2026Q3 FCF/SBC stays blank until the
+Q2 2027 10-Q restates H1 2026 on continuing operations (decision 217).
 
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
 changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):

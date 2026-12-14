@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round twelve (`v0.6`, cloud)
+
+From Lue's round-eleven run (f11ad50: ASML no blanks, SAFRY H1 2025 cash and debt filled)
+and the Q3 2026 SPGI cash flow statement (round-twelve textscan).
+- Decision 217: SPGI 2026Q3 operating cash flow, capex and SBC left blank: the nine months
+  are continuing operations only, H1 is as first filed with Mobility in; fills itself when
+  the Q2 2027 10-Q restates H1 2026. No code change.
+- Left (stated nowhere or by design): SAFRY SBC and Piotroski, SAFRY TTM multiples before
+  2025H2; ROAD 2023Q4/2024Q4 D&A; SPGI quarterly growth across the spin; CNSWF scenarios
+  (Lue's research); D&A quarters GOOGL, MSFT, AVGO, ISRG tagged only for the year.
+
 ## 2026-12-14: gap report round eleven (`v0.6`, cloud)
 
 From Lue's round-ten Mac run (on d22ab71: ROAD, SPGI, SAFRY and ASML 0 fails; SAFRY
