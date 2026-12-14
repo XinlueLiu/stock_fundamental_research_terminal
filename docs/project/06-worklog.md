@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-14: gap report round six (`v0.6`, cloud)
+
+From Lue's round-five Mac run (`mac-run-2026-12-13-gaps-round5.txt`, on 2239ab0: 28 of 29
+companies 0 fails; BAM 1, EPS 2024Q1).
+- Decision 211: dividends from equity-method investees and reissued treasury shares are not
+  payments (ROAD, BRK-B; test in `tests/test_zero_flows.py`); GOOGL dividends read both tags
+  (`same_line_concepts`); QCOM operating cash flow override; BAM 2024 capex facts from the Q2
+  2025 10-Q excluded against the later filings, for Lue's review.
+- Left: BAM 2024Q1 EPS (query the per-share facts, prefixed names); BRK-B debt parts and SBC;
+  D&A for GOOGL, MSFT, AVGO, ISRG, ROAD; INTC cash; MA short-term debt; GOOGL 2015 dividends.
+  The round-six Mac block prints each.
+
 ## 2026-12-13: gap report round five (`v0.6`, cloud)
 
 From Lue's round-four Mac run (`mac-run-2026-12-13-gaps-round4.txt`, on be5b94e: 14 of 15

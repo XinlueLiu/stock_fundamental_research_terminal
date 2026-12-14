@@ -34,22 +34,24 @@ Phase 6 (verification):
 - Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
   internal since decision 58: results in the terminal and `data/reports/`, not on the site).
 
-Dashboard gaps (decisions 200-204, 209 and 210, Dec 13). Round four (Mac run, Dec 13):
-every company 0 fails except BAM (5: capex and FCF quarter sums 2024, capex Q3 2024, EPS
-2024Q1). Fixed in the cloud, waiting on a Mac run (decision 210): dividends and buybacks that
-were not paid are 0 (META, AMZN, ROAD, AXON, ISRG, GOOGL); long-term debt for ISRG ("other
-than debt" is not debt), WM and AVGO (debt and lease obligations), AXON (undrawn credit line,
-convertible notes); BRK-B debt blank instead of a false 0. Waiting on Mac data: BAM capex
-2024 (H1 tag $124M against $8M for the year; needs the filing's own figures before any
-exclusion) and 2024Q1 EPS ($373M / 1,592M shares = $0.234 against $0.28 filed); BRK-B debt
-by segment and SBC (the round-four textscan was case-sensitive); D&A for GOOGL, MSFT, AVGO,
-ISRG and ROAD; short-term debt holes in CDNS and MA; INTC cash from 2021Q4; QCOM operating
-cash flow 2016Q2-2017Q3. BAM long-term debt from 2026Q3 (only by ConsolidatedEntitiesAxis;
-Parent plus Subsidiaries is $5.17B against Qualtrim's $5.99B, so no override yet) and equity
-after 2025-09-30 (only the total with noncontrolling interest); CEG SBC (only the expense
-note, to 2025). Operating income is blank by design for BAM and BRK-B. BAM net income is
-NetIncomeLoss ($2,999M Q3 2026) where Qualtrim shows income to common ($2,645M): a
-definition, not a blank.
+Dashboard gaps (decisions 200-204 and 209-211, Dec 14). Round five (Mac run, Dec 13, on
+2239ab0): 28 of 29 companies 0 fails; BAM 1 (EPS 2024Q1, $0.234 built against $0.28 filed).
+Fixed in the cloud, waiting on a Mac run (decision 211): dividends from equity-method
+investees and reissued treasury shares no longer block the zero for dividends and buybacks
+(ROAD, BRK-B); GOOGL dividends read both cash-flow tags (2024Q2-2025Q2, 2025Q4-2026Q2); QCOM
+operating cash flow FY2016-FY2017 from the continuing-operations tag; BAM's Q2 2025 10-Q's 2024
+capex ($127M six months, $124M Q2) left out against its later filings (nine months $5M), for
+Lue's review. Waiting on Mac data: BAM 2024Q1 EPS (the per-share and share-count facts were
+missed by the last query); BRK-B debt by segment and SBC; D&A for GOOGL, MSFT, AVGO, ISRG and
+ROAD; INTC cash from 2021Q4; MA short-term debt (only the combined total tagged, 2018Q2 and
+2020Q1-Q3); GOOGL 2015 dividends. Left as they are: CDNS short-term debt where only the
+revolver is tagged (DATA_NOTES keeps it out); ISRG 2024 dividends (a declared dividend and a
+noncontrolling-interest payment are tagged). BAM long-term debt from 2026Q3 (only by
+ConsolidatedEntitiesAxis; Parent plus Subsidiaries is $5.17B against Qualtrim's $5.99B, so no
+override yet) and equity after 2025-09-30 (only the total with noncontrolling interest); CEG
+SBC (only the expense note, to 2025). Operating income is blank by design for BAM and BRK-B.
+BAM net income is NetIncomeLoss ($2,999M Q3 2026) where Qualtrim shows income to common
+($2,645M): a definition, not a blank.
 Lue's choices: SPGI's TTMs are blank across the continuing-operations break at 2026Q3 (keep
 blank, or show a mixed basis); the half-year choice for SAFRY (B); SAFRY charts for
 kpis.yaml; CNSWF scenarios. Typed from reports where stated (never estimated): TCEHY D&A and

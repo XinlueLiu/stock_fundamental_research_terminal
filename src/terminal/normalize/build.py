@@ -843,8 +843,9 @@ ZERO_FLOWS = {
     "dividends": re.compile(r"Dividend"),
     "buybacks": re.compile(r"Repurchase|TreasuryStock"),
 }
-# Money coming in, not paid out: dividend income does not say a dividend was paid.
-_RECEIVED = re.compile(r"Income|Receiv|Proceeds|Revenue")
+# Money coming in, not paid out: dividend income, a dividend from an equity-method investee
+# (ROAD, BRK-B) or treasury shares reissued (ROAD) do not say a payment was made (decision 211).
+_RECEIVED = re.compile(r"Income|Receiv|Proceeds|Revenue|Investment|Reissued")
 OPERATING_CASH_FLOW = (
     "NetCashProvidedByUsedInOperatingActivities",
     "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",

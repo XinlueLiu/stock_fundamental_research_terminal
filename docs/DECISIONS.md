@@ -1833,3 +1833,16 @@ Each entry: the decision, why, and what would change it.
     2022-2024 convertible notes are an override. Berkshire tags debt only by segment, so
     decision 203 gave false zeros (2017Q1-2019Q3, 2025Q1-2026Q3): company.yaml
     `debt_tagged_by_dimension` turns decision 203 off for a company, with the reason.
+
+211. **Money received does not block decision 210's zero; GOOGL, QCOM and BAM tags**
+    (Lue's round-five gap run, Dec 13 2026). A dividend from an equity-method investee
+    (`EquityMethodInvestmentDividendsOrDistributions`, ROAD and BRK-B) and treasury shares
+    reissued (`StockIssuedDuringPeriodValueTreasuryStockReissued`, ROAD) are money in, so
+    "Investment" and "Reissued" join the words that do not count as a payment of that kind.
+    GOOGL files its dividend payments line as `PaymentsOfOrdinaryDividends` in some filings
+    and `PaymentsOfDividends` in others, so it reads both, as one line (`same_line_concepts`).
+    QCOM's FY2016-FY2017 10-Qs tag operating cash flow only as the continuing-operations
+    total, read where the total is not tagged. BAM's Q2 2025 10-Q files 2024 capex at $127M
+    for six months and $124M for Q2, where its later filings give $3M for Q1, $5M for nine
+    months and $8M for the year; both facts are excluded with that reason (Claude, for Lue's
+    review), so Q2 2024 capex is not $124M.

@@ -128,3 +128,19 @@ def test_a_dividend_declared_or_received_is_told_apart(tmp_path):
     assert v[(1, "dividends")].value is None
     v = build(tmp_path / "b", {"InvestmentIncomeDividend": {1: 5, 2: 10, 3: 15}})
     assert v[(1, "dividends")].value == 0.0
+
+
+def test_money_received_from_an_investee_or_reissued_shares_is_not_a_payment(tmp_path):
+    """ROAD and BRK-B tag dividends from equity-method investees, and ROAD tags treasury shares
+    it reissued; neither says the company paid a dividend or bought shares (decision 211)."""
+    v = build(
+        tmp_path,
+        {
+            "EquityMethodInvestmentDividendsOrDistributions": {1: 5, 2: 10, 3: 15},
+            "StockIssuedDuringPeriodValueTreasuryStockReissued": {1: 2, 2: 4, 3: 6},
+        },
+    )
+    assert v[(1, "dividends")].value == 0.0
+    assert v[(1, "buybacks")].value == 0.0
+    v = build(tmp_path / "b", {"TreasuryStockValueAcquiredCostMethod": {1: 30, 2: 60, 3: 90}})
+    assert v[(1, "buybacks")].value is None

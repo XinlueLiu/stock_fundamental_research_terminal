@@ -35,6 +35,11 @@ concept_overrides:
   # noncontrolling interest since (to 2026-09-27), and its noncontrolling-interest income tag
   # ends 2019 (sqlite on Lue's Mac, Dec 13), so P/B was blank (AVGO precedent).
   stockholders_equity: ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
+  # Operating cash flow: the FY2016-FY2017 quarters were blank (Lue's round-five gap report,
+  # Dec 13); those 10-Qs tag the operating total as ...ContinuingOperations (14 facts,
+  # 2015-03-29..2019-06-30, sqlite on Lue's Mac). Read only where the total is not tagged
+  # (decision 211); the quarter-sum and decumulation checks show whether the two agree.
+  operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 
 fact_exclusions: []
 

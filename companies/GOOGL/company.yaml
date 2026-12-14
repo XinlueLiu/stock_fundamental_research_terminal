@@ -28,7 +28,14 @@ splits:
 concept_overrides:
   # Dividends (from Q2 2024): Alphabet tags "PaymentsOfOrdinaryDividends", which the standard
   # list does not hold (read in the Q3 2026 10-Q's XBRL, Dec 11).
-  dividends: ["PaymentsOfOrdinaryDividends"]
+  # The cash-flow line moves between two tags from one filing to the next: H1 and nine
+  # months 2025 and 2026 as PaymentsOfOrdinaryDividends, Q1 2025 and Q1 2026 and the nine
+  # months 2024 as PaymentsOfDividends (Lue's round-five gap report, Dec 13: 2024Q2-2025Q2,
+  # 2025Q4-2026Q2 blank with PaymentsOfDividends tagged). Both are read, and a quarter may be
+  # a year-to-date difference across them (same_line_concepts; decision 211). 2015 also has
+  # PaymentsOfDividends values (likely the class C adjustment payment); the round-six Mac block
+  # prints them before anything is read into 2015.
+  dividends: ["PaymentsOfOrdinaryDividends", "PaymentsOfDividends"]
   # The cover page counts each class apart with no total, so market cap had no shares (gap
   # report on Lue's Mac, Dec 13: "no cover-page shares in filing"). The classes convert one
   # to one, so their sum is the company's share count (decision 201).
@@ -81,6 +88,13 @@ rounding_tolerances:
     usd: 25000000
     periods: ["2015FY"]
     reason: "capex: Q1-Q2 2015 never restated for the Q3 2016 reclassification ($23M)"
+
+same_line_concepts:
+  dividends: >-
+    the cash flow statement's dividend payments line, tagged PaymentsOfOrdinaryDividends in
+    the H1 and nine-month figures for 2025 and 2026 and PaymentsOfDividends in the Q1 2025,
+    Q1 2026 and nine-month 2024 figures (gap report and sqlite on Lue's Mac, Dec 13); the
+    caption check is in the round-six Mac block
 
 fact_exclusions: []
 

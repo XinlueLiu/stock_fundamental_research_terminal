@@ -75,7 +75,35 @@ rounding_tolerances:
     periods: ["2025Q3", "2025FY"]
     reason: "operating cash flow: 9M 2025 less Q3 is $650M, H1 filed $643M ($7M)"
 
-fact_exclusions: []
+# BAM's own later filings leave no room for the Q2 10-Q's 2024 capex (decision 211): the Q1
+# 2025 10-Q files Q1 2024 at $3M, the Q3 2025 10-Q files nine months 2024 at $5M and Q3 2024
+# at $2M ($3M + $2M = $5M, so nothing in Q2), and the FY2025 10-K files 2024 at $8M; only the
+# Q2 2025 10-Q files six months 2024 at $127M and Q2 2024 at $124M (sqlite on Lue's Mac, Dec
+# 13). Left out, so Q2 2024 capex and FCF are blank rather than $124M; the round-six Mac block
+# prints the Q2 2025 10-Q's line for Lue's review.
+fact_exclusions:
+  - concept: PaymentsToAcquireOtherPropertyPlantAndEquipment
+    start: 2024-01-01
+    end: 2024-06-30
+    value: 127000000
+    accessions: ["0001937926-25-000025"]
+    reason: >-
+      Six months 2024 filed at $127M in the Q2 2025 10-Q, but the Q3 2025 10-Q
+      (0001628280-25-050749) files nine months 2024 at $5M with Q3 2024 at $2M, the FY2025
+      10-K (0001628280-26-013098) files 2024 at $8M, and the Q1 2025 10-Q
+      (0001937926-25-000018) files Q1 2024 at $3M. A six-month outflow cannot exceed the
+      nine-month one.
+    decided: "Claude, 2026-12-14, gap report round six; for Lue's review"
+  - concept: PaymentsToAcquireOtherPropertyPlantAndEquipment
+    start: 2024-04-01
+    end: 2024-06-30
+    value: 124000000
+    accessions: ["0001937926-25-000025"]
+    reason: >-
+      Q2 2024 filed at $124M in the Q2 2025 10-Q; the later filings put nine months 2024 at
+      $5M, which is Q1 $3M plus Q3 $2M (Q3 2025 10-Q 0001628280-25-050749), leaving nothing
+      for Q2.
+    decided: "Claude, 2026-12-14, gap report round six; for Lue's review"
 
 # Oaktree: BAM bought the remaining interest and consolidated Oaktree from July 31, 2026
 # (before, an equity-method investment). Fee revenue, expenses and debt from Q3 2026 include
