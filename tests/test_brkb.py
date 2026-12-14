@@ -152,7 +152,7 @@ def test_one_offs_are_the_filed_lines():
     # plus FY2024 after-tax acquisition amortization, $531M (decision 189, Lue's pick), a
     # quarter of it over each quarter's shares
     amort = sum(531 / 4 / shares[p] for p in shares)
-    # less the trailing four quarters' FX gains on non-USD debt, after tax (decision 191)
+    # less the trailing four quarters' FX gains on non-USD debt, after tax (decision 219)
     fx = {"2025Q4": 617, "2026Q1": 249, "2026Q2": 326, "2026Q3": -354}
     fx_ps = sum(fx[p] / shares[p] for p in shares)
     assert eps + amort - fx_ps == pytest.approx(21.81, abs=0.005)
@@ -201,7 +201,7 @@ FX_DERIVED = {
     "2024Q3": -98 - 1043,
     "2024Q4": 1151 - (-98),
     "2025Q4": -642 - (-713 - 877 + 331),
-    # XBRL pre-tax Q3 (fx5.txt) at the first six months' after-tax / pre-tax ratio (decision 191)
+    # XBRL pre-tax Q3 (fx5.txt) at the first six months' after-tax / pre-tax ratio (decision 219)
     "2026Q3": round(-459 * (249 + 326) / 745),
 }
 

@@ -12,7 +12,7 @@
 # $0.25 = $22.20 (decision 189; Lue, Dec 12 2026: "Use the filings" over the write-up's
 # $0.62 [L]; 2021-2023 were $690M, $681M, $693M). Q3 2026 operating earnings were $12.7B,
 # down 5.8% from $13.5B in Q3 2025.
-# Less the write-up's FX step (FX gains on non-USD notes, after tax, decision 191): $617M
+# Less the write-up's FX step (FX gains on non-USD notes, after tax, decision 219): $617M
 # (2025Q4), $249M (Q1 2026), $326M (Q2 2026) and $(354)M (Q3 2026, derived: XBRL pre-tax
 # $(459)M at the first six months' after-tax ratio, $575M / $745M), each over its quarter's
 # shares, $0.39 = $21.81.
@@ -41,7 +41,7 @@ treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 21.81            # [derived] TTM operating EPS to 2026Q3 $21.95 (four quarters, each over its own class B shares, 10-K and 10-Qs) + after-tax amortization $0.25 (FY2024 $531M, the last year Berkshire printed; Lue's pick, decision 189) - FX gains on non-USD debt $0.39 (decision 191); the write-up's FY2026E was $22.6
+  owner_eps: 21.81            # [derived] TTM operating EPS to 2026Q3 $21.95 (four quarters, each over its own class B shares, 10-K and 10-Qs) + after-tax amortization $0.25 (FY2024 $531M, the last year Berkshire printed; Lue's pick, decision 189) - FX gains on non-USD debt $0.39 (decision 219); the write-up's FY2026E was $22.6
   dividend_payout: 0.0        # Berkshire pays no dividend
   source: "[derived] Berkshire MD&A after-tax tables, 10-K FY2025 less 10-Q Q3 2025 nine months, 10-Qs Q1-Q3 2026 (manual_kpis.yaml operating_earnings); amortization FY2024 10-K 0000950170-25-025210 Other earnings table; FX adjustments.yaml brkb-2025q4..2026q3-fx"
 rules:
@@ -58,7 +58,7 @@ scenarios:
     label: Consolidated (cross-check)
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 27.3     # [L] Lue, Dec 12 2026 (decision 190): the write-up's ~4.6% a year ($22.6 FY26E to $27.1 FY30E) grown five years from the base; $21.81 x 1.046^5 = 27.31 after the FX step (decision 191); the write-up had FY31E $28.5
+    fy_end_owner_eps: 27.3     # [L] Lue, Dec 12 2026 (decision 190): the write-up's ~4.6% a year ($22.6 FY26E to $27.1 FY30E) grown five years from the base; $21.81 x 1.046^5 = 27.31 after the FX step (decision 219); the write-up had FY31E $28.5
     source: "[L] Lue Dec 12 2026, growth from the BRK.B write-up Oct 2 2026, Phase 3 (FY31E $28.5 x 22 = $627, IRR 4.7% at ~$498, 7.4% at 25x)"
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}

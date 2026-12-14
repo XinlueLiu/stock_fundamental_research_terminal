@@ -633,7 +633,7 @@ Lue reopens them:
      group by metric"`: tbills and equities should run to 2026Q3, and one of each eq_ pair
      from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
      none).
-  2. **Owner EPS steps** (decisions 187-191): done. FX on non-USD debt placed 2018Q1-2026Q3
+  2. **Owner EPS steps** (decisions 187-190, 219): done. FX on non-USD debt placed 2018Q1-2026Q3
      (2026Q3 from the XBRL pre-tax figure, after tax at 2026's own ratio), acquisition
      amortization 2022Q1-2024Q4; base $21.81 = operating $21.95 + amortization $0.25 (Lue:
      filings) - trailing FX gains $0.39. When Q4 2026 is filed, roll the four quarters (and
@@ -646,7 +646,7 @@ Lue reopens them:
      engine's consolidated case is the cross-check; correlation group `brookfield` with BN
      and BAM; ticker BRK-B.
   5. scenarios.yaml: base owner EPS $21.81 (decision 186: each quarter over its own class B
-     shares; decision 189: FY2024 amortization $0.25; decision 191: less FX $0.39), so $21.81;
+     shares; decision 189: FY2024 amortization $0.25; decision 219: less FX $0.39), so $21.81;
      FY2031 $27.3 (decision 190, Lue: the write-up's ~4.6% a year from the base). Entry
      $560.72 (Dec 11 close; Tiingo matches): 1.4% at 22x, 4.0% at 25x; EPS flat at 22x -3.1%.
      Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,

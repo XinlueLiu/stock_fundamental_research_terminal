@@ -1983,7 +1983,7 @@ Each entry: the decision, why, and what would change it.
     also takes subsidiaries' share schemes off the numerator (RMB1,572M in 2025). Market
     cap is therefore about 0.7% high for TCEHY; left for Lue (05).
 
-191. **BRK-B: Q3 2026 FX from the XBRL, owner EPS $21.81, FY2031 $27.3** (Claude, Dec 14
+219. **BRK-B: Q3 2026 FX from the XBRL, owner EPS $21.81, FY2031 $27.3** (Claude, Dec 14
     2026, from Lue's XBRL print pushed as c04a406; for Lue's review). The notes' FX sentence
     stops after the FY2022 10-K and the Q3 2026 10-Q's text gives no figure. Its XBRL tags
     ForeignCurrencyTransactionGainLossBeforeTax on Berkshire's and BHFC's senior notes
