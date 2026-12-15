@@ -846,4 +846,10 @@ from the balance sheets (decision 232; debt is the three borrowing lines, $5,987
 2026, the same as Qualtrim's $5.99B); CNSWF operating income as revenue less total
 expenses (decision 233; SBC still blank, no line in any release); TCEHY D&A from EBITDA,
 operating profit and other gains (decision 234; quarterly operating cash flow still blank,
-only in the HKEX PDFs).
+only in the HKEX PDFs). GFL (decision 235): quarters 2024Q1-2026Q3 typed from the 6-K
+releases (2025 as first filed; the 2026 releases restate 2025 for acquisition accounting),
+with basic shares outstanding at each quarter end as the market cap's share count (436.0M at
+Sep 30, 2026, after the SECURE shares) and preferred amounts from the interim statements' EPS
+note. Operating income is derived (revenue less cost of sales less SG&A). BN is still
+fiscal years only: its 2026 quarters are not in companyfacts at all, so filling it needs the
+same full typed ledger from its quarterly reports (05).

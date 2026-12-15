@@ -51,6 +51,19 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "ni_parent": ("ProfitLossAttributableToOwnersOfParent", "money"),
     "diluted_eps": ("DilutedEarningsLossPerShare", "per_share"),
     "diluted_shares": ("AdjustedWeightedAverageShares", "shares"),
+    # what comes off profit to the parent before diluted EPS (GFL's "Amounts attributable to
+    # preferred shareholders"); eps_rebuild reads it as the 40-F tags it (decisions 170, 235)
+    "preferred_dividends": ("AdjustmentToProfitLossForPreferenceShareDividends", "money"),
+    # what the diluted numerator adds back for instruments assumed converted (GFL's "Effect of
+    # dilutive instruments" in the EPS note; decision 235)
+    "dilutive_effect_on_profit": (
+        "IncreaseDecreaseToProfitLossToReflectDilutiveEffectResultingFromAssumedConversionOfPotentialOrdinaryShares",
+        "money",
+    ),
+    # shares outstanding at the balance-sheet date, as the release prints them (GFL's
+    # "Basic shares outstanding"; decision 235). Stored under the dei cover-page concept, so
+    # the market cap reads it where the report's accession is the quarter's filing.
+    "shares_outstanding": ("EntityCommonStockSharesOutstanding", "shares"),
     "cfo": ("CashFlowsFromUsedInOperatingActivities", "money"),
     # stock pay in the period (Tencent: the share-based compensation column of its non-IFRS
     # reconciliation, operating-profit row; decision 124)

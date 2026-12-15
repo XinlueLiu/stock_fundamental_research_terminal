@@ -2141,3 +2141,22 @@ Each entry: the decision, why, and what would change it.
     EBITDA takes out (Q3 2026: 78,896M against 79,439M printed). Quarterly operating cash flow
     stays blank: the releases state it in some quarters' text only, never for the first
     quarter, and the full statements are only in the HKEX PDF reports.
+
+235. **GFL: quarterly ledger and share counts typed from the 6-K releases** (Claude, Dec 15
+    2026; Lue, Dec 14: "Fill them in"). GFL's quarters carry no XBRL and its 40-F years tag
+    no revenue under `Revenue` and no D&A or capex, so GFL had fiscal years only and no
+    market cap. `companies/GFL/filed_quarters.yaml` now holds 2024Q1-2026Q3 and the 2024 and
+    2025 years from Exhibit 99.1 of each results 6-K (income statement, cash flow, balance
+    sheet, diluted shares) and the EPS note of the interim statements filed two days later
+    (amounts attributable to preferred shareholders). Three choices: (1) 2025 quarters stay
+    as first filed; the 2026 releases restate them for acquisition accounting (Q2 2025
+    pre-tax 302.2 to 282.9, Dec 31, 2025 equity 7,302.8 to 7,231.1), and the first-filed
+    figures are the ones the 2025 40-F agrees with; (2) 2024 quarters are the 2025 releases'
+    prior-year columns (continuing operations) under their own typed accession, so no
+    prior-year column is read as the quarter's filing; (3) operating income is DERIVED as
+    revenue less cost of sales less SG&A, since GFL prints no such line. Code: two typed keys
+    and one cover key in `sec/typed.py` (`preferred_dividends`, `dilutive_effect_on_profit`,
+    `shares_outstanding`, the last stored as the cover-page share count under the release's
+    accession, 436.0M at Sep 30, 2026), and `rules.ifrs_common_shares` adds back the dilutive
+    effect on profit the 40-F tags (Q2 2025: C$264.4M + 4.5M = 268.9M / 383.2M = $0.70).
+    Every quarter's diluted EPS rebuilds within $0.01.

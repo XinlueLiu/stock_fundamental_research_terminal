@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: round 14b, GFL's quarterly ledger typed (`v0.6`, cloud)
+
+- Asked: the same brief, GFL and BN share counts.
+- Done: `companies/GFL/filed_quarters.yaml`, 2024Q1-2026Q3 and the 2024 and 2025 years from
+  the 6-K releases and interim statements (decision 235); typed keys `shares_outstanding`,
+  `preferred_dividends` and `dilutive_effect_on_profit`; `rules.ifrs_common_shares` adds the
+  dilutive effect back. New `tests/test_gfl_quarters.py` (sums, EPS, the cover share count,
+  the build and the EPS check). 684 tests pass.
+- Left: BN (no 2026 quarters in companyfacts; needs a typed ledger); a Qualtrim cross-check of
+  GFL's quarters on Lue's Mac (the gaps report); Lue's Mac rebuild.
+
 ## 2026-12-15: round 14, the on-purpose blanks filled from filings (`v0.6`, cloud)
 
 - Asked (Lue, Dec 14: "Fill them in"; coordinator brief): type the remaining blanks from the

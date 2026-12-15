@@ -1,0 +1,511 @@
+# GFL's quarters (decision 235). GFL files its quarters on 6-K with no XBRL, and its 40-F
+# years tag revenue as RevenueFromContractsWithCustomers and carry no depreciation,
+# amortization or capex, so every figure here is typed from GFL's own quarterly results
+# releases: Exhibit 99.1 of each 6-K on EDGAR (CIK 1780232), read line by line on Dec 15, 2026.
+#
+# Units as printed: C$ millions (`scale: 1000000`), EPS in C$, shares in millions (the
+# releases print whole shares; 372,986,761 is 372.986761 here). IFRS, continuing operations.
+#
+# Periods: each release's three-month column and its year-to-date column (six and nine
+# months). Q4 is the fourth-quarter column of the February release and the year (`form: AR`)
+# its full-year column. Balances: the quarter-end statement of financial position.
+#
+# Which column, and why:
+# - 2025 and 2026 quarters: each quarter's own release, as first filed, under that 6-K's
+#   accession. The 2026 releases restate the 2025 columns for acquisition accounting
+#   (measurement-period adjustments: Q2 2025 pre-tax 302.2 first filed, 282.9 in the Q2 2026
+#   release; Q3 2025 149.7 and 126.2; Dec 31, 2025 equity 7,302.8 and 7,231.1). The 2025
+#   40-F agrees with the first-filed figures, so the 2025 quarters stay as first filed and
+#   still add to the 40-F year; the restated columns are not typed.
+# - 2024 quarters: the prior-year columns of the 2025 releases (continuing operations, after
+#   the Environmental Services sale; see the continuing_ops basis in company.yaml). They carry
+#   their own typed accession (`typed:GFL:2025Q1:prior-year` and so on), so a prior-year
+#   column is never read as the quarter's own filing.
+# - Balances at Dec 31 are not typed: the 40-F carries them (cash 85.6, equity 7,302.8 at
+#   2025) and they agree with the releases. Only the Dec 31, 2025 share count is typed.
+#
+# Lines and where they come from:
+# - operating_income: DERIVED, not printed (GFL prints no operating income line): revenue
+#   minus cost of sales minus selling, general and administrative expenses. Items below that
+#   (interest, gains and losses on sale, transaction costs, other) stay below it.
+# - depreciation, amortization, sbc: the cash flow statement's "Depreciation of property and
+#   equipment", "Amortization of intangible assets" and "Share-based payments" lines.
+# - capex: "Purchase of property and equipment"; dividends_paid: "Dividends paid";
+#   treasury_purchase: "Repurchase of subordinate voting shares" (0 where the line is blank).
+# - diluted_shares: the weighted diluted shares the release prints beside diluted EPS (Q1
+#   releases call it "Weighted and diluted weighted average number of shares outstanding").
+#   2025 Q1 EPS (8.67) and profit (3,409.6) include the gain on the Environmental Services
+#   sale, as printed.
+# - preferred_dividends: "Amounts attributable to preferred shareholders", the EPS note of the
+#   unaudited interim financial statements (Exhibit 99.1 of the 6-K filed two days after each
+#   release: 0001104659-25-044193, -25-073149, -25-108553, -26-054228, -26-089279,
+#   -26-120719), taken off profit to the parent before EPS. 2024 quarters from the 2025
+#   statements' prior-year columns. Years from the 40-Fs (C$80.3M 2024, C$50.4M 2025,
+#   decision 170); Q4 is DERIVED as the year less nine months (2024: 80.3 - 66.2 = 14.1;
+#   2025: 50.4 - 38.6 = 11.8), since no statement prints a Q4 figure.
+# - dilutive_effect_on_profit: the same note's "Effect of dilutive instruments" on the
+#   numerator, C$4.5M in Q2 2025 only (blank, so not typed, in every other period here):
+#   264.4 + 4.5 = 268.9 over 383.2M diluted shares is the printed $0.70.
+# - shares_outstanding: "Basic shares outstanding" at the quarter end, from the release's
+#   share table, stored as the cover-page share count under the same 6-K accession, so the
+#   market cap reads it (decision 235). Sep 30, 2026: 436.0M after the SECURE shares.
+# - lt_bank_loans and current_portion_lt: "Long-term debt" and "Current portion of long-term
+#   debt". The Mar 31 and Jun 30, 2026 statements print no current portion line, so 0.
+# - Not in the releases' statements, so not typed: R&D (none), marketing (inside SG&A).
+#
+# Cross-foot (tests/test_gfl_quarters.py): quarters add to six months, nine months and the
+# year; diluted EPS times diluted shares is the attributable profit less the preferred amounts.
+scale: 1000000
+reports:
+  - period: 2024Q1
+    end: '2024-03-31'
+    filed: '2025-04-30'
+    accession: typed:GFL:2025Q1:prior-year
+    comparative_of: '2025Q1'
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465925042507/tm2513145d1_ex99-1.htm
+    three_months:
+      revenue: 1431.8
+      cost_of_revenue: 1189.4
+      operating_income: 11.1
+      pretax_income: -238
+      income_tax: -42.2
+      ni_parent: -172.8
+      preferred_dividends: 23.5
+      diluted_eps: -0.53
+      diluted_shares: 372.986761
+      cfo: 263.2
+      sbc: 57
+      depreciation: 255
+      amortization: 108.7
+      capex: 296.3
+      dividends_paid: 6.4
+      treasury_purchase: 0
+  - period: 2024Q2
+    end: '2024-06-30'
+    filed: '2025-07-30'
+    accession: typed:GFL:2025Q2:prior-year
+    comparative_of: '2025Q2'
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465925072157/tm2521428d1_ex99-1.htm
+    three_months:
+      revenue: 1581.6
+      cost_of_revenue: 1290.8
+      operating_income: 80.8
+      pretax_income: -589
+      income_tax: -57.1
+      ni_parent: -471.2
+      preferred_dividends: 22.3
+      diluted_eps: -1.31
+      diluted_shares: 376.598
+      cfo: 364.6
+      sbc: 15.6
+      depreciation: 287.3
+      amortization: 110.6
+      capex: 298.4
+      dividends_paid: 7.1
+      treasury_purchase: 0
+    year_to_date:
+      revenue: 3013.4
+      cost_of_revenue: 2480.2
+      operating_income: 91.9
+      pretax_income: -827
+      income_tax: -99.3
+      ni_parent: -644
+      preferred_dividends: 45.8
+      diluted_eps: -1.84
+      diluted_shares: 374.792781
+      cfo: 627.8
+      sbc: 72.6
+      depreciation: 542.3
+      amortization: 219.3
+      capex: 594.7
+      dividends_paid: 13.5
+      treasury_purchase: 0
+  - period: 2024Q3
+    end: '2024-09-30'
+    filed: '2025-11-05'
+    accession: typed:GFL:2025Q3:prior-year
+    comparative_of: '2025Q3'
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465925106994/tm2526139d2_ex99-1.htm
+    three_months:
+      revenue: 1554.2
+      cost_of_revenue: 1257.3
+      operating_income: 98.2
+      pretax_income: 57.1
+      income_tax: 15.5
+      ni_parent: 110.4
+      preferred_dividends: 20.4
+      diluted_eps: 0.23
+      diluted_shares: 385.321424
+      cfo: 347.1
+      sbc: 18
+      depreciation: 289
+      amortization: 110.9
+      capex: 281.1
+      dividends_paid: 7.2
+      treasury_purchase: 0
+    year_to_date:
+      revenue: 4567.6
+      cost_of_revenue: 3737.5
+      operating_income: 190.1
+      pretax_income: -769.9
+      income_tax: -83.8
+      ni_parent: -533.6
+      preferred_dividends: 66.2
+      diluted_eps: -1.59
+      diluted_shares: 376.589863
+      cfo: 974.9
+      sbc: 90.6
+      depreciation: 831.3
+      amortization: 330.2
+      capex: 875.8
+      dividends_paid: 20.7
+      treasury_purchase: 0
+  - period: 2024Q4
+    end: '2024-12-31'
+    filed: '2026-02-11'
+    accession: typed:GFL:2025Q4:prior-year
+    comparative_of: '2025Q4'
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926013375/tm261126d3_ex99-1.htm
+    three_months:
+      revenue: 1571.2
+      cost_of_revenue: 1272.5
+      operating_income: 74.2
+      pretax_income: -354
+      income_tax: -142.6
+      ni_parent: -189.1
+      preferred_dividends: 14.1
+      diluted_eps: -0.52
+      diluted_shares: 393.503219
+      cfo: 565.3
+      sbc: 14.1
+      depreciation: 295.4
+      amortization: 110.9
+      capex: 317.2
+      dividends_paid: 7.5
+      treasury_purchase: 0
+  - period: 2024FY
+    form: AR
+    end: '2024-12-31'
+    filed: '2026-02-11'
+    accession: typed:GFL:2025Q4:prior-year
+    comparative_of: '2025Q4'
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926013375/tm261126d3_ex99-1.htm
+    year_to_date:
+      revenue: 6138.8
+      cost_of_revenue: 5010
+      operating_income: 264.3
+      pretax_income: -1123.9
+      income_tax: -226.4
+      ni_parent: -722.7
+      preferred_dividends: 80.3
+      diluted_eps: -2.11
+      diluted_shares: 380.841299
+      cfo: 1540.2
+      sbc: 104.7
+      depreciation: 1126.7
+      amortization: 441.1
+      capex: 1193
+      dividends_paid: 28.2
+      treasury_purchase: 0
+  - period: 2025Q1
+    end: '2025-03-31'
+    filed: '2025-04-30'
+    accession: 0001104659-25-042507
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465925042507/tm2513145d1_ex99-1.htm
+    instant:
+      cash: 537.2
+      current_assets: 1607.5
+      total_assets: 19472.2
+      current_portion_lt: 93.2
+      current_liabilities: 1955.4
+      lt_bank_loans: 6929.6
+      equity_parent: 8048
+      shares_outstanding: 366.707184
+    three_months:
+      revenue: 1560.1
+      cost_of_revenue: 1272.6
+      operating_income: 1.3
+      pretax_income: -266.3
+      income_tax: -52.4
+      ni_parent: 3409.6
+      preferred_dividends: 14.9
+      diluted_eps: 8.67
+      diluted_shares: 391.360731
+      cfo: 173.5
+      sbc: 59.7
+      depreciation: 257.9
+      amortization: 61.4
+      capex: 314.6
+      dividends_paid: 7.9
+      treasury_purchase: 2134.6
+  - period: 2025Q2
+    end: '2025-06-30'
+    filed: '2025-07-30'
+    accession: 0001104659-25-072157
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465925072157/tm2521428d1_ex99-1.htm
+    instant:
+      cash: 139.7
+      current_assets: 1200.1
+      total_assets: 18527.1
+      current_portion_lt: 60.6
+      current_liabilities: 1801.4
+      lt_bank_loans: 6635.1
+      equity_parent: 7661.5
+      shares_outstanding: 363.344829
+    three_months:
+      revenue: 1675.2
+      cost_of_revenue: 1303.2
+      operating_income: 148.8
+      pretax_income: 302.2
+      income_tax: 28
+      ni_parent: 276.3
+      preferred_dividends: 11.9
+      dilutive_effect_on_profit: 4.5
+      diluted_eps: 0.7
+      diluted_shares: 383.211513
+      cfo: 306.1
+      sbc: 16.7
+      depreciation: 262.1
+      amortization: 60.8
+      capex: 289
+      dividends_paid: 8
+      treasury_purchase: 277.6
+    year_to_date:
+      revenue: 3235.3
+      cost_of_revenue: 2575.8
+      operating_income: 150.1
+      pretax_income: 35.9
+      income_tax: -24.4
+      ni_parent: 3685.9
+      preferred_dividends: 26.8
+      diluted_eps: 9.44
+      diluted_shares: 387.599076
+      cfo: 479.6
+      sbc: 76.4
+      depreciation: 520
+      amortization: 122.2
+      capex: 603.6
+      dividends_paid: 15.9
+      treasury_purchase: 2412.2
+  - period: 2025Q3
+    end: '2025-09-30'
+    filed: '2025-11-05'
+    accession: 0001104659-25-106994
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465925106994/tm2526139d2_ex99-1.htm
+    instant:
+      cash: 194.6
+      current_assets: 1362.8
+      total_assets: 19355.2
+      current_portion_lt: 81.6
+      current_liabilities: 1965.9
+      lt_bank_loans: 7268.8
+      equity_parent: 7610.9
+      shares_outstanding: 359.123945
+    three_months:
+      revenue: 1694.2
+      cost_of_revenue: 1324
+      operating_income: 166.9
+      pretax_income: 149.7
+      income_tax: 41.6
+      ni_parent: 114.3
+      preferred_dividends: 11.8
+      diluted_eps: 0.28
+      diluted_shares: 370.243683
+      cfo: 391.1
+      sbc: 18.6
+      depreciation: 268.2
+      amortization: 65.3
+      capex: 289.5
+      dividends_paid: 7.6
+      treasury_purchase: 346.3
+    year_to_date:
+      revenue: 4929.5
+      cost_of_revenue: 3899.8
+      operating_income: 317
+      pretax_income: 185.6
+      income_tax: 17.2
+      ni_parent: 3800.2
+      preferred_dividends: 38.6
+      diluted_eps: 9.87
+      diluted_shares: 380.997736
+      cfo: 870.7
+      sbc: 95
+      depreciation: 788.2
+      amortization: 187.5
+      capex: 893.1
+      dividends_paid: 23.5
+      treasury_purchase: 2758.5
+  - period: 2025Q4
+    end: '2025-12-31'
+    filed: '2026-02-11'
+    accession: 0001104659-26-013375
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926013375/tm261126d3_ex99-1.htm
+    instant:
+      shares_outstanding: 357.923276
+    three_months:
+      revenue: 1686.4
+      cost_of_revenue: 1348.8
+      operating_income: 82.9
+      pretax_income: 41.3
+      income_tax: -31.4
+      ni_parent: 33.9
+      preferred_dividends: 11.8
+      diluted_eps: 0.06
+      diluted_shares: 367.250914
+      cfo: 445.3
+      sbc: 56.5
+      depreciation: 265.7
+      amortization: 74.7
+      capex: 248.3
+      dividends_paid: 7.6
+      treasury_purchase: 208.9
+  - period: 2025FY
+    form: AR
+    end: '2025-12-31'
+    filed: '2026-02-11'
+    accession: 0001104659-26-013375
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926013375/tm261126d3_ex99-1.htm
+    year_to_date:
+      revenue: 6615.9
+      cost_of_revenue: 5248.6
+      operating_income: 399.9
+      pretax_income: 226.9
+      income_tax: -14.2
+      ni_parent: 3834.1
+      preferred_dividends: 50.4
+      diluted_eps: 9.99
+      diluted_shares: 378.689219
+      cfo: 1316
+      sbc: 151.5
+      depreciation: 1053.9
+      amortization: 262.2
+      capex: 1141.4
+      dividends_paid: 31.1
+      treasury_purchase: 2967.4
+  - period: 2026Q1
+    end: '2026-03-31'
+    filed: '2026-04-29'
+    accession: 0001104659-26-051500
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926051500/tm2612685d2_ex99-1.htm
+    instant:
+      cash: 1436.2
+      current_assets: 2515.6
+      total_assets: 20869
+      current_portion_lt: 0
+      current_liabilities: 1666
+      lt_bank_loans: 9375.1
+      equity_parent: 7279.8
+      shares_outstanding: 358.689
+    three_months:
+      revenue: 1643.8
+      cost_of_revenue: 1344
+      operating_income: 34
+      pretax_income: -272.2
+      income_tax: -53
+      ni_parent: -215.7
+      preferred_dividends: 11.2
+      diluted_eps: -0.63
+      diluted_shares: 358.49275
+      cfo: 167.8
+      sbc: 37.6
+      depreciation: 273.7
+      amortization: 72.6
+      capex: 386.2
+      dividends_paid: 7.5
+      treasury_purchase: 57
+  - period: 2026Q2
+    end: '2026-06-30'
+    filed: '2026-07-29'
+    accession: 0001104659-26-088156
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926088156/tm2619744d2_ex99-1.htm
+    instant:
+      cash: 192.1
+      current_assets: 1451.8
+      total_assets: 21528.9
+      current_portion_lt: 0
+      current_liabilities: 1928.9
+      lt_bank_loans: 9599.2
+      equity_parent: 7358.7
+      shares_outstanding: 360.890326
+    three_months:
+      revenue: 1947.8
+      cost_of_revenue: 1562
+      operating_income: 109.5
+      pretax_income: -184
+      income_tax: -21.4
+      ni_parent: -159.8
+      preferred_dividends: 11.4
+      diluted_eps: -0.47
+      diluted_shares: 361.371647
+      cfo: 417.3
+      sbc: 25.6
+      depreciation: 309.5
+      amortization: 79
+      capex: 287.6
+      dividends_paid: 8.4
+      treasury_purchase: 14
+    year_to_date:
+      revenue: 3591.6
+      cost_of_revenue: 2906
+      operating_income: 143.5
+      pretax_income: -456.2
+      income_tax: -74.4
+      ni_parent: -375.5
+      preferred_dividends: 22.6
+      diluted_eps: -1.11
+      diluted_shares: 359.940151
+      cfo: 585.1
+      sbc: 63.2
+      depreciation: 583.2
+      amortization: 151.6
+      capex: 673.8
+      dividends_paid: 15.9
+      treasury_purchase: 71
+  - period: 2026Q3
+    end: '2026-09-30'
+    filed: '2026-10-28'
+    accession: 0001104659-26-119630
+    source: https://www.sec.gov/Archives/edgar/data/1780232/000110465926119630/tm2626649d2_ex99-1.htm
+    instant:
+      cash: 296.5
+      current_assets: 2361.9
+      total_assets: 29029.2
+      current_portion_lt: 14.2
+      current_liabilities: 2536.5
+      lt_bank_loans: 11657.2
+      equity_parent: 11724.2
+      shares_outstanding: 436.016632
+    three_months:
+      revenue: 2155.3
+      cost_of_revenue: 1728.7
+      operating_income: 149.4
+      pretax_income: -11.4
+      income_tax: 16.6
+      ni_parent: -21.6
+      preferred_dividends: 11.4
+      diluted_eps: -0.09
+      diluted_shares: 385.667838
+      cfo: 365
+      sbc: 23.8
+      depreciation: 365.6
+      amortization: 87.7
+      capex: 239
+      dividends_paid: 8.6
+      treasury_purchase: 0
+    year_to_date:
+      revenue: 5746.9
+      cost_of_revenue: 4634.7
+      operating_income: 292.9
+      pretax_income: -467.6
+      income_tax: -57.8
+      ni_parent: -397.1
+      preferred_dividends: 34
+      diluted_eps: -1.17
+      diluted_shares: 368.610288
+      cfo: 950.1
+      sbc: 87
+      depreciation: 948.8
+      amortization: 239.3
+      capex: 912.8
+      dividends_paid: 24.5
+      treasury_purchase: 71

@@ -5,10 +5,10 @@
 #
 # GFL Environmental Inc. is a Canadian issuer under the multijurisdictional system: a 20-F for
 # 2020, a 40-F each year from 2021 (IFRS, C$), and its quarters on 6-K with no XBRL. So it is
-# read like BN (decisions 109, 116): the 40-F fiscal years, with the calendar quarters empty.
-# Quarters are not typed (filed_quarters.yaml) yet: GFL is valued on Adjusted FCF and owner
-# FCF, which are release measures, so the Operations tab reads manual_kpis.yaml (typed from
-# the releases, 2024Q1-2026Q3) and the quarterly ledger is an open item (05, decision 144).
+# read like BN (decisions 109, 116): the 40-F fiscal years. The quarters 2024Q1-2026Q3 are
+# typed in filed_quarters.yaml from the 6-K releases and interim statements (decision 235),
+# with the quarter-end share count for the market cap. GFL is valued on Adjusted FCF and owner
+# FCF, which are release measures, so the Operations tab still reads manual_kpis.yaml.
 #
 # Everything is built in C$ and translated to US$ per NYSE share on the way out (FRED DEXCAUS,
 # C$ per US$, so not inverted). One NYSE share = one subordinate voting share.

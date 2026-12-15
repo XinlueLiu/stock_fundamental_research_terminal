@@ -448,13 +448,19 @@ def participating_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tupl
 # period's profit attributable to owners of the parent, so the share left for ordinary
 # shareholders needs no exchange rate.
 IFRS_NUMERATOR_DEDUCTIONS = ("AdjustmentToProfitLossForPreferenceShareDividends",)
+# ...and what the diluted numerator adds back for instruments assumed converted: GFL's Q2
+# 2025 "Effect of dilutive instruments", C$4.5M (264.4 + 4.5 = 268.9 / 383.2M = $0.70;
+# decision 235). Its 40-F tags the year's figure (0 in 2024 and 2025) under this concept.
+IFRS_NUMERATOR_ADDITIONS = (
+    "IncreaseDecreaseToProfitLossToReflectDilutiveEffectResultingFromAssumedConversionOfPotentialOrdinaryShares",
+)
 IFRS_PROFIT_TO_PARENT = "ProfitLossAttributableToOwnersOfParent"
 
 
 def ifrs_common_shares(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
-    """(start, end) -> profit for ordinary shareholders / profit attributable to the parent,
-    both as filed in the same currency, where a deduction before common is tagged."""
-    concepts = (IFRS_PROFIT_TO_PARENT, *IFRS_NUMERATOR_DEDUCTIONS)
+    """(start, end) -> profit for ordinary shareholders, diluted / profit attributable to the
+    parent, both as filed in the same currency, where a deduction before common is tagged."""
+    concepts = (IFRS_PROFIT_TO_PARENT, *IFRS_NUMERATOR_DEDUCTIONS, *IFRS_NUMERATOR_ADDITIONS)
     rows: dict[tuple[str, str, str], dict[str, float]] = {}
     for r in conn.execute(
         f"""SELECT concept, unit, start, "end", value FROM facts WHERE ticker=? AND is_latest=1
@@ -466,8 +472,9 @@ def ifrs_common_shares(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str,
     for (_, start, end), c in rows.items():
         profit = c.get(IFRS_PROFIT_TO_PARENT)
         cut = sum(c.get(d) or 0.0 for d in IFRS_NUMERATOR_DEDUCTIONS)
+        back = sum(c.get(a) or 0.0 for a in IFRS_NUMERATOR_ADDITIONS)
         if profit and cut:
-            out[(start, end)] = (profit - cut) / profit
+            out[(start, end)] = (profit - cut + back) / profit
     return out
 
 

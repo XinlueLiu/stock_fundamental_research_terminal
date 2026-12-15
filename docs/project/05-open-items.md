@@ -52,8 +52,8 @@ income is blank by design for BAM and BRK-B. BAM net income is NetIncomeLoss ($2
 Lue's choices, settled Dec 14 (decision 215): SPGI's TTMs across 2026Q3 shown on a mixed
 basis, labelled; SAFRY in half years; SAFRY's eight charts built; CNSWF scenarios blank until
 Lue pastes research. Typed from reports where stated (never estimated): TCEHY D&A and
-operating cash flow, CNSWF operating income and SBC, GFL and BN quarters (40-F filers, no
-quarterly XBRL; TSM has no cover shares; ASML's market cap uses diluted shares from
+operating cash flow, CNSWF operating income and SBC, BN quarters (40-F filer, no
+quarterly XBRL; GFL's quarters are typed, decision 235; TSM has no cover shares; ASML's market cap uses diluted shares from
 decision 216). Round eleven (decision 216): SAFRY SBC stays blank (net of tax only), ROAD
 2023Q4/2024Q4 D&A stays blank (release figure, untagged); SPGI 2026Q3 FCF/SBC stays blank until the
 Q2 2027 10-Q restates H1 2026 on continuing operations (decision 217).
@@ -84,9 +84,9 @@ Lue reopens them:
   choices are applied: AMZN 2017Q2 capex filled (228), MLM and SNPS cash and debt as first
   filed (229), META 2015Q4 debt kept at $201M.
 - **Foreign listings deep check (Dec 14, decision 218; DATA_NOTES)**: TSM, TCEHY, SAFRY and CNSWF
-  match their own filings; left for Lue to choose: (1) type GFL's quarterly ledger
-  (2024Q1-2026Q3) from its releases' condensed statements, which would fill GFL's quarters,
-  TTMs and market cap; (2) the same for BN's first and third quarters; (3) TSM SBC from the
+  match their own filings; (1) GFL's quarterly ledger is typed (decision 235); (2) still
+  open: BN's quarters (Q3 and Q4 missing, 2026 not in companyfacts at all; the new parent
+  files under CIK 0002161815 from Dec 2026), the same kind of typed ledger; (3) TSM SBC from the
   cash flow statements (NT$0.1-0.2B a quarter); (4) TCEHY's printed diluted counts (above).
 - **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) verify ran Dec 13
   (0 fails); its 77 `differs` lines are sorted (DATA_NOTES "Verify on Lue's Mac", decisions
