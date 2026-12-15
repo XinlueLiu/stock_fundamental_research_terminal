@@ -22,7 +22,15 @@ splits: []
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one.
 # None set yet: run `terminal onboard CEG` on the Mac and read what each metric used.
 # NetIncomeLoss is net income attributable to common shareholders (minority interests out).
-concept_overrides: {}
+concept_overrides:
+  # Stock pay: CEG's cash flow statement has no stock-based compensation line, so the default
+  # ShareBasedCompensation finds nothing. The share-based compensation note tags the pre-tax
+  # expense, AllocatedShareBasedCompensationExpense: every 10-K year (FY2025 $385M, FY2024
+  # $332M, FY2023 $178M) and the 2021-2022 10-Q quarters. The 10-Qs from 2023 state no figure
+  # at all (checked Dec 15, 2026: the Q2 2026 10-Q 0001868275-26-000104 mentions stock-based
+  # compensation only for the Calpine shares), so 2023+ quarters and the TTM stay blank
+  # (decision 231).
+  sbc: [ShareBasedCompensation, AllocatedShareBasedCompensationExpense]
 
 fact_exclusions: []
 

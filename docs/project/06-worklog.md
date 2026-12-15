@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: round 14, the on-purpose blanks filled from filings (`v0.6`, cloud)
+
+- Asked (Lue, Dec 14: "Fill them in"; coordinator brief): type the remaining blanks from the
+  companies' own filings, labelled, Qualtrim as a cross-check only; CNSWF scenarios stay
+  blank; push and send one Mac block with the AMZN round-14 confirm.
+- Done: CEG annual SBC (decision 231, company.yaml override); BAM common equity and debt
+  (232, new `companies/BAM/filed_quarters.yaml`); CNSWF operating income (233); TCEHY D&A
+  (234). Tests: `operating_income` and `depreciation_amortization` added to the CNSWF and
+  TCEHY sums.
+- Left: BN and GFL quarters and share counts; CEG 2023+ quarterly SBC and TCEHY quarterly
+  operating cash flow (not in any filing or release the build can read); Lue's Mac rebuild.
+
 ## 2026-12-14: round-13 rebuild sorted, AMZN country chart dropped (`v0.6`, cloud)
 
 - Asked (coordinator, from Lue's rebuild of all 29): sort the new overview and valuation

@@ -20,7 +20,16 @@
 #   EPS. Tencent's diluted EPS adjusts the numerator for subsidiaries' dilutive schemes, so
 #   this runs a little above the true diluted share count (Q2 2026: 9,178M derived; the
 #   interim report's weighted diluted count is the figure to replace it with, 05).
-# - Not in the release, so not typed: cash from operations, depreciation, dividends paid,
+# - depreciation_amortization: DERIVED, not printed: the release's EBITDA ("Other financial
+#   information") minus operating profit plus other gains/(losses), net, all three printed. Tencent
+#   defines EBITDA as operating profit minus other gains/(losses), net, plus depreciation of PP&E,
+#   investment properties and right-of-use assets and amortisation of intangible assets and land
+#   use rights, so the difference is exactly that D&A (decision 234). Quarters add to the year (FY2023 59,008,
+#   FY2024 56,213, FY2025 66,028). Each quarter from its own release, or the prior-year / prior-
+#   quarter column of a later one (2023Q1-Q3 from the 2024 releases, 2023Q4 and 2024Q4 from the
+#   annual releases, 2025Q4 from the 2026Q1 release, which matches the 2025 annual). Dec 15, 2026.
+# - Not in the release, so not typed: cash from operations (the release text states it in some
+#   quarters only, never in Q1), dividends paid,
 #   buybacks paid (free cash flow, net cash, buybacks and dividends are in manual_kpis.yaml
 #   as stated in the release text).
 #
@@ -51,6 +60,7 @@ reports:
     diluted_eps: 2.639
     diluted_shares: 9790.8
     sbc: 5844
+    depreciation_amortization: 16134
 - period: 2023Q2
   end: '2023-06-30'
   filed: '2024-08-14'
@@ -67,6 +77,7 @@ reports:
     diluted_eps: 2.695
     diluted_shares: 9710.9
     sbc: 5551
+    depreciation_amortization: 14807
 - period: 2023Q3
   end: '2023-09-30'
   filed: '2024-11-13'
@@ -83,6 +94,7 @@ reports:
     diluted_eps: 3.752
     diluted_shares: 9643.4
     sbc: 5655
+    depreciation_amortization: 13502
 - period: 2023Q4
   end: '2023-12-31'
   filed: '2025-03-19'
@@ -99,6 +111,7 @@ reports:
     diluted_eps: 2.807
     diluted_shares: 9627.7
     sbc: 5732
+    depreciation_amortization: 14565
 - period: 2023FY
   form: AR
   end: '2023-12-31'
@@ -116,6 +129,7 @@ reports:
     diluted_eps: 11.887
     diluted_shares: 9692.6
     capex: 23893
+    depreciation_amortization: 59008
 - period: 2024Q1
   end: '2024-03-31'
   filed: '2024-05-14'
@@ -143,6 +157,7 @@ reports:
     diluted_shares: 9550.6
     sbc: 4694
     capex: 14359
+    depreciation_amortization: 13569
 - period: 2024Q2
   end: '2024-06-30'
   filed: '2024-08-14'
@@ -170,6 +185,7 @@ reports:
     diluted_shares: 9537.4
     sbc: 6213
     capex: 8729
+    depreciation_amortization: 13654
 - period: 2024Q3
   end: '2024-09-30'
   filed: '2024-11-13'
@@ -197,6 +213,7 @@ reports:
     diluted_shares: 9431.3
     sbc: 6377
     capex: 17094
+    depreciation_amortization: 14038
 - period: 2024Q4
   end: '2024-12-31'
   filed: '2025-03-19'
@@ -224,6 +241,7 @@ reports:
     diluted_shares: 9357.2
     sbc: 6140
     capex: 36578
+    depreciation_amortization: 14952
 - period: 2024FY
   form: AR
   end: '2024-12-31'
@@ -242,6 +260,7 @@ reports:
     diluted_shares: 9473.4
     sbc: 23424
     capex: 76760
+    depreciation_amortization: 56213
 - period: 2025Q1
   end: '2025-03-31'
   filed: '2025-05-14'
@@ -269,6 +288,7 @@ reports:
     diluted_shares: 9323.6
     sbc: 10100
     capex: 27476
+    depreciation_amortization: 14854
 - period: 2025Q2
   end: '2025-06-30'
   filed: '2025-08-13'
@@ -296,6 +316,7 @@ reports:
     diluted_shares: 9277.5
     sbc: 7361
     capex: 19107
+    depreciation_amortization: 15785
 - period: 2025Q3
   end: '2025-09-30'
   filed: '2025-11-13'
@@ -323,6 +344,7 @@ reports:
     diluted_shares: 9313.0
     sbc: 7188
     capex: 12983
+    depreciation_amortization: 17286
 - period: 2025Q4
   end: '2025-12-31'
   filed: '2026-03-18'
@@ -350,6 +372,7 @@ reports:
     diluted_shares: 9283.0
     sbc: 7210
     capex: 19632
+    depreciation_amortization: 18103
 - period: 2025FY
   form: AR
   end: '2025-12-31'
@@ -368,6 +391,7 @@ reports:
     diluted_shares: 9309.1
     sbc: 31859
     capex: 79198
+    depreciation_amortization: 66028
 - period: 2026Q1
   end: '2026-03-31'
   filed: '2026-05-13'
@@ -395,6 +419,7 @@ reports:
     diluted_shares: 9218.2
     sbc: 6534
     capex: 31936
+    depreciation_amortization: 18045
 - period: 2026Q2
   end: '2026-06-30'
   filed: '2026-08-12'
@@ -422,6 +447,7 @@ reports:
     diluted_shares: 9177.9
     sbc: 6579
     capex: 52784
+    depreciation_amortization: 18020
 - period: 2026Q3
   end: '2026-09-30'
   filed: '2026-11-18'
@@ -449,3 +475,4 @@ reports:
     diluted_shares: 9156.8
     sbc: 7115
     capex: 81433
+    depreciation_amortization: 19749

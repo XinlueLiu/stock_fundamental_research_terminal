@@ -25,7 +25,15 @@
 #   https://www.csisoftware.com/docs/default-source/investor-relations/statutory-filings/csi-financial-statements-q321.pdf
 #   and every release since says "There was no change in the number of shares outstanding".
 #   EPS x 21.19M ties to net income to owners for every period here (rounding to the cent).
-# - No operating-income line: Constellation's income statement is by nature of expense.
+# - operating_income: DERIVED, not printed (decision 233, Dec 15, 2026). Constellation's
+#   income statement is by nature of expense and prints no operating-profit line, so this is
+#   revenue less the printed total of expenses (staff through amortization of intangible
+#   assets, depreciation and amortization included), read in each release: Q3 2026 3,512 -
+#   2,948 = 564; FY2025 11,623 - 9,728 = 1,895; FY2024 10,066 - 8,602 = 1,464. It stops above
+#   foreign exchange, the IRGA/TSS membership liability revaluation, finance and other
+#   income, equity investees, bargain purchase gains, impairment and finance costs. The
+#   Asseco restatement of Q1 2025 changed none of these lines (382 in both releases).
+# - Stock pay (sbc) is not typed: no release prints a share-based payment line or mentions one.
 scale: 1000000
 form: QR
 form: QR
@@ -48,6 +56,7 @@ reports:
       retained_earnings: 2358
     three_months:
       revenue: 2353
+      operating_income: 311
       pretax_income: 125
       income_tax: 52
       ni_parent: 105
@@ -76,6 +85,7 @@ reports:
       retained_earnings: 2517
     three_months:
       revenue: 2468
+      operating_income: 313
       pretax_income: 252
       income_tax: 65
       ni_parent: 177
@@ -88,6 +98,7 @@ reports:
       diluted_shares: 21.19153
     year_to_date:
       revenue: 4822
+      operating_income: 625
       pretax_income: 378
       income_tax: 117
       ni_parent: 282
@@ -116,6 +127,7 @@ reports:
       retained_earnings: 2657
     three_months:
       revenue: 2541
+      operating_income: 389
       pretax_income: 270
       income_tax: 83
       ni_parent: 164
@@ -128,6 +140,7 @@ reports:
       diluted_shares: 21.19153
     year_to_date:
       revenue: 7363
+      operating_income: 1014
       pretax_income: 648
       income_tax: 200
       ni_parent: 446
@@ -158,6 +171,7 @@ reports:
       retained_earnings: 2919
     year_to_date:
       revenue: 10066
+      operating_income: 1464
       pretax_income: 1011
       income_tax: 244
       ni_parent: 731
@@ -186,6 +200,7 @@ reports:
       retained_earnings: 3010
     three_months:
       revenue: 2654
+      operating_income: 382
       pretax_income: 227
       income_tax: 87
       ni_parent: 115
@@ -214,6 +229,7 @@ reports:
       retained_earnings: 3068
     three_months:
       revenue: 2844
+      operating_income: 469
       pretax_income: 179
       income_tax: 95
       ni_parent: 56
@@ -226,6 +242,7 @@ reports:
       diluted_shares: 21.19153
     year_to_date:
       revenue: 5498
+      operating_income: 851
       pretax_income: 441
       income_tax: 183
       ni_parent: 192
@@ -254,6 +271,7 @@ reports:
       retained_earnings: 3258
     three_months:
       revenue: 2948
+      operating_income: 500
       pretax_income: 239
       income_tax: 77
       ni_parent: 210
@@ -266,6 +284,7 @@ reports:
       diluted_shares: 21.19153
     year_to_date:
       revenue: 8446
+      operating_income: 1351
       pretax_income: 681
       income_tax: 261
       ni_parent: 402
@@ -298,6 +317,7 @@ reports:
       retained_earnings: 3347
     year_to_date:
       revenue: 11623
+      operating_income: 1895
       pretax_income: 939
       income_tax: 353
       ni_parent: 512
@@ -328,6 +348,7 @@ reports:
       retained_earnings: 3687
     three_months:
       revenue: 3181
+      operating_income: 436
       pretax_income: 493
       income_tax: 93
       ni_parent: 367
@@ -358,6 +379,7 @@ reports:
       retained_earnings: 3945
     three_months:
       revenue: 3335
+      operating_income: 491
       pretax_income: 417
       income_tax: 114
       ni_parent: 274
@@ -370,6 +392,7 @@ reports:
       diluted_shares: 21.19153
     year_to_date:
       revenue: 6516
+      operating_income: 927
       pretax_income: 910
       income_tax: 207
       ni_parent: 641
@@ -400,6 +423,7 @@ reports:
       retained_earnings: 4136
     three_months:
       revenue: 3512
+      operating_income: 564
       pretax_income: 380
       income_tax: 137
       ni_parent: 212
@@ -412,6 +436,7 @@ reports:
       diluted_shares: 21.19153
     year_to_date:
       revenue: 10027
+      operating_income: 1490
       pretax_income: 1290
       income_tax: 344
       ni_parent: 853
@@ -457,6 +482,7 @@ reports:
       retained_earnings: 2919
     year_to_date:
       revenue: 10066
+      operating_income: 1464
       pretax_income: 1011
       income_tax: 244
       ni_parent: 731
@@ -475,6 +501,7 @@ reports:
     source: https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-first-quarter-ended-march-31-2026-and-declares-quarterly-dividend-356420f8
     three_months:
       revenue: 2654
+      operating_income: 382
       pretax_income: 262
       income_tax: 89
       ni_parent: 136

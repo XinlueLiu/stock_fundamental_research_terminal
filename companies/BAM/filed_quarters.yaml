@@ -1,0 +1,56 @@
+# BAM balance-sheet lines typed by hand (decision 232), read Dec 15, 2026 from the balance
+# sheets of BAM's own filings on EDGAR. companyfacts has them only in forms the build cannot
+# use:
+# - Common equity: from the FY2025 10-K on, BAM tags equity only with non-controlling
+#   interests (StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest,
+#   $11,810M at Sep 30, 2026), so book value and P/B were blank from 2025Q4. Typed here as
+#   the equity of the common stockholders: total equity less "Non-controlling interest in
+#   consolidated entities" and "... in consolidated funds", which equals common stock less
+#   Class A treasury shares plus additional paid-in capital, retained earnings and AOCI
+#   (Sep 30, 2026: 11,810 - 1,762 - 622 = 9,426 = 9,165 - 1,120 + 321 + 884 + 176). The
+#   redeemable non-controlling interests sit outside equity and stay out.
+# - Debt: BAM tags LongTermDebt only at Mar 31 and Jun 30, 2026 ($2,951M, $4,084M, kept from
+#   companyfacts) and no undimensioned debt at Dec 31, 2025 or Sep 30, 2026. Typed here as
+#   the balance sheet's three borrowing lines added up: corporate borrowings, borrowings of
+#   subsidiaries (Oaktree's, from the Jul 31, 2026 consolidation) and borrowings of
+#   consolidated funds. That is the basis of the tagged quarters (Jun 30, 2026: 3,466 + 589 =
+#   4,055 on the balance sheet against 4,084 tagged, which reads as principal before
+#   unamortized costs). Qualtrim's debt at Sep 30, 2026 is $5.99B, the same total; corporate
+#   borrowings alone are $3,466M (both cross-checked Dec 12, crosscheck/qualtrim-2026-12-12.yaml).
+# US$ millions as printed (`scale: 1000000`).
+scale: 1000000
+reports:
+- period: 2025Q4
+  end: '2025-12-31'
+  filed: '2026-03-02'
+  form: 10-K
+  accession: 0001628280-26-013098
+  source: "10-K 2025, consolidated balance sheet; same column in the Q3 2026 10-Q (0001628280-26-071827): corporate borrowings 2,478, consolidated funds 462; total equity 8,912 less NCI 773 and 21"
+  instant:
+    long_term_debt: 2940
+    equity: 8118
+- period: 2026Q1
+  end: '2026-03-31'
+  filed: '2026-05-08'
+  form: 10-Q
+  accession: 0001628280-26-033010
+  source: "10-Q Q1 2026, consolidated balance sheet: total equity 8,586 less NCI 878 and 116"
+  instant:
+    equity: 7592
+- period: 2026Q2
+  end: '2026-06-30'
+  filed: '2026-08-10'
+  form: 10-Q
+  accession: 0001628280-26-054933
+  source: "10-Q Q2 2026, consolidated balance sheet: total equity 9,188 less NCI 1,079 and 596"
+  instant:
+    equity: 7513
+- period: 2026Q3
+  end: '2026-09-30'
+  filed: '2026-11-09'
+  form: 10-Q
+  accession: 0001628280-26-071827
+  source: "10-Q Q3 2026, consolidated balance sheet: borrowings corporate 3,466, subsidiaries 845, consolidated funds 1,676; total equity 11,810 less NCI 1,762 and 622"
+  instant:
+    long_term_debt: 5987
+    equity: 9426

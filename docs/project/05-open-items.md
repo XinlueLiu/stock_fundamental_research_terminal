@@ -43,9 +43,10 @@ release's $79.1M and $92.9M. Round eight (Mac run, Dec 14, on
 (to FY2025), AVGO (FY2020-FY2024), ISRG (from 2022); BRK-B debt (by segment only). Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
 dividends (a declared dividend and a noncontrolling-interest payment are tagged). BAM
-long-term debt from 2026Q3 (only by ConsolidatedEntitiesAxis; Parent plus Subsidiaries is
-$5.17B against Qualtrim's $5.99B, so no override yet) and equity after 2025-09-30 (only the
-total with noncontrolling interest); CEG SBC (only the expense note, to 2025). Operating
+debt at 2025Q4 and 2026Q3 and common equity from 2025Q4 now typed from the balance sheets
+(decision 232); CEG SBC annual from the expense note, 2023+ quarters not filed (decision
+231); CNSWF operating income typed as revenue less total expenses (233); TCEHY D&A from
+EBITDA (234). Operating
 income is blank by design for BAM and BRK-B. BAM net income is NetIncomeLoss ($2,999M Q3
 2026) where Qualtrim shows income to common ($2,645M): a definition, not a blank.
 Lue's choices, settled Dec 14 (decision 215): SPGI's TTMs across 2026Q3 shown on a mixed

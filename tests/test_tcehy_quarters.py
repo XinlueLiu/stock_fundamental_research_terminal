@@ -31,6 +31,7 @@ SUMMED = [
     "ni_parent",
     "sbc",
     "capex",
+    "depreciation_amortization",
 ]
 
 

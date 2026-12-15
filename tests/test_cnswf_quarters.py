@@ -19,7 +19,16 @@ DOC = yaml.safe_load((DIR / "filed_quarters.yaml").read_text())
 FIRST = [r for r in DOC["reports"] if "comparative_of" not in r]
 BY = {r["period"]: r for r in FIRST}
 LATER = {r["period"]: r for r in DOC["reports"] if "comparative_of" in r}
-FLOWS = ["revenue", "pretax_income", "income_tax", "ni_parent", "cfo", "capex", "dividends_paid"]
+FLOWS = [
+    "revenue",
+    "operating_income",
+    "pretax_income",
+    "income_tax",
+    "ni_parent",
+    "cfo",
+    "capex",
+    "dividends_paid",
+]
 SHARES = 21.19153  # millions
 
 

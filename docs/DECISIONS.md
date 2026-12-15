@@ -2097,3 +2097,47 @@ Each entry: the decision, why, and what would change it.
     gets no points (Lue's `terminal survey AMZN` found nothing), so the chart was always
     empty. Removed with its five metrics, leaving AMZN's seven OK'd charts. If wanted, a
     yearly version needs annual-only KPI series, which the Operations tab does not have yet.
+
+231. **CEG: stock pay from the expense note, where it is filed** (Claude, Dec 15 2026; Lue,
+    Dec 14: "Fill them in"). CEG's cash flow statement has no stock-based compensation line,
+    so `ShareBasedCompensation` finds nothing. The share-based compensation note tags the
+    pre-tax expense as `AllocatedShareBasedCompensationExpense`, now the second sbc
+    candidate: FY2025 $385M, FY2024 $332M, FY2023 $178M and the 2021-2022 10-Q quarters. The
+    10-Qs from 2023 state no stock pay figure in their text or tags (checked: the Q2 2026
+    10-Q, 0001868275-26-000104), so the 2023+ quarters, Q4 and the SBC-based TTMs stay
+    blank; the annual SBC and the annual FCF after stock pay fill.
+
+232. **BAM: common equity from 2025Q4 and debt at 2025Q4 and 2026Q3 typed from the
+    balance sheets** (Claude, Dec 15 2026; Lue, Dec 14: "Fill them in"). From the FY2025
+    10-K BAM tags equity only with non-controlling interests, and debt only as LongTermDebt
+    at Mar 31 and Jun 30, 2026. `companies/BAM/filed_quarters.yaml` (us-gaap) types equity
+    of the common stockholders (total equity less the two non-controlling interest lines,
+    which equals common stock less treasury shares plus paid-in capital, retained earnings
+    and AOCI) at Dec 31, 2025 $8,118M, Mar 31 $7,592M, Jun 30 $7,513M and Sep 30, 2026
+    $9,426M, and debt as the three borrowing lines added (corporate, subsidiaries, consolidated
+    funds) at Dec 31, 2025 $2,940M and Sep 30, 2026 $5,987M, the basis of the two tagged
+    quarters. Qualtrim's Sep 30, 2026 debt is $5.99B, the same total; corporate borrowings
+    alone are $3,466M. The redeemable non-controlling interests ($1,390M preferred, $1,529M
+    funds) stay outside both.
+
+233. **CNSWF: operating income as revenue less total expenses** (Claude, Dec 15 2026; Lue,
+    Dec 14: "Fill them in"). Constellation's income statement is by nature of expense and
+    prints no operating-profit line, so operating income (and EBITDA, return on capital and
+    margins with it) was blank. Typed in `filed_quarters.yaml` as revenue less the printed
+    total of expenses (staff through amortization of intangibles), labelled DERIVED, for every
+    period from each release: 2024 quarters 311 / 313 / 389 / 450 (FY 1,464), 2025 382 /
+    469 / 500 / 544 (FY 1,895), 2026 436 / 491 / 564. It stops above foreign exchange, the
+    IRGA/TSS membership liability revaluation, finance income and costs, equity investees and
+    impairment. Stock pay stays blank: no release prints or mentions a share-based payment
+    line. Scenarios stay blank until Lue pastes his research.
+
+234. **TCEHY: D&A from EBITDA** (Claude, Dec 15 2026; Lue, Dec 14: "Fill them in"). Tencent's
+    releases print EBITDA, operating profit and other gains/(losses), net, but no D&A or cash
+    flow statement. Tencent defines EBITDA as operating profit less other gains/(losses), net,
+    plus depreciation and amortisation, so D&A is EBITDA - operating profit + other gains,
+    typed DERIVED for 2023Q1-2026Q3 (quarters add to each year exactly: FY2023 RMB59,008M,
+    FY2024 56,213M, FY2025 66,028M). EBITDA and EV/EBITDA fill; the terminal's EBITDA is
+    operating profit plus this D&A, so it keeps other gains/(losses) that Tencent's own
+    EBITDA takes out (Q3 2026: 78,896M against 79,439M printed). Quarterly operating cash flow
+    stays blank: the releases state it in some quarters' text only, never for the first
+    quarter, and the full statements are only in the HKEX PDF reports.

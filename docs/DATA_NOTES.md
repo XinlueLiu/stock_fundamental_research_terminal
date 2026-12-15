@@ -837,3 +837,13 @@ EV and P/B (debt tagged only by consolidated-entity axis, equity only with NCI),
 SBC-based TTMs (SBC not tagged by quarter), TCEHY FCF and EBITDA (no cash flow statement in
 the quarterly releases), CNSWF operating income, EBITDA and SBC (typed only where stated).
 AMZN's country chart was dropped (decision 230).
+
+Round 14, Lue's "Fill them in" (Dec 15): the on-purpose blanks filled from the companies' own
+filings and releases, each typed figure labelled with its document, Qualtrim only as a
+cross-check. CEG annual stock pay from the expense note (decision 231; 2023+ quarters not
+filed anywhere, still blank); BAM common equity from 2025Q4 and debt at 2025Q4 and 2026Q3
+from the balance sheets (decision 232; debt is the three borrowing lines, $5,987M at Sep 30,
+2026, the same as Qualtrim's $5.99B); CNSWF operating income as revenue less total
+expenses (decision 233; SBC still blank, no line in any release); TCEHY D&A from EBITDA,
+operating profit and other gains (decision 234; quarterly operating cash flow still blank,
+only in the HKEX PDFs).
