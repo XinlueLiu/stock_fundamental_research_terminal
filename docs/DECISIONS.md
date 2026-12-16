@@ -2160,3 +2160,12 @@ Each entry: the decision, why, and what would change it.
     accession, 436.0M at Sep 30, 2026), and `rules.ifrs_common_shares` adds back the dilutive
     effect on profit the 40-F tags (Q2 2025: C$264.4M + 4.5M = 268.9M / 383.2M = $0.70).
     Every quarter's diluted EPS rebuilds within $0.01.
+
+236. **Dated research evidence: MSFT FY27 Q1 pilot only** (2026-12-15). Raw reports and
+    the phase framework stay private, local, git-ignored and read-only. Audited summaries
+    exclude personal information. The terminal may show only sanitized, structured evidence
+    explicitly authored in `companies/MSFT/kpis.yaml` with dated SEC citations. To keep the
+    snapshot reproducible, label it FY27 Q1 even after newer filings arrive. Read numeric
+    rows from the gated series for the cited period only; leave missing or withheld values
+    blank. One quarter cannot validate the full forecast path. Freeze forecasts until that
+    review and warn about the legacy basis rather than silently repricing. No decision layer.

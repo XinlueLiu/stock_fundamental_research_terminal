@@ -13,7 +13,7 @@ complete. A dash means pending; N/A means no terminal company.
 
 | Group and audit | Companies | Audit | Primary verification | Site | QA |
 |---|---|---|---|---|---|
-| [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | Partial: FY27 Q1 | — | — |
+| [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | [FY27 Q1 and TTM bridge](research-audit/MSFT.md) | Five tabs | Passed; awaiting Lue |
 | [1 · Hyperscalers](research-audit/01-03.md) | AMZN, GOOGL, META | Read | — | — | — |
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |

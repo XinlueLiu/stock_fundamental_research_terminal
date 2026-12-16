@@ -53,6 +53,13 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 
 The CLI, site and nightly job discover companies only through `companies/<T>/company.yaml`.
 
+**MSFT FY27 Q1 pilot (decision 236).** The terminal reads only explicitly authored,
+sanitized evidence records with dated SEC citations from `companies/MSFT/kpis.yaml`.
+Raw reports and the phase framework are read-only; audited summaries omit personal
+information. Keep the snapshot period visible and resolve each number against that exact
+period in the gated series, never the latest value. Show a legacy-basis warning and keep
+forecasts frozen pending full-path review. No decision layer.
+
 ### Source modules (`src/terminal/`)
 
 | Module | Role |

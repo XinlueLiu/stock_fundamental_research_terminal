@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
-from terminal.site.export import export_site
+import pytest
+from pydantic import ValidationError
+
+from terminal.metrics import kpis
+from terminal.site.export import _research, export_site
 from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 
 
@@ -25,6 +30,7 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert sizes["NFLX"] < 5_000_000
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
     assert "checks" not in d  # the check verdict stays local
+    assert "research" not in d
     # the site ships as-reported values plus one effect per adjustments.yaml item; turning
     # the WBD fee off must give the golden clean value
     rep = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["reported.ttm"] if r["p"] == "2026Q3")
@@ -86,11 +92,47 @@ def test_no_private_mode_keeps_prices_drops_position(market_home, tmp_path):
     assert _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')["position"]
 
 
-def test_held_values_export_as_null(market_home, tmp_path):
+@pytest.fixture
+def evidence():
+    return kpis.load_config(Path(__file__).resolve().parents[1] / "companies/MSFT").research
+
+
+def test_review_rejects_untrusted_sources_and_private_fields(evidence):
+    link = next(iter(evidence.sources.values()))
+    for url in (
+        "javascript:alert(1)",
+        link.replace(".gov/", ".gov@evil.org/"),
+        link + "?x=1",
+        link.replace("https:", "http:"),
+        link.replace("/data/", "/data/../"),
+    ):
+        with pytest.raises(ValidationError):
+            kpis.ResearchEvidence.model_validate({**evidence.model_dump(), "sources": {"Q": url}})
+    with pytest.raises(ValidationError):
+        kpis.ResearchEvidence.model_validate({**evidence.model_dump(), "notes": "private"})
+
+
+def test_review_never_rolls_forward(evidence):
+    older = {"p": evidence.quarter, "end": "2026-09-30", "v": 3}
+    newer = {"p": "2027Q2", "end": "2026-12-31", "v": 9}
+    series = {"owner_eps_full": {"reported.quarterly": [older, newer], "reported.ttm": [newer]}}
+    r = _research(evidence, series)["research"]
+    assert r["stale"] and r["end"] == older["end"] and r["reviewed"] == "2026-12-15"
+    assert r["quarterly"]["owner_eps_full"] == 3 and r["ttm"]["owner_eps_full"] is None
+    assert r["quarterly"]["sbc"] is None
+    series["owner_eps_full"]["reported.quarterly"] = [newer]
+    missing = _research(evidence, series)["research"]
+    assert missing["end"] is None and missing["quarterly"]["owner_eps_full"] is None
+
+
+def test_held_values_export_as_null(market_home, tmp_path, evidence, monkeypatch):
     from terminal.checks import report
     from terminal.checks.rules import CheckResult
 
     paths, ctx = market_home
+    cfg = kpis.load_config(paths.company_dir("NFLX")) or kpis.KpiConfig()
+    review = evidence.model_copy(update={"quarter": "2026Q3"})
+    monkeypatch.setattr(kpis, "load_config", lambda _: cfg.model_copy(update={"research": review}))
     report.log(
         ctx.conn,
         report.new_run_id(),
@@ -103,10 +145,30 @@ def test_held_values_export_as_null(market_home, tmp_path):
     fcf = next(r for r in d["series"]["fcf"]["reported.quarterly"] if r["p"] == "2026Q3")
     assert fcf["v"] is None and "golden failed on capex" in fcf["held"]
     assert "checks" not in d
+    assert d["research"]["quarterly"]["fcf"] is None
+    assert not d["research"]["stale"]
     # put the passing run back for the other tests sharing this fixture
     from terminal import pipeline
 
     pipeline.check(ctx)
+
+
+@pytest.mark.parametrize("prices", [True, False])
+def test_review_cannot_restore_stripped_data(market_home, tmp_path, evidence, monkeypatch, prices):
+    from terminal import pipeline
+
+    paths, _ = market_home
+    cfg = kpis.load_config(paths.company_dir("NFLX")) or kpis.KpiConfig()
+    monkeypatch.setattr(
+        kpis, "load_config", lambda _: cfg.model_copy(update={"research": evidence})
+    )
+    monkeypatch.setattr(pipeline, "valuation_view", lambda _: None)
+    export_site(paths, ["NFLX"], tmp_path, prices=prices, private=False)
+    d = _load(tmp_path / "data/NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
+    assert d["position"] is None and d["scenarios"] is None
+    assert set(d["research"]) == set(evidence.model_dump()) | {"quarterly", "ttm", "stale", "end"}
+    assert all(v is None for v in d["research"]["quarterly"].values())
+    assert "eps0" not in json.dumps(d["research"])
 
 
 def test_run_refreshes_the_site_with_every_built_company(market_home, monkeypatch, capsys):

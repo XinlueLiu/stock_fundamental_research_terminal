@@ -927,6 +927,41 @@ const table = (heads, rows, numeric = []) => h("table", {}, h("thead", {}, h("tr
   h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { class: numeric.includes(i) ? "n" : "" }, c))))));
 const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 
+// A dated review is independent of the interactive chart view and what-if inputs.
+function researchCash(r) {
+  const rows = [["Operating cash flow", "operating_cash_flow"], ["Cash PP&E additions", "capex"],
+    ["Free cash flow", "fcf"], ["Stock-based compensation", "sbc"], ["FCF less SBC", "fcf_ex_sbc"]];
+  return [table(["Quarter", `${D.currency} millions`], rows.map(([label, key]) => {
+    const v = r.quarterly[key];
+    return [label, isNum(v) ? fmtN(v / 1e6, 0) : "—"];
+  }), [1]), h("p", { class: "note" }, r.definitions)];
+}
+function researchEps(r) {
+  const rows = [["GAAP diluted", "eps_diluted"], [r.clean_label, "owner_eps"],
+    ["+ After-tax acquired-intangible amortization", "amortization_after_tax_per_share"], ["Full owner EPS", "owner_eps_full"]];
+  return [h("div", { class: "scroll" }, table([`EPS (${D.currency})`, "Quarter", "TTM"],
+    rows.map(([label, k]) => [label, fmtN(r.quarterly[k], 6), fmtN(r.ttm[k], 6)]), [1, 2])),
+    h("p", { class: "note" }, "GAAP already expenses SBC. Full owner EPS adds back after-tax amortization without deducting SBC again.")];
+}
+function researchCard(r, tab) {
+  const warning = ["scenarios", "framework"].includes(tab) && r.scenario_warning;
+  const title = { overview: "Research status", operations: "Cash investment", financials: "Owner EPS bridge" }[tab];
+  if (!title && !warning) return null;
+  const card = h("section", { class: "card", style: "margin-bottom:12px" },
+    h("h3", { class: warning ? "warn" : "" }, title || "Scenario basis pending restatement"),
+    h("div", { class: "sub" }, `FY${r.quarter.slice(2, 4)} Q${r.quarter.at(-1)}${r.end ? ` ended ${r.end}` : ""} · Reviewed ${r.reviewed}`,
+      r.stale && h("strong", { class: "warn" }, " · Stale snapshot: a newer quarter is available.")));
+  if (warning) card.append(h("strong", {}, `Full TTM owner EPS: ${fmtN(r.ttm.owner_eps_full, 6)} · Frozen FY0 for the same period: ${fmtN(D.scenarios?.eps0)}`),
+    h("div", {}, warning));
+  else if (tab === "overview") card.append(h("strong", {}, r.status), " ", r.question);
+  else card.append(...(tab === "operations" ? researchCash(r) : researchEps(r)), researchSources(r));
+  return card;
+}
+function researchSources(r) {
+  return h("div", { class: "note" }, "SEC sources: ", Object.entries(r.sources).map(([label, href]) =>
+    h("a", { href, target: "_blank", rel: "noopener noreferrer", style: "color:var(--accent);margin-right:12px;white-space:nowrap" }, label)));
+}
+
 // Does the business pass the rules? A scorecard row, then one card per rule set. Numbers and
 // status on screen; how each is computed in hovers and closed sections. Sections of the
 // decision layer (tripwires, premises, decision log) show only once they have entries.
@@ -1118,11 +1153,11 @@ function renderScenarios() {
       out("Price then", isNum(myP5) ? `$${fmtN(myP5)}` : "—"),
       out(`Max price for ${fmtPct(mine.target, 0, false)}`, isNum(maxPrice) ? `$${fmtN(maxPrice)}` : "—", isNum(maxPrice) && maxPrice >= mine.price ? "up" : "down"))));
 
-  root.append(scenarioDetails(V, price, annual, pvAt));
+  root.append(scenarioDetails(V, price, annual, pvAt, NC));
 }
 // 4. Everything else, open by default (Lue, Dec 8): the framework's breakdowns and screens,
 // at today's price.
-function scenarioDetails(V, price, annual, pvAt) {
+function scenarioDetails(V, price, annual, pvAt, NC) {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return, tsy = V.treasury, mults = V.rules.exit_multiples;
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   const box = h("details", { class: "details", style: "margin-top:16px", open: true },
@@ -1542,6 +1577,8 @@ async function render() {
   if (!TABS[state.tab]) state.tab = "overview"; // e.g. an old link to a removed tab
   renderControls(); renderHeader();
   ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
+  const review = D.research && researchCard(D.research, state.tab);
+  if (review) $(`#tab-${state.tab}`).prepend(review);
   $("#footer").textContent = "Filings: SEC XBRL. Treasury: FRED DGS10."
     + (D.price_source ? ` Prices: ${D.price_source.split(" (")[0]}` : " Prices: none");
 }

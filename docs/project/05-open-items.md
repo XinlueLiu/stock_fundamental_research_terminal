@@ -142,16 +142,17 @@ Lue reopens them:
   life" chart: needs a method. Proposal: depreciation as filed, rescaled by the life change
   Microsoft disclosed (FY2023 4 -> 6 years; the FY2027 "useful life update" in the recast 8-K),
   [derived], before building; (3) Google Cloud / AWS growth lines: add GOOGL and AMZN first.
-- **MSFT data notes**: FY2026 Q3 OpenAI impact does not reconcile (-$19M pre-tax in XBRL,
-  -$583M after tax in the release; the stated after-tax figure is used, decision 91); EBITDA
+- **MSFT data notes**: FY26 OpenAI marks now reconcile to +$4,963M after tax
+  ([quarterly evidence](research-audit/MSFT.md)). EBITDA
   quarterly only from FY2025 (Microsoft tags depreciation quarterly from then, decision 95); shares
   repurchased are tagged yearly only (the buyback price chart is sparse); Anthropic gains are
   not disclosed separately; the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
 - **MSFT scenario base** (decision 100): `base.owner_eps` $17.23 is the old owner EPS (Nov 14)
-  line, which deducted SBC twice; the corrected TTM to FY2027 Q1 is about $18.59. Lue's FY31
-  path ($33.83) was built on the same old basis: restate both together (never one alone).
+  line, which deducted SBC twice. Correcting the OpenAI inputs moves FY27 Q1 TTM full owner
+  EPS from $18.59 to $18.51. Obtain the bridge for the report's $17.06 and restate the base
+  and forecast together with Lue (FY31 $33.83, FY32 $38.32, calendar 2031 $36.08).
 - **CDNS** (added Dec 8):
   - One-offs before FY2024 are as reported (as SNPS); Q4 2019 includes a one-time tax
     benefit (net income $659.7M), so owner EPS that quarter is $2.64.

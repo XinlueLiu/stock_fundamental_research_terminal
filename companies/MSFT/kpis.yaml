@@ -9,6 +9,30 @@
 # - Azure: dollars first disclosed with the FY2027 recast ("Azure", AzureMember); before,
 #   only within "Server products and cloud services".
 # - "Commercial cloud" (to FY2021) and "Microsoft Cloud" (FY2022 on) are separate members.
+research:
+  quarter: 2027Q1
+  reviewed: 2026-12-15
+  status: Filings reviewed. Scenario restatement pending.
+  question: Can Azure growth generate enough operating cash to keep pace with rising capital intensity?
+  definitions: >-
+    Cash PP&E additions exclude noncash finance leases; lease-inclusive capex includes them.
+    Commercial remaining performance obligations (RPO) are a subset of total RPO.
+    Program buybacks exclude shares withheld for employee taxes; cash-flow repurchases include them.
+  clean_label: Clean ex-OpenAI investment gains and losses
+  scenario_warning: >-
+    The frozen base used outdated OpenAI adjustments and deducted SBC twice.
+    Forecasts still use the superseded double-SBC basis. The entire forecast path
+    and its returns await restatement. This is not current guidance.
+  sources:
+    FY27 Q1 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm
+    FY27 Q1 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm
+    FY26 Q4 10-K: https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm
+    FY26 Q4 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/msft-ex99_1.htm
+    FY26 Q3 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm
+    FY26 Q3 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526191457/msft-ex99_1.htm
+    FY26 Q2 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526027207/msft-20251231.htm
+    FY26 Q2 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526027198/msft-ex99_1.htm
+
 ignore_dims:
   # the older filings tag segment figures with both the segment and "operating segments"
   - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]

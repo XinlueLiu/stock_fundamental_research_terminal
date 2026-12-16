@@ -162,7 +162,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         },
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
-        **_phase6(ctx),
+        **_phase6(ctx, series),
         "technicals": _technicals(ctx),
     }
 
@@ -296,7 +296,40 @@ def _breadth(ctx: pipeline.Context) -> dict:
     return {"company": _plain(site_comp), "position": _plain(pos)}
 
 
-def _phase6(ctx: pipeline.Context) -> dict:
+def _research(evidence, series: dict) -> dict:
+    """Pin the review to its fiscal quarter, independently of chart controls and new filings."""
+    if not evidence:
+        return {}
+    quarter = evidence.quarter
+    ends = {r["p"]: r["end"] for views in series.values() for r in views["reported.quarterly"]}
+
+    def values(view, metrics):
+        return {
+            m: next(
+                (
+                    r["v"]
+                    for r in series.get(m, {}).get(f"reported.{view}", [])
+                    if r["p"] == quarter
+                ),
+                None,
+            )
+            for m in metrics
+        }
+
+    eps = ("eps_diluted", "owner_eps", "amortization_after_tax_per_share", "owner_eps_full")
+    cash = ("operating_cash_flow", "capex", "fcf", "sbc", "fcf_ex_sbc")
+    return {
+        "research": {
+            **_plain(evidence),
+            "end": ends.get(quarter),
+            "stale": any(p > quarter for p in ends),
+            "quarterly": values("quarterly", cash + eps),
+            "ttm": values("ttm", eps),
+        }
+    }
+
+
+def _phase6(ctx: pipeline.Context, series: dict) -> dict:
     """Operating KPIs from the archived filings. (The verification view stays local.)"""
     from terminal.metrics import kpis, operations
 
@@ -311,7 +344,12 @@ def _phase6(ctx: pipeline.Context) -> dict:
         for t in c.get("traces", []):  # a tile card (too little history) has none
             for p in t["points"]:
                 p["v"] = _r(p["v"])
-    return {"kpis": ks, "operations": ops, "glossary": operations.glossary(cfg)}
+    return {
+        "kpis": ks,
+        "operations": ops,
+        "glossary": operations.glossary(cfg),
+        **_research(cfg.research if cfg else None, series),
+    }
 
 
 def _js(var: str, payload) -> str:

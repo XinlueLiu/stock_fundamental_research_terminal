@@ -9,9 +9,8 @@
 #   OpenAIGlobalLlcMember) of the quarter's 10-Q / 10-K [filed].
 # amount_after_tax_musd: the net income impact Microsoft states in its earnings release
 #   (non-GAAP definition) [filed, 8-K Ex. 99.1]. It is used for net income and EPS, so no
-#   tax rate is assumed. FY2026 Q3 does not reconcile to the pre-tax line (-$19M pre-tax,
-#   -$583M after tax): the filings do not explain the difference; the stated after-tax
-#   figure is used, as in Microsoft's own non-GAAP numbers (05).
+#   tax rate is assumed. Use the quarterly reconciliation in millions, reversing the
+#   exclusion sign to record the impact on GAAP net income.
 - id: msft-2026q1-openai
   period: 2026Q1
   item: Net losses from investments in OpenAI
@@ -28,10 +27,10 @@
   item: Net gains from investments in OpenAI
   label: OpenAI investment marks
   amount_pretax_musd: 10000
-  amount_after_tax_musd: 7600
+  amount_after_tax_musd: 7583
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
-  provenance: "[filed] 10-Q 0001193125-26-027207 XBRL; 8-K 0001193125-26-027198 Ex. 99.1 ('$7.6 billion and $1.02')"
+  provenance: "[filed] 10-Q 0001193125-26-027207 XBRL; 8-K 0001193125-26-027198 Ex. 99.1 reconciliation, FY26 Q2 ended 2025-12-31 (net income impact +$7,583M; rounded to $7.6B in prose)"
   decided: 2026-12-06
   tags: [filed]
 - id: msft-2026q3-openai
@@ -39,11 +38,10 @@
   item: Net losses from investments in OpenAI
   label: OpenAI investment marks
   amount_pretax_musd: -19
-  amount_after_tax_musd: -583
+  amount_after_tax_musd: -14
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
-  provenance: "[filed] 10-Q 0001193125-26-191507 XBRL; 8-K 0001193125-26-191457 Ex. 99.1 ('$583 million and $0.08')"
-  notes: "Pre-tax and after-tax do not reconcile in the filings (see header)."
+  provenance: "[filed] 10-Q 0001193125-26-191507 XBRL; 8-K 0001193125-26-191457 Ex. 99.1 reconciliation, FY26 Q3 ended 2026-03-31 (net income impact -$14M; -$583M is the FY25 Q3 comparative)"
   decided: 2026-12-06
   tags: [filed]
 - id: msft-2026q4-openai

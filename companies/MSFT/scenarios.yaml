@@ -7,16 +7,16 @@
 # accelerator life, 9.8% at 25x; bull: consensus FY28, 18% after, 19.5%), not as year-5 owner
 # EPS; reproducing them needs the report's full model (SBC and amortization paths, the
 # depreciation haircut), so they are left for Lue to enter (05), never back-solved from the
-# returns. The engine's return has no dividends (the report adds $3.92 growing 10%, untaxed):
-# the expected-return breakdown adds the trailing dividend yield.
+# returns. The engine includes dividends using a constant payout ratio applied to projected
+# owner EPS (decision 111). The report instead grows $3.92 by 10% a year, untaxed.
 as_of: 2026-12-04
 entry_price: 450.00           # [L] the report's price, Dec 4 close (= Tiingo close)
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
 horizon_years: 5
 base:
-  owner_eps: 17.23            # [derived] TTM owner EPS (Nov 14 definition) to FY27 Q1, from the filings
-  source: "[derived] terminal owner_eps_full, four quarters to 2027Q1 (the report carries ~$17.06 [cf] with an estimated TTM SBC)"
+  owner_eps: 17.23            # Legacy FY27 Q1 TTM before OpenAI and SBC corrections; restate with forecast (05)
+  source: "[derived] Legacy TTM through FY27 Q1, superseded by the OpenAI and SBC corrections. Retained pending joint restatement of the base and forecast."
 rules:
   exit_multiples: [20, 22, 25, 28, 31]   # the report's grid
   own_history_cap: 31         # [cf] report: 10-year median ~31-32x (does not bind)

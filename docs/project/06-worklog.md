@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: MSFT FY27 Q1 filing corrections and evidence UI (`v0.6`, decision 236)
+
+- Corrected FY26 OpenAI net income effects in `companies/MSFT/adjustments.yaml`:
+  Q2 +$7,583M replaces rounded prose; Q3 −$14M replaces the FY25 comparative.
+  The four quarters tie to +$4,963M in the annual release. Added a period and
+  annual reconciliation test in `tests/test_msft_openai.py`.
+- Rebuilt MSFT: FY27 Q1 TTM full owner EPS fell from $18.59 to $18.51.
+  `terminal check MSFT`: 697 pass, 109 flags, 0 fail. `terminal verify MSFT`:
+  13 pass, 0 flags, 0 fail. See [the filing audit](research-audit/MSFT.md).
+- The pilot UI pairs dated FY27 Q1 evidence from `companies/MSFT/kpis.yaml`
+  with SEC citations and warns that valuation still uses a legacy base. Missing
+  or withheld values stay blank. The $17.23 base and forecast await joint review
+  with Lue; the filing corrections do not change scenario inputs.
+- Fixed a missing `NC` argument in the Scenarios details renderer. Built all 29 names;
+  689 tests passed, Ruff clean. Checked all nine MSFT tabs in light and dark Chrome,
+  including missing and stale data, with a clean console. Pilot awaiting Lue's review.
+
 ## 2026-12-15: private phase-research foundation and audit (`v0.6`)
 
 - Asked (Lue): use the December framework, review every report and reconcile company pages.

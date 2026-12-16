@@ -21,9 +21,10 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from terminal.metrics.textkpis import TextMetric
 from terminal.sec.xbrl import Fact, parse_instance, precision
@@ -45,6 +46,31 @@ class Spec(BaseModel):
         return tuple(sorted(self.dims.items()))
 
 
+class ResearchEvidence(BaseModel):
+    """Public wording and filing links only. Values come from the gated site series."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    quarter: str = Field(pattern=r"^[0-9]{4}Q[1-4]$")
+    reviewed: date
+    status: str
+    question: str
+    definitions: str
+    clean_label: str
+    scenario_warning: str | None = None
+    sources: dict[
+        str,
+        Annotated[
+            str,
+            Field(
+                pattern=(
+                    r"^https://www\.sec\.gov/Archives/edgar/data/[0-9]+/[0-9]{18}/"
+                    r"[A-Za-z0-9_-]+\.html?$"
+                )
+            ),
+        ],
+    ] = Field(min_length=1)
+
+
 class KpiConfig(BaseModel):
     """companies/<T>/kpis.yaml: the XBRL part. (`charts` is read by the site export.)"""
 
@@ -55,6 +81,7 @@ class KpiConfig(BaseModel):
     text_metrics: list[TextMetric] = Field(default_factory=list)  # metrics/textkpis.py
     charts: list[dict] = Field(default_factory=list)  # the Operations tab (metrics/operations.py)
     glossary: dict[str, dict] = Field(default_factory=dict)  # the company's wording for a term
+    research: ResearchEvidence | None = None
 
 
 def load_config(company_dir: Path) -> KpiConfig | None:
