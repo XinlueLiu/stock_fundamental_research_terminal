@@ -152,6 +152,17 @@ On a machine whose database predates the Technicals work (now in every branch), 
 `uv run terminal prices NFLX` once: the `prices` table gains high/low/volume columns, so it
 is rebuilt (from the Tiingo cache, no download).
 
+## OpenCode agents (settings)
+
+- `.opencode/opencode.jsonc`: default agent `lead`; the built-in `explore` agent runs on
+  `opencode/deepseek-v4.1-flash-free#high` regardless of the lead's model.
+- `.opencode/agents/`: `lead` (primary) sets `model: claude-agent/opus#medium`; `coder`
+  sets `opencode/deepseek-v4.1-flash-free#high`; `reviewer` sets **no** `model:` line since
+  2026-12-15, so it inherits the model of the session that launches it (the lead's).
+  OpenCode docs (opencode.ai/docs/agents#model): "A subagent uses its configured model, or
+  inherits the parent session's model when none is configured."
+- Switch the lead's model in the session; no config edit is needed.
+
 ## Adding a company (v0.4)
 
 The full method (what to ask Lue, source order, traps, chart patterns, a session prompt)

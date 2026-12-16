@@ -9,7 +9,7 @@ work moved from Lue's Windows PC. Nothing here contains a secret; keys are typed
 |---|---|---|
 | Code, tests, `companies/`, `config/`, docs | yes | nothing to do |
 | `investment_framework.md` (Lue's framework) | yes (committed 2026-12-04, private repo) | nothing to do |
-| OpenCode project settings: `.opencode/opencode.jsonc` (default agent `lead`, `explore` on hy4) and `.opencode/agents/` (`lead` Opus, `coder` DeepSeek, `reviewer` Opus, edits denied) | yes | sign in to the providers (step 5) |
+| OpenCode project settings: `.opencode/opencode.jsonc` (default agent `lead`, `explore` on DeepSeek) and `.opencode/agents/` (`lead` Opus, `coder` DeepSeek, `reviewer` inherits the lead's model, edits denied) | yes | sign in to the providers (step 5) |
 | `AGENTS.md` / `CLAUDE.md` (rules for every model) | yes | nothing to do |
 | `TIINGO_API_KEY`, `SEC_USER_AGENT` | no (secrets) | set by hand (step 3) |
 | `data/` (database, SEC and price caches, local site, reports, MarketWatch CSVs) | no (git-ignored) | rebuild (step 4) or copy from the PC |
@@ -85,11 +85,14 @@ flag; copy them if you want that check.
 1. Open the repo folder in the OpenCode desktop app. It reads `.opencode/` and `AGENTS.md`
    from the folder, so the agents and the default `lead` agent are already set.
 2. Sign in to the providers the agents use, the same way as on the PC:
-   - `claude-agent/opus` (lead, reviewer): the Claude provider; sign in with Lue's Claude
+   - `claude-agent/opus` (lead): the Claude provider; sign in with Lue's Claude
      account.
-   - `opencode/deepseek-v4.1-flash-free` (coder) and `opencode/hy4-flash-free` (explore):
-     OpenCode's own free models; sign in to OpenCode.
-   Check in OpenCode's model list that all three models appear. The free models have a
+   - `opencode/deepseek-v4.1-flash-free` (coder, explore): OpenCode's own free model; sign
+     in to OpenCode.
+   The reviewer sets no `model:` line (2026-12-15), so it inherits the model of the session
+   that launches it: whatever the lead runs on. Sign in to the provider that model belongs
+   to; no separate reviewer login is needed.
+   Check in OpenCode's model list that the models appear. The free models have a
    usage limit; when one is reached, the lead does the work itself or you switch the
    agent's `model:` line in `.opencode/agents/<name>.md` (commit the change).
 3. Copying `opencode.db` from the PC is not recommended: sessions are tied to the PC's

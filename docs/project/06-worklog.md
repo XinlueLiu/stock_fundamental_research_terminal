@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: reviewer inherits the lead's model (`v0.6`, config)
+
+- Asked (Lue): have the reviewer follow the lead when switching between GPT and Opus.
+- Done: removed the fixed Opus model from `.opencode/agents/reviewer.md`. Permissions
+  unchanged; coder and explore stay on DeepSeek. Updated 04 and 08.
+- Checks: a new reviewer reported `openai/gpt-6.3-astra`, matching the lead. Site built,
+  684 tests passed, Ruff clean. No site changes or browser checks.
+
 ## 2026-12-15: round 14b, GFL's quarterly ledger typed (`v0.6`, cloud)
 
 - Asked: the same brief, GFL and BN share counts.

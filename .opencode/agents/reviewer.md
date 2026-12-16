@@ -1,7 +1,6 @@
 ---
 description: Reviews current changes against docs/project/07-code-guidelines.md
 mode: subagent
-model: claude-agent/opus#medium
 permissions:
   - action: edit
     resource: "*"
