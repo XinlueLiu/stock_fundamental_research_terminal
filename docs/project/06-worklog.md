@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: MSFT cloud growth vs AWS and Google Cloud (`v0.6`, decision 237, uncommitted)
+
+- Asked: an Operations chart of Azure (recast only) vs AWS vs Google Cloud quarterly
+  growth, aligned by calendar quarter, as reported, clearly not market share.
+- Added `company: <T>` to Operations traces (`metrics/operations.py`): the trace is
+  computed in the peer's own pool and placed on MSFT's quarter ending the same month.
+  New chart `cloud_peers` in `companies/MSFT/kpis.yaml`: Azure from
+  `[kpi:azure_revenue, manual:azure_revenue]` (FY26 Q1 on), AWS from AMZN
+  `kpi:aws_revenue`, Google Cloud from GOOGL `kpi:cloud_revenue`, all `transform: yoy`.
+  The `research:` block, forecasts and scenarios are unchanged.
+- Verified Sep 2025 to Sep 2026 against the cached 10-Q XBRL: Azure 22,384 to 33,165,
+  AWS 33,006 to 45,984, Google Cloud 15,157 to 30,709 (USD M); computed Azure growth
+  rounds to Microsoft's stated 40/39/40/42/48%. See
+  [the audit](research-audit/MSFT-cloud.md). Tests: `tests/test_msft_cloud_peers.py`.
+- `terminal site` rebuilt; 697 tests pass, Ruff clean. Checked MSFT Operations in light
+  and dark (screenshots), the 2Y and All ranges, and the console on all nine MSFT tabs.
+- Left: Lue to review and commit.
+
 ## 2026-12-15: MSFT business review follow-up (`v0.6`, local only)
 
 - Lue approved further development of the pilot. Added an optional typed business

@@ -220,6 +220,7 @@ target.
 | Disclosure tracker | `kind: dots`, `mark_gaps: true` |
 | Customer concentration | tiles until four quarters, then bars |
 | Clean earnings | reported line vs `diff` with the one-off, one-off as bars |
+| Growth vs peers | `company: <T>` on a trace reads another company's series, placed on the quarter ending the same month (MSFT `cloud_peers`, decision 237); growth only, never share |
 
 Each chart gets a one-line `sub` (what is drawn, in words a non-accountant reads) and an
 `explain` box (what it answers; where each number comes from). Keep text short.

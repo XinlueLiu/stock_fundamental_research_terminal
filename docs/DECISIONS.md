@@ -2169,3 +2169,13 @@ Each entry: the decision, why, and what would change it.
     rows from the gated series for the cited period only; leave missing or withheld values
     blank. One quarter cannot validate the full forecast path. Freeze forecasts until that
     review and warn about the legacy basis rather than silently repricing. No decision layer.
+
+237. **Peer series on an Operations chart: `company:` on a trace** (2026-12-15). MSFT's
+    cloud chart compares Azure with AWS and Google Cloud. Copying the peers' figures into
+    MSFT's manual_kpis.yaml would hold the same filed number twice, and the copies would
+    go stale when AMZN and GOOGL rebuild. Instead a trace may name another company in the
+    terminal (`company: AMZN`): the whole trace (references, growth, basis breaks) is
+    computed in that company's own pool, then each quarter is placed on this company's
+    quarter ending in the same calendar month. Peer quarters with no such quarter are
+    left out. No site code changed; the x axis stays the host's fiscal labels, which the
+    chart subtitle explains. The chart is growth only, never a share of a market.

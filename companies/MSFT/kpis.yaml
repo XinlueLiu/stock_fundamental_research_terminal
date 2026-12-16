@@ -265,6 +265,17 @@ charts:
     explain:
       text: "Azure is Microsoft's consumption-based cloud platform and AI infrastructure. Dollars were first disclosed with the FY2027 recast; before that, growth was given for 'Azure and other cloud services'."
       how: ["Revenue: 10-Q XBRL (AzureMember), FY2025-26 from the recast 8-K.", "Growth: as stated in the earnings release and the recast 8-K, in constant currency where given. Microsoft states one rate when both are the same."]
+  - id: cloud_peers
+    title: "Cloud growth: Azure vs AWS vs Google Cloud"
+    sub: "Revenue growth vs the same quarter a year earlier, as reported, on Microsoft's fiscal quarters (FY2027 Q1 = Jul-Sep 2026; Amazon's and Alphabet's calendar quarters ending the same month). A growth comparison, not market share: the scopes differ, and Google Cloud includes Workspace and TPU system sales. Azure on its FY2027 definition only, from FY2026 Q1."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: [kpi:azure_revenue, manual:azure_revenue], transform: yoy, name: Azure, kind: line, color: accent}
+      - {company: AMZN, series: kpi:aws_revenue, transform: yoy, name: AWS, kind: line, color: orange}
+      - {company: GOOGL, series: kpi:cloud_revenue, transform: yoy, name: Google Cloud, kind: line, color: teal}
+    explain:
+      text: "Is Azure growing faster or slower than the other two large clouds? Each line is the business's revenue against the same quarter a year earlier, in US dollars as reported. The three lines measure different things (Azure is Microsoft's cloud platform and AI infrastructure; AWS is Amazon's segment; Google Cloud adds Workspace and TPU systems), so a faster line is not a gain in share."
+      how: ["Azure: revenue on the FY2027 definition, 10-Q XBRL (AzureMember), FY2025-26 from the recast 8-K of Sept 2, 2026. The older 'Azure and other cloud services' growth is not joined to it, so the line starts in FY2026 Q1.", "AWS: Amazon's AWS segment net sales; Google Cloud: Alphabet's Google Cloud segment revenue; both 10-Q / 10-K XBRL, read from those companies in the terminal.", "Growth = this quarter ÷ the same quarter a year earlier − 1, computed from the dollars (Microsoft's stated rates are rounded: 40, 39, 40, 42, 48%)."]
   - id: m365
     title: "M365 commercial cloud: growth vs seats"
     sub: "Revenue growth in constant currency vs paid seat growth; the gap is revenue per seat. Red: seats at 3%; dashed: the gap, with its 8-point line (L2). FY2027 definitions (seats include GitHub); dotted: seats as reported before."

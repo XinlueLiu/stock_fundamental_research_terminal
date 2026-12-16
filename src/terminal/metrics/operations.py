@@ -13,6 +13,9 @@ XBRL figure, then the same figure transcribed from a recast 8-K for earlier quar
 trace may combine them: `ratio: [a, b]` (a / b), `diff: [a, b]` (a - b), `sum: [a, ...]`.
 `transform: yoy` turns the result into growth vs the same quarter a year earlier, in %.
 `scale` multiplies the result (e.g. 100 for a fraction shown in %).
+`company: <T>` reads the whole trace from another company in the terminal (a peer chart):
+its own series, growth and bases, each quarter placed on this company's quarter that ends in
+the same calendar month (AWS's Sep 2026 quarter on Microsoft's FY2027 Q1).
 
 A half-year filer (company.yaml `half_years`, decision 215) has half years (2025H1) beside
 its quarters; a chart names one or the other through its references, and growth compares a
@@ -82,6 +85,7 @@ class Pool:
             self._extend_to_reported_manual()
         self._kpis = kpi_mod.series(conn, ticker)
         self._text = textkpis.series(conn, ticker)
+        self._peers: dict[str, Pool] = {}
 
     def _extend_to_reported_manual(self) -> None:
         """Quarters past the filed calendar that a reported manual figure covers: a 40-F or
@@ -165,7 +169,23 @@ class Pool:
             return {r[0]: Pt(r[1], r[2], r[3] or "filed") for r in rows}
         raise ValueError(f"unknown series reference {ref!r} (use kpi:, manual:, core: or text:)")
 
+    def _peer_points(self, t: dict) -> dict[str, Pt]:
+        """A `company:` trace: computed in the peer's own pool, so its growth follows its
+        own quarters and basis breaks; the peer's quarters this calendar has no quarter
+        ending in the same month for are left out."""
+        other = t["company"]
+        if other not in self._peers:
+            self._peers[other] = Pool(self.conn, other)
+        here = {self.ends[fp][:7]: fp for fp in self.ends if _is_quarter(fp)}
+        return {
+            here[p.end[:7]]: p
+            for fp, p in self._peers[other].trace_points(t).items()
+            if _is_quarter(fp) and p.end[:7] in here
+        }
+
     def trace_points(self, t: dict) -> dict[str, Pt]:
+        if "company" in t and t["company"] != self.ticker:
+            return self._peer_points(t)
         if "series" in t:
             pts = self.raw(t["series"])
         else:
