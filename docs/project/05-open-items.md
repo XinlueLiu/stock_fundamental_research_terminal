@@ -153,6 +153,9 @@ Lue reopens them:
   line, which deducted SBC twice. Correcting the OpenAI inputs moves FY27 Q1 TTM full owner
   EPS from $18.59 to $18.51. Obtain the bridge for the report's $17.06 and restate the base
   and forecast together with Lue (FY31 $33.83, FY32 $38.32, calendar 2031 $36.08).
+  A private driver-built proposal (Dec 15) gives base calendar-2031 $31.33. Lue to decide:
+  adopt it; keep the FY26 Q4 Anthropic gain in the base; the PEG growth basis (FY27-31
+  CAGR vs the IRR band's TTM-to-CY2031 CAGR); management scores (evidence in research-audit).
 - **CDNS** (added Dec 8):
   - One-offs before FY2024 are as reported (as SNPS); Q4 2019 includes a one-time tax
     benefit (net income $659.7M), so owner EPS that quarter is $2.64.

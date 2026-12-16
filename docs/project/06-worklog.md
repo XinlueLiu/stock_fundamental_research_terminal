@@ -21,6 +21,15 @@ lives, what is left.
   and dark (screenshots), the 2Y and All ranges, and the console on all nine MSFT tabs.
 - Left: Lue to review and commit.
 
+## 2026-12-15: MSFT forecast proposal (private) and management evidence (`v0.6`)
+
+- A driver-built FY27-FY32 owner EPS proposal (bear/base/bull, depreciation from capex
+  vintages, sources and uses to FY32) is in the git-ignored research folder; its script
+  reproduces the corrected $18.513445 TTM base. `scenarios.yaml` is unchanged: adopting
+  the proposal is Lue's decision (05).
+- Management evidence: `research-audit/MSFT-management.md` (facts only, no scores).
+- Prices refreshed to the Dec 15 close; DGS10 to Dec 14.
+
 ## 2026-12-15: MSFT business review follow-up (`v0.6`, local only)
 
 - Lue approved further development of the pilot. Added an optional typed business
