@@ -48,6 +48,10 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `scripts/nightly.ps1` | the Windows fallback, run by the `ResearchTerminalNightly` scheduled task: `update`, then `publish` (disabled since 2026-12-04: the GitHub job builds the site) |
 | `tests/` | pytest suite, `golden/nflx.yaml` (golden values, incl. `pending` rows), `fixtures/sec/` (frozen SEC responses and a trimmed real 10-Q archive) |
 | `docs/` | BRIEF, DECISIONS, DATA_NOTES, CHECKS, `examples/`, and this `project/` handoff folder |
+| `.opencode/skills/phase-research/SKILL.md` | the phase-research skill: points to the local framework, encodes the workflow, privacy and rerun rules |
+| `companies/phase_research/` | **local-only, git-ignored**: Lue's raw phased research (`Group-*/`) and the framework reference; never exported, never built as a company |
+
+The CLI, site and nightly job discover companies only through `companies/<T>/company.yaml`.
 
 ### Source modules (`src/terminal/`)
 

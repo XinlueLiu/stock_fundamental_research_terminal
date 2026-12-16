@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: private phase-research foundation and audit (`v0.6`)
+
+- Asked (Lue): use the December framework, review every report and reconcile company pages.
+- Read 32 reports and compared the 29 existing companies with their local exports. See
+  `research-audit/` for the eight groups. CPKC, VMC and GE remain research-only. The
+  comparisons are not filing verification. MSFT is the first pilot; no forecast changes.
+- Added the local-framework skill and ignored the research tree. Reports are read-only;
+  new runs get separate files. Decisions remain deferred. See 04 for scope and 10 for progress.
+- Fixed CLI fallback discovery and tested it through `portfolio` with a research folder
+  sorting first. The nightly filter already requires `company.yaml`.
+- Verified 33 ignored files, zero tracked. Site built; manifest and nightly discovery
+  agree on 29 companies. A stale local `KKR.js` is outside the manifest.
+  684 tests passed, Ruff clean. No UI changes; browser checks inapplicable.
+
 ## 2026-12-15: reviewer inherits the lead's model (`v0.6`, config)
 
 - Asked (Lue): have the reviewer follow the lead when switching between GPT and Opus.

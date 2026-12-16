@@ -1,0 +1,90 @@
+---
+name: phase-research
+description: Run or refresh phased stock research from the local framework. Filings first, no price in Phase 1, private outputs. Use for "do phases research on <ticker>", a phase rerun, or a light refresh.
+---
+
+# Phase research
+
+## Read first, or stop
+
+- Required local reference, from the repository root:
+  `companies/phase_research/Phased-Stock-Research-Framework-Dec15-2026.md`
+  (from this skill folder: `../../../companies/phase_research/Phased-Stock-Research-Framework-Dec15-2026.md`).
+- Read it before any phase work. Do not copy it into the skill, docs, or a report.
+- **If it is missing, stop.** Say the framework is missing and do not run from memory.
+- Check `docs/project/10-phase-research-progress.md` for run status. After a run,
+  record only non-sensitive progress and open research questions.
+- For methodology, follow Appendix F's source precedence over the framework summary
+  and this outline. Privacy and scope limits below always apply.
+
+## Privacy and scope
+
+- Keep the framework, raw reports and outputs inside the ignored `companies/phase_research/`.
+  Never stage, publish, export or quote private material in chat, docs or logs. Exclude
+  personal, account, portfolio and tax details from all outputs.
+- Research only. No trading instructions, sizing, tranches or decision logging.
+  The decision layer in `docs/project/05-open-items.md` stays deferred; do not request
+  or populate those inputs. Stop at Phase 3 by default. Phases 3.5 and 4 each require
+  explicit authorization from Lue and are private, non-actionable analysis only.
+- **SNPS and CDNS are numbers-only runs.** Refresh the numbers and tie-outs; leave the
+  narrative as written; do not invent changes.
+- No invented changes: every changed number or claim traces to a filing, release, call
+  transcript or dated source. Missing = blank with a reason.
+
+## Order of work
+
+1. **Phase 1 — Business.** No price, market cap or multiples. Key-debate register, moat
+   direction, management score, tier. If price was already visible, say so.
+2. **Phase 2 — Earnings.** Tie-outs, GAAP to non-GAAP to owner EPS bridge, base year,
+   forecast, consensus, peer forensic check.
+3. **Phase 3 — Valuation.** Price enters here. Exit multiple, IRR band, 15% entry, gate,
+   spread, sensitivity, reverse DCF, re-rating and stress tests.
+4. **Phase 3.5, if authorized:** evidence, constraints and expiry.
+5. **Phase 4, if authorized:** premises, observable risks and checkpoints.
+6. **Technical map** only if asked: descriptive context, never changes the valuation or gate.
+
+## Hard rules (apply, do not restate)
+
+- Report the 15% five-year base-case owner-earnings IRR threshold and gate separately.
+  Bands expire at earnings. Flag two or more periods of deterioration in the moat metric.
+- Cap the exit multiple at the lowest of the 10-year median owner P/E, 25x and the
+  research-date owner P/E (also 20x if decelerating). Preserve lower assumptions.
+  Do not reset it at a hypothetical entry price or on a price-only refresh.
+- Bottom line first; label every key number; end with Not verified and sources.
+
+## R1-R10
+
+- R1 apply the rule, then flag the misfit under "Framework questions"; never soften the base.
+- R2 no filings, no prices: only Phase 1 questions, a what-changed list and possible tie-outs.
+- R3 no adjustment without a same-basis source; otherwise leave it in, label the year and
+  show the sensitivity.
+- R4 show the gate and implied P/E at the observed and threshold prices, keeping the exit fixed.
+- R5 run sources and uses to the exit year; name uncredited cash as conservatism.
+- R6 a carried number expires after one run; re-read it or mark it carried, usable once.
+- R7 tie out cash, the FCF build and net cash or debt, not only revenue.
+- R8 for existing research tripwires, show threshold, latest reading, source and status.
+- R9 split every entry-price change into new information, price/rates and method correction;
+  two method corrections in a row means no band until the model is rebuilt from filings.
+- R10 reconcile the headline; show ADR prices in USD and home currency at a dated rate.
+  Compare with the latest saved file and open reruns with what changed.
+
+## Rerun or refresh
+
+- **Full rerun:** an earnings report has come out since the file date, or the file predates
+  2026-11-22. Redo the authorized scope only.
+- **Light refresh:** the file is current and no report since. Check new filings and material
+  news; update price, Treasury, IRR band, threshold (R9 split), existing indicators
+  and Not verified. Date the refresh even if nothing material changed.
+- Header for either: name/date, phases actually run, days since the last report, prior file,
+  label key and what was read or not read. From Phase 3 include the price of record,
+  share count, market cap, 10-year Treasury and sources.
+
+## Files
+
+- Treat raw reports and prior runs as read-only. Create a new dated file under
+  `companies/phase_research/Group-<n>-<name>/<TICKER>-Phases-1-4-<MonDD-YYYY>.md`
+  (framework naming). If it exists, use a unique revision suffix. Never overwrite or
+  append to an existing report.
+- Research-only names (for example CPKC, GE, VMC) have no `companies/<T>/company.yaml`.
+  Leave them research-only until Lue asks for a terminal company; do not add them to the
+  site, the nightly job or the terminal company list.

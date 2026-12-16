@@ -37,6 +37,8 @@ def test_phase5_commands_offline(tmp_path, monkeypatch):
     assert res.exit_code == 0 and "Co-CEO" in res.output and "16,000" in res.output
     res = r.invoke(app, ["position", "NFLX"])
     assert res.exit_code == 0 and "2027-01-19" in res.output and "No portfolio/" in res.output
+    # Sort before NFLX to catch a fallback that mistakes research folders for tickers.
+    (tmp_path / "companies" / "AAA-research").mkdir()
     res = r.invoke(app, ["portfolio"])
     assert res.exit_code == 1 and "No portfolio/ files" in res.output
     res = r.invoke(app, ["report", "NFLX"])

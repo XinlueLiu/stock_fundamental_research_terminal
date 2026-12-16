@@ -940,3 +940,8 @@ Workflows (Part 7) and records:
 
 Deliberately not built: Layer 7 (drafted, not adopted); consensus P/E bands; technical
 stop-losses (framework "deliberately not adopted").
+
+## D. Phase research (v0.6, Dec 15)
+
+Track research questions in `10-phase-research-progress.md`. CPKC, GE and VMC remain
+research-only unless Lue requests onboarding. The decision layer in A stays deferred.

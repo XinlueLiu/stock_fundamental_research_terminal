@@ -192,6 +192,23 @@ with the SEC (non-SEC names such as TCEHY need a manual path, not built yet):
    owner's stated inputs.
 7. Commit the company folder; the nightly job picks it up from `main`.
 
+## Phase research (local, private, v0.6)
+
+Use the `phase-research` skill for a full run or light refresh. Check
+`docs/project/10-phase-research-progress.md` for status.
+
+- Required local reference:
+  `companies/phase_research/Phased-Stock-Research-Framework-Dec15-2026.md`. If it is
+  missing, the skill stops; do not run from memory.
+- Write a new dated file in `companies/phase_research/Group-*/` for each run. Never
+  overwrite raw reports or prior runs. Keep the whole tree ignored and out of exports,
+  docs and logs. Exclude sensitive information from outputs.
+- Rerun after new earnings or if the prior report predates 2026-11-22; otherwise refresh.
+  Keep the capped research-date exit multiple fixed on price-only updates.
+- Filings first. No price in Phase 1. Stop at Phase 3 unless Lue explicitly authorizes
+  private Phase 3.5 or 4 analysis. No trading instructions; decisions stay deferred (05).
+- SNPS and CDNS are numbers-only runs: numbers and tie-outs, no rewritten narrative.
+
 ## Git workflow (local first)
 
 Code branches, plus `publisher` (built site only, pushed nightly by `terminal publish`;

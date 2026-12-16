@@ -399,3 +399,8 @@ To start new work: check out the development branch (`v0.4` now) and commit ther
   149), ten Operations charts (product lines, growth, adjusted gross margin by segment,
   ARR and net revenue retention, RPO and future contracted bookings, contract assets
   against revenue, stock pay, shares, cash flow, EPS). Not run yet (05).
+
+## Phase research foundation (v0.6, Dec 15, 2026)
+
+The `phase-research` skill uses the Dec 15 local framework (04). Raw reports stay
+private and outside ticker discovery. Foundation only; see 10 for company progress.

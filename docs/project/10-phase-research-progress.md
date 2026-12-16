@@ -1,0 +1,49 @@
+# Phase research progress
+
+Started 2026-12-15 on `v0.6`. The local `phase-research` skill reads the December 15
+framework. Raw reports stay local. This register tracks work on the terminal, **not**
+whether a company has passed an investment screen.
+
+## Coverage
+
+An audit compares the full report (including refreshes and superseded sections) with the
+terminal. It does not verify the research against filings. Split a row when tickers reach
+different stages. Record source periods and dates in each audit before marking verification
+complete. A dash means pending; N/A means no terminal company.
+
+| Group and audit | Companies | Audit | Primary verification | Site | QA |
+|---|---|---|---|---|---|
+| [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | Partial: FY27 Q1 | — | — |
+| [1 · Hyperscalers](research-audit/01-03.md) | AMZN, GOOGL, META | Read | — | — | — |
+| [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
+| [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
+| [4 · Infrastructure](research-audit/04-05.md) | GFL, MLM, ROAD, WM | Read | — | — | — |
+| [4 · Research only](research-audit/04-05.md) | CPKC, VMC | Read | — | N/A | N/A |
+| [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | — | — | — |
+| [5 · Research only](research-audit/04-05.md) | GE | Read | — | N/A | N/A |
+| [6 · Semiconductors and EDA](research-audit/06.md) | ASML, AVGO, CDNS, INTC, QCOM, SNPS, TSM | Read | — | — | — |
+| [7 · China and attention](research-audit/07-08.md) | NFLX, TCEHY | Read | — | — | — |
+| [8 · Standalones](research-audit/07-08.md) | AAPL, AXON, BRK-B (report: BRKB), CEG, CNSWF, ISRG | Read | — | — | — |
+
+All 32 reports were read through the end and compared locally. The tables record differences,
+not approved changes. Preserve explicit exceptions (e.g. SAFRY's multiple, CDNS's tax basis
+and SNPS's excluded guide-miss case). Recheck suspected duplicate stock-pay deductions in
+both reports and model inputs before changing either.
+
+## Before rollout
+
+1. Distinguish the original analysis, last full rerun, light refresh, latest earnings and
+   market-data dates. An earnings release expires the prior band. A daily quote does not
+   renew it. Recheck the source documents before publishing a replacement.
+2. Reconcile the reported, adjusted and owner EPS bases with cash and diluted shares.
+   Record every adjustment's source, period, units and tax treatment. Resolve definitions
+   before comparing results. Keep reported facts, calculations and assumptions separate.
+3. Test the forecast against yearly sources and uses. Apply the research-date exit cap
+   without resetting it on each close. Compare the gate at the quote and at entry using
+   the same earnings basis as the forecast. Flag open rules rather than choosing silently.
+4. For each page, identify evidence that tests the business case: a named operating metric,
+   a peer comparison on like definitions and the next disclosure that could change the view.
+   Do not import personal notes. Keep the decision layer deferred and SNPS/CDNS numbers-only.
+5. Verify MSFT first. Check displayed values against filings, test both themes and the
+   non-private export, and review the pilot with Lue before applying it to the other groups.
+   Do not onboard research-only names or release without approval.

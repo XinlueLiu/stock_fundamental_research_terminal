@@ -1278,7 +1278,7 @@ def publish(
 
 
 def _any_ticker() -> str:
-    found = sorted(p.name for p in paths().companies.iterdir() if p.is_dir())
+    found = sorted(p.name for p in paths().companies.iterdir() if (p / "company.yaml").is_file())
     if not found:
         typer.echo("error: no company folders under companies/", err=True)
         raise typer.Exit(2)

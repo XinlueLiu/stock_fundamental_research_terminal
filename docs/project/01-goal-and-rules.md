@@ -106,6 +106,8 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
   `data/` (cache, database, site, reports, technical CSVs). The framework file,
   `investment_framework.md`, is committed (Lue, 2026-12-04: the repo is private); the
   site never includes it.
+- **Phase research is private**: `companies/phase_research/` is git-ignored and never
+  exported. Treat raw reports as read-only. See 04 for the skill and its scope.
 - **Browser use** (when allowed): read only, no downloads, no dialogs; aggregator values
   read this way are stored dated as cross-checks.
 

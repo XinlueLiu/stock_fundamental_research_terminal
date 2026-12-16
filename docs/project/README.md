@@ -15,6 +15,7 @@ in order. Everything here is kept current (see "Keeping this folder current" bel
 | [07-code-guidelines.md](07-code-guidelines.md) | How to write and check code here (read before touching `src/`) |
 | [08-mac-setup.md](08-mac-setup.md) | Moving the workspace to a Mac: setup commands, OpenCode, a prompt for a fresh session |
 | [09-adding-a-company.md](09-adding-a-company.md) | The method for adding a company (from MSFT): inputs, sources, traps, chart patterns, checks |
+| [10-phase-research-progress.md](10-phase-research-progress.md) | The phase-research tracker: each company's status, next run, open questions |
 
 Deeper reference, kept alongside the code (read when you touch that area):
 
@@ -28,6 +29,9 @@ Deeper reference, kept alongside the code (read when you touch that area):
   the repo is private, and the site never includes it). It is the method the
   terminal implements; Part 6 (phased research) and Part 7 (companion workflows) are the
   feature source.
+- For private phase research, use `.opencode/skills/phase-research/SKILL.md`.
+  See [04](04-operations.md#phase-research-local-private-v06) for the required local
+  framework and [10](10-phase-research-progress.md) for progress.
 
 ## How to resume in five minutes
 
