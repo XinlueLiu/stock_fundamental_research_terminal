@@ -943,18 +943,34 @@ function researchEps(r) {
     rows.map(([label, k]) => [label, fmtN(r.quarterly[k], 6), fmtN(r.ttm[k], 6)]), [1, 2])),
     h("p", { class: "note" }, "GAAP already expenses SBC. Full owner EPS adds back after-tax amortization without deducting SBC again.")];
 }
-function researchCard(r, tab) {
-  const warning = ["scenarios", "framework"].includes(tab) && r.scenario_warning;
-  const title = { overview: "Research status", operations: "Cash investment", financials: "Owner EPS bridge" }[tab];
-  if (!title && !warning) return null;
-  const card = h("section", { class: "card", style: "margin-bottom:12px" },
-    h("h3", { class: warning ? "warn" : "" }, title || "Scenario basis pending restatement"),
+function businessReview(b) {
+  return h("div", {},
+    h("div", {}, h("strong", {}, "Filing facts: "), b.drivers),
+    h("div", {}, h("strong", {}, "Peer comparison: "), b.peer_scope),
+    h("div", {}, h("strong", {}, "Moat hypotheses: "), b.moat),
+    h("strong", {}, "What would challenge the case?"),
+    h("ul", { style: "margin:4px 0;padding-left:20px" }, b.questions.map(q => h("li", {}, q))));
+}
+function researchHeader(r, title, warning) {
+  return h("section", { class: "card", style: "margin-bottom:12px" },
+    h("h3", { class: warning ? "warn" : "" }, title),
     h("div", { class: "sub" }, `FY${r.quarter.slice(2, 4)} Q${r.quarter.at(-1)}${r.end ? ` ended ${r.end}` : ""} · Reviewed ${r.reviewed}`,
       r.stale && h("strong", { class: "warn" }, " · Stale snapshot: a newer quarter is available.")));
+}
+function researchCard(r, tab) {
+  const warning = ["scenarios", "framework"].includes(tab) && r.scenario_warning;
+  const business = ["company", "framework"].includes(tab) && r.business;
+  const title = { overview: "Research status", operations: "Cash investment", financials: "Owner EPS bridge" }[tab];
+  if (!title && !warning && !business) return null;
+  const card = researchHeader(r, warning ? "Scenario basis pending restatement" : title || "Business review", warning);
   if (warning) card.append(h("strong", {}, `Full TTM owner EPS: ${fmtN(r.ttm.owner_eps_full, 6)} · Frozen FY0 for the same period: ${fmtN(D.scenarios?.eps0)}`),
     h("div", {}, warning));
   else if (tab === "overview") card.append(h("strong", {}, r.status), " ", r.question);
-  else card.append(...(tab === "operations" ? researchCash(r) : researchEps(r)), researchSources(r));
+  else if (tab === "operations") card.append(...researchCash(r));
+  else if (tab === "financials") card.append(...researchEps(r));
+  if (business && warning) card.append(h("h3", {}, "Business review"));
+  if (business) card.append(businessReview(business));
+  if (business || tab === "operations" || tab === "financials") card.append(researchSources(r));
   return card;
 }
 function researchSources(r) {

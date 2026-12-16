@@ -46,6 +46,16 @@ class Spec(BaseModel):
         return tuple(sorted(self.dims.items()))
 
 
+class BusinessReview(BaseModel):
+    """Public filing summary and hypotheses, separate from scenario inputs."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    drivers: str
+    peer_scope: str
+    moat: str
+    questions: list[str] = Field(min_length=1)
+
+
 class ResearchEvidence(BaseModel):
     """Public wording and filing links only. Values come from the gated site series."""
 
@@ -56,6 +66,7 @@ class ResearchEvidence(BaseModel):
     question: str
     definitions: str
     clean_label: str
+    business: BusinessReview | None = None
     scenario_warning: str | None = None
     sources: dict[
         str,

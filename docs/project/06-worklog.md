@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-15: MSFT business review follow-up (`v0.6`, local only)
+
+- Lue approved further development of the pilot. Added an optional typed business
+  review to the dated evidence card on Company and Framework. It separates recast
+  segment drivers from hypotheses about switching costs and enterprise distribution,
+  with tests for cash reinvestment, Copilot renewals and backlog conversion.
+- Checked the September 2026 Microsoft, Amazon and Alphabet 10-Qs. The
+  [audit](research-audit/MSFT.md) shows Azure's share of the combined increase;
+  the site cites the filings and explains the scope differences without a share estimate.
+  The legacy warning remains; the forecast still awaits joint review.
+- Rebuilt 29 companies; only MSFT exported the review. Verified the `--no-private`
+  export, 691 passing tests and clean Ruff. Checked all nine tabs in both Chrome
+  themes (clean console), inspected both cards in screenshots, and tested stale,
+  missing and literal HTML-like text, warning-only and review-only states, and
+  switching to NFLX. The no-evidence test uses an empty KPI configuration so it
+  stays valid as more companies gain reviews.
+
 ## 2026-12-15: MSFT FY27 Q1 filing corrections and evidence UI (`v0.6`, decision 236)
 
 - Corrected FY26 OpenAI net income effects in `companies/MSFT/adjustments.yaml`:

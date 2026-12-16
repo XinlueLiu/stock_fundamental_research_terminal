@@ -19,6 +19,23 @@ research:
     Commercial remaining performance obligations (RPO) are a subset of total RPO.
     Program buybacks exclude shares withheld for employee taxes; cash-flow repurchases include them.
   clean_label: Clean ex-OpenAI investment gains and losses
+  business:
+    drivers: >-
+      On the recast basis, Azure drove revenue growth in Agents and Infra.
+      Devices and Consumer revenue fell as weaker Windows OEM and device sales
+      outweighed gains in search and advertising (FY27 Q1 10-Q, Note 16 and MD&A).
+      Commercial backlog grew (FY27 Q1 release). It measures revenue yet to be recognized, not cash collected.
+    peer_scope: >-
+      Azure consumption services, AWS and Google Cloud differ in scope.
+      Google Cloud includes Workspace and TPU system sales, so these revenue
+      figures do not measure infrastructure market share.
+    moat: >-
+      Moving identity controls and workflows off Microsoft 365 may raise switching costs.
+      Existing enterprise distribution may help Microsoft sell Copilot at renewal.
+    questions:
+      - Does Azure growth translate into cash? Persistent declines in free cash flow as datacenter spending rises would challenge the payoff.
+      - Does Copilot usage lead to paid renewals? Rising usage without higher revenue per seat would weaken the distribution case.
+      - Does contracted backlog turn into revenue and collections? Repeated delays in recognition or payment would undermine confidence in conversion.
   scenario_warning: >-
     The frozen base used outdated OpenAI adjustments and deducted SBC twice.
     Forecasts still use the superseded double-SBC basis. The entire forecast path
@@ -26,6 +43,8 @@ research:
   sources:
     FY27 Q1 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm
     FY27 Q1 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm
+    Amazon Q3 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm
+    Alphabet Q3 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm
     FY26 Q4 10-K: https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm
     FY26 Q4 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/msft-ex99_1.htm
     FY26 Q3 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm

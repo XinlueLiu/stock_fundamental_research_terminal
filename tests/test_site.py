@@ -112,6 +112,22 @@ def test_review_rejects_untrusted_sources_and_private_fields(evidence):
         kpis.ResearchEvidence.model_validate({**evidence.model_dump(), "notes": "private"})
 
 
+def test_business_review_is_optional_and_strict(evidence):
+    data = evidence.model_dump()
+    business = data.pop("business")
+    legacy = kpis.ResearchEvidence.model_validate(data)
+    assert _research(legacy, {})["research"]["business"] is None
+    assert _research(evidence, {})["research"]["business"] == business
+    for invalid in ({"notes": "private"}, {"questions": []}, {"drivers": 42}):
+        with pytest.raises(ValidationError):
+            kpis.ResearchEvidence.model_validate({**data, "business": business | invalid})
+
+
+def test_no_research_export_without_evidence():
+    cfg = kpis.KpiConfig()
+    assert "research" not in _research(cfg.research, {})
+
+
 def test_review_never_rolls_forward(evidence):
     older = {"p": evidence.quarter, "end": "2026-09-30", "v": 3}
     newer = {"p": "2027Q2", "end": "2026-12-31", "v": 9}

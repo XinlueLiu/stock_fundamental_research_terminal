@@ -71,6 +71,22 @@ show recast Azure revenue growth of **40%, 39%, 40%, 42%** YoY for FY26 Q1–Q4
 and **48%** for FY27 Q1. Use this series consistently: the older Azure and
 other cloud services measure grew 43% in FY26 Q4, versus 42% recast.
 
+## Cloud revenue comparison
+
+Three months ended September 30, USD millions. Each row links to the September 2026
+10-Q and uses its comparative period.
+
+| Reported line | 2025 | 2026 | Increase |
+|---|---:|---:|---:|
+| [Azure, recast (Note 16)](https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm) | 22,384 | 33,165 | 10,781 |
+| [AWS net sales](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm) | 33,006 | 45,984 | 12,978 |
+| [Google Cloud revenue](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm) | 15,157 | 30,709 | 15,552 |
+
+Azure accounted for **10,781 / 39,311 = 27.4%** of the combined increase in these
+three lines. This is **not infrastructure market share**. The reporting scopes differ:
+Google Cloud includes Workspace subscriptions and TPU system sales alongside
+consumption services.
+
 ## Not verified and next checks
 
 Obtain the report's quarterly bridge for $17.06; check periods, share counts,
