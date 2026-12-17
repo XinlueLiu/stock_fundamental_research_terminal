@@ -3,6 +3,44 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-17: ASML research cards and shared renderer QA (`v0.7`)
+
+- The shared cash and EPS headers now identify translated core values as USD.
+  Scenarios and Framework distinguish the TTM end date from the frozen fiscal base.
+  ASML shows TTM ended 2026-09-27 (full owner EPS unavailable) and FY2026 base
+  EPS $44.15. The warning explains the Q4 substitution and limits the known repeat
+  SBC deduction to FY2026E. FY2031 treatment is unknown.
+- Checked the rebuilt site in headless Chrome. Inspected screenshots and console for
+  all nine ASML tabs in light and dark. No visible card overlap or JavaScript errors;
+  `/favicon.ico` returned 404 on load. Q3 clean EPS stayed $13.352309 across quarterly,
+  TTM and annual views. Operations showed USD millions for cash and €8.3732bn systems
+  plus €3.2888bn installed base on the manual chart, matching the Q3 inputs.
+- Switched through MSFT, GOOGL, TSM (no research card) and back to ASML on Financials,
+  Operations and Scenarios. Pytest: 706 passed; Ruff clean; Node: 6 passed, including
+  missing dates and scenarios.
+- Both the full local build and a separate temporary `site --no-private` export
+  completed for all 29 companies. All exported positions were null, with no separate
+  portfolio payload or private research path markers in the cards. Prices were enabled,
+  both no-index files passed inspection and the corrected ASML review matched the local
+  build. Nothing published. Pilot review with Lue remains pending.
+
+## 2026-12-16: Development moves to `v0.7`; ASML business and earnings audits
+
+- Completed the private ASML light refresh through Phases 1–3. Forecasts remain frozen.
+- `main` matches the preserved `v0.6` at `db11470`. Development moved to `v0.7`
+  from that commit. This confirms the branch state only; deployment is unverified.
+- [ASML business audit](research-audit/ASML.md): compared Q3 2026 results with guidance
+  and reviewed High-NA EUV testing and China exposure. Production economics and export
+  restrictions remain open (05). ASML takes priority over paused MSFT work (10).
+- [ASML earnings audit](research-audit/ASML-earnings.md): checked Q4 2025–Q3 2026
+  directly against four SEC 6-Ks and cross-checked TTM totals against the FY2025 20-F
+  and nine-month statements. Reconciled EUR filings to USD terminal values using
+  DEXUSEU (quarterly rates for flows and EPS, period-end rates for balances).
+- `check ASML`: 111 passed, 12 incomplete FY2023–25 sums, 0 failed. `verify ASML`:
+  1 pass, **zero quarterly comparisons** in the archive. The terminal's PP&E-only FCF
+  exceeds ASML-basis TTM FCF by €162.9m in intangible purchases. Q3 current debt
+  and net cash remain unverified. Forecasts frozen.
+
 ## 2026-12-16: GOOGL light refresh, audits and site evidence (`v0.6`)
 
 - Refreshed on Lue's Mac: `fetch --refresh`, `archive` (0 new; 82 filings), `build`,

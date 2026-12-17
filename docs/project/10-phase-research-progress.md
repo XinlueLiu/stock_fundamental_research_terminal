@@ -1,7 +1,8 @@
 # Phase research progress
 
-Started 2026-12-15 on `v0.6`. As of 2026-12-16, MSFT terminal work is paused.
-GOOGL completed a private light refresh through Phase 3; forecasts remain frozen.
+Started 2026-12-15 on `v0.6`. As of 2026-12-17, ASML takes priority; MSFT remains paused.
+ASML completed a private light refresh (Phases 1–3) on December 16.
+GOOGL also completed a private light refresh through Phase 3; forecasts remain frozen.
 The local `phase-research` skill reads the December 15
 framework. Raw reports stay local. This register tracks work on the terminal, **not**
 whether a company has passed an investment screen.
@@ -24,7 +25,8 @@ complete. A dash means pending; N/A means no terminal company.
 | [4 · Research only](research-audit/04-05.md) | CPKC, VMC | Read | — | N/A | N/A |
 | [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | — | — | — |
 | [5 · Research only](research-audit/04-05.md) | GE | Read | — | N/A | N/A |
-| [6 · Semiconductors and EDA](research-audit/06.md) | ASML, AVGO, CDNS, INTC, QCOM, SNPS, TSM | Read | — | — | — |
+| [6 · Semiconductors and EDA](research-audit/06.md) | ASML | Read | [Q3 2026 business](research-audit/ASML.md); [TTM earnings](research-audit/ASML-earnings.md) checked directly against 6-Ks and 20-F; zero quarterly archive comparisons. Forecasts frozen. | Six tabs; Dec 17 renderer fixes distinguish USD cash and EPS from EUR charts, September TTM from FY2026 | Nine tabs in both themes, screenshots and console checked; favicon 404 only. 706 Python and 6 Node tests passed; Ruff clean. |
+| [6 · Semiconductors and EDA](research-audit/06.md) | AVGO, CDNS, INTC, QCOM, SNPS, TSM | Read | — | — | — |
 | [7 · China and attention](research-audit/07-08.md) | NFLX, TCEHY | Read | — | — | — |
 | [8 · Standalones](research-audit/07-08.md) | AAPL, AXON, BRK-B (report: BRKB), CEG, CNSWF, ISRG | Read | — | — | — |
 
@@ -47,6 +49,7 @@ both reports and model inputs before changing either.
 4. For each page, identify evidence that tests the business case: a named operating metric,
    a peer comparison on like definitions and the next disclosure that could change the view.
    Do not import personal notes. Keep the decision layer deferred and SNPS/CDNS numbers-only.
-5. Verify MSFT first. Check displayed values against filings, test both themes and the
-   non-private export, and review the pilot with Lue before applying it to the other groups.
+5. The Dec 17 full build and separate `--no-private` export passed for 29 companies.
+   Position data was absent and the corrected ASML review matched the local build.
+   Review the ASML pilot with Lue before resuming MSFT or applying it to other groups.
    Do not onboard research-only names or release without approval.

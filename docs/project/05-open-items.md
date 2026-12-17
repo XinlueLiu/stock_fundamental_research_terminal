@@ -657,36 +657,20 @@ Lue reopens them:
      Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
      not inputs): Buffett's death announced Dec 2, 2026; California suit against
      subsidiaries; buybacks resumed in Q3 2026 (~$9.6B).
-- **ASML** (added Dec 12, cloud, from Lue's Nov 24 Phases 1-4 + 3.5 admiration-flag
-  write-up; nothing run yet; decision 128):
-  1. **Run on Lue's Mac**: `terminal run ASML`, `onboard`, `check`, `verify` (no SEC access in
-     the cloud). Watch that the 20-F years (FY2023-FY2025) and the typed quarters agree in
-     the check report, and that `onboard` shows a concept for FY dividends from FY2019.
-  2. **Tier**: the write-up says Tier 1, borderline (Tier 2 if "10+ year visibility" means
-     earnings levels). company.yaml has 1. Suggestion: keep Tier 1; the admiration flag's
-     half-tier cap binds for two quarters either way.
-  3. **Correlation group**: "AI-capex supplier" (the write-up: with TSM). TSM's group is
-     still null; set both to the same name.
-  4. **Exit multiple**: the rule's 25x cap binds (current 29.7x at $1,313.11 on $44.15;
-     median 35.4x). The write-up raises a possible exception for companies whose 10-year
-     minimum is above 25x; suggestion: keep 25x until Lue changes the rule for all.
-  5. **Mistral gain tax**: nil [est] (participation exemption); settle from the 2026 20-F.
-  6. **History**: history_start 2023 (typed quarters). companyfacts has FY2016 on; setting
-     history_start 2016 would add the years (no quarters) for the 10-year charts. Try on the
-     Mac and keep it if `check` stays at 0 fails.
-  7. **Not typed yet**: 2016-2022 quarters (the 2021-2022 SEC 6-K exhibits have them);
-     sales by technology (EUV vs non-EUV), end use (logic, memory) and region (ASML's
-     quarterly presentation, pictures; the 20-F by year); SG&A (no framework metric);
-     the current portion of debt at Q1-Q3 ends; the 2026 restructuring charge (1,700 jobs,
-     unsized in the write-up).
-  8. **Write-up checks**: every Q3 2026 figure matches the statements. Its "debt about
-     EUR2.0B, net cash about EUR10.7B" counts the long-term line only (current portion not
-     printed quarterly). Price re-based to the Dec 11 close $1,313.11 (MarketBeat, last
-     trade; previous close $1,247.01) and euro figures at $1.08 (Dec 11, Trading Economics)
-     instead of $1.10; check both against Tiingo and DEXUSEU after `terminal run ASML`.
-  9. **Thesis**: tripwires T1-T6 and the five thesis legs are in the write-up for Lue to
-     enter; the Operations margin chart draws T1 (gross margin 52%). Lue's position and
-     sizing stay out of the public repository.
+- **ASML** ([Q3 2026 business audit](research-audit/ASML.md), Dec 16; decision 128):
+  - **Business:** High-NA EUV production throughput and cost per good wafer remain open.
+    Check MATCH Act status and any new China restrictions on equipment sales or servicing.
+  - **[Earnings audit](research-audit/ASML-earnings.md):** The EUR statements charge
+    stock pay once. Check the equity gain's assumed zero tax, acquired-only amortization
+    and restructuring costs against Q4 and the FY2026 20-F. Q3 current debt is not
+    separately disclosed; the engine's zero default cannot establish net cash.
+  - **FCF:** The terminal deducts PP&E only. ASML also deducts intangible purchases
+    (€33.9m Q3, €162.9m TTM). Keep the definitions distinct when comparing USD and EUR.
+  - **Coverage:** Resolve 12 incomplete FY2023–25 sums and check the dividend concept
+    from FY2019. Assess extending annual history to FY2016 separately from backfilling
+    pre-2023 quarters. Other gaps: sales by technology, end use and region, and SG&A.
+  - **Forecasts frozen; 25x cap retained.** Tier 1 vs 2 and a shared correlation group
+    with TSM remain open. Thesis premises and tripwire questions stay deferred (A).
 - **INTC** (added Dec 12, cloud, from Lue's Nov 24 Phases 1-4 + 3.5 report; nothing run yet;
   decision 126):
   1. **Run on Lue's Mac**: `terminal run INTC`, `onboard`, `check`, `verify` (crosscheck

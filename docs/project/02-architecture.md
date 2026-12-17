@@ -164,6 +164,10 @@ means and how the site computes it, from `site/static/glossary.js` via `term()` 
 | Company | 5 | profile (with website), beta, Piotroski, insiders over price, news; no consensus estimates (decision 79) |
 | Position | 5 | private: position card, debates, calendar, tax lots, wash-sale window, portfolio (dropped by `--no-prices`) |
 
+Dated research cards (decision 236) read gated core cash and EPS in USD, even when
+`currency` names a foreign filing currency. Manual Operations charts keep their own units.
+The review's TTM end and the frozen scenario base year are labelled independently.
+
 A company with `bases` (decision 99) exports a comparability key per point (`k`) and a
 `bases` block. The Financials and Valuation charts draw a dashed marker at each basis or
 acquisition break, break the line there, and leave YoY/CAGR blank rather than compare two

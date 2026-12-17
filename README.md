@@ -6,9 +6,9 @@ checkers, regression tests, and nothing fails silently. See `docs/BRIEF.md` for 
 
 Status: **NFLX, live at the hosted copy** (Phases 0 to 6, technicals, framework gaps, the
 site redesign, the nightly GitHub job). **MSFT added on `v0.4`** (the framework to add
-companies: `terminal add`, `terminal onboard`, per-company operating metrics; not on `main`
-yet). `main` = the published site (built from it nightly), `v0.1` to `v0.3` = kept
-releases, `v0.4` = development. Start
+companies: `terminal add`, `terminal onboard`, per-company operating metrics).
+`main` matches `v0.6` at `db11470`, `v0.1` to `v0.6` = kept
+releases, `v0.7` = development. Start
 with `docs/project/README.md`: the handoff folder with the goal, rules, phases, commands
 and open items, kept current after every piece of work.
 

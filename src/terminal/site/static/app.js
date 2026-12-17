@@ -928,10 +928,11 @@ const table = (heads, rows, numeric = []) => h("table", {}, h("thead", {}, h("tr
 const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 
 // A dated review is independent of the interactive chart view and what-if inputs.
+// Core cash and EPS series are already USD. D.currency describes the original filing.
 function researchCash(r) {
   const rows = [["Operating cash flow", "operating_cash_flow"], ["Cash PP&E additions", "capex"],
     ["Free cash flow", "fcf"], ["Stock-based compensation", "sbc"], ["FCF less SBC", "fcf_ex_sbc"]];
-  return [table(["Quarter", `${D.currency} millions`], rows.map(([label, key]) => {
+  return [table(["Quarter", "USD millions"], rows.map(([label, key]) => {
     const v = r.quarterly[key];
     return [label, isNum(v) ? fmtN(v / 1e6, 0) : "—"];
   }), [1]), h("p", { class: "note" }, r.definitions)];
@@ -939,7 +940,7 @@ function researchCash(r) {
 function researchEps(r) {
   const rows = [["GAAP diluted", "eps_diluted"], [r.clean_label, "owner_eps"],
     ["+ After-tax acquired-intangible amortization", "amortization_after_tax_per_share"], ["Full owner EPS", "owner_eps_full"]];
-  return [h("div", { class: "scroll" }, table([`EPS (${D.currency})`, "Quarter", "TTM"],
+  return [h("div", { class: "scroll" }, table(["EPS (USD)", "Quarter", "TTM"],
     rows.map(([label, k]) => [label, fmtN(r.quarterly[k], 6), fmtN(r.ttm[k], 6)]), [1, 2])),
     h("p", { class: "note" }, "GAAP already expenses SBC. Full owner EPS adds back after-tax amortization without deducting SBC again.")];
 }
@@ -957,14 +958,19 @@ function researchHeader(r, title, warning) {
     h("div", { class: "sub" }, `FY${r.quarter.slice(2, 4)} Q${r.quarter.at(-1)}${r.end ? ` ended ${r.end}` : ""} · Reviewed ${r.reviewed}`,
       r.stale && h("strong", { class: "warn" }, " · Stale snapshot: a newer quarter is available.")));
 }
+function researchBasis(r) {
+  // A scenario's fiscal label alone does not establish the end date of its earnings.
+  const end = r.end ? ` ended ${r.end}` : "";
+  const base = D.scenarios?.base_year;
+  return `Full owner EPS (TTM${end}): ${fmtN(r.ttm.owner_eps_full, 6)} · Frozen ${base ? `FY${base} ` : ""}base EPS: ${fmtN(D.scenarios?.eps0)}`;
+}
 function researchCard(r, tab) {
   const warning = ["scenarios", "framework"].includes(tab) && r.scenario_warning;
   const business = ["company", "framework"].includes(tab) && r.business;
   const title = { overview: "Research status", operations: "Cash investment", financials: "Owner EPS bridge" }[tab];
   if (!title && !warning && !business) return null;
   const card = researchHeader(r, warning ? "Scenario basis pending restatement" : title || "Business review", warning);
-  if (warning) card.append(h("strong", {}, `Full TTM owner EPS: ${fmtN(r.ttm.owner_eps_full, 6)} · Frozen FY0 for the same period: ${fmtN(D.scenarios?.eps0)}`),
-    h("div", {}, warning));
+  if (warning) card.append(h("strong", {}, researchBasis(r)), h("div", {}, warning));
   else if (tab === "overview") card.append(h("strong", {}, r.status), " ", r.question);
   else if (tab === "operations") card.append(...researchCash(r));
   else if (tab === "financials") card.append(...researchEps(r));
