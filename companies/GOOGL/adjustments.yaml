@@ -12,8 +12,8 @@
 # From 2018Q1 only: before ASU 2016-01 (adopted Jan 1, 2018) unrealized marks went to other
 # comprehensive income, so the line was small (FY2016 -$20M, FY2017 $73M as recast) and is
 # left as reported.
-# Tax: Alphabet states no after-tax amount and no non-GAAP rate; 21% is the rate in Lue's
-# research ([L], "21% assumed"; 05: Lue may change it). Fines (Q3 2026 DMA ~$1.0B, Q2 2026
+# Tax: 21% is a modeling convention. Earnings releases give rounded after-tax effects
+# (see docs/project/research-audit/GOOGL-earnings.md). Fines (Q3 2026 DMA ~$1.0B, Q2 2026
 # PriceRunner ~$2.1B) stay in owner EPS: the research treats legal cost as recurring.
 
 - id: googl-2018q1-equity-securities

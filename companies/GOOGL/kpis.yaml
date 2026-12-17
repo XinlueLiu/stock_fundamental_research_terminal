@@ -1,15 +1,50 @@
 # Operating metrics read from Alphabet's own 10-Q / 10-K XBRL (the filing archive) and the
 # 10-Q text, as `terminal archive GOOGL` builds them. Fields as in docs/examples/kpis.yaml.
 #
-# The ten Operations charts Lue approved on Dec 11, 2026. Written in the cloud, where the
-# archive cannot be fetched, but every member name below was read from the inline XBRL of
-# each 10-Q / 10-K from 2019 to Q3 2026 (in Lue's Chrome), and each text pattern was run
-# against every 10-Q's text since Q1 2021. Still to confirm with `uv run terminal survey
-# GOOGL --match Segment` and `terminal textscan`, then `uv run terminal run GOOGL`. A chart
-# whose series find no facts is left off the Operations tab.
-#
-# Reference lines (`refs`) are Lue's own, from his Nov 22 report: Search growth 8% (the
-# tripwire), Cloud operating margin 30% (premise P2), paid clicks 0 (the moat check).
+# Keep the review dated (decision 236); the peer chart follows calendar quarters (237).
+research:
+  quarter: 2026Q3
+  reviewed: 2026-12-16
+  status: Filings reviewed. Scenarios unchanged.
+  question: >-
+    Can Search keep growing paid clicks and Cloud hold its margin and growth
+    while cash capex outruns operating cash flow?
+  definitions: >-
+    Q3 cash flows equal nine months less six months. FCF subtracts cash capex
+    (PP&E purchases, excluding finance leases) from operating cash flow.
+    FCF less SBC also charges stock pay, already expensed in GAAP earnings.
+    Clean EPS removes equity gains and losses using a 21% tax convention.
+    Alphabet reports rounded after-tax effects in its earnings releases.
+  clean_label: Clean EPS excluding equity marks (21% tax assumed)
+  business:
+    drivers: >-
+      Search & other revenue rose 12% year over year as paid clicks grew 8% and
+      cost per click rose 4%. Cloud revenue more than doubled, but Alphabet spent
+      more on equipment and property than operations generated.
+    peer_scope: >-
+      Google Cloud includes Workspace and TPU system sales. Its growth versus
+      AWS and recast Azure measures different businesses, not market share.
+    moat: >-
+      Paid clicks test whether advertisers still reach users as AI answers change Search.
+      TPU sales can lift Cloud revenue while adding inventory costs.
+    questions:
+      - Would Search still grow without higher ad prices?
+      - Can Cloud sustain its margin as hardware sales rise?
+      - Can operating cash flow cover capex and stock pay?
+  scenario_warning: >-
+    The frozen FY2026 base uses clean EPS for the twelve months ended September 30, 2026,
+    with a 21% tax assumption on equity marks. Full TTM owner EPS is unavailable because
+    Q4 2025 intangible amortization is missing. The exit uses December FY2031 earnings,
+    not the September 2031 trailing year. The forecast has not been updated.
+  sources:
+    Q3 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm
+    Q3 2026 release: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm
+    Q2 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm
+    Q1 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm
+    FY2025 10-K: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+    Amazon Q3 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm
+    Microsoft FY27 Q1 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm
+    Microsoft recast 8-K: https://www.sec.gov/Archives/edgar/data/789019/000119312526380280/d291965dex991.htm
 ignore_dims:
   # segment operating income carries the segment and "operating segments" (not in the
   # FY2024 10-K): drop the second so every filing matches
@@ -168,7 +203,7 @@ charts:
       how: ["Revenue and operating income by segment as filed (10-Q / 10-K XBRL), from Q4 2020 when Cloud became a segment; fourth quarters = year − nine months.", "Operating margin = segment operating income ÷ segment revenue. Other Bets' margin is left off (large losses on small revenue)."]
   - id: revenue_lines
     title: Revenue by line
-    sub: "Search & other, YouTube ads, Network, subscriptions/platforms/devices and Cloud (bars, stacked); Search growth vs a year earlier (line, right) against Lue's 8% line."
+    sub: "Revenue by product (stacked bars) and Search growth vs a year earlier (right axis, 8% reference)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     refs: [{y: 8, axis: y2, color: red}]
@@ -181,18 +216,18 @@ charts:
       - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], name: Google Cloud, kind: bar, color: orange}
       - {series: [kpi:search_revenue, kpi:search_revenue_2019], transform: yoy, name: Search growth, kind: line, color: teal, axis: y2}
     explain:
-      text: "Where the revenue comes from, and whether Search, the profit engine, still grows faster than Lue's 8% tripwire as AI answers change how people search."
-      how: ["Revenue by type as filed in the revenue note (10-Q / 10-K XBRL); before Q4 2020 the same lines were filed under the single Google segment, and Cloud was one of them.", "Search growth = the quarter's Search & other revenue ÷ the same quarter a year earlier − 1. The 8% line is Lue's tripwire (Nov 22 report)."]
+      text: "Does Search growth stay above 8% as AI answers change how people search?"
+      how: ["Revenue by type as filed in the revenue note (10-Q / 10-K XBRL); before Q4 2020 the same lines were filed under the single Google segment, and Cloud was one of them.", "Search growth = the quarter's Search & other revenue ÷ the same quarter a year earlier − 1."]
   - id: clicks_vs_cpc
     title: "Search: paid clicks vs cost per click"
-    sub: "Change vs a year earlier: paid clicks (volume) and cost per click (price), Google Search & other; the line at 0 is Lue's moat check on clicks."
+    sub: "Google Search & other vs a year earlier. The zero line marks flat paid clicks."
     y: {suffix: "%", decimals: 0}
     refs: [{y: 0, color: red}]
     traces:
       - {series: text:paid_clicks_yoy, name: Paid clicks, kind: line, color: accent}
       - {series: text:cpc_yoy, name: Cost per click, kind: line, color: orange}
     explain:
-      text: "Search revenue is clicks × price. Growing clicks means people still come to Google to search and click ads; growth carried by price alone is a weaker sign. Lue's moat rule wants paid clicks above zero."
+      text: "Paid clicks track ad volume, not total queries. Cost per click tracks price."
       how: ["The 10-Q monetization table: the quarter's change vs the same quarter a year earlier, as Alphabet states it (no unit counts are given).", "Fourth quarters are not stated (the 10-K gives the year only). Definitions as from Q1 2021 (Google Search & other)."]
   - id: network
     title: "Network: impressions and price"
@@ -207,7 +242,7 @@ charts:
       how: ["Impressions and cost per impression: the 10-Q monetization table, the quarter's change vs a year earlier; fourth quarters not stated.", "Network revenue growth from the revenue note (XBRL)."]
   - id: cloud
     title: Google Cloud revenue and margin
-    sub: "Cloud revenue (bars) and Cloud operating margin (line, right) against Lue's 30% line."
+    sub: "Cloud revenue (bars), growth and operating margin (right axis, 30% margin reference)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 0}
     refs: [{y: 30, axis: y2, color: red}]
@@ -216,8 +251,19 @@ charts:
       - {ratio: [kpi:cloud_operating_income, kpi:cloud_revenue], scale: 100, name: Cloud operating margin, kind: line, color: accent, axis: y2}
       - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], transform: yoy, name: Cloud growth, kind: line, color: teal, axis: y2, dash: dot}
     explain:
-      text: "Cloud carries the bull case: does it keep growing while the margin holds near Lue's 30% (premise P2) as the AI capacity comes online?"
-      how: ["Cloud segment revenue and operating income as filed; before Q4 2020, the Cloud revenue line (no margin was filed then).", "Margin = Cloud operating income ÷ Cloud revenue; growth vs the same quarter a year earlier. The 30% line is Lue's (Nov 22 report)."]
+      text: "Can Cloud maintain a 30% operating margin as AI capacity expands?"
+      how: ["Cloud segment revenue and operating income as filed; before Q4 2020, the Cloud revenue line (no margin was filed then).", "Margin = Cloud operating income ÷ Cloud revenue; growth vs the same quarter a year earlier."]
+  - id: cloud_peers
+    title: "Cloud growth: Google Cloud vs AWS vs Azure"
+    sub: "Reported revenue growth by calendar quarter, not market share. Google Cloud includes Workspace and TPU sales. Recast Azure FY27 Q1 = Q3 2026."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], transform: yoy, name: Google Cloud, kind: line, color: teal}
+      - {company: AMZN, series: kpi:aws_revenue, transform: yoy, name: AWS, kind: line, color: orange}
+      - {company: MSFT, series: [kpi:azure_revenue, manual:azure_revenue], transform: yoy, name: Azure (recast), kind: line, color: accent}
+    explain:
+      text: "Compare Google Cloud and AWS segment sales with Microsoft's recast Azure platform revenue. The businesses differ in scope."
+      how: ["Growth = reported USD revenue ÷ revenue a year earlier − 1. Quarters match by calendar end month.", "Azure uses the FY2027 definition only, including FY2025–26 recast in the September 2, 2026 8-K. Growth begins in calendar Q3 2025."]
   - id: backlog
     title: Backlog (remaining performance obligations)
     sub: "Contracted revenue not yet recognized at each quarter end: all of Alphabet (bars), Google Cloud's share (dots), and growth vs a year earlier (line, right)."
@@ -228,7 +274,7 @@ charts:
       - {series: kpi:rpo_cloud, name: Google Cloud, kind: dots, color: orange}
       - {series: kpi:rpo_total, transform: yoy, name: Growth, kind: line, color: teal, axis: y2}
     explain:
-      text: "Customers' signed commitments not yet used, almost all Google Cloud. Part of Lue's moat metric; it shows demand signed, not what the capacity behind it will earn."
+      text: "Signed commitments do not measure profitability. From Q1 2026 the backlog also includes contracts of a year or less, limiting growth comparisons."
       how: ["Remaining performance obligations, 10-Q / 10-K XBRL (the revenue note); Cloud's share is stated from Q1 2026.", "Growth = this quarter end ÷ the same quarter end a year earlier − 1 (the tab has no quarter-on-quarter change)."]
   - id: capex
     title: Capex vs depreciation
@@ -277,6 +323,6 @@ charts:
       - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
     explain:
       text: "The bars are marks on Alphabet's stakes in other companies, not money the business earns; in 2026 they swing net income by tens of billions a quarter. Owner net income takes them out (decision 106)."
-      how: ["Gain (loss) on equity securities, net, as filed (before tax).", "Owner net income = net income − the marks after tax at 21% (Lue's Nov 22 report), from 2018."]
+      how: ["Owner net income = total net income − 79% of the pre-tax equity gain or loss from 2018. The 21% tax rate is a modeling convention; releases give rounded after-tax effects.", "Owner EPS starts from diluted EPS attributable to common shareholders. Total net income is before preferred dividends."]
 
 glossary: {}

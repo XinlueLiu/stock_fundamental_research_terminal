@@ -789,9 +789,10 @@ Each entry: the decision, why, and what would change it.
     adjustment a quarter from XBRL `EquitySecuritiesFvNiGainLoss` (Q4 = 10-K year minus the
     Q3 10-Q nine months), from 2018Q1, when ASU 2016-01 moved unrealized marks into net
     income (before it the line was tens of millions). Interest, FX, debt-security gains and
-    fines stay in (the report treats fines as recurring legal cost). Alphabet states no
-    after-tax amount or non-GAAP rate, so `tax_rate` is the report's 21%. TTM to Q3 2026:
-    $10.85 (report $10.83, the sum of rounded quarters).
+    fines stay in (the report treats fines as recurring legal cost). Correction Dec 16:
+    `tax_rate` is a 21% modeling convention. Alphabet releases give rounded after-tax
+    effects. See the [Q3 2026 earnings audit](project/research-audit/GOOGL-earnings.md)
+    for the updated TTM clean EPS bridge.
 
 107. **GOOGL exit multiple: 20x** (Lue, Dec 11 2026). The decelerating-business cap reads
     Google Services, the segment with most of the profit (growth 16.0% -> 14.5% -> 10.6%),

@@ -1,6 +1,8 @@
 # Phase research progress
 
-Started 2026-12-15 on `v0.6`. The local `phase-research` skill reads the December 15
+Started 2026-12-15 on `v0.6`. As of 2026-12-16, MSFT terminal work is paused.
+GOOGL completed a private light refresh through Phase 3; forecasts remain frozen.
+The local `phase-research` skill reads the December 15
 framework. Raw reports stay local. This register tracks work on the terminal, **not**
 whether a company has passed an investment screen.
 
@@ -14,7 +16,8 @@ complete. A dash means pending; N/A means no terminal company.
 | Group and audit | Companies | Audit | Primary verification | Site | QA |
 |---|---|---|---|---|---|
 | [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | [FY27 Q1, TTM bridge and cloud comparison](research-audit/MSFT.md) | Six tabs; business review on Company and Framework | Pilot approved for further development |
-| [1 · Hyperscalers](research-audit/01-03.md) | AMZN, GOOGL, META | Read | — | — | — |
+| [1 · Hyperscalers](research-audit/01-03.md) | GOOGL | Read | [Business audit](research-audit/GOOGL.md); [Q3 2026 and TTM earnings](research-audit/GOOGL-earnings.md) | Six tabs; Search, cloud peers, cash and EPS bridges, scenario basis | Nine tabs in both themes, screenshots, console and privacy checked; 703 tests passed, Ruff clean |
+| [1 · Hyperscalers](research-audit/01-03.md) | AMZN, META | Read | — | — | — |
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, MLM, ROAD, WM | Read | — | — | — |

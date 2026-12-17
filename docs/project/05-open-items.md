@@ -198,32 +198,30 @@ Lue reopens them:
     "Revenue by Geography" turned out to be the North America / International segments.
   - Not done yet: tier (null), thesis and tripwires, the local verify run, site tour of the
     AMZN tabs.
-- **GOOGL** (added Dec 11, cloud, from Lue's Nov 22 Phases 1-4 report; nothing run yet):
-  - Run on Lue's Mac: `terminal add GOOGL` (keeps the files here), `run`, `onboard`, then fix
-    company.yaml until `terminal check GOOGL` has 0 fails; `terminal verify GOOGL` against
-    `crosscheck/qualtrim-2026-12-11.yaml` (10 series, 2016Q1-2026Q3). history_start is the
-    template's 2015: Alphabet's first filings (2015) carry Google Inc. as predecessor, so the
-    onboarding report may call for 2016.
-  - Exit multiple: 20x, Lue's choice (decision 107). The engine's trend tripwire reads
-    company-level data, so `dead_anchor_cap` would not bind on its own; the 20x is set on
-    each scenario.
-  - Consensus path 2031 EPS $25.57 is carried forward from the report's rule ($14.89, $18.20,
-    then +12%): confirm $18.20 is 2028.
-  - Entry $268.85 matches the Tiingo close in the Dec 12 nightly run.
-  - Nightly checks (Dec 12): the 7 fails are fixed (rounding, 2015 capex, EPS after preferred
-    dividends, decision 113). Recheck Q4 2026 EPS after the FY2026 10-K: no filed to-common
-    figure for a fourth quarter, so it rebuilds from net income.
-  - Tax on the equity marks: 21% is the report's assumption (decision 106).
-  - Operations charts: the ten Lue approved on Dec 11 are in kpis.yaml (member names read
-    from every 10-Q / 10-K since 2019, text patterns run on every 10-Q since 2021). Confirm
-    locally: `terminal survey GOOGL --match Segment`, `terminal textscan GOOGL 'Paid clicks
-    change'`, then `terminal run GOOGL` and look at the Operations tab (a chart with no data
-    is left off). The backlog chart shows growth vs a year earlier, not the quarter's
-    addition (the tab has no quarter-on-quarter change). The segment lines and Cloud margin /
-    backlog read from Qualtrim are still comments in the crosscheck file, to turn into
-    `filing_kpis.<id>` series for verify.
-  - Not done: thesis and tripwires (decision layer), the research's open items (whether the
-    $265.1B cash includes the SpaceX stake; the 2025 10-K notes).
+- **GOOGL** (from Lue's Nov 22 Phases 1-4 report):
+  - Data refresh 2026-12-16: latest filed quarter 2026Q3 (10-Q 0001652044-26-000084,
+    2026-10-29); check 661 pass / 0 fail / 38 flag; verify 9 pass / 6 flag / 0 fail.
+    Prices to 2026-12-16 ($266.00); DGS10 4.84% (2026-12-15). Audits:
+    [business](research-audit/GOOGL.md), [earnings](research-audit/GOOGL-earnings.md).
+  - Tax: 21% on equity-securities marks is the report's assumption [L] (decision 106);
+    the releases' own after-tax disclosures imply about 22% (TTM owner EPS $10.94 vs
+    $10.82; earnings audit).
+  - Q4 2026 comes from the FY2026 10-K (about Feb 2027; no filed fourth-quarter
+    to-common figure). `owner_eps_full` is blank for 2025Q4 (amortization not tagged), so
+    FY2025 and TTM are blank.
+  - Verification: 308 values match the first filing, 6 a later filing, 70 predate the
+    archive; Qualtrim 2026-12-11 flags buybacks 40/43 (2016Q4, 2025Q2, 2025Q4) and sga
+    42/43 (2017Q4); dividends 10/10.
+  - Insider data: Form 4 0001193125-26-025268 has a transactionDate 2027-01-25 (XML);
+    Porat Form 4 0001193125-26-499945 (filed 2026-12-16) carries transactions back to
+    2026-05-01; insider price flag: Arnold 2025-06-30.
+  - Forecast basis: 20x exit, Lue's choice (decision 107); confirm the consensus path's
+    $18.20 is 2028 ($14.89, $18.20, then +12% to 2031 $25.57). Entry $268.85 matches the
+    Dec 11 close.
+  - Cash + marketable includes restricted SpaceX per the 10-Q (resolved). Pending:
+    the Qualtrim segment lines and Cloud margin / backlog in the crosscheck file are
+    still comments, to turn into `filing_kpis.<id>` series for verify.
+  - Not done: thesis and tripwires (decision layer) and the research's 2025 10-K notes.
 - **AAPL** (added Dec 12, cloud, from Lue's Nov 1 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac: `terminal add AAPL` (keeps the files here), `run`, `onboard`, then fix
     company.yaml until `terminal check AAPL` has 0 fails; `terminal verify AAPL` against

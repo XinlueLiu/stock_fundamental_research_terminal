@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-16: GOOGL light refresh, audits and site evidence (`v0.6`)
+
+- Refreshed on Lue's Mac: `fetch --refresh`, `archive` (0 new; 82 filings), `build`,
+  `filings` (1,013 indexed; 11 new Form 4s filed 2026-12-16, no P/S), `prices --refresh`
+  ($266.00 on 2026-12-16), `treasury --refresh` (DGS10 4.84% on 2026-12-15).
+- `check GOOGL` 661 pass / 0 fail / 38 flag; `verify GOOGL` 9 pass / 6 flag / 0 fail.
+  Latest 10-Q 0001652044-26-000084 (2026-10-29, Q3 2026). Audits:
+  [GOOGL](research-audit/GOOGL.md), [earnings](research-audit/GOOGL-earnings.md).
+- Private light refresh through Phase 3. Added dated 2026Q3 evidence on six tabs,
+  including Search volume vs price and a calendar-aligned Cloud/AWS/recast Azure
+  growth chart. Clarified the 21% convention versus rounded release effects, the
+  missing Q4 2025 amortization and September TTM vs fiscal exit. Forecasts frozen.
+- Rebuilt all 29 companies; 703 tests passed, Ruff clean. Checked all nine GOOGL tabs in both themes,
+  screenshots, 2Y/All, stale and missing data, and a clean browser console.
+  The `--no-private` build excluded position and portfolio data. The frozen scenarios
+  retain their existing report source labels.
+- Open items in 05: tax basis, Q4, verification flags, future-dated Form 4 and forecast basis.
+
 ## 2026-12-15: MSFT cloud growth vs AWS and Google Cloud (`v0.6`, decision 237, uncommitted)
 
 - Asked: an Operations chart of Azure (recast only) vs AWS vs Google Cloud quarterly
