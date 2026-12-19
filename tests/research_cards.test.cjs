@@ -8,12 +8,21 @@ const vm = require("node:vm");
 const app = readFileSync(join(__dirname, "../src/terminal/site/static/app.js"), "utf8");
 
 function fakeDocument() {
+  const hosts = new Map();
   return {
     body: { replaceChildren() {} },
+    querySelector(selector) {
+      if (!hosts.has(selector)) hosts.set(selector, {
+        children: [], replaceChildren(...items) { this.children = items; },
+        prepend(item) { this.children.unshift(item); },
+      });
+      return hosts.get(selector);
+    },
     createElement(tag) {
       return {
         nodeType: 1, tag, className: "", attrs: {}, children: [], text: "",
         setAttribute(k, v) { this.attrs[k] = v; },
+        addEventListener() {},
         append(...items) {
           const kept = items.filter((item) => item !== null && item !== undefined && item !== false);
           for (const item of kept) this.children.push(item);
@@ -162,4 +171,114 @@ test("business review summary names the first filing fact; full review is in the
   assert.match(body, /Peer comparison: Peer scope text\./);
   assert.match(body, /Moat hypotheses: Moat text\./);
   assert.match(body, /Question two\?/);
+});
+
+// ---- opt-in compact research (GOOGL pilot) ------------------------------------------------
+function compact(tab, extra = {}, what = null) {
+  const document = fakeDocument();
+  return vm.runInNewContext(`${app}
+    D = { ticker: "GOOGL", research: review };
+    renderResearch(tab, review);
+    ({ tools: $("#research-tools").children, cards: $("#tab-" + tab).children,
+      panel: what && researchPanelNode(what, review, () => {}) });`, {
+    window: {}, document, tab, what,
+    review: reviewFor("2026-09-30", { presentation: "compact",
+      sources: { "Q3 2026 10-Q": "https://www.sec.gov/q3" }, ...extra }),
+  });
+}
+const labels = (tools) => Array.from(tools, (b) => String(b.text).trim());
+
+test("compact controls sit on their own tabs and leave the main view empty", () => {
+  for (const tab of ["overview", "financials", "operations", "scenarios", "framework", "company"])
+    assert.equal(compact(tab).cards.length, 0);
+  assert.deepEqual(labels(compact("financials").tools), ["EPS bridge", "Sources"]);
+  assert.deepEqual(labels(compact("operations").tools), ["Cash flow", "Sources"]);
+  assert.deepEqual(labels(compact("scenarios").tools), ["⚠ Forecast basis", "Sources"]);
+  assert.deepEqual(labels(compact("framework").tools), ["⚠ Forecast basis", "Sources"]);
+  assert.deepEqual(labels(compact("overview").tools), ["Sources"]);
+  assert.deepEqual(labels(compact("company").tools), ["Sources"]);
+  for (const tab of ["valuation", "technicals", "position"]) assert.deepEqual(labels(compact(tab).tools), []);
+});
+
+test("stale makes the forecast basis indicator say so", () => {
+  const [basis] = compact("scenarios", { stale: true }).tools;
+  assert.match(basis.text, /⚠ Forecast basis · stale/);
+  assert.equal(basis.attrs["aria-expanded"], "false");
+});
+
+test("EPS bridge panel is the numeric USD table; its note is behind Info", () => {
+  const { panel } = compact("financials", {
+    clean_label: "Clean EPS excluding equity marks",
+    quarterly: { eps_diluted: 2.25, owner_eps: 1.75, owner_eps_full: null },
+    ttm: { eps_diluted: 10.5, owner_eps: 8.2, owner_eps_full: 9.75 },
+  }, "eps");
+  assert.match(text(panel), /EPS bridge \(USD\)/);
+  assert.match(text(panel), /EPS \(USD\) Quarter TTM GAAP diluted 2\.250000 10\.500000/);
+  assert.match(text(panel), /Clean EPS excluding equity marks 1\.750000 8\.200000/);
+  assert.match(text(panel), /Full owner EPS — 9\.750000/);
+  const info = find(panel, (n) => n.tag === "details");
+  assert.ok(info && !info.attrs.open);
+  assert.match(text(info), /Info GAAP already expenses SBC\./);
+});
+
+test("Cash flow panel keeps the five quarter rows; definitions are behind Info", () => {
+  const { panel } = compact("operations", {
+    definitions: "Q3 cash flows equal nine months less six months.",
+    quarterly: { operating_cash_flow: 85e6, capex: 51e6, fcf: 34e6, sbc: 8e6, fcf_ex_sbc: 26e6 },
+  }, "cash");
+  const body = text(panel);
+  for (const row of ["Operating cash flow 85", "Cash PP&E additions 51", "Free cash flow 34",
+    "Stock-based compensation 8", "FCF less SBC 26"]) assert.match(body, new RegExp(row));
+  const info = find(panel, (n) => n.tag === "details");
+  assert.match(text(info), /Info Q3 cash flows equal nine months less six months\./);
+});
+
+test("Sources panel lists one SEC link per line with the review date", () => {
+  const { panel } = compact("overview", {
+    reviewed: "2026-12-16",
+    status: "Filings reviewed.",
+    question: "Can Search keep growing?",
+    sources: { "Q3 2026 10-Q": "https://www.sec.gov/q3", "FY2025 10-K": "https://www.sec.gov/10k" },
+  }, "sources");
+  const links = nodes(panel).filter((n) => n.tag === "a");
+  assert.deepEqual(links.map((a) => a.attrs.href), ["https://www.sec.gov/q3", "https://www.sec.gov/10k"]);
+  for (const a of links) {
+    assert.equal(a.attrs.target, "_blank");
+    assert.equal(a.attrs.rel, "noopener noreferrer");
+  }
+  assert.equal(nodes(panel).filter((n) => n.tag === "li").length, 2);
+  assert.match(text(panel), /Reviewed 2026-12-16/);
+  assert.doesNotMatch(text(panel), /Filings reviewed\.|Can Search keep growing\?/);
+});
+
+test("forecast basis panel shows the full basis, warning and stale notice", () => {
+  const { panel } = compact("framework", {
+    stale: true, scenario_warning: "Basis warning text.",
+    sources: { "Q3 release": "https://www.sec.gov/q3" },
+  }, "basis");
+  const body = text(panel);
+  assert.match(body, /Full owner EPS \(TTM ended 2026-09-30\): 9\.750000/);
+  assert.match(body, /Basis warning text\./);
+  assert.match(body, /Stale snapshot: a newer quarter is available\./);
+  assert.doesNotMatch(body, /SEC sources/);
+});
+
+test("stale reviews warn on every reviewed tab even without a forecast warning", () => {
+  for (const tab of ["overview", "financials", "operations", "scenarios", "framework", "company"]) {
+    const { tools, panel } = compact(tab, { stale: true, scenario_warning: null }, "stale");
+    assert.ok(labels(tools).includes("⚠ Stale snapshot"));
+    assert.match(text(panel), /Stale snapshot: a newer quarter is available/);
+  }
+});
+
+test("non-pilot companies keep the cards and get no compact controls", () => {
+  for (const research of [{ presentation: "cards" }, {}]) {
+    const out = vm.runInNewContext(`${app}
+      D = { ticker: "MSFT", research: review };
+      renderResearch("financials", review);
+      ({ card: $("#tab-financials").children[0], tools: $("#research-tools").children });`,
+    { window: {}, document: fakeDocument(), review: reviewFor("2026-09-30", research) });
+    assert.match(text(out.card), /Owner EPS bridge/);
+    assert.equal(out.tools.length, 0);
+  }
 });

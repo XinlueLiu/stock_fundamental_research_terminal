@@ -3,6 +3,26 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-18: Google data-first pilot (`v0.8`, decision 239)
+
+- GOOGL alone opts into `research.presentation: compact`. Replaced dated cards on six
+  tabs with Sources, EPS bridge (Financials), Cash flow (Operations), and applicable
+  stale and forecast warning buttons. Tables reuse the gated values and keep notes
+  under Info. Opening a panel preserves chart zoom. Wait for Lue's review before rollout.
+- Recorded the decision and updated 02-architecture. Corrected the current
+  `main` pointers in 03 and 04: `main` now includes README-only `23560ff` beyond `v0.7`
+  at `0f7efd5`; development remains `v0.8`, no release change.
+- Rebuilt the local site and a separate `--no-private` copy (29 null positions, no
+  private research path markers). Pytest 707 passed, Node 25 passed, Ruff clean.
+- Chrome, light and dark: all nine GOOGL tab counts match `data/googl-pilot/baseline.json`
+  (40 charts). Operations and Financials match all 25 chart titles, subtitles, ranges
+  and 71 trace signatures. Checked eight SEC links, warnings, keyboard and Info,
+  adjustments, tab and company switches, and all six MSFT/ASML cards. At 375px,
+  tested touch on EPS, cash and forecast basis; scoped wide scenario tables to
+  scroll within their cards. Checked zoom at both ends, Reset, expand, double-click,
+  re-render and fixed RSI bounds. No JS errors or warnings; existing favicon 404.
+  Screenshots in ignored `data/googl-pilot/after-{operations,financials,cash}.png`.
+
 ## 2026-12-18: Root README landing page (`v0.8`)
 
 - Asked: replace the stale root README manual with a concise GitHub landing page for

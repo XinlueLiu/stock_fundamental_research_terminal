@@ -2189,3 +2189,8 @@ Each entry: the decision, why, and what would change it.
     and basis warnings visible. Keep Reset accessible in chart cards and expanded dialogs
     (decision 82). Revisit the layout if narrow screens are hard to use or charts become
     harder to read.
+
+239. **Charts first on Google (GOOGL)** (Lue, 2026-12-18). Repeated commentary makes
+    the dashboard harder to scan. Replace the dated research cards with on-demand cash
+    and EPS tables and SEC sources. Keep stale-data and forecast-basis indicators visible.
+    Preserve the underlying figures. Wait for Lue's review before changing other companies.

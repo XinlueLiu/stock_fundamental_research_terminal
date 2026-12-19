@@ -55,6 +55,7 @@ def _value(facts, concept, start, end, dims=()):
 def test_research_is_pinned_to_2026q3_with_sec_sources():
     evidence = kpis.load_config(DIR).research
     assert evidence is not None
+    assert evidence.presentation == "compact"
     assert evidence.quarter == "2026Q3"
     assert evidence.reviewed.isoformat() == "2026-12-16"
     assert "21%" in evidence.clean_label
@@ -268,6 +269,7 @@ def test_research_export_pins_2026q3_and_leaves_missing_ttm_blank():
         },
     }
     got = _research(evidence, series)["research"]
+    assert got["presentation"] == "compact"
     assert got["end"] == "2026-09-30" and got["stale"] is True
     assert got["quarterly"]["fcf"] == -9_065e6
     assert got["quarterly"]["owner_eps"] == 2.673409

@@ -60,6 +60,11 @@ information. Keep the snapshot period visible and resolve each number against th
 period in the gated series, never the latest value. Show a legacy-basis warning and keep
 forecasts frozen pending full-path review. No decision layer.
 
+**Google data-first pilot (decision 239).** Only GOOGL sets `research.presentation:
+compact` in `kpis.yaml`. Financials offers the EPS bridge and Operations offers cash
+flow. Sources opens the dated SEC links. Stale snapshots and forecast basis warnings
+stay visible as buttons. Other companies keep their cards pending Lue's review.
+
 ### Source modules (`src/terminal/`)
 
 | Module | Role |

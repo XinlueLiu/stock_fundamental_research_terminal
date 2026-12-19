@@ -212,8 +212,8 @@ Use the `phase-research` skill for a full run or light refresh. Check
 ## Git workflow (local first)
 
 Code branches, plus `publisher` (built site only, pushed nightly by `terminal publish`;
-see Publishing): `main` (latest release, matches `v0.7` at `0f7efd5`), `v0.1` to `v0.7`
-(kept releases), `v0.8` (development). See 03 "Branches".
+see Publishing): `main` (latest release: `v0.7` at `0f7efd5` plus README-only `23560ff`),
+`v0.1` to `v0.7` (kept releases), `v0.8` (development). See 03 "Branches".
 
 ```powershell
 git checkout v0.8                       # the development branch

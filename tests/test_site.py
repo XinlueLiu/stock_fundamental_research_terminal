@@ -123,6 +123,19 @@ def test_business_review_is_optional_and_strict(evidence):
             kpis.ResearchEvidence.model_validate({**data, "business": business | invalid})
 
 
+def test_research_presentation_defaults_to_cards_and_only_googl_opts_in(evidence):
+    assert evidence.presentation == "cards"
+    assert _research(evidence, {})["research"]["presentation"] == "cards"
+    with pytest.raises(ValidationError):
+        kpis.ResearchEvidence.model_validate({**evidence.model_dump(), "presentation": "tiles"})
+    compact = []
+    for path in sorted((Path(__file__).resolve().parents[1] / "companies").glob("*/kpis.yaml")):
+        cfg = kpis.load_config(path.parent)
+        if cfg and cfg.research and cfg.research.presentation == "compact":
+            compact.append(path.parent.name)
+    assert compact == ["GOOGL"]
+
+
 def test_no_research_export_without_evidence():
     cfg = kpis.KpiConfig()
     assert "research" not in _research(cfg.research, {})

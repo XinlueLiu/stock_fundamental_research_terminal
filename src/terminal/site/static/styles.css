@@ -117,6 +117,39 @@ select option { background: var(--panel); color: var(--ink); }
 #view { flex: 0 0 auto; margin-bottom: 6px; }
 /* Layout density: Comfortable (2 columns) / Compact (3 columns), set in the header. */
 #density { flex: 0 0 auto; }
+/* Opt-in compact research controls (kpis.yaml research.presentation: compact): small
+   buttons in the tab bar, no permanent card or gap. The panel opens under them on demand. */
+.tabs:has(#research-tools:not(:empty)) { flex-wrap: wrap; row-gap: 4px; }
+.tabs:has(#research-tools:not(:empty)) .tablist { overflow-x: auto; flex: 1 1 auto; min-width: 0; }
+/* Wide scenario tables must scroll locally so the warning stays in the phone viewport. */
+.tabs:has(#research-tools:not(:empty)) ~ main #tab-scenarios .card:has(> table) { overflow-x: auto; }
+#research-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+#research-tools:empty { display: none; }
+.rbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px;
+  font-size: 12px; color: var(--soft); cursor: pointer; white-space: nowrap; }
+.rbtn:hover { color: var(--ink); border-color: var(--line-hover); }
+.rbtn[aria-expanded="true"] { background: var(--chip); color: var(--ink); }
+.rbtn.warn { color: color-mix(in srgb, var(--orange) 65%, var(--ink)); border-color: var(--orange); }
+.research-panel { max-width: 680px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+.research-panel .rp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.research-panel h3 { margin: 0; }
+.rp-close { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 8px; }
+.rp-close:hover { color: var(--ink); }
+.research-panel .details { margin-top: 6px; }
+.research-panel .details > summary { padding: 4px 0; }
+/* SEC links one per line, so a long filing name never runs into the next link. */
+.rsrc-list { list-style: none; margin: 0; padding: 0; }
+.rsrc-list li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.rsrc-list li:last-child { border-bottom: 0; }
+.rsrc-list a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+.rsrc-list a:hover { text-decoration: underline; }
+/* On a phone the tabs keep their own scroll row and the controls move under it, so the
+   EPS bridge / Cash flow / Sources buttons stay reachable instead of scrolling away. */
+@media (max-width: 760px) {
+  .tabs:has(#research-tools:not(:empty)) .tablist { flex-basis: 100%; }
+  .rbtn, .rp-close { min-height: 40px; }
+}
 
 main { padding: 18px 32px 48px; max-width: 1500px; margin: 0 auto; }
 footer { color: var(--muted); font-size: 11.5px; padding: 0 32px 24px; max-width: 1500px; margin: 0 auto; }

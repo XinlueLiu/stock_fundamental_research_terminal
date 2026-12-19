@@ -3,6 +3,7 @@
 #
 # Keep the review dated (decision 236); the peer chart follows calendar quarters (237).
 research:
+  presentation: compact
   quarter: 2026Q3
   reviewed: 2026-12-16
   status: Filings reviewed. Scenarios unchanged.

@@ -8,14 +8,14 @@ Repo: `github.com/XinlueLiu/stock_fundamental_research_terminal` (private).
 
 | Branch | Role | State |
 |---|---|---|
-| `main` | latest release; source for the nightly build (decision 67) | matches `v0.7` at `0f7efd5` |
+| `main` | latest release; source for the nightly build (decision 67) | `v0.7` at `0f7efd5` plus README-only `23560ff` |
 | `v0.1` | release 0.1, kept | everything through the framework gaps (`d1eb3c0`) |
 | `v0.2` | release 0.2, kept | = `main`: site work, log axis, hosted copy (`a7dbf46`) |
 | `v0.3` | release 0.3, kept | = `main` plus one docs commit (`79055bc`) |
 | `v0.4` | release 0.4, kept | = `main` plus one docs commit: MSFT, SNPS, CDNS and the framework for adding companies |
 | `v0.5` | release 0.5, kept | = `main` plus one docs commit |
 | `v0.6` | release 0.6, kept | branched from `v0.5` on 2026-12-08; `db11470` |
-| `v0.7` | release 0.7, kept | = `main` at `0f7efd5` |
+| `v0.7` | release 0.7, kept | `0f7efd5` |
 | `v0.8` | development: **all new work goes here** | branched from `main` at `0f7efd5` |
 | `publisher` | built site only (orphan, one commit), served by Cloudflare Pages | force-pushed nightly by `terminal publish` (decision 66); never merge or branch from it |
 

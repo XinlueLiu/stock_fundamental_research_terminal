@@ -956,20 +956,26 @@ const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 
 // A dated review is independent of the interactive chart view and what-if inputs.
 // Core cash and EPS series are already USD. D.currency describes the original filing.
-function researchCash(r) {
+const RESEARCH_EPS_NOTE = "GAAP already expenses SBC. Full owner EPS adds back after-tax amortization without deducting SBC again.";
+function researchCashTable(r) {
   const rows = [["Operating cash flow", "operating_cash_flow"], ["Cash PP&E additions", "capex"],
     ["Free cash flow", "fcf"], ["Stock-based compensation", "sbc"], ["FCF less SBC", "fcf_ex_sbc"]];
-  return [table(["Quarter", "USD millions"], rows.map(([label, key]) => {
+  return table(["Quarter", "USD millions"], rows.map(([label, key]) => {
     const v = r.quarterly[key];
     return [label, isNum(v) ? fmtN(v / 1e6, 0) : "—"];
-  }), [1]), h("p", { class: "note" }, r.definitions)];
+  }), [1]);
 }
-function researchEps(r) {
+function researchCash(r) {
+  return [researchCashTable(r), h("p", { class: "note" }, r.definitions)];
+}
+function researchEpsTable(r) {
   const rows = [["GAAP diluted", "eps_diluted"], [r.clean_label, "owner_eps"],
     ["+ After-tax acquired-intangible amortization", "amortization_after_tax_per_share"], ["Full owner EPS", "owner_eps_full"]];
-  return [h("div", { class: "scroll" }, table(["EPS (USD)", "Quarter", "TTM"],
-    rows.map(([label, k]) => [label, fmtN(r.quarterly[k], 6), fmtN(r.ttm[k], 6)]), [1, 2])),
-    h("p", { class: "note" }, "GAAP already expenses SBC. Full owner EPS adds back after-tax amortization without deducting SBC again.")];
+  return h("div", { class: "scroll" }, table(["EPS (USD)", "Quarter", "TTM"],
+    rows.map(([label, k]) => [label, fmtN(r.quarterly[k], 6), fmtN(r.ttm[k], 6)]), [1, 2]));
+}
+function researchEps(r) {
+  return [researchEpsTable(r), h("p", { class: "note" }, RESEARCH_EPS_NOTE)];
 }
 function businessReview(b) {
   return h("div", {},
@@ -1049,6 +1055,73 @@ function researchSources(r) {
   if (!entries.length) return null;
   return h("div", { class: "note rsrc" }, "SEC sources: ", entries.map(([label, href]) =>
     h("a", { href, target: "_blank", rel: "noopener noreferrer" }, label)));
+}
+
+// Update just the disclosure so opening it preserves chart zoom and keyboard focus.
+const COMPACT_TABS = ["overview", "financials", "operations", "scenarios", "framework", "company"];
+function toggleResearch(button, what, r) {
+  const host = $("#research-panel"), active = $('#research-tools [aria-expanded="true"]');
+  active?.setAttribute("aria-expanded", "false");
+  host.replaceChildren();
+  if (active === button) {
+    button.focus();
+  } else {
+    button.setAttribute("aria-expanded", "true");
+    const panel = researchPanelNode(what, r, () => button.click());
+    host.append(panel);
+    panel.focus({ preventScroll: true });
+  }
+}
+const RESEARCH_TITLE = { eps: "EPS bridge (USD)", cash: "Quarterly cash investment", sources: "SEC sources",
+  basis: "Forecast basis", stale: "Stale snapshot" };
+function researchTools(tab, r) {
+  if (!COMPACT_TABS.includes(tab)) return [];
+  const out = [];
+  const add = (what, label, warn = false) => out.push(h("button", {
+    class: `rbtn${warn ? " warn" : ""}`, type: "button", "aria-expanded": "false",
+    "aria-controls": "research-panel", onclick: (e) => toggleResearch(e.currentTarget, what, r),
+  }, label));
+  if (tab === "financials") add("eps", "EPS bridge");
+  if (tab === "operations") add("cash", "Cash flow");
+  if (["scenarios", "framework"].includes(tab) && r.scenario_warning)
+    add("basis", `⚠ Forecast basis${r.stale ? " · stale" : ""}`, true);
+  else if (r.stale) add("stale", "⚠ Stale snapshot", true);
+  if (Object.keys(r.sources || {}).length) add("sources", "Sources");
+  return out;
+}
+const infoNote = (text) => h("details", { class: "details" },
+  h("summary", {}, "Info"), h("p", { class: "note" }, text));
+function researchPanelBody(what, r) {
+  if (what === "eps") return [researchEpsTable(r), infoNote(RESEARCH_EPS_NOTE)];
+  if (what === "cash") return [researchCashTable(r), infoNote(r.definitions)];
+  if (what === "sources") return [
+    h("ul", { class: "rsrc-list" }, Object.entries(r.sources || {}).map(([label, href]) =>
+      h("li", {}, h("a", { href, target: "_blank", rel: "noopener noreferrer" }, label)))),
+    h("p", { class: "note" }, researchPeriod(r))];
+  if (what === "stale") return [h("p", {}, ...researchSub(r))];
+  if (what === "basis") return [h("p", {}, h("strong", {}, researchBasis(r))),
+    r.scenario_warning ? h("p", {}, r.scenario_warning) : null,
+    r.stale ? h("p", { class: "warn" }, "Stale snapshot: a newer quarter is available.") : null];
+  return [];
+}
+function researchPanelNode(what, r, close) {
+  return h("section", { class: "research-panel", tabindex: "-1", "aria-label": RESEARCH_TITLE[what],
+    onkeydown: (e) => { if (e.key === "Escape") close(); } },
+    h("div", { class: "rp-head" }, h("h3", {}, RESEARCH_TITLE[what]),
+      h("button", { class: "rp-close", type: "button", "aria-label": "Close",
+        onclick: close }, "✕")),
+    ["cash", "eps"].includes(what) ? h("span", { class: "note" }, researchPeriod(r)) : null,
+    ...researchPanelBody(what, r));
+}
+// Replace both hosts on render so a disclosure cannot follow a tab or company switch.
+function renderResearch(tab, r) {
+  const compact = r?.presentation === "compact";
+  $("#research-panel").replaceChildren();
+  $("#research-tools").replaceChildren(...(compact ? researchTools(tab, r) : []));
+  if (r && !compact) {
+    const review = researchCard(r, tab);
+    if (review) $(`#tab-${tab}`).prepend(review);
+  }
 }
 
 // Does the business pass the rules? A scorecard row, then one card per rule set. Numbers and
@@ -1672,8 +1745,7 @@ async function render() {
   if (!TABS[state.tab]) state.tab = "overview"; // e.g. an old link to a removed tab
   renderControls(); renderHeader();
   ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
-  const review = D.research && researchCard(D.research, state.tab);
-  if (review) $(`#tab-${state.tab}`).prepend(review);
+  renderResearch(state.tab, D.research);
   $("#footer").textContent = "Filings: SEC XBRL. Treasury: FRED DGS10."
     + (D.price_source ? ` Prices: ${D.price_source.split(" (")[0]}` : " Prices: none");
 }
