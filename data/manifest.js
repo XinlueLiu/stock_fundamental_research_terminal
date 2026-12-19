@@ -1,0 +1,1 @@
+window.TERMINAL_MANIFEST = {"tickers":["AAPL","AMZN","ASML","AVGO","AXON","BAM","BN","BRK-B","CDNS","CEG","CNSWF","GFL","GOOGL","INTC","ISRG","MA","META","MLM","MSFT","NFLX","QCOM","ROAD","SAFRY","SNPS","SPGI","TCEHY","TSM","V","WM"],"generated":"2026-12-19T10:43:22+00:00","prices":true,"private":false};
