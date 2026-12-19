@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-18: Root README landing page (`v0.8`)
+
+- Asked: replace the stale root README manual with a concise GitHub landing page for
+  Zentrinsic (link, dark then light ASML Financials Compact screenshots, features, uv
+  quickstart, privacy/Tiingo cautions, docs/test pointers); docs only.
+- Done: rewrote `README.md` with the [Open Zentrinsic](https://zentrinsic.pages.dev/)
+  link, two clickable screenshots copied from ignored `data/asml-views/` to
+  `docs/images/` (1500x1000), features and quickstart; updated the root README pointer in
+  `docs/project/README.md`. No code or site changes.
+- State: `main` now matches `v0.7` at `0f7efd5` (pushed); local development branch is
+  `v0.8`. Deployment of `0f7efd5` is unconfirmed.
+- Verified: README links/images resolve; `uv run pytest -q` 706 passed; `uv run ruff check .`
+  clean.
+
 ## 2026-12-18: Chart-first hybrid layout (`v0.7`)
 
 - Recorded Lue's choice of the hybrid layout in decision 238 and 02-architecture.

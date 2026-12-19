@@ -24,7 +24,8 @@ Deeper reference, kept alongside the code (read when you touch that area):
 - `docs/DATA_NOTES.md`: every data quirk found (SEC tags, splits, XBRL concepts, Qualtrim
   definitions).
 - `docs/CHECKS.md`: every check, its tolerance and what a fail or flag means.
-- `README.md` (repo root): commands and the dashboard tour.
+- `README.md` (repo root): landing page, screenshots and quick start; see
+  [04-operations.md](04-operations.md) for every command.
 - Lue's investment framework: `investment_framework.md` at the repo root (committed;
   the repo is private, and the site never includes it). It is the method the
   terminal implements; Part 6 (phased research) and Part 7 (companion workflows) are the
@@ -37,7 +38,7 @@ Deeper reference, kept alongside the code (read when you touch that area):
 
 1. Read 01 to 05 here, and 07 before writing code (every model, every tool; AGENTS.md
    rule 5). Check `05-open-items.md` for what Lue is waiting on and what is next.
-2. Work in Lue's local repo on the development branch (`v0.7` now; see 03, "Branches");
+2. Work in Lue's local repo on the development branch (`v0.8` now; see 03, "Branches");
    do not move `main` or the release branch unless Lue asks (see 01, "Working rules").
 3. Before you end any piece of work: update this folder (at least `06-worklog.md`, plus
    whichever of 03 and 05 changed), run the tests, and commit locally.
