@@ -27,6 +27,10 @@ const FIN = [
 const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y" };
 const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "10Y"; not saved
 let D = null; // current company data
+// Layout density: Compact is 3 chart columns on wide screens (the default), Comfortable
+// is 2. Kept in localStorage, not in the URL; narrow screens fall back in styles.css.
+const DENSITIES = { comfortable: "Comfortable (2)", compact: "Compact (3)" };
+let density = "compact";
 
 // ---- utilities -------------------------------------------------------------------
 const $ = (s) => document.querySelector(s);
@@ -654,8 +658,31 @@ function seg(el, options, key, labelText) {
       onclick: () => { state[key] = val; save(); refresh(); },
     }, text)));
 }
+const normalizeDensity = (d) => (d === "comfortable" ? "comfortable" : "compact");
+const densityColumns = (d) => (normalizeDensity(d) === "comfortable" ? 2 : 3);
+// Apply one density choice and (unless restoring) remember it for the next visit.
+function applyDensity(d, persist = true) {
+  density = normalizeDensity(d);
+  document.documentElement.dataset.density = density;
+  if (persist) try { localStorage.setItem("terminal.density", density); } catch (e) { /* private mode */ }
+}
+function restoreDensity() {
+  let saved = null;
+  try { saved = localStorage.getItem("terminal.density"); } catch (e) { /* private mode */ }
+  applyDensity(saved, false);
+}
+function renderDensity() {
+  const el = $("#density");
+  if (!el) return;
+  el.replaceChildren(...Object.entries(DENSITIES).map(([val, text]) => h("button", {
+    type: "button", "aria-pressed": density === val ? "true" : "false",
+    title: `${text}: ${densityColumns(val)} chart columns on wide screens`,
+    onclick: () => { applyDensity(val); refresh(); },
+  }, text)));
+}
 function renderControls() {
   seg($("#view"), D.cadence === "H" ? { ...VIEWS, quarterly: "Half-yearly" } : VIEWS, "v");
+  renderDensity();
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
     role: "tab", "aria-selected": state.tab === k ? "true" : "false", onclick: () => { state.tab = k; save(); refresh(); },
   }, t)));
@@ -952,36 +979,76 @@ function businessReview(b) {
     h("strong", {}, "What would challenge the case?"),
     h("ul", { style: "margin:4px 0;padding-left:20px" }, b.questions.map(q => h("li", {}, q))));
 }
-function researchHeader(r, title, warning) {
-  return h("section", { class: "card", style: "margin-bottom:12px" },
-    h("h3", { class: warning ? "warn" : "" }, title),
-    h("div", { class: "sub" }, `FY${r.quarter.slice(2, 4)} Q${r.quarter.at(-1)}${r.end ? ` ended ${r.end}` : ""} · Reviewed ${r.reviewed}`,
-      r.stale && h("strong", { class: "warn" }, " · Stale snapshot: a newer quarter is available.")));
-}
 function researchBasis(r) {
   // A scenario's fiscal label alone does not establish the end date of its earnings.
   const end = r.end ? ` ended ${r.end}` : "";
   const base = D.scenarios?.base_year;
   return `Full owner EPS (TTM${end}): ${fmtN(r.ttm.owner_eps_full, 6)} · Frozen ${base ? `FY${base} ` : ""}base EPS: ${fmtN(D.scenarios?.eps0)}`;
 }
+const researchPeriod = (r) => `FY${r.quarter.slice(2, 4)} Q${r.quarter.at(-1)}${r.end ? ` ended ${r.end}` : ""} · Reviewed ${r.reviewed}`;
+const researchSub = (r) => [researchPeriod(r),
+  r.stale && h("strong", { class: "warn" }, " · Stale snapshot: a newer quarter is available.")];
+const firstSentence = (s) => {
+  const t = String(s || "").trim(), i = t.indexOf(". ");
+  return i > 0 ? t.slice(0, i + 1) : t;
+};
+const researchFact = (label, value, title) => h("div", { class: "rfact", title },
+  h("span", { class: "rk" }, label), h("span", { class: "rv" }, value));
+// The summary keeps the card's point (a handful of read-from-data facts, the warning or the
+// stale notice) visible; every table, note and SEC link stays in the details disclosure.
+function researchFacts(r, tab, warning, business) {
+  if (warning) return [researchFact("Scenario basis", researchBasis(r))];
+  if (tab === "overview") return r.status ? [researchFact("Status", r.status)] : [];
+  if (tab === "operations") {
+    const m = (k) => (isNum(r.quarterly?.[k]) ? `USD ${fmtN(r.quarterly[k] / 1e6, 0)}M` : "—");
+    return [researchFact("Free cash flow", m("fcf")), researchFact("FCF less SBC", m("fcf_ex_sbc"))];
+  }
+  if (tab === "financials") {
+    const eps = (k) => `Quarter ${fmtN(r.quarterly?.[k], 6)} · TTM ${fmtN(r.ttm?.[k], 6)}`;
+    return [researchFact("GAAP diluted", eps("eps_diluted")),
+      researchFact("Clean EPS", eps("owner_eps"), r.clean_label),
+      researchFact("Full owner EPS", eps("owner_eps_full"), "Includes after-tax acquired-intangible amortization where tagged")];
+  }
+  if (business) {
+    return [researchFact("Filing facts", firstSentence(business.drivers)),
+      ...(Array.isArray(business.questions) ? [researchFact("Open questions", String(business.questions.length))] : [])];
+  }
+  return [];
+}
+function researchBody(r, tab, warning, business) {
+  const body = h("div", { class: "rbody" });
+  if (warning) body.append(h("strong", {}, researchBasis(r)), h("div", {}, warning));
+  else if (tab === "overview") body.append(h("strong", {}, r.status), " ", r.question);
+  else if (tab === "operations") body.append(...researchCash(r));
+  else if (tab === "financials") body.append(...researchEps(r));
+  if (business && warning) body.append(h("h3", {}, "Business review"));
+  if (business) body.append(businessReview(business));
+  const sources = researchSources(r);
+  if (sources) body.append(sources);
+  return body;
+}
 function researchCard(r, tab) {
   const warning = ["scenarios", "framework"].includes(tab) && r.scenario_warning;
   const business = ["company", "framework"].includes(tab) && r.business;
-  const title = { overview: "Research status", operations: "Cash investment", financials: "Owner EPS bridge" }[tab];
+  const title = { overview: "Research status", operations: "Quarterly cash investment", financials: "Owner EPS bridge (USD)" }[tab];
   if (!title && !warning && !business) return null;
-  const card = researchHeader(r, warning ? "Scenario basis pending restatement" : title || "Business review", warning);
-  if (warning) card.append(h("strong", {}, researchBasis(r)), h("div", {}, warning));
-  else if (tab === "overview") card.append(h("strong", {}, r.status), " ", r.question);
-  else if (tab === "operations") card.append(...researchCash(r));
-  else if (tab === "financials") card.append(...researchEps(r));
-  if (business && warning) card.append(h("h3", {}, "Business review"));
-  if (business) card.append(businessReview(business));
-  if (business || tab === "operations" || tab === "financials") card.append(researchSources(r));
-  return card;
+  const heading = warning ? "Scenario basis pending restatement" : title || "Business review";
+  const facts = researchFacts(r, tab, warning, business);
+  const hasSources = Object.keys(r.sources || {}).length > 0;
+  const summary = h("summary", {},
+    h("div", { class: "rtitle" },
+      h("h3", { class: warning ? "warn" : null }, heading),
+      h("span", { class: "rsub" }, ...researchSub(r))),
+    facts.length ? h("div", { class: "rfacts" }, ...facts) : null,
+    h("span", { class: "rtoggle" }, hasSources ? "Details & SEC sources" : "Details"));
+  return h("section", { class: "card research", "aria-label": "Dated research" },
+    h("details", { class: "rdetails" }, summary, researchBody(r, tab, warning, business)));
 }
 function researchSources(r) {
-  return h("div", { class: "note" }, "SEC sources: ", Object.entries(r.sources).map(([label, href]) =>
-    h("a", { href, target: "_blank", rel: "noopener noreferrer", style: "color:var(--accent);margin-right:12px;white-space:nowrap" }, label)));
+  const entries = Object.entries(r.sources || {});
+  if (!entries.length) return null;
+  return h("div", { class: "note rsrc" }, "SEC sources: ", entries.map(([label, href]) =>
+    h("a", { href, target: "_blank", rel: "noopener noreferrer" }, label)));
 }
 
 // Does the business pass the rules? A scorecard row, then one card per rule set. Numbers and
@@ -1184,8 +1251,14 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   const box = h("details", { class: "details", style: "margin-top:16px", open: true },
     h("summary", {}, "Details: return breakdown, valuation gate, price lines, exit-multiple grids, stress cases"), grid);
-  // Charts drawn while closed have no width; resize them when the section opens.
-  box.addEventListener("toggle", () => { if (box.open) box.querySelectorAll(".js-plotly-plot").forEach((p) => Plotly.Plots.resize(p)); });
+  // Charts drawn while closed have no width; resize them when the section opens. A
+  // toggle can fire while the tab is hidden, so only resize displayed charts.
+  box.addEventListener("toggle", () => {
+    if (!box.open) return;
+    box.querySelectorAll(".js-plotly-plot").forEach((p) => {
+      if (p.offsetParent !== null) Plotly.Plots.resize(p).catch((e) => console.error("Chart resize failed", e));
+    });
+  });
   if (TD) {
     grid.append(h("div", { class: "card" }, h("h3", {}, "Return breakdown"),
       table(["Case", "EPS growth / yr", "P/E today → exit", "P/E effect / yr", "Dividend", "Total / yr"], TD.scenarios.map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
@@ -1608,6 +1681,7 @@ function boot() {
   const M = window.TERMINAL_MANIFEST;
   if (!M || !M.tickers.length) { document.body.replaceChildren(h("div", { class: "empty", style: "margin:40px" }, "No exported data. Run: uv run terminal site")); return; }
   restore();
+  restoreDensity();
   if (!M.tickers.includes(state.t)) state.t = M.tickers[0];
   if (!TABS[state.tab]) state.tab = "overview";
   if (!TECH_RANGES.includes(state.tr)) state.tr = "1Y";

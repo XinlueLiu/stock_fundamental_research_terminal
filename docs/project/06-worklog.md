@@ -3,6 +3,27 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-18: Chart-first hybrid layout (`v0.7`)
+
+- Recorded Lue's choice of the hybrid layout in decision 238 and 02-architecture.
+- Implemented in the static site: minimal light theme, ink/teal dark theme without a
+  sidebar, Compact (3 columns) by default with a persisted Comfortable (2) / Compact (3)
+  toggle, and automatic 2- then 1-column fallbacks on narrow screens. Dark chart series
+  keep accent, teal, green and violet distinct; Reset stays visible and dims until zoomed.
+- Dated research cards now show a concise summary row with key figures and any warning
+  or stale notice; headings state units/period ("Owner EPS bridge (USD)", "Quarterly
+  cash investment"), and all tables, notes and SEC links stay in the native details
+  disclosure with a 12px gap before the next card. Guarded the scenario-details resize
+  handler so a hidden-tab toggle cannot reject. Dark dropdown options set explicit
+  panel/ink colours.
+- Verified: rebuilt site; pytest 706 passed; ruff clean; Node 17 passed; headless Chrome
+  57 checks passed across ASML, GOOGL, MSFT and AAPL in both themes and all nine tabs,
+  wide (1500×1000) and narrow (390×844), density persistence, disclosures, adjustment,
+  view and zoom/expand/reset edge cases. Console had no errors apart from the existing
+  `/favicon.ico` 404. Final screenshots: ignored
+  `data/asml-views/final-light-compact.png`, `final-dark-compact.png`,
+  `final-light-comfortable.png`.
+
 ## 2026-12-17: ASML research cards and shared renderer QA (`v0.7`)
 
 - The shared cash and EPS headers now identify translated core values as USD.

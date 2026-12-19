@@ -2180,3 +2180,12 @@ Each entry: the decision, why, and what would change it.
     quarter ending in the same calendar month. Peer quarters with no such quarter are
     left out. No site code changed; the x axis stays the host's fiscal labels, which the
     chart subtitle explains. The chart is growth only, never a share of a market.
+
+238. **Chart-first hybrid layout** (Lue, 2026-12-18). Show more charts at once while
+    keeping every chart and its supporting evidence. Use horizontal navigation, a minimal
+    light theme and an ink and teal dark theme. Remember the density choice locally:
+    Compact (default) allows up to three columns, Comfortable up to two. Use fewer columns
+    as the screen narrows. Let readers collapse dated research while keeping stale-data
+    and basis warnings visible. Keep Reset accessible in chart cards and expanded dialogs
+    (decision 82). Revisit the layout if narrow screens are hard to use or charts become
+    harder to read.

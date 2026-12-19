@@ -124,6 +124,12 @@ Key columns:
 
 ## The site (`terminal site` → `data/site/`)
 
+**Layout for v0.7 (decision 238).** Keep horizontal navigation and all charts. Remember
+the density locally (`terminal.density`): Compact (default, up to three columns) or
+Comfortable (up to two), with fewer columns on narrower screens. Collapsing dated
+research leaves stale-data and basis warnings visible in its summary; the full content
+stays in the disclosure.
+
 Static files, opened from disk or any static host. URL hash keeps company, tab, view and
 the excluded items (`x=`); chart ranges are per session. The view toggle
 (Quarterly/TTM/Annual) sits at the right of the tab row. Each chart card owns a compact
