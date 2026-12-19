@@ -123,17 +123,18 @@ def test_business_review_is_optional_and_strict(evidence):
             kpis.ResearchEvidence.model_validate({**data, "business": business | invalid})
 
 
-def test_research_presentation_defaults_to_cards_and_only_googl_opts_in(evidence):
-    assert evidence.presentation == "cards"
-    assert _research(evidence, {})["research"]["presentation"] == "cards"
+def test_research_presentation_defaults_to_compact_and_no_company_opts_out(evidence):
+    # Decision 240: compact for every company; `cards` stays valid but unused.
+    assert evidence.presentation == "compact"
+    assert _research(evidence, {})["research"]["presentation"] == "compact"
+    cards = {**evidence.model_dump(), "presentation": "cards"}
+    assert kpis.ResearchEvidence.model_validate(cards).presentation == "cards"
     with pytest.raises(ValidationError):
         kpis.ResearchEvidence.model_validate({**evidence.model_dump(), "presentation": "tiles"})
-    compact = []
     for path in sorted((Path(__file__).resolve().parents[1] / "companies").glob("*/kpis.yaml")):
         cfg = kpis.load_config(path.parent)
-        if cfg and cfg.research and cfg.research.presentation == "compact":
-            compact.append(path.parent.name)
-    assert compact == ["GOOGL"]
+        if cfg and cfg.research:
+            assert cfg.research.presentation == "compact", path.parent.name
 
 
 def test_no_research_export_without_evidence():

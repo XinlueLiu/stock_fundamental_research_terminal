@@ -2196,3 +2196,10 @@ Each entry: the decision, why, and what would change it.
     On Operations, keep explanations in chart-title definitions instead of repeating
     them beneath each title. Preserve the underlying figures. Wait for Lue's review
     before changing other companies.
+
+240. **Charts first by default** (Lue, 2026-12-18). Extend the Google pilot (239)
+    to all companies, including future additions. On Operations, put caption details
+    in the title definition; keep the caption visible if there is no definition.
+    This applies even without dated research. Where research exists, default to
+    on-demand tables and sources with visible warnings. Keep the explicit `cards`
+    option for research. Neither choice depends on the grid density setting.

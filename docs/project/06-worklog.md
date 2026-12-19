@@ -3,6 +3,25 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-18: Charts first for every company (`v0.8`, decision 240)
+
+- Lue approved the Google layout for all companies, including future ones. Operations
+  captions now open in the title box (caption, then definition and method) on all 29,
+  whether or not the company has research. A chart with no definition keeps its caption.
+- Research `presentation` defaults to `compact`. Removed GOOGL's override. MSFT and ASML
+  now get the on-demand Cash flow, EPS bridge and Sources controls too. Restored Google's
+  original definition wording, since its captions now open in the box and would repeat.
+- Title box is capped to the screen height and scrolls. Tests for omitted presentation,
+  explicit cards, no research, missing definition, tiles and caption order.
+- Exported data matched the pre-change copy in `data/compact-rollout/before-site/`
+  for 26 companies byte for byte. MSFT and ASML differ only in `presentation`; GOOGL
+  only in its restored definition wording. Chrome: 218 rendered Operations charts on all 29
+  companies show definition titles and no captions. All tabs on MSFT, AAPL, ASML
+  without console errors; MSFT popover shows the caption first. The expanded dialog
+  was not re-checked (same code path as the pilot). 707 pytest and 29 Node tests passed;
+  Ruff clean. `ruff format --check` flags `tests/test_googl_evidence.py`, which was
+  already unformatted before this change.
+
 ## 2026-12-18: Google Operations chart titles (`v0.8`)
 
 - Removed subtitle rows from the 11 pilot charts and their expanded views. Kept

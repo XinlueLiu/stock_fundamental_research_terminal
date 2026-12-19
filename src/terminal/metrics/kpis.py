@@ -60,9 +60,9 @@ class ResearchEvidence(BaseModel):
     """Public wording and filing links only. Values come from the gated site series."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
-    # How the site shows the dated evidence: the card on every tab (the default), or the
-    # compact controls the GOOGL pilot opts into.
-    presentation: Literal["cards", "compact"] = "cards"
+    # How the site shows the dated evidence: compact on-demand controls (the default,
+    # decision 240), or the older card on every tab.
+    presentation: Literal["cards", "compact"] = "compact"
     quarter: str = Field(pattern=r"^[0-9]{4}Q[1-4]$")
     reviewed: date
     status: str

@@ -54,21 +54,23 @@ const GLOSSARY = window.GLOSSARY || {};
 const glossaryEntry = (key) => (D && D.glossary && D.glossary[key]) || GLOSSARY[key];
 let termOpen = null; // key of the term whose box is open
 const termShown = (key) => termOpen === key && $("#termpop").matches(":popover-open");
-function term(label, key) {
+// `caption` is a chart's subtitle, shown in the box instead of under the title (decision 240).
+function term(label, key, caption = "") {
   if (!glossaryEntry(key)) return label;
   let wasOpen = false;
   return h("button", { class: "term", type: "button", "aria-haspopup": "dialog",
     onpointerdown: () => { wasOpen = termShown(key); },
     onclick: (e) => {
       if (termShown(key)) $("#termpop").hidePopover();
-      else if (!wasOpen) showTerm(e.currentTarget, key);
+      else if (!wasOpen) showTerm(e.currentTarget, key, caption);
       wasOpen = false;
     } }, label);
 }
-function showTerm(btn, key) {
+function showTerm(btn, key, caption = "") {
   const g = glossaryEntry(key), pop = $("#termpop");
   // `how` is one line, or a list of lines (one per part, e.g. each margin).
-  pop.replaceChildren(h("b", {}, g.term), h("p", {}, g.text), ...[].concat(g.how || []).map((line) => h("p", { class: "how" }, line)));
+  pop.replaceChildren(h("b", {}, g.term), caption ? h("p", { class: "cap" }, caption) : null, h("p", {}, g.text),
+    ...[].concat(g.how || []).map((line) => h("p", { class: "how" }, line)));
   pop.showPopover();
   termOpen = key;
   // Under the term, kept inside the window; above it when there is no room below.
@@ -1115,7 +1117,7 @@ function researchPanelNode(what, r, close) {
 }
 // Replace both hosts on render so a disclosure cannot follow a tab or company switch.
 function renderResearch(tab, r) {
-  const compact = r?.presentation === "compact";
+  const compact = r && r.presentation !== "cards";
   $("#research-panel").replaceChildren();
   $("#research-tools").replaceChildren(...(compact ? researchTools(tab, r) : []));
   if (r && !compact) {
@@ -1646,20 +1648,21 @@ function opDraw(c) {
 // Too little history for a chart (kpis.yaml `tiles_until`): the latest numbers as tiles,
 // all computed in metrics/operations.py.
 function opTiles(c) {
-  const head = h("h3", {}, c.term ? term(c.title, `op:${c.id}`) : c.title);
-  return h("div", { class: "card" }, head, c.sub ? h("p", { class: "sub" }, c.sub) : "",
+  const hd = opHeading(c);
+  return h("div", { class: "card" }, h("h3", {}, typeof hd.title === "function" ? hd.title() : hd.title),
+    hd.sub ? h("p", { class: "sub" }, hd.sub) : "",
     h("div", { class: "tiles" }, c.tiles.map((t) => h("div", { class: "tile", title: `${t.period}, ${t.as_of}` },
       h("div", { class: "tlab" }, t.label), h("div", { class: `tval ${t.status}` }, t.value), t.sub ? h("div", { class: "tsub" }, t.sub) : "",
       // The last quarters, oldest first: the direction of a developing theme, not only its level.
       (t.trend || []).length > 1 ? h("div", { class: "tsub trend" }, t.trend.map((x) => `${x.when} ${x.value}`).join(" → ")) : ""))));
 }
 // A mouse preview gives way to the usual click-to-pin behaviour on press.
-function opTitle(label, key) {
-  const btn = term(label, key), pop = $("#termpop");
+function opTitle(label, key, caption) {
+  const btn = term(label, key, caption), pop = $("#termpop");
   let preview = false;
   btn.addEventListener("pointerenter", (e) => {
     if (e.pointerType === "mouse" && !pop.matches(":popover-open")) {
-      showTerm(btn, key);
+      showTerm(btn, key, caption);
       preview = true;
     }
   });
@@ -1671,12 +1674,16 @@ function opTitle(label, key) {
   btn.addEventListener("pointerdown", endPreview, true);
   return btn;
 }
+// Every company, with or without research (decision 240): the caption moves into the
+// title's box. Keep it under the title if there is no definition to carry it. `title` is a
+// factory because the card and the expanded dialog each need their own button.
+function opHeading(c) {
+  const key = `op:${c.id}`;
+  if (c.term && glossaryEntry(key)) return { title: () => opTitle(c.title, key, c.sub) };
+  return { title: c.title, sub: c.sub };
+}
 function opSpec(c) {
-  const id = `op:${c.id}`, key = c.term ? id : null;
-  // Keep the caption if there is no definition to carry its context.
-  const compact = D.research?.presentation === "compact" && key && glossaryEntry(key);
-  const heading = compact ? { title: () => opTitle(c.title, key) } : { title: c.title, term: key, sub: c.sub };
-  return { id, ...heading, draw: opDraw(c) };
+  return { id: `op:${c.id}`, ...opHeading(c), draw: opDraw(c) };
 }
 function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();

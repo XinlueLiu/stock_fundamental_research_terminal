@@ -173,29 +173,54 @@ test("business review summary names the first filing fact; full review is in the
   assert.match(body, /Question two\?/);
 });
 
-// ---- opt-in compact research (GOOGL pilot) ------------------------------------------------
-test("compact Operations keeps the definition on both titles and leaves source captions intact", () => {
-  const chart = Object.freeze({ id: "segments", title: "Segments", term: true, sub: "Revenue and margin" });
-  const glossary = { "op:segments": { term: chart.title, text: chart.sub } };
-  function specFor(company) {
-    return vm.runInNewContext(`${app}\nD = company; opSpec(chart);`, {
-      window: {}, document: fakeDocument(), company, chart,
-    });
+// ---- charts first (decision 240): every company, with or without research -----------------
+function opHeadings(company, chart) {
+  const document = fakeDocument();
+  return vm.runInNewContext(`${app}\nD = company; ({ spec: opSpec(chart), tiles: opTiles(chart) });`, {
+    window: {}, document, company, chart: { tiles: [], ...chart }, innerWidth: 375, innerHeight: 700,
+  });
+}
+test("Operations titles carry the definition on every company; the caption moves into the box", () => {
+  const chart = Object.freeze({ id: "segments", title: "Segments", term: true, sub: "Bars: revenue ($B)." });
+  const glossary = { "op:segments": { term: chart.title, text: "Three segments.", how: ["Revenue as filed."] } };
+  for (const company of [{ glossary }, { glossary, research: { presentation: "cards" } }]) {
+    const { spec, tiles } = opHeadings(company, chart);
+    assert.equal(spec.sub, undefined);
+    assert.equal(spec.term, undefined);
+    const card = spec.title(), expanded = spec.title();
+    assert.notEqual(card, expanded);
+    for (const title of [card, expanded]) {
+      assert.equal(title.className, "term");
+      assert.equal(text(title), chart.title);
+    }
+    assert.doesNotMatch(text(tiles), /Bars: revenue/);
+    assert.equal(find(tiles, (n) => n.tag === "button").className, "term");
   }
-  const research = { presentation: "compact" };
-  const spec = specFor({ research, glossary });
-  assert.equal(spec.sub, undefined);
-  const card = spec.title(), expanded = spec.title();
-  assert.notEqual(card, expanded);
-  for (const title of [card, expanded]) {
-    assert.equal(title.className, "term");
-    assert.equal(text(title), chart.title);
+});
+
+test("the title box shows the caption once, before the definition", () => {
+  const document = fakeDocument();
+  const pop = document.querySelector("#termpop");
+  Object.assign(pop, { style: {}, offsetWidth: 300, offsetHeight: 200, showPopover() {}, matches: () => true });
+  vm.runInNewContext(`${app}
+    D = { glossary: { "op:azure": { term: "Azure", text: "Growth.", how: "As filed." } } };
+    showTerm({ getBoundingClientRect: () => ({ left: 360, bottom: 40, top: 20 }) }, "op:azure", "Reference line at 35%.");`,
+  { window: {}, document, innerWidth: 375, innerHeight: 700 });
+  assert.deepEqual(pop.children.map((n) => [n.tag, n.className, String(n.text).trim()]), [
+    ["b", "", "Azure"], ["p", "cap", "Reference line at 35%."], ["p", "", "Growth."], ["p", "how", "As filed."]]);
+  assert.equal(pop.style.left, "67px"); // kept inside a 375px screen
+});
+
+test("a chart without a definition keeps its caption under the title", () => {
+  const chart = { id: "x", title: "Backlog", term: false, sub: "Contracted revenue ($B)." };
+  for (const company of [{}, { glossary: {} }]) {
+    const { spec, tiles } = opHeadings(company, chart);
+    assert.equal(spec.title, "Backlog");
+    assert.equal(spec.sub, chart.sub);
+    assert.match(text(tiles), /Contracted revenue/);
   }
-  assert.equal(specFor({ research }).sub, chart.sub);
-  const standard = specFor({ glossary });
-  assert.equal(standard.sub, chart.sub);
-  assert.equal(standard.term, "op:segments");
-  assert.equal(standard.title, chart.title);
+  const { spec } = opHeadings({}, { ...chart, term: true });
+  assert.equal(spec.sub, chart.sub);
 });
 
 function compact(tab, extra = {}, what = null) {
@@ -295,14 +320,31 @@ test("stale reviews warn on every reviewed tab even without a forecast warning",
   }
 });
 
-test("non-pilot companies keep the cards and get no compact controls", () => {
-  for (const research of [{ presentation: "cards" }, {}]) {
-    const out = vm.runInNewContext(`${app}
-      D = { ticker: "MSFT", research: review };
-      renderResearch("financials", review);
-      ({ card: $("#tab-financials").children[0], tools: $("#research-tools").children });`,
-    { window: {}, document: fakeDocument(), review: reviewFor("2026-09-30", research) });
-    assert.match(text(out.card), /Owner EPS bridge/);
-    assert.equal(out.tools.length, 0);
-  }
+function rendered(review) {
+  return vm.runInNewContext(`${app}
+    D = { ticker: "MSFT", research: review };
+    renderResearch("financials", review);
+    ({ cards: $("#tab-financials").children, tools: $("#research-tools").children });`,
+  { window: {}, document: fakeDocument(), review });
+}
+test("research without a presentation is compact; explicit cards keep the card", () => {
+  const omitted = rendered(reviewFor("2026-09-30"));
+  assert.equal(omitted.cards.length, 0);
+  assert.deepEqual(labels(omitted.tools), ["EPS bridge"]);
+  const cards = rendered(reviewFor("2026-09-30", { presentation: "cards" }));
+  assert.match(text(cards.cards[0]), /Owner EPS bridge/);
+  assert.equal(cards.tools.length, 0);
+});
+
+test("a company without research gets no controls and keeps nothing from the last one", () => {
+  const out = vm.runInNewContext(`${app}
+    D = { ticker: "GOOGL", research: review };
+    renderResearch("financials", review);
+    $("#research-panel").replaceChildren("open panel");
+    D = { ticker: "AAPL" };
+    renderResearch("financials", undefined);
+    ({ cards: $("#tab-financials").children, tools: $("#research-tools").children,
+      panel: $("#research-panel").children });`,
+  { window: {}, document: fakeDocument(), review: reviewFor("2026-09-30") });
+  assert.deepEqual([out.cards.length, out.tools.length, out.panel.length], [0, 0, 0]);
 });

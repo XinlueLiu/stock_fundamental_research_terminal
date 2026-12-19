@@ -117,7 +117,7 @@ select option { background: var(--panel); color: var(--ink); }
 #view { flex: 0 0 auto; margin-bottom: 6px; }
 /* Layout density: Comfortable (2 columns) / Compact (3 columns), set in the header. */
 #density { flex: 0 0 auto; }
-/* Opt-in compact research controls (kpis.yaml research.presentation: compact): small
+/* Compact research controls (the default; kpis.yaml research.presentation: cards opts out): small
    buttons in the tab bar, no permanent card or gap. The panel opens under them on demand. */
 .tabs:has(#research-tools:not(:empty)) { flex-wrap: wrap; row-gap: 4px; }
 .tabs:has(#research-tools:not(:empty)) .tablist { overflow-x: auto; flex: 1 1 auto; min-width: 0; }
@@ -194,11 +194,15 @@ footer { color: var(--muted); font-size: 11.5px; padding: 0 32px 24px; max-width
 .term:hover { text-decoration-color: var(--accent); }
 .term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 /* The explanation box, placed under the term by showTerm(). */
-#termpop { position: fixed; inset: auto; margin: 0; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px;
+/* Capped in height: a caption, definition and method lines can outgrow a phone screen. */
+#termpop { position: fixed; inset: auto; margin: 0; max-width: min(340px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px); overflow-y: auto; padding: 10px 12px;
   background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: var(--pop-shadow); font-size: 13px; line-height: 1.45; }
 #termpop p { margin: 4px 0 0; }
 #termpop .how { color: var(--muted); font-size: 12.5px; }
+/* A chart's caption (what the bars and lines are), moved here from under its title. */
+#termpop .cap { color: var(--soft); font-size: 12.5px; }
 .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
 /* CAGR strip under the financial charts: one cell per span, label above value, equal columns.
    Identical markup in the card and the expanded dialog; only the type scale grows there. */
