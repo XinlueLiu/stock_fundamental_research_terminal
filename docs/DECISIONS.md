@@ -2193,4 +2193,6 @@ Each entry: the decision, why, and what would change it.
 239. **Charts first on Google (GOOGL)** (Lue, 2026-12-18). Repeated commentary makes
     the dashboard harder to scan. Replace the dated research cards with on-demand cash
     and EPS tables and SEC sources. Keep stale-data and forecast-basis indicators visible.
-    Preserve the underlying figures. Wait for Lue's review before changing other companies.
+    On Operations, keep explanations in chart-title definitions instead of repeating
+    them beneath each title. Preserve the underlying figures. Wait for Lue's review
+    before changing other companies.

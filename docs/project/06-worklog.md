@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-18: Google Operations chart titles (`v0.8`)
+
+- Removed subtitle rows from the 11 pilot charts and their expanded views. Kept
+  `sub` in the export and added units, scope and reference lines to the title
+  definitions. Hover previews them; click or tap keeps them open.
+- Added a rendering regression test. Chrome: both themes, all nine tabs, all 11
+  definitions, touch, expand, zoom/reset and MSFT/ASML captions checked. Operations
+  and Financials traces matched `data/googl-pilot/baseline.json`. Only the known
+  favicon 404. Local screenshots in `data/googl-pilot/`. 707 pytest and 26 Node
+  tests passed; Ruff clean.
+
 ## 2026-12-18: Google data-first pilot (`v0.8`, decision 239)
 
 - GOOGL alone opts into `research.presentation: compact`. Replaced dated cards on six

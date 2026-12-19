@@ -200,7 +200,7 @@ charts:
       - {ratio: [kpi:services_operating_income, kpi:services_revenue], scale: 100, name: Services margin, kind: line, color: teal, axis: y2}
       - {ratio: [kpi:cloud_operating_income, kpi:cloud_revenue], scale: 100, name: Cloud margin, kind: line, color: red, axis: y2}
     explain:
-      text: "Alphabet's three segments. Google Services (Search, YouTube, Network, subscriptions and devices) earns most of the profit; Cloud is the growth; Other Bets (Waymo, Verily and the rest) loses money. Costs held at Alphabet level (AI research, some legal) sit in no segment."
+      text: "Bars show segment revenue ($B). Lines show operating margin (%, right). Google Services (Search, YouTube, Network, subscriptions and devices) earns most of the profit; Cloud is the growth; Other Bets (Waymo, Verily and the rest) loses money. Costs held at Alphabet level (AI research, some legal) sit in no segment."
       how: ["Revenue and operating income by segment as filed (10-Q / 10-K XBRL), from Q4 2020 when Cloud became a segment; fourth quarters = year − nine months.", "Operating margin = segment operating income ÷ segment revenue. Other Bets' margin is left off (large losses on small revenue)."]
   - id: revenue_lines
     title: Revenue by line
@@ -217,7 +217,7 @@ charts:
       - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], name: Google Cloud, kind: bar, color: orange}
       - {series: [kpi:search_revenue, kpi:search_revenue_2019], transform: yoy, name: Search growth, kind: line, color: teal, axis: y2}
     explain:
-      text: "Does Search growth stay above 8% as AI answers change how people search?"
+      text: "Stacked bars show product revenue ($B). Compare Search growth (right axis) with the 8% reference line as AI answers change how people search."
       how: ["Revenue by type as filed in the revenue note (10-Q / 10-K XBRL); before Q4 2020 the same lines were filed under the single Google segment, and Cloud was one of them.", "Search growth = the quarter's Search & other revenue ÷ the same quarter a year earlier − 1."]
   - id: clicks_vs_cpc
     title: "Search: paid clicks vs cost per click"
@@ -228,7 +228,7 @@ charts:
       - {series: text:paid_clicks_yoy, name: Paid clicks, kind: line, color: accent}
       - {series: text:cpc_yoy, name: Cost per click, kind: line, color: orange}
     explain:
-      text: "Paid clicks track ad volume, not total queries. Cost per click tracks price."
+      text: "Paid clicks track ad volume, not total queries. Cost per click tracks price. The zero line marks flat paid clicks year over year (%)."
       how: ["The 10-Q monetization table: the quarter's change vs the same quarter a year earlier, as Alphabet states it (no unit counts are given).", "Fourth quarters are not stated (the 10-K gives the year only). Definitions as from Q1 2021 (Google Search & other)."]
   - id: network
     title: "Network: impressions and price"
@@ -239,7 +239,7 @@ charts:
       - {series: text:cpi_yoy, name: Cost per impression, kind: line, color: orange}
       - {series: [kpi:network_revenue, kpi:network_revenue_2019], transform: yoy, name: Network revenue, kind: line, color: grey, dash: dot}
     explain:
-      text: "Ads Google places on other sites and apps (AdMob, AdSense, Ad Manager): a shrinking, low-margin line. Falling impressions show partners and traffic moving away; price shows what is left is worth more."
+      text: "All three lines show year-over-year changes (%). Ads Google places on other sites and apps (AdMob, AdSense, Ad Manager): a shrinking, low-margin line. Falling impressions show partners and traffic moving away; price shows what is left is worth more."
       how: ["Impressions and cost per impression: the 10-Q monetization table, the quarter's change vs a year earlier; fourth quarters not stated.", "Network revenue growth from the revenue note (XBRL)."]
   - id: cloud
     title: Google Cloud revenue and margin
@@ -252,7 +252,7 @@ charts:
       - {ratio: [kpi:cloud_operating_income, kpi:cloud_revenue], scale: 100, name: Cloud operating margin, kind: line, color: accent, axis: y2}
       - {series: [kpi:cloud_revenue, kpi:cloud_revenue_2019], transform: yoy, name: Cloud growth, kind: line, color: teal, axis: y2, dash: dot}
     explain:
-      text: "Can Cloud maintain a 30% operating margin as AI capacity expands?"
+      text: "Bars show Cloud revenue ($B). Growth and operating margin use the right axis (%). The 30% reference line marks the margin to watch as AI capacity expands."
       how: ["Cloud segment revenue and operating income as filed; before Q4 2020, the Cloud revenue line (no margin was filed then).", "Margin = Cloud operating income ÷ Cloud revenue; growth vs the same quarter a year earlier."]
   - id: cloud_peers
     title: "Cloud growth: Google Cloud vs AWS vs Azure"
@@ -263,7 +263,7 @@ charts:
       - {company: AMZN, series: kpi:aws_revenue, transform: yoy, name: AWS, kind: line, color: orange}
       - {company: MSFT, series: [kpi:azure_revenue, manual:azure_revenue], transform: yoy, name: Azure (recast), kind: line, color: accent}
     explain:
-      text: "Compare Google Cloud and AWS segment sales with Microsoft's recast Azure platform revenue. The businesses differ in scope."
+      text: "Compare reported revenue growth (%), not market share. Google Cloud includes Workspace and TPU sales. AWS reports segment sales; Microsoft reports recast Azure platform revenue. Azure FY2027 Q1 aligns with calendar Q3 2026."
       how: ["Growth = reported USD revenue ÷ revenue a year earlier − 1. Quarters match by calendar end month.", "Azure uses the FY2027 definition only, including FY2025–26 recast in the September 2, 2026 8-K. Growth begins in calendar Q3 2025."]
   - id: backlog
     title: Backlog (remaining performance obligations)
@@ -275,7 +275,7 @@ charts:
       - {series: kpi:rpo_cloud, name: Google Cloud, kind: dots, color: orange}
       - {series: kpi:rpo_total, transform: yoy, name: Growth, kind: line, color: teal, axis: y2}
     explain:
-      text: "Signed commitments do not measure profitability. From Q1 2026 the backlog also includes contracts of a year or less, limiting growth comparisons."
+      text: "Quarter-end contracted revenue still to be recognized ($B): Alphabet in bars, Google Cloud in dots. The line shows annual growth (%, right). Signed commitments do not measure profitability. From Q1 2026 the backlog also includes contracts of a year or less, limiting growth comparisons."
       how: ["Remaining performance obligations, 10-Q / 10-K XBRL (the revenue note); Cloud's share is stated from Q1 2026.", "Growth = this quarter end ÷ the same quarter end a year earlier − 1 (the tab has no quarter-on-quarter change)."]
   - id: capex
     title: Capex vs depreciation
@@ -287,7 +287,7 @@ charts:
       - {series: kpi:depreciation_ppe, name: Depreciation, kind: bar, color: grey}
       - {ratio: [core:capex, core:revenue], scale: 100, name: Capex / revenue, kind: line, color: accent, axis: y2}
     explain:
-      text: "The AI build-out. Capex far above depreciation means the depreciation charge, and the cost line in the income statement, will keep rising for years after the spending."
+      text: "Bars show cash capex and depreciation ($B). The line shows capex as a share of revenue (%, right). Capex far above depreciation means the depreciation charge, and the cost line in the income statement, will keep rising for years after the spending."
       how: ["Capex: purchases of property and equipment, as filed (cash; finance leases not included).", "Depreciation of property and equipment from the cash flow statement (through Q3 2023 the line also held impairment)."]
   - id: funding
     title: Free cash flow and funding
@@ -301,7 +301,7 @@ charts:
       - {series: core:buybacks, name: Buybacks, kind: bar, color: grey}
       - {series: core:total_debt, name: Total debt, kind: line, color: red, axis: y2}
     explain:
-      text: "Who pays for the build-out: the business's own free cash flow, or new debt and stock. Buybacks funded by borrowing are a different thing from buybacks out of free cash flow."
+      text: "Bars show cash flows ($B). The line shows total debt ($B, right). Who pays for the build-out: the business's own free cash flow, or new debt and stock? Buybacks funded by borrowing are a different thing from buybacks out of free cash flow."
       how: ["Free cash flow = operating cash flow − capex.", "Net debt raised = proceeds from debt (net of costs) − repayments of debt and finance leases; stock issued = proceeds from common and convertible preferred stock (from 2026); buybacks as filed. All from the cash flow statement (XBRL)."]
   - id: shares
     title: Share count and stock pay
@@ -312,7 +312,7 @@ charts:
       - {series: core:diluted_shares, name: Diluted shares, kind: line, color: accent}
       - {ratio: [core:sbc, core:revenue], scale: 100, name: Stock pay / revenue, kind: line, color: orange, axis: y2}
     explain:
-      text: "Whether buybacks shrink the share count net of stock pay and of any new stock issued."
+      text: "Compare diluted shares (billions, left) with stock pay as a share of revenue (%, right). Do buybacks shrink the share count net of stock pay and new shares issued?"
       how: ["Diluted weighted-average shares as filed, adjusted for the 20-for-1 split of July 2022.", "Stock pay = stock-based compensation in the cash flow statement ÷ revenue."]
   - id: owner_earnings
     title: "Net income: reported vs owner net income"
@@ -323,7 +323,7 @@ charts:
       - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
       - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
     explain:
-      text: "The bars are marks on Alphabet's stakes in other companies, not money the business earns; in 2026 they swing net income by tens of billions a quarter. Owner net income takes them out (decision 106)."
+      text: "Bars show pre-tax gains or losses on Alphabet's equity stakes ($B). These marks swing net income by tens of billions a quarter in 2026. Lines compare filed net income with owner net income ($B), which excludes those marks (adjustments.yaml, decision 106)."
       how: ["Owner net income = total net income − 79% of the pre-tax equity gain or loss from 2018. The 21% tax rate is a modeling convention; releases give rounded after-tax effects.", "Owner EPS starts from diluted EPS attributable to common shareholders. Total net income is before preferred dividends."]
 
 glossary: {}

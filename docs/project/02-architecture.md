@@ -62,7 +62,9 @@ forecasts frozen pending full-path review. No decision layer.
 
 **Google data-first pilot (decision 239).** Only GOOGL sets `research.presentation:
 compact` in `kpis.yaml`. Financials offers the EPS bridge and Operations offers cash
-flow. Sources opens the dated SEC links. Stale snapshots and forecast basis warnings
+flow. Operations chart titles explain the axes, scope and reference lines on hover,
+click or tap, in the grid and expanded view. The export keeps the original captions.
+Sources opens the dated SEC links. Stale snapshots and forecast basis warnings
 stay visible as buttons. Other companies keep their cards pending Lue's review.
 
 ### Source modules (`src/terminal/`)

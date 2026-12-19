@@ -639,7 +639,7 @@ function chartCard(spec) {
 }
 function expandChart(spec) {
   const dlg = $("#expand"), segEl = $("#expand-range"), rg = specRange(spec), rng = rg.get();
-  $("#expand-title").textContent = specTitle(spec, rng);
+  $("#expand-title").replaceChildren(specTitle(spec, rng));
   $("#expand-sub").textContent = (typeof spec.sub === "function" ? spec.sub(rng) : spec.sub) || "";
   segEl.replaceChildren(...(spec.ranges || RANGES).map((r) => h("button", {
     "aria-pressed": r === rng ? "true" : "false",
@@ -1653,12 +1653,37 @@ function opTiles(c) {
       // The last quarters, oldest first: the direction of a developing theme, not only its level.
       (t.trend || []).length > 1 ? h("div", { class: "tsub trend" }, t.trend.map((x) => `${x.when} ${x.value}`).join(" → ")) : ""))));
 }
+// A mouse preview gives way to the usual click-to-pin behaviour on press.
+function opTitle(label, key) {
+  const btn = term(label, key), pop = $("#termpop");
+  let preview = false;
+  btn.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse" && !pop.matches(":popover-open")) {
+      showTerm(btn, key);
+      preview = true;
+    }
+  });
+  const endPreview = () => {
+    if (preview && termShown(key)) pop.hidePopover();
+    preview = false;
+  };
+  btn.addEventListener("pointerleave", endPreview);
+  btn.addEventListener("pointerdown", endPreview, true);
+  return btn;
+}
+function opSpec(c) {
+  const id = `op:${c.id}`, key = c.term ? id : null;
+  // Keep the caption if there is no definition to carry its context.
+  const compact = D.research?.presentation === "compact" && key && glossaryEntry(key);
+  const heading = compact ? { title: () => opTitle(c.title, key) } : { title: c.title, term: key, sub: c.sub };
+  return { id, ...heading, draw: opDraw(c) };
+}
 function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
   const ops = D.operations || [];
   if (!ops.length) { root.append(h("div", { class: "empty" }, `No operating metrics for ${D.ticker} yet: they are listed in companies/${D.ticker}/kpis.yaml.`)); return; }
   const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
-  for (const c of ops) grid.append(c.tiles ? opTiles(c) : chartCard({ id: `op:${c.id}`, title: c.title, sub: c.sub, term: c.term ? `op:${c.id}` : null, draw: opDraw(c) }));
+  for (const c of ops) grid.append(c.tiles ? opTiles(c) : chartCard(opSpec(c)));
 }
 
 // ---- position (Phase 5): card, tranches, debates, calendar, tax, portfolio ---------------

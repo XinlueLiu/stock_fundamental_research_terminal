@@ -174,6 +174,30 @@ test("business review summary names the first filing fact; full review is in the
 });
 
 // ---- opt-in compact research (GOOGL pilot) ------------------------------------------------
+test("compact Operations keeps the definition on both titles and leaves source captions intact", () => {
+  const chart = Object.freeze({ id: "segments", title: "Segments", term: true, sub: "Revenue and margin" });
+  const glossary = { "op:segments": { term: chart.title, text: chart.sub } };
+  function specFor(company) {
+    return vm.runInNewContext(`${app}\nD = company; opSpec(chart);`, {
+      window: {}, document: fakeDocument(), company, chart,
+    });
+  }
+  const research = { presentation: "compact" };
+  const spec = specFor({ research, glossary });
+  assert.equal(spec.sub, undefined);
+  const card = spec.title(), expanded = spec.title();
+  assert.notEqual(card, expanded);
+  for (const title of [card, expanded]) {
+    assert.equal(title.className, "term");
+    assert.equal(text(title), chart.title);
+  }
+  assert.equal(specFor({ research }).sub, chart.sub);
+  const standard = specFor({ glossary });
+  assert.equal(standard.sub, chart.sub);
+  assert.equal(standard.term, "op:segments");
+  assert.equal(standard.title, chart.title);
+});
+
 function compact(tab, extra = {}, what = null) {
   const document = fakeDocument();
   return vm.runInNewContext(`${app}
