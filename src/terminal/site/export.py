@@ -344,6 +344,7 @@ def _phase6(ctx: pipeline.Context, series: dict) -> dict:
         for t in c.get("traces", []):  # a tile card (too little history) has none
             for p in t["points"]:
                 p["v"] = _r(p["v"])
+                p["k"] = _keystr(p.get("k"))
     return {
         "kpis": ks,
         "operations": ops,

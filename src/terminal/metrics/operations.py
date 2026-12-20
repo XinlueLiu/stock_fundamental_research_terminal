@@ -37,6 +37,7 @@ class Pt:
     end: str
     value: float
     src: str  # filed | derived | mgmt | ... : the label shown in the hover
+    key: basis.BasisKey | None = None  # comparability key (decision 99)
 
 
 def _prev_year(fp: str) -> str:
@@ -131,14 +132,17 @@ class Pool:
         kind, _, name = ref.partition(":")
         if kind == "text":
             return {
-                fp: Pt(self.ends.get(fp, ""), v[0], "filed")
+                fp: Pt(self.ends.get(fp, ""), v[0], "filed", self.keys.get(fp))
                 for fp, v in self._text.get(name, {}).items()
                 if fp in self.ends
             }
         if kind == "kpi":
             return {
                 r["fiscal_period"]: Pt(
-                    r["end"], r["value"], "derived" if r["basis"] == "derived" else "filed"
+                    r["end"],
+                    r["value"],
+                    "derived" if r["basis"] == "derived" else "filed",
+                    self.keys.get(r["fiscal_period"]),
                 )
                 for r in self._kpis.get(name, [])
                 if r["value"] is not None
@@ -155,6 +159,7 @@ class Pool:
                     self.ends.get(r[0], ""),
                     r[1],
                     "mgmt" if r[3] == "M" and r[2] != "filed" else r[2],
+                    self.keys.get(r[0]),
                 )
                 for r in rows
                 if r[0] in self.ends
@@ -166,7 +171,7 @@ class Pool:
                    AND value IS NOT NULL""",
                 (self.ticker, name),
             ).fetchall()
-            return {r[0]: Pt(r[1], r[2], r[3] or "filed") for r in rows}
+            return {r[0]: Pt(r[1], r[2], r[3] or "filed", self.keys.get(r[0])) for r in rows}
         raise ValueError(f"unknown series reference {ref!r} (use kpi:, manual:, core: or text:)")
 
     def _peer_points(self, t: dict) -> dict[str, Pt]:
@@ -198,7 +203,13 @@ class Pool:
                 if op == "ratio" and not vs[1]:
                     continue
                 v = vs[0] / vs[1] if op == "ratio" else vs[0] - vs[1] if op == "diff" else sum(vs)
-                pts[fp] = Pt(parts[0][fp].end, v, _combined_src(p[fp].src for p in parts))
+                keys = {p[fp].key for p in parts}
+                pts[fp] = Pt(
+                    parts[0][fp].end,
+                    v,
+                    _combined_src(p[fp].src for p in parts),
+                    next(iter(keys)) if len(keys) == 1 else None,
+                )
         if t.get("transform") == "yoy":
             # `unaffected_by`: acquisitions the series contains none of by its filed
             # definition (SNPS EDA: Ansys is its own product group), so their footprint does
@@ -216,6 +227,7 @@ class Pool:
                     p.end,
                     (p.value / pts[_prev_year(fp)].value - 1) * 100,
                     _combined_src([p.src, "derived"]),
+                    p.key,
                 )
                 for fp, p in pts.items()
                 if _prev_year(fp) in pts
@@ -224,7 +236,7 @@ class Pool:
                 and k(fp) == k(_prev_year(fp))
             }
         scale = t.get("scale", 1)
-        return {fp: Pt(p.end, p.value * scale, p.src) for fp, p in pts.items()}
+        return {fp: Pt(p.end, p.value * scale, p.src, p.key) for fp, p in pts.items()}
 
 
 def _gaps(pool: Pool, pts: dict[str, Pt]) -> list[dict]:
@@ -249,7 +261,7 @@ def _combined_src(srcs) -> str:
 
 
 # Chart keys passed through to the site as they are (layout and labels, no numbers).
-PASS = ("id", "title", "sub", "stack", "stack_total", "y", "y2", "refs", "range")
+PASS = ("id", "title", "sub", "stack", "stack_total", "y", "y2", "refs", "range", "focus")
 TRACE_PASS = ("name", "kind", "color", "axis", "dash", "fill")
 
 
@@ -338,6 +350,24 @@ def _as_tiles(pool: Pool, c: dict) -> bool:
     return bool(c.get("tiles") and rule and len(pool.raw(rule["series"])) < rule["quarters"])
 
 
+def _measure(c: dict, t: dict) -> str:
+    """How a trace's values read in its focus band (decision 241): `amount` levels get a
+    CAGR row, a `%` axis or growth transform gets latest + points change (`pct`), an `x`
+    axis gets latest + multiple change (`multiple`), and any other ratio on an amount axis
+    stays in the axis's own unit (`ratio`)."""
+    ax = (c.get("y2") if t.get("axis") == "y2" else c.get("y")) or {}
+    suffix = str(ax.get("suffix") or "").strip()
+    if suffix == "%":
+        return "pct"
+    if suffix == "x":
+        return "multiple"
+    if "transform" in t:
+        return "pct"
+    if "ratio" in t:
+        return "ratio"
+    return "amount"
+
+
 def charts(conn: sqlite3.Connection, ticker: str, cfg: kpi_mod.KpiConfig | None) -> list[dict]:
     """Each chart with its traces as points sorted by period end; charts whose traces have
     no points at all are left out (a metric the company does not report yet)."""
@@ -363,10 +393,10 @@ def charts(conn: sqlite3.Connection, ticker: str, cfg: kpi_mod.KpiConfig | None)
             gaps = _gaps(pool, pts) if t.get("mark_gaps") else []
             traces.append(
                 {k: t[k] for k in TRACE_PASS if k in t}
-                | {"gaps": gaps}
+                | {"measure": _measure(c, t), "gaps": gaps}
                 | {
                     "points": [
-                        {"p": fp, "end": p.end, "v": p.value, "src": p.src}
+                        {"p": fp, "end": p.end, "v": p.value, "src": p.src, "k": p.key}
                         for fp, p in sorted(pts.items(), key=lambda kv: kv[1].end)
                     ]
                 }

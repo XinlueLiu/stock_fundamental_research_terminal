@@ -15,7 +15,7 @@ from terminal.company import load_company
 from terminal.metrics import kpis, operations, textkpis
 from terminal.sec.filings import html_text
 from terminal.sec.xbrl import parse_instance
-from terminal.site.export import _research
+from terminal.site.export import _phase6, _research
 from terminal.store import connect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -201,6 +201,15 @@ def test_cloud_peers_chart_compares_growth_without_duplicate_chart():
     assert "Workspace" in chart["sub"] and "TPU" in chart["sub"]
 
 
+def test_owner_earnings_chart_focus_override():
+    """GOOGL's Net income chart opens on Owner net income (`focus:` in kpis.yaml); no other
+    GOOGL chart sets a focus override."""
+    cfg = kpis.load_config(DIR)
+    chart = next(c for c in cfg.charts if c["id"] == "owner_earnings")
+    assert chart["focus"] == "Owner net income"
+    assert [c["id"] for c in cfg.charts if "focus" in c] == ["owner_earnings"]
+
+
 def test_cloud_peers_places_peer_quarters_on_googl_calendar_quarters(tmp_path):
     conn = connect(tmp_path / "t.db")
     periods = [
@@ -245,6 +254,70 @@ def test_cloud_peers_places_peer_quarters_on_googl_calendar_quarters(tmp_path):
     assert pts["AWS"]["2026Q3"]["v"] == pytest.approx((45_984 / 33_006 - 1) * 100)
     assert pts["Azure (recast)"]["2026Q3"]["v"] == pytest.approx((33_165 / 22_384 - 1) * 100)
     assert all(p["end"] == "2026-09-30" for p in (pts[n]["2026Q3"] for n in pts))
+
+
+def test_operations_export_carries_measure_and_keys_for_googl_chart(tmp_path):
+    """Operations traces export `measure` (one band kind per trace) and each point its
+    comparability key `k` as a string, so the browser builds the focused band and skips breaks."""
+    from types import SimpleNamespace
+
+    conn = connect(tmp_path / "t.db")
+    conn.executemany(
+        """INSERT INTO periods
+           (ticker, fiscal_period, period_type, start, "end", basis, acquisitions)
+           VALUES ('GOOGL', ?, 'Q', ?, ?, ?, ?)""",
+        [
+            ("2025Q3", "2025-07-01", "2025-09-30", "as_first_filed", "{}"),
+            ("2026Q3", "2026-07-01", "2026-09-30", "restated_v2", '{"deal":"partial"}'),
+        ],
+    )
+    facts = [
+        ("GOOGL", "cloud_revenue", "2025Q3", "2025-07-01", "2025-09-30", 15_157e6),
+        ("GOOGL", "cloud_revenue", "2026Q3", "2026-07-01", "2026-09-30", 30_709e6),
+        ("GOOGL", "cloud_operating_income", "2026Q3", "2026-07-01", "2026-09-30", 1_000e6),
+    ]
+    conn.executemany(
+        """INSERT INTO filing_kpis
+           (ticker, metric, fiscal_period, start, "end", value, unit, concept, basis,
+            accession, filed, first_value, rounding)
+           VALUES (?, ?, ?, ?, ?, ?, 'USD', 'test', 'quarter', 'test', '2026-10-28', NULL, 0)""",
+        facts,
+    )
+    conn.commit()
+    paths = SimpleNamespace(company_dir=lambda ticker: DIR)
+    ctx = SimpleNamespace(conn=conn, ticker="GOOGL", paths=paths)
+    exported = _phase6(ctx, {})["operations"]
+    cloud = next(c for c in exported if c["id"] == "cloud")
+    traces = {t["name"]: t for t in cloud["traces"]}
+    assert traces["Cloud revenue"]["measure"] == "amount"
+    assert traces["Cloud operating margin"]["measure"] == "pct"  # ratio on the % axis
+    assert traces["Cloud growth"]["measure"] == "pct"  # growth transform
+    pts = {p["p"]: p for p in traces["Cloud revenue"]["points"]}
+    assert pts["2025Q3"]["k"] == "as_first_filed"
+    assert pts["2026Q3"]["k"] == "restated_v2|deal:partial"
+
+
+def test_operations_measure_per_trace_on_googl_segments_and_x_axis_charts():
+    """GOOGL Segments: the three segment bars are amounts, the two margin lines are pct.
+    A chart with an `x` axis (GFL leverage, NFLX content ratio) exports `multiple` for its
+    x-axis traces and keeps its amount-axis trace `amount`."""
+    cfg = kpis.load_config(DIR)
+    seg = next(c for c in cfg.charts if c["id"] == "segments")
+    measures = {t["name"]: operations._measure(seg, t) for t in seg["traces"]}
+    assert measures == {
+        "Google Services": "amount",
+        "Google Cloud": "amount",
+        "Other Bets": "amount",
+        "Services margin": "pct",
+        "Cloud margin": "pct",
+    }
+    for ticker, chart_id, expected in [
+        ("GFL", "leverage", {"Net leverage (management basis)": "multiple", "Net debt": "amount"}),
+        ("NFLX", "content_ratio", {"ratio": "multiple"}),
+    ]:
+        company = kpis.load_config(ROOT / "companies" / ticker)
+        chart = next(c for c in company.charts if c["id"] == chart_id)
+        assert {t["name"]: operations._measure(chart, t) for t in chart["traces"]} == expected
 
 
 def test_research_export_pins_2026q3_and_leaves_missing_ttm_blank():

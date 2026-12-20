@@ -26,6 +26,7 @@ const FIN = [
 
 const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y" };
 const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "10Y"; not saved
+let opFocus = {}; // Operations focus chip per chart id, cleared on company switch
 let D = null; // current company data
 // Layout density: Compact is 3 chart columns on wide screens (the default), Comfortable
 // is 2. Kept in localStorage, not in the URL; narrow screens fall back in styles.css.
@@ -500,29 +501,34 @@ function barWithGrowth(el, rows, metric, color, name) {
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
 const CAGR_YEARS = [1, 2, 3, 5, 10];
 // One band cell per span the data reaches: [{ y, start, end, span }], span naming both ends.
-function cagrBand(spans) {
-  const items = spans.map(({ y, start, end, span }) => {
-    const v = cagr(start, end, y);
-    // The tooltip names the two ends and the unrounded rate: two neighbouring years can
-    // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
-    return h("div", { class: "citem",
-      title: isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})` },
+const cagrTitle = (v, span) => (isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})`);
+const cagrCell = ({ y, start, end, span }) => {
+  const v = cagr(start, end, y);
+  // The tooltip names the two ends and the unrounded rate: two neighbouring years can
+  // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
+  return h("div", { class: "citem", title: cagrTitle(v, span) },
     h("span", { class: "clab" }, `${y}Y CAGR`), h("b", { class: cls(v) }, fmtPct(v)));
-  });
+};
+function cagrBand(spans) {
+  const items = spans.map(cagrCell);
   return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items) : null;
 }
-function metricCagrSpans(metric) {
-  const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
-  if (!last || !isNum(last.v)) return []; // no newest value: the latest period is the anchor
-  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), annual = state.v === "annual";
-  const label = (y) => `${+last.p.slice(0, 4) - y}${annual ? "FY" : last.p.slice(4)}`; // Q3 or H1
-  // A CAGR over a span that crosses a basis or acquisition break is not computed.
+// Spans for the newest point: same period N years back, full history. `suffix` overrides the
+// period suffix (the annual view uses FY). Spans crossing a basis or acquisition break are not computed.
+function cagrSpans(rows, last, suffix = null) {
+  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v]));
+  const label = (y) => `${+last.p.slice(0, 4) - y}${suffix ?? last.p.slice(4)}`; // Q3 or H1
   const sameSpan = (p) => {
     const i = rows.findIndex((r) => r.p === p);
     return i >= 0 && rows.slice(i).every((r) => sameKey(r.k, last.k));
   };
   return CAGR_YEARS.filter((y) => isNum(byP[label(y)]) && sameSpan(label(y)))
     .map((y) => ({ y, start: byP[label(y)], end: last.v, span: `${label(y)} → ${last.p}` }));
+}
+function metricCagrSpans(metric) {
+  const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
+  if (!last || !isNum(last.v)) return []; // no newest value: the latest period is the anchor
+  return cagrSpans(rows, last, state.v === "annual" ? "FY" : null);
 }
 // Daily closes: the latest close against the last close on or before the same date N years
 // back (the range logic's minusMonths), on the full history.
@@ -539,6 +545,112 @@ function priceCagrSpans(px) {
 function addCagrRow(el, spans) {
   const row = cagrBand(spans), wrap = el.closest(".plotwrap");
   if (row && wrap) wrap.after(row); // cards are rebuilt on render; expandChart clears the dialog
+}
+// Operations focus chips (decision 241): chips replace the legend; one series is focused,
+// the plot keeps every trace with non-focused ones faded. The band under the plot reads the
+// focused series only: CAGR for amount levels, latest + change for rates and multiples.
+const OP_TOTAL = "@total"; // pseudo-key so a real trace named Total keeps its own chip
+const opRows = (points) => (points || []).slice().sort((a, b) => String(a.end || a.p).localeCompare(String(b.end || b.p)));
+const opChipTraces = (c) => (c.traces || []).filter((t) => (t.points || []).length); // empty traces are not drawn
+function opStackTotal(parts) {
+  const maps = parts.map((t) => new Map((t.points || []).map((p) => [p.p, p])));
+  const periods = new Map();
+  for (const m of maps) for (const [p, pt] of m) periods.set(p, pt.end || p);
+  return [...periods].map(([p, end]) => {
+    const ps = maps.map((m) => m.get(p));
+    if (ps.some((x) => !x || !isNum(x.v))) return null; // a total needs every part
+    const ks = new Set(ps.map((x) => x.k ?? null));
+    return { p, end, v: ps.reduce((a, x) => a + x.v, 0), k: ks.size === 1 ? [...ks][0] : null };
+  }).filter(Boolean).sort((a, b) => String(a.end || a.p).localeCompare(String(b.end || b.p)));
+}
+const opStackParts = (c) => (c.stack ? opChipTraces(c).filter((t) => t.measure === "amount" && t.kind === "bar" && (t.axis || "y") !== "y2") : []);
+function opChips(c) {
+  const chips = [], parts = opStackParts(c), visible = opChipTraces(c);
+  const stackedTotal = parts.length >= 2;
+  // A visible trace named Total is the total already: no pseudo chip, and it gets the
+  // stacked-total priority (NFLX Content obligations).
+  const own = stackedTotal ? visible.find((t) => String(t.name).trim().toLowerCase() === "total") : null;
+  if (stackedTotal && !own) chips.push({ key: OP_TOTAL, label: "Total", color: "ink", total: true, measure: "amount",
+    points: opStackTotal(parts), axis: c.y || {} });
+  for (const t of visible) chips.push({ key: t.name, label: t.name, color: t.color || "accent", total: t === own,
+    measure: t.measure, points: t.points, axis: t.axis === "y2" ? (c.y2 || {}) : (c.y || {}) });
+  return chips;
+}
+const opCagrCount = (chip) => {
+  const rows = opRows(chip.points), last = rows[rows.length - 1];
+  if (!last || !isNum(last.v)) return 0;
+  return cagrSpans(rows, last).filter(({ y, start, end }) => isNum(cagr(start, end, y))).length;
+};
+function opDefaultFocus(c, chips) {
+  const explicit = c && c.focus ? chips.find((ch) => ch.key === c.focus) : null;
+  if (explicit) return explicit.key; // kpis.yaml focus override
+  const amount = chips.filter((ch) => ch.measure === "amount");
+  const total = amount.find((ch) => ch.total);
+  if (total && opCagrCount(total) > 0) return total.key; // stacked total stays first while it has a number
+  let best = null, bestN = 0;
+  for (const ch of amount) {
+    const n = opCagrCount(ch);
+    if (n > bestN) { best = ch; bestN = n; } // ties keep kpis.yaml order
+  }
+  if (best) return best.key; // most computable cells; ties keep kpis.yaml order
+  return (total || amount[0] || chips[0])?.key ?? null; // no amount number anywhere: old order
+}
+function opOpacity(c, chips, focus) {
+  const total = chips.find((ch) => ch.total);
+  if (total && focus === total.key) {
+    const parts = new Set(opStackParts(c).map((t) => t.name));
+    return (c.traces || []).map((t) => (t.name === total.key || (t.kind === "bar" && parts.has(t.name)) ? 1 : 0.3));
+  }
+  return (c.traces || []).map((t) => (t.name === focus ? 1 : 0.3));
+}
+const opAxisVal = (v, ax = {}, signed = false) => {
+  const f = opFmt(ax), x = v / f.div, sign = signed && x > 0 ? "+" : x < 0 ? "-" : "";
+  return `${sign}${f.pre}${Math.abs(x).toFixed(f.d)}${f.suf}`;
+};
+const opSameSpan = (rows, last, p) => {
+  const i = rows.findIndex((r) => r.p === p);
+  return i >= 0 && rows.slice(i).every((r) => sameKey(r.k, last.k)); // same rule as cagrSpans
+};
+function opChangeFmts(chip) {
+  const f = opFmt(chip.axis), d = Math.max(1, f.d); // changes keep one decimal even on a whole-number axis
+  const latest = (v) => opAxisVal(v, chip.axis);
+  if (chip.measure === "pct") return [latest, (v) => `${v > 0 ? "+" : ""}${v.toFixed(d)} pts`];
+  if (chip.measure === "multiple") return [latest, (v) => `${v > 0 ? "+" : ""}${v.toFixed(d)}x`];
+  return [latest, (v) => opAxisVal(v, chip.axis, true)];
+}
+function opChangeBand(chip, rows, last) {
+  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), [fmt, fmtChg] = opChangeFmts(chip);
+  const items = [h("div", { class: "citem", title: `${last.p}: ${fmt(last.v)}` },
+    h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, fmt(last.v)))];
+  for (const y of [1, 3, 5]) {
+    const p = `${+last.p.slice(0, 4) - y}${last.p.slice(4)}`;
+    if (!isNum(byP[p]) || !opSameSpan(rows, last, p)) continue; // missing start, or a break between the ends
+    const d = last.v - byP[p];
+    items.push(h("div", { class: "citem", title: `${p} ${fmt(byP[p])} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}` },
+      h("span", { class: "clab" }, `vs ${y}Y`), h("b", { class: cls(d) }, fmtChg(d))));
+  }
+  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items);
+}
+function opBand(c, chip) {
+  if (!chip) return null;
+  const rows = opRows(chip.points), last = rows[rows.length - 1];
+  if (!last || !isNum(last.v)) return null;
+  if (chip.measure !== "amount") return opChangeBand(chip, rows, last);
+  const spans = cagrSpans(rows, last);
+  const val = opAxisVal(last.v, chip.axis);
+  const latest = h("div", { class: "citem", title: `${last.p}: ${val}` },
+    h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, val));
+  if (!spans.length) // too short for a span: just the latest level
+    return h("div", { class: "cagr", role: "group", "aria-label": "Latest value" }, latest);
+  if (spans.some(({ y, start, end }) => isNum(cagr(start, end, y)))) return cagrBand(spans);
+  // No span has a number (e.g. a negative latest): the latest level first, then the "—" spans.
+  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)]);
+}
+function opChipRow(chips, focus, onPick) {
+  if (chips.length < 2) return null; // a single visible series has no chips and no legend
+  return h("div", { class: "fchips", role: "group", "aria-label": "Focus series" },
+    ...chips.map((ch) => h("button", { class: "fchip", type: "button", "aria-pressed": String(ch.key === focus),
+      onclick: () => onPick(ch.key) }, h("span", { class: "fsw", style: `background:${css(ch.color)}` }), ch.label)));
 }
 
 // A thin dashed marker at a basis or acquisition break, labelled at the top. The marker
@@ -648,7 +760,7 @@ function expandChart(spec) {
     onclick: () => { rg.set(r); refresh(); expandChart(spec); },
   }, r)));
   if (!dlg.open) dlg.showModal();
-  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote").forEach((n) => n.remove()); // reused; the new chart may have neither
+  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote, :scope > .fchips").forEach((n) => n.remove()); // reused; the new chart may have none
   spec.draw($("#expand-chart"), rng);
 }
 
@@ -1582,15 +1694,15 @@ function opWindow(points, last, rng) {
 // Axis format from the chart spec: values divided by `div`, then prefix, decimals, suffix.
 const opFmt = (ax = {}) => ({ div: ax.div || 1, pre: ax.prefix || "", suf: ax.suffix || "", d: ax.decimals ?? 2 });
 const SRC_TAG = { mgmt: " [mgmt]", derived: "", filed: "" }; // hovers stay value-only (decision 80) but mark management figures
-function opTraces(c, rng) {
+function opTraces(c, rng, ops = []) {
   const ends = c.traces.flatMap((t) => t.points.map((p) => parseD(p.end))), last = ends.length ? new Date(Math.max(...ends)) : null;
   // Quarters a figure stopped being given in: a grey cross on the zero line.
   const gaps = c.traces.flatMap((t) => opWindow(t.gaps || [], last, rng).map((g) => ({ ...g, name: t.name })));
   const gapTrace = gaps.length ? [{ type: "scatter", mode: "markers", name: "not disclosed", x: gaps.map((g) => g.p), y: gaps.map(() => 0),
     marker: { symbol: "x", size: 11, color: css("grey") }, text: gaps.map((g) => g.name), hovertemplate: "%{text}: not disclosed<extra></extra>" }] : [];
-  return [...c.traces.map((t) => {
+  return [...c.traces.map((t, i) => {
     const f = opFmt(t.axis === "y2" ? c.y2 : c.y), pts = opWindow(t.points, last, rng);
-    const base = { name: t.name, x: pts.map((p) => p.p), y: pts.map((p) => p.v / f.div), yaxis: t.axis === "y2" ? "y2" : "y",
+    const base = { name: t.name, opacity: isNum(ops[i]) ? ops[i] : 1, x: pts.map((p) => p.p), y: pts.map((p) => p.v / f.div), yaxis: t.axis === "y2" ? "y2" : "y",
       text: pts.map((p) => SRC_TAG[p.src] ?? ""), hovertemplate: `${t.name} ${f.pre}%{y:,.${f.d}f}${f.suf}%{text}<extra></extra>` };
     // The source tag is for the hover only; Plotly would print a bar's text on the bar.
     if (t.kind === "bar") return { ...base, type: "bar", textposition: "none", marker: { color: css(t.color || "accent") } };
@@ -1611,38 +1723,52 @@ const opAxis = (ax = {}) => {
     ...(["%", "x"].includes(f.suf) && { tickformat: `,.${f.d}f` }),
     ...(Array.isArray(ax.range) && { range: ax.range.map((v) => v / f.div) }) };
 };
-// A stacked chart whose hover is one total line: a hidden trace carries the sum of the parts
-// the legend shows, named after them ("Total" when all are on); re-summed after each legend
-// click (plotly_restyle). A total that is already right is not restyled again, so it cannot loop.
-const stackSynced = new WeakSet();
+// A stacked chart whose hover is one total line: a hidden trace carries the sum of all
+// parts. Chips only change opacity (no hide/show), so the total is fixed after each draw.
 function syncStackTotal(el, fmt) {
-  const sync = () => {
-    const ti = el.data.findIndex((t) => t.meta === "total"), parts = el.data.filter((t) => t.meta === "part");
-    const on = parts.filter((t) => t.visible !== "legendonly");
-    const label = on.length === parts.length ? "Total" : on.map((t) => t.name).join(" + ") || "None shown";
-    const x = el.data[ti].x, y = x.map((p) => {
-      const vs = on.map((t) => t.y[t.x.indexOf(p)]);
-      return vs.length && vs.every(isNum) ? vs.reduce((a, v) => a + v, 0) : null;
-    });
-    if (el.data[ti].name === label && String(el.data[ti].y) === String(y)) return;
-    Plotly.restyle(el, { y: [y], name: label, hovertemplate: `${label} ${fmt.pre}%{y:,.${fmt.d}f}${fmt.suf}<extra></extra>` }, [ti])
-      .catch((e) => console.error("Total update failed", e));
-  };
-  if (!stackSynced.has(el)) { el.on("plotly_restyle", sync); stackSynced.add(el); }
-  sync();
+  const ti = el.data.findIndex((t) => t.meta === "total"), parts = el.data.filter((t) => t.meta === "part");
+  const x = el.data[ti].x, y = x.map((p) => {
+    const vs = parts.map((t) => t.y[t.x.indexOf(p)]);
+    return vs.length && vs.every(isNum) ? vs.reduce((a, v) => a + v, 0) : null;
+  });
+  if (String(el.data[ti].y) === String(y)) return;
+  Plotly.restyle(el, { y: [y], hovertemplate: `Total ${fmt.pre}%{y:,.${fmt.d}f}${fmt.suf}<extra></extra>` }, [ti])
+    .catch((e) => console.error("Total update failed", e));
+}
+function opAddStackTotal(traces) {
+  // The parts carry no hover of their own; one hidden trace carries the sum.
+  return [...traces.map((t) => ({ ...t, hoverinfo: "skip", hovertemplate: null, meta: "part" })),
+    { type: "scatter", mode: "markers", name: "Total", opacity: 1, showlegend: false, x: traces[0].x,
+      y: traces[0].x.map(() => null), marker: { size: 1, opacity: 0 }, meta: "total" }];
+}
+function opSetFocus(el, c, chips, key, next, wrap, row) {
+  opFocus[key] = next;
+  row.querySelectorAll(".fchip").forEach((btn, i) => btn.setAttribute("aria-pressed", String(chips[i].key === next)));
+  // Opacity only: restyle keeps the plot (and any zoom) without a redraw.
+  const ops = opOpacity(c, chips, next), all = el.data.map((_, i) => (i < c.traces.length ? ops[i] : 1));
+  Plotly.restyle(el, { opacity: all }, all.map((_, i) => i)).catch((e) => console.error("Focus update failed", e));
+  const old = wrap.nextElementSibling, nb = opBand(c, chips.find((ch) => ch.key === next));
+  if (old && old.classList.contains("cagr")) { if (nb) old.replaceWith(nb); else old.remove(); }
+  else if (nb) wrap.after(nb);
 }
 function opDraw(c) {
   return (el, rng) => {
-    let traces = opTraces(c, rng);
-    if (c.stack_total) { // the parts carry no hover of their own; one hidden trace does
-      traces = traces.map((t) => ({ ...t, hoverinfo: "skip", hovertemplate: null, meta: "part" }));
-      traces.push({ type: "scatter", mode: "markers", name: "Total", showlegend: false, x: traces[0].x, y: traces[0].x.map(() => null), marker: { size: 1, opacity: 0 }, meta: "total" });
-    }
+    const chips = opChips(c), key = `${D.ticker}:${c.id}`;
+    const stored = opFocus[key];
+    let focus = chips.some((ch) => ch.key === stored) ? stored : opDefaultFocus(c, chips);
+    let traces = opTraces(c, rng, opOpacity(c, chips, focus));
+    if (c.stack_total) traces = opAddStackTotal(traces);
     // Traces cover different quarters; sort the axis so a short series listed first cannot reorder it.
-    const lay = { showlegend: traces.filter((t) => t.showlegend !== false).length > 1, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "stack" : "group",
+    const lay = { showlegend: false, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "stack" : "group",
       yaxis: opAxis(c.y), shapes: opRefs(c) };
     if (c.y2) lay.yaxis2 = { ...opAxis(c.y2), overlaying: "y", side: "right", showgrid: false };
     plot(el, traces, lay, c.stack_total ? (g) => syncStackTotal(g, opFmt(c.y)) : null);
+    const wrap = el.closest(".plotwrap"); // plot() has wrapped el by now
+    if (!wrap) return;
+    const bandEl = opBand(c, chips.find((ch) => ch.key === focus));
+    if (bandEl) wrap.after(bandEl);
+    const row = opChipRow(chips, focus, (next) => { if (next !== focus) { focus = next; opSetFocus(el, c, chips, key, next, wrap, row); } });
+    if (row) wrap.before(row);
   };
 }
 // Too little history for a chart (kpis.yaml `tiles_until`): the latest numbers as tiles,
@@ -1773,7 +1899,7 @@ function loadCompany(t) {
   });
 }
 async function render() {
-  if (!D || D.ticker !== state.t) D = await loadCompany(state.t);
+  if (!D || D.ticker !== state.t) { D = await loadCompany(state.t); opFocus = {}; }
   if (!TABS[state.tab]) state.tab = "overview"; // e.g. an old link to a removed tab
   renderControls(); renderHeader();
   ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
@@ -1809,6 +1935,8 @@ function boot() {
     document.elementFromPoint(e.clientX, e.clientY)?.closest(".term")?.click();
   });
   window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) refresh(); });
+  // A focus picked in the expanded dialog is stored per chart; re-render so the card shows it too.
+  $("#expand").addEventListener("close", () => refresh());
   render().catch((e) => document.body.append(h("div", { class: "empty" }, String(e))));
 }
 boot();

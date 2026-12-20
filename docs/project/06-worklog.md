@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Operations focus chips and CAGR band (`v0.9`, decision 241)
+
+- Asked: Operations charts had no growth rates, unlike Financials. Piloted on GOOGL: a
+  per-series CAGR table first, then (Lue found it too busy) three mockups of the Segments
+  card; Lue chose A, focus chips, for every company.
+- Done: `metrics/operations.py` exports `measure` per trace (amount / pct / multiple /
+  ratio), `k` per point and an optional validated chart `focus:`; `app.js` draws chips
+  instead of the legend, fades non-focused traces, and one band for the focused series
+  (shared `cagrSpans` with Financials, which is unchanged). GOOGL `owner_earnings` opens
+  on Owner net income. Focus survives range, theme, density and the expanded dialog.
+- Checked: GOOGL Cloud revenue CAGRs, Cloud margin (36.2%, +49.1 pts vs 5Y) and Total
+  debt (+434.4% 1Y, +41.4% 10Y) against the database. 712 pytest, 47 Node tests, Ruff
+  clean; headless Chrome on all 29 companies, no console errors or overflow. Screenshots
+  in ignored `data/googl-pilot/ops-chips-*.png`; mockups in `data/googl-pilot/mockups/`.
+- Left: GOOGL backlog keeps the Google Cloud dots (about 99% of the total; Lue: keep for
+  now). Chips wrap to three rows on one CDNS chart and on GOOGL Funding at phone width.
+  Other companies not reviewed one by one yet.
+
 ## 2026-12-20: Start v0.9 (`v0.9`)
 
 - `main`, `v0.8` and `origin/main` were all at `a9911b4`: v0.8 is released. Branched

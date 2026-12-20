@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from terminal.metrics.textkpis import TextMetric
 from terminal.sec.xbrl import Fact, parse_instance, precision
@@ -96,6 +96,18 @@ class KpiConfig(BaseModel):
     charts: list[dict] = Field(default_factory=list)  # the Operations tab (metrics/operations.py)
     glossary: dict[str, dict] = Field(default_factory=dict)  # the company's wording for a term
     research: ResearchEvidence | None = None
+
+    @model_validator(mode="after")
+    def _focus_names_a_trace(self) -> KpiConfig:
+        for c in self.charts:
+            focus = c.get("focus")
+            if focus is not None and not any(
+                t.get("name") == focus for t in c.get("traces", [])
+            ):
+                raise ValueError(
+                    f"chart {c.get('id')!r}: focus {focus!r} does not name a trace in its traces"
+                )
+        return self
 
 
 def load_config(company_dir: Path) -> KpiConfig | None:

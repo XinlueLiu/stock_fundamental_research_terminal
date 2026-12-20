@@ -95,7 +95,7 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `metrics/profile.py` | profile, beta, Piotroski |
 | `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87); `times` turns a filed share into dollars (decision 100) |
 | `metrics/textkpis.py` | figures stated only in filing text (growth rates, seats, margin %), per company `text_metrics` in kpis.yaml, each with its quoted sentence (decision 89) |
-| `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core: / text:, merged lists, ratio, diff, sum, yoy), or tiles while a chart has too little history (decision 96) |
+| `metrics/operations.py` | the Operations tab per company: the `charts:` in kpis.yaml resolved into ready-to-draw series (kpi: / manual: / core: / text:, merged lists, ratio, diff, sum, yoy), or tiles while a chart has too little history (decision 96); traces export `measure` (amount / pct / multiple / ratio), charts export an optional validated `focus` override, and points their comparability key `k` (decision 241) |
 | `onboard.py` | `terminal add` (draft company files from SEC data), the onboarding report (decision 86), and `terminal survey` / `textscan` (what a company tags and states, for its kpis.yaml; decision 98) |
 | `metrics/technicals.py` | technical map (framework 7.3): split-adjusted OHLCV, moving averages, RSI, MACD, ATR, gaps, swing-point levels, volume profile, buy zone from Phase 4, zone reach, drawdowns, earnings reactions, the Markdown map |
 | `prices/marketwatch.py` | reads Lue's hand-downloaded MarketWatch CSVs (never fetches) |
@@ -161,7 +161,8 @@ range buttons; decision 82), always shown, a no-op until zoomed, highlighted whi
 and double-click both return to the opening view: autorange, or the range fixed in the
 layout; a log multiple axis stays log. Plotly's double-click tip is off. Legend clicks toggle
 a trace at once, without Plotly's 500 ms double-click wait; a double-click on one entry shows
-only it (decision 83). All in `plot()` in `app.js`. The header shows the last close with its
+only it (decision 83). Operations charts have no legend: focus chips replace it (decision
+241). All in `plot()` in `app.js`. The header shows the last close with its
 date and when the copy was built, in Pacific time (decision 81). Terms with a dotted
 underline (metrics, chart titles, tiles) open a short explanation on click or tap: what it
 means and how the site computes it, from `site/static/glossary.js` via `term()` /
@@ -171,7 +172,7 @@ means and how the site computes it, from `site/static/glossary.js` via `term()` 
 |---|---|---|
 | Overview | 2 | Exclude switches (one per label: a recurring item such as MSFT's OpenAI marks is one switch, decision 91), price, metrics panel (the Treasury is a row there; its chart is on Valuation) |
 | Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj. / + amortization, the Nov 14 definition, shown only when the company tags amortization, decision 92); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
-| Operations | 6 | per company, from companies/<T>/kpis.yaml `charts` (decision 87). NFLX: revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships. MSFT (12): segments, Azure, M365 growth vs seats, Cloud gross margin vs capex, OpenAI exposure, FCF vs SBC vs buybacks, net income ex OpenAI marks, Azure guide vs actual, capex guide vs actual, Copilot disclosure tracker, RPO and OpenAI share, old segments |
+| Operations | 6 | per company, from companies/<T>/kpis.yaml `charts` (decision 87). NFLX: revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships. MSFT (12): segments, Azure, M365 growth vs seats, Cloud gross margin vs capex, OpenAI exposure, FCF vs SBC vs buybacks, net income ex OpenAI marks, Azure guide vs actual, capex guide vs actual, Copilot disclosure tracker, RPO and OpenAI share, old segments. Chips replace the legend and focus one visible trace per chart (Total first on stacked amount bars unless a visible Total trace exists; default focus: optional kpis.yaml `focus`, Total when computable, else the amount trace with the most computable CAGR cells, ties in kpis.yaml order, else the old order; percent-only charts keep the first trace; decision 241), keeping all traces drawn with non-focused ones faded. The band under the plot shows the focused series: Financials 1Y/2Y/3Y/5Y/10Y CAGR for amount levels (Latest only if no span; when no span has a number, Latest in the axis format first then the "—" cells), latest + vs 1Y/3Y/5Y points changes for percentages, latest + x changes for multiples, latest + axis change for ratios; latest uses the axis format and changes use max(1, axis decimals); spans across a basis or acquisition break are omitted |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
 | Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles (return, EPS growth, exit P/E) and a "Your scenario" tile fed by its calculator (session only); collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
 | Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year or one of the last eight quarters; an amortization step when tagged, decision 92; quarter table closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |
@@ -184,10 +185,12 @@ Dated research cards (decision 236) read gated core cash and EPS in USD, even wh
 The review's TTM end and the frozen scenario base year are labelled independently.
 
 A company with `bases` (decision 99) exports a comparability key per point (`k`) and a
-`bases` block. The Financials and Valuation charts draw a dashed marker at each basis or
-acquisition break, break the line there, and leave YoY/CAGR blank rather than compare two
-bases; a valuation median that spans a break says "(mixed basis)". A TTM whose four
-quarters mix bases is blank (the gap is the break, not missing data).
+`bases` block; Operations charts also export `k` per point for every company, for their focus
+band (decision 241). The Financials and Valuation charts draw a dashed marker at each basis
+or acquisition break, break the line there, and leave YoY/CAGR blank rather than compare two
+bases; Operations omit a CAGR or change span across a break; a valuation median that spans a
+break says "(mixed basis)". A TTM whose four quarters mix bases is blank (the gap is the break,
+not missing data).
 
 Checks, verification and the Qualtrim reconciliation are internal (decision 58): they run
 in `terminal check` / `terminal verify` and write `data/reports/`, but are not on the site

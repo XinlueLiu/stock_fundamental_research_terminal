@@ -316,6 +316,7 @@ charts:
   - id: owner_earnings
     title: "Net income: reported vs owner net income"
     sub: "Bars: gain (loss) on equity securities, before tax. Lines: net income as filed, and owner net income without those marks (adjustments.yaml)."
+    focus: Owner net income
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     traces:
       - {series: kpi:equity_marks, name: Equity securities gain (loss), before tax, kind: bar, color: orange}

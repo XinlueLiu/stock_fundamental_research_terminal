@@ -2203,3 +2203,13 @@ Each entry: the decision, why, and what would change it.
     This applies even without dated research. Where research exists, default to
     on-demand tables and sources with visible warnings. Keep the explicit `cards`
     option for research. Neither choice depends on the grid density setting.
+
+241. **Operations focus chips and CAGR band** (Lue, 2026-12-20). Chips replace the
+    Operations legend; one series is focused and the rest fade to 0.3 but stay drawn. The
+    band under the plot reads only the focused series: the Financials 1Y-10Y CAGR for
+    amounts (and a stacked chart's Total chip), latest value plus the change vs 1Y/3Y/5Y
+    for percentages (points) and multiples (x). Spans across a basis or acquisition break
+    are omitted, as on Financials. Default focus: the chart's `focus:` in kpis.yaml if set;
+    else Total on a stacked chart; else the amount series with the most computable CAGRs,
+    so a card never opens on a row of dashes. Why: one legend plus a table per series was
+    too many numbers to read (GOOGL pilot); the chart still shows the whole mix.

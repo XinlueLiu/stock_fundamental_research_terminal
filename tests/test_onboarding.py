@@ -5,6 +5,9 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+from pydantic import ValidationError
+
 from terminal import onboard
 from terminal.company import load_company
 from terminal.metrics import kpis, operations
@@ -128,6 +131,52 @@ def test_operations_resolves_references_and_transforms(tmp_path):
         g["op:one"] == {"term": "A", "text": "t", "how": "h"}
         and g["margins"]["text"] == "own wording"
     )
+
+
+def test_measure_kinds_for_amounts_rates_multiples_and_ratios():
+    """Each trace gets one band kind: levels are `amount`, % axes and growth transforms are
+    `pct`, x axes are `multiple`, and a ratio on an amount axis is `ratio` in the axis unit."""
+    c = {"y": {"suffix": "B"}, "y2": {"suffix": "%"}}
+    assert operations._measure(c, {"series": "kpi:a"}) == "amount"
+    assert operations._measure(c, {"ratio": ["kpi:a", "kpi:b"]}) == "ratio"
+    assert operations._measure(c, {"series": "kpi:a", "transform": "yoy"}) == "pct"
+    assert operations._measure(c, {"series": "kpi:a", "axis": "y2"}) == "pct"
+    assert operations._measure(c, {"ratio": ["kpi:a", "kpi:b"], "axis": "y2"}) == "pct"
+    assert operations._measure({"y": {"suffix": "x"}}, {"series": "kpi:a"}) == "multiple"
+    assert operations._measure({"y": {"suffix": "%"}}, {"series": "kpi:a"}) == "pct"
+
+
+def test_chart_focus_must_name_a_trace_and_is_exported(tmp_path):
+    """kpis.yaml `focus:` is optional; a name that is not one of the chart's traces fails at
+    load (the build path), and a valid override is carried into the exported chart."""
+    bad = {"id": "x", "title": "X", "focus": "Nope", "traces": [{"series": "kpi:a", "name": "A"}]}
+    with pytest.raises(ValidationError, match="focus"):
+        kpis.KpiConfig.model_validate({"charts": [bad]})
+    cfg = kpis.KpiConfig.model_validate(
+        {
+            "charts": [
+                {
+                    "id": "x",
+                    "title": "X",
+                    "focus": "B",
+                    "traces": [
+                        {"series": "kpi:a", "name": "A", "kind": "bar"},
+                        {"series": "kpi:b", "name": "B", "kind": "line"},
+                    ],
+                }
+            ]
+        }
+    )
+    out = operations.charts(_ops_db(tmp_path), "T", cfg)[0]
+    assert out["focus"] == "B"
+    d = tmp_path / "bad"
+    d.mkdir()
+    (d / "kpis.yaml").write_text(
+        "charts:\n  - id: x\n    title: X\n    focus: Nope\n"
+        "    traces:\n      - {series: kpi:a, name: A}\n"
+    )
+    with pytest.raises(ValidationError, match="focus"):
+        kpis.load_config(d)
 
 
 def test_rounding_tolerance_from_company_yaml(tmp_path):
