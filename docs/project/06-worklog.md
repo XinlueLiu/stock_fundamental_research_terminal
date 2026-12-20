@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Start v0.9 (`v0.9`)
+
+- `main`, `v0.8` and `origin/main` were all at `a9911b4`: v0.8 is released. Branched
+  `v0.9` from `main` and moved the development-branch pointers in README, 03, 04 and 08.
+- Committed the empty `manual_kpis.yaml` stubs that onboarding wrote for AVGO, INTC,
+  ISRG, ROAD, SPGI and WM (the other companies' stubs were already tracked).
+- Next: Operations charts get the growth-rate row the Financials charts have, then the
+  Mac rerun of all 29 companies (05, B).
+
 ## 2026-12-18: Charts first for every company (`v0.8`, decision 240)
 
 - Lue approved the Google layout for all companies, including future ones. Operations

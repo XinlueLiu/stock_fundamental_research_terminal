@@ -69,7 +69,7 @@ Other environment variables:
 Fresh-machine sequence for the current branch:
 
 ```powershell
-git fetch origin; git checkout v0.8; git pull     # or main for the latest release
+git fetch origin; git checkout v0.9; git pull     # or main for the latest release
 uv sync
 uv run terminal run NFLX
 uv run terminal verify NFLX
@@ -212,14 +212,14 @@ Use the `phase-research` skill for a full run or light refresh. Check
 ## Git workflow (local first)
 
 Code branches, plus `publisher` (built site only, pushed nightly by `terminal publish`;
-see Publishing): `main` (latest release: `v0.7` at `0f7efd5` plus README-only `23560ff`),
-`v0.1` to `v0.7` (kept releases), `v0.8` (development). See 03 "Branches".
+see Publishing): `main` (latest release: `v0.8` at `a9911b4`),
+`v0.1` to `v0.8` (kept releases), `v0.9` (development). See 03 "Branches".
 
 ```powershell
-git checkout v0.8                       # the development branch
+git checkout v0.9                       # the development branch
 # ... work, tests ...
 git add -A; git commit -m "..."
-# Lue: git push origin v0.8
+# Lue: git push origin v0.9
 ```
 
 Release (only when Lue asks), e.g. v0.4 -> release, start v0.5:

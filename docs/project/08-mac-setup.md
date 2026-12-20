@@ -44,7 +44,7 @@ gh auth login        # GitHub.com -> HTTPS -> log in with a web browser
 mkdir -p ~/code && cd ~/code
 git clone https://github.com/XinlueLiu/stock_fundamental_research_terminal.git
 cd stock_fundamental_research_terminal
-git checkout v0.8    # the development branch (see 03); main = latest release
+git checkout v0.9    # the development branch (see 03); main = latest release
 uv sync              # creates .venv with Python 3.13 and the locked dependencies
 ls -lO .venv/lib/python3.13/site-packages/*.pth   # must not say "hidden"
 ```
@@ -100,7 +100,7 @@ flag; copy them if you want that check.
 
 ## 6. Branches and publishing (unchanged)
 
-- Work on the development branch (`v0.8`); `main` moves only when Lue asks (fast-forward, never force).
+- Work on the development branch (`v0.9`); `main` moves only when Lue asks (fast-forward, never force).
 - The website (`zentrinsic.pages.dev`) is built from `main` every night at 04:59 UTC by
   `.github/workflows/nightly.yml`; publish now from GitHub: Actions > Nightly site > Run
   workflow. `publisher` holds only the built site; never merge or branch from it.
@@ -111,8 +111,8 @@ Paste this as the first message in a new OpenCode session (agent `lead`):
 
 ```
 You are continuing work on my stock research terminal repo (Python + a static Plotly site
-for NFLX and MSFT). Work in this local repo on branch v0.8 (the development branch). Do not
-move `main` unless I ask; when I ask to "update main", fast-forward main to v0.8 (never
+for NFLX and MSFT). Work in this local repo on branch v0.9 (the development branch). Do not
+move `main` unless I ask; when I ask to "update main", fast-forward main to v0.9 (never
 force). I push only when I say so, or ask you to.
 
 Start by reading, in order: AGENTS.md, docs/project/README.md, docs/project/01 to 05, 07
@@ -158,7 +158,7 @@ How I like to work:
 - After every piece of work: update docs/project/ (06-worklog entry at the top, plus 02,
   03, 05 and README when they change; a DECISIONS.md entry for design decisions), run
   `uv run terminal site`, `uv run pytest -q` and `uv run ruff check .`, check
-  the site in the browser (console clean, light and dark), commit on v0.8, and paste the
+  the site in the browser (console clean, light and dark), commit on v0.9, and paste the
   docs/project/07-code-guidelines.md review checklist.
 
 Open items worth knowing (docs/project/05-open-items.md): the WBD fee's 19% tax rate is an
