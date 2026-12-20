@@ -162,7 +162,8 @@ and double-click both return to the opening view: autorange, or the range fixed 
 layout; a log multiple axis stays log. Plotly's double-click tip is off. Legend clicks toggle
 a trace at once, without Plotly's 500 ms double-click wait; a double-click on one entry shows
 only it (decision 83). Operations charts have no legend: focus chips replace it (decision
-241). All in `plot()` in `app.js`. The header shows the last close with its
+241), and their hover is one card per period built from the export (`opHoverModel`,
+`opShowHover`; decision 242). All in `plot()` in `app.js`. The header shows the last close with its
 date and when the copy was built, in Pacific time (decision 81). Terms with a dotted
 underline (metrics, chart titles, tiles) open a short explanation on click or tap: what it
 means and how the site computes it, from `site/static/glossary.js` via `term()` /

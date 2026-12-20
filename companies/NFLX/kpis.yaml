@@ -101,7 +101,6 @@ charts:
     title: Revenue by region
     sub: Streaming revenue by region, quarterly (stacked).
     stack: true
-    stack_total: true      # the hover is one line: the total of the regions the legend shows
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
     traces:
       - {series: kpi:revenue_ucan, name: UCAN, kind: bar, color: accent}

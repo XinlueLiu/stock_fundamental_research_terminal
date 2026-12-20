@@ -521,6 +521,7 @@ Each entry: the decision, why, and what would change it.
     hovers as one line: the sum of the regions the legend shows, "Total" when all are on,
     else their names ("APAC", "LATAM + APAC"), recomputed on each legend click
     (`syncStackTotal`, hooked through a new optional `onDraw` callback of `plot()`).
+    Superseded for the hover layout by decision 242 (one card with the total and each part).
 81. **Header: when the price is from** (Lue, Dec 4, from a friend's feedback): the header
     showed only "$57.98". Now "$57.98 close Fri, Dec 4" (the date of the last close, shown in
     UTC because price dates are UTC midnight) and a muted "Updated Dec 4, 11:53 PM PST" (the
@@ -2213,3 +2214,13 @@ Each entry: the decision, why, and what would change it.
     else Total on a stacked chart; else the amount series with the most computable CAGRs,
     so a card never opens on a row of dashes. Why: one legend plus a table per series was
     too many numbers to read (GOOGL pilot); the chart still shows the whole mix.
+
+242. **Operations hover card** (Lue, 2026-12-20). On Operations charts, hovering a period
+    shows one card beside the column instead of Plotly's label per trace: the period and its
+    end date, Total (stacked charts), the stacked bars top to bottom, other amounts, then
+    rates under a divider, with the focused series tinted and the column shaded. Values come
+    from the export in the axis format (amounts at least one decimal, percentages one); a
+    management figure keeps its [mgmt] tag. A tap shows it on phones; a tap elsewhere hides
+    it. NFLX and GFL no longer need `stack_total` (the card carries the total). Why: the
+    per-trace labels scattered and overlapped on stacked charts; Lue chose this design (H1)
+    from three mockups. Financials keeps Plotly's hover for now.

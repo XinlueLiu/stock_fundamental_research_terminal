@@ -304,3 +304,28 @@ dialog .close:hover { color: var(--ink); }
   .top, .tabs, main, footer { padding-left: 16px; padding-right: 16px; }
 }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+/* Operations hover (decision 242): one card beside the hovered column and a soft band on it.
+   Fixed so it can pass the card edge; the dialog holds its own copy (top layer). */
+.optip { position: fixed; z-index: 60; pointer-events: none; min-width: 170px; max-width: min(320px, calc(100vw - 8px));
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, .12), 0 1px 3px rgba(15, 23, 42, .08);
+  padding: 8px 10px; font-size: 11.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.optip[hidden], .opband[hidden] { display: none; }
+.optip .hd { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
+.optip .hd b { font-weight: 650; }
+.optip .hd span, .optip .gap { color: var(--muted); }
+.optip .r { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 7px;
+  padding: 1px 4px; margin: 0 -4px; border-radius: 4px; }
+.optip .r i { width: 8px; height: 8px; border-radius: 2px; }
+.optip .r i.line { height: 2px; border-radius: 1px; }
+.optip .r i.dot { border-radius: 50%; }
+.optip .r span { color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.optip .r b { font-weight: 550; text-align: right; white-space: nowrap; }
+.optip .r.tot span, .optip .r.tot b { color: var(--ink); font-weight: 700; }
+.optip .r.on { background: var(--chip); }
+.optip .r.on span { color: var(--ink); font-weight: 600; }
+.optip hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+#expand .optip { font-size: 13px; min-width: 210px; }
+.plotwrap { position: relative; }
+.opband { position: absolute; pointer-events: none; z-index: 1; border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); }

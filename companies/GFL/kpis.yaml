@@ -18,7 +18,6 @@ charts:
     sub: "Canada and USA revenue each quarter (stacked: total revenue, continuing operations)."
     y: {prefix: "C$", suffix: "M", decimals: 0}
     stack: true
-    stack_total: true
     traces:
       - {series: manual:rev_canada, name: Canada, kind: bar, color: accent}
       - {series: manual:rev_usa, name: USA, kind: bar, color: teal}

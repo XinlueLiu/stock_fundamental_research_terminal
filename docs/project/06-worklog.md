@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Operations hover card (`v0.9`, decision 242)
+
+- Asked: Plotly's per-trace hover labels look dated and overlap on stacked charts. Three
+  mockups (one card, values in the chips, hovered series only; `data/googl-pilot/mockups/
+  hover-all.png`); Lue chose the single card. Built by the lead (coder out of usage).
+- Done: `app.js` `opHoverModel` (rows from the export: Total, stacked bars top to bottom,
+  amounts, rates after a divider, focus tinted, gaps as "not disclosed"), `opShowHover`
+  (positioned from the hover event's `bbox` and the drag layer, no private Plotly fields;
+  flips left at the card edge, insets on narrow screens; its own copy inside the dialog),
+  a shaded column band; hides on unhover, scroll, redraw, dialog close and a tap elsewhere.
+  Taps open it through `plotly_click` (a tap sends no hover). Operations traces use
+  `hoverinfo: "none"`. Removed `stack_total` (NFLX, GFL) with `syncStackTotal` and
+  `opAddStackTotal`.
+- Checked: GOOGL Segments 2026Q1 and Revenue by line 2025Q2 rows against the database
+  (Search $54.19B, YouTube $9.80B, Network $7.35B, Subscriptions $11.20B, Cloud $13.62B);
+  all 11 GOOGL charts show a card; NFLX region total $12.87B; dialog, dark, 390px and touch
+  tap/tap-away in headless Chrome; no console errors on all 29 companies. 712 pytest, 53
+  Node tests (6 new in `tests/ops_hover.test.cjs`), Ruff clean. Screenshots in ignored
+  `data/googl-pilot/ops-hover-*.png`.
+- Left: Financials keeps Plotly's hover (Lue to decide). "Total" on Revenue by line is the
+  sum of the lines ($96.2B in 2025Q2), not reported revenue ($96.4B: hedging gains).
+
 ## 2026-12-20: Operations focus chips and CAGR band (`v0.9`, decision 241)
 
 - Asked: Operations charts had no growth rates, unlike Financials. Piloted on GOOGL: a

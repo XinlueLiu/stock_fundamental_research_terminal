@@ -261,7 +261,7 @@ def _combined_src(srcs) -> str:
 
 
 # Chart keys passed through to the site as they are (layout and labels, no numbers).
-PASS = ("id", "title", "sub", "stack", "stack_total", "y", "y2", "refs", "range", "focus")
+PASS = ("id", "title", "sub", "stack", "y", "y2", "refs", "range", "focus")
 TRACE_PASS = ("name", "kind", "color", "axis", "dash", "fill")
 
 

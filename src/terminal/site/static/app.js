@@ -646,6 +646,84 @@ function opBand(c, chip) {
   // No span has a number (e.g. a negative latest): the latest level first, then the "—" spans.
   return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)]);
 }
+// Operations hover (decision 242): one card per hovered period instead of Plotly's label per
+// trace, which scatter and overlap on stacked charts. Rows come from the export, so a period
+// outside the visible window still reads the same. Order: Total, stacked bars top to bottom,
+// other amounts, then rates under a divider; the focused chip's row is tinted.
+function opHoverModel(c, chips, p, focus) {
+  const kind = Object.fromEntries((c.traces || []).map((t) => [t.name, t.kind]));
+  const at = (ch) => (ch.points || []).find((x) => x.p === p);
+  const value = (ch, pt) => {
+    const ax = ch.measure === "pct" ? { ...ch.axis, decimals: 1 } : { ...ch.axis, decimals: Math.max(1, ch.axis.decimals ?? 1) };
+    return opAxisVal(pt.v, ax) + (SRC_TAG[pt.src] ?? "");
+  };
+  const row = (ch) => {
+    const pt = at(ch);
+    return pt && isNum(pt.v) ? { name: ch.label, color: ch.color, swatch: ch.total || kind[ch.label] === "bar" ? "box" : kind[ch.label] === "dots" ? "dot" : "line",
+      value: value(ch, pt), total: !!ch.total, on: ch.key === focus } : null;
+  };
+  const parts = new Set(opStackParts(c).map((t) => t.name));
+  const totals = chips.filter((ch) => ch.total), stacked = chips.filter((ch) => !ch.total && parts.has(ch.key)).reverse();
+  const rest = chips.filter((ch) => !ch.total && !parts.has(ch.key));
+  const top = [...totals, ...stacked, ...rest.filter((ch) => ch.measure === "amount")].map(row).filter(Boolean);
+  const rates = rest.filter((ch) => ch.measure !== "amount").map(row).filter(Boolean);
+  const gaps = (c.traces || []).filter((t) => (t.gaps || []).some((g) => g.p === p)).map((t) => `${t.name}: not disclosed`);
+  const end = (c.traces || []).flatMap((t) => t.points || []).find((x) => x.p === p)?.end || "";
+  return { p, end, top, rates, gaps };
+}
+function opHoverCard(m) {
+  const line = (r) => h("div", { class: `r${r.total ? " tot" : ""}${r.on ? " on" : ""}` },
+    h("i", { class: r.swatch, style: `background:${r.total ? css("ink") : css(r.color)}` }), h("span", {}, r.name), h("b", {}, r.value));
+  return [h("div", { class: "hd" }, h("b", {}, m.p), h("span", {}, m.end)), ...m.top.map(line),
+    m.rates.length ? h("hr") : "", ...m.rates.map(line), ...m.gaps.map((g) => h("div", { class: "gap" }, g))];
+}
+// One card element per top layer: the page, or the modal dialog (a fixed element in the
+// page would sit under the dialog's top layer).
+const opTips = new Map();
+function opTip(el) {
+  const host = el.closest("dialog") || document.body;
+  if (!opTips.has(host)) { const t = h("div", { class: "optip", role: "tooltip" }); host.append(t); opTips.set(host, t); }
+  return opTips.get(host);
+}
+function opHideHover() {
+  for (const t of opTips.values()) t.hidden = true;
+  document.querySelectorAll(".opband").forEach((b) => { b.hidden = true; });
+}
+// The dialog reuses one chart div across draws, so the listeners go on once and read the
+// latest draw's chart, chips, focus and column count.
+const opHoverOf = new WeakMap();
+function opWireHover(el, c, chips, getFocus, nCats) {
+  const first = !opHoverOf.has(el);
+  opHoverOf.set(el, { c, chips, getFocus, nCats });
+  if (first) {
+    el.on("plotly_hover", (ev) => opShowHover(el, ev));
+    el.on("plotly_click", (ev) => opShowHover(el, ev)); // a tap sends a click, not a hover
+    el.on("plotly_unhover", opHideHover);
+  }
+}
+function opShowHover(el, ev) {
+  const { c, chips, getFocus, nCats } = opHoverOf.get(el), wrap = el.closest(".plotwrap");
+  const p = ev.points[0]?.x, m = wrap && p && opHoverModel(c, chips, p, getFocus());
+  if (!m || (!m.top.length && !m.rates.length && !m.gaps.length)) return;
+  // Public geometry only: the drag layer spans the plot area, and a point's bbox (Plotly's
+  // hover event data) is in pixels from the chart's top-left corner.
+  const area = el.querySelector(".nsewdrag")?.getBoundingClientRect(), box = ev.points.find((q) => q.bbox)?.bbox;
+  if (!area || !box) return;
+  const chart = el.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  const colW = area.width / Math.max(1, nCats), cx = chart.left + (box.x0 + box.x1) / 2;
+  const band = wrap.querySelector(":scope > .opband") || wrap.appendChild(h("div", { class: "opband" }));
+  Object.assign(band.style, { left: `${cx - wr.left - colW * 0.45}px`, width: `${colW * 0.9}px`, top: `${area.top - wr.top}px`, height: `${area.height}px` });
+  band.hidden = false;
+  const tip = opTip(el);
+  tip.replaceChildren(...opHoverCard(m));
+  tip.hidden = false;
+  const tw = tip.offsetWidth, th = tip.offsetHeight, gap = 8;
+  let x = cx + colW * 0.45 + gap;
+  if (x + tw > Math.min(chart.right, innerWidth - 4)) x = cx - colW * 0.45 - gap - tw; // flip left near the edge
+  x = Math.max(4, Math.min(x, innerWidth - tw - 4)); // a narrow screen insets it rather than clip
+  const y = Math.max(4, Math.min(area.top, innerHeight - th - 4));
+  Object.assign(tip.style, { left: `${x}px`, top: `${y}px` });
+}
 function opChipRow(chips, focus, onPick) {
   if (chips.length < 2) return null; // a single visible series has no chips and no legend
   return h("div", { class: "fchips", role: "group", "aria-label": "Focus series" },
@@ -1699,13 +1777,12 @@ function opTraces(c, rng, ops = []) {
   // Quarters a figure stopped being given in: a grey cross on the zero line.
   const gaps = c.traces.flatMap((t) => opWindow(t.gaps || [], last, rng).map((g) => ({ ...g, name: t.name })));
   const gapTrace = gaps.length ? [{ type: "scatter", mode: "markers", name: "not disclosed", x: gaps.map((g) => g.p), y: gaps.map(() => 0),
-    marker: { symbol: "x", size: 11, color: css("grey") }, text: gaps.map((g) => g.name), hovertemplate: "%{text}: not disclosed<extra></extra>" }] : [];
+    marker: { symbol: "x", size: 11, color: css("grey") }, hoverinfo: "none" }] : [];
   return [...c.traces.map((t, i) => {
     const f = opFmt(t.axis === "y2" ? c.y2 : c.y), pts = opWindow(t.points, last, rng);
     const base = { name: t.name, opacity: isNum(ops[i]) ? ops[i] : 1, x: pts.map((p) => p.p), y: pts.map((p) => p.v / f.div), yaxis: t.axis === "y2" ? "y2" : "y",
-      text: pts.map((p) => SRC_TAG[p.src] ?? ""), hovertemplate: `${t.name} ${f.pre}%{y:,.${f.d}f}${f.suf}%{text}<extra></extra>` };
-    // The source tag is for the hover only; Plotly would print a bar's text on the bar.
-    if (t.kind === "bar") return { ...base, type: "bar", textposition: "none", marker: { color: css(t.color || "accent") } };
+      hoverinfo: "none" }; // the hover card (opWireHover) replaces Plotly's labels
+    if (t.kind === "bar") return { ...base, type: "bar", marker: { color: css(t.color || "accent") } };
     return { ...base, type: "scatter", mode: t.kind === "dots" ? "markers" : "lines+markers",
       line: { color: css(t.color || "accent"), dash: t.dash || "solid" }, marker: { size: t.kind === "dots" ? 9 : 5 },
       ...(t.fill && { fill: "tonexty", fillcolor: alpha(css(t.color || "accent"), 0.15) }) };
@@ -1723,24 +1800,6 @@ const opAxis = (ax = {}) => {
     ...(["%", "x"].includes(f.suf) && { tickformat: `,.${f.d}f` }),
     ...(Array.isArray(ax.range) && { range: ax.range.map((v) => v / f.div) }) };
 };
-// A stacked chart whose hover is one total line: a hidden trace carries the sum of all
-// parts. Chips only change opacity (no hide/show), so the total is fixed after each draw.
-function syncStackTotal(el, fmt) {
-  const ti = el.data.findIndex((t) => t.meta === "total"), parts = el.data.filter((t) => t.meta === "part");
-  const x = el.data[ti].x, y = x.map((p) => {
-    const vs = parts.map((t) => t.y[t.x.indexOf(p)]);
-    return vs.length && vs.every(isNum) ? vs.reduce((a, v) => a + v, 0) : null;
-  });
-  if (String(el.data[ti].y) === String(y)) return;
-  Plotly.restyle(el, { y: [y], hovertemplate: `Total ${fmt.pre}%{y:,.${fmt.d}f}${fmt.suf}<extra></extra>` }, [ti])
-    .catch((e) => console.error("Total update failed", e));
-}
-function opAddStackTotal(traces) {
-  // The parts carry no hover of their own; one hidden trace carries the sum.
-  return [...traces.map((t) => ({ ...t, hoverinfo: "skip", hovertemplate: null, meta: "part" })),
-    { type: "scatter", mode: "markers", name: "Total", opacity: 1, showlegend: false, x: traces[0].x,
-      y: traces[0].x.map(() => null), marker: { size: 1, opacity: 0 }, meta: "total" }];
-}
 function opSetFocus(el, c, chips, key, next, wrap, row) {
   opFocus[key] = next;
   row.querySelectorAll(".fchip").forEach((btn, i) => btn.setAttribute("aria-pressed", String(chips[i].key === next)));
@@ -1756,13 +1815,14 @@ function opDraw(c) {
     const chips = opChips(c), key = `${D.ticker}:${c.id}`;
     const stored = opFocus[key];
     let focus = chips.some((ch) => ch.key === stored) ? stored : opDefaultFocus(c, chips);
-    let traces = opTraces(c, rng, opOpacity(c, chips, focus));
-    if (c.stack_total) traces = opAddStackTotal(traces);
+    const traces = opTraces(c, rng, opOpacity(c, chips, focus));
+    opHideHover(); // a redraw replaces the chart under any open card
     // Traces cover different quarters; sort the axis so a short series listed first cannot reorder it.
     const lay = { showlegend: false, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "stack" : "group",
       yaxis: opAxis(c.y), shapes: opRefs(c) };
     if (c.y2) lay.yaxis2 = { ...opAxis(c.y2), overlaying: "y", side: "right", showgrid: false };
-    plot(el, traces, lay, c.stack_total ? (g) => syncStackTotal(g, opFmt(c.y)) : null);
+    const nCats = new Set(traces.flatMap((t) => t.x)).size;
+    plot(el, traces, lay, (g) => opWireHover(g, c, chips, () => focus, nCats));
     const wrap = el.closest(".plotwrap"); // plot() has wrapped el by now
     if (!wrap) return;
     const bandEl = opBand(c, chips.find((ch) => ch.key === focus));
@@ -1927,7 +1987,7 @@ function boot() {
     refresh();
   };
   // The term box is placed once, at the term; close it rather than leave it behind on a scroll.
-  window.addEventListener("scroll", () => { const p = $("#termpop"); if (p.matches(":popover-open")) p.hidePopover(); }, { passive: true });
+  window.addEventListener("scroll", () => { const p = $("#termpop"); if (p.matches(":popover-open")) p.hidePopover(); opHideHover(); }, { passive: true });
   // The box sits under its term, over the next rows (P/E's box covers P/S). A click on it acts
   // as if it were not there: it closes, and a term under that point opens.
   $("#termpop").addEventListener("click", (e) => {
@@ -1936,7 +1996,8 @@ function boot() {
   });
   window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) refresh(); });
   // A focus picked in the expanded dialog is stored per chart; re-render so the card shows it too.
-  $("#expand").addEventListener("close", () => refresh());
+  $("#expand").addEventListener("close", () => { opHideHover(); refresh(); });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest?.(".js-plotly-plot")) opHideHover(); }); // tap elsewhere closes a tapped card
   render().catch((e) => document.body.append(h("div", { class: "empty" }, String(e))));
 }
 boot();
