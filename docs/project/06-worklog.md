@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, QCOM (`v0.9`)
+
+- From FY2024 the 10-Qs use `qcom:HandsetsMember` while the 10-Ks still use
+  `qcom:MobileHandsetsMember`. Both give $5,754M for FY2023 Q1. The alias restores the
+  series through FY2026 Q4 ($24,072M less $18,934M = $5,138M, down 26.2% year over year).
+- Qualcomm folded RF front-end revenue into its three end markets. The chart starts at
+  FY2022 Q1, the first quarter recast on that basis. Only the full year was recast for
+  FY2021, so subtracting the original nine months would give a misleading Q4. The three
+  markets total $37,208M for FY2026, matching QCT. Two tests in `tests/test_qcom.py`.
+- Open: the reverse of decision 244 (only the year recast), extreme effective tax rates
+  distorting after-tax stock pay, and combined SG&A missing from the Costs stack.
+
 ## 2026-12-20: Company review, SAFRY (`v0.9`)
 
 - SAFRY, Operations: the filed Group total in "Revenue by segment" is named "Total", so the

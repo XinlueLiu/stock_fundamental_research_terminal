@@ -14,7 +14,7 @@ import pytest
 
 from terminal.checks.framework_checks import tax_rate_tieout
 from terminal.company import load_company
-from terminal.metrics.kpis import collect, load_config
+from terminal.metrics.kpis import collect, derive, load_config
 from terminal.normalize.concepts import DERIVED_LABELS, FILED_METRICS
 from terminal.sec.facts import store_facts
 from terminal.sec.xbrl import Fact
@@ -193,6 +193,39 @@ def test_segments_match_their_members():
     assert got["iot_revenue"][fy].value == 7132e6
     # the three end markets add up to QCT revenue
     assert 24072 + 6004 + 7132 == 37208
+
+
+def test_handsets_read_under_both_member_names():
+    """The 10-Qs from Q1 FY2024 tag handsets qcom:HandsetsMember, the 10-Ks
+    qcom:MobileHandsetsMember: Q1 FY2023 is $5,754M under both (0000804328-23-000006,
+    0000804328-24-000017), so both fill one series and Q4 FY2026 = year - nine months."""
+    cfg = load_config(DIR)
+
+    def handsets(member, value, start, end):
+        dims = (
+            ("srt:ProductOrServiceAxis", member),
+            ("us-gaap:StatementBusinessSegmentsAxis", "qcom:QctMember"),
+        )
+        return Fact("us-gaap:Revenues", value, "USD", start, end, dims)
+
+    start, nine, year = date(2025, 9, 29), date(2026, 6, 28), date(2026, 9, 27)
+    docs = [
+        ("q3", "2026-07-29", [handsets("qcom:HandsetsMember", 18934e6, start, nine)]),
+        ("fy", "2026-11-04", [handsets("qcom:MobileHandsetsMember", 24072e6, start, year)]),
+    ]
+    qs = [("2026Q4", date(2026, 6, 29), year)]
+    rows = {r["metric"]: r for r in derive(collect(docs, cfg), qs, cfg)}
+    assert rows["handsets_revenue"]["value"] == 5138e6
+    assert rows["handsets_revenue"]["basis"] == "ytd_diff"
+
+
+def test_end_markets_start_after_the_rffe_recast():
+    """The FY2023 filings folded RFFE into the three and recast FY2022 by quarter but FY2021
+    only as a year, so Q4 FY2021 would mix bases ($20,475M - $12,144M): the series start at
+    Q1 FY2022."""
+    cfg = load_config(DIR)
+    for m in ("handsets_revenue", "automotive_revenue", "iot_revenue"):
+        assert cfg.metrics[m].first == "2022Q1", m
 
 
 # SEC companyfacts for CIK 0000804328 ($M; the rate as tagged): Q2 FY2018 (to Mar 25, 2018)
