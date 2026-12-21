@@ -5,10 +5,24 @@ Transaction codes (Form 4 instructions, General Instruction 8): P open-market pu
 S open-market sale, A grant or award, M option exercise, F shares withheld for tax,
 G gift, C conversion, X exercise of in-the-money derivative, D disposition to the issuer.
 Only P and S are open-market decisions; the others are compensation mechanics.
+
+A code P line that the issuer's employee stock purchase plan made (its own footnotes say
+so) is kept as filed but marked `espp` and left out of the open-market buys: the plan
+administrator buys on terms the issuer set, not the insider (TSMC files about 25 such
+lines a month).
+
+A foreign issuer's insiders mostly report the home-market ordinary shares (TSMC: Taiwan
+common, prices translated to US$ in a footnote), while the chart and the price checks use
+the ADR. `trades(adr_ratio=...)` puts those lines on the ADR basis: shares / ratio and
+price x ratio, so a line reads as ADR equivalents. The value is unchanged. The ADR still
+trades at its own premium to the ordinary shares, so those prices sit below the ADR close
+by it (TSM's 271 priced common-share lines in 2026: a median 11% below, -21% to +3%);
+they are not moved onto it.
 """
 
 from __future__ import annotations
 
+import re
 import sqlite3
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -27,6 +41,11 @@ CODES = {
     "J": "Other",
 }
 OPEN_MARKET = ("P", "S")
+# A footnote on the line itself naming the plan (TSMC: "Common Shares purchased by the
+# administrator of the issuer's Employee Stock Purchase Plan ("ESPP") on behalf of the filer
+# pursuant to terms predetermined by the issuer").
+_ESPP = re.compile(r"employee stock purchase plan|\bESPP\b", re.I)
+_TX_PARTS = ("transactionDate", "transactionCoding", "transactionAmounts", "ownershipNature")
 
 
 @dataclass
@@ -47,6 +66,14 @@ class Trade:
     derivative: bool
     security: str | None
     plan_10b5_1: bool
+    espp: bool = False
+
+
+def in_depositary_shares(security: str | None) -> bool:
+    """Whether a line is in the ADR itself ("American Depositary Shares (TSM)") rather than
+    the ordinary shares behind it."""
+    title = (security or "").lower()
+    return "depositary" in title or "ads" in title.split() or "adr" in title
 
 
 def _v(node, path: str) -> str | None:
@@ -86,6 +113,18 @@ def _role(owner) -> str:
     return ", ".join(parts)
 
 
+def _espp(tx, notes: dict[str, str]) -> bool:
+    """A code P line its own footnotes call an employee stock purchase plan purchase. Only
+    footnotes on the transaction count, not on the holdings after it: a US filer's genuine
+    buy may footnote that the total held includes plan shares."""
+    if (_v(tx, "transactionCoding/transactionCode") or "") != "P":
+        return False
+    ids = {
+        f.get("id") for part in _TX_PARTS for el in tx.findall(part) for f in el.iter("footnoteId")
+    }
+    return any(_ESPP.search(notes.get(i, "")) for i in ids)
+
+
 def parse(xml: bytes, accession: str, filed: str, issuer_cik: str | None = None) -> list[Trade]:
     """Every transaction line in one Form 4. With `issuer_cik`, a filing for another issuer
     (the company as a reporting owner of someone else's stock) returns nothing."""
@@ -104,6 +143,7 @@ def parse(xml: bytes, accession: str, filed: str, issuer_cik: str | None = None)
         + (root.findtext("remarks") or "")
     )
     plan = _flag(root.findtext("aff10b5One")) or "10b5-1" in notes
+    by_id = {f.get("id"): f.text or "" for f in root.iter("footnote")}
     out: list[Trade] = []
     for derivative, path in (
         (False, "nonDerivativeTable/nonDerivativeTransaction"),
@@ -128,6 +168,7 @@ def parse(xml: bytes, accession: str, filed: str, issuer_cik: str | None = None)
                     derivative=derivative,
                     security=_v(tx, "securityTitle"),
                     plan_10b5_1=plan,
+                    espp=_espp(tx, by_id),
                 )
             )
     return out
@@ -137,7 +178,7 @@ def store(conn: sqlite3.Connection, ticker: str, trades: list[Trade]) -> int:
     conn.executemany(
         """INSERT OR REPLACE INTO insider_trades (ticker, accession, line, filed, date, insider,
            insider_cik, role, code, acq_disp, shares, price, owned_after, direct, derivative,
-           security, plan_10b5_1) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           security, plan_10b5_1, espp) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         [
             (
                 ticker,
@@ -157,6 +198,7 @@ def store(conn: sqlite3.Connection, ticker: str, trades: list[Trade]) -> int:
                 int(t.derivative),
                 t.security,
                 int(t.plan_10b5_1),
+                int(t.espp),
             )
             for t in trades
         ],
@@ -175,9 +217,21 @@ def _split_factor(splits: list[tuple[date, float]], d: date) -> float:
     return k
 
 
-def trades(conn: sqlite3.Connection, ticker: str, since: date | None = None) -> list[dict]:
-    """Every stored line, newest first, with split-adjusted shares and price (current
-    share basis) next to the as-filed values."""
+def open_market(row: dict) -> bool:
+    """A P or S line that is the insider's own trade (not a plan administrator's buy)."""
+    return row["code"] in OPEN_MARKET and not row["espp"]
+
+
+def trades(
+    conn: sqlite3.Connection,
+    ticker: str,
+    since: date | None = None,
+    adr_ratio: float | None = None,
+) -> list[dict]:
+    """Every stored line, newest first, with shares and price on today's basis next to the
+    as-filed values: split-adjusted, and for an ADR issuer (`adr_ratio` ordinary shares per
+    ADR) an ordinary-share line in ADR equivalents. `share_factor` turns filed shares into
+    those (the price is divided by it)."""
     splits = [
         (date.fromisoformat(r["effective"]), r["ratio"])
         for r in conn.execute("SELECT effective, ratio FROM splits WHERE ticker=?", (ticker,))
@@ -191,10 +245,12 @@ def trades(conn: sqlite3.Connection, ticker: str, since: date | None = None) -> 
         if since and d < since:
             continue
         k = _split_factor(splits, d)
+        per_adr = adr_ratio if adr_ratio and not in_depositary_shares(r["security"]) else 1
         row = dict(r)
         row["split_factor"] = k
-        row["shares_adj"] = r["shares"] * k if r["shares"] is not None else None
-        row["price_adj"] = r["price"] / k if r["price"] is not None else None
+        row["share_factor"] = f = k / per_adr
+        row["shares_adj"] = r["shares"] * f if r["shares"] is not None else None
+        row["price_adj"] = r["price"] / f if r["price"] is not None else None
         row["value"] = r["shares"] * r["price"] if r["shares"] is not None and r["price"] else None
         row["kind"] = CODES.get(r["code"], r["code"])
         out.append(row)
@@ -202,12 +258,13 @@ def trades(conn: sqlite3.Connection, ticker: str, since: date | None = None) -> 
 
 
 def summary(rows: list[dict], as_of: date, days: int = 365) -> dict:
-    """Open-market buys and sells (codes P and S, common stock) over the window."""
+    """Open-market buys and sells (codes P and S, common stock) over the window. Plan
+    purchases (code P marked `espp`) are counted on their own and in `other_lines`."""
     since = as_of - timedelta(days=days)
     win = [r for r in rows if date.fromisoformat(r["date"]) > since and not r["derivative"]]
     out = {"window_days": days, "since": since.isoformat(), "as_of": as_of.isoformat()}
     for code, key in (("P", "buys"), ("S", "sells")):
-        xs = [r for r in win if r["code"] == code]
+        xs = [r for r in win if r["code"] == code and open_market(r)]
         out[key] = {
             "transactions": len(xs),
             "insiders": len({r["insider"] for r in xs}),
@@ -222,7 +279,7 @@ def summary(rows: list[dict], as_of: date, days: int = 365) -> dict:
         }
     by: dict[str, dict] = {}
     for r in win:
-        if r["code"] not in OPEN_MARKET:
+        if not open_market(r):
             continue
         b = by.setdefault(
             r["insider"],
@@ -236,8 +293,13 @@ def summary(rows: list[dict], as_of: date, days: int = 365) -> dict:
         )
         b["bought_usd" if r["code"] == "P" else "sold_usd"] += r["value"] or 0
     out["by_insider"] = sorted(by.values(), key=lambda b: -(b["sold_usd"] + b["bought_usd"]))
-    other = [r for r in win if r["code"] not in OPEN_MARKET]
-    out["other_lines"] = len(other)
+    plan = [r for r in win if r["espp"]]
+    out["plan_purchases"] = {
+        "transactions": len(plan),
+        "insiders": len({r["insider"] for r in plan}),
+        "value_usd": sum(r["value"] or 0 for r in plan),
+    }
+    out["other_lines"] = sum(not open_market(r) for r in win)
     return out
 
 

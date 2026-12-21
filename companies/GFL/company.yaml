@@ -57,3 +57,11 @@ kpis: []
 profile:
   website: https://gflenv.com
   description: "Canada's largest and North America's fourth-largest solid waste company: collection, transfer, recycling and landfills in Canada and the US (Environmental Services sold in March 2025; SECURE Waste Infrastructure, Canadian energy waste, bought in September 2026)."
+  # Fallbacks for what EDGAR leaves blank (no Form 4 CEO): official sources only, cited.
+  ceo:
+    name: Patrick Dovigi
+    role: Founder and Chief Executive Officer
+    # Contact block: "Patrick Dovigi, Founder and Chief Executive Officer"
+    source: "6-K Ex. 99.1, Series A preferred conversion release"
+    url: https://www.sec.gov/Archives/edgar/data/1780232/000110465926125764/tm2629641d1_ex99-1.htm
+    as_of: 2026-11-12

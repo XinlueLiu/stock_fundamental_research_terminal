@@ -9,7 +9,7 @@ from datetime import date
 from terminal.checks.rules import CheckResult
 from terminal.company import Company
 from terminal.prices.store import adjusted
-from terminal.sec.form4 import OPEN_MARKET
+from terminal.sec.form4 import in_depositary_shares, open_market
 
 INSIDER_PRICE_TOL = 0.10  # a Form 4 price is the day's weighted average; closes can differ
 
@@ -21,9 +21,8 @@ def comparable(trade: dict, adr_ratio: float | None) -> bool:
     Taiwan-listed common, often through the employee stock purchase plan), and the ADR
     trades at a premium to those that moves by itself (19% on 2026-10-07: NT$2,524 a
     share x 5 at 31.795 = $397 against a $472 ADR), so an ordinary-share price says
-    nothing about the ADR close."""
-    title = (trade.get("security") or "").lower()
-    return not adr_ratio or "depositary" in title or "ads" in title.split() or "adr" in title
+    nothing about the ADR close, even in ADR equivalents."""
+    return not adr_ratio or in_depositary_shares(trade.get("security"))
 
 
 def insider_checks(
@@ -62,7 +61,7 @@ def insider_checks(
     closes = {d.isoformat(): c for d, c in adjusted(conn, ticker)}
     if not closes:
         return out
-    om = [t for t in trades if t["code"] in OPEN_MARKET and not t["derivative"] and t["price"]]
+    om = [t for t in trades if open_market(t) and not t["derivative"] and t["price"]]
     home = [t for t in om if not comparable(t, adr_ratio)]
     om = [t for t in om if comparable(t, adr_ratio)]
     off = []

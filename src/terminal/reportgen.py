@@ -57,9 +57,8 @@ def render(
     a(f"- Headcount: {hc.get('value'):,.0f} ({hc.get('source')})" if hc else "- Headcount: —")
     pio = p.get("piotroski") or {}
     a(
-        f"- Piotroski F-score FY{pio.get('year')}: "
-        f"{pio.get('score') if pio.get('score') is not None else '—'}"
-        f" ({pio.get('tested', 0)} of 9 tests with data)"
+        "- Piotroski F-score: "
+        + (pio.get("summary") or f"— (FY{pio.get('year')}: {pio.get('reason') or 'no data'})")
     )
     b = p.get("beta") or {}
     a(

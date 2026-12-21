@@ -31,9 +31,17 @@ def test_filings_pass_with_no_10k_and_no_form4_commits(tmp_path, monkeypatch):
     paths = make_home(tmp_path)
     ctx = pipeline.open_context(paths, "NFLX")
     monkeypatch.setattr(fl, "fetch_submissions", lambda client, cik, refresh=True: PAYLOAD)
+    # The 20-F is read for a headcount; this one states none.
+    monkeypatch.setattr(fl, "fetch_doc", lambda client, cik, acc, doc: b"<p>Form 20-F</p>")
     r = pipeline.filings(ctx, refresh_index=False)
     assert (r["filings"], r["form4_docs"], r["headcount"]) == (2, 0, None)
     assert not ctx.conn.in_transaction
+    from terminal.metrics.profile import headcount_reason
+
+    assert (
+        headcount_reason(ctx.conn, ctx.company)
+        == "the latest 20-F states no single as-of headcount"
+    )
     # What the next step of `terminal run` does: open its own connection and write.
     other = sqlite3.connect(paths.db, timeout=0.1)
     other.execute("BEGIN IMMEDIATE")

@@ -21,6 +21,7 @@ def trade(price: float, security: str = "Common Shares (2330.TW)") -> dict:
         "accession": "x",
         "line": 1,
         "security": security,
+        "espp": 0,
     }
 
 

@@ -2453,3 +2453,26 @@ Each entry: the decision, why, and what would change it.
     A genuinely unknown standard-case probability still blocks the blend. META's
     December mix weights Base 50%, Bull 25%, and Plateau 25%, with Bear shown
     separately. Apply the approved 22x exit; retain the report's 20x comparison.
+
+267. **Manual profile facts are a cited fallback, never an override** (2026-12-21).
+    `company.yaml` `profile` may give ceo, hq, exchanges, industry, incorporated and
+    headcount, each with source, url and as_of from an official document (annual report,
+    20-F/40-F, IR release, exchange listing). Use one only where EDGAR submissions, Form 4
+    titles or the filed headcount give nothing, and show it as [L] with its link. CNSWF,
+    SAFRY and TCEHY file nothing on EDGAR and foreign filers had no Form 4s, so those rows
+    were blank; a stale manual entry must not hide a filed value. Headcount from a 20-F or
+    a 40-F's annual information form follows decision 258: the stated year-end total with
+    its date, never an FTE, average, undated figure or sum.
+
+268. **Form 4 plan purchases and the ADR basis** (2026-12-21). A code-P line whose own
+    footnotes name the issuer's employee stock purchase plan stays as filed but is counted
+    apart from open-market buys. An ADR issuer's ordinary-share lines are shown in ADR
+    equivalents (`adr_ratio`), leaving the ADR premium visible. Extra issuer CIKs for
+    Form 4s go in `form4_ciks` (BN after its re-domicile).
+
+269. **Piotroski on the tests that apply** (Lue, 2026-12-21). When a test's input is
+    absent from a company's filings in every year on file (no gross profit line, no
+    current/non-current split, no long-term debt line), score the remaining tests as
+    "N of M", never as a /9 score: `score` stays null and the partial score is a separate
+    field. Basis breaks, missing years and one-off gaps stay unscored. CEG gross margin and
+    BRK-B leverage stay n/a with no proxy.

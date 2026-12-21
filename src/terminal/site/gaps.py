@@ -422,7 +422,10 @@ def company(d: dict) -> list[Gap]:
             out.append(Gap("company", k, "info", "not in EDGAR submissions"))
     for k, sub, why in (("beta", "value", "reason"), ("piotroski", "score", "reason")):
         x = p.get(k) or {}
-        if not _num(x.get(sub)):
+        if k == "piotroski" and _num(x.get("partial_score")):
+            # "N of M tests": shown, with the tests the statements cannot support.
+            out.append(Gap("company", k, "partial", str(x.get("summary"))))
+        elif not _num(x.get(sub)):
             out.append(Gap("company", k, "blank", str(x.get(why) or "no data")))
     if not ((c.get("insiders") or {}).get("trades")):
         out.append(Gap("company", "insider trades", "info", "no Form 4 trades"))

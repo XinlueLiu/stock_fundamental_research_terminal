@@ -57,3 +57,43 @@ kpis: []
 profile:
   website: "https://www.safran-group.com"   # [L]
   description: "Aircraft engines (CFM International with GE: LEAP, CFM56), equipment and defense, aircraft interiors; Euronext Paris SAF, US ADR SAFRY (OTC)."
+  # Not an SEC filer, so these are cited fallbacks. URD: the 2025 Universal Registration
+  # Document, made available Mar 31, 2026 (pages are the PDF's). No Safran document names the
+  # US ADR (SAFRY), so `exchanges` lists Euronext Paris only.
+  ceo:
+    name: Olivier Andries
+    role: Chief Executive Officer
+    # "the Chief Executive Officer, Olivier ANDRIES"; confirmed as CEO until the 2030 AGM
+    source: "Press release, Board decisions concerning the Chairman and CEO"
+    url: https://www.safran-group.com/pressroom/safran-governance-board-directors-decisions-concerning-chairman-and-chief-executive-officer-2026-12-02
+    as_of: 2026-12-02
+  hq:
+    value: "2, boulevard du Général-Martial-Valin, 75015 Paris, France"
+    source: "2025 URD, §6.1.1 registered office, PDF p. 476"
+    url: https://www.safran-group.com/download/media/450818
+    as_of: 2026-03-31
+  exchanges:
+    value: ["Euronext Paris, Compartment A (SAF)"]
+    source: "2025 URD, §6.5 Stock market information, PDF p. 493"
+    url: https://www.safran-group.com/download/media/450818
+    as_of: 2026-03-31
+  industry:
+    value: "Aviation (propulsion, equipment and aircraft interiors), defense and space"
+    # "an international high-technology group, operating in the aviation (propulsion, equipment
+    # and aircraft interiors), defense and space markets"
+    source: "2025 URD, financial statements note 1, PDF p. 207"
+    url: https://www.safran-group.com/download/media/450818
+    as_of: 2026-03-31
+  incorporated:
+    value: "France (société anonyme with a Board of Directors)"
+    source: "2025 URD, note 1 (PDF p. 207) and §6.1.1 (PDF p. 476)"
+    url: https://www.safran-group.com/download/media/450818
+    as_of: 2026-03-31
+  # The URD gives two Dec 31, 2025 totals: 110,778 in the sustainability workforce table
+  # (used) and 110,535 "registered" in section 1 (PDF p. 73); it does not reconcile them.
+  headcount:
+    value: 110778
+    as_of: 2025-12-31
+    # "TOTAL EMPLOYEES 103,058 110,778" (2024, 2025); counted at Dec 31, 2025 (PDF p. 462)
+    source: "2025 URD, §5.1.3.1.2 Workforce, PDF p. 412"
+    url: https://www.safran-group.com/download/media/450818

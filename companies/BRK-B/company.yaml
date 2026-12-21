@@ -105,4 +105,14 @@ bases: null
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
-profile: {}
+profile:
+  # Fallbacks for what EDGAR leaves blank: no Form 4 title names a CEO. The FY2025 10-K
+  # (0001193125-26-083899): "Effective January 1, 2026, Mr. Abel became Berkshire's Chief
+  # Executive Officer", succeeding Warren Buffett.
+  ceo:
+    name: Gregory E. Abel
+    role: President and Chief Executive Officer
+    # "I, Gregory E. Abel, President and Chief Executive Officer of Berkshire Hathaway Inc."
+    source: "10-Q Q3 2026, Ex. 32.1 certification"
+    url: https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-ex32_1.htm
+    as_of: 2026-11-07

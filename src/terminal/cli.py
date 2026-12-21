@@ -770,7 +770,7 @@ def filings(
     ticker: str,
     offline: bool = typer.Option(False, help="Use the cached filing index; no network."),
 ):
-    """Phase 5: EDGAR filing index, Form 4 insider trades and the 10-K headcount."""
+    """Phase 5: EDGAR filing index, Form 4 insider trades and the annual-report headcount."""
     ctx = _ctx(ticker)
     try:
         r = pipeline.filings(ctx, refresh_index=not offline)
@@ -856,10 +856,11 @@ def company(ticker: str):
         )
     )
     hc = p["headcount"]
+    quote = f': "{hc["text"]}"' if hc and hc.get("text") else ""  # a manual count has no quote
     echo(
-        f'  Headcount: {hc["value"]:,.0f} ({hc["source"]}: "{hc["text"]}")'
+        f"  Headcount: {hc['value']:,.0f} ({hc['source']}{quote})"
         if hc
-        else "  Headcount: — (run `terminal filings`)"
+        else f"  Headcount: — ({p['headcount_reason'] or 'run `terminal filings`'})"
     )
     for k in ("website", "ir_website"):
         if p["manual"].get(k):
@@ -872,8 +873,8 @@ def company(ticker: str):
     )
     pio = p["piotroski"]
     echo(
-        f"  Piotroski F-score FY{pio['year']}: "
-        + (f"{pio['score']}/9" if pio["score"] is not None else f"— ({pio['reason']})")
+        "  Piotroski F-score: "
+        + (pio.get("summary") or f"— (FY{pio['year']}: {pio['reason']})")
     )
     for t in pio["tests"]:
         mark = {True: "pass", False: "fail", None: "n/a"}[t["pass"]]
@@ -926,7 +927,13 @@ def company(ticker: str):
             f"    {b['insider']} ({b['role']}): sold {_money(b['sold_usd'])}, "
             f"bought {_money(b['bought_usd'])}, last {b['last']}"
         )
-    echo(f"  plus {s['other_lines']} award, exercise, tax and gift lines")
+    pp = s["plan_purchases"]
+    if pp["transactions"]:
+        echo(
+            f"  not counted as buys: {pp['transactions']} employee stock purchase plan lines "
+            f"by {pp['insiders']} insiders, {_money(pp['value_usd'])}"
+        )
+    echo(f"  plus {s['other_lines']} award, exercise, tax, gift and plan lines")
     echo("\nNews (latest 10):")
     for n in c["news"][:10]:
         echo(f"  {n['date']}  {n['publisher']}: {n['title']}  {n['url'] or ''}")

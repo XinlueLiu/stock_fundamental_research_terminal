@@ -27,6 +27,12 @@ concept_overrides:
   # is not in either (DATA_NOTES).
   long_term_debt: ["LongTermDebtNoncurrent", "UnsecuredLongTermDebt"]
   short_term_debt: ["LongTermDebtCurrent", "UnsecuredDebtCurrent"]
+  # Cost of revenue: the income statement prints "Cost of product and maintenance" and "Cost
+  # of services" with no total, tagged CostOfGoodsAndServicesSold by ProductOrServiceAxis
+  # member only. Their sum is the "Total cost of revenue" Item 7 prints (FY2025 10-K
+  # 0000813672-26-000016: $518,673K + $203,576K = $722.3M; FY2024 $647.5M), so gross profit
+  # and the Piotroski gross-margin test have an input.
+  cost_of_revenue: ["us-gaap:CostOfGoodsAndServicesSold[srt:ProductOrServiceAxis=*]"]
 
 fact_exclusions: []
 

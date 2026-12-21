@@ -180,6 +180,7 @@ CREATE TABLE IF NOT EXISTS insider_trades (
     derivative   INTEGER NOT NULL,     -- 1 for options/RSUs (derivative table)
     security     TEXT,
     plan_10b5_1  INTEGER,              -- 1 when the filing marks a Rule 10b5-1 plan
+    espp         INTEGER,              -- 1: a code P line its footnotes say the ESPP made
     PRIMARY KEY (ticker, accession, line)
 );
 -- The company's EDGAR filing index (submissions API), for news, print dates and Form 4s.

@@ -2089,21 +2089,26 @@ function renderCompany() {
   if (!C) { root.append(h("div", { class: "empty" }, "Re-export with this version to see the company tab.")); return; }
   const P = C.profile, grid = h("div", { class: "grid" }); root.append(grid);
   const man = P.manual || {}, hc = P.headcount, b = P.beta, pio = P.piotroski;
-  const kv = (k, v, src) => h("tr", {}, h("th", {}, k), h("td", {}, v ?? "—", src ? h("span", { class: "note" }, `  ${src}`) : ""));
+  const kv = (k, v, src) => h("tr", {}, h("th", {}, k), h("td", {}, v ?? "—", src ? h("span", { class: "note" }, "  ", src) : ""));
+  // A value the filings left blank and company.yaml filled carries its [L] citation, linked;
+  // a filed value keeps its usual note.
+  const cite = (k, filed) => { const s = (P.sources || {})[k]; return s ? h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.label) : filed; };
   grid.append(h("div", { class: "card" }, h("h3", {}, "Profile"),
     h("table", {}, h("tbody", {},
-      kv("CEO", P.ceo.length ? P.ceo.map((c) => `${c.insider} (${c.role})`).join("; ") : null, "Form 4 titles"),
-      kv("Industry", P.industry ? `${P.industry} (SIC ${P.sic})` : null, "EDGAR"),
-      kv("Exchange", (P.exchanges || []).join(", ") || null),
+      kv("CEO", P.ceo.length ? P.ceo.map((c) => `${c.insider} (${c.role})`).join("; ") : null, cite("ceo", "Form 4 titles")),
+      kv("Industry", P.industry ? `${P.industry}${P.sic ? ` (SIC ${P.sic})` : ""}` : null, cite("industry", "EDGAR")),
+      kv("Exchange", (P.exchanges || []).join(", ") || null, cite("exchanges")),
       // "more than" is kept (AXON states a floor); "approximately" is the norm and left out.
-      kv("Headcount", hc ? `${hc.qualifier === "more than" ? "more than " : ""}${fmtN(hc.value, 0)} (${hc.as_of || `10-K filed ${hc.filed}`})` : `— (${P.headcount_reason || "run terminal filings"})`, hc ? hc.source : null),
+      kv("Headcount", hc ? `${hc.qualifier === "more than" ? "more than " : ""}${fmtN(hc.value, 0)} (${hc.as_of || `10-K filed ${hc.filed}`})` : `— (${P.headcount_reason || "run terminal filings"})`, hc ? cite("headcount", hc.source) : null),
       kv(term("Beta", "beta"), isNum(b.value) ? `${b.value.toFixed(2)} vs ${b.benchmark}, ${b.months} months` : `— (${b.reason})`),
-      kv(term("Piotroski", "piotroski"), isNum(pio.score) ? `${pio.score} / 9 (FY${pio.year})` : `— (${pio.reason || "no data"})`),
+      kv(term("Piotroski", "piotroski"), pio.summary || `— (${pio.reason || "no data"})`), // "6 / 9 (FY2025)" or "8 of 8 tests (…)", built in Python
       kv("Website", man.website ? h("a", { href: man.website, target: "_blank", rel: "noopener" }, man.website) : null, man.website ? "[L]" : "company.yaml profile"),
-      kv("HQ", P.address || null), kv("Incorporated", P.state_of_incorporation || null), kv("Filer", P.filer_category || null))),
+      kv("HQ", P.address || null, cite("address")), kv("Incorporated", P.state_of_incorporation || null, cite("state_of_incorporation")),
+      kv("Filer", P.filer_category || (P.cik ? null : "not an SEC filer")))),
     ...(man.description ? [h("p", { class: "sub" }, man.description)] : [])));
   grid.append(h("div", { class: "card" }, h("h3", {}, term(`Piotroski F-score${pio.year ? `, FY${pio.year}` : ""}`, "piotroski")),
-    h("p", { class: "sub" }, "Nine tests on the last two fiscal years (Piotroski 2000); reported basis."),
+    h("p", { class: "sub" }, "Nine tests on the last two fiscal years (Piotroski 2000); reported basis."
+      + (isNum(pio.partial_score) ? ` Scored on the ${pio.tested} tests the filings support: ${pio.partial_score} of ${pio.tested} passed.` : "")),
     // No tests run (CNSWF: too few year-end balance sheets): the reason, not an empty table.
     (pio.tests || []).length ? table(["", "Test", "Detail"], pio.tests.map((t) => [pill(t.pass === null ? "n/a" : t.pass ? "pass" : "fail"), t.test, t.detail]))
       : h("div", { class: "empty" }, `Not computed: ${pio.reason || "no data"}.`)));
@@ -2116,9 +2121,11 @@ function renderCompany() {
     id: "co:insider", title: "Insider trades (Form 4)", term: "insiders", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
     style: "grid-column:1/-1",
     sub: `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
-      + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `). Plus ${S.other_lines} award, exercise, tax and gift lines.`
+      + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `).`
+      + (S.plan_purchases?.transactions ? ` ${S.plan_purchases.transactions} employee stock purchase plan buys (${fmtMoney(S.plan_purchases.value_usd)}) not counted as buys.` : "")
+      + ` Plus ${S.other_lines - (S.plan_purchases?.transactions || 0)} award, exercise, tax and gift lines.`
       + (pts.length ? "" : " No prices in this export, so trades are shown without the price line."),
-    note: "Prices and shares are on today's share basis (split-adjusted). Marker size scales with dollar value. Range is at least 1Y.",
+    note: "Prices and shares are on today's share basis (split-adjusted); a foreign issuer's ordinary-share lines are in ADR equivalents and sit below the close by the ADR premium. Marker size scales with dollar value. Range is at least 1Y.",
     draw: (el, rng) => {
       const win = windowPts(pts.map((p) => [p[0], p[1]]), ["1D", "1W", "1M"].includes(rng) ? "1Y" : rng);
       const from = win.length ? win[0][0] : null;

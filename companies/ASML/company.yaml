@@ -108,3 +108,11 @@ kpis: []
 profile:
   website: "https://www.asml.com"   # [L]
   description: "Lithography systems for chipmaking: the only maker of EUV (extreme ultraviolet) scanners, plus DUV scanners, metrology and inspection, and service and upgrades of the installed base (Installed Base Management); Veldhoven, Netherlands; NASDAQ and Euronext Amsterdam ASML."
+  # Fallbacks for what EDGAR leaves blank (no Form 4 CEO): official sources only, cited.
+  ceo:
+    name: Christophe Fouquet
+    role: President and Chief Executive Officer
+    # "said ASML President and Chief Executive Officer Christophe Fouquet"
+    source: "6-K Ex. 99.1, Q3 2026 results release"
+    url: https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/pressreleasefinancialresul.htm
+    as_of: 2026-10-14

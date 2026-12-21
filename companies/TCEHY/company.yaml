@@ -68,3 +68,46 @@ profile:
   website: https://www.tencent.com
   ir_website: https://www.tencent.com/en-us/investors.html
   description: "Weixin and QQ social platforms, domestic and international games, online advertising (marketing services), and fintech and cloud (business services). Holds listed and unlisted stakes in other companies (RMB505.4B listed fair value, RMB397.2B unlisted book value at Sep 30, 2026; 3Q2026 release)."
+  # Not an SEC filer, so these are cited fallbacks, all from the 2025 Annual Report (Chairman's
+  # statement dated Hong Kong, 18 March 2026; posted on tencent.com in April 2026). The US
+  # ADR (TCEHY) is in no Tencent document, so `exchanges` lists the two HKEX counters only.
+  ceo:
+    name: Ma Huateng
+    role: Chairman of the Board and Chief Executive Officer
+    # "Ma Huateng, age 54, is an executive director, Chairman of the Board and Chief Executive
+    # Officer of the Company."
+    source: "2025 Annual Report, Biographical Details of Directors"
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    as_of: 2026-03-18
+  hq:
+    value: "Tencent Binhai Towers, No. 33 Haitian 2nd Road, Nanshan District, Shenzhen 518054, The PRC (group head office)"
+    source: "2025 Annual Report, Corporate Information, p. 2"
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    as_of: 2026-03-18
+  exchanges:
+    value: ["Hong Kong Stock Exchange, Main Board (700, HKD counter)", "Hong Kong Stock Exchange (80700, RMB counter)"]
+    # Stock codes 700 (HKD counter) and 80700 (RMB counter); note 1: Main Board since 16 June 2004
+    source: "2025 Annual Report, cover and Corporate Information"
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    as_of: 2026-03-18
+  industry:
+    value: "VAS (value-added services), marketing services, and fintech and business services"
+    # "The Group is principally engaged in the provision of VAS, Marketing Services, and FinTech
+    # and Business Services."
+    source: "2025 Annual Report, note 1 General information"
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    as_of: 2026-03-18
+  incorporated:
+    value: "Cayman Islands (with limited liability)"
+    # "The Company was incorporated in the Cayman Islands with limited liability."
+    source: "2025 Annual Report, cover and note 1"
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    as_of: 2026-03-18
+  # The 3Q2026 results announcement gives 119,398 at Sep 30, 2026, but its tencent.com PDF
+  # sits behind a browser check that could not be confirmed here; the annual figure is used.
+  headcount:
+    value: 115849
+    as_of: 2025-12-31
+    # "As at 31 December 2025, the Group had 115,849 employees (2024: 110,558)."
+    source: "2025 Annual Report, Directors' Report, Employees"
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf

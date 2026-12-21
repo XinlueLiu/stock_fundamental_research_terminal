@@ -55,6 +55,10 @@ def test_filings_pass_reads_the_older_pages(tmp_path, monkeypatch):
 
 
 # ---- headcount: each company's own 10-K sentence (latest 10-K in the cache, Dec 21 2026) ----
+GFL_AIF = (
+    "<p>Employees As of December 31, 2025, we had approximately 15,000 employees across our"
+    " operations, 44.1% in Canada and 55.9% in the United States.</p>"
+)
 CASES = [
     # (ticker, the 10-K's words as filed, value, as-of as stated, qualifier)
     (
@@ -143,6 +147,34 @@ CASES = [
         "December 31, 2025",
         None,
     ),
+    (
+        "GFL",  # 40-F 0001104659-26-016748, Exhibit 99.1 (annual information form)
+        GFL_AIF,
+        15_000,
+        "December 31, 2025",
+        "approximately",
+    ),
+    (
+        "TSM",  # 20-F 0001628280-26-025362: the sentence after the tables, space before comma
+        "<td>Total</td><td>76,478</td><td>83,825</td><td>90,557</td></table><p>As of December"
+        " 31, 2025 , our total employee population was 90,557 with an educational makeup of"
+        "</p>",
+        90_557,
+        "December 31, 2025",
+        None,
+    ),
+    (
+        "ASML",  # 20-F 0001628280-26-011378: ESRS headcount table, years as column headers
+        "<tr><td>Topic</td><td>Description</td><td>2024</td><td>2025</td></tr><tr><td>Total"
+        " number of employees &#8211; headcount by gender (as of December 31)</td></tr><tr>"
+        "<td>Male</td><td>34,454</td><td>34,844</td></tr><tr><td>Female</td><td>8,899</td>"
+        "<td>9,270</td></tr><tr><td>Other</td><td>38</td><td>57</td></tr><tr><td>Not reported"
+        "</td><td>4</td><td>4</td></tr><tr><td>Total number of employees</td><td>43,395</td>"
+        "<td>44,175</td></tr>",
+        44_175,
+        "December 31, 2025",
+        None,
+    ),
 ]
 
 
@@ -161,6 +193,60 @@ def test_headcount_split_into_parts_is_not_summed():
         b" employees.</p>"
     )
     assert headcount(road) is None
+
+
+def test_headcount_with_no_total_or_date_is_blank():
+    # BN 40-F 0001001085-26-000006 (AIF) and BAM 10-K 0001628280-26-013098: corporate staff,
+    # operating staff and portfolio-company employees, none dated; no single headcount.
+    bn = (
+        b"<p>Employees We have over 5,800 investment professionals, asset management"
+        b" professionals and employees, which includes Oaktree employees that will become"
+        b" Brookfield employees following the completion of the Oaktree acquisition, and"
+        b" approximately 1,500 fully-dedicated Brookfield operating employees. Globally, we are"
+        b" supported by approximately 250,000 operating employees located in over 50 countries"
+        b" on five continents.</p>"
+    )
+    assert headcount(bn) is None
+    # ASML's FTE note and undated round figure are not the headcount either.
+    asml_fte = (
+        b"<p>we are a global team of more than 44,000 employees (FTEs)</p><p>Average number of"
+        b" payroll employees in FTEs 2023 2024 2025 Worldwide 38,805 41,697 43,267</p>"
+    )
+    assert headcount(asml_fte) is None
+
+
+def test_headcount_table_needs_oldest_to_newest_columns():
+    # With the years the other way round the last column is not the latest: no value.
+    newest_first = (
+        b"<p>Topic Description 2025 2024 Total number of employees - headcount by gender (as of"
+        b" December 31) Male 1 2 Total number of employees 44,175 43,395</p>"
+    )
+    assert headcount(newest_first) is None
+
+
+def test_headcount_from_the_40f_annual_information_form(tmp_path, monkeypatch):
+    # A 40-F's cover form states no employees; Exhibit 99.1 (the AIF) does.
+    ctx = pipeline.open_context(make_home(tmp_path), "NFLX")
+    acc = "0001104659-26-016748"
+    recent = _block([(acc, "40-F", "2026-02-18", "")]) | {
+        "primaryDocument": ["gfl-20251231x40f.htm"]
+    }
+    payload = {"filings": {"recent": recent}}
+    docs = {
+        "gfl-20251231x40f.htm": b"<p>Form 40-F annual report.</p>",
+        "gfl-20251231xex99d1.htm": GFL_AIF.encode(),
+        "gfl-20251231xex99d2.htm": b"<p>As of December 31, 2025, we had 1 employees.</p>",
+    }
+    monkeypatch.setattr(fl, "fetch_submissions", lambda client, cik, refresh=True: payload)
+    monkeypatch.setattr(fl, "fetch_doc", lambda client, cik, a, doc: docs[doc])
+    monkeypatch.setattr(
+        "terminal.sec.archive.index_names", lambda client, cik, a: ["R1.htm", *sorted(docs)]
+    )
+    assert pipeline.filings(ctx, refresh_index=False)["headcount"] == 15_000
+    from terminal.metrics.profile import headcount as profile_headcount
+
+    hc = profile_headcount(ctx.conn, "NFLX")
+    assert (hc["source"], hc["as_of"]) == (f"[filed] 40-F {acc}", "December 31, 2025")
 
 
 def test_headcount_takes_the_first_statement():

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from terminal.judgment.adjustments import Adjustment
 from terminal.judgment.estimates import EstimateSnapshot
@@ -167,6 +167,57 @@ class Bases(BaseModel):
     share_steps: list[ShareStep] = Field(default_factory=list)
 
 
+class _Cited(BaseModel):
+    """Where a manual profile value comes from: an official document (annual report, 20-F,
+    IR page, exchange listing), its URL, and the document's date."""
+
+    model_config = ConfigDict(extra="forbid")
+    source: str
+    url: str
+    as_of: date
+
+    @field_validator("url")
+    @classmethod
+    def _http(cls, v: str) -> str:
+        if not v.startswith(("https://", "http://")):
+            raise ValueError(f"url must be http(s), not {v!r}")
+        return v
+
+
+class ProfileText(_Cited):
+    value: str = Field(min_length=1)
+
+
+class ProfileList(_Cited):
+    value: list[str] = Field(min_length=1)
+
+
+class ProfileCeo(_Cited):
+    name: str = Field(min_length=1)
+    role: str = Field(min_length=1)
+
+
+class ProfileHeadcount(_Cited):
+    value: int = Field(gt=0)  # as_of: the date the count is at, not the document's date
+
+
+class ManualProfile(BaseModel):
+    """company.yaml `profile`, entered by you [L]. Website and description are only here;
+    the cited facts are a fallback the Company tab shows when EDGAR (submissions, Form 4,
+    the 10-K headcount) gives nothing, as for a company that is not an SEC filer."""
+
+    model_config = ConfigDict(extra="forbid")
+    website: str | None = None
+    ir_website: str | None = None
+    description: str | None = None
+    ceo: ProfileCeo | None = None
+    hq: ProfileText | None = None
+    exchanges: ProfileList | None = None
+    industry: ProfileText | None = None
+    incorporated: ProfileText | None = None
+    headcount: ProfileHeadcount | None = None
+
+
 class CompanyConfig(BaseModel):
     ticker: str
     name: str
@@ -174,6 +225,9 @@ class CompanyConfig(BaseModel):
     # comes from filed_quarters.yaml, and the SEC steps (companyfacts, filing index, archive,
     # tie-out) are skipped.
     cik: str | None
+    # More issuer CIKs whose Form 4s count as this company's insiders: the new parent after
+    # a re-domicile (BN: 0002161815). Only Form 4s are read from them.
+    form4_ciks: list[str] = Field(default_factory=list)
     fiscal_year_end: str  # MM-DD, informational; periods are keyed by dates in the facts
     currency: str = "USD"  # the currency the filings report in (TWD for TSMC)
     taxonomy: str = "us-gaap"  # us-gaap | ifrs-full (a 20-F filer; decision 109)
@@ -232,7 +286,7 @@ class CompanyConfig(BaseModel):
     ebitda_build: bool = False
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
-    profile: dict = Field(default_factory=dict)  # {website, ir_website, description}
+    profile: ManualProfile = Field(default_factory=ManualProfile)
     overlaps: list[Overlap] = Field(default_factory=list)  # correlation with other holdings
 
     @model_validator(mode="after")

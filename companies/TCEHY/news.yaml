@@ -1,0 +1,71 @@
+# Tencent's own announcements (tencent.com / HKEXnews), headlines and links only.
+# Added 2026-12-21; each URL checked to resolve. The www.tencent.com/wp-content PDFs sit
+# behind a browser check: they open in a browser (checked), while curl gets HTTP 567.
+- date: 2026-12-18
+  publisher: Tencent
+  title: "Date of Board Meeting"
+  url: https://www.tencent.com/wp-content/uploads/2026/12/E_Date-of-Board-Meeting.pdf
+- date: 2026-11-18
+  publisher: Tencent
+  title: "Tencent Announces 2026 Third Quarter Results"
+  url: https://static.www.tencent.com/website-2026-upload/Tencent-Announces-2026-Third-Quarter-Results-1800-6d9a2a.pdf
+- date: 2026-10-22
+  publisher: Tencent
+  title: "Completion of US$1.8 Billion and CNY26 Billion Issue of Notes under the Global Medium Term Note Programme"
+  url: https://www.tencent.com/wp-content/uploads/2026/10/e700_Joshua-Closing-Announcement.pdf
+- date: 2026-10-14
+  publisher: Tencent
+  title: "Tencent Prices its US$1.8 Billion and CNY26.0 Billion Notes under Global Medium Term Note Programme"
+  url: https://www.tencent.com/wp-content/uploads/2026/10/Notes-pricing-press-release-EN_1014.pdf
+- date: 2026-10-12
+  publisher: Tencent
+  title: "Proposed Issue of Notes under the Global Medium Term Note Programme and Extract of Financial Information"
+  url: https://www.tencent.com/wp-content/uploads/2026/10/E700_Launch-Announcement.pdf
+- date: 2026-08-12
+  publisher: Tencent
+  title: "Tencent Announces 2026 Second Quarter Results"
+  url: https://www.tencent.com/wp-content/uploads/2026/08/Tencent-Announces-2026-Second-Quarter-Results.pdf
+- date: 2026-06-17
+  publisher: Tencent
+  title: "Completion of US$2.45 Billion and CNY15 Billion Issue of Notes under the Global Medium Term Note Programme"
+  url: https://static.www.tencent.com/uploads/2026/06/17/ad431b11d046fa543bb77514b8985b1b.pdf
+- date: 2026-06-10
+  publisher: Tencent
+  title: "Tencent Prices its US$2.45 Billion and CNY15 Billion Notes under Global Medium Term Note Programme"
+  url: https://static.www.tencent.com/uploads/2026/06/10/cf0d756a74c7a3de33bf29592da39fc5.pdf
+- date: 2026-06-08
+  publisher: Tencent
+  title: "Update of the Global Medium Term Note Programme; Proposed Issue of Notes under the Global Medium Term Note Programme; and Extract of Financial Information"
+  url: https://static.www.tencent.com/uploads/2026/06/08/c2bd3f5227f1a674ed730c468a426fb2.pdf
+- date: 2026-05-13
+  publisher: Tencent
+  title: "Poll Results for the 2026 Annual General Meeting"
+  url: https://static.www.tencent.com/uploads/2026/05/13/8f136ce350eb2c329a47e0191689019b.pdf
+- date: 2026-05-13
+  publisher: Tencent
+  title: "Tencent Announces 2026 First Quarter Results"
+  url: https://static.www.tencent.com/uploads/2026/05/13/47382ae415a209fd161bc19a1f9b3704.pdf
+- date: 2026-04-09
+  publisher: Tencent
+  title: "Notice of Annual General Meeting"
+  url: https://static.www.tencent.com/uploads/2026/04/09/62e5232fea723e49c98055dc0e3f9cd9.pdf
+- date: 2026-04-09
+  publisher: Tencent
+  title: "Circular (General mandates to issue and repurchase shares, re-election of directors and notice of annual general meeting)"
+  url: https://static.www.tencent.com/uploads/2026/04/09/a387c696c0004c9af71dde52b86f9ca0.pdf
+- date: 2026-03-18
+  publisher: Tencent
+  title: "Final Dividend for the year ended 31 December 2025"
+  url: https://static.www.tencent.com/uploads/2026/03/18/02307f3c6f25fffc024309132072712c.pdf
+- date: 2026-03-18
+  publisher: Tencent
+  title: "Tencent Announces 2025 Annual and Fourth Quarter Results"
+  url: https://static.www.tencent.com/uploads/2026/03/18/e6a646796d0d869acc76271c9ee1a6a5.pdf
+- date: 2026-03-18
+  publisher: Tencent
+  title: "Announcement of the Annual Results for the year ended 31 December 2025"
+  url: https://static.www.tencent.com/uploads/2026/03/18/f78591955e05a6db4e31e128bdaefefa.pdf
+- date: 2025-12-23
+  publisher: Tencent
+  title: "Date of Board Meeting"
+  url: https://static.www.tencent.com/uploads/2025/12/23/9b79c8f0dc8394a88d74027295979713.pdf

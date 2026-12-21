@@ -63,4 +63,48 @@ market_cap_shares:
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
-profile: {}
+profile:
+  # Not an SEC filer, so every field is a cited fallback (official sources only).
+  website: https://www.csisoftware.com/
+  description: "Constellation Software acquires, manages and builds vertical market software businesses. Generally, these businesses provide mission critical software solutions that address the specific needs of their customers in particular vertical markets."   # 2024 AIF, Description of the Business, Overview
+  # Constellation has no CEO title: its top officer is the President (Mark Leonard until
+  # Sep 25, 2025). The 2026 circular (Mar 28, 2026; pp. 14, 22) gives Miller's full title.
+  ceo:
+    name: Mark Miller
+    role: President and Chief Operating Officer
+    # "Mark Miller was appointed President of the Corporation on September 25, 2025" (p. 14);
+    # "Director, President and Chief Operating Officer" (p. 22)
+    source: "2026 Management Information Circular, pp. 14, 22"
+    url: https://www.csisoftware.com/wp-content/uploads/2026/04/MIC-EN-2026.pdf
+    as_of: 2026-03-28
+  # The site footer shows 70 The Esplanade, Toronto; every filing (Q3 2026 statements too)
+  # still gives the registered office below, so the filed address is used.
+  hq:
+    value: "66 Wellington Street West, Suite 5300, TD Bank Tower, Toronto, Ontario M5K 1E6, Canada"
+    source: "2026 Management Information Circular, Additional Information"
+    url: https://www.csisoftware.com/wp-content/uploads/2026/04/MIC-EN-2026.pdf
+    as_of: 2026-03-28
+  # The US OTC quote (CNSWF) is in no company document, so it is not listed.
+  exchanges:
+    value: ["Toronto Stock Exchange (CSU)"]
+    source: "Q3 2026 results release, About Constellation Software Inc."
+    url: https://www.csisoftware.com/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2026-and-declares-quarterly-dividend/
+    as_of: 2026-11-06
+  industry:
+    value: "Vertical market software"
+    source: "Q3 2026 results release, About Constellation Software Inc."
+    url: https://www.csisoftware.com/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2026-and-declares-quarterly-dividend/
+    as_of: 2026-11-06
+  incorporated:
+    value: "Ontario, Canada (Business Corporations Act (Ontario), August 23, 1995)"
+    source: "2024 Annual Information Form, Corporate Structure, p. 2"
+    url: https://www.csisoftware.com/wp-content/uploads/2026/04/2024-Annual-Information-Form-Final.pdf
+    as_of: 2025-03-31
+  # The 2025 AIF is not on csisoftware.com (newest there is 2024) and the 2025 MD&A gives no
+  # count, so this is the Dec 31, 2024 figure; update from the 2025 AIF on SEDAR+.
+  headcount:
+    value: 64000
+    as_of: 2024-12-31
+    # "As at December 31, 2024, we had approximately 64,000 full-time employees." (AIF dated Mar 31, 2025)
+    source: "2024 Annual Information Form, Employees, p. 24"
+    url: https://www.csisoftware.com/wp-content/uploads/2026/04/2024-Annual-Information-Form-Final.pdf

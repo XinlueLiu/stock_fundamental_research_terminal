@@ -346,6 +346,23 @@ def technicals_view(ctx: Context, today: date | None = None) -> dict | None:
 _NO_SEC = {"network_calls": 0, "cache_hits": 0, "note": "no SEC filer: skipped"}
 
 
+def _form4_indexes(
+    ctx: Context, client: SecClient, cik: str, rows: list[dict], refresh: bool
+) -> list[tuple[str, list[dict]]]:
+    """The filing indexes Form 4s are read from: the company's own, then each of
+    `form4_ciks` (the issuer CIK after a re-domicile; BN's new parent, whose insiders file
+    under 0002161815 while its 40-F history stays under 0001001085). Only Form 4s are taken
+    from the extra indexes; news and print dates keep to the company's own."""
+    from terminal.sec import archive as ar
+    from terminal.sec import filings as fl
+
+    out = [(cik, rows)]
+    for extra in ctx.company.config.form4_ciks:
+        payload = fl.fetch_submissions(client, extra, refresh=refresh)
+        out.append((extra, ar.all_filing_rows(client, payload)))
+    return out
+
+
 def filings(
     ctx: Context,
     refresh_index: bool = True,
@@ -354,7 +371,8 @@ def filings(
 ) -> dict:
     """Phase 5 filings pass: the EDGAR filing index (re-fetched: it grows with each filing),
     every Form 4 since `since` (default: `insiders.years` in framework.yaml), and the
-    headcount sentence from the latest 10-K. Filed documents are cached forever."""
+    headcount sentence from the latest annual report (10-K, 20-F or 40-F). Filed documents are
+    cached forever."""
     from datetime import timedelta
 
     from terminal.sec import archive as ar
@@ -374,24 +392,32 @@ def filings(
     since = since or (_today() - timedelta(days=round(365.25 * years)))
     ctx.conn.execute("DELETE FROM insider_trades WHERE ticker=?", (ctx.ticker,))
     n_docs = n_lines = 0
-    for f in rows:
-        if f["form"] not in ("4", "4/A") or date.fromisoformat(f["filed"]) < since:
-            continue
-        body = fl.fetch_doc(client, cik, f["accession"], f["primary_doc"])
-        trades = form4.parse(body, f["accession"], f["filed"], issuer_cik=cik)
-        n_lines += form4.store(ctx.conn, ctx.ticker, trades)
-        n_docs += 1
-    tenk = max((f for f in rows if f["form"] == "10-K"), key=lambda f: f["filed"], default=None)
+    for f4_cik, f4_rows in _form4_indexes(ctx, client, cik, rows, refresh_index):
+        for f in f4_rows:
+            if f["form"] not in ("4", "4/A") or date.fromisoformat(f["filed"]) < since:
+                continue
+            body = fl.fetch_doc(client, f4_cik, f["accession"], f["primary_doc"])
+            trades = form4.parse(body, f["accession"], f["filed"], issuer_cik=f4_cik)
+            n_lines += form4.store(ctx.conn, ctx.ticker, trades)
+            n_docs += 1
+    annual = max(
+        (f for f in rows if f["form"] in fl.ANNUAL_FORMS), key=lambda f: f["filed"], default=None
+    )
     hc = None
-    if tenk:
-        body = fl.fetch_doc(client, cik, tenk["accession"], tenk["primary_doc"])
-        hc = fl.headcount(body)
+    if annual:
+        hc = fl.annual_headcount(client, cik, annual)
         ctx.conn.execute(
             "DELETE FROM filing_text_facts WHERE ticker=? AND key='headcount'", (ctx.ticker,)
         )
         if hc:
             fl.store_text_fact(
-                ctx.conn, ctx.ticker, "headcount", hc[0], hc[1], tenk["accession"], tenk["filed"]
+                ctx.conn,
+                ctx.ticker,
+                "headcount",
+                hc[0],
+                hc[1],
+                annual["accession"],
+                annual["filed"],
             )
     # Commit whatever this pass changed, whether or not a 10-K or a Form 4 was found: the
     # insider_trades delete above opens a write transaction, and left open it held the lock,
@@ -507,7 +533,7 @@ def company_view(ctx: Context, today: date | None = None) -> dict:
     px = adjusted(ctx.conn, ctx.ticker)
     price = px[-1][1] if px else None
     ins_cfg = rules_.get("insiders") or {}
-    rows = form4.trades(ctx.conn, ctx.ticker)
+    rows = form4.trades(ctx.conn, ctx.ticker, adr_ratio=ctx.company.config.adr_ratio)
     as_of = date.fromisoformat(rows[0]["filed"]) if rows else today
     heads = news.headlines(
         ctx.conn,
@@ -606,7 +632,10 @@ def breadth_check_results(ctx: Context, gold: dict | None, today: date | None = 
     pos = position_view(ctx, today, comp)
     pf, lf = models.load(ctx.paths.portfolio)
     out = breadth_checks.insider_checks(
-        ctx.conn, ctx.ticker, form4.trades(ctx.conn, ctx.ticker), ctx.company.config.adr_ratio
+        ctx.conn,
+        ctx.ticker,
+        form4.trades(ctx.conn, ctx.ticker, adr_ratio=ctx.company.config.adr_ratio),
+        ctx.company.config.adr_ratio,
     )
     out += breadth_checks.estimate_checks(ctx.company, comp["estimates"])
     out += breadth_checks.lot_checks(lf, pf, [ctx.ticker], lambda t: splits_of(ctx.conn, t), today)

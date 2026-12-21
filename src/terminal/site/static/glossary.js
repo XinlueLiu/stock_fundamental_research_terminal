@@ -139,7 +139,7 @@ window.GLOSSARY = {
   beta: { term: "Beta", text: "How much the stock tends to move when the market moves: 1 moves with it, above 1 more, below 1 less.",
     how: "Covariance of monthly returns with the benchmark ÷ the benchmark's variance, over the months shown. Price only." },
   piotroski: { term: "Piotroski F-score", text: "A 0-9 score of financial strength from nine yes/no tests on profitability, debt and efficiency.",
-    how: "Piotroski (2000), on the last two fiscal years as reported." },
+    how: "Piotroski (2000), on the last two fiscal years as reported. When a company's statements never carry a test's input (no gross profit line, no current/non-current split), the other tests are scored as \"N of M tests\", not out of 9." },
   insiders: { term: "Insider trades", text: "Shares officers and directors bought or sold on the open market, from their Form 4 filings.",
     how: "Open-market buys (code P) and sales (code S); prices and shares split-adjusted." },
 };

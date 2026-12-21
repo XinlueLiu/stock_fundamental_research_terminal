@@ -389,11 +389,13 @@ def _breadth(ctx: pipeline.Context) -> dict:
     data (lots, weights) and is removed by export_site when publishing."""
     comp = pipeline.company_view(ctx)
     ins = comp["insiders"]
+    # The chart plots every code P line as a buy, so plan purchases stay out of the list, as
+    # derivative lines do; the summary counts them (`plan_purchases`, `other_lines`).
     ins["trades"] = [
         {k: t[k] for k in INSIDER_FIELDS}
-        | {"owned_after": _r((t["owned_after"] or 0) * t["split_factor"])}
+        | {"owned_after": _r((t["owned_after"] or 0) * t["share_factor"])}
         for t in ins["trades"]
-        if not t["derivative"]
+        if not t["derivative"] and not t["espp"]
     ]
     pos = pipeline.position_view(ctx, company_v=comp)
     # Consensus snapshots are licensed and not shown on the site (decision 79); the

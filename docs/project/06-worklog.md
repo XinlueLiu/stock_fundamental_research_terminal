@@ -3,6 +3,43 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Company-tab data gaps (`v0.10`, decisions 267-269)
+
+Lue: fill the Company-tab gaps, starting from CNSWF's near-empty tab. Four parts.
+
+- **Cited manual profiles (267).** `company.yaml` `profile` is a strict model
+  (`ManualProfile`): website, description, plus ceo / hq / exchanges / industry /
+  incorporated / headcount, each with source, url and as_of. They fill only what EDGAR
+  submissions, Form 4 titles and the annual-report headcount leave blank, shown with a
+  linked [L] note (`metrics/profile.py: with_manual`). Filled: full profiles for CNSWF,
+  SAFRY, TCEHY; CEO for ASML, BAM, BN, BRK-B (Greg Abel, CEO since Jan 1, 2026, per the
+  FY2025 10-K), GFL. New `news.yaml` for CNSWF (19), SAFRY (18), TCEHY (17): the companies'
+  own releases, Dec 2025 to Dec 2026, headlines and links only. Tests:
+  `test_profile_manual.py`.
+- **Headcount from 20-F and 40-F.** The filings pass reads the latest 10-K, 20-F or 40-F
+  (a 40-F's Exhibit 99 documents in order; 99.1 is the annual information form). Rule:
+  the stated year-end total headcount; no FTEs, averages, undated figures or sums. ASML
+  44,175, TSM 90,557, GFL approximately 15,000, all at Dec 31, 2025. BN stays blank (no
+  dated total). Files: `sec/filings.py`, `pipeline.py`, `metrics/profile.py`;
+  tests in `test_filing_consistency.py`, `test_filings_lock.py`.
+- **Insider trades (268).** TSM's 347 lines are genuine TSMC Form 4s; 277 code-P lines are
+  ESPP-administrator buys, now marked `espp` from their own footnotes and counted apart
+  (365 days: 41 buys $3.49M, 2 sales $13.97M, 277 plan buys $1.07M). Ordinary-share lines
+  are in ADR equivalents (shares ÷ 5, price × 5); they sit a median 11% below the ADR
+  close, the ADR premium. BN's old CIK's 45 Form 4s are Brookfield as an owner of other
+  stocks; its insiders file under successor CIK 0002161815, read through the new
+  `form4_ciks` (8 Form 4s, 20 lines). New `insider_trades.espp` column; table rebuilt
+  offline for every ticker, line counts unchanged. Tests: `test_form4_plans.py` with
+  unedited filings in `tests/fixtures/form4/`.
+- **Piotroski (269).** CDNS cost of revenue = sum of `CostOfGoodsAndServicesSold` over its
+  product/service members (equals Item 7's total, FY2025 $722.3M): 6/9, and gross margin
+  now shows on Financials. Partial scores where an input is absent in every year: MA 8 of
+  8, V 7 of 8, BN 7 of 8, CEG 6 of 8, BRK-B 2 of 6. n/a details and blank reasons name the
+  missing input, years or acquisition. Tests: `test_piotroski.py`.
+- Checks: full site build, pytest, Ruff, Node, Company tab in Chrome for the changed
+  tickers (light/dark, 500px). What is left: 05 (BAM Form 4s, manual-profile refresh,
+  blank Piotroski cases).
+
 ## 2026-12-21: AAPL, ROAD and META Phase 4 reruns (`v0.10`, decision 266)
 
 - AAPL, Dec 14 rerun: $8.82 FY26 clean EPS, direct FY31 Bear/Base/Bull EPS

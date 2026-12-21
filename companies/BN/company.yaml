@@ -26,6 +26,7 @@
 ticker: BN
 name: Brookfield Corporation
 cik: "0001001085"          # [filed] Brookfield Corp /ON/ (old CIK; its 6-Ks and 40-F for 2025). Successor: 0002161815 (05)
+form4_ciks: ["0002161815"]  # [filed] Brookfield Corp Ltd., the new parent: BN's insiders file Form 4s under it from Dec 2026
 fiscal_year_end: "12-31"   # [filed] calendar year
 currency: USD              # [filed] BN reports in US$ (40-F and quarterly reports)
 taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; US GAAP from Q1 2027 (05)
@@ -92,3 +93,11 @@ kpis: []
 # Shown on the Company tab, entered by hand [L].
 profile:
   website: https://bn.brookfield.com
+  # Fallbacks for what EDGAR leaves blank (no Form 4 CEO): official sources only, cited.
+  ceo:
+    name: Bruce Flatt
+    role: Chief Executive Officer
+    # Brookfield Corporation Ltd. (CIK 0002161815); appointments effective Nov 30, 2026
+    source: "8-K12B, Appointment of Executive Officers of BN"
+    url: https://www.sec.gov/Archives/edgar/data/2161815/000110465926133401/tm2630629d1_8k12b.htm
+    as_of: 2026-12-01

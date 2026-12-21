@@ -1148,19 +1148,25 @@ Left open:
   Exhibit 99.1 headline ("TSMC Reports Third Quarter EPS…", about one index and one exhibit
   request per 6-K, some 1,500 for the four over ten years, cached forever), or a dated
   `releases:` list per company in YAML with the accession of each release.
-- **TSM insider trades** (347 in the 3-year window): genuine TSMC Form 4s (issuer CIK
-  1046179, filed since 2026-03-24, when foreign insiders became subject to Section 16), but
-  307 lines are code P buys of common shares (2330.TW) made by the ESPP administrator
-  (footnote: "purchased by the administrator of the issuer's Employee Stock Purchase Plan …
-  pursuant to terms predetermined by the issuer"), so the summary counts them as open-market
-  buys. Their price is US$ per common share translated from NT$; one ADS is five shares, so
-  on the ADR price chart they sit at a fifth of the price. Not fixed (needs a rule for
-  ESPP footnotes and an ADS ratio).
-- **BN insider lines**: 45 Form 4s in BN's index in the window parse to 0 lines (issuer is
-  not CIK 1001085; likely the successor CIK 0002161815). Not looked into.
+- **BAM insider lines**: 8 Form 4s in BAM's index parse to 0 lines; probably BAM filing as
+  an owner of other issuers, as BN's old CIK was (decision 268). Not looked into.
 - **Headcount left blank**: ROAD's 10-K states 2,013 salaried and 5,448 hourly employees
-  with no total (not summed: the value must be the 10-K's); BAM's 10-K says "over 5,800 …
-  professionals and employees" with no as-of date. The Company tab says why.
+  with no total (not summed: the value must be the filing's); BAM's 10-K and BN's 40-F say
+  "over 5,800 … professionals and employees" with no as-of date. The Company tab says why.
+- **Manual profile facts** (decision 267) are point-in-time: recheck CEOs and headcounts at
+  each annual report. CNSWF's headcount is at 2024-12-31 (2024 AIF); the 2025 AIF is on
+  SEDAR+ only. Safran's 2025 URD gives two Dec 2025 headcounts (110,778 in the workforce
+  table, used; 110,535 in section 1) without reconciling them. US OTC/ADR listings for
+  CNSWF, SAFRY and TCEHY appear in no company document, so Exchange omits them.
+- **Piotroski still blank**: ROAD, SNPS, WM (acquisition basis break; clears with the next
+  10-K that has two full years: WM FY2026, ROAD and SNPS FY2027); BAM, CNSWF, SAFRY, TCEHY
+  (no Dec 2023 balance sheet; Lue, Dec 21: don't type them; BAM computes from its FY2026
+  10-K). CEG gross margin and BRK-B leverage stay n/a with no proxy (Lue, Dec 21).
+- **Profile formatting**: Form 4 names keep the filing's order and case ("Flatt Bruce",
+  "DEVGAN ANIRUDH") while manual entries read "Gregory E. Abel"; filed headcount dates read
+  "December 31, 2025", manual ones "2024-12-31". Normalize both.
+- **Ticker dropdown** keeps the old ticker after a hash-only navigation (seen by two agents,
+  pre-existing).
 - **KKR rows** remain in `data/terminal.db` (filings, prices, insider trades) after its
   removal (decision 191); only the stale `KKR.js` export was deleted. Harmless; left.
 

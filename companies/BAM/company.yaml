@@ -125,4 +125,14 @@ bases:
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
-profile: {}
+profile:
+  # Fallbacks for what EDGAR leaves blank (no Form 4 CEO): official sources only, cited.
+  # Teskey was appointed CEO in BAM's Feb 4, 2026 release (8-K Ex. 99.1, 0001104659-26-010078);
+  # Bruce Flatt stays Chair of BAM and is CEO of Brookfield Corporation.
+  ceo:
+    name: Connor Teskey
+    role: Chief Executive Officer
+    # "I, Connor Teskey, Chief Executive Officer of the Company"
+    source: "10-Q Q3 2026, Ex. 32.1 certification"
+    url: https://www.sec.gov/Archives/edgar/data/1937926/000162828026071827/exhibit321-q32026.htm
+    as_of: 2026-11-06

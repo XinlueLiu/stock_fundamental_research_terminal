@@ -247,6 +247,10 @@ section.
 - Amortization of acquired intangibles = the operating-expense tag + the cost-of-revenue tag
   (decision 102); the latter is not tagged in the 2017 to Q2 2018 10-Qs (blank).
 - FY2024 G&A restated in the FY2025 10-K: $282.3M -> $274.0M (latest used).
+- Cost of revenue: no total line or tag. It is the sum of `CostOfGoodsAndServicesSold` over
+  its product/service members (product and maintenance + services), which equals Item 7's
+  "Total cost of revenue" (FY2025 $722.3M). The 2016 to Q2 2017 10-Qs have no such tag
+  (blank).
 - Buybacks: the cash-flow line; Qualtrim's FY2017-FY2024 buybacks mix in tax withholding on
   vesting in some years (crosscheck file).
 - The revolver ($150M drawn at Sept 30, 2026) is tagged LinesOfCreditCurrent and is not in
