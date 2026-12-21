@@ -1,7 +1,8 @@
 // Run with node --test tests/*.test.cjs. Financials cards when a company files no value for a
 // metric: a card whose periods are all blank reads "Not reported" (BAM files no operating
-// income), and the costs stack leaves untagged lines out of the legend, drops the Total marker
-// when there is no total, and says so under the plot.
+// income), a card of filed zeros reads "None" (Amazon's dividends), and the costs stack leaves
+// untagged lines out of the legend, drops the Total marker when there is no total, and says so
+// under the plot.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -54,6 +55,11 @@ test("a Financials card with only blank periods reads Not reported", () => {
   const { el } = draw(run('finCard("operating_income", "Operating income", "accent")'));
   assert.equal(el.children[0].className, "empty");
   assert.equal(el.text, "Not reported");
+});
+
+test("a card whose values are all filed zeros reads None, not Not reported", () => {
+  run("DATA = d", { d: { dividends: rows([0, 0, null]) } });
+  assert.equal(draw(run('finCard("dividends", "Dividends", "violet")')).el.text, "None: zero in every period shown");
 });
 
 test("costs stack: untagged lines and an empty Total stay out; a note says there is no total", () => {

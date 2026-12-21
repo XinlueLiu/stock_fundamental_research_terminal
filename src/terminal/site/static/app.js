@@ -983,8 +983,10 @@ function finCard(metric, title, color) {
     id: `fin:${metric}`, title, term: metric,
     draw: (el, rng) => {
       const rows = series(metric, state.v, rng);
-      // Periods with no value at all (BAM files no operating income) read as not reported.
+      // Periods with no value at all (BAM files no operating income) read as not reported;
+      // filed zeros only (Amazon pays no dividend) as none.
       if (!rows.some((r) => isNum(r.v))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      if (rows.every((r) => !isNum(r.v) || r.v === 0)) { el.replaceChildren(h("div", { class: "empty" }, "None: zero in every period shown")); return; }
       barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
     },
   });

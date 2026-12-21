@@ -274,6 +274,11 @@ def test_text_metrics_extract_values_signs_units_and_anchor():
     assert _period("8-K", "2026-10-28", "2026-10-28", qs, []) == "2027Q1"  # the release after Q1
     assert _period("10-Q", "2026-09-30", "2026-10-28", qs, []) == "2027Q1"
     assert _period("10-K", "2026-06-30", "2026-07-29", qs, [("2026FY", "2026-06-30")]) == "2026FY"
+    # A balance (`instant`): the 10-K's figure is the closing balance of its fourth quarter.
+    q4 = qs + [("2026Q4", "2026-06-30")]
+    assert _period("10-K", "2026-06-30", "2026-07-29", q4, [("2026FY", "2026-06-30")], True) == (
+        "2026Q4"
+    )
     assert (
         _period("8-K", "2027-03-30", "2027-03-30", qs, []) is None
     )  # too long after a quarter end

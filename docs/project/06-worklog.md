@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, AMZN (`v0.9`)
+
+- Operations: the backlog chart ended at Q2 2020 (Amazon stopped tagging
+  RevenueRemainingPerformanceObligation), so its "1Y CAGR +63.3%" was six years old. Every
+  10-Q and 10-K since states the figure in the revenue note; a `text_metrics` pattern reads
+  it (32 quarters, 2018Q4 to 2026Q3; equal to the XBRL where both exist, $34.1B and $41.0B
+  in 2020). Now 2026Q3 $578B vs $200B: 1Y +189.0%, 3Y +63.2%.
+- `text_metrics` gains `instant: true`: a balance's 10-K figure is stored for the fourth
+  quarter, not the fiscal year (`metrics/textkpis.py`; tests in `test_onboarding.py` and
+  the new `test_amzn_text.py`).
+- Checked: online stores growth falling to +1.6% in 2026Q3 is the filed table ($68,470M vs
+  $67,407M), not a data fault.
+- Site, all companies: a Financials card of filed zeros only reads "None: zero in every
+  period shown" (Amazon's buybacks and dividends) instead of empty axes.
+
 ## 2026-12-20: Company review, AAPL (`v0.9`)
 
 - Operations: "Products gross margin" focused the tariff-refund bars (two points, so only a

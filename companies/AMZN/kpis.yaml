@@ -74,6 +74,19 @@ metrics:
     concepts: ["us-gaap:OtherNonoperatingIncomeExpense"]
     kind: flow
 
+# ---- figures stated only in the text ----------------------------------------------------
+# Remaining performance obligations: tagged in XBRL only to Q2 2020; every 10-Q and 10-K
+# since states the figure in its revenue note ("those commitments not yet recognized were
+# [estimated to be] [approximately] $578 billion"; whole billions from Q3 2024). Where both
+# exist they agree (Q1 2020 $34.1B, Q2 2020 $41.0B).
+text_metrics:
+  - id: rpo_text
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true
+    patterns:
+      - 'commitments not yet recognized were (?:estimated to be )?(?:approximately )?\$ ?(?P<rpo_text>\d[\d,]*(?:\.\d+)?) (?P<rpo_text_unit>billion)'
+
 # ---- the Operations tab ---------------------------------------------------------------
 charts:
   - id: segments
@@ -144,10 +157,10 @@ charts:
     sub: "Contracted revenue not yet recognized, at each quarter end, mostly AWS commitments."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     traces:
-      - {series: kpi:rpo_total, name: Remaining performance obligations, kind: bar, color: accent}
+      - {series: [kpi:rpo_total, text:rpo_text], name: Remaining performance obligations, kind: bar, color: accent}
     explain:
       text: "AWS customer commitments: what customers have signed for and not yet used. The bull case leans on it; it does not show what the capacity behind it will earn."
-      how: "Remaining performance obligations, 10-Q / 10-K XBRL (the figure Amazon states in its revenue note)."
+      how: ["Remaining performance obligations as Amazon states them in the revenue note of each 10-Q / 10-K: XBRL to Q2 2020, the note's text after (tagged no longer).", "From Q3 2024 Amazon gives the figure as approximately, in whole billions."]
   - id: investment_marks
     title: "Net income: reported vs owner net income"
     sub: "Bars: other income (expense), mostly the marks on Amazon's stakes in Rivian and Anthropic, before tax. Lines: net income as filed, and owner net income without the one-offs in adjustments.yaml."

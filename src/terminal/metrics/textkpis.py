@@ -10,7 +10,8 @@ the values (group name = metric id); a group `dir` holding "decreased" / "declin
 holding "million" or "billion" scales that value. A value written as a table cell reads as a
 table does: "(14)" is -14 and a dash ("—") is zero (Alphabet's paid-clicks table). The
 period: a 10-Q's report date is its quarter end; a 10-K speaks for the fiscal year (period
-<FY>FY); an earnings release speaks for the quarter that ended last before it was filed."""
+<FY>FY), or for its fourth quarter when the metric is a balance (`instant`); an earnings
+release speaks for the quarter that ended last before it was filed."""
 
 from __future__ import annotations
 
@@ -49,10 +50,17 @@ class TextMetric(BaseModel):
     anchor: str | None = None
     first: str | None = None  # earliest fiscal period (a definition's start), e.g. 2027Q1
     last: str | None = None  # latest fiscal period (a definition's end)
+    # A balance at the period end (Amazon's remaining performance obligations): a 10-K's
+    # figure is the fourth quarter's closing balance, so it is stored for that quarter.
+    instant: bool = False
 
 
-def _period(form: str, report: str | None, filed: str, quarters, years) -> str | None:
+def _period(
+    form: str, report: str | None, filed: str, quarters, years, instant: bool = False
+) -> str | None:
     """The fiscal period a filing's text speaks for (module docstring)."""
+    if form.startswith("10-K") and instant:
+        return next((fp for fp, end in quarters if end == report), None)
     if form.startswith("10-K"):
         return next((fy for fy, end in years if end == report), None)
     if form.startswith("10-Q"):
@@ -128,7 +136,7 @@ def build(
             for m in metrics:
                 if m.docs != kind or not any(form.startswith(f) for f in m.forms):
                     continue
-                fp = _period(form, report, filed, quarters, years)
+                fp = _period(form, report, filed, quarters, years, m.instant)
                 if fp is None or not _in_window(fp, m):
                     continue
                 text = text if text is not None else html_text(p.read_bytes())
