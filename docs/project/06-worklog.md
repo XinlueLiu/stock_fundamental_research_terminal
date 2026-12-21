@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: TCEHY FY31 haircut stress (`v0.10`)
+
+- Added the Dec 14 report's §3.5 haircut: 20% off FY31 Base core EPS, or RMB26.52,
+  separate from flat FY26 EPS and excluded from case weights. Dividends, stakes
+  and main-case results are unchanged. At the $44.77 Dec 11 close, returns are
+  3.3154% at 10x and 4.4083% at 10.7x. The computed 10.7x exit is $51.8519
+  ($51.9 rounded to one decimal; the report prints $51.8).
+- Site rebuilt for 29 companies. All nine TCEHY tabs were console-clean; checked
+  Details and light/dark layouts. The commit's isolated tree passed 843 pytest
+  and 106 Node tests, Ruff lint and whitespace checks. A concurrent shared-tree
+  run had one failure in the unrelated META placeholder test.
+
 ## 2026-12-21: TCEHY Phase 4 Dec 14 rerun (`v0.10`, decision 265)
 
 - Verified the stored Dec 11 Tiingo TCEHY close is $44.77 and DGS10 is 4.88%.

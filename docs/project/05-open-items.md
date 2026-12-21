@@ -1222,9 +1222,8 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
 - **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at
   $44.77). The report's 7.2% is reproduced by taking one IRR on the mean exit cash flow
   (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
-  the report uses FY27 EPS and FY27–31 growth. Both pass. The report's 20% haircut is on
-  FY31 base EPS; the stress input currently accepts a case or a change on FY0 EPS. The
-  report-shaped haircut and the two forward gate inputs remain open.
+  the report uses FY27 EPS and FY27–31 growth. Both pass; the two forward gate inputs
+  remain open. The FY31 haircut is now shown separately from the FY26 flat stress.
 - **Technicals for payout models with non-core stakes**: the legacy buy zone omits stakes
   even though the scenario entry line includes them (AXON and GFL). Tencent's fixed-cash
   zone uses the whole-share exit. Align the legacy zones separately if approved.

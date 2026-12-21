@@ -50,9 +50,15 @@ scenarios:
     exit_multiple: 10.7
     fy_end_owner_eps: 3.8173741950870497
     source: "[L, est] Dec 14 rerun §2.4: FY31 core owner EPS RMB25.61 / 6.7088"
-# §3.5's flat FY26 EPS stress, plus the report's bear path as a diagnostic. The
-# engine's eps_change is relative to FY26, so this does not map the report's FY31 haircut.
+  # Reference an unweighted ending EPS because eps_change applies to FY26.
+  - id: fy31_eps_minus_20
+    label: "FY31 base core EPS −20%"
+    fy_end_owner_eps: 3.953016932983544
+    source: "[L, derived] Dec 14 rerun §§2.4, 3.5: 80% of FY31 base core EPS RMB33.15 / 6.7088"
+# §3.5 uses 10x for flat FY26 EPS and 10.7x / 10x for the FY31 haircut.
+# The grid also shows the other flat-EPS multiple and the existing Bear diagnostic.
 stress:
   - {id: eps_flat, label: "FY26 core EPS flat", eps_change: 0.0}
   - {id: bear_case, label: "Bear case", scenario: bear}
+  - {id: fy31_eps_minus_20, label: "FY31 base core EPS −20%", scenario: fy31_eps_minus_20}
 stress_multiples: [10, 10.7]
