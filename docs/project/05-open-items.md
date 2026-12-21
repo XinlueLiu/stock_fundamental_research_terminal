@@ -114,8 +114,8 @@ Lue reopens them:
   filed (229), META 2015Q4 debt kept at $201M.
 - **Foreign listings deep check (Dec 14, decision 218; DATA_NOTES)**: TSM, TCEHY, SAFRY and CNSWF
   match their own filings; (1) GFL's quarterly ledger is typed (decision 235); (2) still
-  open: BN's quarters (Q3 and Q4 missing, 2026 not in companyfacts at all; the new parent
-  files under CIK 0002161815 from Dec 2026), the same kind of typed ledger; (3) TSM SBC from the
+  open: BN's FY2026 (the new parent files under CIK 0002161815 from Dec 2026; its
+  quarters through 2026Q3 are typed, decision 249); (3) TSM SBC from the
   cash flow statements (NT$0.1-0.2B a quarter); (4) TCEHY's printed diluted counts (above).
 - **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) verify ran Dec 13
   (0 fails); its 77 `differs` lines are sorted (DATA_NOTES "Verify on Lue's Mac", decisions
@@ -434,9 +434,9 @@ Lue reopens them:
   - CIK and accounting basis: fiscal 2026 on is filed by the new parent (CIK 0002161815) on
     10-K / 10-Q, US GAAP from Q1 2027. The terminal reads one CIK per company: decide how to
     join the two histories when the first 10-K arrives, and treat 2027 as a new basis.
-  - Quarters: BN's 6-K quarters are not typed (IFRS statements; DE is the measure), so the
-    Financials tab has 40-F years and each Q2 (from the half-year 6-K's XBRL), the other
-    quarters empty until the 10-K / 10-Q filings.
+  - Quarters: typed from the 6-K interim reports, 2023Q1-2026Q3 (decision 249). Buybacks are
+    blank in Q4 (no full-year figure in the 40-F) and 2023Q2. The derived 2024Q4 diluted
+    shares (2,577M: restated year less nine months) look high; check against the 2024 40-F.
   - Entry $41.62 is the Dec 11 close from market coverage; check against Tiingo after
     `terminal run BN`. history_start 2023 (the 2021 and 2022 spin-offs) for Lue to confirm.
   - Not done: thesis and the report's other scorecard items (N3-N5, N7, N8).
@@ -1036,8 +1036,7 @@ Chart reading and shared definitions:
    securities, per company or in the shared definition?
 10. **META Reality Labs**: the band focuses revenue; the segment's loss would show only
     "—" CAGRs. Leave as is?
-11. **BN as a half-year filer**: make it `half_years: true` (decision 215) like SAFRY, so
-    TTM works (currently almost every TTM card reads "Not reported").
+11. ~~BN as a half-year filer~~: not needed; BN's quarters are typed (decision 249).
 12. **MSFT basis changes**: there is no `bases` key, so Activision (closed 2023-10-13) gets
     no `*` break (Nuance was smaller). Add one? Also Azure "Actual" +9.0 pts compares FY27
     Azure with FY26 "Azure and other cloud", and nothing marks the definition change (the
@@ -1112,8 +1111,7 @@ Left open:
 - **Combined SG&A** missing from the Costs stack (question 5).
 - **Double-click reset vs click-to-expand** (question 6).
 - **Half-year edge cases**: TTM at H1 could use the FY row; SAFRY's diluted-shares card
-  starts at 2024H1 while other cards start 2024H2 (question 15); BN is still read as a
-  quarterly filer until question 11 is answered.
+  starts at 2024H1 while other cards start 2024H2 (question 15).
 - **`unaffected_by` in the CAGR band** (question 7).
 - **Archive EX99 names**: Workiva "exx991x" and "xexhibit991x" and print-house/date names
   now match; GOOGL's `googexhibit...` and ROAD's older names do not (questions 17, 20).

@@ -1,0 +1,120 @@
+"""BN's typed quarters (Q1, Q3 and 2026 Q2 from the 6-K interim reports): the file cross-foots
+with the half years, and the build reads it, split-adjusting the pre-split reports."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from terminal.checks import rules
+from terminal.company import load_company
+from terminal.normalize.build import Builder, FactIndex, write
+from terminal.sec.typed import CONCEPTS, store_typed_facts
+from terminal.store import connect
+
+DIR = Path(__file__).resolve().parent.parent / "companies" / "BN"
+DOC = yaml.safe_load((DIR / "filed_quarters.yaml").read_text())
+BY = {r["period"]: r for r in DOC["reports"]}
+
+# The six months of 2023-2025 come from companyfacts (the half-year 6-Ks' XBRL), not this
+# file: revenue, profit to shareholders and operating cash flow as the half-year reports print
+# them (0001001085-23-000018, -24-000017, -25-022), so Q3 = nine months - six months is
+# checked against the filed half year.
+H1 = {
+    2023: {"revenue": 46965, "ni_parent": 201, "cfo": 1524},
+    2024: {"revenue": 45957, "ni_parent": 145, "cfo": 1016},
+    2025: {"revenue": 36027, "ni_parent": 345, "cfo": 3705},
+}
+
+
+def test_every_period_is_there_with_known_figures():
+    want = [f"{y}Q{q}" for y in (2023, 2024, 2025) for q in (1, 2, 3, 4)]
+    want += [f"2026Q{q}" for q in (1, 2, 3)]
+    assert sorted(BY) == sorted(want)
+    for r in DOC["reports"]:
+        for block in ("instant", "three_months", "year_to_date"):
+            assert set(r.get(block) or {}) <= set(CONCEPTS), r["period"]
+
+
+def test_only_the_own_report_carries_a_filing_accession():
+    """Dec 31 balances are the next Q1 report's comparative column, under a typed accession;
+    2023-2025 Q2 add only the common equity the half-year XBRL tags with a dimension."""
+    for p, r in BY.items():
+        if p.endswith("Q4"):
+            assert r["accession"] == f"typed:BN:{int(p[:4]) + 1}Q1:prior-year", p
+            assert "three_months" not in r and "year_to_date" not in r, p
+        else:
+            assert r["accession"].replace("-", "") in r["source"], p
+        if p.endswith("Q2") and p != "2026Q2":
+            assert set(r) & {"three_months", "year_to_date"} == set(), p
+            assert set(r["instant"]) == {"equity_parent"}, p
+
+
+def test_third_quarter_is_nine_months_less_the_half_year():
+    for y, h1 in H1.items():
+        q3, m9 = BY[f"{y}Q3"]["three_months"], BY[f"{y}Q3"]["year_to_date"]
+        for f, v in h1.items():
+            assert m9[f] - v == q3[f], (y, f)
+    h1, q1 = BY["2026Q2"]["year_to_date"], BY["2026Q1"]["three_months"]
+    assert q1["revenue"] + BY["2026Q2"]["three_months"]["revenue"] == h1["revenue"]
+    assert BY["2026Q3"]["year_to_date"]["revenue"] - h1["revenue"] == 20691
+
+
+@pytest.mark.parametrize(
+    "r", [r for r in DOC["reports"] if "three_months" in r], ids=lambda r: r["period"]
+)
+def test_eps_times_diluted_shares_is_profit_less_preferred_plus_exchangeable(r):
+    for block in ("three_months", "year_to_date"):
+        b = r.get(block) or {}
+        if "diluted_eps" in b:
+            # EPS printed to the cent; shares in millions
+            assert b["diluted_eps"] * b["diluted_shares"] == pytest.approx(
+                b["ni_parent"] - b["preferred_dividends"] + b.get("dilutive_effect_on_profit", 0),
+                abs=0.005 * b["diluted_shares"] + 0.5,
+            )
+
+
+# The build anchors BN's calendar on a 40-F year (decision 118), so the store gets the 2025
+# 40-F's own figures (0001001085-26-000006, as companyfacts has them) beside the typed file.
+FY2025 = {
+    "Revenue": ("USD", 75100e6),
+    "ProfitLossAttributableToOwnersOfParent": ("USD", 1307e6),
+    "AdjustmentToProfitLossForPreferenceShareDividends": ("USD", 167e6),
+    "DilutedEarningsLossPerShare": ("USD/shares", 0.49),
+    "AdjustedWeightedAverageShares": ("shares", 2367.8e6),
+    "CashFlowsFromUsedInOperatingActivities": ("USD", 10958e6),
+}
+
+
+@pytest.fixture(scope="module")
+def store(tmp_path_factory):
+    conn = connect(tmp_path_factory.mktemp("bn") / "t.db")
+    conn.executemany(
+        """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+           accession, filed) VALUES ('BN', 'ifrs-full', ?, ?, '2025-01-01', '2025-12-31', ?,
+           '40-F', '0001001085-26-000006', '2026-03-18')""",
+        [(c, u, v) for c, (u, v) in FY2025.items()],
+    )
+    store_typed_facts(conn, "BN", DIR / "filed_quarters.yaml", "USD", "12-31")
+    res = Builder(FactIndex(conn, "BN"), load_company(DIR)).build()
+    write(conn, "BN", res)
+    return conn, {(k[1], k[2]): v for k, v in res.values.items() if k[0] == "reported"}
+
+
+def test_eps_rebuilds_from_the_typed_preferred_and_exchangeable_amounts(store):
+    conn, _ = store
+    results = rules.eps_rebuild(conn, "BN")
+    assert results and {r.status for r in results} == {"pass"}
+
+
+def test_the_build_reads_the_quarters_on_the_post_split_basis(store):
+    _, built = store
+    assert built[("2026Q3", "revenue")].value == pytest.approx(20691e6)
+    assert built[("2026Q3", "operating_cash_flow")].value == pytest.approx((3805 - 2090) * 1e6)
+    # Q1 2025 report (filed before the Oct 2025 3-for-2 split): 1,543.5M shares, $0.02
+    assert built[("2025Q1", "diluted_shares")].value == pytest.approx(1543.5e6 * 1.5)
+    assert built[("2025Q1", "eps_diluted")].value == pytest.approx(0.02 / 1.5, abs=0.005)
+    assert built[("2026Q3", "stockholders_equity")].value == pytest.approx(42991e6)
+    assert built[("2026Q3", "shares_outstanding")].value == pytest.approx(2346.9e6)

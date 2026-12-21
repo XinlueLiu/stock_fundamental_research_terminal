@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: BN quarters typed from the 6-K interim reports (`v0.10`, decision 249)
+
+- Asked (Lue): BN showed almost nothing (only Q1/Q2, no TTM, no market cap).
+- Done: `companies/BN/filed_quarters.yaml` (2023Q1-2026Q3, 11 filed documents),
+  `market_cap_shares: diluted` in `company.yaml`, `tests/test_bn_quarters.py` (14 tests).
+  2026Q3: TTM revenue $78.8B, TTM diluted EPS $1.02, market cap $97.0B, P/E 40.4x, P/B
+  2.26x. BN check: 125 pass, 0 fail, 10 flags (unchanged). Spot-checked 2026Q3 revenue
+  $20,691M, 2025Q1 diluted shares (1,543.5M x 1.5 split) and the 2026 H1 XBRL lines.
+- Left: FY2026 (new parent CIK); Q4 buybacks; 2024Q4 derived diluted shares look high (05).
+
 ## 2026-12-20: Scenario cases by id; CNSWF, SNPS, AMZN, TSM (`v0.10`, decision 248)
 
 - Asked (Lue, review items 1, 8, 13, 16): bear / base / bull for every company, CNSWF

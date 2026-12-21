@@ -1,0 +1,353 @@
+# BN's quarters (Lue, Dec 20 2026: "fill BN's every quarter"; extends decisions 116 and 118).
+# BN furnishes Q1 and Q3 on 6-K as an interim report with no XBRL; the half year has XBRL but
+# the 2026 half year (0001001085-26-000021) is missing from SEC companyfacts. So every figure
+# here is typed from BN's own interim reports: Exhibit 99.1 of each quarter's 6-K on EDGAR
+# (CIK 1001085), read line by line on Dec 20, 2026. The 40-F years and the 2023-2025 half
+# years still come from companyfacts; Q4 is the 40-F year less nine months (the builder).
+#
+# Units as printed: US$ millions (`scale: 1000000`), EPS in US$, shares in millions. IFRS.
+# Each figure is as first filed, under its own report's accession. Share counts and EPS
+# before the 3-for-2 split (Oct 9, 2025) are on the old basis, as printed; the builder adjusts
+# them by filing date (company.yaml `splits`). The Q3 2025 report is the first on the new basis.
+#
+# Periods: each report's three-month column and its year-to-date column (nine months). BN's
+# cash flow statement has three-month columns through Q3 2025 and the year to date only from
+# 2026 (Q2 and Q3 2026: six and nine months). Q1 is typed as three months (= year to date).
+#
+# Lines and where they come from (statement and note names as BN prints them):
+# - revenue: "Revenues"; income_tax: "Income taxes" (consolidated statements of operations).
+#   Direct costs are not typed: BN's 40-F tags CostOfSales for a narrower figure ($28,351M in
+#   2025 against direct costs far larger), so they would not tie to the year.
+# - ni_parent: "Net income attributable to: Shareholders" (preferred holders included).
+# - preferred_dividends, dilutive_effect_on_profit, diluted_shares: note 12, "Earnings Per
+#   Share": "Preferred share dividends", "Dilutive impact of exchangeable shares" (typed only
+#   where printed as a number, not "—") and "Class A and Class B shares and share equivalents".
+#   Diluted EPS = (shareholders - preferred + exchangeable) / share equivalents, e.g. Q3 2026
+#   (1,305 - 42 + 4) / 2,346.9 = $0.540, printed $0.54.
+# - diluted_eps: "Net income per share: Diluted".
+# - cfo: the operating activities total (the unlabelled line after "Net change in (non-cash)
+#   working capital (balances)"); depreciation_amortization: "Depreciation and amortization";
+#   capex: investing "Acquisitions: Property, plant and equipment"; treasury_purchase: "Common
+#   shares repurchased". These are the lines BN's half-year XBRL tags under the same concepts
+#   (Q2 2025: 6M 5,571 - Q1 2,815 = 2,756, as companyfacts has it).
+# - cash: "Cash and cash equivalents"; total_assets: "Total assets".
+# - short_term_loans and lt_bank_loans: corporate borrowings only, note 6 b) "Current and
+#   non-current portion of account balances", Corporate Borrowings column, "Current portion"
+#   and "Non-current portion" (the split BN's half-year XBRL tags as ShorttermBorrowings and
+#   LongtermBorrowings: Jun 30, 2026 352 and 14,359). Non-recourse borrowings of managed
+#   entities ($266.0B at Sep 30, 2026) are not BN's debt and are not typed.
+# - equity_parent: the balance sheet's "Common equity" line (preferred equity $4.1B and
+#   non-controlling interests not included). BN's XBRL tags this line as
+#   EquityAttributableToOwnersOfParent with the OrdinarySharesMember dimension, which
+#   companyfacts does not carry, so no year or half year had it. Q2 2023-2025 come from the
+#   half-year reports' balance sheets (their own accessions); Dec 31 from the next Q1 report's
+#   comparative column (accession `typed:BN:<Q1>:prior-year`), since the 40-F lacks it too.
+# - Dec 31, 2025 short_term_loans (500): the 2025 40-F tags only the non-current part
+#   (13,800); the current portion is from the Q1 2026 report's note 6 b) comparative column.
+#   Dec 31, 2023 and 2024 debt is already in companyfacts (half-year 6-K comparatives: 608 and
+#   11,552; 767 and 13,465) and not typed. (The Q1 2024 report printed Dec 31, 2023 current
+#   31 and non-current 12,129; BN reclassified 577 by the Q3 2024 report.)
+#
+# Cross-foot (tests/test_bn_quarters.py): Q3 three months = nine months - six months (the
+# six months from companyfacts or the 2026Q2 entry); diluted EPS rebuilds within $0.01.
+scale: 1000000
+reports:
+- period: 2023Q1
+  end: '2023-03-31'
+  filed: '2023-05-16'
+  accession: 0001001085-23-000013
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000013/a2023-q1exinterimreportxbn.htm
+  instant:
+    cash: 13049
+    total_assets: 456742
+    short_term_loans: 973
+    lt_bank_loans: 11394
+    equity_parent: 39960
+  three_months:
+    revenue: 23297
+    income_tax: 274
+    ni_parent: 120
+    preferred_dividends: 41
+    diluted_eps: 0.05
+    diluted_shares: 1587.2
+    cfo: 1118
+    depreciation_amortization: 2188
+    capex: 1552
+    treasury_purchase: 272
+- period: 2023Q2
+  end: '2023-06-30'
+  filed: '2023-08-14'
+  accession: 0001001085-23-000018
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000018/bn-20230630.htm
+  instant:
+    equity_parent: 40498
+- period: 2023Q3
+  end: '2023-09-30'
+  filed: '2023-11-14'
+  accession: 0001001085-23-000023
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000023/a2023-q3interimreportxbn.htm
+  instant:
+    cash: 12087
+    total_assets: 475815
+    short_term_loans: 1634
+    lt_bank_loans: 11373
+    equity_parent: 40368
+  three_months:
+    revenue: 24441
+    income_tax: 241
+    ni_parent: 230
+    preferred_dividends: 41
+    dilutive_effect_on_profit: 1
+    diluted_eps: 0.12
+    diluted_shares: 1585.7
+    cfo: 3437
+    depreciation_amortization: 2246
+    capex: 2158
+    treasury_purchase: 218
+  year_to_date:
+    revenue: 71406
+    income_tax: 924
+    ni_parent: 431
+    preferred_dividends: 123
+    dilutive_effect_on_profit: 2
+    diluted_eps: 0.2
+    diluted_shares: 1589.7
+    cfo: 4961
+    depreciation_amortization: 6648
+    capex: 5361
+    treasury_purchase: 526
+- period: 2023Q4
+  end: '2023-12-31'
+  filed: '2024-05-14'
+  accession: typed:BN:2024Q1:prior-year
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000013/a2024-q1interimreportbn.htm
+  comparative_of: 2024Q1
+  instant:
+    equity_parent: 41674
+- period: 2024Q1
+  end: '2024-03-31'
+  filed: '2024-05-14'
+  accession: 0001001085-24-000013
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000013/a2024-q1interimreportbn.htm
+  instant:
+    cash: 11742
+    total_assets: 491855
+    short_term_loans: 1537
+    lt_bank_loans: 12247
+    equity_parent: 40477
+  three_months:
+    revenue: 22907
+    income_tax: 281
+    ni_parent: 102
+    preferred_dividends: 42
+    diluted_eps: 0.04
+    diluted_shares: 1543.6
+    cfo: 318
+    depreciation_amortization: 2475
+    capex: 2901
+    treasury_purchase: 502
+- period: 2024Q2
+  end: '2024-06-30'
+  filed: '2024-08-12'
+  accession: 0001001085-24-000017
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000017/bn-20240630.htm
+  instant:
+    equity_parent: 41232
+- period: 2024Q3
+  end: '2024-09-30'
+  filed: '2024-11-14'
+  accession: 0001001085-24-000045
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000045/a2024-q3interimreportbn.htm
+  instant:
+    cash: 11824
+    total_assets: 508144
+    short_term_loans: 2499
+    lt_bank_loans: 12399
+    equity_parent: 42368
+  three_months:
+    revenue: 20623
+    income_tax: 138
+    ni_parent: 64
+    preferred_dividends: 43
+    diluted_eps: 0.01
+    diluted_shares: 1540.9
+    cfo: 3388
+    depreciation_amortization: 2410
+    capex: 2725
+    treasury_purchase: 79
+  year_to_date:
+    revenue: 66580
+    income_tax: 723
+    ni_parent: 209
+    preferred_dividends: 127
+    diluted_eps: 0.05
+    diluted_shares: 1540.0
+    cfo: 4404
+    depreciation_amortization: 7320
+    capex: 8011
+    treasury_purchase: 865
+- period: 2024Q4
+  end: '2024-12-31'
+  filed: '2025-05-13'
+  accession: typed:BN:2025Q1:prior-year
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000014/a2025-q1bninterimreport.htm
+  comparative_of: 2025Q1
+  instant:
+    equity_parent: 41874
+- period: 2025Q1
+  end: '2025-03-31'
+  filed: '2025-05-13'
+  accession: 0001001085-25-000014
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000014/a2025-q1bninterimreport.htm
+  instant:
+    cash: 12437
+    total_assets: 491577
+    short_term_loans: 1739
+    lt_bank_loans: 12868
+    equity_parent: 41160
+  three_months:
+    revenue: 17944
+    income_tax: 383
+    ni_parent: 73
+    preferred_dividends: 40
+    diluted_eps: 0.02
+    diluted_shares: 1543.5
+    cfo: 1694
+    depreciation_amortization: 2455
+    capex: 2815
+    treasury_purchase: 569
+- period: 2025Q2
+  end: '2025-06-30'
+  filed: '2025-08-12'
+  accession: 0001001085-25-000022
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000022/bn-20250630.htm
+  instant:
+    equity_parent: 42493
+- period: 2025Q3
+  end: '2025-09-30'
+  filed: '2025-11-17'
+  accession: 0001001085-25-000026
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000026/a2025-q3bninterimreport.htm
+  instant:
+    cash: 16682
+    total_assets: 514586
+    short_term_loans: 2098
+    lt_bank_loans: 13059
+    equity_parent: 42554
+  three_months:
+    revenue: 18917
+    income_tax: 504
+    ni_parent: 219
+    preferred_dividends: 42
+    dilutive_effect_on_profit: 3
+    diluted_eps: 0.08
+    diluted_shares: 2367.8
+    cfo: 3008
+    depreciation_amortization: 2691
+    capex: 3938
+    treasury_purchase: 42
+  year_to_date:
+    revenue: 54944
+    income_tax: 1021
+    ni_parent: 564
+    preferred_dividends: 124
+    dilutive_effect_on_profit: 9
+    diluted_eps: 0.19
+    diluted_shares: 2368.1
+    cfo: 6713
+    depreciation_amortization: 7680
+    capex: 9509
+    treasury_purchase: 905
+- period: 2025Q4
+  end: '2025-12-31'
+  filed: '2026-05-15'
+  accession: typed:BN:2026Q1:prior-year
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000015/a2026-q1bninterimreport.htm
+  comparative_of: 2026Q1
+  instant:
+    short_term_loans: 500
+    equity_parent: 43796
+- period: 2026Q1
+  end: '2026-03-31'
+  filed: '2026-05-15'
+  accession: 0001001085-26-000015
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000015/a2026-q1bninterimreport.htm
+  instant:
+    cash: 15030
+    total_assets: 519613
+    short_term_loans: 859
+    lt_bank_loans: 13412
+    equity_parent: 42697
+  three_months:
+    revenue: 18580
+    income_tax: 398
+    ni_parent: 102
+    preferred_dividends: 44
+    diluted_eps: 0.03
+    diluted_shares: 2303.2
+    cfo: 225
+    depreciation_amortization: 2631
+    capex: 5904
+    treasury_purchase: 438
+- period: 2026Q2
+  end: '2026-06-30'
+  filed: '2026-08-17'
+  accession: 0001001085-26-000021
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000021/bn-20260630.htm
+  instant:
+    cash: 14885
+    total_assets: 525515
+    short_term_loans: 352
+    lt_bank_loans: 14359
+    equity_parent: 42483
+  three_months:
+    revenue: 19406
+    income_tax: 336
+    ni_parent: 364
+    preferred_dividends: 42
+    dilutive_effect_on_profit: 4
+    diluted_eps: 0.14
+    diluted_shares: 2352.7
+  year_to_date:
+    revenue: 37986
+    income_tax: 734
+    ni_parent: 466
+    preferred_dividends: 86
+    dilutive_effect_on_profit: 7
+    diluted_eps: 0.16
+    diluted_shares: 2357.1
+    cfo: 2090
+    depreciation_amortization: 5342
+    capex: 9575
+    treasury_purchase: 549
+- period: 2026Q3
+  end: '2026-09-30'
+  filed: '2026-11-16'
+  accession: 0001001085-26-000030
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000030/a2026-q3bninterimreport.htm
+  instant:
+    cash: 14238
+    total_assets: 552878
+    short_term_loans: 351
+    lt_bank_loans: 15705
+    equity_parent: 42991
+  three_months:
+    revenue: 20691
+    income_tax: 413
+    ni_parent: 1305
+    preferred_dividends: 42
+    dilutive_effect_on_profit: 4
+    diluted_eps: 0.54
+    diluted_shares: 2346.9
+  year_to_date:
+    revenue: 58677
+    income_tax: 1147
+    ni_parent: 1771
+    preferred_dividends: 128
+    dilutive_effect_on_profit: 11
+    diluted_eps: 0.7
+    diluted_shares: 2353.7
+    cfo: 3805
+    depreciation_amortization: 8089
+    capex: 13490
+    treasury_purchase: 808

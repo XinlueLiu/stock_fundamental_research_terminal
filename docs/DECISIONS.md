@@ -2306,3 +2306,18 @@ Each entry: the decision, why, and what would change it.
     (not in the Dec 12 report). (4) **TSM** "Revenue by customer headquarters" gets decision
     245's dashed Q3-to-Q1 bridge on its six series (Q4 is never typed: the annual report uses
     other regions); no Q4 value or hover is drawn.
+
+249. **BN's quarters are typed from the 6-K interim reports** (Lue, 2026-12-20: "I invest in
+    BN and want all of its useful information"; extends decisions 116 and 118).
+    `companies/BN/filed_quarters.yaml` holds Q1 and Q3 of 2023-2026 from each interim
+    report's Exhibit 99.1, as first filed, and 2026 Q2 from the half-year 6-K
+    (0001001085-26-000021), whose XBRL is not in SEC companyfacts; Q4 is the 40-F year less
+    nine months (the builder). Common equity is typed at each quarter end (BN tags it only
+    with a dimension, which companyfacts drops); Dec 31 equity comes from the next Q1
+    report's comparative column. Debt is corporate borrowings only; non-recourse borrowings
+    of managed entities are left out. Direct costs are not typed (BN's `CostOfSales` is a
+    narrower line), so gross profit, operating income and EBITDA stay blank. Market cap uses
+    diluted shares (Lue), the count BN's per-share figures use: 2,346.9M at 2026Q3, $97.0B
+    at $41.35. Every quarter's diluted EPS rebuilds within $0.01; 0 check fails. DE per
+    share stays BN's main measure on Operations (decision 116). FY2026 waits for the new
+    parent's first annual filing.

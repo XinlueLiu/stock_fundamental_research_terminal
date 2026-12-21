@@ -5,10 +5,12 @@
 # Brookfield Corporation (BN) is a Canadian issuer under the multijurisdictional system: it
 # files a 40-F each year (IFRS, US$) and furnishes its quarters on 6-K, with XBRL for the half
 # year only, so it is read like a 20-F filer (decisions 109, 116) with no currency translation
-# (it reports in US$). Built, the terminal has the 40-F fiscal years, each Q2 from the half-year
-# 6-K (decision 118) and the other quarters empty: they are not typed (filed_quarters.yaml),
-# because BN's consolidated IFRS statements are not what BN is valued on (05). Its own measure, distributable earnings (DE), is in manual_kpis.yaml from the
-# quarterly releases; kpis.yaml charts it (on since Lue's OK, Dec 12).
+# (it reports in US$). Built, the terminal has the 40-F fiscal years, each 2023-2025 Q2 from the
+# half-year 6-K's XBRL (decision 118), and Q1, Q3 and 2026 Q2 typed from the interim reports
+# (filed_quarters.yaml, Lue Dec 20 2026: "fill BN's every quarter"). BN's consolidated IFRS
+# statements are still not what BN is valued on (05). Its own measure, distributable earnings
+# (DE), is in manual_kpis.yaml from the quarterly releases; kpis.yaml charts it (on since Lue's
+# OK, Dec 12).
 #
 # Corporate reorganization (decision 116, 05): on Dec 1, 2026 Brookfield Corporation and
 # Brookfield Wealth Solutions (BNT) became subsidiaries of a new Bermuda parent, Brookfield
@@ -57,6 +59,14 @@ concept_overrides: {}
 fact_exclusions: []
 
 bases: {}
+
+# Market cap: BN's 6-Ks carry no cover-page share count, and BN's per-share figures (EPS, DE
+# per share) divide by Class A and B shares and share equivalents, so the market cap uses the
+# same count (Lue, Dec 20 2026: diluted). It is a period average, a little above the quarter-end
+# count while BN buys back (Q3 2026: 2,346.9M against 2,227.6M outstanding at Sep 30).
+market_cap_shares:
+  basis: diluted
+  reason: "BN's 6-Ks carry no cover-page share count; Class A and B shares and share equivalents, note 12 of each interim report (Q3 2026: 2,346.9M, 6-K 0001001085-26-000030), the count BN's per-share figures use"
 
 kpis: []
 
