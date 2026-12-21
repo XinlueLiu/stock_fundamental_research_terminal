@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, CEG and CNSWF (`v0.9`)
+
+- CEG: no change. The filing-based charts end at 2026Q2: SEC companyfacts (fetched Dec 21)
+  has nothing from the Q3 2026 10-Q, though its XBRL is in the archive (05 lists "CEG
+  2026Q3" among the blanks). Noted for Lue: reading core metrics from the archived instance
+  when companyfacts lags would close it.
+- CNSWF, Operations: "Organic growth" now focuses organic growth (2026Q3 2%, -3.0 pts from
+  5%) instead of total revenue growth, which includes acquisitions; "Net debt" focuses the
+  net debt line (1Y +15.9%) instead of gross debt.
+
 ## 2026-12-20: Company review, CDNS (`v0.9`)
 
 - Operations: "Inventory" had two totals, the chips' sum of raw materials and finished

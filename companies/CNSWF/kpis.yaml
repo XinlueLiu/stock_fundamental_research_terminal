@@ -30,6 +30,7 @@ charts:
       how: ["The four revenue lines of the income statement in Constellation's quarterly releases; they add to revenue within US$2M.", "Q4: the year less the nine months.", "Recurring share: maintenance and other recurring revenue ÷ revenue."]
   - id: organic_growth
     title: Organic growth
+    focus: Organic growth   # the chart's subject; total growth includes acquisitions
     sub: "Organic revenue growth vs a year earlier, as reported and adjusted for currency (lines), and total revenue growth (bars)."
     y: {suffix: "%", decimals: 0}
     traces:
@@ -74,6 +75,7 @@ charts:
       how: ["Net income as printed in Constellation's quarterly releases (Q4: the year less the nine months).", "The charge is the revaluation line of the income statement; negative is a credit.", "Q3 2025's net income also carries a US$260M non-cash charge on Asseco (adjustments.yaml)."]
   - id: net_debt
     title: Net debt
+    focus: Net debt   # the chart's subject, after cash
     sub: "Debt including the membership liability (bars), cash (bars) and net debt (line), at quarter end."
     y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
     traces:
