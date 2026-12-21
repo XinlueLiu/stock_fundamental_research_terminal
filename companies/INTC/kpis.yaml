@@ -104,7 +104,7 @@ charts:
       how: ["Intel Foundry segment revenue and operating income as filed (10-Q / 10-K XBRL), from the 2024 recast.", "Revenue is mostly intersegment (wafers sold to Intel Products at internal prices); only the consolidated line is clean."]
   - id: segment_profit
     title: Where the operating income comes from
-    sub: "Operating income by segment (bars) and Intel's total operating income (line)."
+    sub: "Operating income by segment (bars) and Intel's total GAAP operating income (line)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     stack: true
     refs: [{y: 0, color: grey}]
@@ -113,7 +113,9 @@ charts:
       - {series: kpi:foundry_operating_income, name: Intel Foundry, kind: bar, color: red}
       - {series: kpi:all_other_operating_income, name: All other, kind: bar, color: teal}
       - {series: kpi:corporate_and_eliminations, name: Corporate and eliminations, kind: bar, color: grey}
-      - {series: kpi:operating_income_total, name: Total (GAAP), kind: line, color: orange}
+      # Named "Total" so the filed GAAP figure is the chart's one total chip, not a second one
+      # summed from the bars.
+      - {series: kpi:operating_income_total, name: Total, kind: line, color: orange}
     explain:
       text: "Profit mix, not revenue mix. Lue's report: in 9M 2026 the product groups earned $14.2B and the foundry lost $6.4B, 45% of product profit. Corporate holds restructuring and impairments (Q1 2026 included the $4.07B Mobileye goodwill impairment)."
       how: ["Segment operating income as filed (segment note, 10-Q / 10-K XBRL).", "Corporate and eliminations = total operating income - Intel Products - Intel Foundry - All other [derived]."]

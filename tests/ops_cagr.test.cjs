@@ -387,3 +387,9 @@ test("Operations styles: chips wrap; old compact table CSS is gone; Financials b
   assert.doesNotMatch(app, /opCagrRow|opCagrLines/);
   assert.match(css, /\.cagr \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(72px, 1fr\)\)/);
 });
+
+test("stacked Operations bars use relative mode, so a loss stacks below zero", () => {
+  // "stack" adds bars in trace order whatever their sign: INTC Foundry's -$5.8B was drawn
+  // from Products' +$3.3B down across zero, hiding Products.
+  assert.match(app, /barmode: c\.stack \? "relative" : "group"/);
+});

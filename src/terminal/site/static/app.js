@@ -1876,7 +1876,7 @@ function opDraw(c) {
     const traces = opTraces(c, rng, opOpacity(c, chips, focus));
     opHideHover(); // a redraw replaces the chart under any open card
     // Traces cover different quarters; sort the axis so a short series listed first cannot reorder it.
-    const lay = { showlegend: false, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "stack" : "group",
+    const lay = { showlegend: false, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "relative" : "group", // relative: losses stack below zero (INTC Foundry)
       yaxis: opAxis(c.y), shapes: opRefs(c) };
     if (c.y2) lay.yaxis2 = { ...opAxis(c.y2), overlaying: "y", side: "right", showgrid: false };
     const nCats = new Set(traces.flatMap((t) => t.x)).size;

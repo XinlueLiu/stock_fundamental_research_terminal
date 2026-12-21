@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, GOOGL and INTC (`v0.9`)
+
+- GOOGL: no change (Lue's pilot). Noted for Lue: "Free cash flow and funding" opens on total
+  debt (1Y +434%) rather than free cash flow.
+- Site, all companies: stacked Operations bars use Plotly's relative mode. "stack" adds bars
+  in trace order whatever their sign, so INTC's 2024Q3 Foundry loss (-$5.8B) was drawn from
+  Products' +$3.3B down across zero and hid Products; losses now stack below zero.
+- INTC, Operations: "Where the operating income comes from" had two totals, the bars' sum
+  and the filed GAAP line; the line is now named "Total" (GAAP named in the subtitle).
+
 ## 2026-12-20: Company review, GFL (`v0.9`)
 
 - Site, all companies: a break label near the right edge (GFL's "SECURE Waste
