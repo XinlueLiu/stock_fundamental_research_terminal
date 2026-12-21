@@ -3,6 +3,27 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: GOOGL EBITDA blank and Qualtrim's definition (`v0.10`)
+
+- Asked (Lue): Qualtrim shows a TTM EBITDA for GOOGL; why is ours blank, and does the SEC
+  filing have EBITDA?
+- Found: Alphabet files no EBITDA (a non-GAAP measure; 0 facts and 0 mentions in the
+  archived filings). Our D&A needs depreciation + intangible amortization (decision 95).
+  The FY2025 10-K reports only "Depreciation of property and equipment" ($21,136M) and no
+  intangible amortization; the 2026 Q1 10-Q reclassified $1,283M of intangibles out of
+  other non-current assets and began disclosing amortization (2025Q1-Q3 $122M / $124M /
+  $129M; 2026Q1-Q3 $178M / $367M / $375M). 2025Q4 amortization was never filed, so 2025Q4
+  D&A and every TTM/annual EBITDA window that includes it stay blank (decision 214
+  extended).
+- Qualtrim's EBITDA is a different definition: 2026Q2 $147,135M = net income $112,193M +
+  income tax $26,560M + non-operating interest $1,278M + depreciation $7,104M (includes
+  the equity-security marks; no intangible amortization), against our operating EBITDA
+  $48,241M (operating income $40,770M + D&A $7,471M). Recorded in decision 246 and
+  `docs/DATA_NOTES.md`.
+- No data change; do not back-solve 2025Q4. Docs only: decision 246, DATA_NOTES GOOGL
+  section, 05-open-items blank note, and `docs/project/README.md` development branch to
+  `v0.10`. Verified `uv run pytest -q` and `uv run ruff check .` pass.
+
 ## 2026-12-20: Root README: GOOGL Financials, Operations and Technicals screenshots (`v0.10`)
 
 - Asked: replace the landing-page screenshots with the latest three screenshots of

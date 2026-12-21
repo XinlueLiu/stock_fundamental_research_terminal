@@ -2256,3 +2256,22 @@ Each entry: the decision, why, and what would change it.
     the Q4 releases do not give the quarterly rates either. The connector makes the trend
     easier to follow without treating an annual rate as a quarterly one. Network revenue
     keeps its own dotted line. Other missing periods stay gaps.
+
+246. **GOOGL 2025Q4 D&A stays blank; Qualtrim's EBITDA is a different definition** (Lue,
+    2026-12-20: why is GOOGL's TTM EBITDA blank when Qualtrim shows one, and does the SEC
+    filing have EBITDA?). Alphabet's FY2025 10-K tags no total D&A and no intangible
+    amortization: the cash flow statement reports only "Depreciation of property and
+    equipment" ($21,136M; 2025Q4 $6,040M after the nine months' $15,096M). The 2026 Q1 10-Q
+    reclassified $1,283M of intangibles out of other non-current assets and began disclosing
+    amortization expense: 2025Q1-Q3 $122M / $124M / $129M and 2026Q1-Q3 $178M / $367M /
+    $375M; no 2025Q4 or FY2025 amortization was filed, so 2025Q4 D&A (depreciation +
+    intangible amortization, decision 95) is blank and every TTM/annual window that includes
+    2025Q4 has no EBITDA. Decision 214's GOOGL blank now runs through 2024 and 2025Q4
+    (2025Q1-Q3 are filled from the 2026 10-Qs); not estimated. Qualtrim's EBITDA is not
+    comparable: for 2026Q2 its $147,135M is net income $112,193M + income tax $26,560M +
+    non-operating interest $1,278M + depreciation $7,104M, which includes the
+    equity-security marks in other income and leaves out the $367M intangible amortization;
+    the terminal's operating EBITDA for the quarter is $48,241M (operating income $40,770M
+    + D&A $7,471M). Alphabet's 10-K/10-Q state no EBITDA (0 XBRL facts, 0 mentions in the
+    2025 10-K and the archived
+    filings); EBITDA is a non-GAAP measure computed from the filed inputs.

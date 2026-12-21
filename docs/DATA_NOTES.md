@@ -853,3 +853,26 @@ Sep 30, 2026, after the SECURE shares) and preferred amounts from the interim st
 note. Operating income is derived (revenue less cost of sales less SG&A). BN is still
 fiscal years only: its 2026 quarters are not in companyfacts at all, so filling it needs the
 same full typed ledger from its quarterly reports (05).
+
+## GOOGL (2026-12-20)
+
+- **2025Q4 D&A and TTM/annual EBITDA stay blank (decision 246).** The FY2025 10-K tags no
+  total D&A and no `AmortizationOfIntangibleAssets`: its cash flow statement reports only
+  "Depreciation of property and equipment" ($21,136M; 2025Q4 $6,040M = year less nine
+  months' $15,096M), and the balance sheet has no intangible assets line. The 2026 Q1 10-Q
+  reclassified $1,283M of intangibles out of other non-current assets and began disclosing
+  amortization expense: 2025Q1-Q3 $122M / $124M / $129M and 2026Q1-Q3 $178M / $367M /
+  $375M. No 2025Q4 or FY2025 amortization was filed (the 2025 10-K predates the separate
+  note), so 2025Q4 D&A is blank; every TTM or annual window including 2025Q4 has no EBITDA.
+  Q1-Q3 2025 and Q1-Q3 2026 quarterly EBITDA exist (2026Q3 $49,320M = operating income
+  $40,576M + depreciation $8,369M + amortization $375M).
+- **Qualtrim's EBITDA is a different definition.** Its 2026Q2 $147,135M reconciles exactly
+  as net income $112,193M + income tax $26,560M + non-operating interest $1,278M +
+  depreciation $7,104M: it starts from net income, so it includes the equity-security marks
+  in other income ($97,983M that quarter), and it uses the cash-flow depreciation line only
+  (no $367M intangible amortization). Our operating EBITDA is operating income + D&A:
+  $48,241M for 2026Q2 (operating income $40,770M + D&A $7,471M). See
+  `companies/GOOGL/crosscheck/qualtrim-2026-12-11.yaml` and decision 246.
+- **No filed EBITDA.** Alphabet's 10-K/10-Q have no EBITDA line and tag no EBITDA concept
+  (0 facts; 0 mentions in the 2025 10-K and the 364 archived GOOGL documents). EBITDA is a
+  non-GAAP measure computed from the filed operating income and D&A inputs.
