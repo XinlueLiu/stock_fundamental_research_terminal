@@ -2,8 +2,8 @@
 #
 # What S&P Global's XBRL supports cleanly (surveyed Dec 12, 2026 across the 44 10-Q / 10-K
 # filings 2016-2026):
-# - Revenue by type within each segment (srt:ProductOrServiceAxis x segment) from 2018 (ASC
-#   606): Ratings transaction ("non-subscription / transaction") vs non-transaction; Indices
+# - Revenue by type within each segment (srt:ProductOrServiceAxis x segment) from the ASC 606
+#   disclosures, including tagged 2017 comparatives: Ratings transaction vs non-transaction; Indices
 #   asset-linked fees, sales-usage royalties and subscription. Always gross of intersegment
 #   revenue (= the release's segment figures: Q3 2026 Ratings $677M + $594M = $1,271M; Indices
 #   $375M + $92M + $87M = $554M). Until the FY2024 10-K these facts carry
@@ -76,7 +76,7 @@ charts:
       - {series: kpi:ratings_non_transaction, transform: yoy, name: Non-transaction growth, kind: line, color: teal, axis: y2}
     explain:
       text: "Transaction revenue follows bond and loan issuance and swings with markets; non-transaction revenue (annual surveillance fees, fees for issuers' rating programs and the royalty Market Intelligence pays for ratings data) is the recurring base. The write-up's thesis-breaker: non-transaction revenue falling for two quarters in a row."
-      how: ["Ratings revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), gross of the intersegment royalty, from 2018; fourth quarters = year − nine months.", "Growth vs the same quarter a year earlier, in US dollars."]
+      how: ["Ratings revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), gross of the intersegment royalty, from the Q2 2017 comparative in the Q2 2018 10-Q (0000064040-18-000162); fourth quarters = year − nine months.", "Growth vs the same quarter a year earlier, in US dollars."]
   - id: indices_mix
     title: Indices revenue by type
     sub: "Asset-linked fees, sales-usage royalties and subscription revenue (bars, stacked); asset-linked fee growth vs a year earlier (line, right)."
@@ -90,7 +90,7 @@ charts:
       - {series: kpi:indices_asset_linked, transform: yoy, name: Asset-linked growth, kind: line, color: teal, axis: y2}
     explain:
       text: "Asset-linked fees are basis points on the money in ETFs, mutual funds and other products tracking S&P Dow Jones indices, so they move with markets and fund inflows. Sales-usage royalties are mostly exchange-traded derivatives volume; subscriptions are index data. The write-up's thesis-breaker here is fee cuts on index licensing."
-      how: ["Indices revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), from 2018; fourth quarters = year − nine months."]
+      how: ["Indices revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), from the Q2 2017 comparative in the Q2 2018 10-Q (0000064040-18-000162); fourth quarters = year − nine months."]
   - id: segment_margins
     title: Ratings and Indices operating margin
     sub: "Segment operating profit ÷ segment revenue (both as filed, GAAP, one-off items included)."
@@ -100,10 +100,11 @@ charts:
       - {ratio: [kpi:indices_operating_profit, kpi:indices_revenue], scale: 100, name: Indices, kind: line, color: orange}
     explain:
       text: "The two franchise segments. Margins here are GAAP: the release's adjusted segment margins also leave out the segment's one-off items and deal-related amortization."
-      how: ["Segment operating profit (XBRL segment note) ÷ the sum of the segment's revenue types (gross of intersegment revenue, as in the release).", "The Q3 2026 10-Q recast the segments for the three and nine months only (Ratings Q3 2025 $819M → $818M, Indices $317M → $313M), so 2025Q4 = the FY2025 10-K's year less the recast nine months: a few million off for each."]
+      how: ["Segment operating profit (XBRL segment note) ÷ the sum of the segment's revenue types (gross of intersegment revenue, as in the release).", "Q4 2025 is blank: the Q3 2026 10-Q (0000064040-26-000058) recast the three- and nine-month figures, but the FY2025 10-K is on the old basis. Subtracting the recast nine months from that full year would mix definitions."]
   - id: cash_conversion
     title: Cash conversion
     sub: "Operating cash flow and net income (bars); operating cash flow ÷ net income (line, right)."
+    focus: Cash conversion  # the card measures cash conversion, not cash-flow growth
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 0}
     traces:
@@ -112,7 +113,7 @@ charts:
       - {ratio: [core:operating_cash_flow, core:net_income], scale: 100, name: Cash conversion, kind: line, color: orange, axis: y2}
     explain:
       text: "Whether earnings turn into cash. GAAP net income carries the one-off gains (J.D. Power 2016, the 2022 merger divestitures, Fincentric 2026), which make single quarters' ratios swing."
-      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income."]
+      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income. Q3 2026 cash flow and conversion are blank: the Q3 2026 10-Q reports nine months ex-Mobility, but the filed first half includes Mobility."]
   - id: capital_return
     title: Buybacks, dividends and debt
     sub: "Buybacks and dividends paid (bars, stacked) and operating cash flow (line); total debt (line, right)."
@@ -128,14 +129,15 @@ charts:
       text: "S&P Global returns most free cash flow and some disposal proceeds: repurchases were $4.1B in nine months of 2026 (Q3 2026 10-Q), and the release expects more than $7B for the year. The write-up's thesis-breaker: Capital IQ sale proceeds going into acquisitions rather than buybacks, or adjusted leverage above 3x (2.1x per the write-up)."
       how: ["Repurchases of common stock and dividends paid from the financing section; operating cash flow as filed.", "Total debt = short-term + long-term debt at each quarter end."]
   - id: eps
-    title: Reported vs adjusted EPS
-    sub: "Diluted EPS as reported and owner EPS (S&P Global's adjusted EPS)."
+    title: Reported vs owner EPS
+    sub: "Reported diluted EPS and the terminal's owner EPS including the after-tax amortization add-back."
+    focus: Owner EPS  # the terminal's earnings measure, aligned with Financials
     y: {prefix: "$", decimals: 2}
     traces:
       - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {ratio: [core:owner_net_income_full, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
+      - {series: core:owner_eps_full, name: Owner EPS, kind: line, color: accent}
     explain:
       text: "The gap is deal-related amortization (about $0.50 a quarter since the IHS Markit merger) and the release's non-GAAP adjustments: restructuring, merger and disposition costs, and gains on businesses sold."
-      how: ["Diluted EPS as filed (from 2026Q3 continuing operations, Mobility out).", "Owner EPS = owner net income with deal-related amortization added back after tax ÷ diluted shares; the one-off items are each quarter's release reconciliation (adjustments.yaml)."]
+      how: ["Consolidated diluted EPS as filed, including discontinued operations where reported (Q3 2026: $4.25 consolidated vs $4.45 continuing operations, 10-Q 0000064040-26-000058).", "Owner EPS uses the same series as Financials: filed diluted EPS less the after-tax effect of one-offs per share, plus deal-related amortization after tax per share. The terminal's tax rate and reporting basis can differ from the company's adjusted EPS. The terminal's line is blank for Q3 2026."]
 
 glossary: {}

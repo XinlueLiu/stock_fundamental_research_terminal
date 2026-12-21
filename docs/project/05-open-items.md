@@ -624,11 +624,14 @@ Lue reopens them:
     --match Revenue` to confirm the members. The 88 flags are not reviewed yet.
     Expected: 2026Q3 TTM on a mixed basis, labelled (Lue, Dec 14; decision 215), growth
     blank (Mobility restatement; restated Q1-Q2 2026 are not filed), both on one basis again
-    with the FY2026 10-K. 2025Q4 segment operating profit is the
-    FY2025 10-K less the recast nine months (a few million off); the Operations chart says so.
-  - Owner EPS: owner_eps_full is S&P Global's adjusted EPS. Compare 2026Q3 owner_eps_full
-    with the release's $4.58; the gap is the tax rate on amortization (the release's
-    after-tax amortization implies ~25%, the effective rate is ~25%).
+     with the FY2026 10-K. 2025Q4 Ratings and Indices operating profit and margins stay
+     blank: the fiscal year and recast nine months use different bases (decision 244).
+   - Owner EPS: Operations and Financials now use the same terminal `owner_eps_full`
+     series, distinct from company-adjusted EPS. 2026Q3 is blank because the shared
+     calculation requires missing SBC even though the amortization add-back does not.
+     The release's $4.58 is adjusted EPS from continuing operations, not a target.
+   - Consider using the Q3 2026 10-Q's $2.6B cash-paid ASR disclosure where the
+     quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
   - Lue's choices: (1) the write-up's owner EPS takes stock pay off an adjusted EPS that
     already expenses it (~$0.45 in FY2026; FY2031 likely ~$0.8 low), suggest re-running the
     base on adjusted EPS ($17.83 FY2026); (2) bear and bull FY2031 owner EPS (the write-up

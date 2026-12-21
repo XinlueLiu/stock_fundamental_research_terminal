@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, SPGI (`v0.9`)
+
+- Clarified the 2017 revenue comparatives and the intentional FY2025 Q4 segment
+  margin gap (decision 244). Cash conversion is the focus at 118.2% for 2026Q2;
+  the 2026Q3 cash-flow gap remains under decision 217.
+- Operations uses the same Owner EPS as Financials ($5.09 in 2026Q2), not the
+  company's adjusted EPS. The missing 2026Q3 value and possible ASR disclosure
+  are in 05. Shared issues: a margin point is dropped at a basis break, combined
+  SG&A is missing from the cost stack, and grid double-click does not reset zoom.
+
 ## 2026-12-20: Chart gaps, axes and GOOGL ad metrics (`v0.9`)
 
 - Operations keeps missing quarters and half years on the axis as gaps, not zeros.
