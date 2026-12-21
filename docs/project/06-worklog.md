@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Mac rerun of all 29 companies (`v0.9`)
+
+- Asked: rerun every company (the open "rerun on the Mac" items in 05).
+- Done: `terminal run <T> --refresh` and `verify` for all 29, then `prices --refresh` and
+  `check` for the 18 whose closes were from Dec 7-11, then `site` and `gaps`. Result: 0
+  check fails and 0 verify fails for every company; no stale-price flags. 05 now opens
+  with the summary (closed: AVGO 208, Qualtrim reruns, TCEHY 162, QCOM tax fails, first
+  runs of INTC/GFL/CEG/AXON, TSM market cap, ROAD round ten).
+- Snag: `--refresh` re-downloads FRED DGS10 on every company, and FRED answered 403 after
+  a few runs (rate limit), stopping 20 runs at the Treasury step. They were rerun without
+  `--refresh` on the copy fetched earlier that day. FX files for GFL, TCEHY and TSM date
+  from Dec 11-12 (they cover every period end through 2026Q3).
+- Left: prune the old per-company rerun wording in 05 during the company-by-company
+  review; consider fetching FRED once per batch instead of once per company.
+
 ## 2026-12-20: Operations hover card (`v0.9`, decision 242)
 
 - Asked: Plotly's per-trace hover labels look dated and overlap on stacked charts. Three

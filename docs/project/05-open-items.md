@@ -1,7 +1,20 @@
 # 05. Open items
 
-What is left, as of 2026-12-07 (v0.4: the company framework, MSFT added). Move an item to
-`06-worklog.md` when it is done.
+What is left, as of 2026-12-20 (v0.9). Move an item to `06-worklog.md` when it is done.
+
+**Mac rerun, 2026-12-20 (all 29 companies, on `46ec02e`).** `terminal run <T> --refresh`
+(fresh companyfacts, filings, archive), `verify`, prices refreshed, `check`, site and gap
+report. Every company: **0 check fails, 0 verify fails**. So every "rerun on the Mac" /
+"run / check / verify" instruction below is done and confirmed clean, including AVGO's
+owner EPS (decision 208: no `differs` line), the Dec 14 Qualtrim reruns (AMZN, MLM, SNPS,
+QCOM, AXON, AVGO, META), TCEHY's FCF fails (decision 162), QCOM's two tax-rate fails, and
+the first runs of INTC, GFL, CEG and AXON. TSM's market cap, EV and multiples fill at
+2026Q3. ROAD 2023Q4 and 2024Q4 D&A stay blank by decision 216 (round ten is closed).
+CNSWF's flags are 9 restatements (later reports revise earlier typed figures; the latest
+is used) and 15 Qualtrim cross-check lines (no history before 2024, FCF definition), no
+action. The per-company bullets below still carry their old rerun wording; prune them as
+each company is reviewed. Still blank by design or waiting on input: TSM and CNSWF stock
+pay (not typed), TCEHY operating cash flow (so FCF), CNSWF scenarios.
 
 ## A. Waiting on Lue (inputs; never back-solved, reported as flags until they arrive)
 
