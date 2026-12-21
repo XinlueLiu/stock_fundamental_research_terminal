@@ -188,6 +188,35 @@ test("a focused series that stops early says when under its band", () => {
   assert.ok(!bandOf(c, "Down payments").children.some((x) => x.className === "cnote"));
 });
 
+test("a single series that stops before the company's newest quarter says so too (NFLX memberships)", () => {
+  // The company's newest quarter is the latest period end with a value in any Financials series.
+  const fin = (rows) => ({ "reported.quarterly": rows.map(([p, end, v]) => ({ p, end, v })) });
+  const nflx = { series: { revenue: fin([["2026Q2", "2026-06-30", 1], ["2026Q3", "2026-09-30", 2]]), capex: fin([["2026Q4", "2026-12-31", null]]) } };
+  const msft = { series: { revenue: fin([["2027Q1", "2026-09-30", 1]]) } };
+  const aapl = { series: { revenue: fin([["2026Q4", "2026-09-26", 1]]) } };
+  const note = (c, key) => bandOf(c, key).children.find((x) => x.className === "cnote")?.text;
+  const members = { y: AXIS_B, traces: [trace("Memberships", [pt("2023Q4", 260e6), pt("2024Q4", 301e6)], { kind: "bar" })] };
+  try {
+    run("D = d", { d: nflx });
+    assert.equal(note(members, "Memberships"), "Last reported 2024Q4; the company has reported to 2026Q3.");
+    // A series that runs to the newest quarter has no note (a null period does not count).
+    const current = { y: AXIS_B, traces: [trace("Revenue", [pt("2025Q3", 1e9), pt("2026Q3", 2e9)])] };
+    assert.equal(note(current, "Revenue"), undefined);
+    // A chart that runs past the company (MSFT's guide to 2027Q2) keeps the chart note only:
+    // the series that reach the newest quarter get none.
+    run("D = d", { d: msft });
+    const guide = { y: AXIS_PCT0, traces: [
+      trace("Azure growth", [{ p: "2026Q1", end: "2025-09-30", v: 40 }, { p: "2027Q1", end: "2026-09-30", v: 39 }], { measure: "pct" }),
+      trace("Guide", [{ p: "2027Q2", end: "2026-12-31", v: 37 }], { measure: "pct" }),
+    ] };
+    assert.equal(note(guide, "Azure growth"), "Last reported 2027Q1; the chart runs to 2027Q2.");
+    assert.equal(note(guide, "Guide"), undefined);
+    // A few days apart is the same quarter (fiscal weeks): AAPL's 2026-09-26 against 2026-09-30.
+    run("D = d", { d: aapl });
+    assert.equal(note({ y: AXIS_B, traces: [trace("Units", [pt("2025Q3", 1e9), pt("2026Q3", 2e9)])] }, "Units"), undefined);
+  } finally { run("D = null"); }
+});
+
 test("multiple band: latest and x changes use the axis decimals (floor 1 for changes)", () => {
   const c = { y: { suffix: "x", decimals: 2 }, traces: [trace("ratio", [
     pt("2021Q3", 1.5847), pt("2023Q3", 0.8983), pt("2025Q3", 1.1566), pt("2026Q3", 1.1962),

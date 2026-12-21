@@ -12,8 +12,8 @@ this before touching `src/`.
    belongs (for the site, usually a shared helper such as `plot()`, `series()` or
    `adjPanel()`), not every call site.
 2. **Check the library version and its documented API before using it.** The site ships
-   Plotly 3.8 (`data/site/plotly.min.js`). Look the call up in the docs for that version;
-   do not guess and patch until it works.
+   Plotly 4.1.1 (`data/site/plotly.min.js`, version in its header). Look the call up in
+   the docs for that version; do not guess and patch until it works.
    *Seen:* `el.on(...)` was called before the first `Plotly.react`, threw on all 38
    charts, then an `addEventListener` fallback was guessed. Plotly documents that
    `gd.on` exists only after the plot is created.

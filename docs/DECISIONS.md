@@ -2247,3 +2247,12 @@ Each entry: the decision, why, and what would change it.
     earnings), SPGI 2025Q4 Ratings and Indices operating profit, MSFT 2017Q4 old segment
     operating income, GOOGL 2019Q4 Google Network revenue. A rounding re-report (ISRG 2021
     services, $678.3M then $678.2M tagged to $0.1M) does not count.
+
+245. **Google ad metrics: bridge an unreported Q4 visually** (Lue, 2026-12-20).
+    On the Search and Network charts, a dashed segment connects Q3 to the following Q1
+    for paid clicks, cost per click, impressions and cost per impression when Q4 is missing.
+    The chart labels the trend as inferred. There is no Q4 point, tooltip value or input to
+    growth calculations. Alphabet's 2021–2025 10-Ks give annual changes, not Q4 changes;
+    the Q4 releases do not give the quarterly rates either. The connector makes the trend
+    easier to follow without treating an annual rate as a quarterly one. Network revenue
+    keeps its own dotted line. Other missing periods stay gaps.

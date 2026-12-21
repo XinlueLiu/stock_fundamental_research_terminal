@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Chart gaps, axes and GOOGL ad metrics (`v0.9`)
+
+- Operations keeps missing quarters and half years on the axis as gaps, not zeros.
+  A series that stops before the company's latest reported period now says when it
+  ended even if it is the only series (NFLX paid memberships, 2024Q4).
+- GOOGL only (decision 245): faint dashed lines connect Q3 to Q1 across a missing
+  Q4 for paid clicks, cost per click, impressions and cost per impression. The note
+  identifies the inferred trend. No Q4 marker, hover value or change to calculations.
+  Network revenue keeps its separate dotted line.
+- Right axes use round ticks rather than lining up with the left grid. Category axes
+  open on the same bounds regardless of marker size, keeping Financials quarter labels
+  consistent. Updated 07 to the shipped Plotly version (4.1.1).
+
 ## 2026-12-20: Company review, QCOM (`v0.9`)
 
 - From FY2024 the 10-Qs use `qcom:HandsetsMember` while the 10-Ks still use

@@ -262,7 +262,8 @@ def _combined_src(srcs) -> str:
 
 # Chart keys passed through to the site as they are (layout and labels, no numbers).
 PASS = ("id", "title", "sub", "stack", "y", "y2", "refs", "range", "focus")
-TRACE_PASS = ("name", "kind", "color", "axis", "dash", "fill")
+# `bridge: q4` asks the site for a dashed Q3 -> Q1 connector over a never-stated Q4.
+TRACE_PASS = ("name", "kind", "color", "axis", "dash", "fill", "bridge")
 
 
 def _usd_b(v: float) -> str:

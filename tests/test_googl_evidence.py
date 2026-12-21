@@ -350,3 +350,29 @@ def test_research_export_pins_2026q3_and_leaves_missing_ttm_blank():
     assert got["quarterly"]["owner_eps_full"] is None
     assert got["ttm"]["owner_eps_full"] is None
     assert got["ttm"]["amortization_after_tax_per_share"] is None
+
+
+def test_q4_bridge_is_opted_into_on_the_four_monetization_lines_only(tmp_path, monkeypatch):
+    """`bridge: q4` (a dashed Q3 -> Q1 connector drawn by the site, no value) is set on paid
+    clicks, cost per click, impressions and cost per impression, not on Network revenue or
+    any other trace, and the export passes it through unchanged with no extra points."""
+    cfg = kpis.load_config(DIR)
+    opted = [(c["id"], t) for c in cfg.charts for t in c.get("traces", []) if "bridge" in t]
+    assert {(cid, t["name"]) for cid, t in opted} == {
+        ("clicks_vs_cpc", "Paid clicks"),
+        ("clicks_vs_cpc", "Cost per click"),
+        ("network", "Impressions"),
+        ("network", "Cost per impression"),
+    }
+    assert all(t["bridge"] == "q4" for _, t in opted)
+    pts = {
+        "2025Q3": operations.Pt(end="2025-09-30", value=6.0, src="filed"),
+        "2026Q1": operations.Pt(end="2026-03-31", value=7.0, src="filed"),
+    }
+    monkeypatch.setattr(operations.Pool, "trace_points", lambda self, t: pts)
+    exported = operations.charts(connect(tmp_path / "t.db"), "GOOGL", cfg)
+    network = next(c for c in exported if c["id"] == "network")
+    traces = {t["name"]: t for t in network["traces"]}
+    assert traces["Impressions"]["bridge"] == "q4"
+    assert "bridge" not in traces["Network revenue"]
+    assert [p["p"] for p in traces["Impressions"]["points"]] == ["2025Q3", "2026Q1"]

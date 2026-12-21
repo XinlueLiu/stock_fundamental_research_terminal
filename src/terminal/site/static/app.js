@@ -346,14 +346,23 @@ function plot(el, traces, lay = {}, onDraw = null) {
   // Locked y: a drag box can only move the dates, never the value axis. Autorange is set
   // explicitly so a chart reused in the expanded dialog refits when its range changes.
   for (const k of Object.keys(full)) if (/^yaxis\d*$/.test(k)) {
-    const ax = full[k] = { fixedrange: true, ...full[k] };
+    // Plotly 4 ticks an overlaying axis in "sync" mode by default: its ticks sit on the left
+    // axis's gridlines, so a right axis read 22.8% / 30.8% / 38.9%, or 0 / 28 / 56 / 84% on a
+    // fixed 0-100 range. The right axes draw no grid of their own, so round ticks ("auto")
+    // read better than aligned ones; a chart can still ask for a tick mode.
+    const ax = full[k] = { fixedrange: true, ...(full[k].overlaying && { tickmode: "auto" }), ...full[k] };
     if (!Array.isArray(ax.range)) ax.autorange = true;
   }
   if (!zoomInfo.has(el)) zoomInfo.set(el, { ...wrapChart(el), base: {}, listening: false });
   const z = zoomInfo.get(el);
+  z.extent = xExtent(traces, full);
+  // A category axis opens on exactly its categories. Plotly's autorange pads for marker size
+  // (the costs card's Total tick), and the wider range made it label every third quarter
+  // where the other cards label every second.
+  if (full.xaxis?.type === "category" && !Array.isArray(full.xaxis.range) && z.extent && !z.extent.date)
+    full.xaxis = { ...full.xaxis, range: [z.extent.lo, z.extent.hi] };
   z.base = Object.fromEntries(Object.keys(full).filter((k) => AXIS.test(k))
     .map((ax) => [ax, Array.isArray(full[ax].range) ? full[ax].range.slice() : null]));
-  z.extent = xExtent(traces, full);
   // The key is text inside the plot, so size it from where the chart is: 12px in a card,
   // 15px in the expanded dialog, where 12px under a 600px plot is hard to read. The 560px
   // Technicals card is still a card, so height alone would pick the wrong size.
@@ -371,7 +380,7 @@ function plot(el, traces, lay = {}, onDraw = null) {
   }).catch((e) => console.error("Chart failed to draw", e));
 }
 
-// Plotly acts on a legend click only after config.doubleClickDelay (500 ms in 3.8), in case a
+// Plotly acts on a legend click only after config.doubleClickDelay (500 ms in 4.1.1), in case a
 // second click follows; hiding three regions one by one took 0.5-1.5 s a click. The site
 // toggles the trace at once instead: a plotly_legendclick handler that returns false cancels
 // Plotly's own handling (Plotly docs: legend events). A double-click still shows only that
@@ -652,16 +661,35 @@ function opChangeBand(chip, rows, last) {
   }
   return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items, crossNote(spans));
 }
-// A focused series that stops before the rest of the chart (ASML's bookings end 2025Q4) says
-// so under its band, so its figures do not read as the latest quarter's.
+// The company's newest quarter: the latest period end with a value in any Financials series.
+// Not only revenue: BN's revenue stops at 2025Q2 while its other lines run to 2025Q4.
+const companyLasts = new WeakMap();
+function companyLastQuarter() {
+  if (!D?.series) return null;
+  if (!companyLasts.has(D)) {
+    let last = null;
+    for (const views of Object.values(D.series))
+      for (const r of views["reported.quarterly"] || []) if (isNum(r.v) && (!last || String(r.end) > String(last.end))) last = r;
+    companyLasts.set(D, last && { p: last.p, end: last.end });
+  }
+  return companyLasts.get(D);
+}
+// Fiscal weeks move a quarter's end by a few days between sources (AAPL's 2026-09-26), so
+// only a whole quarter or more behind the company counts as stopped.
+const QUARTER_MS = 45 * 864e5;
+// A focused series that stops before the rest of the chart (ASML's bookings end 2025Q4), or
+// before the company's newest quarter when nothing else on the chart runs on (NFLX's paid
+// memberships end 2024Q4), says so under its band, so its figures do not read as current.
 function opBand(c, chip) {
   const band = opBandCells(c, chip);
   if (!band) return null;
   const last = opRows(chip.points).at(-1);
   const ends = (c.traces || []).flatMap((t) => (t.points || []).filter((x) => isNum(x.v))).sort((a, b) => String(a.end).localeCompare(String(b.end)));
-  const chartLast = ends.at(-1);
+  const chartLast = ends.at(-1), co = companyLastQuarter();
   if (chartLast && String(last.end) < String(chartLast.end))
     band.append(h("div", { class: "cnote" }, `Last reported ${last.p}; the chart runs to ${chartLast.p}.`));
+  else if (co && parseD(co.end) - parseD(last.end) > QUARTER_MS)
+    band.append(h("div", { class: "cnote" }, `Last reported ${last.p}; the company has reported to ${co.p}.`));
   return band;
 }
 function opBandCells(c, chip) {
@@ -877,7 +905,7 @@ function expandChart(spec) {
     onclick: () => { rg.set(r); refresh(); expandChart(spec); },
   }, r)));
   if (!dlg.open) dlg.showModal();
-  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote, :scope > .fchips").forEach((n) => n.remove()); // reused; the new chart may have none
+  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote, :scope > .opnote, :scope > .fchips").forEach((n) => n.remove()); // reused; the new chart may have none
   spec.draw($("#expand-chart"), rng);
 }
 
@@ -1828,22 +1856,69 @@ const opFmt = (ax = {}) => ({ div: ax.div || 1, pre: ax.prefix || "", suf: ax.su
 // Hovers stay value-only (decision 80) but mark management figures, and growth across a
 // restatement or acquisition (decision 243).
 const SRC_TAG = { mgmt: " [mgmt]", derived: "", filed: "", across: "*" };
+// Every quarter (or half) from the first label to the last, so a quarter no trace reports
+// stays on the axis as a gap: META's text growth rates have no fourth quarters before 2022,
+// and with only the reported quarters as categories the line joined Q3 to the next Q1.
+// Labels that are not all one "2025Q3" / "2025H1" form come back sorted, as they are.
+const OP_PERIOD = /^(\d{4})([QH])(\d)$/;
+function opPeriods(labels) {
+  const ps = [...new Set(labels)].sort(), m = ps.map((p) => OP_PERIOD.exec(p));
+  const per = m[0]?.[2] === "H" ? 2 : 4;
+  if (!m.length || m.some((x) => !x || x[2] !== m[0][2] || +x[3] < 1 || +x[3] > per)) return ps;
+  const idx = (x) => +x[1] * per + +x[3] - 1, out = [];
+  for (let i = idx(m[0]); i <= idx(m.at(-1)); i++) out.push(`${Math.floor(i / per)}${m[0][2]}${(i % per) + 1}`);
+  return out;
+}
 function opTraces(c, rng, ops = []) {
   const ends = c.traces.flatMap((t) => t.points.map((p) => parseD(p.end))), last = ends.length ? new Date(Math.max(...ends)) : null;
   // Quarters a figure stopped being given in: a grey cross on the zero line.
   const gaps = c.traces.flatMap((t) => opWindow(t.gaps || [], last, rng).map((g) => ({ ...g, name: t.name })));
   const gapTrace = gaps.length ? [{ type: "scatter", mode: "markers", name: "not disclosed", x: gaps.map((g) => g.p), y: gaps.map(() => 0),
     marker: { symbol: "x", size: 11, color: css("grey") }, hoverinfo: "none" }] : [];
-  return [...c.traces.map((t, i) => {
-    const f = opFmt(t.axis === "y2" ? c.y2 : c.y), pts = opWindow(t.points, last, rng);
-    const base = { name: t.name, opacity: isNum(ops[i]) ? ops[i] : 1, x: pts.map((p) => p.p), y: pts.map((p) => p.v / f.div), yaxis: t.axis === "y2" ? "y2" : "y",
+  const shown = c.traces.map((t) => opWindow(t.points, last, rng));
+  // Every trace spans the chart's periods with null where it has no value: Plotly breaks a
+  // line at a null (connectgaps is off by default) but joins neighbouring array entries.
+  const cats = opPeriods([...shown.flat(), ...gaps].map((p) => p.p));
+  const scaled = (t, v) => (isNum(v) ? v / opFmt(t.axis === "y2" ? c.y2 : c.y).div : null); // an explicit null stays null, not 0
+  const bridges = c.traces.flatMap((t, i) => {
+    const b = opBridge(t, shown[i]);
+    return b ? [{ type: "scatter", mode: "lines", name: `${t.name} (inferred trend)`, x: b.x, y: b.y.map((v) => scaled(t, v)),
+      yaxis: t.axis === "y2" ? "y2" : "y", line: { color: css(t.color || "accent"), dash: "dash", width: 1.5 },
+      meta: { bridgeOf: i }, hoverinfo: "skip", showlegend: false }] : []; // no hover, no number: a trend only
+  });
+  const traces = [...c.traces.map((t, i) => {
+    const byP = new Map(shown[i].map((p) => [p.p, scaled(t, p.v)]));
+    const base = { name: t.name, x: cats, y: cats.map((p) => byP.get(p) ?? null), yaxis: t.axis === "y2" ? "y2" : "y",
       hoverinfo: "none" }; // the hover card (opWireHover) replaces Plotly's labels
     if (t.kind === "bar") return { ...base, type: "bar", marker: { color: css(t.color || "accent") } };
     return { ...base, type: "scatter", mode: t.kind === "dots" ? "markers" : "lines+markers",
       line: { color: css(t.color || "accent"), dash: t.dash || "solid" }, marker: { size: t.kind === "dots" ? 9 : 5 },
       ...(t.fill && { fill: "tonexty", fillcolor: alpha(css(t.color || "accent"), 0.15) }) };
-  }), ...gapTrace];
+  }), ...bridges, ...gapTrace]; // bridges after every series, so a `fill: tonexty` still fills to its own neighbour
+  return opDataOpacity(traces, ops).map((o, k) => ({ ...traces[k], opacity: o }));
 }
+// kpis.yaml `bridge: q4`, opted into per trace (GOOGL's paid clicks, cost per click,
+// impressions and cost per impression, whose fourth quarters Alphabet never states): a
+// dashed connector from each reported Q3 to the next reported Q1, only where that one Q4 is
+// absent or null. It adds no point, marker, hover or number; Q4 stays empty. Pairs whose
+// ends are not both in the range shown are not drawn. Returns { x, y } or null.
+const OP_BRIDGE_ALPHA = 0.5; // fainter than the series it belongs to, at any focus
+function opBridge(t, pts) {
+  if (t.bridge !== "q4") return null;
+  const v = new Map(pts.filter((p) => isNum(p.v)).map((p) => [p.p, p.v])), x = [], y = [];
+  for (const [p, a] of v) {
+    const m = /^(\d{4})Q3$/.exec(p), q1 = m && `${+m[1] + 1}Q1`;
+    if (!m || v.has(`${m[1]}Q4`) || !v.has(q1)) continue;
+    x.push(p, q1, q1); y.push(a, v.get(q1), null); // the null ends this pair's segment
+  }
+  return x.length ? { x, y } : null;
+}
+// Opacity per drawn trace: a series its focus opacity, its bridge a fraction of that, the
+// not-disclosed crosses full. `ops` holds one entry per kpis.yaml trace.
+const opDataOpacity = (data, ops) => data.map((t, k) => {
+  const own = (i) => (isNum(ops[i]) ? ops[i] : 1);
+  return isNum(t.meta?.bridgeOf) ? OP_BRIDGE_ALPHA * own(t.meta.bridgeOf) : k < ops.length ? own(k) : 1;
+});
 // Threshold lines from the spec (e.g. a tripwire level), drawn across the plot on their axis.
 const opRefs = (c) => (c.refs || []).map((r) => ({ type: "line", xref: "paper", x0: 0, x1: 1, yref: r.axis === "y2" ? "y2" : "y",
   y0: r.y / opFmt(r.axis === "y2" ? c.y2 : c.y).div, y1: r.y / opFmt(r.axis === "y2" ? c.y2 : c.y).div, line: { color: css(r.color || "red"), dash: "dot", width: 1.5 } }));
@@ -1863,7 +1938,7 @@ function opSetFocus(el, c, chips, key, next, wrap, row) {
   opFocus[key] = next;
   row.querySelectorAll(".fchip").forEach((btn, i) => btn.setAttribute("aria-pressed", String(chips[i].key === next)));
   // Opacity only: restyle keeps the plot (and any zoom) without a redraw.
-  const ops = opOpacity(c, chips, next), all = el.data.map((_, i) => (i < c.traces.length ? ops[i] : 1));
+  const all = opDataOpacity(el.data, opOpacity(c, chips, next)); // el.data: the traces as drawn (public)
   Plotly.restyle(el, { opacity: all }, all.map((_, i) => i)).catch((e) => console.error("Focus update failed", e));
   const old = wrap.nextElementSibling, nb = opBand(c, chips.find((ch) => ch.key === next));
   if (old && old.classList.contains("cagr")) { if (nb) old.replaceWith(nb); else old.remove(); }
@@ -1886,6 +1961,9 @@ function opDraw(c) {
     if (!wrap) return;
     const bandEl = opBand(c, chips.find((ch) => ch.key === focus));
     if (bandEl) wrap.after(bandEl);
+    // After the band: a focus change swaps the band, which must stay next to the plot.
+    if (traces.some((t) => t.meta?.bridgeOf != null))
+      (bandEl || wrap).after(h("p", { class: "note opnote" }, "Dashed lines show inferred trends, not reported Q4 values."));
     const row = opChipRow(chips, focus, (next) => { if (next !== focus) { focus = next; opSetFocus(el, c, chips, key, next, wrap, row); } });
     if (row) wrap.before(row);
   };

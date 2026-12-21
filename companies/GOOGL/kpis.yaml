@@ -223,9 +223,12 @@ charts:
     sub: "Google Search & other vs a year earlier. The zero line marks flat paid clicks."
     y: {suffix: "%", decimals: 0}
     refs: [{y: 0, color: red}]
+    # bridge: q4 draws a faint dashed Q3 -> Q1 connector over the missing fourth quarter.
+    # No standalone Q4 change is stated in the 2021-25 10-Ks, Q4 releases or available
+    # transcripts and events reviewed; the connector is a trend line, not a value.
     traces:
-      - {series: text:paid_clicks_yoy, name: Paid clicks, kind: line, color: accent}
-      - {series: text:cpc_yoy, name: Cost per click, kind: line, color: orange}
+      - {series: text:paid_clicks_yoy, name: Paid clicks, kind: line, color: accent, bridge: q4}
+      - {series: text:cpc_yoy, name: Cost per click, kind: line, color: orange, bridge: q4}
     explain:
       text: "Paid clicks track ad volume, not total queries. Cost per click tracks price."
       how: ["The 10-Q monetization table: the quarter's change vs the same quarter a year earlier, as Alphabet states it (no unit counts are given).", "Fourth quarters are not stated (the 10-K gives the year only). Definitions as from Q1 2021 (Google Search & other)."]
@@ -233,9 +236,10 @@ charts:
     title: "Network: impressions and price"
     sub: "Change vs a year earlier: impressions, cost per impression and Network revenue."
     y: {suffix: "%", decimals: 0}
+    # bridge: q4 as in clicks_vs_cpc; Network revenue is not bridged.
     traces:
-      - {series: text:impressions_yoy, name: Impressions, kind: line, color: accent}
-      - {series: text:cpi_yoy, name: Cost per impression, kind: line, color: orange}
+      - {series: text:impressions_yoy, name: Impressions, kind: line, color: accent, bridge: q4}
+      - {series: text:cpi_yoy, name: Cost per impression, kind: line, color: orange, bridge: q4}
       - {series: [kpi:network_revenue, kpi:network_revenue_2019], transform: yoy, name: Network revenue, kind: line, color: grey, dash: dot}
     explain:
       text: "Ads Google places on other sites and apps (AdMob, AdSense, Ad Manager): a shrinking, low-margin line. Falling impressions show partners and traffic moving away; price shows what is left is worth more."
