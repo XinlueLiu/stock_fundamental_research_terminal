@@ -26,7 +26,6 @@
 #   from Q4 2024 to Q2 2026), so the figure is read from the text (text_metrics below).
 # - ARR, net revenue retention and future contracted bookings: releases only
 #   (manual_kpis.yaml).
-# No reference lines: Lue passed on AXON (not held), so no owner-set levels.
 ignore_dims:
   - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
   - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]

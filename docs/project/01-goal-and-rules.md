@@ -2,9 +2,8 @@
 
 ## What we are building
 
-A personal equity research terminal for **Lue**, a self-directed long-term investor and a
-hardware design-verification engineer. It covers about 20 companies Lue owns or watches,
-not thousands. **NFLX is first and is run as a verification project**: every number is
+A focused equity research terminal covering about 20 companies. **NFLX is first and
+is run as a verification project**: every number is
 checked against golden values and primary sources before more companies are added.
 
 The terminal:
@@ -90,15 +89,14 @@ forward growth". Aligning them to the Nov 14 framework is part of the paused gap
   `main` and `v0.1`.) Outside the scheme: `publisher`, an orphan branch holding only the
   built site, force-pushed every night by `terminal publish` (decision 66). It is the one
   push that happens without Lue; never merge it or branch from it.
-- **Local first (Dec 4, 2026).** Work happens in Lue's local repo, on the Mac since Dec 5:
-  `~/code/stock_fundamental_research_terminal` (macOS, zsh, uv; before, the Windows PC at
-  `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`). Commit locally; **Lue pushes** when ready. Don't leave work
+- **Local first (Dec 4, 2026).** Work happens in the local checkout (macOS, zsh, uv
+  since Dec 5; Windows before then). Commit locally; **Lue pushes** when ready. Don't leave work
   only on a cloud branch that Lue then has to fetch.
 - **Keep `docs/project/` current after every piece of work** (see README.md here).
 - **Plain language** in docs and replies. Lead with the result.
-- **Security**: never ask for or paste secrets. `TIINGO_API_KEY` stays in Lue's
-  environment. `SEC_USER_AGENT` is "Xinlue Liu xinlueliu@gmail.com" (Lue approved it for
-  SEC requests only). Tiingo data is personal use only: anything for other people must be
+- **Security**: never ask for or paste secrets. `TIINGO_API_KEY` stays in the local
+  environment. Configure `SEC_USER_AGENT` with a name and contact email for SEC
+  requests. Tiingo data is personal use only: anything for other people must be
   built with `terminal site --no-prices`. Lue's own hosted copy (decision 66) keeps prices
   at an unlisted link with no login, built with `--no-private`; it is for Lue alone and the
   link is not shared.

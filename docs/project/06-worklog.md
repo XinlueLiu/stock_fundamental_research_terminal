@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Redact older tracked material (`v0.10`)
+
+- Removed personal details from the current copies of the investment framework, AXON
+  configuration comments, onboarding notes and project docs. Reworded the AAPL R&D
+  tooltip to describe the filed expense and ratio only. No exported figures changed.
+- The original framework is in the ignored `portfolio/` directory; older published Git
+  revisions still contain the previous text. No remote history was changed. The hosted
+  tooltip changes on the next rebuild and publish from the released source.
+- Checks: 797 pytest tests, Ruff and `git diff --check` passed.
+
 ## 2026-12-21: Finish privacy review before publication (`v0.10`, decision 250)
 
 - Removed holding status, personal decision history and remaining personal references from

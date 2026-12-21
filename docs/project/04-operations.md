@@ -2,13 +2,12 @@
 
 ## Where things run
 
-- **Lue's Mac (primary since 2026-12-05, local first)**: macOS, zsh, uv. Repo at
-  `~/code/stock_fundamental_research_terminal` (outside iCloud folders, see 08). Its
+- **Mac checkout (primary since 2026-12-05, local first)**: macOS, zsh, uv. Keep the
+  checkout outside synced folders (see 08). Its
   `data/terminal.db` holds the real Tiingo prices and the filing archive (NFLX, MSFT).
   `SEC_USER_AGENT` and `TIINGO_API_KEY` are set in Lue's login shell: an assistant runs the
   terminal through it (`zsh -ic '...'`) so the key is used without being read.
-- **Lue's Windows PC (before Dec 5)**: the former primary, at
-  `C:\Users\liued\OneDrive\Documents\stock_research\stock_fundamental_research_terminal`;
+- **Windows checkout (before Dec 5)**: the former primary;
   its scheduled task is disabled (the GitHub job builds the site).
 - **An assistant working on the repo** should work in that local folder (Claude: through
   the desktop app's folder access) and commit there; Lue pushes. A cloud container clone
@@ -22,8 +21,8 @@
 
 ```powershell
 uv sync
-$env:SEC_USER_AGENT = "Xinlue Liu xinlueliu@gmail.com"   # SEC requests only
-setx SEC_USER_AGENT "Xinlue Liu xinlueliu@gmail.com"      # permanent, new shells
+$env:SEC_USER_AGENT = "Your Name contact@example.com"   # replace with your SEC contact
+setx SEC_USER_AGENT "Your Name contact@example.com"      # permanent, new shells
 setx TIINGO_API_KEY "<your key>"                           # never paste it into chat or git
 ```
 

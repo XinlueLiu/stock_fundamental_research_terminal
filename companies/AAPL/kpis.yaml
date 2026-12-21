@@ -194,7 +194,7 @@ charts:
       - {series: core:tech_dev, name: Research and development, kind: bar, color: accent}
       - {ratio: [core:tech_dev, core:revenue], scale: 100, name: R&D / revenue, kind: line, color: orange, axis: y2}
     explain:
-      text: "What Apple spends on future products (its own chips, AI, modems). A rising share is investment ahead of revenue; the December quarter's high sales make its share dip every year."
+      text: "Reported research and development expense in dollars and as a share of net sales. The share falls when net sales grow faster than research and development expense."
       how: ["Research and development expense as filed (XBRL).", "Share = R&D ÷ net sales of the same quarter."]
 
 glossary: {}

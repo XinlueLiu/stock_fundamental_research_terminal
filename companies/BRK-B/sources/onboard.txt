@@ -1,1 +1,1 @@
-BRK-B: 243 pass, 2 fail, 86 flag; 14/28 metrics with values, 5 with gaps. Report: /Users/luelue/code/stock_fundamental_research_terminal/data/reports/BRK-B-onboarding-2026-12-12.md
+BRK-B: 243 pass, 2 fail, 86 flag; 14/28 metrics with values, 5 with gaps. Report: data/reports/BRK-B-onboarding-2026-12-12.md

@@ -1,8 +1,7 @@
-# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. From Lue's AXON
-# Phases 1-4 + 3.5 (Nov 9, 2026), which passed at $297.21 (not held). The position plan,
-# sizes and tranches stay out of this repo (it is public).
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
+# Research reference: AXON Phases 1–4 + 3.5 (Nov 9, 2026).
 #
-# Tripwires: the report's operational tripwires apply "if ever owned" and need two quarters
+# Operational tripwires from the report need two quarters
 # running: revenue growth < 20% (revenue_yoy), net revenue retention < 120% (manual KPI
 # nrr), TASER revenue down a year on year (kpi taser_revenue), RPO flat or down (kpi rpo),
 # stock pay rising faster than revenue, FCF conversion < 40% of adjusted EBITDA in 2027, a

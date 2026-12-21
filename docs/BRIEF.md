@@ -1,6 +1,6 @@
 # Brief: personal equity research terminal
 
-You are building a personal equity research terminal for me (Lue). It tracks about 20 companies I own or watch, not thousands. I am a hardware design-verification engineer: run this like a verification project. Golden reference values, checkers, regression tests, nothing fails silently.
+Build a focused equity research terminal covering about 20 companies. Run it as a verification project: use golden reference values, checkers and regression tests, and make failures visible.
 
 ## What it is
 A local tool that (1) pulls financial data straight from SEC filings, (2) normalizes it into clean quarterly series, (3) applies my judgment from per-company YAML files (one-time items, custom KPIs, tripwires), (4) computes the metrics of my investment framework, and (5) shows them in a dashboard. It replaces paid tools like Qualtrim for the companies I follow.

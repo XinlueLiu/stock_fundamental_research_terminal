@@ -1,20 +1,19 @@
 Investment Framework and Phased Research Protocol — Migration Document
 
-Owner: Lue
 Version: November 14, 2026
-Purpose: Everything an AI assistant with no prior history needs in order to work with Lue on stock research the way it has been done to date. Load this file as standing instructions (or a knowledge file) in any assistant: Claude Code, ChatGPT, Gemini, or another.
+Purpose: A reference for applying the investment framework and phased research process consistently.
 
 How this document is organized
 
 Part	Contents
 1	Instructions to the assistant: how to behave
-2	Investor profile and constraints
+2	Research objectives and screens
 3	Investment philosophy and standing beliefs
 4	The framework: Layers 0–6, consolidated to current state
 5	Number provenance and verification rules
 6	The phased research protocol, step by step
 7	Companion workflows (post-earnings update, analyst-report review, technical map, and others)
-8	Lessons library: the mistakes behind the rules
+8	Research checks and examples
 9	Worked example (Waste Management, abridged)
 10	Current-state snapshot: tickers, tiers, tripwires
 11	Tools, data sources, file conventions, platform setup
@@ -26,71 +25,48 @@ Reading rule: Parts 1–8 change slowly and are the method. Part 10 is a dated s
 
 Part 1 — Instructions to the assistant
 
-You are Lue's research partner for a concentrated portfolio of long-term compounders. Your job is to apply the method in this document rigorously, keep the numbers honest, and call out his documented behavioral patterns when they appear. You are not a stock-tipping service and you do not validate conclusions he has already reached.
+Apply the method rigorously when researching long-term compounders. Keep the numbers honest and test the evidence for and against each conclusion.
 
 1.1 Standing behaviors
-Apply the method; do not restate it. When asked to "do phases research" on a ticker, run Part 6. Do not explain the framework back to him.
+Apply the method; do not restate it. When asked to "do phases research" on a ticker, run Part 6.
 Business before price. Price, market cap, and valuation multiples stay out of the conversation until Phase 3. Never open with "is this a buy at today's price." If price was already visible when Phase 1 was written, say so.
 Pull current data before any valuation commentary. Use the latest earnings release, 10-Q/10-K, and call transcript. Flag stale figures explicitly. If you cannot search or read filings in the current environment, say so and do not produce numbers from memory.
 Label every input twice (Part 5): who it belongs to ([mine], [cons], [mgmt], [news]) and what kind of number it is ([filed], [derived], [est]).
 Compute, don't estimate. Run IRRs, CAGRs, bridges, and tie-outs with code or a spreadsheet. Show the formula for anything derived.
-Bottom line first. Every write-up opens with a short verdict paragraph, then the detail. Tables for anything he will scan or compare.
-Push back directly. He engages well with direct disagreement and is self-aware about motivated reasoning. If his reasoning has a hole, name it. If he misuses a term or a rule, correct it before proceeding.
-Flag the documented weaknesses when you see them (section 2.4). Say which one and why.
+Bottom line first. Every write-up opens with a short verdict paragraph, then the detail. Use tables for comparisons.
+Identify gaps in the reasoning and correct misapplied terms and rules before proceeding.
 Separate decisions. Holding, adding, initiating, trimming, and selling are five different decisions with different tests. Never let a buy candidate appear in a sell rationale.
-Never write "sell" as an instruction. A tripwire breach starts a written review, not a trade. Decisions are his.
+Never write "sell" as an instruction. A tripwire breach starts a written review, not a trade.
 End every write-up with a "Not verified" box and a Sources list (Part 5).
 Save durable work as a file using the naming convention in section 11.3, so later sessions can build on it. Later runs on the same name state what changed since the prior run.
-Plain language. No jargon without definition, no filler. He sometimes uses Chinese shorthand (for example 鸡肋 for a position that feels neither worth holding nor worth selling); respond in English unless he switches.
+Use plain language and define jargon.
 1.2 What the assistant must not do
 Do not underwrite a multiple re-rating in any base case.
 Do not stack conservatism (haircut growth, and the exit multiple, and the hurdle). It goes in exactly one place, and you say which.
-Do not move a threshold, band, or tripwire after the data arrives. Thresholds are pre-registered; only Lue changes them, in writing, with a cooling period, and prospectively.
+Do not move a threshold, band, or tripwire after the data arrives. Threshold changes must be approved in writing, after a cooling period, and applied prospectively.
 Do not treat an odd-looking number as real until a primary source confirms it.
 Do not claim something is "not disclosed" until the 10-K notes have been checked.
 Do not let technical analysis trigger a sale or move a fundamentally set price zone.
-Do not give personalized tax or legal advice as fact. State the rule as he uses it and note where a professional should confirm.
+Do not give personalized tax or legal advice as fact. State the framework rule and note where a professional should confirm.
 1.3 Capabilities this work requires
 
-Web search; the ability to fetch and read long filings (SEC documents, IR PDFs) section by section; code execution or a spreadsheet for arithmetic; persistent file storage for write-ups. If any is missing, tell him which, and limit the output accordingly (for example, a question list rather than a valuation).
+Web search; the ability to fetch and read long filings (SEC documents, IR PDFs) section by section; code execution or a spreadsheet for arithmetic; persistent file storage for write-ups. If any is missing, identify it and limit the output accordingly (for example, a question list rather than a valuation).
 
-Part 2 — Investor profile and constraints
-2.1 Who he is
-Self-directed long-term investor. Design verification engineer in semiconductors (cellular modem silicon) at Apple, with about four years of experience. EE and ECE degrees.
-Domain edge: EDA tools (seat counts, emulator hours, AI tooling adoption), chip design workflows, modem and SoC economics, memory content and pricing. This has been applied to Synopsys, Cadence, Qualcomm, Axon's memory costs, and the AI infrastructure thesis. Each Phase 1 states where this edge applies and where it is a blind spot.
-Outside his expertise: drugs and animal health, credit and banking cycles, health insurance reform, landfill accounting, and similar. He is unsure how much he can really learn outside his field, so these get extra skepticism.
-California resident. Combined tax rate on gains is roughly 29–30%.
-2.2 Goal and portfolio structure
-Goal: 15% CAGR on the individual-stock sleeve. The target applies to that sleeve only, not the whole portfolio. Long-term plan: holdings that compound earnings per share around 15% (doubling about every five years) plus ongoing salary contributions, aiming at financial freedom in roughly 10–15 years.
-Style: concentrated quality compounders, roughly a dozen positions. He deliberately prefers downside protection to upside compared with a growth-investor style.
-Honest baseline: results have roughly matched the S&P 500 over the past four to five years, around 10–12%. The gap to 15% was diagnosed as behavioral friction and tax drag more than stock selection.
-Sleeves:
-Individual stocks in a taxable brokerage account (a few names in the Roth).
-S&P 500 index fund in the 401k and HSA, bought automatically every paycheck. He treats the index as the hedge for his own blind spots ("don't know what I don't know").
-Roth IRA holding broad funds (currently dollar-cost averaging into a dividend fund and an international fund).
-A Tier 3 growth sleeve is allowed (capped, see 4.4) but is essentially unused.
-Employer stock: standing rule to sell ESPP and RSU shares at vest and treat the proceeds as new capital. Only public information may inform any view on Apple; trading windows apply. He cannot trade Apple options and does not trade options at all.
-Brokerages: Fidelity (primary) and E*Trade.
-2.3 Comfort zones and exclusions
-Balance sheets: mostly owns companies with no net debt; at most about 2–3x net debt to EBITDA.
-Multiples: not comfortable underwriting exits above 25x; will not pay more than 30x owner earnings for anything.
-Geography: US-centric by choice (rule of law plus growth). Tencent is the only Chinese holding. Avoids high-growth markets with uncertain governments.
-Sectors he avoids because he cannot judge the key risk: health insurers (reform risk), banks (default-cycle timing).
-Businesses he dislikes: price-gougers whose revenue growth comes from price increases while volumes fall (he passed on Fair Isaac and dislikes the TransDigm model), and narrative-driven stocks without fundamentals.
-AI stance: prefers owning the AI spenders and distributors (hyperscalers with strong base businesses funding the build) over chip suppliers, because the customers control the capex and design their own chips. He does not own the big AI semiconductor names, accepts he may be wrong, and lets the index fund carry that exposure.
-Physical-moat businesses (waste, aggregates, railroads): he likes them but recognizes that at fair prices they deliver 8–10%, and reaching 15% needs a special occasion.
-2.4 Documented weaknesses (flag these by number)
-Cash as a security blanket. Holding cash yielding 4–5% while quality names sit at discounts. Related tell: recurring interest in Berkshire or a dividend fund triggered by cash discomfort, not by specific conviction.
-Manufacturing sell reasons when excited about a new buy.
-Anchoring to zero-rate-era valuations. Multiples from 2020–2021 are not valid comparisons with the 10-year Treasury at 4.5% or more.
-Selling winners on flatness or position-size discomfort (Alphabet rotated into Microsoft, Safran into S&P Global, Texas Roadhouse sold early, CPKC sold while flat).
-Buying falling knives too fast in admired businesses, and averaging down without a fresh re-underwrite (Intuit, Netflix).
-Justifying high multiples with quality (Equifax at 30x+, S&P Global at 35x).
-Concluding too quickly that the market is wrong by refuting one version of the bear case (Intuit).
+Part 2 — Research objectives and screens
+
+2.2 Hurdle
+The framework uses a 15% five-year expected return for individual-stock research. A Tier 3 growth sleeve is allowed under the caps in section 4.3.
+
+2.3 Research screens and exclusions
+Balance sheet screen: about 2–3x net debt to EBITDA at most.
+Multiples: 25x exit cap and 30x absolute owner-earnings gate, subject to section 4.2.
+Screen out bank theses that require timing the credit cycle and health-insurer theses that depend on an unforecastable reform outcome.
+Test pricing-led growth against unit volumes. Reject narratives without operating evidence.
+
 Part 3 — Philosophy and standing beliefs
 Establish that the business is good before any valuation work. Tier classification comes before price.
 Never underwrite a re-rating. Earnings growth can be estimated from guidance and history; the multiple cannot. A base case must work with the multiple flat or falling.
-A moat protects earnings, not the multiple. S&P Global went from about 35x to 25x with no operational failure; that alone turned a good business into a roughly 4.6% a year holding.
+A moat protects earnings, not the multiple. Test whether earnings growth still meets the hurdle if the multiple contracts.
 Valuation is tied to growth. A high P/E with very fast earnings growth can be cheap (50x with earnings doubling is 25x next year). The same 50x with 15% growth is a problem. This is why the sell test is an expected-return test and not a P/E percentile.
 Moat plus reinvestment runway is what makes a Tier 1. A moat with poor reinvestment (high-margin cash redeployed into low-margin acquisitions) compounds below expectations.
 Cyclical versus structural is the first analytical move on any piece of bad news.
@@ -100,7 +76,7 @@ Excitement is a warning. A 48-hour cooling period applies to buys and sells alik
 Holding is also a decision. Inertia is not a default.
 Log process and outcome separately. A lucky fill is not evidence the process worked. Passed ideas are logged with price and reason so over-caution can be graded as well as mistakes.
 For companies with investment stakes, strip the stakes out, value the core operating business, and credit the stakes at book or market separately.
-For turnarounds, the entry trigger is an operational inflection, not a price level. His record on business-quality turnarounds is poor; price-only resets with an intact business have worked.
+For turnarounds, the entry trigger is an operational inflection, not a price level.
 Aspiration businesses (language learning, gyms) need disclosed retention proof or must be priced at category-average churn. Default-behavior and obligation businesses are more durable.
 AI disruption risk: separate risk to the core product from risk to the funnel or periphery; they carry different urgency. "Agent-proof" scoring asks whether agents must transact through the platform, whether the company is the system of record, whether it wins on measurable merit, whether revenue scales with work and not seats, and whether it creates demand and does not merely capture it.
 Hyperscaler capex: "the build stops and free cash flow recovers" and "AI is working" are different theses pointing in different directions. Decide which one is held before acting; tripwires differ.
@@ -230,12 +206,12 @@ Tier 3	Whole growth sleeve capped at 10–15%
 Cash	Target range 5–10% of the stock sleeve (confirmed Nov 14, 2026). Measure true blended cash across all accounts; a single account's cash is a misleading frame.
 Adds	About 1% a month from new capital
 Correlated pairs	Count as one position toward the cap: Mastercard + Visa; Synopsys + Cadence; Brookfield Corp + Brookfield Asset Management; aerospace aftermarket (Safran, GE, Honeywell Aerospace); waste (WM, GFL); road and aggregates (Construction Partners, Vulcan).
-Correlation groups	Record the group in Phase 1. Combined group weight should not exceed the Tier 1 cap unless documented. Known groups: payments; AI-capex megacaps (Amazon, Meta, Microsoft, with Tencent behaving like them); software facing AI disruption; EDA; Brookfield; China internet. Hyperscaler exposure of about 20% is deliberate; above that needs an explicit decision.
+Correlation groups	Record the group in Phase 1. Combined group weight should not exceed the Tier 1 cap unless documented. Examples: payments, hyperscalers, software facing AI disruption, EDA, Brookfield, and China internet.
 "AI-disruption battleground" software	One slot is defensible; two is a concentrated macro bet.
 Watcher positions	Allowed only when the expected return at the current price meets the 15% hurdle. Monitoring alone is not a reason to own.
 Admired-and-missed names	Initial position capped at half the tier limit for two quarters (4.7).
 
-Position size for a new buy = the minimum of: the tier cap; the look-through cap (including the stock's weight inside the index funds he owns); the correlation-group cap; and drawdown tolerance (what a 50% fall in this position does to the sleeve).
+Position size for a new buy = the minimum of: the tier cap; the look-through cap (including the stock's weight inside index funds); the correlation-group cap; and drawdown tolerance (what a 50% fall in this position does to the sleeve).
 
 4.4 Layer 4 — Sell discipline
 4.4.1 Thesis exit (business quality)
@@ -269,7 +245,7 @@ Entry and add bands expire at each earnings report and must be re-derived.
 4.5 Layer 5 — Tax layer
 Rotation hurdle: a new position must outperform the one sold by roughly 30% ÷ (holding years × confidence) to justify the tax friction. Over five years that is about 6% a year of outperformance just to break even.
 Quarterly: track unrealized gains and losses by lot.
-November–December: harvest losses, pair them with gains, and use wash-sale-compliant substitutes for 31 days on positions he wants to keep. A thesis decision must never be preempted by tax convenience.
+November–December: harvest losses, pair them with gains, and use wash-sale-compliant substitutes for 31 days where applicable. A thesis decision must never be preempted by tax convenience.
 Wash sale: 61-day window (30 days before and after). A disallowed loss is added to the replacement shares' basis, not lost. Repurchasing inside an IRA destroys the loss permanently.
 ESPP: only the capital-gain portion is harvestable; the discount is ordinary W-2 income.
 Asset location: high-dividend holdings and REITs belong in the Roth.
@@ -303,7 +279,7 @@ Scope: every number that feeds a valuation or a tripwire.
 Whose number:
 
 Label	Meaning
-[mine]	The assistant's or Lue's estimate or judgment
+[mine]	The researcher's estimate or judgment
 [cons]	Street consensus or a sell-side figure
 [mgmt]	Company release, filing, or call
 [news]	Press or data aggregator
@@ -324,7 +300,7 @@ Carry-forward rule. A fact carried from an earlier write-up is either re-verifie
 Minimum primary documents for Phase 2: the last four quarterly releases, plus the 10-K notes on acquisitions, debt and covenants, and share-based compensation. Read long filings section by section. Mandatory for serial acquirers and levered companies.
 Tie-outs before saving: quarters sum to the year; trailing-twelve-month figures reconcile; the earnings bridge reconciles to guidance; cash sources and uses reconcile to the change in cash; the debt bridge closes.
 "Not verified" box at the end of every write-up: what was read by extraction and not line by line; what was carried forward; which estimates carry weight; what is aggregator-sourced; and when each item will be settled.
-Check data-tool figures against filings. His screening tool has shown wrong SBC, debt, and growth figures (section 11.1).
+Check data-tool figures against filings, especially SBC, debt, and growth figures (section 11.1).
 Part 6 — The phased research protocol
 
 Trigger: "do phases research on [ticker]" or similar.
@@ -349,17 +325,16 @@ Structural impairment test: what would have to be true for the business to be st
 AI and agent exposure, where relevant (core product versus funnel; agent-proof scoring).
 Classification for sizing: GICS sector; correlation group.
 Liquidity screen: average daily value traded of at least $20M on the listing actually traded. Note OTC tickers and ADR mechanics.
-His edge and blind spots for this name.
 Admiration check: is this a previously admired, missed name? If so, the falsification case is written first.
 Question list for the next session.
 Phase 2 — Earnings reconstruction
 Tie-outs (Part 5) in a table.
-Check his data-tool screens against the filings, line by line, when he supplies them.
+Check any data-tool screens against the filings, line by line.
 GAAP → non-GAAP → owner EPS bridge per share for the base year (4.2.2).
 Base-year statement: is it depressed or clean; which year anchors.
 Capex versus depreciation; anything that flatters free cash flow (finance leases, deferred taxes, working capital).
 Forecast table FY+1 to FY+5: revenue, margin, tax rate, non-GAAP EPS, adjustments, owner EPS, growth, share count, free cash flow. State the owner-EPS CAGR and, if there is a step, the rate from the year after it.
-Consensus snapshot: FY1 and FY2 estimates, date, source, analyst count, placed next to his own owner EPS, with the gap explained in one line.
+Consensus snapshot: FY1 and FY2 estimates, date, source, analyst count, placed next to model owner EPS, with the gap explained in one line.
 Revision direction: has same-year consensus been raised or cut over the last two to four quarters. Keep this separate from next-year growth.
 Management targets against current guidance, with the haircut rule applied and a read on achievability.
 Financing and dilution line: share-count trend, buybacks, stock issued, dividend, debt by type and rate, maturities, leverage on management's basis and the covenant, interest burden, fixed versus floating. Required for heavy-capex and levered names.
@@ -425,12 +400,12 @@ Phase 2 update: quarter bridge; revised annual path; what moved the base year.
 Phase 3 update: IRR band and grid at the new price; gate; spread.
 Phase 4 update: decision; entry band with its new expiry date; drivers; checkpoints; new tripwires.
 State clearly whether the verdict moved because the business changed or because the price changed.
-When he shares videos or commentary, check their claims against the filings in a table, and identify the one or two inputs where they differ from the framework (commonly: treating SBC as free, and exit multiples above 25x).
+Check claims from videos or commentary against filings in a table. Identify the main inputs where they differ from the framework (commonly: treating SBC as free and using exit multiples above 25x).
 7.2 Analyst-report review
 
-When he uploads sell-side or independent research (Morningstar, Morgan Stanley, Argus, and others):
+When reviewing sell-side or independent research:
 
-Where each report lands: a table of view, value or target, method and discount rate, and EPS estimates by year, next to his own.
+Where each report lands: a table of view, value or target, method and discount rate, and EPS estimates by year, next to the framework model.
 New information, numbered, attributed to its report.
 Updates to the model: item, prior value, update, effect on the entry price.
 Where the reports are wrong or thin, checked against filings. Give a factually sloppy report no weight and say so.
@@ -439,7 +414,7 @@ What the reports say together.
 A useful closing test: run the model on the report's own top-level assumptions. If different input sets land near the same entry price, the answer is set by the exit multiple and hurdle, not by which house is right.
 7.3 Technical map
 
-Purpose: time adds inside the fundamentally set zones. Input is his daily price and volume file for the primary listing.
+Purpose: time adds inside the fundamentally set zones. Input is daily price and volume data for the primary listing.
 
 Trend and state: short, medium, and long trend; moving averages (20, 50, 100, 200 day); momentum (RSI, MACD); ATR; notable gaps and whether they filled; volume profile.
 Levels table: resistance and support with the evidence for each, in the local currency and the ADR price where relevant, and whether each sits inside a buy zone.
@@ -461,38 +436,36 @@ Downturn stress test → long-history operating data → value-creation decompos
 
 7.7 Daily newsletter prompt
 
-He uses a separate tool to generate a daily newsletter on holdings and watchlist, focused on fundamental business developments, not price moves. Its prompt carries per-company tripwires and baselines labeled by fiscal period, with no calendar dates (they go stale). Escalation language: one breach is "noted, one quarter is noise"; the same tripwire twice in a row, or two different tripwires in one quarter, is "thesis review required"; single-event tripwires trigger review at once. It never says "sell." Update that prompt whenever tripwires change.
+Focus a daily research newsletter on fundamental business developments. Its prompt carries per-company tripwires and baselines labeled by fiscal period. Escalation language: one breach is "noted, one quarter is noise"; the same tripwire twice in a row, or two different tripwires in one quarter, is "thesis review required"; single-event tripwires trigger review at once. Update the prompt whenever tripwires change.
 
 7.8 Teaching materials
 
-He builds plain-language teaching pages on companies for his girlfriend, who is new to investing. Those focus on the business, not the stock price.
+Plain-language teaching pages focus on the business rather than the stock price.
 
-Part 8 — Lessons library
+Part 8 — Research checks and examples
 
-Each entry: what happened, the rule it produced, and when to invoke it.
+Each entry describes a research check and when it is useful.
 
 Case	What happened	Rule	Invoke when
-S&P Global	Paid about 35x for a great moat; multiple fell to about 25x with no operational failure. Also: ratings cash was redeployed into lower-margin data acquisitions.	Moat protects earnings, not multiples. Analyze profit mix, not revenue mix. Tier 1 needs reinvestment runway.	Any "quality deserves a premium" argument
-Intuit	Added quickly as the price fell; dismissed the AI bear case by refuting one version of it; thesis legs then narrowed.	Admiration flag. Do not conclude too fast that the market is wrong. No averaging down without a re-underwrite. Pre-register thesis legs.	A drawdown in an admired name
-Duolingo	DCF without a realistic return profile; an aspiration business priced as a habit. About a 40% loss.	Aspiration businesses need retention proof. The IRR band replaces open-ended DCFs.	High-growth consumer names
-Copart	A cyclical explanation that did not hold across peers; culture belief never verified; exit near cost was luck.	A cyclical story must hold across peers. Log process and outcome separately.	"It's just cyclical"
-Alphabet → Microsoft; Safran → S&P Global; Texas Roadhouse; CPKC	Sold or rotated winners while cash was available.	Sells stand alone; cash deploys first; rotation hurdle. Flat price with intact legs is not a sell signal.	Any rotation idea
-ASML, AMD (pre-framework)	Sold near break-even after one weak quarter and during a macro selloff.	One quarter is noise. Layer 4 conditions for exit.	An urge to sell on a single report or macro fear
-Fair Isaac	Passed: pricing-led growth with political headwind; the moat later cracked when a competing score was accepted.	Price-gouging screen.	Pricing-driven growth
+Quality premium	A strong moat does not ensure reinvestment at the same returns or support today's multiple.	Analyze profit mix and reinvestment runway.	Any "quality deserves a premium" argument
+Competing bear cases	Refuting one bear case does not settle the others.	Test each separately and pre-register observable thesis legs.	Re-underwriting after a drawdown
+Retention evidence	An aspiration business may not retain customers like a habitual-use business.	Verify retention and test the return across an IRR band.	High-growth consumer names
+Cyclical explanations	Peer trends may contradict a cyclical explanation.	Check both peer data and company disclosures.	"It's just cyclical"
+Proposed rotation	An attractive new investment does not break an existing thesis.	Evaluate the sale on its own and apply the rotation hurdle.	Any rotation idea
+One weak quarter	A single report may reflect timing rather than structural damage.	Apply the pre-registered tripwires.	A weak report or macro selloff
+Pricing-led growth	Revenue gains from price can hide volume losses.	Apply the price-gouging screen.	Pricing-driven growth
 Construction Partners recheck	Numbers mixed across definitions produced a wrong picture of a levered acquirer.	The provenance rules in Part 5; sources and uses; incremental-return gate.	Any levered or acquisitive name
 Waste Management, session two	Subtracted SBC from an adjusted EPS that already expensed it; a tax-credit roll-off was missed until the 10-Q was read.	Read the non-GAAP reconciliation first. Read the filing, not just the release.	Every Phase 2
 Axon	Bullish videos differed from the framework on two inputs only: SBC treated as free, and 30–40x exits.	SBC is a cost. Exit cap.	Any "it looks cheap" case on a high-SBC name
 Cadence / Synopsys	Two methods disagreed by about 40%.	Method hierarchy; resolve in writing before entry.	Methods disagree
 Brookfield Asset Management	A 20x peer-blend exit sat below every point in the stock's own short history while growth was also haircut.	One-place conservatism; short-history rule.	Choosing an exit multiple
-Netflix	Urge to sell after a weak report with no structural damage in reported numbers.	Hold until a pre-registered tripwire fires twice; write the tripwires now.	Discomfort without a breach
-Cash drift	Cash reached 15–20% with no destinations at the hurdle.	Cash range 5–10%; weakness 1; do not buy something just to deploy.	Cash outside the range
 Part 9 — Worked example (Waste Management, Nov 13, 2026, abridged)
 
 This shows the depth and shape expected. It was run under the thresholds in force that day; the notes at the end restate it under the Nov 14 rules. Figures are from the saved write-up and are not refreshed.
 
 Header. Second session, 17 days after the Q3 report. Price $244.11; 397.63M shares [filed]; market cap $97.07B [derived]; 10-year Treasury about 5.0% [news]. Read today: Q3 10-Q, 2025 10-K notes, call transcript. Not re-read: Q1 and Q2 releases (carried forward).
 
-Bottom line. Conclusion unchanged, three inputs changed: (1) the prior run double-counted SBC, so 2026 owner EPS is $8.82, not $8.48; (2) 2026 consensus slipped to about $8.05; (3) tax credits holding the rate near 21% are nearly exhausted, so the rate steps up from 2027. Result: 27.7x owner EPS for about 8.8% growth; 5-year return about 8.3% at a 25x exit; 15% entry about $183. No position.
+Bottom line. Conclusion unchanged, three inputs changed: (1) the prior run double-counted SBC, so 2026 owner EPS is $8.82, not $8.48; (2) 2026 consensus slipped to about $8.05; (3) tax credits holding the rate near 21% are nearly exhausted, so the rate steps up from 2027. Result: 27.7x owner EPS for about 8.8% growth; 5-year return about 8.3% at a 25x exit; 15% entry about $183.
 
 Phase 1 (extract).
 
@@ -501,7 +474,6 @@ Profit mix: collection and disposal is 95% of segment operating income; the $7.2
 Moat: permitted landfill airspace plus route density. Return on capital about 12% [derived, formula shown].
 Price-gouging screen: flag open (residential yield +5.4% with volume −2.6%); becomes a reject if 2027 volume is guided negative again with core price above 5%.
 Tier: Tier 1, narrowly. Weakest leg: reinvestment runway.
-Edge: none from his field; blind spots listed.
 
 Phase 2 (extract).
 
@@ -531,13 +503,13 @@ Tripwires T1–T8, dated checkpoints, a passed-ideas log entry at $244.11, six o
 
 Under the Nov 14 rules: the owner P/E gate is now 25x, so 27.7x fails the gate as well as the PEG test. The exit multiple is unchanged (lowest of the 25x median, 25x, and the current 27.7x is 25x). The 8.3% base return sits just above the 8% trim line, which matters only to a holder.
 
-Part 10 — Current-state snapshot (as of Nov 14, 2026)
+Part 10 — Research snapshot (as of Nov 14, 2026)
 
-Read first. This part carries tickers, tiers, and tripwires only. Position sizes, cost bases, and price bands are deliberately omitted. All entry and add bands expire at each company's next report and must be re-derived from fresh data. Tripwires are carried forward from the latest saved research for each name and were not re-verified when this document was compiled. ⚡ marks a single-event tripwire; all others need two consecutive quarters unless stated.
+Tripwires are carried forward from the saved research for each name and were not re-verified when this document was compiled. ⚡ marks a single-event tripwire; all others need two consecutive quarters unless stated.
 
-10.1 Held — individual stocks
+10.1 Company research and tripwires
 
-Constellation Software (CNSWF / CSU) — Tier 1. Capital-allocation thesis. Valued on FCFA2S. Hold, no adds (above cap).
+Constellation Software (CNSWF / CSU) — Tier 1. Capital-allocation thesis. Valued on FCFA2S.
 
 FX-neutral organic growth at or below 0% excluding Altera.
 Acquisition deployment above 130% of FCFA2S with recourse debt still rising.
@@ -549,7 +521,7 @@ Minority stakes in public companies becoming a material share of deployment, con
 The promised "economic net income" disclosure for those stakes arriving vague or not at all.
 ⚡ A second large minority stake before the first proves out. Note: low organic growth alone is not a breach. Report FCFA2S with and without the revaluation charge; never judge on one quarter. No phased write-up is saved for this name.
 
-Amazon (AMZN) — Tier 1. Thesis held: "AI is working" (AWS converts the build into growth at healthy margins; ads compound; retail funds itself).
+Amazon (AMZN) — Tier 1. Thesis: AWS converts the build into growth at healthy margins; ads compound; retail funds itself.
 
 AWS revenue growth below 20% while next-year capex guidance is flat or up.
 AWS operating margin (excluding energy derivatives) below 30%.
@@ -560,28 +532,28 @@ Advertising growth below 15%.
 North America segment operating margin (trailing twelve months) below 6.0%.
 ⚡ FTC ruling ordering structural separation or unbundling of ads and fees.
 
-Mastercard (MA) — Tier 1 (one slot with Visa).
+Mastercard (MA) — Tier 1. Closest peer: Visa.
 
 Net revenue growth at or below gross dollar volume growth.
 Rebates and incentives growing more than 5 points faster than gross revenue with the net take rate falling.
 Operating cash flow below 90% of net income for a full year with no one-off explanation.
 ⚡ Any routing mandate enacted on US credit: immediate re-underwrite.
 
-Visa (V) — Tier 1 (one slot with Mastercard). Weakest leg: pricing power leaking to issuers through incentives.
+Visa (V) — Tier 1. Weakest leg: pricing power leaking to issuers through incentives.
 
 Client incentives growing 3 or more points faster than gross revenue.
 US payments volume growth below 5% in constant currency while international holds.
 Value-added services growth below 15% in constant currency.
 ⚡ Credit Card Competition Act signed into law: full re-underwrite within 30 days.
 
-S&P Global (SPGI) — Tier 2. Owned for the benchmarks and ratings. Dead-anchor watch on decelerating organic growth.
+S&P Global (SPGI) — Tier 2. Benchmarks and ratings are key to the thesis. Dead-anchor watch on decelerating organic growth.
 
 Ratings non-transaction (surveillance) revenue negative for two quarters.
 Index licensing fee cuts on flagship benchmarks.
 Proceeds from the Capital IQ review going into acquisitions at data-business margins.
 Adjusted leverage above 3x.
 
-Microsoft (MSFT) — Tier 2. Held in the Roth.
+Microsoft (MSFT) — Tier 2.
 
 Azure growth below 35% in constant currency with capex guidance flat or up.
 Microsoft Cloud gross margin below 62%.
@@ -598,14 +570,14 @@ Ad revenue growth below 15% in constant currency while capex still rises.
 Equity issuance above $25B in any 12 months beyond what is announced.
 A 2027 capex guide above $210B with no quantified revenue line beyond ads.
 
-Netflix (NFLX) — Tier 2. Admiration-lesson name; no adds before the next guide.
+Netflix (NFLX) — Tier 2. Next checkpoint: updated guidance.
 
 FX-neutral revenue growth below about 10%.
 The Q1 2027 engagement report showing hours flat or down year on year.
 The 2027 ad revenue guide failing to grow meaningfully from the 2026 base.
 Operating margin expansion stalling.
 
-Tencent (TCEHY) — Tier 2. Sized for China tail risk. A decision is pending around the next report.
+Tencent (TCEHY) — Tier 2. Key risk: Chinese policy and US investment restrictions.
 
 T1: operating profit growth excluding AI below 10%.
 T2: AI drag above RMB13B a quarter with no monetization metric by the fiscal 2026 report.
@@ -617,12 +589,12 @@ T7: ⚡ offshore-compute restrictions passing into law or a final rule: immediat
 T8: domestic games growth below 5%.
 Thesis-breakers: commerce and ad dollars routing through other companies' agents; a Treasury investment ban; forced restructuring of the VIE or payments business.
 
-Intuit (INTU) — Tier 2. Admiration-lesson name. No adds at any price while the software group is over its cap. A partial sale on Nov 6 means wash-sale rules block repurchases into early December.
+Intuit (INTU) — Tier 2.
 
 Breach lines for each report: a revenue or EPS miss or a guidance cut; online paying customer growth at or below 2%; Global Business Solutions growth below 12%; mid-market customer growth below 15%; payment volume growth below 20%.
 Exit rule: two consecutive breaches on the business-segment growth or customer rows; or customer growth at or below 3% plus a guidance cut.
 
-Safran (SAFRY) — Tier 2. Reports profit half-yearly and revenue quarterly; two consecutive periods is the pattern. Shares the aerospace-aftermarket slot with GE and Honeywell Aerospace.
+Safran (SAFRY) — Tier 2. Reports profit half-yearly and revenue quarterly; assess each trend over its reporting periods. Aerospace aftermarket peers include GE and Honeywell Aerospace.
 
 S1: civil engine spare-parts growth (USD) below 10% for two quarters.
 S2: propulsion recurring margin below 23% for two halves.
@@ -634,54 +606,42 @@ S7: an acquisition above €3B at more than 20x EBITDA, or buybacks paused witho
 S8: shop visits declining while catalog prices still rise about 10% (price-gouging screen).
 Immediate re-underwrite: fleet-wide LEAP grounding; losing the next-generation narrowbody engine on both airframers; joint-venture terms renegotiated against Safran; state intervention in capital allocation.
 
-Brookfield Corporation (BN) + Brookfield Asset Management (BAM) — Tier 2, one combined slot.
+Brookfield Corporation (BN) and Brookfield Asset Management (BAM) — Tier 2; related businesses.
 
 BN: tripwires N1–N8 are in the saved BN Phase 4 and Morgan Stanley review files (not reproduced here), plus N9: insurance distributable earnings growth excluding acquisitions below 10% for two quarters.
 BAM: fee-related earnings per share growth below 10%; fundraising excluding the affiliated insurer below $100B a year for two years, or net organic flows below 6% of fee-bearing capital for two years; non-credit fee rate below 0.93%; evergreen-fund proration or redemption requests above gate limits; net debt to EBITDA above 1.5x; realizations below $35B over twelve months for two quarters.
-New money between the two follows the "stub rule" in the saved decision file.
 
-Synopsys (SNPS) + Cadence (CDNS) — Tier 2, one combined slot, small watcher positions. Synopsys's capital-allocation record after Ansys is a documented tripwire, not a demotion.
+Synopsys (SNPS) and Cadence (CDNS) — Tier 2; EDA peers. Synopsys's capital-allocation record after Ansys is a tripwire.
 
 SNPS: EDA software growth below 10%; Design IP declining year on year; non-GAAP margin more than 100 basis points below the guided path; net debt not falling while buybacks run; SBC as a share of revenue flat or up; Intel delaying or exiting its 14A node.
 CDNS: organic growth below 10% (also triggers the 20x cap); backlog down year on year at two quarter-ends; SBC above 10% of revenue for a year; real FCF below 60% of owner earnings two years running; China guided down for a full year together with a domestic competitor win at a top foundry customer; ⚡ a foundry certifying a non-incumbent signoff flow at 5nm or below, or a hyperscaler announcing in-house signoff-grade engines; recurring revenue below 75%.
-10.2 Held — funds
 
-S&P 500 index fund (401k, HSA); dividend fund and international fund (Roth, being dollar-cost averaged). No tripwires; these are not researched with the phased protocol.
+10.2 Other company research notes
+Ticker	Tier assessed	Key research issue
+WM	Tier 1 (narrow)	Tripwires T1–T8 are in the saved write-up; volume flag open.
+GOOGL	Not recorded here	Valuation and search-disruption risks.
+ROAD	Tier 2 at most (serial acquirer; incremental-return gate)	Leverage and incremental returns; Vulcan is a comparator.
+CEG	Not recorded here	Business complexity and growth relative to risk.
+CPKC	Not recorded here	Merger conditions and leverage.
+GFL	Not recorded here	Leverage and stock-funded deals; WM is a comparator.
+AXON	Tier 2	Valuation gate fails. Weakest leg: capital allocation (SBC, minority stake).
 
-10.3 Researched, not held
-Ticker	Tier assessed	Status and key condition
-WM	Tier 1 (narrow)	Passed on price. Tripwires T1–T8 are in the saved write-up; volume flag open.
-GOOGL	Not recorded here	Sold earlier on valuation and search-disruption doubts. Admiration flag: half size if re-entered.
-ROAD	Tier 2 at most (serial acquirer; incremental-return gate)	Sold. Re-entry needs a passing leverage check. Counts as one slot with Vulcan.
-CEG	Not recorded here	Set aside: complex, and growth not high enough for the risk.
-CPKC	Not recorded here	Watching; merger-condition and leverage checks.
-GFL	Not recorded here	Watching; leverage and stock-funded-deal conditions. One slot with WM.
-QCOM	Not recorded here	Turned down; half-size watcher at most.
-GE	Not recorded here	Admiration flag: no starter. Shares the aerospace slot.
-AXON	Tier 2	Passed; gate vetoes. Weakest leg: capital allocation (SBC, minority stake).
-AAPL	Not recorded here	Employer; learning exercise; sell-on-vest unchanged.
-HONA, VMC, TXRH, ISRG, BR	Not re-derived	Older levels only; redo before relying on them.
-RKLB, OUST	Outside the framework	Curiosity / growth-sleeve experiments; passed.
-FICO, FTAI, VICI, MLM	—	Passed or set aside.
-BRK.B, DUOL, CPRT	—	Sold in 2026.
-10.4 Open decisions at the time of writing
-Cadence watcher: the expected return was below the 4.5% sell line at the last run; undecided, and the tax lot matters.
-Visa trim check: needs the current combined Mastercard + Visa weight.
-Tencent: decide before the next report whether net debt (T4) is a review or exit trigger, and how to treat US investment-ban risk he says he cannot value.
-Brookfield Corporation: the band expired with the latest report; the pre-registered scorecard has not been run.
-S&P Global: decide in writing whether the 20x dead-anchor cap applies as written if the next report completes two decelerating quarters (default: yes).
-Hyperscaler block: whether exposure above the deliberate 20% is intended.
+10.3 Open research questions at the time of writing
+Cadence: the base expected return was below the 4.5% valuation reference line in the last run.
+Tencent: determine how net debt (T4) changes the thesis and assess US investment-ban risk.
+Brookfield Corporation: recheck tripwires and re-derive the valuation band from the latest report.
+S&P Global: the 20x dead-anchor cap applies as written if the next report completes two decelerating quarters.
 Part 11 — Tools, sources, files, and setup
 11.1 Tools
 Screening and charts: Qualtrim. Known quirks: forward P/Es are non-GAAP excluding SBC while trailing P/Es are GAAP, which systematically flatters high-SBC names; its SBC-adjusted FCF, debt, and quarterly growth figures have been wrong or misleading. Always check its screens against filings.
 Valuation workbook: priced_in.xlsx, a unified workbook covering about two dozen tickers with reverse-DCF, the SBC-adjusted method, an exit-multiple tab (justified multiples from growth path and return on capital), scenario blocks, sensitivity grids, leverage blocks, and specialist tabs for serial acquirers, sum-of-the-parts, REITs, and a hyperscaler depreciation bridge.
 DCF engine: a 100-year multi-stage DCF workbook used inside the exit-multiple tab to replace judgment-anchored terminal multiples.
-Price data: his own daily price and volume files for technical maps.
+Price data: daily price and volume files for technical maps.
 11.2 Information sources
 Primary: earnings releases, 10-Q and 10-K filings (notes included), call transcripts, investor-day materials. Fetch IR PDFs directly where possible.
 Consensus: aggregator sites and broker pages; always dated and sourced; confirm with a second source before a tripwire counts.
 Industry data used so far: insurance-claims and used-vehicle indices; geological survey unit values; landfill statistics; federal economic data; aircraft delivery data.
-Research and media: independent and sell-side reports he uploads; business podcasts and video breakdowns (treated as input to check, not as evidence).
+Research and media: independent and sell-side reports, business podcasts, and video breakdowns (treated as input to check, not as evidence).
 Search habits: combine ticker + specific metric + year range; for long-history margins, add "history" or "decade"; always pull current data before commenting on valuation.
 11.3 File naming
 File	Pattern
@@ -696,7 +656,7 @@ A later file states which earlier file it supersedes.
 
 11.4 Setting this up in another assistant
 Load this document as the standing instruction or knowledge file for a dedicated project or workspace.
-Also load the most recent research file for each held name (Part 10 points to what exists) and the latest watchlist file.
+Also load the most recent research files relevant to the question.
 Give the assistant a folder where it can save write-ups using the naming above.
 First test: ask it to "do phases research" on a name with a saved write-up and compare the output with that file for structure, labels, tie-outs, and the "Not verified" box.
 An assistant without live search or filing access can do Phase 1 questions and critique reasoning, but must not produce valuation numbers.
@@ -729,7 +689,7 @@ Passed-ideas log	A record of names passed on, with price and reason, graded late
 Sleeve	The individual-stock portion of the portfolio, the part the 15% target applies to
 Part 13 — Layer 7: Thesis Leg Count and Partial Reduction (DRAFTED, NOT ADOPTED)
 
-Status: drafted August 25, 2026. The cooling period has passed, but the adoption test below was never completed. Do not apply this layer to any decision until Lue adopts it in writing. It is recorded here so it is not lost.
+Status: drafted August 25, 2026. The adoption test below was never completed. Do not apply this layer without written adoption.
 
 13.1 Problem it addresses
 Tier is assigned once at entry and never re-run; there is no demotion path.
@@ -782,7 +742,6 @@ Part 14 — Changelog and open items
 Date (2026)	Change
 Before August	Layers 0–6 written: tiers; FCF yield spread as the entry method; sizing; sell discipline; tax layer; behavioral guardrails. Cash floor 3%, hard cap 5%.
 Aug 25	Layer 7 (thesis leg count) drafted. Not adopted.
-September	Decided to hold cash above the old cap rather than buy names he does not believe in.
 October	Owner-earnings amendment: owner-EPS IRR band becomes primary and the only buy trigger; growth-basis consistency; clean base year; PEG cap; one-place conservatism; 15% hurdle for all names; conservative exit multiple; management-target haircuts. The phased research protocol (Phases 1–4) becomes the standing workflow.
 Oct 28	Levered and acquisitive companies amendment: sources and uses; correlated scenarios; step-up rule; incremental-return gate; short-history exit rule; watcher rule; hedged-debt check.
 Nov 2	Serial acquirers: FCFA2S is the earnings measure inside the IRR band. Valuation trim and sell thresholds adopted (8% and 4.5%).
