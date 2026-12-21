@@ -38,6 +38,14 @@ splits: []
 # back less than Visa does (about $0.04 of its $0.09 a share in FY2026): understated, not
 # overstated, and owner EPS itself is unaffected (05).
 concept_overrides:
+  # FY2017 10-K cash flow statement (0001403161-17-000044): "Repurchase of class A
+  # common stock" is tagged by class in older filings; exclude the separate class C line.
+  buybacks:
+    - PaymentsForRepurchaseOfCommonStock
+    - "us-gaap:PaymentsForRepurchaseOfCommonStock[us-gaap:StatementClassOfStockAxis=us-gaap:CommonClassAMember]"
+  # FY2026 10-K consolidated statements of operations (0001403161-26-000134):
+  # "Marketing", $2,315M for FY2026, is tagged MarketingAndAdvertisingExpense.
+  marketing: ["MarketingAndAdvertisingExpense"]
   # Equity: StockholdersEquity ends 2011-09-30; Visa tags only the total including
   # noncontrolling interest since (71 periods, to 2026-09-30), and its noncontrolling-interest
   # income tag ends 2014 (sqlite on Lue's Mac, Dec 13), so the two are the same (AVGO precedent).

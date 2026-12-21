@@ -443,6 +443,13 @@ Lue reopens them:
     tax rates FY2021-FY2025 not collected.
   - The FY2018 recast's equity-investment gains ($98M pre-tax, $73M after tax) have no
     quarterly split and stay in owner EPS. TCJA items are placed in Q1 FY2018.
+  - Reviewed Dec 20: incentive growth, class A buybacks and marketing now fill every
+    quarter. Incentives are filed as contra-revenue, so growth uses the positive magnitude
+    before the year-on-year transform; FY2016-17 quarters come from annual less nine months.
+    Geography keeps its FY2018 comparatives, which are prior-guidance figures under ASC 606.
+  - Still blank by design: gross profit (Visa files no cost-of-revenue line), and the
+    `+ amortization` switch, because the tagged $105M is annual-only. Card double-click
+    opening the dialog without resetting the zoom is a shared defect, not a Visa one.
   - ASC 606 (Oct 1, 2018): modified retrospective, earlier years not restated (the FY2019
     filings' "previous guidance" figures); no basis change declared, as for MA.
   - Correlation group: the report reads V alongside MA; Lue to set the group (e.g.

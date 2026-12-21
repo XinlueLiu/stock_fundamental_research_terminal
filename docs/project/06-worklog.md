@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, V (`v0.9`)
+
+- Client-incentive growth now draws all 40 quarters. Visa files incentives as
+  contra-revenue, so the year-on-year transform was rejecting a negative base; growth now
+  uses the magnitude. Older quarters come from the annual tag less nine months, and the
+  early fourth quarters from the annual `VolumeAndSupportIncentives` tag.
+- Class A buybacks (44 quarters) and filed marketing (44 quarters) fill from the older
+  class-specific and `MarketingAndAdvertisingExpense` tags. The Class C payment stays out,
+  so FY2016 Q3 is $1,535M, not Qualtrim's $1,705M.
+- Spot-checked FY2026 Q4: incentives $5,123M vs $4,248M = +20.60% (release rounds +21%),
+  gross revenue +15.30%, marketing $711M, buybacks $4,021M. Gross profit stays blank: no
+  filed cost-of-revenue line. Check 588 pass / 0 fail / 35 flag.
+
 ## 2026-12-20: Company review, TSM (`v0.9`)
 
 - Stock pay now fills every quarter and fiscal year from the cash-flow adjustment in each
