@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections.abc import Sequence
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
@@ -9,12 +11,15 @@ import pytest
 
 from terminal import pipeline
 from terminal.config import Paths
+from terminal.prices.provider import Bar
+from terminal.prices.store import save_prices, save_treasury
+from terminal.prices.treasury import parse
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "sec" / "companyfacts_NFLX_subset.json"
 
 
-def make_home(tmp: Path) -> Paths:
+def make_home(tmp: Path, *, scenario_market: bool = False) -> Paths:
     """A throwaway project root: NFLX company files, golden file, and the fixture placed
     in the SEC cache so nothing touches the network."""
     shutil.copytree(ROOT / "companies" / "NFLX", tmp / "companies" / "NFLX")
@@ -28,7 +33,12 @@ def make_home(tmp: Path) -> Paths:
     sec = ROOT / "tests" / "fixtures" / "sec"
     shutil.copytree(sec / "submissions", tmp / "data" / "cache" / "sec" / "submissions")
     shutil.copytree(sec / "archives", tmp / "data" / "cache" / "sec" / "archives")
-    return Paths(tmp)
+    paths = Paths(tmp)
+    if scenario_market:
+        ctx = pipeline.open_context(paths, "NFLX")
+        with closing(ctx.conn):
+            load_nflx_scenario_market(ctx)
+    return paths
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -48,7 +58,7 @@ def nflx(tmp_path_factory):
     fetched = pipeline.fetch(ctx)
     pipeline.build(ctx)
     filings = pipeline.filings(ctx, refresh_index=False, since=date(2025, 1, 1))
-    load_treasury_fixture(ctx)
+    load_nflx_scenario_market(ctx)
     run_id, results, report = pipeline.check(ctx)
     return {
         "ctx": ctx,
@@ -59,11 +69,10 @@ def nflx(tmp_path_factory):
     }
 
 
-def load_treasury_fixture(ctx) -> None:
-    """A real FRED DGS10 excerpt (see tests/fixtures/fred/README.md)."""
-    from terminal.prices.store import save_treasury
-    from terminal.prices.treasury import parse
-
+def load_nflx_scenario_market(ctx, price_history: Sequence[Bar] = ()) -> None:
+    """Tiingo close and FRED excerpt for the Dec 14 NFLX rerun."""
+    bar = Bar(date(2026, 12, 11), None, 61.89)
+    save_prices(ctx.conn, "NFLX", [*price_history, bar], "fixture")
     text = (ROOT / "tests" / "fixtures" / "fred" / "DGS10_2026Q4_excerpt.csv").read_text()
     save_treasury(ctx.conn, "DGS10", parse(text), "fixture")
 

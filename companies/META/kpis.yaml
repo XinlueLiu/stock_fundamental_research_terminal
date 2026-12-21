@@ -234,7 +234,7 @@ charts:
     explain:
       text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) while SBC rose 45%. The report's spread rule waits for real free cash flow (after SBC) to turn positive: 2030 in Scenario A, never in B."
       how: ["Free cash flow = operating cash flow − purchases of property and equipment − principal payments on finance leases (Meta's definition; Qualtrim leaves the lease payments in).", "SBC and dividends paid from the cash flow statement (XBRL)."]
-  - id: shares
+  - id: capital_return
     title: Diluted shares and buybacks
     sub: "Diluted weighted-average shares (line, right) and buybacks (bars)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}

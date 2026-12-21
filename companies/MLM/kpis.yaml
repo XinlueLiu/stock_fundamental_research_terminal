@@ -179,26 +179,4 @@ charts:
     explain:
       text: "Debt went from $5.32B at Dec 31, 2025 to $12.82B at Sep 30, 2026, mostly the $7B cash part of the Lhoist price. Net debt of $12.68B is 5.5x trailing adjusted EBITDA from continuing operations ($2,324M, Q4 2025 to Q3 2026), which has Lhoist for only 40 days; the write-up puts it at about 4.1x pro forma. Its tripwire T2 is above 3.75x at the end of 2027."
       how: ["Total debt = long-term debt + its current part, as filed.", "Cash and cash equivalents as filed.", "Leverage above [derived]: (12,823 - 140) / (515 + 364 + 638 + 808)."]
-  - id: shares
-    title: Diluted shares
-    sub: "Weighted-average diluted shares per quarter."
-    y: {div: 1.0e+6, suffix: "M", decimals: 1}
-    traces:
-      - {series: core:diluted_shares, name: Diluted shares, kind: bar, color: grey}
-    explain:
-      text: "Buybacks took the count from about 62M in 2023 to 60.2M in Q2 2026; the 10.95M shares paid to Lhoist's owner on Aug 21, 2026 lift it to about 71M (65.1M on average in Q3 2026)."
-      how: ["Weighted-average diluted shares as filed."]
-  - id: eps
-    title: Reported vs owner EPS
-    sub: "Diluted EPS as reported and owner EPS without the items in adjustments.yaml."
-    y: {prefix: "$", decimals: 2}
-    # GAAP EPS swings with the Quikrete exchange gain ($25.06 in Q1 2026): the band reads owner EPS.
-    focus: Owner EPS
-    traces:
-      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
-    explain:
-      text: "The gap is discontinued operations (the Quikrete exchange gain, $1,434M in Q1 2026), the 2024 cement sale gain, and the 2026 deal and inventory charges. The write-up's owner EPS also adds back acquired-intangible amortization (annual, owner_eps_full)."
-      how: ["Diluted EPS as filed (net earnings attributable to Martin Marietta, discontinued operations in).", "Owner EPS = owner net income / diluted shares; owner net income = net income without the items in adjustments.yaml."]
-
 glossary: {}

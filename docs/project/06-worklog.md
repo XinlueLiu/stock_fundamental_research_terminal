@@ -3,6 +3,61 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: NFLX Phase 4 Dec 14 rerun (`v0.10`, based on `2405090`)
+
+- Moved the scenario date to Dec 11 and removed the manual quote. The stored Tiingo
+  close is $61.89 and FRED DGS10 on that date is 4.88%. The report's FY26 scenario
+  starting EPS is $3.06; direct FY31 Bear/Base/Bull EPS are $5.96 / $7.19 / $8.42,
+  with weights 25/50/25.
+- Kept 18/20/22x case inputs with the active 20x cap (18/20/20x applied). On Dec 11
+  that produces a site-weighted return of 17.63%. The report values its $7.19 weighted
+  EPS at common 20x / 18x exits (18.37% / 15.90%); those also equal the base-case band.
+  The site tiles, exit-multiple grid and stress table use the latest close when
+  available; the sensitivity grid and dollar lines use the dated snapshot inputs.
+- Rebased only the Phase 4 golden block. At 18x / 20x: 15% entry $64.34 / $71.49,
+  7.88% trim $88.57 / $98.41, 4.88% sell-most $101.99 / $113.32. Reverse DCF at 10%
+  and 20x implies 10.25% EPS growth; flat FY26 EPS at 18x returns −2.30%. Verified
+  independently using five-year geometric returns and discounted exits. Offline
+  fixtures verify both market inputs resolve on Dec 11.
+- Kept the legacy −15% stress on FY26 EPS. The report's separate §3.5 haircut is
+  20% off FY31 base EPS ($5.752 after the haircut; returns 10.84% / 13.20% at
+  18x / 20x). Driver verification stays pending: the rounded assumptions and the
+  terminal's buyback/share timing do not reproduce the report's path. WBD adjustments
+  and the Phase 3 basis were left as they were.
+- Checks: the site built; 835 pytest and 106 Node tests passed; Ruff was clean.
+  Headless Chrome showed no console errors on all nine NFLX tabs. Checked Scenarios in
+  light and dark and at 500px: at the latest stored $61.53 close, tiles show 11.8% /
+  18.5% / 22.3%, weighted 17.8%; the price lines match the Dec 11 snapshot. The haircut
+  has no single selected exit, so its returns are in the grid and stress table.
+
+## 2026-12-21: Chart history and Operations cleanup (`v0.10`, based on `2405090`)
+
+- Financials, Operations and Valuation start at the first plotted fiscal period or day
+  inside the selected range, in the grid and expanded chart. Zero counts as data. Later
+  blanks and disclosure markers stay in place, range badges use the shortened chart
+  extent, and CAGR bands continue to use full history.
+- Eight ids now use `capital_return`: AAPL, ASML, BRK-B, CDNS, META, MSFT, SAFRY and TSM.
+  Six charts already used it, for 14 altogether. An existing valid `op:capital_return`
+  choice wins; if the valid old `op:buybacks`, `op:cash_returns`, `op:shareholder_returns`,
+  `op:capital` and `op:sbc_shares` choices agree, that range carries forward. The legacy
+  `op:shares` key is shared with other share-count charts, so it isn't migrated.
+- Removed ten Operations duplicates: generic EPS (AXON, ISRG, MA, MLM, ROAD, SPGI),
+  standalone diluted shares (CEG, INTC, MLM), and ROAD FCF vs SBC (the same two series as
+  Financials → Free cash flow → FCF & SBC). ROAD's write-up compares TTM SBC with TTM
+  FCF, with a 15% threshold (FY2026: $38.4M / $161.8M, 24%). Company-specific EPS, mixed
+  share and capital-return charts, and stock-pay ratios and comparisons with additional
+  series stay on Operations.
+- The standard Financials Stock-based compensation card was already wired to `sbc`; added
+  tests through that card and its export. The site built all 29 companies. SBC has values
+  for 25 in Quarterly and TTM and 26 in Annual. CEG's Annual card has values; BN, CNSWF
+  and SAFRY have no SBC values in this local build.
+- Checks: 835 pytest and 106 Node tests pass; ruff clean. Chrome console clean on all nine
+  tabs of ASML, GOOGL and ROAD. ASML Revenue starts 2023Q1 (Quarterly, 15 points and
+  "3.8Y of data" on 10Y), 2023Q4 (TTM) or FY2016 (Annual). ASML P/E starts Jan 24, 2024
+  (730 trading days and "2.9Y of data" on 10Y). GOOGL's EBITDA keeps its 2025Q4 gap on
+  All. Checked range migration, matching expanded charts, zoom/reset and light/dark
+  screenshots.
+
 ## 2026-12-21: Fundamentals history from 2016 where filings allow (`v0.10`, not committed: lead to review; decision 262 proposed)
 
 - Asked (Lue, via the lead): a common 2016 start (`history_start`) wherever the filings
@@ -71,8 +126,9 @@ lives, what is left.
   print the reason in place of "— (set probabilities)".
 - Yaml: GFL and ROAD `label: Central` → `Base` (comment keeps the write-up's word).
   `entry_price: null` in 26 files, the old quote kept in the comment. NFLX keeps $63.95:
-  with the Tiingo Nov 10 close ($63.26) its three Phase 4 goldens fail (base IRR 17.7% vs
-  17.4% ± 0.05 pt); not retuned, left for Lue (05).
+  with the Tiingo Nov 10 close ($63.26) two Phase 4 goldens would fail (base 20x and
+  re-rating 18x; the sell-most and flat-stress checks were flags). The Dec 14 rerun later
+  superseded that basis (see the NFLX refresh above).
 - Before / after (old quote → Tiingo close on as_of; base IRR at that price): unchanged
   for 24 companies (quote = close). SAFRY $88.26 → $87.57 (−0.78%), base 8.7% → 8.9%;
   TCEHY $44.63 → $44.77 (+0.31%), base 10.2% (weighted 10.2% → 10.1%); NFLX kept (−1.08%

@@ -40,12 +40,13 @@ Phase 3 (judgment):
 - The WBD fee tax rate is [C, est] 0.19: settle from the 10-K income-tax note.
 
 Phase 4 (valuation):
-- The Nov 10 base / bear / bull driver paths (so FY31 owner EPS 7.13 comes from drivers,
-  not a direct input), scenario probabilities (currently null, so no weighted IRR), and
-  the exit-multiple rules to use.
-- Which Treasury yield and rounding the spec's sell-most line ($100 / $111) used (the engine
-  gives $100.65 / $111.84 with DGS10 4.98% on 2026-11-10), and which FY26 EPS the EPS-flat
-  stress case used (-2.8% vs engine -2.88%).
+- Driver verification still needs the full Dec 14 model paths and buyback/share timing.
+  The published rounded assumptions do not give a like-for-like projection in the
+  terminal; the site carries direct FY31 estimates of $5.96 / $7.19 / $8.42.
+- The terminal uses the Dec 4 choices of 18/20/22x by case, capped at 20x while the trend
+  tripwire is met. Its weighted return uses those applied exits; the Dec 14 report's
+  weighted FY31 EPS is valued at common 20x / 18x exits. The report grid also includes
+  Margin-flat and Structural stress; those cases remain report-only.
 
 Phase 5 (breadth, private):
 - `thesis.yaml`: position (doubt mode, 4% cap, deadline Q1 2027 print), tranches,
@@ -120,7 +121,8 @@ Lue reopens them:
   2016 one-offs); CEG (FY2021-22 filed, but adjusted operating EPS only from 2023, decision
   146); ROAD (IPO 2018; FY2017 annual only); BN (spin-offs, Lue's call); GFL (IPO 2020,
   FY2021 restated); BAM (listed Dec 2022); CNSWF, SAFRY, TCEHY (typed, not SEC). Site: an
-  annual-only year leaves Quarterly/TTM blank on All (ASML 2016-2022, TSM 2016-2020).
+  annual-only year still has no Quarterly/TTM values (ASML 2016-2022, TSM 2016-2020).
+  Charts now omit that empty leading span; Annual keeps the available years.
 
 - **Fresh Qualtrim review (Dec 14, decisions 223-229; DATA_NOTES)**: rerun AMZN, MLM, SNPS,
   QCOM, AXON, AVGO and META on the Mac (build, check, verify) and the gap report. Lue's three
@@ -686,8 +688,8 @@ Lue reopens them:
     blank (Mobility restatement; restated Q1-Q2 2026 are not filed), both on one basis again
      with the FY2026 10-K. 2025Q4 Ratings and Indices operating profit and margins stay
      blank: the fiscal year and recast nine months use different bases (decision 244).
-   - Owner EPS: Operations and Financials now use the same terminal `owner_eps_full`
-     series, distinct from company-adjusted EPS. 2026Q3 is blank because the shared
+   - Owner EPS: use Financials → Owner EPS → + amortization for the terminal
+     `owner_eps_full` series, distinct from company-adjusted EPS. 2026Q3 is blank because the
      calculation requires missing SBC even though the amortization add-back does not.
      The release's $4.58 is adjusted EPS from continuing operations, not a target.
    - Consider using the Q3 2026 10-Q's $2.6B cash-paid ASR disclosure where the
@@ -1028,9 +1030,10 @@ Chart reading and shared definitions:
    quarters for flows?
 3. **The same Total CAGR row** is repeated on several revenue charts (AAPL, AVGO, CDNS):
    focus a different series on the second and third chart?
-4. **Owned EPS on Operations** is owner net income / diluted shares ($5.46 for MLM) while
-   Financials stores owner EPS from diluted EPS plus per-share items ($5.47 as released);
-   seven companies use the ratio. Which should Operations show?
+4. **Owner EPS on Operations**: generic comparisons moved to Financials, which starts
+   from filed diluted EPS plus per-share items ($5.47 as released for MLM, versus $5.46
+   from owner net income ÷ diluted shares). CEG still charts its separately reported
+   adjusted operating EPS alongside GAAP and owner EPS; its owner comparison uses the ratio.
 5. **Combined SG&A is missing from the Costs stack** where the company tags only
    `SellingGeneralAndAdministrativeExpense` (ASML, AVGO, AXON, BN, GFL, INTC, ISRG, MLM,
    QCOM, SPGI, WM; QCOM and SPGI were flagged in the review). Add it in the G&A slot, give it
@@ -1213,21 +1216,17 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   from decision 248 and the report's weight order "AWS-slows / base / MS path"; the report
   never says "bear" or "bull". Same for SAFRY above and BAM / BN "management-like".
 - **Probabilities in the research, null in the yaml** (so the tab says "No probabilities in
-  research"): CEG (base 40 / haircut 30 / political bear 30, Dec 14), ISRG, MA, NFLX, QCOM,
+  research"): CEG (base 40 / haircut 30 / political bear 30, Dec 14), ISRG, MA, QCOM,
   BAM, BN, META (labelled 25/50/25), AAPL, BRK-B, SPGI, V, WM ("25/50/25" without case
   names). WM's null is Lue's choice (yaml comment).
 - **Probabilities in the yaml not as the research states**: TCEHY base 0.45 (report 0.50),
   erosion 0.10 (0.15), bear 0.10 (0.15), and `retreat` 0.15 has no source (no retreat case in
   the Dec 14 rerun). The tab currently shows the yaml weights "from the research".
 - **Yaml figures behind a newer report** (the reports were rerun Dec 12-14 after the yaml):
-  AAPL, BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, META, NFLX, QCOM, ROAD,
+  AAPL, BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, META, QCOM, ROAD,
   SAFRY, SNPS, SPGI, TCEHY, V. A refresh run per company, not part of decision 259.
-- **NFLX entry price** stays $63.95 (the Nov 10 report), not null: the Tiingo Nov 10 close
-  is $63.26 and the golden base IRR 17.4% (tests/golden/nflx.yaml) is from $63.95; null
-  would fail three Phase 4 goldens (17.7% vs 17.4%). Lue to choose: keep the exception,
-  or move the goldens to a new price of record.
 - **Price of record differs from the yaml `as_of` close** (report, not changed): META
-  ($651.17 Dec 9), NFLX ($61.89 Dec 11 in the rerun), SAFRY (ADR $86.28 Dec 10), SNPS
+  ($651.17 Dec 9), SAFRY (ADR $86.28 Dec 10), SNPS
   ($435.00 Dec 11; yaml as of Dec 17), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml
   Dec 10), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10), MSFT ($441.60 Dec 10; yaml Dec 4),
   CDNS ($300.29 Dec 11; yaml Dec 7). None of the Tiingo closes on the yaml dates is more than

@@ -250,7 +250,7 @@ def test_installed_base():
 
 def test_every_chart_series_is_defined():
     cfg = load_config(DIR)
-    assert cfg is not None and len(cfg.charts) == 8
+    assert cfg is not None and len(cfg.charts) == 7
     kpis = set(cfg.metrics) | set(cfg.derived)
     core = set(FILED_METRICS) | set(DERIVED_LABELS) | {"owner_net_income"}
     raw = yaml.safe_load((DIR / "kpis.yaml").read_text())

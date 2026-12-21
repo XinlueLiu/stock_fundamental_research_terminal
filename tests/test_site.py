@@ -49,6 +49,10 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert "research" not in d
     assert d["sec_filer"] is True  # footer: SEC XBRL (a non-SEC filer says so)
     assert d["financials"] is None  # EBITDA Build switch: GOOGL only (decision 247)
+    assert all(
+        any(r["v"] is not None for r in d["series"]["sbc"][f"reported.{view}"])
+        for view in ("quarterly", "ttm", "annual")
+    )
     # the site ships as-reported values plus one effect per adjustments.yaml item; turning
     # the WBD fee off must give the golden clean value
     rep = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["reported.ttm"] if r["p"] == "2026Q3")

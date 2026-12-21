@@ -106,7 +106,7 @@ charts:
     explain:
       text: "How much TSMC is building ahead of today's depreciation. Since 2021 capex has run at about one to three times depreciation and amortization (about 2.2x in the first nine months of 2026): the higher it runs, the bigger the depreciation still to come, which weighs on margins if demand slows."
       how: ["Acquisition of property, plant and equipment, and depreciation and amortization, from the cash flow statement of the reviewed quarterly statements (Q2 and Q3 are the half-year and nine-month figures less the earlier quarters).", "In NT$ as filed."]
-  - id: cash_returns
+  - id: capital_return
     title: Free cash flow, net income and dividends
     sub: "Free cash flow and dividends paid in NT$ (bars); net income and owner net income (lines)."
     y: {div: 1.0e+9, prefix: "NT$", suffix: "B", decimals: 0}

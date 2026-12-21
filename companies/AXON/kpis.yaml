@@ -200,15 +200,4 @@ charts:
     explain:
       text: "Cash arrives in the fourth quarter (agencies' budget cycles): nine months of 2026 were -$75M of free cash flow and the $350-400M year needs ~$450M in Q4. Free cash flow less stock pay is the report's spread check."
       how: ["Free cash flow = operating cash flow − capital expenditures, as filed; fourth quarters = year − nine months."]
-  - id: eps
-    title: Reported vs owner EPS
-    sub: "Diluted EPS as reported and owner EPS."
-    y: {prefix: "$", decimals: 2}
-    traces:
-      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
-    explain:
-      text: "GAAP profit in 2024-2026 is mostly gains on Axon's strategic investments; owner EPS takes them and the other release items out and keeps stock pay as a cost (decision 148)."
-      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml (each quarter's release reconciliation)."]
-
 glossary: {}

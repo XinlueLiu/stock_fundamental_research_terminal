@@ -116,6 +116,33 @@ test("a range longer than the data names how much data there is", () => {
   assert.equal(note("2Y", y8), null);
   assert.equal(note("All", 3), null);
   assert.equal(note("10Y", null), null);
-  assert.deepEqual(note("10Y", 4.25), { text: "4.3Y of data", title: "Range 10Y: the data covers 4.3Y, all shown." });
+  assert.deepEqual(note("10Y", 4.25), { text: "4.3Y of data", title: "Range 10Y: 4.3Y of data shown." });
   assert.equal(note("5Y", 4.85).text, "4.9Y of data"); // CEG's prices start Feb 2022
+});
+
+test("capital return restores only an unambiguous legacy choice; a canonical choice wins", () => {
+  const restore = (saved) => {
+    store["terminal.ranges"] = JSON.stringify(saved);
+    return run("for (const k of Object.keys(chartRanges)) delete chartRanges[k]; restoreRanges(); rangeOf('op:capital_return')");
+  };
+  assert.equal(restore({ "op:shares": "3Y" }), "2Y");
+  assert.equal(restore({ "op:buybacks": "5Y", "op:shareholder_returns": "10Y" }), "2Y");
+  assert.equal(restore({ "op:capital_return": "1Y", "op:buybacks": "5Y" }), "1Y");
+  assert.equal(restore({ "op:cash_returns": "invalid", "op:buybacks": "5Y", "op:capital": "5Y", "op:shares": "3Y" }), "5Y");
+  assert.equal(JSON.parse(store["terminal.ranges"])["op:capital_return"], "5Y");
+  assert.equal(run("rangeOf('op:shares')"), "3Y");
+});
+
+test("Operations trims across traces after range selection and keeps disclosure gaps and the short-range badge", () => {
+  const c = { y: {}, y2: {}, traces: [
+    { name: "Amount", points: [pt("2024Q4", null), pt("2025Q3", 2), pt("2025Q4", null)] },
+    { name: "Rate", axis: "y2", points: [pt("2024Q4", null), pt("2025Q1", 0)], gaps: [pt("2025Q2", null)] },
+  ] };
+  const traces = plain(run("opTraces(c, '2Y')", { c }));
+  assert.deepEqual(traces[0].x, ["2025Q1", "2025Q2", "2025Q3", "2025Q4"]);
+  assert.deepEqual(traces[0].y, [null, null, 2, null]);
+  assert.deepEqual(traces[1].y, [0, null, null, null]);
+  assert.deepEqual(traces[2].x, ["2025Q2"]);
+  assert.equal(run("rangeNote('2Y', dataYears(ts, { date: false })).text", { ts: traces }), "1Y of data");
+  assert.equal(c.traces[0].points[0].p, "2024Q4");
 });

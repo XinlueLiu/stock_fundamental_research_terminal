@@ -128,16 +128,4 @@ charts:
     explain:
       text: "S&P Global returns most free cash flow and some disposal proceeds: repurchases were $4.1B in nine months of 2026 (Q3 2026 10-Q), and the release expects more than $7B for the year. The write-up's thesis-breaker: Capital IQ sale proceeds going into acquisitions rather than buybacks, or adjusted leverage above 3x (2.1x per the write-up)."
       how: ["Repurchases of common stock and dividends paid from the financing section; operating cash flow as filed.", "Total debt = short-term + long-term debt at each quarter end."]
-  - id: eps
-    title: Reported vs owner EPS
-    sub: "Reported diluted EPS and the terminal's owner EPS including the after-tax amortization add-back."
-    focus: Owner EPS  # the terminal's earnings measure, aligned with Financials
-    y: {prefix: "$", decimals: 2}
-    traces:
-      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {series: core:owner_eps_full, name: Owner EPS, kind: line, color: accent}
-    explain:
-      text: "The gap is deal-related amortization (about $0.50 a quarter since the IHS Markit merger) and the release's non-GAAP adjustments: restructuring, merger and disposition costs, and gains on businesses sold."
-      how: ["Consolidated diluted EPS as filed, including discontinued operations where reported (Q3 2026: $4.25 consolidated vs $4.45 continuing operations, 10-Q 0000064040-26-000058).", "Owner EPS uses the same series as Financials: filed diluted EPS less the after-tax effect of one-offs per share, plus deal-related amortization after tax per share. The terminal's tax rate and reporting basis can differ from the company's adjusted EPS. The terminal's line is blank for Q3 2026."]
-
 glossary: {}

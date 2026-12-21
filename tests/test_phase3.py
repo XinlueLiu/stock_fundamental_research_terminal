@@ -197,7 +197,7 @@ def test_gates_report_values(nflx):
     assert g["buybacks_pct_fcf"].status == "fail"  # buybacks above clean FCF
     # the brief's P/E-to-growth gate was replaced by the Nov 14 valuation gate (Scenarios)
     assert "pe_to_forward_growth" not in g
-    assert g["liquidity"].status == "n/a"  # no prices in this fixture
+    assert g["liquidity"].status == "n/a"  # the scenario fixture has a close, no volume
     # a null limit still reports the value with no verdict
     open_rules = {
         **rules,

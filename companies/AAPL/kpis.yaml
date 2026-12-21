@@ -150,7 +150,7 @@ charts:
     explain:
       text: "Hardware margin is where component costs (memory now) and tariffs show. In Q3 and Q4 FY2026 tariff refunds lifted it by about 2 and 1 points: the bars mark those quarters, so the margin can be read without them."
       how: ["Products gross margin = (products net sales − products cost of sales) ÷ products net sales, as filed; company gross margin the same for all of Apple.", "Tariff refunds: Apple states only their EPS effect ($0.11 and $0.05); the amount before tax is derived from it at FY2026's 17.0% tax rate (adjustments.yaml, decision 108), so the bars are estimates."]
-  - id: buybacks
+  - id: capital_return
     title: Buybacks and share count
     sub: "Cash spent on buybacks (bars) and the change in diluted shares vs a year earlier (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}

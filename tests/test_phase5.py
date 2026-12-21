@@ -419,5 +419,5 @@ def test_report_fills_numbers_and_leaves_judgment(nflx):
     )
     for phase in range(1, 6):
         assert f"## Phase {phase}." in text
-    assert "Headcount: 16,000" in text and "Base: FY2031 owner EPS $7.13" in text
+    assert "Headcount: 16,000" in text and "Base: FY2031 owner EPS $7.19" in text
     assert "2027-01-19: Earnings release" in text and text.count("_to write_") == 5

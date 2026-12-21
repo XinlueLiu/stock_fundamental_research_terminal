@@ -1,7 +1,7 @@
 """Phase 2: growth rates, prices, Treasury, valuation and the dashboard.
 
-Prices here are synthetic and exist only inside these tests: they exercise the code paths
-(split adjustment, point-in-time multiples, ranges), never a real-world number.
+Prices here are synthetic for the split, point-in-time and range checks. The shared
+NFLX fixture also loads the dated scenario quote and yield for its Phase 4 check.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from terminal.checks import market
 from terminal.metrics import growth, valuation
 from terminal.prices import tiingo, treasury
 from terminal.prices.provider import Bar, adjusted_closes
-from terminal.prices.store import save_prices, save_treasury
+from terminal.prices.store import save_prices
 from terminal.store import connect
-from tests.conftest import make_home
+from tests.conftest import load_nflx_scenario_market, make_home
 
 
 # ---- growth -----------------------------------------------------------------------------
@@ -165,10 +165,7 @@ def market_home(tmp_path_factory):
     ctx = pipeline.open_context(paths, "NFLX")
     pipeline.fetch(ctx)
     pipeline.build(ctx)
-    save_prices(ctx.conn, "NFLX", synthetic_bars(), "synthetic-test")
-    save_treasury(
-        ctx.conn, "DGS10", [(date(2015, 1, 2), 2.0), (date(2026, 12, 2), 5.0)], "synthetic-test"
-    )
+    load_nflx_scenario_market(ctx, synthetic_bars())
     pipeline.check(ctx)
     return paths, ctx
 

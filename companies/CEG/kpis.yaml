@@ -124,14 +124,4 @@ charts:
     explain:
       text: "Not Constellation's free cash flow before growth: that measure adds back growth capex and collateral, and adds the receivables-program collections, which the filed cash flow statement puts in investing. The write-up uses FCF before growth of about $4.2B less $0.43B of stock pay for its yield spread; this chart can be well below that."
       how: ["Free cash flow = operating cash flow - capex, both as filed."]
-  - id: shares
-    title: Diluted shares
-    sub: "Weighted-average diluted shares per quarter."
-    y: {div: 1.0e+6, suffix: "M", decimals: 0}
-    traces:
-      - {series: core:diluted_shares, name: Diluted shares, kind: bar, color: grey}
-    explain:
-      text: "Buybacks took the count from 328M (Q1 2023) to 313M (Q4 2025); the shares issued for Calpine lift it to 354-360M in 2026."
-      how: ["Weighted-average diluted shares as filed."]
-
 glossary: {}

@@ -308,6 +308,8 @@ function series(metric, view = state.v, rng = DEFAULT_RANGE) {
 const rangeOf = (id, def = DEFAULT_RANGE, ranges = RANGES) => (ranges.includes(chartRanges[id]) ? chartRanges[id] : def);
 // Kept in localStorage like the exclude switches (decision 251), not in the URL.
 const RANGES_KEY = "terminal.ranges";
+const CAPITAL_RETURN_RANGE = "op:capital_return";
+const LEGACY_CAPITAL_RETURN_RANGES = ["op:buybacks", "op:cash_returns", "op:shareholder_returns", "op:capital", "op:sbc_shares"];
 const setRange = (id, rng) => {
   chartRanges[id] = rng;
   try { localStorage.setItem(RANGES_KEY, JSON.stringify(chartRanges)); } catch (e) { /* private mode */ }
@@ -316,8 +318,18 @@ function restoreRanges() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(RANGES_KEY) || "{}") || {}; } catch (e) { /* private mode, or not JSON */ }
   for (const [id, r] of Object.entries(saved)) if (RANGES.includes(r)) chartRanges[id] = r;
+  if (chartRanges[CAPITAL_RETURN_RANGE]) return;
+  // Old keys were shared across companies. Don't use op:shares (also used for plain
+  // share-count cards), or guess which range to keep when the old choices disagree.
+  const old = new Set(LEGACY_CAPITAL_RETURN_RANGES.map((id) => chartRanges[id]).filter(Boolean));
+  if (old.size === 1) setRange(CAPITAL_RETURN_RANGE, old.values().next().value);
 }
 const prices = () => D.prices.map((p) => [parseD(p[0]), p[1], p[2]]);
+// Slice only the prefix: later blanks are disclosure gaps, not periods to collapse.
+const trimLeadingEmpty = (items, hasData) => {
+  const first = items.findIndex(hasData);
+  return first < 0 ? [] : items.slice(first);
+};
 
 // ---- plotting ----------------------------------------------------------------------
 function layout(extra = {}) {
@@ -419,7 +431,7 @@ function rangeNote(rng, years) {
   const want = RANGE_YEARS[rng];
   if (!want || !isNum(years) || years >= want - 7 / 365.25) return null;
   const y = `${Math.max(0.1, Math.round(years * 10) / 10)}Y`;
-  return { text: `${y} of data`, title: `Range ${rng}: the data covers ${y}, all shown.` };
+  return { text: `${y} of data`, title: `Range ${rng}: ${y} of data shown.` };
 }
 function rangeTag(el, z, traces) {
   if (!z.tag) return; // no card around the chart
@@ -567,12 +579,13 @@ function yoyScale(vals) {
   return [lo - 0.1 * (hi - lo), hi + 0.1 * (hi - lo)];
 }
 const yoySpan = (v) => { const f = v.filter(isNum); return f.length ? Math.max(...f) - Math.min(...f) : 0; };
-function barWithGrowth(el, rows, metric, color, name) {
+function barWithGrowth(el, periodRows, metric, color, name) {
+  const rows = trimLeadingEmpty(periodRows, (r) => isNum(r.v) || isNum(r.yoy) || r.held);
   const [k, unit] = scale(metric);
   const held = rows.filter((r) => r.held), x = rows.map((r) => r.p);
   const yoy = rows.map((r) => (isNum(r.yoy) ? r.yoy * 100 : null)), cap = yoyScale(yoy);
   const hasYoy = yoy.some(isNum);
-  const mk = basisMarkers(rows);
+  const mk = basisMarkers(periodRows, rows[0]?.p);
   const onAxis = (v) => (!isNum(v) || !cap ? v : Math.min(Math.max(v, cap[0]), cap[1]));
   const traces = [
     { type: "bar", x, y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
@@ -923,11 +936,11 @@ function marker(x, label, side) {
       showarrow: false, font: { size: 10, color: css("muted") }, bgcolor: css("panel") },
   };
 }
-function basisMarkers(rows) {
+function basisMarkers(rows, firstPeriod = rows[0]?.p) {
   const B = D.bases, out = { shapes: [], annotations: [] };
   if (!B || !rows.length) return out;
   const add = (x, label, side) => {
-    if (x == null) return;
+    if (x == null || x < firstPeriod) return;
     const m = marker(x, label, side);
     out.shapes.push(m.shape);
     out.annotations.push(m.annotation);
@@ -935,7 +948,8 @@ function basisMarkers(rows) {
   // Restatement labels sit left of their line, acquisition labels right, unless that runs
   // toward the near edge: Plotly widens a category axis to fit the text (GFL's SECURE label
   // at the last quarter pushed every bar into the left half of the chart).
-  const half = (rows.length - 1) / 2;
+  const start = rows.findIndex((r) => r.p >= firstPeriod);
+  const half = (start + rows.length - 1) / 2;
   for (const r of B.restatements || []) {
     const i = rows.findIndex((x, k) => k > 0 && keyBasis(x.k) === r.id && keyBasis(rows[k - 1].k) !== r.id);
     if (i > 0) add(rows[i].p, `restated: ${r.id.replace(/_/g, " ")}`, i < half ? "right" : "left");
@@ -1199,6 +1213,14 @@ function finPlot(el, traces, unit, lay) {
   // Share counts tick like money without the dollar sign (4B, 500M), so no axis title either.
   plot(el, scaled, { ...lay, yaxis: { ...base, ...opAxis({ prefix: unit === "M shares" ? "" : "$", suffix }) } });
 }
+// The first reported value on either axis sets the shared edge of a multi-series chart.
+function finWindow(groups) {
+  const first = groups.flatMap((rows) => {
+    const row = rows.find((r) => isNum(r.v));
+    return row ? [row.p] : [];
+  }).sort()[0];
+  return { first, shown: groups.map((rows) => rows.filter((r) => r.p >= first)) };
+}
 const ebitdaGapLine = (gap) => `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`;
 function drawFin(el, rng, metric, title, color) {
   const rows = series(metric, state.v, rng);
@@ -1281,14 +1303,15 @@ function toggleCard(key) {
   return chartCard({
     id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl,
     draw: (el, rng) => {
-      const metrics = mode[2], rows0 = series(metrics[0], state.v, rng);
-      if (!rows0.some((r) => isNum(r.v))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      const metrics = mode[2], groups = metrics.map((m) => series(m, state.v, rng)), [rows0] = groups;
+      const { first, shown } = finWindow(groups);
+      if (!first) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green", mode[1]); return; }
       const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
-      const mk = basisMarkers(rows0);
-      finPlot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
+      const mk = basisMarkers(rows0, first);
+      finPlot(el, metrics.map((m, i) => { const rs = shown[i]; return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
         marker: { color: css(i ? "violet" : "green") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }), unit,
-      { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+      { showlegend: true, barmode: "group", xaxis: finCategoryAxis(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans(metrics[0])); // the primary metric; the second bar is the SBC comparison
     },
@@ -1300,21 +1323,29 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
     id: `multi:${title}`, title, term: termKey,
     draw: (el, rng) => {
       const base = pctOf ? Object.fromEntries(series(pctOf, state.v, rng).map((r) => [r.p, r.v])) : null;
-      const traces = Object.entries(metrics).map(([m, name], i) => {
+      const names = Object.values(metrics);
+      const groups = Object.keys(metrics).map((m) => {
         const rows = series(m, state.v, rng), k = pctOf ? 1 : 1e6;
-        const y = rows.map((r) => (!isNum(r.v) ? null : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k));
+        return rows.map((r) => ({ ...r, v: !isNum(r.v) ? null
+          : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k }));
+      });
+      const { first, shown } = finWindow(groups);
+      if (!first) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      const traces = shown.flatMap((rows, i) => {
+        const name = names[i], y = rows.map((r) => r.v);
         if (kind !== "line") return [{ type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f} ${pctOf ? "%" : "$M"}<extra></extra>` }];
         const runs = basisRuns(rows);
         return runs.map(([a, b], j) => ({ type: "scatter", mode: "lines+markers", x: rows.slice(a, b).map((r) => r.p), y: y.slice(a, b),
           name, legendgroup: name, showlegend: j === 0, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }));
-      }).flat();
-      if (!traces.some((t) => t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
-      const mk = basisMarkers(series(Object.keys(metrics)[0], state.v, rng));
-      finPlot(el, traces, pctOf ? "%" : "$M", { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+      });
+      const mk = basisMarkers(groups[0], first);
+      finPlot(el, traces, pctOf ? "%" : "$M", { showlegend: true, barmode: "group", xaxis: finCategoryAxis(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }) });
     },
   });
 }
+// A shorter first trace must not put early periods from another trace at the end.
+const finCategoryAxis = () => ({ ...CAT(), categoryorder: "category ascending" });
 // The four filed cost lines stacked, with the total (revenue - operating income, derived) as
 // a tick over each bar; the CAGR band is the total's. In 11 quarters of 2015-2019 the filed
 // parts do not add up to the derived total (DATA_NOTES), so the tick can sit off the stack.
@@ -1324,22 +1355,25 @@ function costsCard() {
   return chartCard({
     id: "fin:costs", title: "Costs and expenses", term: "total_costs",
     draw: (el, rng) => {
-      const traces = parts.map(([m, name], i) => {
-        const rs = series(m, state.v, rng);
+      const total = series("total_costs", state.v, rng);
+      const { first, shown } = finWindow([total, ...parts.map(([m]) => series(m, state.v, rng))]);
+      if (!first) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      const [tot, ...partRows] = shown;
+      const traces = parts.map(([, name], i) => {
+        const rs = partRows[i];
         return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
           marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f} $M<extra></extra>` };
       });
-      const tot = series("total_costs", state.v, rng), hasTot = tot.some((r) => isNum(r.v));
-      if (!hasTot && traces.every((t) => !t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      const hasTot = tot.some((r) => isNum(r.v));
       // Lines the company does not tag stay out of the legend.
       for (let i = traces.length - 1; i >= 0; i--) if (!traces[i].y.some(isNum)) traces.splice(i, 1);
       if (hasTot) traces.push({ type: "scatter", mode: "markers", name: "Total", x: tot.map((r) => r.p), y: tot.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
         text: tot.map((r) => (isNum(r.yoy) ? `YoY ${fmtPct(r.yoy)}` : "YoY —")),
         marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} $M · %{text}<extra></extra>" });
-      const mk = basisMarkers(tot);
+      const mk = basisMarkers(total, first);
       // Five long names do not fit one row, and Plotly then lays them out one per row (a
       // scrolling column in a compact card); fixed half-width entries wrap two to a row.
-      finPlot(el, traces, "$M", { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+      finPlot(el, traces, "$M", { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "stack", xaxis: finCategoryAxis(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines
@@ -1380,13 +1414,14 @@ function renderValuation() {
     const start = rangeStart(last, rng === "1D" ? "1M" : rng, dates);
     return dates.map((d, i) => i).filter((i) => dates[i] >= start);
   };
+  const availableIdx = (rng, fields) => trimLeadingEmpty(windowIdx(rng), (i) => fields.some((k) => isNum(vh[k][i])));
   root.append(h("p", { class: "note" }, `Point in time, ${adjNote()}: each day uses the latest quarter already filed that day. A multiple is blank where its denominator is zero or negative.`));
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   root.append(grid);
   for (const [k, title] of [["pe_ttm", "P/E (TTM)"], ["p_fcf_ttm", "P/FCF (TTM)"], ["ps_ttm", "P/S (TTM)"], ["ev_ebitda_ttm", "EV/EBITDA (TTM)"]]) {
     // One window read for the sub line and the draw, so the label and the axis agree.
     const valWindow = (rng) => {
-      const idx = windowIdx(rng), ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
+      const idx = availableIdx(rng, [k]), ys = idx.map((i) => vh[k][i]), vals = ys.filter(isNum).sort((a, b) => a - b);
       const mixed = new Set(idx.map((i) => keyBasis(vh.k?.[i]))).size > 1;
       return { idx, ys, vals, spiky: isSpiky(vals), mixed };
     };
@@ -1395,7 +1430,7 @@ function renderValuation() {
       sub: (rng) => {
         const { ys, vals, spiky, mixed } = valWindow(rng);
         const cur = ys.filter(isNum).pop(), med = vals.length ? vals[Math.floor(vals.length / 2)] : null;
-        return `current ${fmtX(cur)} · median ${fmtX(med)}${mixed ? " (mixed basis)" : ""} over ${rng === "1D" ? "1M" : rng}${spiky ? " · log scale" : ""}`;
+        return `current ${fmtX(cur)} · median ${fmtX(med)}${mixed ? " (mixed basis)" : ""}${spiky ? " · log scale" : ""}`;
       },
       draw: (el, rng) => {
         const { idx, ys, vals, spiky, mixed } = valWindow(rng);
@@ -1430,7 +1465,7 @@ function renderValuation() {
   grid.append(chartCard({
     id: "val:spread", title: "SBC-adjusted FCF yield vs 10-year Treasury (%)", term: "yield_vs_10y", tall: true, style: "grid-column:1/-1",
     draw: (el, rng) => {
-      const idx = windowIdx(rng), mk = dateBasisMarkers(dates, idx);
+      const idx = availableIdx(rng, ["sbc_adj_fcf_yield", "treasury_10y"]), mk = dateBasisMarkers(dates, idx);
       const brk = (arr) => arr.map((v, j) => (j > 0 && !sameBasis(vh.k?.[idx[j]], vh.k?.[idx[j - 1]]) ? null : v));
       plot(el, [
         { type: "scatter", mode: "lines", name: "SBC-adj FCF yield", x: idx.map((i) => dates[i]), y: brk(idx.map((i) => (isNum(vh.sbc_adj_fcf_yield[i]) ? vh.sbc_adj_fcf_yield[i] * 100 : null))), line: { color: css("green") } },
@@ -2172,7 +2207,8 @@ function opTraces(c, rng, ops = [], axes = opScaledAxes(c, rng)) {
     marker: { symbol: "x", size: 11, color: css("grey") }, hoverinfo: "none" }] : [];
   // Every trace spans the chart's periods with null where it has no value: Plotly breaks a
   // line at a null (connectgaps is off by default) but joins neighbouring array entries.
-  const cats = opPeriods([...shown.flat(), ...gaps].map((p) => p.p));
+  const periodsWithData = new Set([...shown.flat().filter((p) => isNum(p.v)), ...gaps].map((p) => p.p));
+  const cats = trimLeadingEmpty(opPeriods([...shown.flat(), ...gaps].map((p) => p.p)), (p) => periodsWithData.has(p));
   const scaled = (t, v) => (isNum(v) ? v / opFmt(t.axis === "y2" ? axes.y2 : axes.y).div : null); // an explicit null stays null, not 0
   const bridges = c.traces.flatMap((t, i) => {
     const b = opBridge(t, shown[i]);

@@ -102,7 +102,7 @@ def test_manual_eps_matches_the_releases():
 
 def test_every_chart_series_is_defined():
     cfg = load_config(DIR)
-    assert cfg is not None and len(cfg.charts) == 7
+    assert cfg is not None and len(cfg.charts) == 6
     kpis = set(cfg.metrics) | set(cfg.derived)
     core = set(FILED_METRICS) | set(DERIVED_LABELS)
     rows = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())

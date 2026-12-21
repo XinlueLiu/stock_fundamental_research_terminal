@@ -332,3 +332,60 @@ test("Financials CAGR bands keep five slots and name where the history starts", 
   assert.equal(bandCells(run("cagrBand(metricCagrSpans('diluted_shares'))"))[2][2], "no 3Y CAGR: history starts 2024FY");
   run("state.v = 'quarterly'");
 });
+
+test("the standard SBC card drops only leading blanks and keeps its full-history CAGR", () => {
+  const sbc = [
+    qrow("2020Q1", null), qrow("2021Q1", 100e6), qrow("2022Q1", null),
+    qrow("2023Q1", 0), qrow("2026Q1", 200e6),
+  ];
+  run(`DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: {} };
+    series = (m, view, rng) => rng === 'All' ? (DATA[m] || []) : (DATA[m] || []).filter((r) => r.p >= '2022Q1');
+    addCagrRow = (el, spans) => { el.spans = spans; };`, { d: { sbc } });
+  const card = run("finCard(...FIN.find(([metric]) => metric === 'sbc'))");
+  assert.equal(card.id, "fin:sbc");
+  assert.equal(card.term, "sbc");
+  const { el } = draw(card);
+  assert.deepEqual([...el.plotted[0].x], ["2023Q1", "2026Q1"]);
+  assert.deepEqual([...el.plotted[0].y], [0, 200]);
+  assert.equal(el.spans.find((s) => s.y === 5).start, 100e6);
+});
+
+test("Financials multi-series starts at the first plotted value, skips unusable ratios and keeps basis markers", () => {
+  const data = {
+    revenue: rows([null, 100e6, 100e6, 100e6]),
+    gross_profit: rows([30e6, null, null, 40e6]),
+    net_income: rows([20e6, 0, null, 10e6]),
+  };
+  for (const r of Object.values(data).flat()) if (r.p >= "2025Q2") r.k = "restated";
+  run("DATA = d; series = (m) => DATA[m] || []; D.bases = { restatements: [{ id: 'restated' }] };", { d: data });
+  const margins = draw(run(`multiCard('Margins (%)', { gross_profit: 'Gross', net_income: 'Net' }, 'line', 'revenue', 'margins')`)).el;
+  assert.deepEqual([...margins.plotted[0].x], ["2025Q2", "2025Q3", "2025Q4"]);
+  assert.deepEqual([...margins.plotted[0].y], [null, null, 40]);
+  assert.deepEqual([...margins.plotted[1].y], [0, null, 10]);
+  assert.equal(margins.layout.shapes[0].x0, "2025Q2");
+});
+
+test("Valuation trims each multiple separately and retains gaps and the earliest spread trace", () => {
+  run(`root = document.createElement('section'); document.querySelector = () => root; adjPanel = () => null;
+    cards = []; chartCard = (spec) => { cards.push(spec); return document.createElement('div'); };
+    valuationHistory = () => vh; D.bases = { restatements: [{ id: 'old', first_filing: '2025-01-01' }] };`, { vh: {
+    date: ["2025-01-01", "2025-01-02", "2025-01-03", "2025-01-04", "2025-01-05"],
+    pe_ttm: [null, null, 12, null, 15], p_fcf_ttm: [null, 8, null, 10, null],
+    ps_ttm: [null, 1, 2, 3, 4], ev_ebitda_ttm: [null, null, null, null, null],
+    sbc_adj_fcf_yield: [null, null, null, 0.06, null], treasury_10y: [null, 0, null, 0.05, 0.04],
+    k: ["old", "as_first_filed", "as_first_filed", "as_first_filed", "as_first_filed"],
+    basis: [null, "a", "a", "a", "b"],
+  } });
+  run("renderValuation()");
+  const [pe, pfcf, , ev, spread] = run("cards");
+  const data = (spec) => draw(spec).el.plotted;
+  const dates = (trace) => [...trace.x.map((d) => d.toISOString().slice(0, 10))];
+  assert.equal(pe.sub("10Y"), "current 15.0x · median 15.0x");
+  assert.deepEqual(dates(data(pe)[0]), ["2025-01-03", "2025-01-04", "2025-01-05"]);
+  assert.deepEqual([...data(pe)[0].y], [12, null, 15]);
+  assert.deepEqual([...data(pe)[0].customdata], ["a", "a", "b"]);
+  assert.deepEqual([...data(pfcf)[0].y], [8, null, 10, null]);
+  assert.deepEqual([...data(ev)[0].x], []);
+  assert.deepEqual(dates(data(spread)[0]), ["2025-01-02", "2025-01-03", "2025-01-04", "2025-01-05"]);
+  assert.deepEqual([...data(spread)[1].y], [0, null, 5, 4]);
+});

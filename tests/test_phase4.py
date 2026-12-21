@@ -1,5 +1,5 @@
-"""Phase 4 valuation engine. Synthetic inputs test the arithmetic; the spec's Nov 10
-numbers are golden values in tests/golden/nflx.yaml."""
+"""Phase 4 valuation engine. Synthetic inputs test the arithmetic; the NFLX Dec 14
+rerun is the basis for the golden values in tests/golden/nflx.yaml."""
 
 from __future__ import annotations
 
@@ -129,12 +129,43 @@ def test_phase4_golden(nflx):
     rows = [r for r in nflx["results"] if r.check == "golden" and r.period == "phase4"]
     assert rows and not [r for r in rows if r.status == "fail"]
     pending = {r.metric for r in rows if r.status == "flag"}
-    assert pending == {
-        "sell_most_line.18",
-        "sell_most_line.20",
-        "stress_eps_flat_18x",
-        "base_fy31_owner_eps",
-    }
+    assert pending == {"base_fy31_owner_eps"}
+
+
+def test_nflx_rerun_basis(nflx):
+    v = pipeline.valuation_view(nflx["ctx"])
+    assert v["as_of"].isoformat() == "2026-12-11"
+    assert (v["entry_price"], v["entry_source"]) == (61.89, "close 2026-12-11")
+    assert v["treasury"] == pytest.approx(0.0488)
+    assert v["treasury_source"] == "FRED DGS10 2026-12-11"
+    assert v["eps0"] == 3.06
+
+    cases = [s for s in v["scenarios"] if s["probability"] is not None]
+    assert [
+        (
+            s["id"],
+            s["probability"],
+            s["fy_end_owner_eps"],
+            s["exit_multiple"],
+            s["applied_multiple"],
+        )
+        for s in cases
+    ] == [("bear", 0.25, 5.96, 18, 18), ("base", 0.50, 7.19, 20, 20), ("bull", 0.25, 8.42, 22, 20)]
+    assert all(s["path"] is None for s in cases)
+    assert v["weighted_irr"] == pytest.approx(
+        0.25 * (18 * 5.96 / 61.89) ** 0.2
+        + 0.50 * (20 * 7.19 / 61.89) ** 0.2
+        + 0.25 * (20 * 8.42 / 61.89) ** 0.2
+        - 1
+    )
+
+    stress = {s["id"]: s for s in v["stress"]}
+    assert stress["eps_minus_15"]["fy_end_owner_eps"] == pytest.approx(3.06 * 0.85)
+    haircut_eps = 7.19 * 0.80
+    assert stress["fy31_eps_minus_20"]["fy_end_owner_eps"] == pytest.approx(haircut_eps)
+    assert stress["fy31_eps_minus_20"]["irr"] == pytest.approx(
+        {m: (int(m) * haircut_eps / 61.89) ** 0.2 - 1 for m in ("18", "20")}
+    )
 
 
 def test_non_core_per_share_is_held_flat_in_every_exit(nflx):

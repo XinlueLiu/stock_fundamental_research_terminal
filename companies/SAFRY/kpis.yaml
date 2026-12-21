@@ -94,7 +94,7 @@ charts:
     explain:
       text: "Safran hedges its US$ sales years ahead. Under IFRS the hedges are marked to market each half, so IFRS net income swings with the dollar (a loss in 2024, a large gain in H1 2025); adjusted net income books the hedges when they settle and leaves out acquisition amortization, which is why Safran guides on it."
       how: ["Both attributable to owners of the parent, from the half-year and full-year releases. H2: the year less H1.", "The terminal's own one-offs (adjustments.yaml) work from the IFRS figure."]
-  - id: buybacks
+  - id: capital_return
     title: Share count and buybacks
     sub: "Shares bought back for cancellation each half in EUR (bars) and diluted weighted average shares (line, right)."
     y: {prefix: "€", suffix: "M", decimals: 0}

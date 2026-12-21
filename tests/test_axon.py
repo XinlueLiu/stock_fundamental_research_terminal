@@ -150,7 +150,7 @@ def test_owner_net_income_rebuilds_non_gaap_each_year():
 
 def test_every_chart_series_is_defined():
     cfg = load_config(DIR)
-    assert cfg is not None and len(cfg.charts) == 10
+    assert cfg is not None and len(cfg.charts) == 9
     kpis = set(cfg.metrics) | set(cfg.derived)
     core = set(FILED_METRICS) | set(DERIVED_LABELS) | {"owner_net_income"}
     manual = {k["metric"] for k in yaml.safe_load((DIR / "manual_kpis.yaml").read_text())}

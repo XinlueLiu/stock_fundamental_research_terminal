@@ -7,7 +7,7 @@ from tests.conftest import make_home
 
 
 def test_end_to_end_offline(tmp_path, monkeypatch):
-    make_home(tmp_path)
+    make_home(tmp_path, scenario_market=True)
     monkeypatch.setenv("TERMINAL_HOME", str(tmp_path))
     monkeypatch.delenv("SEC_USER_AGENT", raising=False)  # proves no network call is made
     r = CliRunner()

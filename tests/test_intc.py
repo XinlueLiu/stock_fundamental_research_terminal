@@ -137,7 +137,7 @@ def test_owner_net_income_rebuilds_non_gaap_each_year():
 
 def test_every_chart_series_is_defined():
     cfg = load_config(DIR)
-    assert cfg is not None and len(cfg.charts) == 6
+    assert cfg is not None and len(cfg.charts) == 5
     kpis = set(cfg.metrics) | set(cfg.derived)
     core = set(FILED_METRICS) | set(DERIVED_LABELS)
     for c in cfg.charts:

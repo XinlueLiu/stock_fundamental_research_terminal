@@ -2421,3 +2421,19 @@ Each entry: the decision, why, and what would change it.
     every exclusion listed for the same item and period. Not moved, each with its reason in
     05: MSFT, ISRG, AVGO (restatement or predecessor bases), BRK-B (decision 159), CEG, ROAD,
     BN, GFL, BAM (shorter or different listings) and the non-SEC filers.
+
+263. **Skip empty chart starts and share capital-return range choices** (2026-12-21;
+    extends 261–262). In Financials, Operations and Valuation, start at the first
+    plotted period inside the selected range. Keep zero values, disclosure markers
+    and later gaps; CAGR still reads the full history. Expanded charts follow the
+    same rule. Operations capital-return charts share `capital_return`; migrate
+    unambiguous saved choices. Use Financials for generic EPS, share-count and
+    stock-compensation comparisons; keep Operations charts with distinct company KPIs.
+
+264. **Rebase NFLX Phase 4 to the Dec 14 research rerun** (2026-12-21; implements 259).
+    Use the Dec 11 Tiingo close and Treasury yield. Take starting and ending EPS
+    and scenario weights from the rerun; keep the existing per-case exit choices
+    and cap, so the weighted return is not the report's common-exit figure.
+    Rebase only Phase 4 tests using independent return and discount calculations.
+    Keep the FY31 haircut distinct from the FY26 stress and leave driver verification
+    pending rather than fitting drivers to the published EPS.

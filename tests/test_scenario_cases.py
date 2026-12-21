@@ -285,13 +285,12 @@ def test_weighted_return_at_today_matches_the_tiles(tmp_path):
     )
 
 
-def test_entry_price_is_the_close_on_as_of_everywhere_but_nflx():
-    # NFLX keeps the Nov 10 report's $63.95: its golden values are from that price (05).
+def test_entry_price_is_the_close_on_as_of_everywhere():
     quoted = {
         p.parent.name: load_scenarios(p.parent).entry_price
         for p in COMPANIES.glob("*/scenarios.yaml")
     }
-    assert {t: e for t, e in quoted.items() if e is not None} == {"NFLX": 63.95}
+    assert {t: e for t, e in quoted.items() if e is not None} == {}
 
 
 def test_standard_labels_replace_central():

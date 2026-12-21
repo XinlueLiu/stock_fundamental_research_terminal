@@ -346,7 +346,7 @@ charts:
     explain:
       text: "How much of Microsoft's revenue comes from OpenAI, how much OpenAI owes it, and whether it pays on time. Owing more than one quarter of billing (T9) would mean OpenAI is paying slower."
       how: ["Revenue (incl. revenue share) and accounts receivable from OpenAI, 10-Q XBRL.", "Unpaid by OpenAI, in days of billing = receivable ÷ the quarter's revenue from OpenAI × the days in the quarter (how long OpenAI takes to pay, on average). Above one quarter, unpaid bills are piling up."]
-  - id: cash_returns
+  - id: capital_return
     title: FCF vs SBC vs buybacks
     sub: "Quarterly: does free cash flow stay positive, and do buybacks still cover the dilution from stock pay (T3, T8)?"
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}

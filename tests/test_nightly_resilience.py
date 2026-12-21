@@ -93,7 +93,7 @@ def test_sec_502_after_every_try_is_transient(tmp_path, monkeypatch):
 
 @pytest.fixture
 def built_home(tmp_path, monkeypatch):
-    make_home(tmp_path)
+    make_home(tmp_path, scenario_market=True)
     monkeypatch.setenv("TERMINAL_HOME", str(tmp_path))
     monkeypatch.delenv("SEC_USER_AGENT", raising=False)
     r = CliRunner()

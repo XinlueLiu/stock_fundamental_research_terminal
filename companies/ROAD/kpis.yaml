@@ -191,26 +191,4 @@ charts:
     explain:
       text: "Debt rose with the Lone Star purchase. The write-up's tripwire T2 is debt above 3.0x adjusted EBITDA with no paydown plan: at Sep 30, 2026 it was 3.6x gross and 3.4x net of cash on FY2026 adjusted EBITDA of $523.5M."
       how: ["Total debt = long-term debt + its current part, as filed.", "Cash and cash equivalents as filed."]
-  - id: sbc
-    title: Stock pay vs free cash flow
-    sub: "Stock-based compensation and free cash flow per quarter."
-    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
-    traces:
-      - {series: core:fcf, name: Free cash flow, kind: bar, color: teal}
-      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: grey}
-    explain:
-      text: "The write-up's tripwire T4 is stock pay above 15% of trailing-twelve-month free cash flow. In FY2026 it was 24% ($38.4M of $161.8M). Single quarters swing with the paving season, so read it over four quarters."
-      how: ["Stock-based compensation and free cash flow (operating cash flow − capital expenditures) from the cash flow statement."]
-  - id: eps
-    title: Reported vs owner EPS
-    focus: Owner EPS   # the write-up's measure; GAAP EPS carries the Lone Star financing fees
-    sub: "Diluted EPS as reported and owner EPS without the Lone Star financing fees."
-    y: {prefix: "$", decimals: 2}
-    traces:
-      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
-    explain:
-      text: "The gap is the Lone Star financing fees (FY2025 and Q1 FY2026). The write-up's owner EPS also adds back acquired-intangible amortization, which ROAD tags only for fiscal years: it shows in the annual owner EPS (FY2026 $2.65), not in these quarters."
-      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml."]
-
 glossary: {}

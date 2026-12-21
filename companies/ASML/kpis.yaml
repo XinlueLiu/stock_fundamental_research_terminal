@@ -125,7 +125,7 @@ charts:
     explain:
       text: "Customer advances can lift operating cash flow before ASML recognizes revenue. Delivery can then lift earnings without a matching cash inflow."
       how: ["Net cash provided by operating activities and net income, three months, from filed_quarters.yaml, in EUR as filed."]
-  - id: shareholder_returns
+  - id: capital_return
     title: Buybacks and dividends
     sub: "Buybacks and dividends paid per quarter in EUR (bars); diluted shares vs a year earlier (line, right)."
     y: {div: 1.0e+9, prefix: "€", suffix: "B", decimals: 1}

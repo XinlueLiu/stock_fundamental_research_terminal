@@ -216,15 +216,4 @@ charts:
     explain:
       text: "Intuitive pays no dividend and holds net cash; buybacks come in large blocks (accelerated repurchases) and partly offset stock pay. Capital spending on factories rose in 2023-2025."
       how: ["Repurchases of common stock from the financing section; free cash flow = operating cash flow − capital expenditures; stock-based compensation as filed."]
-  - id: eps
-    title: Reported vs owner EPS
-    sub: "Diluted EPS as reported and owner EPS."
-    y: {prefix: "$", decimals: 2}
-    traces:
-      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
-    explain:
-      text: "The gap is litigation, strategic investment marks, acquisition and impairment items and tax items, which Intuitive excludes from its non-GAAP EPS; Q3 2026 carries a $450M litigation settlement. Unlike Intuitive, owner EPS keeps stock pay as a cost (decision 120)."
-      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml (each quarter's release reconciliation)."]
-
 glossary: {}

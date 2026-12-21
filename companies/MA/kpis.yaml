@@ -189,15 +189,4 @@ charts:
     explain:
       text: "Whether capital returns are paid from cash flow or from new debt. In nine months of 2026 buybacks and dividends ($14.2B) exceeded operating cash flow ($11.9B)."
       how: ["Repurchases of common stock and dividends paid from the financing section; operating cash flow as filed.", "Total debt = short-term + long-term debt at each quarter end."]
-  - id: eps
-    title: Reported vs adjusted EPS
-    sub: "Diluted EPS as reported and owner EPS (Mastercard's adjusted EPS)."
-    y: {prefix: "$", decimals: 2}
-    traces:
-      - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
-      - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}
-    explain:
-      text: "The gap is litigation, equity-investment marks, restructuring and tax items, which Mastercard excludes from its adjusted EPS. Litigation recurs (28 of 43 quarters since 2016), so the gap is rarely zero (decision 115)."
-      how: ["Diluted EPS as filed.", "Owner EPS = owner net income ÷ diluted shares; owner net income = net income without the items in adjustments.yaml (each quarter's release reconciliation)."]
-
 glossary: {}

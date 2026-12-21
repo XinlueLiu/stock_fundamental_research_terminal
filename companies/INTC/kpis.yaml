@@ -139,12 +139,3 @@ charts:
     explain:
       text: "Lue's tripwire T4 (if owned): gross capex raised while the revenue guide is cut. Management: gross capex ~$20B in 2026, 2027 'up strongly'; free cash flow probably negative in 2027. 2025 gross capex $17.7B."
       how: ["Capex is the investing line as filed (XBRL). Intel's 'gross capital expenditures' also count additions financed in the financing section (2025: $14.6B + $3.0B = $17.7B, Q4 2025 release), so this line is lower than Intel's gross figure."]
-  - id: shares
-    title: Share count
-    sub: "Diluted weighted-average shares (line). In loss quarters this equals the basic count."
-    y: {div: 1.0e+6, suffix: "M", decimals: 0}
-    traces:
-      - {series: core:diluted_shares, name: Diluted shares, kind: line, color: accent}
-    explain:
-      text: "Lue's tripwire T3 (if owned): any new equity or convertible. Lue's report: shares 4.37B (2024) to 5.31B (Sep 2026), +25%: the US government stake (Aug 2025), Nvidia and SoftBank, the $23B offering (Aug 2026)."
-      how: ["Diluted weighted-average shares as filed (XBRL). Loss quarters report basic shares as diluted (Q2 2026: 5,104M); Q3 2026: 5,307M."]

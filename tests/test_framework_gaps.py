@@ -125,7 +125,7 @@ def test_valuation_view_has_today_gate_and_grid(market_home):
     v = pipeline.valuation_view(ctx)
     t = v["today"]
     assert t["price"] > 0 and t["gate"]["status"] in ("pass", "fail")
-    assert {r["id"] for r in t["scenarios"]} == {"bear", "base", "bull"}
+    assert {r["id"] for r in t["scenarios"] if r["total"] is not None} == {"bear", "base", "bull"}
     assert t["status"] in ("hold", "trim", "sell most")
     assert "no dividends" in t["dividend_note"]
     assert len(v["sensitivity"]["irr"]) == len(pipeline.framework(ctx)["sensitivity"]["growth"])

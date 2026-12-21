@@ -122,7 +122,7 @@ charts:
     explain:
       text: "Operating EPS is the base owner EPS starts from; per share it also shows what the buybacks did."
       how: ["GAAP EPS: net earnings per average equivalent class B share as filed (XBRL, EquivalentClassBMember).", "Operating EPS = operating earnings ÷ average equivalent class B shares as filed."]
-  - id: capital
+  - id: capital_return
     title: Buybacks and book value
     focus: Book value per class B share   # buybacks are lumpy and often zero
     sub: "Share repurchases (bars) and book value per class B share (line, right)."

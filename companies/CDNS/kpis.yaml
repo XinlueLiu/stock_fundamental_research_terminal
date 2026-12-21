@@ -276,7 +276,7 @@ charts:
     explain:
       text: "Taxes paid in cash against the tax charged in the income statement; the gap moves free cash flow."
       how: ["Income taxes paid, net (cash-flow supplemental disclosure; quarters from year-to-date differences).", "Provision for income taxes, income statement."]
-  - id: sbc_shares
+  - id: capital_return
     title: Stock pay, buybacks and share count
     sub: "Stock-based compensation and buybacks (bars) and diluted shares (line, right)."
     y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
