@@ -616,11 +616,15 @@ Lue reopens them:
     adjusted EPS plus after-tax intangible amortization each quarter (2026Q3 adjusted $2.15;
     nine months $5.98). All 43 quarters of one-offs tie to WM's adjusted net income
     (adjustments.yaml); if `check` flags a quarter, compare it with that release first.
-  - Operations tab: segment and revenue-line members were read from the Q3 2026 schema only.
-    Confirm axes and older member names with `terminal survey WM --match Segment` (and
-    `--match ProductOrService`), add `member_aliases`, then rerun; show the charts to Lue before
-    calling them done. Collection and disposal yield and volume (the report's T1 and T2) are
-    not built: they are in the MD&A text, so `terminal textscan WM` first.
+  - Operations tab reviewed Dec 20: segments now run from 2023Q1 with Corporate and Other in
+    the stack; the East and West tiers use the subsegment tags before 2024Q4 and the renamed
+    `EastTierMember` after; revenue by line reaches 2026Q3 on the net basis and omits the
+    older gross figures. Collection and disposal yield and volume (the report's T1 and T2)
+    are not built: they are in the MD&A text, so `terminal textscan WM` first.
+  - Open from the Dec 20 review: the CAGR band stars the Stericycle acquisition on the
+    Collection and Disposal lines and the East and West tiers, which hold none of it;
+    `unaffected_by` currently clears only the growth-line marker, not the band. Decide
+    whether to extend it (it would also clear the SNPS EDA band).
   - FY2026 base owner EPS $8.82 is an estimate: nine months filed ($5.98) + Q4 consensus $2.05
     and amortization $0.77, both from the report and not rechecked. Replace with the filed
     FY2026 figure after the 10-K (Q4 release early Feb 2027).
@@ -633,9 +637,11 @@ Lue reopens them:
     2024 10-Q page (a rerun fetches it). The fails were capex/FCF FY2016-2022 (a second,
     annual-only capex tag) and D&A/EBITDA FY2025 (accretion moved into D&A in 2026): fixed by
     decision 136; rerun `run / check / verify WM`. The 36 flags are not reviewed yet.
-  - When the FY2026 10-K is filed (Feb 2027): take out the three `first_filed` D&A entries in
-    company.yaml and leave out the 2025 Q2 and Q3 three-month D&A values instead (the
-    company.yaml comment says how), so 2025 carries accretion like 2026.
+  - When the FY2026 10-K is filed (Feb 2027): take out the three `first_filed` D&A entries
+    and the five `first_filed` operating-cost entries in company.yaml, and leave out the 2025
+    Q2 and Q3 three-month values instead (the company.yaml comment says how), so 2025 carries
+    accretion like 2026. Until then 2025 operating costs stay first filed ($15,012M with
+    Q4 $3,693M, matching the Q4 release), the same basis as the FY2025 10-K.
   - Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`); four Qualtrim SBC quarters left out (DATA_NOTES).
 - **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; first Mac run Dec 12:
   613 pass, 11 fail, 88 flag; the 11 fixed at the source, decisions 154-155; second run

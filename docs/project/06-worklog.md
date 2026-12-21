@@ -13,6 +13,21 @@ lives, what is left.
 - Added `favicon.svg` (same path, accent in light and dark) and its link. The export
   copies it, and `test_site.py` now asserts the file and the link.
 
+## 2026-12-20: Company review, WM (`v0.9`)
+
+- Kept 2025 operating costs on the first-filed basis, the same as D&A and the FY2025 10-K
+  ($15,012M). The 2026 10-Qs re-filed nine months without landfill accretion ($11,213M against
+  $11,319M), which had made Q4 $3,799M instead of the $3,693M the Q4 release prints.
+- Filled FY2024 Q4 Healthcare Solutions ($403M revenue, -$69M operating income) from the
+  FY2024 10-K; it is the only quarter with Stericycle, closed Nov 4, 2024.
+- Segments now run from 2023Q1 with Corporate and Other in the stack, East and West tiers
+  include the subsegment tags and the member rename, and revenue by line reaches 2026Q3 on
+  the net basis (the six lines with or without the Collection and Disposal axis). The stack
+  adds to filed totals: $6,846M for 2026Q3, $5,893M for 2024Q4.
+- Spot-checked 2026Q3 against the 10-Q segment note (East $2,417M, West $2,354M, C&D
+  $5,579M, income from operations $1,542M) and the 2025 Q4 release ($3,693M operating
+  costs). Check 567 pass / 0 fail / 35 flag; console clean on all 9 tabs.
+
 ## 2026-12-20: Company review, V (`v0.9`)
 
 - Client-incentive growth now draws all 40 quarters. Visa files incentives as

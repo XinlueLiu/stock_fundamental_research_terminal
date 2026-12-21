@@ -1,3 +1,18 @@
-# Values not in XBRL, each with source and date (fields as in
-# companies/NFLX/manual_kpis.yaml). None yet.
-[]
+# The FY2024 segment note reports only the post-close period for Healthcare Solutions,
+# all in Q4. There is no tagged Jan–Sep zero to subtract from the annual XBRL facts.
+- metric: healthcare_revenue
+  period: 2024Q4
+  value: 403000000
+  unit: USD
+  status: filed
+  source_class: M
+  source: "FY2024 10-K 0001558370-25-001132, Note 19; Q4 column also printed in Exhibit 99.1 to 8-K 0001104659-25-007338, Operating Revenues by Line of Business"
+  source_date: 2025-02-19
+- metric: healthcare_operating_income
+  period: 2024Q4
+  value: -69000000
+  unit: USD
+  status: filed
+  source_class: M
+  source: "FY2024 10-K 0001558370-25-001132, Notes 17 and 19: Stericycle results included from November 4, 2024; Healthcare Solutions operating loss $69M"
+  source_date: 2025-02-19

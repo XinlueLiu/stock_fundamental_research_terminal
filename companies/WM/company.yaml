@@ -34,8 +34,8 @@ concept_overrides:
 # minus nine months new ($664M) and FY2025 quarter_sum failed by $71M. Until the FY2026 10-K
 # re-files FY2025 with accretion, 2025 stays as first filed (Q1 $656M, Q2 $708M, Q3 $729M, Q4
 # $770M); 2026 is on the new basis, about $35M a quarter higher (decision 136). When the
-# FY2026 10-K is in, remove these three and leave out the 2025 Q2 and Q3 three-month values
-# instead (AAPL precedent, decision 112), so 2025 moves wholly to the new basis.
+# FY2026 10-K is in, review both D&A and operating costs together so 2025 can move wholly
+# to the new basis without mixing old direct quarters with new cumulative figures.
 fact_exclusions:
   - concept: DepreciationDepletionAndAmortization
     start: 2025-01-01
@@ -68,6 +68,51 @@ fact_exclusions:
       10-Q (cash flow statement: "Depreciation, depletion, amortization and accretion"); the
       FY2025 10-K ($2,863M) has no accretion.
     decided: "Claude, 2026-12-12, fixing Lue's first WM run; for Lue's review"
+
+  # The other side of this reclassification: keep 2025 operating costs on the same basis as
+  # D&A and the FY2025 10-K ($15,012M). Mixing recast nine-month costs with the old FY total
+  # inflated Q4 by $106M. The Q4 2025 release (8-K 0001104659-26-007476, Ex. 99.1,
+  # consolidated statements of operations) prints $3,693M of operating costs.
+  - concept: CostOfGoodsAndServicesSold
+    start: 2025-01-01
+    end: 2025-03-31
+    value: 3612000000
+    first_filed: true
+    accessions: ["0001104659-26-051283", "0001558370-25-005805"]
+    reason: "Q1 2025 operating costs re-filed without accretion: $3,612M vs $3,647M first filed."
+    decided: "2026-12-20, WM Operations and Financials review"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2025-01-01
+    end: 2025-06-30
+    value: 7415000000
+    first_filed: true
+    accessions: ["0001104659-26-088016", "0001558370-25-009726"]
+    reason: "H1 2025 operating costs re-filed without accretion: $7,415M vs $7,486M first filed."
+    decided: "2026-12-20, WM Operations and Financials review"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2025-04-01
+    end: 2025-06-30
+    value: 3803000000
+    first_filed: true
+    accessions: ["0001104659-26-088016", "0001558370-25-009726"]
+    reason: "Q2 2025 operating costs re-filed without accretion: $3,803M vs $3,839M first filed."
+    decided: "2026-12-20, WM Operations and Financials review"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2025-01-01
+    end: 2025-09-30
+    value: 11213000000
+    first_filed: true
+    accessions: ["0001628280-26-067830", "0001104659-25-103136"]
+    reason: "9M 2025 operating costs re-filed without accretion: $11,213M vs $11,319M first filed."
+    decided: "2026-12-20, WM Operations and Financials review"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2025-07-01
+    end: 2025-09-30
+    value: 3798000000
+    first_filed: true
+    accessions: ["0001628280-26-067830", "0001104659-25-103136"]
+    reason: "Q3 2025 operating costs re-filed without accretion: $3,798M vs $3,833M first filed."
+    decided: "2026-12-20, WM Operations and Financials review"
 
 # Stericycle: acquired Nov 4, 2024, now the Healthcare Solutions segment ($651M of Q3 2026
 # revenue, 10-Q 0001628280-26-067830 segment note), so 2024 and 2025 are different businesses. Advanced
