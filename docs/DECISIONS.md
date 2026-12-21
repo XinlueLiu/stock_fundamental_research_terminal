@@ -2275,3 +2275,17 @@ Each entry: the decision, why, and what would change it.
     + D&A $7,471M). Alphabet's 10-K/10-Q state no EBITDA (0 XBRL facts, 0 mentions in the
     2025 10-K and the archived
     filings); EBITDA is a non-GAAP measure computed from the filed inputs.
+
+247. **GOOGL's EBITDA card names the missing quarter and offers a Build view** (Lue,
+    2026-12-20: do 1+2 for Google only). The EBITDA definition is unchanged (operating
+    income + D&A; decisions 16 and 95): nothing is estimated and amortization is never
+    toggled off. For a company with `ebitda_build: true` (GOOGL only for now), the
+    Financials EBITDA card (1) says `Not reported: 2025Q4 intangible amortization not filed`
+    when blank, naming the latest quarter whose operating income is filed but a D&A part is
+    not (read from the exported series, so it clears when a filing
+    supplies the quarter; a held-back value is not a filing gap); and (2) adds an EBITDA /
+    Build switch. Build is a table of each period's operating income, depreciation,
+    intangible amortization and EBITDA (USD millions) from the same series, `—` where a
+    part is missing and the total blank; the card notes EBITDA is blank where a part is not
+    filed (latest 2025Q4 intangible amortization). Quarterly EBITDA for 2025Q1-Q3 and
+    2026Q1-Q3 stays as it was.

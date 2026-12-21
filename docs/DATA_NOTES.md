@@ -876,3 +876,9 @@ same full typed ledger from its quarterly reports (05).
 - **No filed EBITDA.** Alphabet's 10-K/10-Q have no EBITDA line and tag no EBITDA concept
   (0 facts; 0 mentions in the 2025 10-K and the 364 archived GOOGL documents). EBITDA is a
   non-GAAP measure computed from the filed operating income and D&A inputs.
+- **EBITDA card names the gap and offers Build (decision 247).** The Financials EBITDA card
+  shows `Not reported: 2025Q4 intangible amortization not filed` (the latest quarter whose
+  operating income is filed but a D&A part is not) and an EBITDA / Build
+  switch; Build lists operating income, depreciation, intangible amortization and EBITDA
+  (USD millions) from the same series, with `—` where a part is missing and the total
+  blank. No value is estimated or added.

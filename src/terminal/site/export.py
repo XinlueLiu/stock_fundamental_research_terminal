@@ -148,6 +148,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         "cadence": store.cadence,  # Q, or H for a half-year filer (decision 215)
         "sec_filer": cfg.sec_filer,  # footer: SEC XBRL vs company reports (decision 121)
         "bases": _bases(cfg),
+        "financials": _financials(cfg, series),  # EBITDA Build view and blank reason (decision 247)
         "labels": {m: label(m) for m in metrics},
         "units": {m: UNITS[m] for m in metrics},
         "per_share": sorted(PER_SHARE),
@@ -194,6 +195,47 @@ def _bases(cfg) -> dict | None:
             {"id": a.id, "label": a.label, "closed": a.closed.isoformat()} for a in b.acquisitions
         ],
     }
+
+
+def _financials(cfg, series: dict) -> dict | None:
+    """The Financials EBITDA card's Build switch and blank reason for a company with
+    `ebitda_build: true` (decision 247); None otherwise. Read from the exported series, so
+    a gap clears itself when a filing supplies the missing value."""
+    if not cfg.ebitda_build:
+        return None
+    return {"ebitda_build": True, "ebitda_gap": _ebitda_gap(series)}
+
+
+EBITDA_PARTS = (
+    ("depreciation", "depreciation"),
+    ("intangible_amortization", "intangible amortization"),
+)
+
+
+def _ebitda_gap(series: dict) -> dict | None:
+    """The latest quarter whose EBITDA is blank because a D&A part was not filed: operating
+    income is filed and a D&A part is null in the exported series (decision 95).
+
+    Skips an EBITDA with a value, a held-back value (a check, not a filing gap), no operating
+    income, or nothing missing (blank for another reason)."""
+    rows = {
+        m: {r["p"]: r for r in series.get(m, {}).get("reported.quarterly", [])}
+        for m in ("operating_income", *[m for m, _ in EBITDA_PARTS])
+    }
+    for e in reversed(series.get("ebitda", {}).get("reported.quarterly", [])):
+        p = e["p"]
+        parts = [name for m, name in EBITDA_PARTS if (rows[m].get(p) or {}).get("v") is None]
+        held = any(r.get("held") for r in (rows[m].get(p) for m in rows) if r)
+        if (
+            e["v"] is not None
+            or e.get("held")
+            or held
+            or (rows["operating_income"].get(p) or {}).get("v") is None
+        ):
+            continue
+        if parts:
+            return {"period": p, "missing": " and ".join(parts)}
+    return None
 
 
 def _diff(rep: dict, alt: dict) -> dict:

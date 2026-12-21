@@ -3,6 +3,34 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: GOOGL EBITDA card: named gap and Build view (`v0.10`, decisions 246, 247)
+
+- Asked (Lue, Google only): the blank GOOGL EBITDA card should say why, and offer a Build
+  switch showing operating income + depreciation + intangible amortization = EBITDA, with
+  the missing part as `—` and the blank total. No estimate; definitions unchanged.
+- Done: `ebitda_build: true` in `companies/GOOGL/company.yaml` (`CompanyConfig.ebitda_build`,
+  decision 247); `export.py` ships `financials: {ebitda_build, ebitda_gap}` (read from the
+  exported series; a held-back value is not a filing gap; GOOGL: 2025Q4 intangible
+  amortization) and `null` for every other company; `app.js` splits `finCard` into
+  `drawFin`, names the gap in the blank card ("Not reported: 2025Q4 intangible amortization
+  not filed"), adds the note under the quarterly chart and the EBITDA / Build switch
+  (`ebitdaCard`, `drawEbitdaBuild`, `table()`), and clears the note in the expanded dialog
+  (`expandChart` selector). The Build table's `scroll ebitda-build` wrapper lets its numeric
+  headers wrap (`styles.css`: `.ebitda-build th.n { white-space: normal; }`, scoped to that
+  table only; cells stay nowrap), so all five columns fit the Compact card. No series
+  values changed. Recaptured `docs/images/googl-financials.png` (1500x1000, Compact, TTM,
+  dark).
+- Checks: `uv run pytest -q` 745 passed; `uv run ruff check .` clean; `node --test
+  tests/*.test.cjs` 77 passed; `uv run terminal site` rebuilt; headless Chrome (1500x1000):
+  Compact Build table 446 px in a 446 px `.scroll` (scrollWidth == clientWidth, 0
+  overflow, EBITDA column visible; headers wrap to two lines, 50 px), Comfortable 672 in
+  672 and expanded dialog 1358 in 1358 (headers one line, 31 px); GOOGL TTM / Quarterly /
+  Annual in EBITDA and Build, note and table values, NFLX no switch, 0 console errors on
+  all nine tabs (GOOGL, NFLX, MSFT, BAM, SAFRY, TCEHY, ISRG) and 29 Financials tabs;
+  light/dark screenshots inspected. README TTM screenshot visually unchanged (the CSS
+  targets `.ebitda-build` only, absent in the TTM empty state); not recaptured.
+- Docs: decision 247, DATA_NOTES GOOGL bullet, 02 Financials row, 05 blank note, this entry.
+
 ## 2026-12-20: GOOGL EBITDA blank and Qualtrim's definition (`v0.10`)
 
 - Asked (Lue): Qualtrim shows a TTM EBITDA for GOOGL; why is ours blank, and does the SEC

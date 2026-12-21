@@ -917,7 +917,7 @@ function expandChart(spec) {
     onclick: () => { rg.set(r); refresh(); expandChart(spec); },
   }, r)));
   if (!dlg.open) dlg.showModal();
-  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote, :scope > .opnote, :scope > .fchips").forEach((n) => n.remove()); // reused; the new chart may have none
+  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote, :scope > .opnote, :scope > .fchips, :scope > .ebitdanote").forEach((n) => n.remove()); // reused; the new chart may have none
   spec.draw($("#expand-chart"), rng);
 }
 
@@ -1034,22 +1034,63 @@ function mixedTtmNote(s) {
 }
 
 // ---- financials ------------------------------------------------------------------------
+// One dot-joined note row under the chart; in Build mode there is no plotwrap, so after el.
+function addEbitdaNote(el, text) {
+  const note = h("p", { class: "note ebitdanote" }, text), wrap = el.closest(".plotwrap");
+  if (wrap) wrap.after(note); else el.after(note);
+}
+function drawFin(el, rng, metric, title, color) {
+  const rows = series(metric, state.v, rng);
+  const gap = metric === "ebitda" ? D.financials?.ebitda_gap : null;
+  // Periods with no value at all (BAM files no operating income) read as not reported;
+  // filed zeros only (Amazon pays no dividend) as none.
+  if (!rows.some((r) => isNum(r.v))) {
+    const annual = series(metric, "annual", "All").some((r) => isNum(r.v));
+    // A quarterly card that does not show the gap quarter cannot name it (decision 247).
+    const namesPeriod = gap && (state.v !== "quarterly" || rows.some((r) => r.p === gap.period));
+    el.replaceChildren(h("div", { class: "empty" },
+      state.v !== "annual" && annual ? "Not reported in this view; see Annual"
+        : gap ? `Not reported: ${namesPeriod ? `${gap.period} ` : ""}${gap.missing} not filed`
+        : "Not reported"));
+    return;
+  }
+  if (rows.every((r) => !isNum(r.v) || r.v === 0)) { el.replaceChildren(h("div", { class: "empty" }, "None: zero in every period shown")); return; }
+  barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
+  // In quarterly, only when the blank quarter shown is the gap itself, not a later window that has no value yet.
+  if (gap && rows.some((r) => !isNum(r.v)) && (state.v !== "quarterly" || rows.some((r) => r.p === gap.period && !isNum(r.v))))
+    addEbitdaNote(el, `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`);
+}
 function finCard(metric, title, color) {
+  if (metric === "ebitda" && D.financials?.ebitda_build) return ebitdaCard(title);
   return chartCard({
     id: `fin:${metric}`, title, term: metric,
-    draw: (el, rng) => {
-      const rows = series(metric, state.v, rng);
-      // Periods with no value at all (BAM files no operating income) read as not reported;
-      // filed zeros only (Amazon pays no dividend) as none.
-      if (!rows.some((r) => isNum(r.v))) {
-        const annual = series(metric, "annual", "All").some((r) => isNum(r.v));
-        el.replaceChildren(h("div", { class: "empty" }, state.v !== "annual" && annual ? "Not reported in this view; see Annual" : "Not reported"));
-        return;
-      }
-      if (rows.every((r) => !isNum(r.v) || r.v === 0)) { el.replaceChildren(h("div", { class: "empty" }, "None: zero in every period shown")); return; }
-      barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
-    },
+    draw: (el, rng) => drawFin(el, rng, metric, title, color),
   });
+}
+// EBITDA / Build switch (decision 247): Build sets the definition's parts side by side so a
+// part the company never filed shows as — while the total stays blank.
+let ebitdaMode = "ebitda";
+function ebitdaCard(title) {
+  const segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
+  segEl.replaceChildren(...[["ebitda", "EBITDA"], ["build", "Build"]].map(([id, label]) => h("button", {
+    "aria-pressed": id === ebitdaMode ? "true" : "false",
+    onclick: (e) => { e.stopPropagation(); ebitdaMode = id; refresh(); } }, label)));
+  return chartCard({
+    id: "fin:ebitda", title, term: "ebitda", extra: segEl,
+    draw: (el, rng) => (ebitdaMode === "build" ? drawEbitdaBuild(el, rng) : drawFin(el, rng, "ebitda", title, "accent")),
+  });
+}
+function drawEbitdaBuild(el, rng) {
+  const parts = [["operating_income", "Operating income"], ["depreciation", "Depreciation"], ["intangible_amortization", "Intangible amortization"]];
+  const eb = series("ebitda", state.v, rng), maps = parts.map(([m]) => new Map(series(m, state.v, rng).map((r) => [r.p, r.v])));
+  if (!eb.some((r) => isNum(r.v)) && !maps.some((m) => [...m.values()].some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+  const cell = (v) => fmtN(isNum(v) ? v / 1e6 : null, 0);
+  const rows = [...eb].reverse().map((r) => [r.p, ...maps.map((m) => cell(m.get(r.p))), cell(r.v)]);
+  el.replaceChildren(h("div", { class: "scroll ebitda-build", style: "height:100%;max-height:none" },
+    table(["Period", ...parts.map(([, name]) => name), "EBITDA"], rows, [1, 2, 3, 4])));
+  const gap = D.financials?.ebitda_gap;
+  addEbitdaNote(el, "USD millions. EBITDA = operating income + depreciation + intangible amortization." +
+    (gap ? ` EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).` : ""));
 }
 // Toggle cards (like Qualtrim's FCF chart): one card, several views; "& SBC" puts SBC
 // bars right next to the metric. The choice is kept for the session, not in the URL.

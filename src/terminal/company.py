@@ -215,6 +215,10 @@ class CompanyConfig(BaseModel):
     # makes half-year periods (2025H1, 2025H2 = year less H1) and the site, TTM and owner
     # EPS use them instead of quarters (decision 215). Not combined with restatements.
     half_years: bool = False
+    # True: the Financials EBITDA card offers a Build view and names the latest quarter whose
+    # missing D&A part leaves EBITDA blank (decision 247; GOOGL first: 2025Q4 intangible
+    # amortization not filed).
+    ebitda_build: bool = False
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: dict = Field(default_factory=dict)  # {website, ir_website, description}

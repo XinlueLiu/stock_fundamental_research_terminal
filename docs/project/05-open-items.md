@@ -59,7 +59,8 @@ release's $79.1M and $92.9M. Round eight (Mac run, Dec 14, on
 01613ca): all 29 companies 0 fails (BAM 2024Q1 EPS passes on the half-year less Q2, decision
 213; ROAD's first-quarter D&A filled). Blank because the filings do not give the quarter:
 D&A for GOOGL (through 2024 and 2025Q4; the FY2025 10-K tags no intangible amortization and
-the 2026 10-Qs give 2025Q1-Q3 only, decision 246), MSFT (to FY2025), AVGO (FY2020-FY2024),
+the 2026 10-Qs give 2025Q1-Q3 only, decision 246; the EBITDA card names 2025Q4 intangible
+amortization not filed and offers a Build view, decision 247), MSFT (to FY2025), AVGO (FY2020-FY2024),
 ISRG (from 2022); BRK-B debt (by segment only). Qualtrim's GOOGL EBITDA is a different
 definition (includes other income, depreciation only; decision 246). Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024

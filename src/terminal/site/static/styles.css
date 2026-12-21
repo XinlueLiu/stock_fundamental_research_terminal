@@ -281,6 +281,9 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); }
 td.n, th.n { text-align: right; white-space: nowrap; }
+/* EBITDA Build's numeric headers wrap so all five columns fit the Compact card (decision
+   247); its cells keep nowrap so values never break. */
+.ebitda-build th.n { white-space: normal; }
 tr.held td { color: var(--red); }
 .scroll { max-height: 420px; overflow: auto; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); }

@@ -12,6 +12,10 @@ tier: 2                    # [L] Lue, GOOGL Phases 1-4 report, Nov 22 2026 (Tier
 correlation_group: ai-capex-megacaps   # [L] same report (AI-capex megacap, with AMZN, META, MSFT)
 coverage_start: 2015Q1   # no golden window: the rules check the whole history
 history_start: 2015        # fiscal years built (10-year charts need eleven)
+# The Financials EBITDA card names the missing D&A part instead of a plain "Not reported"
+# and offers a Build view of its parts (decisions 246, 247: the FY2025 10-K never filed
+# 2025Q4 intangible amortization, so 2025Q4 and every TTM/annual EBITDA stay blank).
+ebitda_build: true
 
 # Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
 # check compares these with the split events in the price feed and flags any it misses.

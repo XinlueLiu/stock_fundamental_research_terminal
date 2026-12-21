@@ -2,7 +2,8 @@
 // metric: a card whose periods are all blank reads "Not reported" (BAM files no operating
 // income), a card of filed zeros reads "None" (Amazon's dividends), and the costs stack leaves
 // untagged lines out of the legend, drops the Total marker when there is no total, and says so
-// under the plot. Break labels point toward the middle of the chart.
+// under the plot. Break labels point toward the middle of the chart. GOOGL's EBITDA card
+// names its missing filing part and offers a Build table of the parts (decision 247).
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -126,4 +127,77 @@ test("break labels point toward the middle, so the axis is not widened past the 
   assert.equal(early.annotations[0].xanchor, "left");
   const restated = run("basisMarkers(r)", { r: pts((i) => `${i >= 1 ? "continuing_ops" : "as_first_filed"}|acq:none`, 8) });
   assert.equal(restated.annotations[0].xanchor, "left"); // second quarter: runs right, not off the left edge
+});
+
+// Decision 247: GOOGL's EBITDA card names the missing filing part and offers a Build view.
+const GAP = { period: "2025Q4", missing: "intangible amortization" };
+const qrow = (p, v) => ({ p, v, k: "as_first_filed" });
+const googlSpec = 'finCard("ebitda", "EBITDA (operating income + D&A)", "accent")';
+const googl = {
+  ebitda: [qrow("2025Q3", 36968e6), qrow("2025Q4", null), qrow("2026Q1", 46356e6), qrow("2026Q2", 48241e6)],
+  operating_income: [qrow("2025Q3", 31228e6), qrow("2025Q4", 35934e6), qrow("2026Q1", 39696e6), qrow("2026Q2", 40770e6)],
+  depreciation: [qrow("2025Q3", 5611e6), qrow("2025Q4", 6040e6), qrow("2026Q1", 6482e6), qrow("2026Q2", 7104e6)],
+  intangible_amortization: [qrow("2025Q3", 129e6), qrow("2025Q4", null), qrow("2026Q1", 178e6), qrow("2026Q2", 367e6)],
+};
+
+test("a flagged EBITDA card blank in TTM says which quarter and part were not filed", () => {
+  run("series = (m) => DATA[m] || []; state.v = 'ttm'; ebitdaMode = 'ebitda'; DATA = d", { d: { ebitda: [qrow("2025Q4", null), qrow("2026Q1", null)] } });
+  const D = { bases: {}, series: {}, units: {}, financials: { ebitda_build: true, ebitda_gap: GAP } };
+  run("D = d", { d: D });
+  const card = run('finCard("ebitda", "EBITDA (operating income + D&A)", "accent")');
+  assert.equal(card.id, "fin:ebitda");
+  assert.equal(card.extra.children.map((b) => b.text).join("|"), "EBITDA|Build");
+  assert.equal(card.extra.children[0].attrs["aria-pressed"], "true");
+  assert.equal(draw(card).el.text, "Not reported: 2025Q4 intangible amortization not filed");
+  // A quarterly view that does not show the gap quarter cannot name it.
+  run("state.v = 'quarterly'; DATA = d", { d: { ebitda: [qrow("2026Q1", null)] } });
+  assert.equal(draw(card).el.text, "Not reported: intangible amortization not filed");
+});
+
+test("an unflagged EBITDA card still reads Not reported and has no Build switch", () => {
+  run("series = (m) => DATA[m] || []; state.v = 'ttm'; ebitdaMode = 'ebitda'; DATA = d", { d: { ebitda: [qrow("2025Q4", null), qrow("2026Q1", null)] } });
+  run("D = d", { d: { bases: {}, series: {}, units: {} } });
+  const card = run('finCard("ebitda", "EBITDA (operating income + D&A)", "accent")');
+  assert.equal(card.extra, undefined);
+  assert.equal(draw(card).el.text, "Not reported");
+});
+
+test("a quarterly EBITDA chart with the gap quarter blank draws and names the gap under it", () => {
+  run("series = (m) => DATA[m] || []; state.v = 'quarterly'; ebitdaMode = 'ebitda'; DATA = d", { d: googl });
+  run("D = d", { d: { bases: {}, series: {}, units: {}, financials: { ebitda_build: true, ebitda_gap: GAP } } });
+  const { el, wrap } = draw(run('finCard("ebitda", "EBITDA (operating income + D&A)", "accent")'));
+  assert.deepEqual([...el.plotted.map((t) => t.name)], ["EBITDA"]);
+  const note = wrap.afterItems[0];
+  assert.equal(note.className, "note ebitdanote");
+  assert.equal(note.text, "EBITDA is blank where a part is not filed (latest: 2025Q4 intangible amortization).");
+});
+
+test("Build mode shows each part, a dash where unfiled, and the blank total", () => {
+  run("series = (m) => DATA[m] || []; state.v = 'quarterly'; ebitdaMode = 'build'; DATA = d", { d: googl });
+  run("D = d", { d: { bases: {}, series: {}, units: {}, financials: { ebitda_build: true, ebitda_gap: GAP } } });
+  const el = fakeElement("div"), spec = run(googlSpec);
+  el.closest = () => null; // Build mode: no plotwrap in a card
+  el.after = (...x) => { el.afterItems = x; };
+  spec.draw(el, null);
+  const wrap = el.children[0], tbl = wrap.children[0];
+  assert.equal(wrap.className, "scroll ebitda-build");
+  const heads = tbl.children[0].children[0].children.map((th) => th.text);
+  assert.deepEqual(heads, ["Period", "Operating income", "Depreciation", "Intangible amortization", "EBITDA"]);
+  const body = tbl.children[1].children.map((tr) => tr.children.map((td) => td.text));
+  assert.deepEqual(body, [
+    ["2026Q2", "40,770", "7,104", "367", "48,241"],
+    ["2026Q1", "39,696", "6,482", "178", "46,356"],
+    ["2025Q4", "35,934", "6,040", "—", "—"],
+    ["2025Q3", "31,228", "5,611", "129", "36,968"],
+  ]);
+  const note = el.afterItems[0];
+  assert.equal(note.className, "note ebitdanote");
+  assert.equal(note.text, "USD millions. EBITDA = operating income + depreciation + intangible amortization. EBITDA is blank where a part is not filed (latest: 2025Q4 intangible amortization).");
+  // Nothing filed in this view: the empty card, no table.
+  run("state.v = 'ttm'; DATA = { ebitda: [], operating_income: [], depreciation: [], intangible_amortization: [] }");
+  const empty = fakeElement("div");
+  empty.closest = () => null;
+  run(googlSpec).draw(empty, null);
+  assert.equal(empty.text, "Not reported");
+  run("ebitdaMode = 'ebitda'");
 });

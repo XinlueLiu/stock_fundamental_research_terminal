@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from terminal.company import load_company
 from terminal.metrics import kpis
-from terminal.site.export import _research, export_site
+from terminal.site.export import _ebitda_gap, _financials, _research, export_site
 from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 
 
@@ -34,6 +35,7 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert "checks" not in d  # the check verdict stays local
     assert "research" not in d
     assert d["sec_filer"] is True  # footer: SEC XBRL (a non-SEC filer says so)
+    assert d["financials"] is None  # EBITDA Build switch: GOOGL only (decision 247)
     # the site ships as-reported values plus one effect per adjustments.yaml item; turning
     # the WBD fee off must give the golden clean value
     rep = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["reported.ttm"] if r["p"] == "2026Q3")
@@ -62,6 +64,82 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert not {"spread", "not_verified", "manual_kpis"} & set(d["framework"])
     m = _load(out / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
     assert m["tickers"] == ["NFLX"] and m["prices"] is True
+
+
+def _rows(*series):
+    return {"reported.quarterly": [{"p": p, "v": v} for p, v in series]}
+
+
+def _gap_series():
+    """GOOGL-like quarters: 2025Q4 operating income and depreciation filed, amortization not."""
+    return {
+        "ebitda": _rows(("2025Q3", 36_968e6), ("2025Q4", None), ("2026Q1", 46_356e6)),
+        "operating_income": _rows(("2025Q3", 31_228e6), ("2025Q4", 35_934e6), ("2026Q1", 39_696e6)),
+        "depreciation": _rows(("2025Q3", 5_611e6), ("2025Q4", 6_040e6), ("2026Q1", 6_482e6)),
+        "intangible_amortization": _rows(("2025Q3", 129e6), ("2025Q4", None), ("2026Q1", 178e6)),
+    }
+
+
+def test_ebitda_build_exports_only_for_a_flagged_company():
+    companies = Path(__file__).resolve().parents[1] / "companies"
+    googl = load_company(companies / "GOOGL").config
+    assert googl.ebitda_build is True
+    assert _financials(load_company(companies / "NFLX").config, _gap_series()) is None
+    assert _financials(googl, _gap_series()) == {
+        "ebitda_build": True,
+        "ebitda_gap": {"period": "2025Q4", "missing": "intangible amortization"},
+    }
+
+
+def test_ebitda_gap_names_the_latest_missing_part():
+    series = _gap_series()
+    # An older gap does not hide the latest one.
+    series["ebitda"]["reported.quarterly"].insert(0, {"p": "2024Q4", "v": None})
+    series["operating_income"]["reported.quarterly"].insert(0, {"p": "2024Q4", "v": 30e9})
+    series["depreciation"]["reported.quarterly"].insert(0, {"p": "2024Q4", "v": 5e9})
+    series["intangible_amortization"]["reported.quarterly"].insert(0, {"p": "2024Q4", "v": None})
+    assert _ebitda_gap(series) == {"period": "2025Q4", "missing": "intangible amortization"}
+    # Both parts missing.
+    series["depreciation"]["reported.quarterly"][-2]["v"] = None
+    assert _ebitda_gap(series) == {
+        "period": "2025Q4",
+        "missing": "depreciation and intangible amortization",
+    }
+    # No gap: nothing is missing, so None.
+    for r in series["depreciation"]["reported.quarterly"]:
+        r["v"] = r["v"] if r["v"] is not None else 6_030e6
+    for r in series["intangible_amortization"]["reported.quarterly"]:
+        r["v"] = r["v"] if r["v"] is not None else 120e6
+    assert _ebitda_gap(series) is None
+
+
+def test_ebitda_gap_skips_a_held_value_or_one_blank_for_another_reason():
+    series = _gap_series()
+    # A held-back EBITDA is a check, not a filing gap: skip it, and report the older gap.
+    series["ebitda"]["reported.quarterly"] = [
+        {"p": "2024Q4", "v": None},
+        {"p": "2025Q4", "v": None, "held": "golden failed on capex"},
+    ]
+    series["operating_income"]["reported.quarterly"] = _rows(
+        ("2024Q4", 30e9), ("2025Q4", 35_934e6)
+    )["reported.quarterly"]
+    series["depreciation"]["reported.quarterly"] = _rows(("2024Q4", 5e9), ("2025Q4", 6_040e6))[
+        "reported.quarterly"
+    ]
+    series["intangible_amortization"]["reported.quarterly"] = _rows(
+        ("2024Q4", None), ("2025Q4", None)
+    )["reported.quarterly"]
+    assert _ebitda_gap(series) == {"period": "2024Q4", "missing": "intangible amortization"}
+    # A held-back part is not a filing gap either.
+    series["depreciation"]["reported.quarterly"][0]["held"] = "golden failed on capex"
+    assert _ebitda_gap(series) is None
+    # Operating income missing, or EBITDA blank with every part filed: another reason, skip.
+    series = _gap_series()
+    series["operating_income"]["reported.quarterly"][1]["v"] = None
+    assert _ebitda_gap(series) is None
+    series = _gap_series()
+    series["intangible_amortization"]["reported.quarterly"][1]["v"] = 129e6
+    assert _ebitda_gap(series) is None
 
 
 def test_no_prices_mode_strips_licensed_data(market_home, tmp_path):
