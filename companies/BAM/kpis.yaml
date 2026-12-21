@@ -67,6 +67,7 @@ charts:
       how: ["Both from the releases' text, rounded to $1 billion. Q1 2025 does not state the part not earning fees."]
   - id: dividend
     title: Dividend vs DE
+    focus: Dividend declared   # the chart's subject; DE per share is already the first chart's focus
     sub: "Quarterly dividend declared (bars), DE per share (line) and dividend ÷ DE per share (line, right)."
     y: {prefix: "$", decimals: 2}
     y2: {suffix: "%", decimals: 0}

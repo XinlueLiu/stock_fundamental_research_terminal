@@ -983,7 +983,8 @@ function finCard(metric, title, color) {
     id: `fin:${metric}`, title, term: metric,
     draw: (el, rng) => {
       const rows = series(metric, state.v, rng);
-      if (!rows.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      // Periods with no value at all (BAM files no operating income) read as not reported.
+      if (!rows.some((r) => isNum(r.v))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
     },
   });
@@ -1014,7 +1015,7 @@ function toggleCard(key) {
     id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl, note: T.note,
     draw: (el, rng) => {
       const metrics = mode[2], rows0 = series(metrics[0], state.v, rng);
-      if (!rows0.length) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      if (!rows0.some((r) => isNum(r.v))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green", mode[1]); return; }
       const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
       const mk = basisMarkers(rows0);
@@ -1060,14 +1061,20 @@ function costsCard() {
         return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
           marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
       });
-      const tot = series("total_costs", state.v, rng);
-      traces.push({ type: "scatter", mode: "markers", name: "Total", x: tot.map((r) => r.p), y: tot.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
+      const tot = series("total_costs", state.v, rng), hasTot = tot.some((r) => isNum(r.v));
+      if (!hasTot && traces.every((t) => !t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      // Lines the company does not tag stay out of the legend.
+      for (let i = traces.length - 1; i >= 0; i--) if (!traces[i].y.some(isNum)) traces.splice(i, 1);
+      if (hasTot) traces.push({ type: "scatter", mode: "markers", name: "Total", x: tot.map((r) => r.p), y: tot.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
         text: tot.map((r) => (isNum(r.yoy) ? `YoY ${fmtPct(r.yoy)}` : "YoY —")),
         marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} · %{text}<extra></extra>" });
       const mk = basisMarkers(tot);
       plot(el, traces, { showlegend: true, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }), yaxis: { title: { text: "$M" }, gridcolor: css("line") } });
       addCagrRow(el, metricCagrSpans("total_costs"));
+      // Total costs is revenue less operating income; without it the stack is only the lines
+      // the company tags (BAM: G&A, while compensation is its largest cost).
+      if (!hasTot) el.closest(".plotwrap")?.after(h("p", { class: "note" }, "No total: no operating income is filed, so these bars may not be all costs."));
     },
   });
 }

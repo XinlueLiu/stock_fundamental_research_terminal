@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, BAM (`v0.9`)
+
+- Operations: every growth figure checked against `manual_inputs` (FRE 864/754 +14.6%, FBC
+  682/581 +17.4%, borrowings 3,466/1,486 +133.2%, DE/share 0.47/0.41 +14.6%, 2Y +11.2%).
+  "Dividend vs DE" now focuses the dividend (`focus: Dividend declared`, 1Y +14.9%); it
+  showed DE per share, the same figures as the chart above it.
+- Financials: buybacks were blank in every quarter. BAM tags its "Purchase of treasury
+  shares" line only as PaymentsForRepurchaseOfEquity (Q3 2026 10-Q: Q3 $10M, nine months
+  $586M), now a `concept_overrides` entry; TTM 2026Q3 $813M vs $185M. `terminal check BAM`:
+  131 pass, 0 fail.
+- Site, all companies: a Financials card whose periods are all blank reads "Not reported"
+  instead of empty axes (BAM EBITDA, operating income); the costs stack leaves untagged
+  lines out of the legend, drops the Total marker when there is no total and says so under
+  the plot. New `tests/fin_cards.test.cjs`.
+
 ## 2026-12-20: Operations review sheet; growth across breaks shown, marked (`v0.9`, decision 243)
 
 - Review sheet (ignored `data/review/`): a screenshot of every company's Operations tab and
