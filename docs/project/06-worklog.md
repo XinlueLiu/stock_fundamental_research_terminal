@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, MSFT (`v0.9`)
+
+- MSFT, seat growth: seats are counted at the period end, so a 10-K's growth is the fourth
+  quarter's (`instant: true` on both definitions). The old definition gains 2021Q4 to 2026Q4
+  (FY2022 10-K 14% = the Q4 release's "seat growth of 14%") and 2022Q1 ("driven by seat
+  growth, up 17%").
+- MSFT, cloud gross margin: FY2024 Q2 from "Microsoft Cloud gross margin percentage of 72% was
+  relatively unchanged"; fourth quarters FY2020 to FY2023 from the Q4 releases (2022Q4 69%,
+  "decreased slightly to 69%"); 2024Q4 69% from the call (manual, stated). The Microsoft
+  Cloud line now has all 21 quarters. `tests/test_msft_text.py`.
+- MSFT, Operations focus: net income ex OpenAI marks (1Y +18.1%: $36,422M against $30,833M)
+  and Azure actual growth rather than the guide.
+
 ## 2026-12-20: Company review, META and NFLX; archive exhibit names (`v0.9`)
 
 - Archive, all companies: the Exhibit 99 name pattern also matches Workiva's "x" before
