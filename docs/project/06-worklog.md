@@ -15,6 +15,30 @@ lives, what is left.
 - Open: the reverse of decision 244 (only the year recast), extreme effective tax rates
   distorting after-tax stock pay, and combined SG&A missing from the Costs stack.
 
+## 2026-12-20: Company review, ROAD (`v0.9`)
+
+- Organic vs acquired growth ended at Q3 FY2025 because ROAD stopped splitting quarters.
+  From Q4 FY2025 its releases give organic growth for the fiscal year only (8.4%, 7%). The
+  exception is Q2 FY2026: "including 11 percent organic revenue growth" (organic only).
+  Older wordings now read too, giving 11 quarters with organic growth since Q2 FY2022.
+  The patterns require quarterly wording so full-year figures aren't read as quarters. The dollar
+  split adds Q3 FY2025 ($235.7M acquisitions, $25.8M existing markets).
+- Adjusted EBITDA, Margins chart: the generic pattern read a year, a half year or an
+  outlook as a quarter. Q4 FY2022 $111.2M (the year) is now $39.4M, Q3 FY2021 $105.0M (the
+  outlook) is now $29.0M, and Q4 FY2020 $98.4M (the year) is now blank. Also added: Q2
+  FY2021 $11.0M, Q2 FY2022 $7.8M, Q3 FY2022 $37.6M. All 16 previously correct points
+  are unchanged. Q2 FY2018
+  states only six months ($24.5M) in its text; the quarter, $8,016K, comes from the
+  release's reconciliation table and is typed in `manual_kpis.yaml` (8-K
+  0001193125-18-182534; margin 6.7%). Q4 FY2020, FY2021, FY2025 and FY2026 stay blank:
+  their releases reconcile the fiscal year only. Tests in `tests/test_road_text.py`.
+- Owner EPS is now the focus of the "Reported vs owner EPS" chart. The growth chart's
+  explain no longer says filed growth is blank across Lone Star; those quarters carry "*".
+- For the lead: nine earnings releases, Dec 2018 to Feb 2022, are not archived. Their
+  names ("earningsrelease-q12019.htm", "pressrelease_020422.htm") don't match the Exhibit
+  99 pattern. Buybacks for Q3 FY2024 are tagged only as `road:` (an extension concept), so
+  Q3 and Q4 FY2024 are blank, and the TTM card with them.
+
 ## 2026-12-20: Company review, SAFRY (`v0.9`)
 
 - SAFRY, Operations: the filed Group total in "Revenue by segment" is named "Total", so the

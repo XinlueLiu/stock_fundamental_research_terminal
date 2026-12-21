@@ -2,19 +2,19 @@
 # earnings releases. Fields as in docs/examples/kpis.yaml.
 #
 # The Operations charts for ROAD, built with the company (Lue, Dec 12, 2026: "also build these
-# companies"). Written in the cloud, where the archive cannot be fetched, so nothing here has
-# been run yet. Read in the filings (Dec 12):
+# companies"). Written in the cloud; run and reviewed against the archive Dec 20. Read in the
+# filings (Dec 12):
 # - Remaining performance obligations: us-gaap:RevenueRemainingPerformanceObligation, quarter
 #   ends from Dec 2018 (no fact for Mar and Jun 2023); $2.7B at Sep 30, 2026. It is smaller
 #   than the backlog ROAD states ($3.29B), which also counts awarded work not yet contracted.
 # - Acquisitions paid: us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired, year to date in
 #   each 10-Q (Q1 FY2025 $654.2M with Lone Star; FY2025 $1,155.2M; FY2026 $476.6M).
 # - Backlog, the organic / acquired split of revenue growth, acquired revenue and adjusted
-#   EBITDA: only in the earnings releases (8-K Ex. 99.1). Sentences read in the releases for
-#   Q1 and Q2 FY2025, Q4 FY2025 and Q1 and Q3 FY2026 (tests/test_road_text.py). Older
-#   releases (FY2019-FY2024) and the fourth-quarter adjusted EBITDA sentence are not read
-#   yet: test every pattern with `uv run terminal textscan ROAD '<pattern>'` and add wording
-#   for the misses.
+#   EBITDA: only in the earnings releases (8-K Ex. 99.1). Every archived release was read
+#   (Dec 20 review; tests/test_road_text.py). The releases of Dec 2018 to Feb 2022 apart from
+#   Aug 2020, Dec 2020, May and Aug 2021 are not archived: ROAD names them
+#   "earningsrelease-q12019.htm", "pressrelease_020422.htm", which the archive's Exhibit 99
+#   name pattern does not match (reported to the lead).
 # - Revenue by customer type (public / private) and by product line is in the 10-K revenue
 #   note; the members are not checked yet (`uv run terminal survey ROAD --match Revenue`).
 # Reference lines: the write-up's tripwires T1 (organic growth 5%) and T2 (debt 3.0x
@@ -42,43 +42,88 @@ derived: {}
 #   billion at December 31, 2023 and $1.96 billion at September 30, 2024." (Q1 FY2025);
 #   "... approximately $3.03 billion at September 30, 2025" (Q4 FY2025); "$3.09 billion at
 #   December 31, 2025 ... and $3.0 billion at September 30, 2025" (Q1 FY2026).
-#   "The mix of total revenue growth for the quarter was approximately 11.2% organic and
-#   approximately 30.4% from recent acquisitions." (Q1 FY2025; Q2 FY2025: 7% and 47%). The
-#   Q1 FY2026 release gives no split, only the year's outlook ("organic growth of
-#   approximately 7% to 8%"), which the pattern does not read.
+#   The organic / acquired split of growth: Q2 FY2022 to Q2 FY2024 and Q1 to Q3 FY2025, with
+#   Q3 FY2024 and Q2 FY2026 organic only (sentences at each pattern). From Q4 FY2025 the
+#   releases give organic growth for the fiscal year only, except Q2 FY2026's quarter.
 #   "... included $120.9 million of revenues attributable to acquisitions ... and an increase
 #   of approximately $44.2 million of revenues in the Company's existing markets" (Q1 FY2025;
-#   Q2 FY2025 $173.1M and $27.2M).
-#   Adjusted EBITDA: $68.8M (Q1 FY2025), $69.3M (Q2 FY2025), $112.2M (Q1 FY2026), $163.0M (Q3
-#   FY2026), stated in the highlights. The second pattern can take the fiscal year's figure
-#   from a fourth-quarter release, which leads with the year: check those with textscan.
+#   also Q1 FY2023, Q1 and Q2 FY2024, Q2 and Q3 FY2025; none in FY2026).
+#   Adjusted EBITDA: each quarter's sentence, at the patterns below.
 text_metrics:
   - id: backlog
     docs: exhibit99
     forms: ["8-K"]
     patterns:
       - '[Pp]roject backlog (?:was|of) (?:a record )?(?:approximately )?\$ ?(?P<backlog>\d+(?:\.\d+)?) (?P<backlog_unit>billion|million) at'
+  # Every pattern needs "for the quarter": the fourth-quarter releases give the mix for the
+  # year only ("the mix of growth for the year, which consisted of approximately 24 percent
+  # organic revenue", FY2022; "organic growth of 8.4 percent", FY2025; "7% organic revenue
+  # growth for the year", FY2026), which is not a quarter's figure. The FY2026 releases stop
+  # giving the split: Q2 states organic growth only (the fifth pattern), Q1 and Q3 nothing.
+  # The fourth pattern is Q3 FY2024's organic-only sentence.
   - id: growth_mix
     docs: exhibit99
     forms: ["8-K"]
     patterns:
-      - 'approximately (?P<organic_growth>\d+(?:\.\d+)?) ?% organic and approximately (?P<acquired_growth>\d+(?:\.\d+)?) ?% from (?:recent )?acquisitions'
+      # "The mix of total revenue growth for the quarter was approximately 11.2% organic and
+      # approximately 30.4% from recent acquisitions" (Q1 FY2025); "... 8.7 percent organic
+      # revenue and approximately 11.3 percent from recent acquisitions" (Q1 FY2023); "Our mix
+      # of growth for the quarter consisted of approximately 25 percent organic revenue and
+      # approximately 20 percent from recent acquisitions" (Q3 FY2022).
+      - 'mix of (?:total revenue )?growth for the quarter (?:was|consisted of) approximately (?P<organic_growth>\d+(?:\.\d+)?) ?(?:%|percent) organic(?: revenue)? and approximately (?P<acquired_growth>\d+(?:\.\d+)?) ?(?:%|percent) from (?:these )?(?:recent )?acquisitions'
+      # Q2 FY2023 names acquisitions first: "approximately 16.4% of revenue attributable to
+      # acquisitions completed subsequent to March 31, 2022 and approximately 17.1% of organic
+      # revenue in the Company's existing markets".
+      - 'mix of total revenue growth for the quarter was approximately (?P<acquired_growth>\d+(?:\.\d+)?) ?% of revenue attributable to acquisitions[^.]*? and approximately (?P<organic_growth>\d+(?:\.\d+)?) ?% of organic revenue'
+      # "the mix of growth for the quarter, with organic revenue growth of approximately 19
+      # percent and acquisitive growth of approximately 17 percent" (Q2 FY2022).
+      - 'mix of growth for the quarter, with organic revenue growth of approximately (?P<organic_growth>\d+(?:\.\d+)?) percent and acquisitive growth of approximately (?P<acquired_growth>\d+(?:\.\d+)?) percent'
+      # Organic only: "our 13% organic growth for the quarter" (Q3 FY2024); "in the quarter led
+      # to 35 percent growth in both revenue and Adjusted EBITDA, including 11 percent organic
+      # revenue growth" (Q2 FY2026).
+      - '(?P<organic_growth>\d+(?:\.\d+)?) ?% organic growth for the quarter'
+      - 'in the quarter led to [^.]{0,80}including (?P<organic_growth>\d+(?:\.\d+)?) ?(?:%|percent) organic revenue growth'
   - id: acquired_revenue
     docs: exhibit99
     forms: ["8-K"]
     patterns:
-      - '\$ ?(?P<acq_revenue>[\d,.]+) (?P<acq_revenue_unit>million|billion) of revenues attributable to acquisitions'
+      # Q3 FY2025 drops "of revenues": "included $235.7 million attributable to acquisitions".
+      - '\$ ?(?P<acq_revenue>[\d,.]+) (?P<acq_revenue_unit>million|billion) (?:of revenues )?attributable to acquisitions'
   - id: existing_markets
     docs: exhibit99
     forms: ["8-K"]
     patterns:
       - '(?P<dir>increase|decrease) of approximately \$ ?(?P<existing_change>[\d,.]+) (?P<existing_change_unit>million|billion) of revenues in the Company.s existing markets'
+      # Q3 FY2025: "The $261.5 million revenue increase included $235.7 million attributable to
+      # acquisitions ... and $25.8 million in the Company's existing markets."
+      - 'revenue increase included [^•]{0,200}? and \$ ?(?P<existing_change>[\d,.]+) (?P<existing_change_unit>million|billion) in the Company.s existing markets'
+  # Only sentences that name the quarter. A generic "Adjusted EBITDA was $X" read the six
+  # months (Q2 FY2018 $24.5M), the fiscal year (FY2020 $98.4M, FY2022 $111.2M, stored as Q4)
+  # and the next year's outlook (Q3 FY2021 $105.0M, against $29.0M stated for the quarter).
+  # The Q4 FY2020, FY2021, FY2025 and FY2026 releases state the year only, in the text and in
+  # the reconciliation table: those quarters stay blank. Q2 FY2018 gives the quarter only in
+  # its table ($8,016K): typed in manual_kpis.yaml, merged after this series on the chart.
   - id: adj_ebitda
     docs: exhibit99
     forms: ["8-K"]
     patterns:
-      - 'Adjusted EBITDA ?(?:\(\d\) ?)?(?:in|for) the (?:first|second|third|fourth) quarter of fiscal (?:year )?\d{4} (?:was|of|increased [\d.]+ ?% to) \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
-      - '[Aa]djusted EBITDA ?(?:\(\d\) ?)?(?:was|of) \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+      # "Adjusted EBITDA (1) in the first quarter of fiscal 2025 was $68.8 million"; "Adjusted
+      # EBITDA (1) for the second fiscal quarter of 2021, which includes the nonrecurring
+      # legal and settlement expenses described above, was $11.0 million".
+      - 'Adjusted EBITDA ?(?:\(\d\) ?)?(?:in|for) the (?:first|second|third|fourth) (?:fiscal )?quarter of (?:fiscal (?:year )?)?\d{4}(?:, which [^.]*?,)? (?:was|of|increased [\d.]+ ?% to) \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+      # "Adjusted EBITDA (1) was $73.2 million in the third quarter of fiscal 2024"
+      - 'Adjusted EBITDA ?(?:\(\d\) ?)?was \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion) in the (?:first|second|third|fourth) quarter of fiscal'
+      # "Fourth quarter Adjusted EBITDA (1) was $77.0 million" (FY2023, FY2024)
+      - '[Ff]ourth quarter Adjusted EBITDA ?(?:\(\d\) ?)?was \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+      # "In the fourth quarter, revenue grew 41 percent to a record $393.1 million, and
+      # Adjusted EBITDA was a record $39.4 million" (FY2022)
+      - 'In the fourth quarter, [^•]{0,120}?Adjusted EBITDA was (?:a record )?\$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+      # "Results for the quarter included revenues of $217.0 million, ..., and adjusted EBITDA
+      # (1) of $31.9 million" (Q3 FY2020)
+      - 'Results for the quarter included [^•]{0,160}?adjusted EBITDA ?(?:\(\d\) ?)?of \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
+      # "Highlights – 3Q FY 2018 vs. 3Q FY 2017 • Revenue was $195.1 million, up 32% • ... •
+      # Adjusted EBITDA (1) was $22.7 million, up 29%" (Q3 FY2018)
+      - 'Highlights – \dQ FY ?\d{4} vs\. \dQ FY ?\d{4} (?:• [^•]+ )*?• Adjusted EBITDA ?(?:\(\d\) ?)?was \$ ?(?P<adj_ebitda>[\d,.]+) (?P<adj_ebitda_unit>million|billion)'
 
 # ---- the Operations tab ---------------------------------------------------------------
 charts:
@@ -103,8 +148,8 @@ charts:
       - {series: text:acquired_growth, name: From acquisitions, kind: bar, color: orange}
       - {series: core:revenue, transform: yoy, name: Revenue growth (filed), kind: line, color: grey}
     explain:
-      text: "How much of the growth comes from roads ROAD already paves and how much it bought. The red line is the write-up's tripwire T1: organic growth below 5%. Filed revenue growth is blank across the Lone Star close (Oct 30, 2024), where the year before is a different business."
-      how: ["Organic and acquired shares of growth as stated in each earnings release; quarters the release does not split are blank.", "Revenue growth = filed revenue vs the same quarter a year earlier."]
+      text: "How much of the growth comes from roads ROAD already paves and how much it bought. The red line is the write-up's tripwire T1: organic growth below 5%. Filed revenue growth across the Lone Star close (Oct 30, 2024) compares with a different business a year before, so those quarters carry the * mark; the release's organic share is the comparable figure."
+      how: ["Organic and acquired shares of growth as stated in each earnings release; quarters the release does not split are blank. Q3 FY2024 and Q2 FY2026 state organic growth only and show the organic bar alone.", "From Q4 FY2025 the releases no longer split the quarter: apart from Q2 FY2026 they give organic growth for the fiscal year only (FY2025 8.4%, FY2026 7%), which is not shown.", "Revenue growth = filed revenue vs the same quarter a year earlier."]
   - id: acquired_revenue
     title: Revenue from acquisitions vs existing markets
     sub: "Revenue added by acquisitions and the change in existing markets vs a year earlier, as ROAD states them."
@@ -120,11 +165,11 @@ charts:
     sub: "Adjusted EBITDA margin (ROAD's measure) and gross margin before depreciation, as a share of revenue."
     y: {suffix: "%", decimals: 0}
     traces:
-      - {ratio: [text:adj_ebitda, core:revenue], scale: 100, name: Adjusted EBITDA margin, kind: line, color: accent}
+      - {ratio: [[text:adj_ebitda, manual:adj_ebitda], core:revenue], scale: 100, name: Adjusted EBITDA margin, kind: line, color: accent}
       - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Gross margin, kind: line, color: grey}
     explain:
       text: "Paving is seasonal: the December and March quarters earn the least. The write-up's tripwire T3 is the adjusted EBITDA margin down vs the same quarter a year earlier for reasons other than weather. FY2026 was 14.2%, down from 15.1%."
-      how: ["Adjusted EBITDA as stated in each earnings release ÷ filed revenue (ROAD adds back deal costs and stock pay to reach it).", "Gross margin = revenue less cost of revenues, which ROAD states before depreciation and amortization."]
+      how: ["Adjusted EBITDA as stated in each earnings release (Q2 FY2018 from the release's reconciliation table) ÷ filed revenue (ROAD adds back deal costs and stock pay to reach it). Fourth quarters whose release states only the fiscal year (FY2020, FY2021, FY2025, FY2026) are blank.", "Gross margin = revenue less cost of revenues, which ROAD states before depreciation and amortization."]
   - id: acquisitions_cash
     title: Acquisitions vs cash flow
     sub: "Cash paid for acquisitions (bars); operating cash flow and free cash flow (lines)."
@@ -158,6 +203,7 @@ charts:
       how: ["Stock-based compensation and free cash flow (operating cash flow − capital expenditures) from the cash flow statement."]
   - id: eps
     title: Reported vs owner EPS
+    focus: Owner EPS   # the write-up's measure; GAAP EPS carries the Lone Star financing fees
     sub: "Diluted EPS as reported and owner EPS without the Lone Star financing fees."
     y: {prefix: "$", decimals: 2}
     traces:

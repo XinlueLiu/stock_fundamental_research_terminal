@@ -1,3 +1,13 @@
 # Values not in XBRL, each with source and date (fields as in
-# companies/NFLX/manual_kpis.yaml). None yet.
-[]
+# companies/NFLX/manual_kpis.yaml).
+#
+# Adjusted EBITDA for a quarter the release states only in its reconciliation table, not in a
+# sentence (kpis.yaml `text_metrics` adj_ebitda reads sentences). The Margins chart merges it
+# after text:adj_ebitda. Q2 FY2018 (Jan-Mar 2018): the highlights give only the six months
+# ($24.5M); the table "Reconciliation of Net Income to Adjusted EBITDA ... (unaudited, in
+# thousands)", column "For the Three Months Ended March 31, 2018": net income 11,248 +
+# interest 253 + taxes 4,770 + DD&A 5,633 + equity-based compensation 604 - settlement income
+# 14,803 + management fees 311 = 8,016; revenues 118,899 (the filed revenue), margin 6.7%.
+# The fourth-quarter releases of FY2020, FY2021, FY2025 and FY2026 reconcile the fiscal year
+# only, so those quarters have no stated figure and stay blank.
+- {metric: adj_ebitda, period: 2018Q2, value: 8016000, unit: USD, status: filed, source_class: M, source: "ROAD Q2 FY2018 earnings release, 8-K 0001193125-18-182534 Ex. 99.1 (d566004dex991.htm), Adjusted EBITDA reconciliation, three months ended Mar 31, 2018: $8,016K", source_date: 2018-06-04}
