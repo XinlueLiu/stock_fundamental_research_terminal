@@ -5,16 +5,17 @@
 #   deposits less borrowings and notes payable, Tencent's definition), RMB millions.
 # - nonifrs_ni_attributable, sbc_attributable: the non-IFRS reconciliation, attributable row
 #   (sbc_attributable includes associates' stock pay; Lue's owner EPS deducts it).
-# - tencent_fcf: the free cash flow Tencent states in the text, RMB billions (not every
-#   quarter's release states it). Tencent's own definition (operating cash flow less
-#   capex, media content and lease payments); its quarterly releases print no operating
-#   cash flow, so the terminal computes no FCF to compare with. Not company_reported_fcf,
-#   whose check compares the terminal's own FCF to the dollar (decision 162).
+# - tencent_fcf: the free cash flow Tencent states in the Financial Review, RMB billions.
+#   It subtracts cash payments for capex, media content and leases from operating cash
+#   flow. Not company_reported_fcf: core FCF subtracts the reported capex measure instead
+#   (decision 162); see the Financials definition.
 # - *_yoy: growth year on year as the text states it, %; *_revenue: the text's RMB billions.
 # - rev_*: the four revenue lines of the income statement, RMB millions.
 # - weixin_mau: combined MAU of Weixin and WeChat, millions.
 # Currency figures here are not translated to US$ (they feed charts of shares and growth and
 # the net-cash tripwire, whose threshold is 0).
+- {metric: tencent_fcf, period: 2024Q4, value: 4.5, unit: CNY_billions, status: filed, source_class: M, source: 'Tencent 2024 annual HKEX results (https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0319/2025031900336.pdf), Financial Review: fourth-quarter free cash flow', source_date: '2025-03-19'}
+- {metric: tencent_fcf, period: 2025Q4, value: 34.0, unit: CNY_billions, status: filed, source_class: M, source: 'Tencent 2025 annual HKEX results (https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf), Financial Review: fourth-quarter free cash flow', source_date: '2026-03-18'}
 - {metric: net_cash, period: 2024Q1, value: 92534, unit: CNY_millions, status: filed, source_class: M, source: 'Tencent 2024Q1 results release (https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html), Other financial information: net cash', source_date: '2024-05-14'}
 - {metric: nonifrs_ni_attributable, period: 2024Q1, value: 50265, unit: CNY_millions, status: filed, source_class: M, source: 'Tencent 2024Q1 results release (https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html), non-IFRS profit attributable to equity holders', source_date: '2024-05-14'}
 - {metric: sbc_attributable, period: 2024Q1, value: 6035, unit: CNY_millions, status: filed, source_class: M, source: 'Tencent 2024Q1 results release (https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html), non-IFRS reconciliation, share-based compensation, attributable row (incl. associates'' stock pay)', source_date: '2024-05-14'}

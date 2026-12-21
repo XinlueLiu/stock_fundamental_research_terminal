@@ -40,6 +40,21 @@ concept_sums:
     concepts: ["LongtermBorrowings", "NoncurrentPortionOfNoncurrentBondsIssued"]
     reason: "non-current borrowings + non-current notes payable, two lines of the statement of financial position (e.g. Sep 30, 2026: RMB291,379M and RMB159,328M; Tencent 3Q2026 results release)"
 
+# Quarterly cash flow is printed in RMB0.1B, except 2023Q3 printed as RMB65B.
+# The 2023 bound is RMB0.65B (one half-billion and three half-tenths); later
+# years are RMB0.20B (four half-tenths). Translate conservatively at RMB6.5/US$.
+# The checker adds the bounds of the inputs for FCF and FCF less stock pay.
+rounding_tolerances:
+  operating_cash_flow:
+    unit_usd_from: {2023Q1: 40000000, 2024Q1: 12400000}
+    reason: "quarterly Financial Review in RMB0.1B (2023Q3 in RMB1B); annual cash flow in RMB millions"
+  capex:
+    unit_usd: 155000
+    reason: "Other financial information in whole RMB millions"
+  sbc:
+    unit_usd: 155000
+    reason: "non-IFRS reconciliation in whole RMB millions"
+
 # No share count is typed (the releases print none); market cap uses the quarter's diluted
 # shares, derived as profit attributable / diluted EPS (filed_quarters.yaml header).
 market_cap_shares:

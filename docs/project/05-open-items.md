@@ -13,8 +13,8 @@ the first runs of INTC, GFL, CEG and AXON. TSM's market cap, EV and multiples fi
 CNSWF's flags are 9 restatements (later reports revise earlier typed figures; the latest
 is used) and 15 Qualtrim cross-check lines (no history before 2024, FCF definition), no
 action. The per-company bullets below still carry their old rerun wording; prune them as
-each company is reviewed. Still blank by design or waiting on input: TSM and CNSWF stock
-pay (not typed), TCEHY operating cash flow (so FCF), CNSWF scenarios.
+each company is reviewed. Still blank by design or waiting on input: CNSWF stock pay
+(not typed) and scenarios.
 
 ## A. Waiting on Lue (inputs; never back-solved, reported as flags until they arrive)
 
@@ -138,6 +138,13 @@ Lue reopens them:
   built Dec 12 on Lue's OK (five, kpis.yaml; decision 163): check them on the Mac; (9) Qualtrim read Dec 13 in RMB: no reading file, as for TSM (DATA_NOTES); (10) T1, T2, T6, T7 are comments only (no series for them yet); (11) Mac run Dec 12: 9 FCF
   fails fixed by decision 162 (rerun); two `quarter_sum` flags for 2023 stay: 2023 quarterly
   capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
+  - Reviewed Dec 20: operating cash flow and parent cash dividends now fill all 15 quarters,
+    and annual buyback payments fill FY2023-25. Quarterly and TTM buybacks stay blank because
+    Tencent prints only annual and interim totals, and the Q3 2026 HK$7.032B trade
+    consideration is not cash paid. The terminal FCF (operating cash flow less reported
+    capex) differs from Tencent's own figure, which also deducts media content and lease
+    payments; both are named. (3) stays open: the Q3 2026 filing prints 9,125M weighted
+    diluted shares against the derived 9,156.8M, and switching needs the filed numerator.
 
 - **TSM, on Lue's Mac (Dec 12)**: (0) Dec 14, decision 218: market cap from the diluted count
   (the typed 2026Q3 had no cover shares); rerun `run / check TSM` and the gap report, expecting

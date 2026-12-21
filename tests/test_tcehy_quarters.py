@@ -31,6 +31,7 @@ SUMMED = [
     "ni_parent",
     "sbc",
     "capex",
+    "dividends_paid",
     "depreciation_amortization",
 ]
 
@@ -68,6 +69,21 @@ def test_each_quarter_ties_as_printed():
             assert b["current_assets"] < b["total_assets"]
 
 
+@pytest.mark.parametrize(
+    "year,half,tolerance",
+    [(2023, 102_983, 650), (2024, 126_458, 200), (2025, 151_265, 200), (2026, 154_061, 200)],
+)
+def test_rounded_operating_cash_flow_ties_to_cash_flow_statements(year, half, tolerance):
+    quarters = [
+        REPORTS[f"{year}Q{q}"]["three_months"]["cfo"]
+        for q in range(1, 4 if year == 2026 else 5)
+    ]
+    assert sum(quarters[:2]) == pytest.approx(half, abs=100)
+    if year != 2026:
+        annual = REPORTS[f"{year}FY"]["year_to_date"]["cfo"]
+        assert sum(quarters) == pytest.approx(annual, abs=tolerance)
+
+
 def test_adjustments_rebuild_owner_profit():
     """IFRS profit less the entry = non-IFRS profit less attributable stock pay."""
     adj = {a["period"]: a for a in yaml.safe_load((DIR / "adjustments.yaml").read_text())}
@@ -95,12 +111,24 @@ def test_builds_through_the_no_sec_path(tmp_path):
     assert v[("reported", "2025FY", "revenue")].value == 751_766 * 1e6
     assert v[("reported", "2026Q3", "long_term_debt")].value == (291_379 + 159_328) * 1e6
     assert v[("reported", "2026Q3", "short_term_debt")].value == 88_722 * 1e6
+    # HKEX: Q3 2026 operating cash RMB2.6B; reported capex RMB81.433B (not cash payments).
+    assert v[("reported", "2026Q3", "fcf")].value == -78_833 * 1e6
+    assert v[("reported", "2023FY", "fcf_ex_sbc")].value == 175_287 * 1e6
+    # HKEX: the FY2025 cash flow statement reports payments in RMB, not HKD consideration.
+    assert v[("reported", "2025FY", "buybacks")].value == 73_312 * 1e6
+    assert v[("reported", "2025Q4", "buybacks")].value is None
+    assert v[("reported", "2026Q2", "dividends")].value == 41_595 * 1e6
+    assert v[("reported", "2026Q3", "dividends")].value == 0
     rows, d = [], date(2022, 12, 1)
     while d <= date(2026, 12, 31):
         rows.append((d, 7.0))
         d += timedelta(days=1)
     write(conn, "TCEHY", translate(res, Rates.of("DEXCHUS", rows), "CNY", 1))
-    qs = [r for r in rules.quarter_sum(conn, "TCEHY") if r.status == "fail"]
+    qs = [
+        r
+        for r in rules.quarter_sum(conn, "TCEHY", company.config.rounding_tolerances)
+        if r.status == "fail"
+    ]
     assert not qs, [(r.metric, r.period, r.detail) for r in qs]
     eps = [r for r in rules.eps_rebuild(conn, "TCEHY") if r.status == "fail"]
     assert not eps, [(r.period, r.detail) for r in eps]
@@ -117,14 +145,14 @@ def test_scenarios_are_the_docs_cases_converted():
 
 
 def test_tencent_fcf_is_not_the_same_definition_check():
-    """Decision 162: Tencent's own FCF is stored as tencent_fcf, not company_reported_fcf
-    (whose check needs the terminal's own FCF; Tencent's releases print no operating cash
-    flow)."""
+    """Decision 162: Tencent's FCF subtracts different cash payments than core FCF."""
     rows = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())
     rows = rows["inputs"] if isinstance(rows, dict) else rows
     metrics = [r["metric"] for r in rows]
     assert "company_reported_fcf" not in metrics
-    assert metrics.count("tencent_fcf") == 9
+    fcf = {r["period"]: r["value"] for r in rows if r["metric"] == "tencent_fcf"}
+    assert len(fcf) == 11
+    assert (fcf["2024Q4"], fcf["2025Q4"], fcf["2026Q3"]) == (4.5, 34.0, -69.1)
 
 
 def test_nested_trace_in_a_ratio(tmp_path):

@@ -53,6 +53,7 @@ charts:
 
   - id: net_cash_capex
     title: Net cash and capex
+    focus: Net cash
     sub: "Net cash and Tencent's free cash flow, RMB billions (bars, line); capex as % of revenue (line, right)."
     y: {div: 1000, prefix: "RMB ", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
@@ -63,10 +64,11 @@ charts:
       - {ratio: [core:capex, core:revenue], scale: 100, name: Capex % of revenue, kind: line, color: orange, axis: y2}
     explain:
       text: "What the AI build-out costs. Capex ran between 5% and 26% of revenue from 2024 to Q2 2026 and reached 39% in Q3 2026 (RMB81.4B); free cash flow turned negative in Q2 and Q3 2026, and net cash fell below zero at Sep 30, 2026, which is tripwire T4 (the red line)."
-      how: ["Net cash and free cash flow: the figures Tencent states in each quarterly results release (net cash in the financial-information table; free cash flow in the text, not stated for fourth quarters). Tencent's free cash flow also subtracts payments for media content and leases (decision 162).", "Capex % of revenue: the release's capital expenditure over revenue, both typed in filed_quarters.yaml, so the exchange rate cancels. It starts in 2024: the 2023 quarters' capex is not in the releases typed."]
+      how: ["Net cash and free cash flow: the figures Tencent states in each results release, including the fourth quarters in the annual announcements. Tencent subtracts cash payments for capex, media content and leases (decision 162).", "Capex % of revenue uses the capital expenditures measure in Other financial information, not the separate cash payments for capex. Revenue and capex are both in RMB before translation, so the exchange rate cancels."]
 
   - id: owner_vs_nonifrs_eps
     title: Owner EPS and non-IFRS EPS
+    focus: Owner EPS
     sub: "Earnings per share, RMB (lines): Tencent's non-IFRS, and owner EPS with stock pay deducted."
     y: {prefix: "RMB ", decimals: 2}
     traces:
@@ -74,6 +76,18 @@ charts:
       - {ratio: [{diff: [manual:nonifrs_ni_attributable, manual:sbc_attributable]}, core:diluted_shares], scale: 1000000, name: Owner EPS, kind: line, color: accent}
     explain:
       text: "How much of Tencent's headline profit is paid in stock. Owner EPS deducts stock pay, which Tencent adds back; the gap is between RMB0.6 and RMB0.9 a share in most quarters (RMB1.16 in Q1 2025)."
-      how: ["Non-IFRS profit attributable to equity holders and the share-based compensation in its reconciliation (attributable row), from each quarterly results release, RMB millions.", "Divided by diluted shares, which are derived as profit attributable / diluted EPS (Tencent prints no diluted count in its releases), so both lines run slightly low."]
+      how: ["Non-IFRS profit attributable to equity holders and the share-based compensation in its reconciliation (attributable row), from each quarterly results release, RMB millions.", "Uses the terminal's diluted share estimate (IFRS profit attributable / diluted EPS), not the weighted diluted share count in the full HKEX report. Tencent adjusts the diluted EPS numerator, so both lines run slightly low."]
 
-glossary: {}
+glossary:
+  fcf:
+    term: Free cash flow
+    text: "The Financials measure is operating cash flow less reported capital expenditures, not Tencent's own free cash flow."
+    how: "Uses quarterly operating cash flow rounded in Tencent's Financial Review and capital expenditures from Other financial information. Tencent's separate measure, shown in Operations, instead uses cash payments for capex and also deducts payments for media content and leases."
+  buybacks:
+    term: Buybacks
+    text: "Cash payments for repurchase of Tencent shares, from the annual cash flow statements."
+    how: "Annual view only. Quarterly exchange disclosures report HKD trade consideration before expenses, not the exact RMB cash payments."
+  dividends:
+    term: Dividends
+    text: "Cash dividends paid to Tencent shareholders, excluding payments to non-controlling interests and distributions in specie."
+    how: "The ordinary final dividend is paid in Q2, after approval at the annual general meeting. It is recorded when paid, not in the fiscal year for which it was declared."

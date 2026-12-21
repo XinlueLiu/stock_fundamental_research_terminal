@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, TCEHY (`v0.9`)
+
+- Financials now shows operating cash flow and parent cash dividends for all 15 quarters,
+  plus annual buyback payments for FY2023-25. Quarterly and TTM buybacks stay blank:
+  Tencent prints annual and interim totals only.
+- Filled both missing Q4 company-defined FCF points (2024Q4 RMB4.5B, 2025Q4 RMB34.0B),
+  FY2023 capex and stock pay, so the Operations FCF chart runs 11 quarters. Latest TTM
+  FCF is US$4.939B; the definition separates it from Tencent's own figure, which also
+  deducts media content and lease payments.
+- Spot-checked against the Q3 2026 HKEX results (capex RMB81,433M, outflow RMB69.1B) and
+  the FY2025 annual report (buybacks RMB73.312B = US$10.200B). Check 122 pass / 0 fail.
+
 ## 2026-12-20: Company review, SNPS (`v0.9`)
 
 - Recovered FY2023 Q2–Q4 continuing-operations segment figures from legacy XBRL
