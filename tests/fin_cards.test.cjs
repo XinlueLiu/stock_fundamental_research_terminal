@@ -2,7 +2,7 @@
 // metric: a card whose periods are all blank reads "Not reported" (BAM files no operating
 // income), a card of filed zeros reads "None" (Amazon's dividends), and the costs stack leaves
 // untagged lines out of the legend, drops the Total marker when there is no total, and says so
-// under the plot.
+// under the plot. Break labels point toward the middle of the chart.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -79,4 +79,16 @@ test("toggle and multi-line cards with no numbers in the view read Not reported"
   run("DATA = d; D = { bases: {}, series: {} }", { d: { revenue: rows([null, null]), net_income: rows([null, null]) } });
   assert.equal(draw(run('multiCard("Margins (%)", { net_income: "Net" }, "line", "revenue", "margins")')).el.text, "Not reported");
   assert.equal(draw(run('toggleCard("@fcf")')).el.text, "Not reported");
+});
+
+test("break labels point toward the middle, so the axis is not widened past the data", () => {
+  const acq = { restatements: [{ id: "continuing_ops", label: "x" }], acquisitions: [{ id: "acq", label: "Acme acquired" }] };
+  run("D = { bases: b, series: {} }", { b: acq });
+  const pts = (k, n) => Array.from({ length: n }, (_, i) => ({ p: `P${i}`, v: 1, k: k(i) }));
+  const late = run("basisMarkers(r)", { r: pts((i) => `as_first_filed|acq:${i >= 7 ? "full" : "none"}`, 8) });
+  assert.equal(late.annotations[0].xanchor, "right"); // last quarter: label runs left
+  const early = run("basisMarkers(r)", { r: pts((i) => `as_first_filed|acq:${i >= 1 ? "full" : "none"}`, 8) });
+  assert.equal(early.annotations[0].xanchor, "left");
+  const restated = run("basisMarkers(r)", { r: pts((i) => `${i >= 1 ? "continuing_ops" : "as_first_filed"}|acq:none`, 8) });
+  assert.equal(restated.annotations[0].xanchor, "left"); // second quarter: runs right, not off the left edge
 });

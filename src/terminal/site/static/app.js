@@ -788,13 +788,17 @@ function basisMarkers(rows) {
     out.shapes.push(m.shape);
     out.annotations.push(m.annotation);
   };
+  // Restatement labels sit left of their line, acquisition labels right, unless that runs
+  // toward the near edge: Plotly widens a category axis to fit the text (GFL's SECURE label
+  // at the last quarter pushed every bar into the left half of the chart).
+  const half = (rows.length - 1) / 2;
   for (const r of B.restatements || []) {
     const i = rows.findIndex((x, k) => k > 0 && keyBasis(x.k) === r.id && keyBasis(rows[k - 1].k) !== r.id);
-    if (i > 0) add(rows[i].p, `restated: ${r.id.replace(/_/g, " ")}`, "left");
+    if (i > 0) add(rows[i].p, `restated: ${r.id.replace(/_/g, " ")}`, i < half ? "right" : "left");
   }
   for (const a of B.acquisitions || []) {
     const i = rows.findIndex((x, k) => k > 0 && keyAcq(x.k, a.id) !== "none" && keyAcq(rows[k - 1].k, a.id) === "none");
-    if (i > 0) add(rows[i].p, a.label, "right");
+    if (i > 0) add(rows[i].p, a.label, i > half ? "left" : "right");
   }
   return out;
 }
@@ -1846,9 +1850,11 @@ const opRefs = (c) => (c.refs || []).map((r) => ({ type: "line", xref: "paper", 
 // Percent and multiple axes tick at the axis's own decimals (a single point otherwise gets
 // ticks like 45.681%); dollar axes keep Plotly's ticks ($10B, not $10.0B). `range` (in the
 // axis's units) fixes the axis, e.g. 0-100 for a share.
+// No SI shortening: the unit is in the suffix, so 11,400 on a C$ M axis must not read "C$11.4kM"
+// (GFL's net debt); automargin keeps long prefixed labels from being cut at the edge.
 const opAxis = (ax = {}) => {
   const f = opFmt(ax);
-  return { tickprefix: f.pre, ticksuffix: f.suf, gridcolor: css("line"),
+  return { tickprefix: f.pre, ticksuffix: f.suf, gridcolor: css("line"), exponentformat: "none", separatethousands: true, automargin: true,
     ...(["%", "x"].includes(f.suf) && { tickformat: `,.${f.d}f` }),
     ...(Array.isArray(ax.range) && { range: ax.range.map((v) => v / f.div) }) };
 };

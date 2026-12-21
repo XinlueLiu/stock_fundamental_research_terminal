@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, GFL (`v0.9`)
+
+- Site, all companies: a break label near the right edge (GFL's "SECURE Waste
+  Infrastructure acquired" at the last quarter, BAM's Oaktree) made Plotly widen the category
+  axis to fit the text, so every Financials bar sat in the left half of its chart. Labels in
+  the outer half of a chart now point toward the middle (`basisMarkers`); the GFL ranges are
+  back to the data (-0.5 to 7.5). Test in `tests/fin_cards.test.cjs`.
+- Site, all companies: Operations axes no longer shorten with SI letters (GFL net debt,
+  C$11,400M on a "C$ M" axis, read "C$10.13l" and "C$4.97k"), and long prefixed tick labels
+  get the margin they need instead of being cut at the left edge. A band label wider than its
+  cell wraps instead of running into the next one.
+- GFL, Operations: "Adjusted EBITDA margin by segment" focuses the company margin after
+  corporate costs (2026Q3 31.5%, -0.1 pts*) instead of Canada.
+
 ## 2026-12-20: Company review, CEG and CNSWF (`v0.9`)
 
 - CEG: no change. The filing-based charts end at 2026Q2: SEC companyfacts (fetched Dec 21)
