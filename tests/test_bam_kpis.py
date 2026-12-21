@@ -93,6 +93,26 @@ def test_charts_reach_the_last_released_quarter(tmp_path):
     assert bars["points"][-1]["end"] == "2026-09-30"
 
 
+def test_growth_line_continues_across_a_break_tagged(tmp_path):
+    # Decision 243: a basis change at 2026Q3 no longer blanks the growth line; the point is
+    # drawn as reported and tagged `across` for the hover. Q3 2026 $864M vs Q3 2025 $754M.
+    conn = store.connect(tmp_path / "t.db")
+    load_manual_inputs(conn, load_company(DIR))
+    ends = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
+    for p in QUARTERS:
+        y, q = p[:4], int(p[-1])
+        conn.execute(
+            """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", basis)
+               VALUES ('BAM', ?, 'Q', ?, ?, ?)""",
+            (p, f"{y}-{3 * q - 2:02d}-01", f"{y}-{ends[q]}", "new" if p == "2026Q3" else "filed"),
+        )
+    charts = {c["id"]: c for c in operations.charts(conn, "BAM", load_config(DIR))}
+    growth_pts = {p["p"]: p for p in charts["fre"]["traces"][1]["points"]}
+    assert growth_pts["2026Q3"]["src"] == "across"
+    assert growth_pts["2026Q3"]["v"] == pytest.approx((864 / 754 - 1) * 100)
+    assert growth_pts["2026Q2"]["src"] != "across"
+
+
 def test_company_files_load_and_ocf_tolerance_is_scoped():
     co = load_company(DIR)
     assert (co.config.ticker, co.config.taxonomy) == ("BAM", "us-gaap")

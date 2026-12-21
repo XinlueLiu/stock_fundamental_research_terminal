@@ -100,8 +100,14 @@ def _series(store, held, metric, view, clean, conv):
                 "k": _keystr(p.key),
             }
         )
-    for r, g in zip(rows, growth.yoy(vals, view, keys, store.per_year), strict=True):
+    # The site shows YoY across a restatement or acquisition too, flagged `yx` so the chart
+    # marks it as reported, not like-for-like (decision 243). Gates and scores keep using
+    # growth.yoy with keys, which leaves such pairs out.
+    same = growth.yoy(vals, view, keys, store.per_year)
+    for r, g, kept in zip(rows, growth.yoy(vals, view, None, store.per_year), same, strict=True):
         r["yoy"] = _r(g)
+        if g is not None and kept is None:
+            r["yx"] = True
     return rows
 
 

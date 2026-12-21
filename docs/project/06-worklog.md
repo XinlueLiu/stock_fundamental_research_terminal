@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Operations review sheet; growth across breaks shown, marked (`v0.9`, decision 243)
+
+- Review sheet (ignored `data/review/`): a screenshot of every company's Operations tab and
+  `README.md` with flags per chart (no growth number and why, near-duplicate series, 3+ chip
+  rows, 7+ chips); script `data/googl-pilot/review-sheet.mjs`. First pass: 49 flags, 28 of
+  them charts left with only a latest value by a basis break (BAM, MLM, CEG, GFL, SPGI, ROAD).
+- Lue: show the growth anyway, marked as not organic, on Operations and Financials. Done in
+  `app.js` (`crossedBreaks` names the breaks from `D.bases`; `cagrSpans`, the change row, the
+  YoY line with open markers, hover "*"), `site/export.py` (YoY across a break exported with
+  `yx`), `metrics/operations.py` (growth lines continue, tagged `across`). Gates and medians
+  unchanged (decision 99). Charts without a number: 28 -> 0 from breaks; 5 remain (3 short
+  histories, 2 negative latest values).
+- Checked: BAM fee-related earnings 2026Q3 $864M vs 2025Q3 $754M = +14.6%* (manual inputs,
+  BAM press releases); MLM revenue footnote names the Quikrete exchange, Lhoist and the
+  restatement; no console errors on all 29 companies. 714 pytest (2 new), 53 Node tests (one
+  rewritten for the new rule), Ruff clean.
+- Left: Lue's company-by-company review from `data/review/README.md`.
+
 ## 2026-12-20: Mac rerun of all 29 companies (`v0.9`)
 
 - Asked: rerun every company (the open "rerun on the Mac" items in 05).

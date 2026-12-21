@@ -188,7 +188,10 @@ function adjRows(metric, view) {
     return { ...r, v, f: `${r.f || "as filed"} − excluded: ${used.join(", ")}` };
   });
   const lag = view === "annual" ? 1 : 4; // YoY as in metrics/growth.py
-  if (any) out.forEach((r, i) => { r.yoy = i >= lag && sameKey(r.k, out[i - lag].k) ? growth(out[i - lag].v, r.v) : null; });
+  if (any) out.forEach((r, i) => {
+    r.yoy = i >= lag ? growth(out[i - lag].v, r.v) : null;
+    r.yx = isNum(r.yoy) && !sameKey(r.k, out[i - lag].k); // across a break: shown, marked (decision 243)
+  });
   return out;
 }
 const div = (a, b) => (isNum(a) && isNum(b) && b !== 0 ? a / b : null);
@@ -466,9 +469,12 @@ function barWithGrowth(el, rows, metric, color, name) {
     { type: "bar", x, y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
       marker: { color: css(color) }, hovertemplate: `%{y:,.3f} ${unit}<extra>${name || metric}</extra>` },
     // The line runs to the edge for an off-scale point; the hover always shows the real value.
+    // An open marker is a YoY across a restatement or acquisition: reported, not like-for-like (decision 243).
     { type: "scatter", mode: "lines+markers", x, y: yoy.map(onAxis), customdata: yoy, name: "YoY %", yaxis: "y2",
-      line: { color: css("orange"), width: 2 }, marker: { size: 4 },
-      text: yoy.map((v) => (isNum(v) && onAxis(v) !== v ? " (off scale)" : "")), hovertemplate: "YoY %{customdata:+,.1f}%%{text}<extra></extra>" },
+      line: { color: css("orange"), width: 2 },
+      marker: { size: rows.map((r) => (r.yx ? 7 : 4)), symbol: rows.map((r) => (r.yx ? "circle-open" : "circle")), line: { width: 1.5, color: css("orange") } },
+      text: yoy.map((v, i) => (isNum(v) && onAxis(v) !== v ? " (off scale)" : "") + (rows[i].yx ? " · across a break, not like-for-like" : "")),
+      hovertemplate: "YoY %{customdata:+,.1f}%%{text}<extra></extra>" },
   ];
   if (cap) {
     const off = yoy.map((v, i) => (isNum(v) && onAxis(v) !== v ? i : -1)).filter((i) => i >= 0);
@@ -487,12 +493,11 @@ function barWithGrowth(el, rows, metric, color, name) {
   addCagrRow(el, metricCagrSpans(metric));
   // Gaps in the line are periods with no year-earlier value above zero: growth from a loss
   // (or from nothing) has no meaning, so none is drawn. Across a restatement or acquisition
-  // a rate is not computed either (decision 99).
-  if (rows.some((r) => isNum(r.v) && !isNum(r.yoy))) {
-    const lag = state.v === "annual" ? 1 : 4;
-    const crossed = rows.some((r, i) => i >= lag && !sameKey(r.k, rows[i - lag].k));
-    const text = "YoY is blank where there is no year-earlier value above zero."
-      + (crossed ? " Not computed across a restatement or acquisition (marked)." : "");
+  // the rate is drawn as reported with an open marker (decision 243).
+  const gaps = rows.some((r) => isNum(r.v) && !isNum(r.yoy)), crossed = rows.some((r) => r.yx);
+  if (gaps || crossed) {
+    const text = [gaps ? "YoY is blank where there is no year-earlier value above zero." : "",
+      crossed ? "Open markers: YoY across a restatement or acquisition, as reported, not like-for-like." : ""].filter(Boolean).join(" ");
     const wrap = el.closest(".plotwrap"), band = wrap?.nextElementSibling;
     (band?.classList.contains("cagr") ? band : wrap)?.after(h("p", { class: "note yoynote" }, text));
   }
@@ -502,28 +507,46 @@ function barWithGrowth(el, rows, metric, color, name) {
 const CAGR_YEARS = [1, 2, 3, 5, 10];
 // One band cell per span the data reaches: [{ y, start, end, span }], span naming both ends.
 const cagrTitle = (v, span) => (isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})`);
-const cagrCell = ({ y, start, end, span }) => {
-  const v = cagr(start, end, y);
+// A figure across a restatement or acquisition is shown as reported and marked * (decision
+// 243): the breaks it crosses, named from D.bases by comparing the comparability keys.
+function crossedBreaks(keys, last) {
+  const parse = (k) => {
+    const [b, f = ""] = String(k ?? "").split("|");
+    return { b, f: Object.fromEntries(f.split(",").filter(Boolean).map((x) => x.split(":"))) };
+  };
+  if (keys.every((k) => sameKey(k, last))) return [];
+  const L = parse(last), B = D?.bases || {}, out = new Set();
+  for (const k of keys) {
+    if (sameKey(k, last)) continue;
+    const K = parse(k);
+    if (K.b !== L.b) for (const r of B.restatements || []) out.add(`restated to ${r.label} from ${r.quarterly_from}`);
+    for (const a of B.acquisitions || []) if ((K.f[a.id] ?? "none") !== (L.f[a.id] ?? "none")) out.add(`${a.label}, ${a.closed}`);
+  }
+  return [...out];
+}
+const crossNote = (spans) => {
+  const all = [...new Set(spans.flatMap((s) => s.crossed || []))];
+  return all.length ? h("div", { class: "cnote" }, `* Across ${all.join("; ")}: reported, not like-for-like.`) : null;
+};
+const cagrCell = ({ y, start, end, span, crossed = [] }) => {
+  const v = cagr(start, end, y), star = crossed.length ? "*" : "";
   // The tooltip names the two ends and the unrounded rate: two neighbouring years can
   // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
-  return h("div", { class: "citem", title: cagrTitle(v, span) },
-    h("span", { class: "clab" }, `${y}Y CAGR`), h("b", { class: cls(v) }, fmtPct(v)));
+  return h("div", { class: "citem", title: cagrTitle(v, span) + (star ? ` (across ${crossed.join("; ")})` : "") },
+    h("span", { class: "clab" }, `${y}Y CAGR${star}`), h("b", { class: cls(v) }, fmtPct(v)));
 };
 function cagrBand(spans) {
   const items = spans.map(cagrCell);
-  return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items) : null;
+  return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items, crossNote(spans)) : null;
 }
 // Spans for the newest point: same period N years back, full history. `suffix` overrides the
-// period suffix (the annual view uses FY). Spans crossing a basis or acquisition break are not computed.
+// period suffix (the annual view uses FY). A span across a break carries the breaks it crosses.
 function cagrSpans(rows, last, suffix = null) {
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v]));
   const label = (y) => `${+last.p.slice(0, 4) - y}${suffix ?? last.p.slice(4)}`; // Q3 or H1
-  const sameSpan = (p) => {
-    const i = rows.findIndex((r) => r.p === p);
-    return i >= 0 && rows.slice(i).every((r) => sameKey(r.k, last.k));
-  };
-  return CAGR_YEARS.filter((y) => isNum(byP[label(y)]) && sameSpan(label(y)))
-    .map((y) => ({ y, start: byP[label(y)], end: last.v, span: `${label(y)} → ${last.p}` }));
+  const crossed = (p) => crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k);
+  return CAGR_YEARS.filter((y) => isNum(byP[label(y)]))
+    .map((y) => ({ y, start: byP[label(y)], end: last.v, span: `${label(y)} → ${last.p}`, crossed: crossed(label(y)) }));
 }
 function metricCagrSpans(metric) {
   const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
@@ -607,10 +630,6 @@ const opAxisVal = (v, ax = {}, signed = false) => {
   const f = opFmt(ax), x = v / f.div, sign = signed && x > 0 ? "+" : x < 0 ? "-" : "";
   return `${sign}${f.pre}${Math.abs(x).toFixed(f.d)}${f.suf}`;
 };
-const opSameSpan = (rows, last, p) => {
-  const i = rows.findIndex((r) => r.p === p);
-  return i >= 0 && rows.slice(i).every((r) => sameKey(r.k, last.k)); // same rule as cagrSpans
-};
 function opChangeFmts(chip) {
   const f = opFmt(chip.axis), d = Math.max(1, f.d); // changes keep one decimal even on a whole-number axis
   const latest = (v) => opAxisVal(v, chip.axis);
@@ -622,14 +641,16 @@ function opChangeBand(chip, rows, last) {
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), [fmt, fmtChg] = opChangeFmts(chip);
   const items = [h("div", { class: "citem", title: `${last.p}: ${fmt(last.v)}` },
     h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, fmt(last.v)))];
+  const spans = [];
   for (const y of [1, 3, 5]) {
     const p = `${+last.p.slice(0, 4) - y}${last.p.slice(4)}`;
-    if (!isNum(byP[p]) || !opSameSpan(rows, last, p)) continue; // missing start, or a break between the ends
-    const d = last.v - byP[p];
-    items.push(h("div", { class: "citem", title: `${p} ${fmt(byP[p])} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}` },
-      h("span", { class: "clab" }, `vs ${y}Y`), h("b", { class: cls(d) }, fmtChg(d))));
+    if (!isNum(byP[p])) continue; // no start period
+    const d = last.v - byP[p], crossed = crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k);
+    spans.push({ crossed });
+    items.push(h("div", { class: "citem", title: `${p} ${fmt(byP[p])} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}${crossed.length ? ` (across ${crossed.join("; ")})` : ""}` },
+      h("span", { class: "clab" }, `vs ${y}Y${crossed.length ? "*" : ""}`), h("b", { class: cls(d) }, fmtChg(d))));
   }
-  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items);
+  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items, crossNote(spans));
 }
 function opBand(c, chip) {
   if (!chip) return null;
@@ -644,7 +665,7 @@ function opBand(c, chip) {
     return h("div", { class: "cagr", role: "group", "aria-label": "Latest value" }, latest);
   if (spans.some(({ y, start, end }) => isNum(cagr(start, end, y)))) return cagrBand(spans);
   // No span has a number (e.g. a negative latest): the latest level first, then the "—" spans.
-  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)]);
+  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)], crossNote(spans));
 }
 // Operations hover (decision 242): one card per hovered period instead of Plotly's label per
 // trace, which scatter and overlap on stacked charts. Rows come from the export, so a period
@@ -674,8 +695,10 @@ function opHoverModel(c, chips, p, focus) {
 function opHoverCard(m) {
   const line = (r) => h("div", { class: `r${r.total ? " tot" : ""}${r.on ? " on" : ""}` },
     h("i", { class: r.swatch, style: `background:${r.total ? css("ink") : css(r.color)}` }), h("span", {}, r.name), h("b", {}, r.value));
+  const across = [...m.top, ...m.rates].some((r) => r.value.endsWith("*"));
   return [h("div", { class: "hd" }, h("b", {}, m.p), h("span", {}, m.end)), ...m.top.map(line),
-    m.rates.length ? h("hr") : "", ...m.rates.map(line), ...m.gaps.map((g) => h("div", { class: "gap" }, g))];
+    m.rates.length ? h("hr") : "", ...m.rates.map(line), ...m.gaps.map((g) => h("div", { class: "gap" }, g)),
+    across ? h("div", { class: "gap" }, "* across a restatement or acquisition: reported, not like-for-like") : ""];
 }
 // One card element per top layer: the page, or the modal dialog (a fixed element in the
 // page would sit under the dialog's top layer).
@@ -1771,7 +1794,9 @@ function opWindow(points, last, rng) {
 }
 // Axis format from the chart spec: values divided by `div`, then prefix, decimals, suffix.
 const opFmt = (ax = {}) => ({ div: ax.div || 1, pre: ax.prefix || "", suf: ax.suffix || "", d: ax.decimals ?? 2 });
-const SRC_TAG = { mgmt: " [mgmt]", derived: "", filed: "" }; // hovers stay value-only (decision 80) but mark management figures
+// Hovers stay value-only (decision 80) but mark management figures, and growth across a
+// restatement or acquisition (decision 243).
+const SRC_TAG = { mgmt: " [mgmt]", derived: "", filed: "", across: "*" };
 function opTraces(c, rng, ops = []) {
   const ends = c.traces.flatMap((t) => t.points.map((p) => parseD(p.end))), last = ends.length ? new Date(Math.max(...ends)) : null;
   // Quarters a figure stopped being given in: a grey cross on the zero line.

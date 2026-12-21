@@ -188,9 +188,9 @@ The review's TTM end and the frozen scenario base year are labelled independentl
 A company with `bases` (decision 99) exports a comparability key per point (`k`) and a
 `bases` block; Operations charts also export `k` per point for every company, for their focus
 band (decision 241). The Financials and Valuation charts draw a dashed marker at each basis
-or acquisition break, break the line there, and leave YoY/CAGR blank rather than compare two
-bases; Operations omit a CAGR or change span across a break; a valuation median that spans a
-break says "(mixed basis)". A TTM whose four quarters mix bases is blank (the gap is the break,
+or acquisition break and break the bars there; YoY and CAGR across a break are shown as
+reported and marked (open YoY markers, "*" and a footnote naming the break; decision 243,
+site only: gates keep decision 99); a valuation median that spans a break says "(mixed basis)". A TTM whose four quarters mix bases is blank (the gap is the break,
 not missing data).
 
 Checks, verification and the Qualtrim reconciliation are internal (decision 58): they run

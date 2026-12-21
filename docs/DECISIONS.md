@@ -674,7 +674,8 @@ Each entry: the decision, why, and what would change it.
     a mixed sum. `acquisitions` (id, label, `closed`, source) give every period a
     footprint: none before the close, partial in the period containing it, full after.
     The comparability key is (basis id, sorted footprint); growth, CAGR, estimate YoY and
-    valuation medians do not cross a key change. TTM with four quarters on different keys
+    valuation medians do not cross a key change (on the site, growth and CAGR now cross it,
+    marked: decision 243). TTM with four quarters on different keys
     is NULL "basis break". The site exports the key per point (`k`), draws dashed markers
     at each break, and says "(mixed basis)" on a median that spans one. Checks:
     `restatement_bridge` ties first-filed minus restated to the divested amount the filing
@@ -2224,3 +2225,14 @@ Each entry: the decision, why, and what would change it.
     it. NFLX and GFL no longer need `stack_total` (the card carries the total). Why: the
     per-trace labels scattered and overlapped on stacked charts; Lue chose this design (H1)
     from three mockups. Financials keeps Plotly's hover for now.
+
+243. **Growth across a basis break: shown, marked** (Lue, 2026-12-20). On Financials and
+    Operations the CAGR rows, the Operations change row, the Financials YoY line and the
+    Operations growth lines now compute across a restatement or acquisition instead of
+    leaving it blank. Such a figure is marked: "*" on the cell label with a footnote naming
+    the breaks from `bases` ("* Across Oaktree consolidated, 2026-07-31: reported, not
+    like-for-like"), an open marker on the YoY line, "*" in the hover card. Gates, scores and
+    valuation medians keep decision 99 (growth.yoy with keys leaves such pairs out), and a TTM
+    that mixes bases stays blank. Why: blanking left BAM, MLM, CEG, GFL and SPGI Operations
+    tabs with only a latest value (28 charts); the reported growth is a fact as long as it
+    says it is not organic.

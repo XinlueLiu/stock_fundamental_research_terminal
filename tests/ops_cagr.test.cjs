@@ -154,14 +154,25 @@ test("percentage band: latest value, then vs 1Y/3Y/5Y points changes with axis d
   assert.equal(d.cls, "down");
 });
 
-test("percentage band omits spans crossing a comparability break and missing start periods", () => {
+test("across a break: spans are shown marked * with a footnote naming the break (decision 243)", () => {
+  const bases = { restatements: [], acquisitions: [{ id: "acq", label: "Acme acquired", closed: "2024-08-01" }] };
   const broken = { y: AXIS_PCT0, traces: [trace("Margin", [
-    pt("2021Q3", 10, "old"), pt("2023Q3", 20, "old"),
-    pt("2024Q3", 21, "new"), pt("2025Q3", 23.7, "new"), pt("2026Q3", 36.2, "new"),
+    pt("2021Q3", 10, "as_first_filed|acq:none"), pt("2023Q3", 20, "as_first_filed|acq:none"),
+    pt("2024Q3", 21, "as_first_filed|acq:full"), pt("2025Q3", 23.7, "as_first_filed|acq:full"), pt("2026Q3", 36.2, "as_first_filed|acq:full"),
   ], { measure: "pct" })] };
-  const cells = bandOf(broken, "Margin").children.map(cell);
-  assert.deepEqual(cells.map((x) => x.label), ["Latest 2026Q3", "vs 1Y"]);
-  assert.equal(cells[1].value, "+12.5 pts");
+  run("D = { bases }", { bases });
+  try {
+    const band = bandOf(broken, "Margin");
+    const cells = band.children.filter((x) => x.className === "citem").map(cell);
+    assert.deepEqual(cells.map((x) => x.label), ["Latest 2026Q3", "vs 1Y", "vs 3Y*", "vs 5Y*"]);
+    assert.equal(cells[1].value, "+12.5 pts");
+    assert.match(cells[2].title, /across Acme acquired, 2024-08-01/);
+    const note = band.children.find((x) => x.className === "cnote");
+    assert.equal(note.text, "* Across Acme acquired, 2024-08-01: reported, not like-for-like.");
+    const amount = { y: AXIS_B, traces: [trace("Rev", [pt("2023Q3", 50e9, "as_first_filed|acq:none"), pt("2025Q3", 100e9, "as_first_filed|acq:full"), pt("2026Q3", 110e9, "as_first_filed|acq:full")])] };
+    const ab = bandOf(amount, "Rev");
+    assert.deepEqual(ab.children.filter((x) => x.className === "citem").map((x) => cell(x).label), ["1Y CAGR", "3Y CAGR*"]);
+  } finally { run("D = null"); }
   const short = { y: AXIS_PCT0, traces: [trace("Margin", [pt("2024Q3", 20), pt("2025Q3", 23.7), pt("2026Q3", 36.2)], { measure: "pct" })] };
   assert.deepEqual(bandOf(short, "Margin").children.map((x) => cell(x).label), ["Latest 2026Q3", "vs 1Y"]);
 });

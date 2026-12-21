@@ -211,9 +211,10 @@ class Pool:
                     next(iter(keys)) if len(keys) == 1 else None,
                 )
         if t.get("transform") == "yoy":
-            # `unaffected_by`: acquisitions the series contains none of by its filed
-            # definition (SNPS EDA: Ansys is its own product group), so their footprint does
-            # not block the comparison; a restatement still does (decision 99).
+            # Growth across a restatement or acquisition is drawn as reported and tagged
+            # `across` for the hover (decision 243). `unaffected_by`: acquisitions the series
+            # contains none of by its filed definition (SNPS EDA: Ansys is its own product
+            # group), so their footprint does not count as a break.
             skip = set(t.get("unaffected_by", []))
 
             def k(fp):
@@ -226,14 +227,13 @@ class Pool:
                 fp: Pt(
                     p.end,
                     (p.value / pts[_prev_year(fp)].value - 1) * 100,
-                    _combined_src([p.src, "derived"]),
+                    "across"
+                    if k(fp) is None or k(fp) != k(_prev_year(fp))
+                    else _combined_src([p.src, "derived"]),
                     p.key,
                 )
                 for fp, p in pts.items()
-                if _prev_year(fp) in pts
-                and pts[_prev_year(fp)].value > 0
-                and k(fp) is not None
-                and k(fp) == k(_prev_year(fp))
+                if _prev_year(fp) in pts and pts[_prev_year(fp)].value > 0
             }
         scale = t.get("scale", 1)
         return {fp: Pt(p.end, p.value * scale, p.src, p.key) for fp, p in pts.items()}

@@ -262,3 +262,19 @@ def test_mixed_window_needs_the_later_quarters_to_allow_it():
     assert basis.mixed_window([(a, None), (a, None), (c, None), (c, None)]) is None
     assert basis.mixed_window([(c, a), (a, None), (c, a), (c, a)]) is None  # out of order
     assert basis.mixed_window([(a, None)] * 4) is None
+
+
+def test_site_yoy_crosses_a_break_flagged_while_gates_do_not(tmp_path):
+    # Decision 243: the site shows YoY across a restatement, flagged `yx`; growth.yoy with keys
+    # (what gates and scores use) still leaves the pair out.
+    from terminal.site import export
+
+    conn = _built_with(tmp_path, True)
+    rows = export._series(Store(conn, "TST"), {}, "revenue", "quarterly", False, "a")
+    crossed = [r for r in rows if r.get("yx")]
+    assert crossed, "a quarter compared across the restatement is flagged"
+    assert all(r["yoy"] is not None for r in crossed)
+    same = [r for r in rows if r["yoy"] is not None and not r.get("yx")]
+    assert all("yx" not in r for r in same)
+    keys = [("as_first_filed", ()), ("continuing_ops", ())]
+    assert growth.yoy([100, 95], "annual", keys) == [None, None]
