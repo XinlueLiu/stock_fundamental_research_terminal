@@ -652,7 +652,19 @@ function opChangeBand(chip, rows, last) {
   }
   return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items, crossNote(spans));
 }
+// A focused series that stops before the rest of the chart (ASML's bookings end 2025Q4) says
+// so under its band, so its figures do not read as the latest quarter's.
 function opBand(c, chip) {
+  const band = opBandCells(c, chip);
+  if (!band) return null;
+  const last = opRows(chip.points).at(-1);
+  const ends = (c.traces || []).flatMap((t) => (t.points || []).filter((x) => isNum(x.v))).sort((a, b) => String(a.end).localeCompare(String(b.end)));
+  const chartLast = ends.at(-1);
+  if (chartLast && String(last.end) < String(chartLast.end))
+    band.append(h("div", { class: "cnote" }, `Last reported ${last.p}; the chart runs to ${chartLast.p}.`));
+  return band;
+}
+function opBandCells(c, chip) {
   if (!chip) return null;
   const rows = opRows(chip.points), last = rows[rows.length - 1];
   if (!last || !isNum(last.v)) return null;

@@ -177,6 +177,17 @@ test("across a break: spans are shown marked * with a footnote naming the break 
   assert.deepEqual(bandOf(short, "Margin").children.map((x) => cell(x).label), ["Latest 2026Q3", "vs 1Y"]);
 });
 
+test("a focused series that stops early says when under its band", () => {
+  const c = { y: AXIS_B, traces: [
+    trace("Bookings", [pt("2024Q4", 10e9), pt("2025Q4", 13e9)], { kind: "bar" }),
+    trace("Down payments", [pt("2024Q4", 4e9), pt("2025Q4", 5e9), pt("2026Q3", 8e9)]),
+  ] };
+  const band = bandOf(c, "Bookings");
+  assert.equal(band.children.at(-1).className, "cnote");
+  assert.equal(band.children.at(-1).text, "Last reported 2025Q4; the chart runs to 2026Q3.");
+  assert.ok(!bandOf(c, "Down payments").children.some((x) => x.className === "cnote"));
+});
+
 test("multiple band: latest and x changes use the axis decimals (floor 1 for changes)", () => {
   const c = { y: { suffix: "x", decimals: 2 }, traces: [trace("ratio", [
     pt("2021Q3", 1.5847), pt("2023Q3", 0.8983), pt("2025Q3", 1.1566), pt("2026Q3", 1.1962),

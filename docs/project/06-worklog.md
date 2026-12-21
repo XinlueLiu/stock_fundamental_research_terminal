@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, ASML (`v0.9`)
+
+- Site, all companies: an Operations band whose focused series stops before the rest of the
+  chart says so ("Last reported 2025Q4; the chart runs to 2026Q3."). ASML's bookings end
+  with 2025Q4 (no longer reported) and their "1Y CAGR +85.6%" read as the latest quarter's.
+  Test in `tests/ops_cagr.test.cjs`.
+- Noted for Lue: "Cash from operations" shows 1Y CAGR +1978.5% because quarterly operating
+  cash flow swings with customer down payments; a quarter-on-quarter CAGR of a lumpy flow
+  says little.
+
 ## 2026-12-20: Company review, AMZN (`v0.9`)
 
 - Operations: the backlog chart ended at Q2 2020 (Amazon stopped tagging
