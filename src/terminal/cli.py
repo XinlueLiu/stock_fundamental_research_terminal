@@ -102,6 +102,9 @@ def fetch(ticker: str, refresh: bool = typer.Option(False, help="Re-download fro
         f"{ctx.ticker}: {r['seen']} facts seen, {r['new']} new, {r['total']} stored. "
         f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
     )
+    if "fx_error" in r:
+        typer.echo(f"error: exchange rate {r['fx_error']}; the stored rates were kept", err=True)
+        raise typer.Exit(TRANSIENT_EXIT)
 
 
 @app.command()

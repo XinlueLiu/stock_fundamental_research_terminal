@@ -102,7 +102,10 @@ beta benchmark, shared), 31 for 30 companies. Tiingo and SEC retry 5xx and netwo
 made that run. Such a failure exits 75 and keeps the stored data; `update` goes on to the
 next step and company and ends with `skipped: <ticker> <step>` lines. The job lists those
 as warnings in the run summary and stays green; any other failure (a failing check, a
-404, a missing key) still fails it.
+404, a missing key) still fails it. FRED (the Treasury yield and the foreign filers'
+exchange rates) counts as the provider's side: `treasury` and `fetch` both exit 75 when it
+fails, and `fetch` keeps the SEC facts it stored (run #29, Dec 21: FRED answered the
+runners with 403).
 
 Setup (Lue, once): repo Settings > Secrets and variables > Actions: add `TIINGO_API_KEY` and
 `SEC_USER_AGENT` (same values as on the PC). The workflow must be on `main` (GitHub runs

@@ -21,6 +21,13 @@ action. The per-company bullets below still carry their old rerun wording; prune
 each company is reviewed. Still blank by design or waiting on input: CNSWF stock pay
 (not typed) and scenarios.
 
+**FRED refuses GitHub's runners (403) since 2026-12-19.** The Mac still gets 200. Until a
+source that works from the runners is chosen (Lue's call), the hosted site keeps the stored
+DGS10 and the ASML, GFL, SAFRY, TCEHY and TSM exchange rates; `treasury_staleness` flags
+once DGS10 is 7 days old, and a foreign filer's newest quarter stays blank where its rates
+do not reach. The nightly stays green with warnings once the `fetch` fix (06, 2026-12-20)
+reaches `main`.
+
 ## A. Waiting on Lue (inputs; never back-solved, reported as flags until they arrive)
 
 Phase 3 (judgment):

@@ -43,7 +43,16 @@ def fetch(ctx: Context, refresh: bool = False, client: SecClient | None = None) 
         counts = store_facts(ctx.conn, ctx.ticker, payload)
         out = {**counts, "network_calls": client.network_calls, "cache_hits": client.cache_hits}
     if ctx.company.config.fx_series:
-        out["fx"] = fx_rates(ctx, refresh=refresh)
+        import httpx
+
+        from terminal.prices.treasury import TreasuryAccessError
+
+        try:
+            out["fx"] = fx_rates(ctx, refresh=refresh)
+        except (TreasuryAccessError, httpx.HTTPError) as e:
+            # FRED's URL is fixed, so a failure is on FRED's side (a 403 to GitHub's runners
+            # since 2026-12-19): the SEC facts above are stored and the stored rates are kept
+            out["fx_error"] = f"{ctx.company.config.fx_series}: {e}"
     return out
 
 

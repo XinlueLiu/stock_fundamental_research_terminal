@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Nightly #29 red: FRED 403 on the exchange-rate fetch (`v0.10`)
+
+- Asked (Lue): why the nightly shows failed. All 29 companies' checks passed (0 fail) and
+  the site was published; only "Report a failed update" failed. FRED answered the runners
+  with 403 (every run since 2026-12-19; the Mac gets 200). `treasury` already exits 75 on
+  FRED, but `fetch` for the five foreign filers (ASML, GFL, SAFRY, TCEHY, TSM) crashed with
+  a traceback and exit 1 after storing the SEC facts.
+- Done: `pipeline.fetch` records a FRED failure as `fx_error` and keeps the SEC result;
+  `cli.fetch` prints it and exits 75, so the job warns instead of failing. Tests in
+  `tests/test_nightly_resilience.py`. 04 (exit-75 cases) and 05 (open item) updated.
+- Left: the fix reaches the nightly only when it reaches `main` (Lue's release). FRED
+  still refuses the runners, so DGS10 and the exchange rates go stale on the hosted site
+  until another source is chosen (05).
+
 ## 2026-12-20: GOOGL EBITDA card: named gap and Build view (`v0.10`, decisions 246, 247)
 
 - Asked (Lue, Google only): the blank GOOGL EBITDA card should say why, and offer a Build

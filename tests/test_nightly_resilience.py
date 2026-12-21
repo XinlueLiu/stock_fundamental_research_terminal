@@ -148,6 +148,45 @@ def test_update_still_fails_on_a_hard_error(built_home, monkeypatch):
     assert "failed: NFLX filings" in res.output and "skipped: NFLX prices" in res.output
 
 
+def test_fx_rate_failure_keeps_the_filings_and_is_transient(tmp_path, monkeypatch):
+    """Run #29, 2026-12-21: FRED answered GitHub's runners with 403 and `fetch` for the five
+    foreign filers crashed (exit 1) after the SEC facts were stored."""
+    from terminal.company import Company, CompanyConfig, ThesisFile
+    from terminal.config import Paths
+    from terminal.prices import treasury as tr
+    from terminal.store import connect
+
+    def fred_403(*_a, **_k):
+        raise tr.TreasuryAccessError("FRED returned 403")
+
+    monkeypatch.setattr(tr, "fetch_csv", fred_403)
+    cfg = CompanyConfig(
+        ticker="TSX", name="T", cik=None, fiscal_year_end="12-31", coverage_start="2024Q1",
+        currency="TWD", taxonomy="ifrs-full", fx_series="DEXTAUS",
+    )  # fmt: skip
+    company = Company(config=cfg, adjustments=[], manual_kpis=[], thesis=ThesisFile())
+    ctx = pipeline.Context(Paths(tmp_path), company, connect(tmp_path / "t.db"))
+    out = pipeline.fetch(ctx, refresh=True)
+    assert out["fx_error"] == "DEXTAUS: FRED returned 403" and "fx" not in out
+
+    def boom(*_a, **_k):
+        raise ValueError("not a download error")
+
+    monkeypatch.setattr(tr, "fetch_csv", boom)
+    with pytest.raises(ValueError):
+        pipeline.fetch(ctx, refresh=True)
+
+
+def test_fetch_exits_transient_on_an_fx_failure(built_home, monkeypatch):
+    r = {"seen": 1, "new": 0, "total": 1, "network_calls": 1, "cache_hits": 0}
+    monkeypatch.setattr(pipeline, "fetch", lambda *_a, **_k: r | {"fx_error": "DEXTAUS: 403"})
+    res = CliRunner().invoke(app, ["fetch", "NFLX"])
+    assert res.exit_code == TRANSIENT_EXIT, res.output
+    assert "NFLX: 1 facts seen" in res.output and "exchange rate DEXTAUS: 403" in res.output
+    monkeypatch.setattr(pipeline, "fetch", lambda *_a, **_k: r)
+    assert CliRunner().invoke(app, ["fetch", "NFLX"]).exit_code == 0
+
+
 def test_price_calls_are_counted_per_company_in_a_shared_session(tmp_path, monkeypatch):
     """The Dec 13 rerun printed a running total (2, 3, ... 30) because `update` shares one
     session; each company's line counts its own calls."""
