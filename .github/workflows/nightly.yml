@@ -31,6 +31,8 @@ jobs:
       TZ: America/Los_Angeles # date.today() is the Pacific date, as on Lue's PC
       TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      # FRED's API (Treasury yield, exchange rates): the keyless CSV refuses runners (403)
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
     steps:
       - name: Check out main
         uses: actions/checkout@v7

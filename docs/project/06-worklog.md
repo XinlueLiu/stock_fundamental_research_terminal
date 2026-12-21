@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: FRED API key; TCEHY tripwires read Tencent's own figures (`v0.10`)
+
+- Asked (Lue): fix the hosted site's FRED downloads (Lue added the `FRED_API_KEY` secret);
+  from the review, TCEHY's T4 read -45,896,338,280.30 and T5/T8 "no data".
+- Done: `prices/treasury.fetch_csv` uses FRED's API when `FRED_API_KEY` is set and writes
+  the graph CSV's layout, so the cache and `parse` are unchanged; errors never carry the
+  URL (the key). `nightly.yml` passes the secret. `judgment/thesis.py` reads a
+  `manual:<metric>` tripwire from the typed figure: TCEHY T4 now reads Tencent's own net
+  cash (RMB -13.7B at 2026Q3, still fired: Tencent reported net debt; the built `net_cash`,
+  cash less debt in US$, was negative every quarter since 2024), T5 ads +19% and T8
+  domestic games +11% (ok; `_yoy` names had no built base series). Tests in
+  `test_phase2.py` and `test_phase3.py`; 04 and 05 updated.
+- Left: confirm a nightly run on `main` fetches through the API.
+
 ## 2026-12-20: Nightly #29 red: FRED 403 on the exchange-rate fetch (`v0.10`)
 
 - Asked (Lue): why the nightly shows failed. All 29 companies' checks passed (0 fail) and

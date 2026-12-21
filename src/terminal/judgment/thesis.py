@@ -31,6 +31,11 @@ class TripwireReading:
 
 
 def _reading(conn: sqlite3.Connection, ticker: str, metric: str, view: str):
+    if metric.startswith("manual:"):
+        # the company's own figure, typed from its release, where a built series shares the
+        # name on another definition (TCEHY net cash: Tencent counts term deposits, the
+        # built series is cash less debt) or a `_yoy` name has no built base series
+        return _manual(conn, ticker, metric.removeprefix("manual:"))
     store = Store(conn, ticker)
     if metric.endswith("_yoy"):
         pts = [p for p in store.series(metric[:-4], view) if p.value is not None]
@@ -43,6 +48,10 @@ def _reading(conn: sqlite3.Connection, ticker: str, metric: str, view: str):
         pts = [p for p in store.series(metric, view) if p.value is not None]
     if pts:
         return pts[-1].value, pts[-1].fiscal_period
+    return _manual(conn, ticker, metric)
+
+
+def _manual(conn: sqlite3.Connection, ticker: str, metric: str):
     row = conn.execute(
         """SELECT value, fiscal_period FROM manual_inputs WHERE ticker=? AND metric=?
            ORDER BY fiscal_period DESC, source_date DESC LIMIT 1""",

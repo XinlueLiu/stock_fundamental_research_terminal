@@ -105,10 +105,11 @@ as warnings in the run summary and stays green; any other failure (a failing che
 404, a missing key) still fails it. FRED (the Treasury yield and the foreign filers'
 exchange rates) counts as the provider's side: `treasury` and `fetch` both exit 75 when it
 fails, and `fetch` keeps the SEC facts it stored (run #29, Dec 21: FRED answered the
-runners with 403).
+runners with 403). With `FRED_API_KEY` set (a repository secret, also usable on the
+PC) both use FRED's API instead of the keyless CSV.
 
-Setup (Lue, once): repo Settings > Secrets and variables > Actions: add `TIINGO_API_KEY` and
-`SEC_USER_AGENT` (same values as on the PC). The workflow must be on `main` (GitHub runs
+Setup (Lue, once): repo Settings > Secrets and variables > Actions: add `TIINGO_API_KEY`,
+`FRED_API_KEY` (free, fredaccount.stlouisfed.org) and `SEC_USER_AGENT` (same values as on the PC). The workflow must be on `main` (GitHub runs
 schedules only from the default branch). Start the first run by hand: Actions > Nightly
 site > Run workflow. Once it is green, disable the Windows task below
 (`Disable-ScheduledTask -TaskName ResearchTerminalNightly`); otherwise both push

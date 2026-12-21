@@ -109,9 +109,39 @@ def test_treasury_parse_and_fetch(tmp_path):
     text = "observation_date,DGS10\n2026-11-26,4.9\n2026-11-27,.\n2026-11-30,4.93\n"
     assert treasury.parse(text) == [(date(2026, 11, 26), 4.9), (date(2026, 11, 30), 4.93)]
     t = httpx.MockTransport(lambda r: httpx.Response(200, text=text))
-    _, net = treasury.fetch_csv(tmp_path, transport=t)
-    _, net2 = treasury.fetch_csv(tmp_path, transport=t)
+    _, net = treasury.fetch_csv(tmp_path, transport=t, key="")
+    _, net2 = treasury.fetch_csv(tmp_path, transport=t, key="")
     assert (net, net2) == (True, False)
+
+
+def test_treasury_api_with_a_key_gives_the_csv_layout(tmp_path):
+    """With FRED_API_KEY the API is used (the graph CSV refuses GitHub's runners)."""
+    seen = []
+    obs = [{"date": "2026-11-26", "value": "4.9"}, {"date": "2026-11-27", "value": "."}]
+
+    def handler(r):
+        seen.append(r.url)
+        return httpx.Response(200, json={"observations": obs})
+
+    text, _ = treasury.fetch_csv(
+        tmp_path, refresh=True, transport=httpx.MockTransport(handler), key="k123"
+    )
+    assert seen[0].host == "api.stlouisfed.org" and seen[0].params["series_id"] == "DGS10"
+    assert treasury.parse(text) == [(date(2026, 11, 26), 4.9)]
+
+    def refused(r):
+        return httpx.Response(403, text="no")
+
+    with pytest.raises(treasury.TreasuryAccessError, match="403") as e:
+        treasury.fetch_csv(tmp_path, refresh=True, transport=httpx.MockTransport(refused), key="k")
+    assert "k123" not in str(e.value)
+
+    def down(r):
+        raise httpx.ConnectError(f"cannot reach {r.url}")
+
+    with pytest.raises(treasury.TreasuryAccessError) as e:
+        treasury.fetch_csv(tmp_path, refresh=True, transport=httpx.MockTransport(down), key="k123")
+    assert "k123" not in str(e.value) and e.value.__cause__ is None
 
 
 # ---- synthetic NFLX market data -----------------------------------------------------------

@@ -161,6 +161,22 @@ def test_tripwires_and_contradiction(judged):
     assert p[0]["contradiction"] == ["rev-slow"]
 
 
+def test_manual_prefix_reads_the_typed_figure_over_a_built_series(judged):
+    """TCEHY T4: the built net_cash (cash less debt) is negative every quarter; Tencent's own
+    net cash (typed from its release) is the figure the tripwire is about."""
+    conn, t = judged.conn, judged.company.config.ticker
+    built, _ = th._reading(conn, t, "net_cash", "reported")
+    assert built is not None  # a built series exists under the same name
+    conn.execute(
+        "INSERT INTO manual_inputs (ticker, metric, fiscal_period, value, unit, status, source,"
+        " source_class, source_date) VALUES (?, 'net_cash', '2026Q3', -13702, 'CNY_millions',"
+        " 'filed', 't', 'M', '2026-11-18')",
+        (t,),
+    )
+    assert th._reading(conn, t, "manual:net_cash", "reported") == (-13702, "2026Q3")
+    assert th._reading(conn, t, "manual:nothing_yoy", "reported") == (None, None)
+
+
 def test_not_verified_lists_estimates(judged):
     items = th.not_verified(judged.conn, judged.company)
     kinds = {(i["kind"], i["item"].split(" (")[0]) for i in items}
