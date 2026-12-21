@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, CDNS (`v0.9`)
+
+- Operations: "Inventory" had two totals, the chips' sum of raw materials and finished
+  goods (1Y +60.2%) and the filed total line, which also holds work in process. The line is
+  now named "Total", so it is the chart's one total chip (1Y +56.8%, 5Y +34.6%).
+- Noted for Lue: the three revenue charts (product group, region, over time vs point in
+  time) open on the same Total, the same CAGR row three times, as at AAPL and AVGO.
+
 ## 2026-12-20: Company review, BRK-B (`v0.9`)
 
 - Operations: "Earnings per class B share" now focuses operating EPS (2026Q3 $5.94, -$0.31

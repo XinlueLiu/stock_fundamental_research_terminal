@@ -260,7 +260,9 @@ charts:
     traces:
       - {series: kpi:inventory_raw, name: Raw materials, kind: bar, color: accent}
       - {series: kpi:inventory_finished, name: Finished goods, kind: bar, color: orange}
-      - {series: kpi:inventory, name: Total inventory, kind: line, color: grey}
+      # Named "Total" so it is the chart's total chip: the filed figure, which includes work in
+      # process, instead of a second total summed from the two bars.
+      - {series: kpi:inventory, name: Total, kind: line, color: grey}
     explain:
       text: "Hardware built and not yet shipped. A finished-goods build ahead of shipments is what the report watches."
       how: "Inventory note, 10-Q / 10-K XBRL; work in process (about $1M) is in the total only."
