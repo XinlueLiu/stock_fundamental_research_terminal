@@ -119,6 +119,7 @@ def render(
             a(
                 f"- {s['label']}: FY{val['end_year']} owner EPS {_usd(s.get('fy_end_owner_eps'))}, "
                 f"{s.get('applied_multiple')}x, IRR {_pct(s.get('irr'))}"
+                + ("; excluded from weighting" if s.get("excluded_from_weighting") else "")
             )
         w = val.get("weighted_irr")
         why = val.get("probability_note") or "—"

@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: AAPL, ROAD and META Phase 4 reruns (`v0.10`, decision 266)
+
+- AAPL, Dec 14 rerun: $8.82 FY26 clean EPS, direct FY31 Bear/Base/Bull EPS
+  $10.46 / $13.07 / $15.65, 25/50/25 in table order and a 25x decision exit. The
+  terminal keeps its filing-derived dividend payout. Weighted IRR is −0.47% at the
+  Dec 11 close ($338.65), −0.42% at the Dec 18 close ($337.76).
+- ROAD, Dec 12 rerun: $2.65 FY26 base, direct FY31 Bear/Central/Bull EPS
+  $4.77 / $6.29 / $8.23, 25/50/25 and a 20x decision exit, with no dividends.
+  Weighted IRR is +10.60% at the Dec 11 close ($76.14), +11.36% at the Dec 18 close
+  ($73.58). The four extra paths stay outside that blend; the terminal's FY26 basis
+  is distinct from the report's FY27/FY28 comparisons.
+- META, Dec 12 rerun: $30.34 FY26E base, $2.10 in annual cash dividends, and Lue's 22x
+  decision exit. The report's §3.2 explicitly gives 25/50/25 for Bull/Base/Plateau
+  and discusses substituting Bear for Plateau as a different blend. The terminal shows
+  Bear separately, with its probability null and an explicit exclusion from weighting.
+  Unknown standard-case probabilities still block the blend. The engine's weighted IRR
+  is +4.35% at the Dec 9 close ($651.17), +2.48% at the Dec 18 close ($712.46).
+- The 29-company site built; 847 Python and 106 Node tests passed, and Ruff lint and
+  whitespace checks were clean. Headless Chrome had no page-console errors across all
+  nine META tabs. Checked the Bear label, weighted return, Plateau disclosure and calculator
+  reset, light/dark layouts at desktop and 500px, plus weighted AAPL and ROAD and the
+  MSFT missing-probabilities row.
+
 ## 2026-12-21: TCEHY FY31 haircut stress (`v0.10`)
 
 - Added the Dec 14 report's §3.5 haircut: 20% off FY31 Base core EPS, or RMB26.52,

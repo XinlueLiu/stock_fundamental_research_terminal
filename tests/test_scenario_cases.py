@@ -21,6 +21,7 @@ from terminal.valuation.scenarios import (
     CASES,
     NO_PROBABILITIES,
     NOT_IN_RESEARCH,
+    Scenario,
     ScenarioFile,
     ScenarioPresentationBasis,
     dividends,
@@ -200,7 +201,6 @@ def test_missing_standard_cases_are_placeholders_without_numbers():
         "BN": ["bear", "bull"],
         "BRK-B": ["bear", "bull"],
         "CEG": ["bull"],
-        "META": ["bear", "bull"],
         "MSFT": ["bear", "bull"],
         "SAFRY": ["bear"],
         "SPGI": ["bear", "bull"],
@@ -251,6 +251,22 @@ def test_weights_only_from_the_research():
     assert weights(scen(("bear", 0.5), ("base", 0.5), ("bull", 0.25)))[1] == (
         "scenario probabilities sum to 1.250, not 1"
     )
+
+
+@pytest.mark.parametrize("probability", [0.0, 0.25])
+def test_exclusion_cannot_also_supply_probability(probability):
+    with pytest.raises(ValidationError, match="cannot specify probability when excluded"):
+        Scenario.model_validate({**_case("bear", probability), "excluded_from_weighting": True})
+
+
+def test_excluded_case_does_not_supply_a_probability_or_mask_missing_weights():
+    bear = {**_case("bear"), "excluded_from_weighting": True}
+    assert weights([bear, _case("base", 1.0)]) == ({"base": 1.0}, None)
+    assert weights([bear, _case("base", 1.0), _case("bull")]) == (
+        None,
+        "No probability in research for Bull",
+    )
+    assert weights([bear, _case("base")]) == (None, NO_PROBABILITIES)
 
 
 def test_weighted_return_at_today_matches_the_tiles(tmp_path):

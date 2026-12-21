@@ -1824,7 +1824,8 @@ function renderScenarios() {
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
     const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
-    return { id: s.id, label: s.label, case: s.case, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
+    return { id: s.id, label: s.label, case: s.case, eps: s.fy_end_owner_eps, m: s.applied_multiple, g,
+      excluded: s.excluded_from_weighting, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
   });
   // By id, as the valuation gate and price lines.
   const base = cases.find((c) => c.id === "base") || cases[0];
@@ -1848,7 +1849,7 @@ function renderScenarios() {
     h("div", { class: "tsub" }, `${exit} ${m}x`), extra);
   const caseTile = (c) => c.missing
     ? h("div", { class: "tile placeholder" }, h("div", { class: "tlab" }, c.label), h("div", { class: "tval" }, c.note))
-    : tile(caseName(c), c.r, c.g, c.m);
+    : tile(caseName(c), c.r, c.g, c.m, c.excluded ? h("div", { class: "tsub" }, "Excluded from weighting in research") : null);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
   const dividendText = isNum(flat) ? `$${fmtN(flat)} in cash per share each year`

@@ -2446,3 +2446,10 @@ Each entry: the decision, why, and what would change it.
     lines; subtract them from the quote only for the core P/E gate. The weighted
     result remains the mean of case IRRs, not an IRR on weighted cash flows.
     Leave legacy payout-model calculations unchanged.
+
+266. **Show research cases that sit outside the weighted blend** (2026-12-21;
+    extends 259). A report may explicitly exclude a visible case from its complete
+    probability mix. Keep that case's probability blank and label the exclusion.
+    A genuinely unknown standard-case probability still blocks the blend. META's
+    December mix weights Base 50%, Bull 25%, and Plateau 25%, with Bear shown
+    separately. Apply the approved 22x exit; retain the report's 20x comparison.

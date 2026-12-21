@@ -1,65 +1,54 @@
-# Phase 4 valuation inputs (judgment), from Lue's META Phases 1-4 report (Nov 2, 2026, at
-# $606.73, the Nov 2 close, after the Q3 2026 print). Fields as in companies/NFLX/scenarios.yaml.
-#
-# Only what the report states is entered: the 2031 owner EPS of its two correlated scenarios
-# (capex, margins, FCF and financing move together in the report's own model, kept locally by
-# Lue). A: margins recover on revenue leverage and capex plateaus at about $185-200B (revenue
-# +20/17/15/13/12%, cash costs 52.5% -> 48.5% of revenue). B: capex keeps compounding to $240B
-# and cash costs hold about 54% (revenue +19/14/12/10/9%). The report gives no single
-# probability, only blends (50/50, 60/40, 70/30): null, so no weighted IRR.
-#
-# Base: TTM owner EPS to 2026Q3, $30.95 [derived] from the filings (adjustments.yaml). The
-# report's 2026 figure, $30.1-30.4, used Q4 consensus ($8.33) for the fourth quarter; the
-# engine's base is the last four filed quarters.
-#
-# Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
-# are to be checked). At $687.34 the engine gives (dividends in, decision 111; payout 6.8% of
-# owner EPS from the filings): A 9.8% at 20x, 11.9% at 22x, 14.3% at 24.5x (15% entry $547,
-# $600, $668); B -2.0%, -0.2%, 2.0%. At the report's $606.73 the engine gives A 12.6/14.8/17.2%
-# and B 0.5/2.4/4.6% vs the report's 12.1/14.2/16.6% and 0.5/2.3/4.5%: the report runs 5.16
-# years to Dec 2031, the engine five.
-#
-# Exit multiple: the rule is min(10-year median, 25x, current multiple). The report's 10-year
-# median trailing owner P/E is 24.5x [cf, approximate: 2025 year-end price assumed]; the
-# current multiple at $687.34 is 22.2x ($687.34 / $30.95), so the rule gives 22.2x. The report
-# chose 22x for its base (the zero-rate years 2016-21 lift the median; reported growth slowed
-# three quarters running, 33% -> 28% -> 26%, so the 20x decelerating cap is in play, though
-# constant-currency growth is flat), 20x as the decelerating case and 24.5x as upside only.
-# Scenario A is the base case (Lue, Dec 14): its id is `base`, which the value gate and the
-# hold / trim / sell lines read (decisions 220, 221).
-#
-# Both scenarios carry 22x, confirmed by Lue on Dec 12 ("keep 22") as the exception to the
-# rule's 22.2x; the grid keeps 20x and 24.5x.
-as_of: 2026-12-11
-entry_price: null             # null -> Tiingo close on as_of (decision 259); was 687.34: [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (+$38.00, +5.85%); check against the Tiingo close in terminal.db after `terminal run META`
-treasury_10y: null            # null -> FRED DGS10 on as_of (the report used ~5.10%, Oct 15)
-base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+# Dec 12, 2026 rerun, superseding the Nov 2 A/B paths. The FY31 endpoints come
+# directly from the research model: capex, revenue, cash costs and funding move together.
+# All per-share inputs are pre-Class C dividend. The cash dividend below is distinct.
+source: "[L] META Phased Research, refreshed Dec 12 2026, §§2.1–2.3 and 3.1–3.2."
+as_of: 2026-12-09
+entry_price: null             # Tiingo Dec 9 close $651.17 (decision 259); matches the report's [3P] quote
+treasury_10y: null            # FRED DGS10 on as_of; the report cites 5.01% [3P] on Dec 7–8
+base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 30.95            # [derived] TTM owner EPS to 2026Q3: diluted EPS $8.88 + $10.44 + $6.18 + $3.83 less the one-offs in adjustments.yaml (-$3.13 Q1 tax benefit, +$1.18 Q2 legal and severance, +$3.57 Q3 attorneys general charge)
-  source: "[derived] four quarters to 2026Q3 from the 10-Qs / 10-K and the 8-K Ex. 99.1 one-off figures. The report: ~$30.1-30.4 for calendar 2026 with Q4 consensus."
+  owner_eps: 30.34
+  source: "[derived, est] Dec 12 rerun §2.1: calendar FY26E clean GAAP EPS, including [cons] Q4 $8.28; SBC remains expensed. Distinct from the report's $29.77 adjusted TTM cross-check."
+  dividend_per_share: 2.10    # §3.2 holds annual cash flat; §2.3 cites $0.525 quarterly [filed]
 rules:
-  exit_multiples: [20, 22, 24.5]   # the report's grid
-  own_history_cap: 24.5       # [cf] report: 10-year median trailing owner P/E ~24.5x (year-end prices; approximate, not rechecked); does not bind at 22x
-  dead_anchor_cap: 20         # the engine applies it only while its trend tripwire is met (company level); the scenarios state 22x directly
-  re_rating_test: 20          # one tier lower (the report's 20x decelerating case)
+  exit_multiples: [18, 20, 22, 25]  # §3.2 reference grid
+  own_history_cap: 24.5       # [cf] §3.1 carries the approximate Nov 2 10-year median; does not bind at 22x
+  dead_anchor_cap: null       # [L] 22x applied by choice; §3.1 calls for a 20x dead-anchor exit
+  re_rating_test: 20          # compare the applied 22x with the report's 20x
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
   line_multiples: [20, 22]
+# §3.2 weights Bull / Base / Plateau 25 / 50 / 25. Bear is a separate downside
+# path outside that distribution; the report discusses a substitution separately.
 scenarios:
-  - id: base                 # Scenario A, the base case (Lue, Dec 14; decision 221)
-    label: "A: depressed base"
+  - id: bear
+    label: "Compounding capex"
     probability: null
-    exit_multiple: 22          # [L] the report's chosen base exit, kept by Lue Dec 12; the rule gives 22.2x at $687.34
-    fy_end_owner_eps: 54.02    # [L] revenue $307B (2027) -> $524B (2031), operating margin ~32-33%, capex plateaus ~$185-200B, buybacks resume 2028; 2027 owner EPS $33.14 (consensus ~$33.9)
-    source: "[L] META Phases 1-4 report, Nov 2 2026, Phase 2 (13.0% CAGR 2027-31; 14.2% at 22x at $606.73)"
-  - id: b_new_run_rate
-    label: "B: new run-rate"
-    probability: null
+    excluded_from_weighting: true
     exit_multiple: 22
-    fy_end_owner_eps: 30.51    # [L] revenue $305B -> $467B, operating margin 32% -> 22%, capex compounds to $240B, ~$26B more equity and ~$26B more debt 2028-30
-    source: "[L] META Phases 1-4 report, Nov 2 2026, Phase 2 (-0.9% CAGR 2027-31; 2.3% at 22x at $606.73)"
+    fy_end_owner_eps: 5.14
+    source: "[L, est] Dec 12 META rerun §§2.3 and 3.2: compounding capex ($250–350B); separate downside outside the Bull/Base/Plateau blend."
+  - id: base
+    label: "Base"
+    probability: 0.50
+    exit_multiple: 22
+    fy_end_owner_eps: 31.46
+    source: "[L, est] Dec 12 META rerun §2.3: capex near consensus ($230–260B)."
+  - id: bull
+    label: "Street path"
+    probability: 0.25
+    exit_multiple: 22
+    fy_end_owner_eps: 46.44
+    source: "[L, est] Dec 12 META rerun §2.3: street path ($240–300B capex)."
+  - id: plateau
+    label: "Plateau: capex capped ~$200B"
+    probability: 0.25
+    exit_multiple: 22
+    fy_end_owner_eps: 36.55
+    source: "[L, est] Dec 12 META rerun §2.3: capex $210B, then $200B."
+# Terminal sensitivities on the FY26E base; distinct from the research's §3.4 stresses.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}

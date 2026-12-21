@@ -665,6 +665,7 @@ def value(ticker: str):
                 + (f" ({s['cap']})" if s["cap"] else "")
                 + f" -> IRR {_pct(s['irr'])}; one tier lower {_pct(s['re_rating_irr'])}"
                 + (f"; p={s['probability']:g}" if s["probability"] is not None else "")
+                + ("; excluded from weighting" if s.get("excluded_from_weighting") else "")
             )
     echo(
         "  probability-weighted IRR: "

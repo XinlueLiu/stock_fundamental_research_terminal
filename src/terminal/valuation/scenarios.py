@@ -68,15 +68,18 @@ class Scenario(BaseModel):
     id: str
     label: str | None = None
     probability: float | None = None
+    excluded_from_weighting: bool = Field(default=False, strict=True)
     exit_multiple: float | None = None  # before the exit-multiple rules
     drivers: Drivers | None = None
     fy_end_owner_eps: float | None = None  # direct [L] input when drivers are not entered
     source: str | None = None
 
     @model_validator(mode="after")
-    def _one_source(self):
+    def _validate_inputs(self):
         if self.drivers is None and self.fy_end_owner_eps is None:
             raise ValueError(f"scenario {self.id}: give drivers or fy_end_owner_eps")
+        if self.excluded_from_weighting and self.probability is not None:
+            raise ValueError(f"scenario {self.id}: cannot specify probability when excluded")
         return self
 
 
@@ -444,7 +447,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
         "dividend_note": dy_note,
         **({"return_basis": "cash_flow_irr"} if flat is not None else {}),
         "scenarios": rows,
-        "weighted_irr": weighted_return(scen, w, now),
+        "weighted_irr": weighted_return(w, now),
         "lines": lines,
         "status": status,
         "status_detail": "base case vs the lines (framework 4.4.2); a holder's test, it "
@@ -510,7 +513,9 @@ def missing_cases(scenarios: list[Scenario]) -> list[dict]:
 def weights(scen: list[dict]) -> tuple[dict | None, str | None]:
     """Probability by case id, or None and the reason. Weights come only from the research:
     an extra case without one counts 0 (decision 248); a standard case without one, while
-    others have one, leaves the set unweighted rather than guessing its share."""
+    others have one, leaves the set unweighted rather than guessing its share. Cases
+    explicitly outside the research distribution have no entry in the weight map."""
+    scen = [s for s in scen if not s.get("excluded_from_weighting")]
     given = {s["id"]: s["probability"] for s in scen if s["probability"] is not None}
     if not given:
         return None, NO_PROBABILITIES
@@ -523,11 +528,11 @@ def weights(scen: list[dict]) -> tuple[dict | None, str | None]:
     return {s["id"]: given.get(s["id"], 0.0) for s in scen}, None
 
 
-def weighted_return(scen: list[dict], w: dict | None, returns: dict) -> float | None:
+def weighted_return(w: dict | None, returns: dict) -> float | None:
     """Probability-weighted return; None when unweighted or a weighted case has no return."""
-    if w is None or any(returns.get(s["id"]) is None for s in scen if w[s["id"]]):
+    if w is None or any(returns.get(case_id) is None for case_id, weight in w.items() if weight):
         return None
-    return sum(w[s["id"]] * returns[s["id"]] for s in scen if w[s["id"]])
+    return sum(weight * returns[case_id] for case_id, weight in w.items() if weight)
 
 
 def _asof(rows, d):
@@ -641,6 +646,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "label": s.label or s.id,
                 "case": CASES.get(s.id),
                 "probability": s.probability,
+                **({"excluded_from_weighting": True} if s.excluded_from_weighting else {}),
                 "fy_end_owner_eps": eps_n,
                 "eps_source": src,
                 "eps_cagr": irr(eps0, eps_n, n) if eps0 and eps_n else None,
@@ -665,7 +671,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
     w, probability_note = weights(scen)
     if probability_note and probability_note != NO_PROBABILITIES:
         notes.append(probability_note)
-    weighted = weighted_return(scen, w, {s["id"]: s["irr"] for s in scen})
+    weighted = weighted_return(w, {s["id"]: s["irr"] for s in scen})
 
     base = next((s for s in scen if s["id"] == "base"), None)
     lines = {}

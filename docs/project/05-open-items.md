@@ -294,8 +294,9 @@ Lue reopens them:
   - Dead-anchor exit: Q4 FY2026 decelerated (+16% -> +12%); the Dec-quarter guide (+7-10%)
     would be a second quarter. Lue to decide after that print (late Jan / early Feb 2027)
     whether the cases exit at 20x instead of 25x (the grid shows both).
-  - Scenarios re-based to the filed FY2026 owner EPS ($8.81 vs the report's $8.69): Lue to
-    confirm, or keep the report's FY2031 EPS ($11.1 / $13.1 / $15.3) as for GOOGL.
+   - The Dec 14 rerun's scenarios use $8.82 (filed FY2026 EPS less the disclosed tariff-refund
+     EPS effects); historical owner EPS is still $8.81 from the quarterly reconstruction.
+     The scenario IRR uses the filing-derived payout; the report gives only approximate annual cash.
   - correlation_group: the report names none (null).
   - Tariff refunds: amounts derived from the cent-rounded EPS effects (decision 108); replace
     if a filing states dollars.
@@ -304,8 +305,8 @@ Lue reopens them:
     (no quarterly amount stated). Lue to decide whether either is an adjustment.
   - SG&A: Apple files one line (SellingGeneralAndAdministrativeExpense), which no metric
     reads; short_term_debt reads term debt only, without commercial paper ($1,997M).
-  - Entry $338.65 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
-    `terminal run AAPL`. own_history_cap 25.2 is the report's ten-year median, not rechecked.
+   - Tiingo confirms the Dec 11 close of $338.65. The 25.2x own-history cap is an unrechecked
+     estimate and does not bind the 25x decision exit.
 - **BAM** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac: `terminal add BAM`, `run`, `onboard`, then fix company.yaml until
     `terminal check BAM` has 0 fails; `terminal verify BAM` against
@@ -362,11 +363,11 @@ Lue reopens them:
     user geography; GAAP vs owner net income. Members read in the FY2021 / FY2023 10-K and
     Q3 2022 / Q3 2026 10-Q XBRL; text patterns tried on ten releases and two 10-Qs. A chart
     whose series find no facts is left off the tab: check on the Mac that all twelve show.
-  - Exit multiple: 22x on both cases, the report's choice, confirmed by Lue Dec 12 ("keep
-    22") over the rule's 22.2x at $687.34 (min of the report's 24.5x median [cf,
-    approximate], 25x and the current 22.2x). Probabilities null (the report gives only 50/50, 60/40, 70/30 blends).
-  - Base owner EPS $30.95 is the last four filed quarters (the report's $30.1-30.4 is calendar
-    2026 with Q4 consensus).
+   - The Dec 12 rerun replaces the old A/B cases. The terminal applies Lue's approved 22x;
+     the report's 20x dead-anchor exit stays in the comparison grid. The $30.34 FY26E base
+     includes Q4 consensus; the report's separate $29.77 adjusted TTM is not the scenario base.
+   - The report's gate and sensitivity use FY27. The terminal uses the FY26E base for
+     both. Its FY26 EPS shocks are distinct from the report's FY27-flat and FY31 haircut stresses.
   - One-offs: Q2 2026 after-tax at the quarter's 15.5% rate [est]; Q3 2026 after-tax from the
     rounded $3.57 EPS effect. Older one-offs entered Dec 14 at Lue's word: 2017Q4 Tax Act
     $2.27B, 2019 FTC accruals ($3.0B Q1, $2.0B Q2, not deductible), 2022-2023 restructuring
@@ -375,9 +376,8 @@ Lue reopens them:
     charge ($1.11B) entered Dec 14 at Lue's word (decision 222). The Q3 2026 youth-litigation
     charge stays a one-off (Lue, Dec 14, "Keep it out"). The report's 24.5x own-history median was on owner
     EPS without these; with them the older P/Es are lower: recheck on the Mac.
-  - Entry $687.34 is the Dec 11 close as Qualtrim showed it (a web search could not confirm
-    it); check against Tiingo after `terminal run META`. own_history_cap 24.5 is the report's
-    ten-year median, not rechecked.
+   - Tiingo confirms the research-date Dec 9 close of $651.17. The 24.5x own-history cap is
+     the report's approximate ten-year median, not rechecked.
   - Not done: thesis and the report's three thesis-breakers (ad growth under 15% constant
     currency two quarters running while capex rises; equity issuance over $25B in 12 months
     beyond what is announced; a 2027 capex guide over $210B with no new revenue line
@@ -540,17 +540,21 @@ Lue reopens them:
     adjusted net income for the quarter, so any Q2 fee sits in Q4.
   - Lue's choices: correlation group (the write-up proposes ROAD with VMC; null now);
     transformative acquisition expenses ($21.8M FY2025, $15.4M FY2026) kept as a cost as in
-    the write-up (ROAD's own adjusted figures add them back); Lone Star as a basis break
-    (FY2025 growth blank in the filed series; organic growth from the releases stands in);
-    the three diesel variants ($6.06, $6.74, $7.32) left out of the weighting.
+     the write-up (ROAD's own adjusted figures add them back); Lone Star as a basis break
+     (FY2025 growth blank in the filed series; organic growth from the releases stands in).
+   - Four extra cases in the Dec 12 rerun are outside the Bear/Central/Bull blend. Their YAML
+     still uses the legacy zero-weight representation; use explicit exclusion if migrated.
+   - The report measures operating growth from FY28 and uses FY27 for its sensitivity,
+     reverse DCF and gate price multiple. The terminal uses the FY26 scenario base.
+     The report's FY31 haircut remains report-only; the terminal's 15% stress is on
+     FY26 EPS. The weighted exit discounted at 15% gives $63.59, not the report's $62.60.
   - Operations charts (built Dec 12 with the company, not yet run): after `terminal archive
     ROAD` and `run ROAD`, test each text pattern with `terminal textscan ROAD` on every
     release (backlog, growth mix, acquired revenue, existing markets, adjusted EBITDA); the
     wording was read only in FY2025-FY2026 releases, and the adjusted EBITDA sentence not at
     all. `terminal survey ROAD --match Revenue` for revenue by customer type or product line
     (not charted yet). RPO has no fact for Mar and Jun 2023.
-  - Entry $76.14 is the Dec 11 close from the company's investor site (QuoteMedia); check
-    against Tiingo after `terminal run ROAD`.
+   - Tiingo confirms the Dec 11 close of $76.14.
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
     Lue's position and sizing stay out of the public repository.
 - **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up):
@@ -1204,8 +1208,6 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
     25/50/25 bear / base / management-like). Lue to say if management-like is the bull.
   - BN bear and bull: bear $3.00 / $2.83 and management-like $4.74 / $4.00 (incl. / ex
     carry, 15.3x); `ex_legacy_carry` is not in the rerun.
-  - META bear and bull: the Dec 12 refresh has Bear "compounding" $5.14, Base $31.46,
-    Plateau $36.55, Bull "street path" $46.44 at 20x; neither yaml case (A, B) is in it.
   - CEG bull: none in the Dec 14 rerun.
   - SAFRY bear: the Dec 13 rerun names no bear; its downside case "Aftermarket normalizes"
     (weighted 25%) stays an extra case unless Lue maps it to bear.
@@ -1214,10 +1216,10 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   never says "bear" or "bull". Same for SAFRY above and BAM / BN "management-like".
 - **Probabilities in the research, null in the yaml** (so the tab says "No probabilities in
   research"): CEG (base 40 / haircut 30 / political bear 30, Dec 14), ISRG, MA, QCOM,
-  BAM, BN, META (labelled 25/50/25), AAPL, BRK-B, SPGI, V, WM ("25/50/25" without case
+  BAM, BN, BRK-B, SPGI, V, WM ("25/50/25" without case
   names). WM's null is Lue's choice (yaml comment).
 - **Yaml figures behind a newer report** (the reports were rerun Dec 12-14 after the yaml):
-  AAPL, BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, META, QCOM, ROAD,
+  BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, QCOM,
   SAFRY, SNPS, SPGI, V. A refresh run per company, not part of decision 259.
 - **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at
   $44.77). The report's 7.2% is reproduced by taking one IRR on the mean exit cash flow
@@ -1227,8 +1229,8 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
 - **Technicals for payout models with non-core stakes**: the legacy buy zone omits stakes
   even though the scenario entry line includes them (AXON and GFL). Tencent's fixed-cash
   zone uses the whole-share exit. Align the legacy zones separately if approved.
-- **Price of record differs from the yaml `as_of` close** (report, not changed): META
-  ($651.17 Dec 9), SAFRY (ADR $86.28 Dec 10), SNPS
+- **Price of record differs from the yaml `as_of` close** (report, not changed):
+  SAFRY (ADR $86.28 Dec 10), SNPS
   ($435.00 Dec 11; yaml as of Dec 17), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml
   Dec 10), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10), MSFT ($441.60 Dec 10; yaml Dec 4),
   CDNS ($300.29 Dec 11; yaml Dec 7). None of the Tiingo closes on the yaml dates is more than
