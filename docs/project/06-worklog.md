@@ -3,6 +3,38 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review wrap-up: shared site fixes, open items, review sheet (`v0.10`)
+
+- Closed the shared site defects the 29-company review found:
+  - the footer says `Filings: non-SEC company reports.` when `company.yaml` has `cik: null`
+    (CNSWF, SAFRY, TCEHY); `company_data` exports `sec_filer`;
+  - `terminal show` names `H2 diluted shares = 2 x FY - H1` for half-year filers;
+  - margin and multiple lines break at a restatement by drawing each basis run as its own
+    trace (`basisRuns`) instead of nulling the first value on the new basis;
+  - a bar chart with no year-earlier values leaves out the YoY trace and its empty right axis;
+  - a Financials card blank in the selected view reads `Not reported in this view; see
+    Annual` when the annual view has figures (TCEHY buybacks).
+- Tests: `tests/fin_cards.test.cjs` covers the Annual pointer, the YoY-less bar and the
+  restatement split; `tests/test_site.py` checks `sec_filer`; `tests/test_half_years.py`
+  checks the half-year `show` footnote. 73 node tests pass, 742 pytest pass, ruff clean. Rebuilt `data/site`; headless Chrome checked every Financials tab (29
+  companies) and all nine tabs for NFLX, SAFRY, TCEHY and MLM with 0 console errors or
+  exceptions. Light and dark screenshots checked for TCEHY's Annual pointer and footer,
+  SAFRY's YoY-less bars and MLM's quarterly margin break.
+- Regenerated `data/review/README.md` from the final `data/review/review.json` (both
+  git-ignored): 8 no number (2 short history, 3 missing year-earlier, 3 negative latest),
+  56 marked across a break, 2 near-duplicate, 3 with 3+ chip rows, 13 busy. Spot-checked the
+  newly drawn MLM 2025Q2 net margin: net income $328M / revenue $1,609M = 20.4%, matching the
+  database rows and the export.
+- Docs: `05-open-items.md` section E consolidates 26 questions for Lue, the fixed and open
+  shared site items, and post-filing data cleanups; `11-company-review.md` records the
+  review result and its lessons (EX99 name patterns, decision 244, sips crop offsets,
+  review-sheet workflow); `03-phases.md` records `v0.9` as the release on `main` and
+  `v0.10` as the development branch.
+- `v0.9` was pushed and `main` fast-forwarded to it (`383e3c8`) before this wrap-up commit,
+  so the wrap-up is committed on `v0.10`, branched from `main`.
+- Left: Lue's answers to section E (especially combined SG&A in the Costs stack, double-click
+  reset, half-year edge cases and `unaffected_by` in the CAGR band).
+
 ## 2026-12-20: Brand mark, header and favicon (`v0.9`)
 
 - Replaced the header's `◆` character with Lue's chosen mark (02A): a rounded diamond

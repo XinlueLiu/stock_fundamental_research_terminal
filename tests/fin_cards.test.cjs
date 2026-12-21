@@ -37,7 +37,7 @@ const run = (code, vars = {}) => { Object.assign(context, vars); return vm.runIn
 
 // Cards draw into a fake plot element; plot() and the CAGR row are stubbed, series() reads DATA.
 run(`chartCard = (spec) => spec;
-  plot = (el, traces) => { el.plotted = traces; };
+  plot = (el, traces, lay) => { el.plotted = traces; el.layout = lay; };
   addCagrRow = () => {};
   series = (m) => DATA[m] || [];
   D = { bases: {} };`);
@@ -79,6 +79,41 @@ test("toggle and multi-line cards with no numbers in the view read Not reported"
   run("DATA = d; D = { bases: {}, series: {} }", { d: { revenue: rows([null, null]), net_income: rows([null, null]) } });
   assert.equal(draw(run('multiCard("Margins (%)", { net_income: "Net" }, "line", "revenue", "margins")')).el.text, "Not reported");
   assert.equal(draw(run('toggleCard("@fcf")')).el.text, "Not reported");
+});
+
+test("a card blank in this view points to Annual when the annual view has figures", () => {
+  run("DATA = d; state.v = 'ttm'; D = { bases: {}, series: {} }", { d: { buybacks: rows([null, null]) } });
+  run("series = (...a) => (a[1] === 'annual' ? [{ p: '2025FY', v: 10e6 }] : DATA[a[0]] || [])");
+  assert.equal(draw(run('finCard("buybacks", "Buybacks", "violet")')).el.text, "Not reported in this view; see Annual");
+  run("state.v = 'annual'; series = (m) => DATA[m] || []");
+  assert.equal(draw(run('finCard("buybacks", "Buybacks", "violet")')).el.text, "Not reported");
+});
+
+test("a bar chart with no YoY values leaves out the YoY trace and its right axis", () => {
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: { revenue: 'USD' } }", { d: { revenue: rows([100e6, 110e6]) } });
+  const el = fakeElement("div");
+  el.closest = () => null;
+  run("barWithGrowth(el, rows, 'revenue', 'accent', 'Revenue')", { el, rows: run("DATA.revenue") });
+  assert.deepEqual([...el.plotted.map((t) => t.name)], ["Revenue"]);
+  assert.equal(el.layout.yaxis2, undefined);
+  const withYoy = run("DATA.revenue").map((r, i) => ({ ...r, yoy: 0.1 + i * 0.05 }));
+  run("barWithGrowth(el, rows, 'revenue', 'accent', 'Revenue')", { el, rows: withYoy });
+  assert.deepEqual([...el.plotted.map((t) => t.name)], ["Revenue", "YoY %"]);
+  assert.ok(el.layout.yaxis2);
+});
+
+test("a margin line breaks at a restatement without dropping the first new-basis value", () => {
+  const base = (k, vals) => vals.map((v, i) => ({ p: `P${i}`, v, k: i < 2 ? k : "continuing_ops" }));
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: {} }", { d: {
+    revenue: base("as_first_filed", [100e6, 100e6, 100e6, 100e6]),
+    net_income: base("as_first_filed", [10e6, 20e6, 30e6, 40e6]),
+  } });
+  const { el } = draw(run('multiCard("Margins (%)", { net_income: "Net" }, "line", "revenue", "margins")'));
+  const net = [...el.plotted].filter((t) => t.name === "Net");
+  assert.equal(net.length, 2);
+  assert.deepEqual(net.map((t) => [...t.y]), [[10, 20], [30, 40]]);
+  assert.deepEqual(net.map((t) => t.showlegend), [true, false]);
+  assert.deepEqual(net.map((t) => t.legendgroup), ["Net", "Net"]);
 });
 
 test("break labels point toward the middle, so the axis is not widened past the data", () => {

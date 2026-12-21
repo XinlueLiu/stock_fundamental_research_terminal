@@ -1,9 +1,9 @@
 # Company review: one company's Operations and Financials tabs
 
-The checklist used in the December 2026 review (BAM to MA, worklog 2026-12-20). One agent
-reviews one company; the lead reads its report and diff, checks one number, rebuilds the
-site and commits. Rules from 01 apply throughout: every number comes from a filing or a
-typed source with its citation; never back-solve; ask before a dependency.
+The checklist used in the December 2026 review (all 29 companies, worklog 2026-12-20).
+One agent reviews one company; the lead reads its report and diff, checks one number,
+rebuilds the site and commits. Rules from 01 apply throughout: every number comes from a
+filing or a typed source with its citation; never back-solve; ask before a dependency.
 
 ## Scope
 
@@ -21,8 +21,9 @@ typed source with its citation; never back-solve; ask before a dependency.
 ## Tools (in `data/googl-pilot/`, git-ignored)
 
 - Screenshots: `SITE=<copy>/index.html OUT=<dir> node tab-sheet.mjs '["<T>"]' operations`
-  (and `financials`); writes `<OUT>/<tab>-<T>.png` (1440 px, Compact). Crop with
-  `sips -c <h> <w> --cropOffset <y> <x>`; read the crop, not the whole page, to save context.
+  (and `financials`); writes `<OUT>/<tab>-<T>.png` (1440 px, Compact). Crop with a CDP
+  screenshot `clip` (or another cropper; `sips --cropOffset` did not honour the offset here);
+  read the crop, not the whole page, to save context.
 - Evaluate in the page: `SITE=... node cdp-eval.mjs <T> operations "<js expression>"`
   (e.g. a chart's `data`, `_fullLayout.xaxis.range`).
 - Scans of the export: `python3 ops-stale.py <copy>/data` (series that end early or are
@@ -63,3 +64,32 @@ typed source with its citation; never back-solve; ask before a dependency.
 - Questions for Lue: judgment calls not made (colour of a debt increase, lumpy quarterly
   flows, a company to switch to half years).
 - Test and check results: `uv run pytest -q`, `uv run ruff check .`, `terminal check <T>`.
+
+## Lessons from the review (December 2026)
+
+- **Exhibit names vary.** The archive now matches `exx991x`, `xexhibit991`, print-house
+  (`d...ex991`) and date (`...ex9901`) names, and ROAD's spelled-out `exhibit991_...`.
+  Before reporting that a release is missing, list the filing's document names: GOOGL's
+  `googexhibit991...` and ROAD's older `earningsrelease-q12019.htm` still miss the EX99
+  pattern (05, section E, questions 17 and 20).
+- **Do not mix definitions across a recast.** A Q4 derived as FY less nine months is left
+  blank when the nine months were recast and the FY is still the first-filed one (decision
+  244, MLM/SPGI/MSFT/GOOGL). A growth figure across a known basis break is shown with `*`
+  (decision 243). Check for both when a chart looks empty or a Q4 looks off.
+- **Crops.** `sips -c ... --cropOffset` did not honour the offset in this review; use a
+  screenshot clip or a cropper that does, and read the crop before citing it as evidence.
+- **Review sheet.** After rebuilding `data/site`, `node data/googl-pilot/review-sheet.mjs
+  '[<tickers>]'` writes `ops-<T>.png` and `review.json` to `data/review/` (git-ignored).
+  Regenerate `data/review/README.md` from the final `review.json`; the previous pass goes
+  stale silently. `fin-scan.py` and `ops-stale.py` flag blank and stopping series in the
+  exported Financials and Operations data.
+- **Check the source before calling it blank.** AVGO's FY2025 Q4 AI revenue has no dollar
+  value (only +74% yoy), so the bar stays blank rather than being back-solved; a typed Q4
+  or line left empty must name why.
+
+## Result (December 2026)
+
+All 29 companies were reviewed and their fixes committed on `v0.9`. The Mac rerun before
+the review reported 0 check fails and 0 verify fails for every company; each review commit
+was checked and committed in turn. Shared site fixes and the 26 questions raised for Lue
+are in `05-open-items.md` section E; decisions 241-245 and the worklog hold what changed.

@@ -146,6 +146,7 @@ def company_data(ctx: pipeline.Context) -> dict:
         "tier": cfg.tier,
         "currency": cfg.currency,
         "cadence": store.cadence,  # Q, or H for a half-year filer (decision 215)
+        "sec_filer": cfg.sec_filer,  # footer: SEC XBRL vs company reports (decision 121)
         "bases": _bases(cfg),
         "labels": {m: label(m) for m in metrics},
         "units": {m: UNITS[m] for m in metrics},

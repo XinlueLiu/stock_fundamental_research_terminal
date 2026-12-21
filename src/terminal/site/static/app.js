@@ -472,19 +472,23 @@ function barWithGrowth(el, rows, metric, color, name) {
   const [k, unit] = scale(metric);
   const held = rows.filter((r) => r.held), x = rows.map((r) => r.p);
   const yoy = rows.map((r) => (isNum(r.yoy) ? r.yoy * 100 : null)), cap = yoyScale(yoy);
+  const hasYoy = yoy.some(isNum);
   const mk = basisMarkers(rows);
   const onAxis = (v) => (!isNum(v) || !cap ? v : Math.min(Math.max(v, cap[0]), cap[1]));
   const traces = [
     { type: "bar", x, y: rows.map((r) => (isNum(r.v) ? r.v / k : null)), name: name || metric,
       marker: { color: css(color) }, hovertemplate: `%{y:,.3f} ${unit}<extra>${name || metric}</extra>` },
+  ];
+  // No year-earlier value anywhere: no YoY line and no empty right axis (a two-point card).
+  if (hasYoy) {
     // The line runs to the edge for an off-scale point; the hover always shows the real value.
     // An open marker is a YoY across a restatement or acquisition: reported, not like-for-like (decision 243).
-    { type: "scatter", mode: "lines+markers", x, y: yoy.map(onAxis), customdata: yoy, name: "YoY %", yaxis: "y2",
+    traces.push({ type: "scatter", mode: "lines+markers", x, y: yoy.map(onAxis), customdata: yoy, name: "YoY %", yaxis: "y2",
       line: { color: css("orange"), width: 2 },
       marker: { size: rows.map((r) => (r.yx ? 7 : 4)), symbol: rows.map((r) => (r.yx ? "circle-open" : "circle")), line: { width: 1.5, color: css("orange") } },
       text: yoy.map((v, i) => (isNum(v) && onAxis(v) !== v ? " (off scale)" : "") + (rows[i].yx ? " · across a break, not like-for-like" : "")),
-      hovertemplate: "YoY %{customdata:+,.1f}%%{text}<extra></extra>" },
-  ];
+      hovertemplate: "YoY %{customdata:+,.1f}%%{text}<extra></extra>" });
+  }
   if (cap) {
     const off = yoy.map((v, i) => (isNum(v) && onAxis(v) !== v ? i : -1)).filter((i) => i >= 0);
     traces.push({ type: "scatter", mode: "markers", x: off.map((i) => x[i]), y: off.map((i) => onAxis(yoy[i])), yaxis: "y2",
@@ -496,8 +500,8 @@ function barWithGrowth(el, rows, metric, color, name) {
   plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
     // Whole percents, or one decimal when the YoY values span under 5 points (else the ticks
     // of e.g. 23.7-24.4% all read "24%").
-    yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: yoySpan(yoy) < 5 ? ".1f" : ".0f", zeroline: true, zerolinecolor: css("line"),
-      ...(cap && { range: cap }) },
+    ...(hasYoy && { yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: yoySpan(yoy) < 5 ? ".1f" : ".0f", zeroline: true, zerolinecolor: css("line"),
+      ...(cap && { range: cap }) } }),
     xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations, ...(mk.shapes.length && { margin: { t: 32 } }) });
   addCagrRow(el, metricCagrSpans(metric));
   // Gaps in the line are periods with no year-earlier value above zero: growth from a loss
@@ -849,8 +853,16 @@ function dateBasisMarkers(dates, idx) {
 // Break a level line (margins, multiples) only at a restatement: an acquisition changes
 // what a growth rate means, not a level, so the line runs on across it (decision 99).
 const sameBasis = (a, b) => keyBasis(a) === keyBasis(b);
-function breakAtBasis(rows, ys) {
-  return ys.map((y, i) => (i > 0 && !sameBasis(rows[i].k, rows[i - 1].k) ? null : y));
+// Contiguous runs sharing one basis: each run is its own line so the line breaks between
+// bases without dropping the first value on the new basis.
+function basisRuns(rows) {
+  const runs = [];
+  let start = 0;
+  for (let i = 1; i < rows.length; i++) {
+    if (!sameBasis(rows[i].k, rows[i - 1].k)) { runs.push([start, i]); start = i; }
+  }
+  runs.push([start, rows.length]);
+  return runs;
 }
 
 // ---- chart cards: a range in each card, click to expand ---------------------------------
@@ -1029,7 +1041,11 @@ function finCard(metric, title, color) {
       const rows = series(metric, state.v, rng);
       // Periods with no value at all (BAM files no operating income) read as not reported;
       // filed zeros only (Amazon pays no dividend) as none.
-      if (!rows.some((r) => isNum(r.v))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
+      if (!rows.some((r) => isNum(r.v))) {
+        const annual = series(metric, "annual", "All").some((r) => isNum(r.v));
+        el.replaceChildren(h("div", { class: "empty" }, state.v !== "annual" && annual ? "Not reported in this view; see Annual" : "Not reported"));
+        return;
+      }
       if (rows.every((r) => !isNum(r.v) || r.v === 0)) { el.replaceChildren(h("div", { class: "empty" }, "None: zero in every period shown")); return; }
       barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
     },
@@ -1085,10 +1101,11 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
       const traces = Object.entries(metrics).map(([m, name], i) => {
         const rows = series(m, state.v, rng), k = pctOf ? 1 : 1e6;
         const y = rows.map((r) => (!isNum(r.v) ? null : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k));
-        return kind === "line"
-          ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y: breakAtBasis(rows, y), name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
-          : { type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
-      });
+        if (kind !== "line") return [{ type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` }];
+        const runs = basisRuns(rows);
+        return runs.map(([a, b], j) => ({ type: "scatter", mode: "lines+markers", x: rows.slice(a, b).map((r) => r.p), y: y.slice(a, b),
+          name, legendgroup: name, showlegend: j === 0, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }));
+      }).flat();
       if (!traces.some((t) => t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       const mk = basisMarkers(series(Object.keys(metrics)[0], state.v, rng));
       plot(el, traces, { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
@@ -2101,7 +2118,7 @@ async function render() {
   renderControls(); renderHeader();
   ({ overview: renderOverview, financials: renderFinancials, valuation: renderValuation, scenarios: renderScenarios, framework: renderFramework, technicals: renderTechnicals, company: renderCompany, operations: renderOperations, position: renderPosition })[state.tab]();
   renderResearch(state.tab, D.research);
-  $("#footer").textContent = "Filings: SEC XBRL. Treasury: FRED DGS10."
+  $("#footer").textContent = `Filings: ${D.sec_filer ? "SEC XBRL" : "non-SEC company reports"}. Treasury: FRED DGS10.`
     + (D.price_source ? ` Prices: ${D.price_source.split(" (")[0]}` : " Prices: none");
 }
 function boot() {

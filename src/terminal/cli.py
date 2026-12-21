@@ -337,7 +337,12 @@ def show(
                     tag = "*" if p.status == "derived" and m == "diluted_shares" else ""
                     cells.append(_fmt(m, p.value) + tag)
             typer.echo(" | ".join(f"{c:>15}" for c in cells))
-        typer.echo("* derived (Q4 diluted shares = 4 x FY - 3 x 9M). HELD = failed a check.")
+        footnote = (
+            "* derived (H2 diluted shares = 2 x FY - H1). HELD = failed a check."
+            if store.cadence == "H"
+            else "* derived (Q4 diluted shares = 4 x FY - 3 x 9M). HELD = failed a check."
+        )
+        typer.echo(footnote)
         return
     if metric not in UNITS:
         typer.echo(f"unknown metric {metric}; one of: {', '.join(sorted(UNITS))}", err=True)

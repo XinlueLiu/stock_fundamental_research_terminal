@@ -1,6 +1,11 @@
 # 05. Open items
 
-What is left, as of 2026-12-20 (v0.9). Move an item to `06-worklog.md` when it is done.
+What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
+
+**Company review, 2026-12-20 (all 29 companies).** Every company's Operations and Financials
+tabs were reviewed and the fixes committed on `v0.9` (per-company entries in `06-worklog.md`).
+The questions the review raised for Lue and the shared site issues it left open are together
+in section E.
 
 **Mac rerun, 2026-12-20 (all 29 companies, on `46ec02e`).** `terminal run <T> --refresh`
 (fresh companyfacts, filings, archive), `verify`, prices refreshed, `check`, site and gap
@@ -157,7 +162,9 @@ Lue reopens them:
   top customers (each needs a source chosen with Lue); (5) no crosscheck file (Qualtrim
   needs Lue's browser); (6) `correlation_group` not set; (7) reviewed Dec 20: SBC now fills
   every quarter and fiscal year; node mix and R&D focus the combined 7nm-and-below share and
-  the intensity ratio; the two geography labels read in full.
+  the intensity ratio; the two geography labels read in full. The 13 flags after that run are
+  harmless: 3 `quarter_sum` buybacks for FY2021, FY2023 and FY2025 (no quarter-by-quarter
+  buybacks tagged in every period) and 10 restatements of typed 2021 prior-year figures.
 
 - **MSFT, waiting on Lue**: (1) bear and bull scenarios as year-5 owner EPS (the report
   gives rules and returns only; decision 94); (2) the "operating margin at the old server
@@ -974,3 +981,145 @@ stop-losses (framework "deliberately not adopted").
 
 Track research questions in `10-phase-research-progress.md`. CPKC, GE and VMC remain
 research-only unless Lue requests onboarding. The decision layer in A stays deferred.
+
+## E. Company review, December 2026 (29 companies)
+
+All 29 companies were reviewed company by company (worklog, 2026-12-20). What was fixed is
+in the per-company commits; this section holds what the review left for Lue to decide and
+the shared site follow-ups.
+
+### Questions for Lue
+
+Chart reading and shared definitions:
+1. **Bad-news growth colour**: debt increases (BAM borrowings +133%, CNSWF net debt, GOOGL
+   total debt) are green and falling share counts red; dilution (INTC +17%) is green. Should
+   colour say good/bad or only up/down?
+2. **Lumpy quarterly flows** get a quarter-versus-quarter CAGR (ASML cash from operations
+   +1978%, BAM capital raised, CDNS cash taxes, CNSWF FCF After SBC): use trailing four
+   quarters for flows?
+3. **The same Total CAGR row** is repeated on several revenue charts (AAPL, AVGO, CDNS):
+   focus a different series on the second and third chart?
+4. **Owned EPS on Operations** is owner net income / diluted shares ($5.46 for MLM) while
+   Financials stores owner EPS from diluted EPS plus per-share items ($5.47 as released);
+   seven companies use the ratio. Which should Operations show?
+5. **Combined SG&A is missing from the Costs stack** where the company tags only
+   `SellingGeneralAndAdministrativeExpense` (ASML, AVGO, AXON, BN, GFL, INTC, ISRG, MLM,
+   QCOM, SPGI, WM; QCOM and SPGI were flagged in the review). Add it in the G&A slot, give it
+   its own line, or leave it out?
+6. **Double-click reset vs click-to-expand**: clicking a card opens the dialog, so a
+   double-click does not reset zoom in the grid (inside the dialog it does); grid and card
+   also differ. Decide the interaction, or turn double-click reset off in cards (07 says one
+   or the other).
+7. **`unaffected_by` and the CAGR band**: the flag clears the growth-line marker for an
+   acquisition a series does not hold, but not the band's `*`. WM's Collection and Disposal
+   lines and East/West tiers therefore star Stericycle although they hold none of it; SNPS's
+   EDA chart stars Ansys for the same reason. Extend the flag to the band?
+8. **Decision 244 blanks**: a fourth quarter minus nine months is left blank where the nine
+   months were recast (GOOGL 2019Q4 Google Network, MLM 2025Q4 East/West, SPGI 2025Q4
+   Ratings and Indices operating profit, MSFT 2017Q4 old segments). Keep blank, or show with
+   a marker? The reverse case also exists at QCOM (only the year was recast, not the
+   quarters): the end-market chart starts at FY2022 Q1.
+9. **META cash**: the Cash bar is cash and equivalents only ($11.2B at 2026Q3) beside total
+   debt $83.7B; Meta's own liquidity including marketable securities is $82.45B. Include
+   securities, per company or in the shared definition?
+10. **META Reality Labs**: the band focuses revenue; the segment's loss would show only
+    "—" CAGRs. Leave as is?
+11. **BN as a half-year filer**: make it `half_years: true` (decision 215) like SAFRY, so
+    TTM works (currently almost every TTM card reads "Not reported").
+12. **MSFT basis changes**: there is no `bases` key, so Activision (closed 2023-10-13) gets
+    no `*` break (Nuance was smaller). Add one? Also Azure "Actual" +9.0 pts compares FY27
+    Azure with FY26 "Azure and other cloud", and nothing marks the definition change (the
+    recast FY26 Q1 is also 39%, so the number holds); and the M365 chart opens on seat
+    growth although the revenue-per-seat gap is the subject.
+13. **BAM**: Oaktree is a break on every series, but some fee-related series may have
+    included Oaktree at 100% before it; check the release definitions. BAM revenue also
+    includes unrealized investment income.
+14. **MLM**: the 2021-2023 mix-adjusted price increases are partly "or X percent on a
+    mix-adjusted basis" (not all called organic) and are left off the mix-adjusted price
+    chart; add them? Financials TTM equity and total assets are blank for 2024Q3 and
+    2025Q1-Q2 (continuing-operations basis): `balance_first_filed` fills only cash and debt;
+    should it cover all balances?
+15. **SAFRY**: type the 2024H1 IFRS figures (prior-year column of the H1 2025 report) to
+    fill TTM? Should the buybacks chart focus share count instead of buybacks growth?
+16. **MA**: rebate growth is missing 2020Q1 and 2022Q4 (wording not found in the releases).
+17. **GOOGL**: "Free cash flow and funding" opens on total debt rather than free cash flow.
+    Its release archive has no Exhibit 99 at all because the file names are
+    `googexhibit991q42025.htm` (a letter before "exhibit"); widen the EX99 pattern? Q4 paid
+    clicks, cost per click, impressions and cost per impression are confirmed absent from
+    the 10-K and the Q4 release, so their dashed Q4 bridges stay inferred (decision 245).
+18. **AVGO**: FY2025 Q4 AI revenue has no dollar figure in the release (it states only the
+    +74% growth), so the bar stays blank; nothing to back-solve. EBITDA is blank for FY2020
+    to FY2024 quarters because the 10-Qs tag amortization only with right-of-use assets.
+19. **CEG**: companyfacts has no Q3 2026 10-Q figures although the XBRL is in the archive;
+    read core metrics from the archived instance when companyfacts lags (code change)?
+20. **ROAD**: nine releases (Dec 2018 to Feb 2022) are not archived because their names do
+    not match the Exhibit 99 pattern (`earningsrelease-q12019.htm`,
+    `pressrelease_020422.htm`). Q3 and Q4 FY2024 buybacks are tagged only as an extension
+    concept (`road:`), so those quarters and their TTM are blank. The write-up's
+    transformative acquisition expenses are kept as a cost; confirm.
+21. **TSM**: Q4 revenue mix is the management report's rounded percentages (replace with
+    the 20-F note); the VIS gain's tax (12%) is an estimate until the 2026 20-F; wafer
+    shipments, guidance vs actual, monthly revenue and top customers are not charted
+    (each needs a chosen source).
+22. **TCEHY**: the Q3 2026 filing prints 9,125M weighted diluted shares against the
+    derived 9,156.8M; switching needs the filed numerator. The write-up's 13.6x exit
+    multiple is an exception to the rule's 10.7x.
+23. **V**: correlation group still null (the write-up reads V alongside MA; e.g.
+    `payments` for both); amortization is annual-only, so the "+ amortization" switch stays
+    blank; ASC 606 was adopted without restating earlier years, so no basis break.
+24. **QCOM**: the write-up's scenarios and choices are in the QCOM section; the review
+    adds that the end-market chart cannot be extended back across the year-only recast
+    (above), and extreme effective tax rates distort after-tax stock pay in some quarters.
+25. **SPGI**: the write-up's owner EPS takes stock pay off an adjusted EPS that already
+    expenses it (~$0.45 in FY2026, FY2031 likely ~$0.8 low); consider re-running the base on
+    adjusted EPS ($17.83 FY2026). The Q3 2026 10-Q discloses $2.6B cash paid for ASR shares
+    where the quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
+    The remaining choices (bear/bull cases, 20x dead-anchor cap, correlation group, itemized
+    one-offs) are in the SPGI section.
+26. **SNPS**: disposition-specific basis markers; whether the FY2026 Q4 owner-EPS
+    adjustments follow the existing policy; whether the buybacks chart reflects cash paid
+    for the ASR or the delivered-share amount; whether the gate uses a forward base
+    (currently the engine uses one FY0 for both IRR and gate); whether time-based revenue
+    holds any Ansys (growth stays blocked until the 10-K says). The Q3 FY2026 buyback price
+    (~$735) reflects the $1B ASR's partial delivery until it settles Jan 5, 2027.
+
+Per-company choices already listed in section B (AVGO, QCOM, MLM, PLTR-like write-up
+conditions, ROAD, SPGI, SNPS, TCEHY, TSM, V, WM) remain there; they were not repeated above.
+
+### Shared site follow-ups from the review
+
+Fixed in the review wrap-up (worklog 2026-12-20):
+- footer says "non-SEC company reports" for SAFRY, TCEHY and CNSWF instead of "SEC XBRL";
+- `terminal show` names H2 = 2 x FY - H1 as the half-year derived share count;
+- a margin line breaks at a restatement without dropping the first value on the new basis;
+- a bar chart with no year-earlier values leaves out the YoY trace and its empty right axis;
+- a Financials card blank in the selected view points to Annual when the annual view has
+  figures (TCEHY buybacks).
+
+Left open:
+- **Combined SG&A** missing from the Costs stack (question 5).
+- **Double-click reset vs click-to-expand** (question 6).
+- **Half-year edge cases**: TTM at H1 could use the FY row; SAFRY's diluted-shares card
+  starts at 2024H1 while other cards start 2024H2 (question 15); BN is still read as a
+  quarterly filer until question 11 is answered.
+- **`unaffected_by` in the CAGR band** (question 7).
+- **Archive EX99 names**: Workiva "exx991x" and "xexhibit991x" and print-house/date names
+  now match; GOOGL's `googexhibit...` and ROAD's older names do not (questions 17, 20).
+- **AVGO 2025Q4 AI revenue** blank because the release gives only +74% yoy; no dollar value
+  exists to show (question 18).
+- **CEG archived 10-Q**: companyfacts lacks Q3 2026 figures though the XBRL is archived;
+  reading core metrics from the archived instance when companyfacts lags is a code change
+  (question 19).
+
+### Data and operations still to revisit after filings
+
+- WM: when the FY2026 10-K is filed (Feb 2027), remove the `first_filed` operating-cost
+  entries (and D&A entries) from company.yaml so 2025 carries accretion; until then 2025
+  costs stay first filed, matching the FY2025 10-K and Q4 release.
+- SPGI: 2026Q3 FCF and SBC stay blank until the Q2 2027 10-Q restates H1 2026 on
+  continuing operations (decision 217).
+- TSM: FY2025 typed from the audited 6-K stays until SEC companyfacts includes it; the
+  13 flags (3 quarter_sum buybacks, 10 typed 2021 restatements) need no action.
+- TCEHY: quarterly and TTM buybacks stay blank by design (Tencent prints annual and
+  interim totals only); the Annual view still shows FY2023-25.
+- AVGO, ROAD and others: FY2026 10-K checks where listed in section B.

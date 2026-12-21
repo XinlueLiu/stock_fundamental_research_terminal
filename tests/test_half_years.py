@@ -31,7 +31,8 @@ def built(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("safry")
     (tmp / "pyproject.toml").write_text("")
     shutil.copytree(DIR, tmp / "companies" / "SAFRY")
-    conn = connect(tmp / "t.db")
+    (tmp / "data").mkdir()
+    conn = connect(tmp / "data" / "terminal.db")
     rows, d = [], date(2024, 1, 1)
     while d <= date(2026, 12, 31):
         rows.append((d, FX))
@@ -102,6 +103,21 @@ def test_year_per_share_sums_the_halves_and_owner_eps_uses_them(built):
     oy = owner_eps_year(conn, company, 2025)
     assert [q.fiscal_period for q in oy.quarters] == ["2025H1", "2025H2"]
     assert oy.owner_eps == pytest.approx(h1 + h2)
+
+
+def test_show_footnote_names_the_half_year_derivation(built, monkeypatch):
+    """`terminal show` on a half-year filer explains H2 diluted shares as 2 x FY - H1."""
+    from typer.testing import CliRunner
+
+    from terminal.cli import app
+
+    conn, _ = built
+    db = Path(conn.execute("PRAGMA database_list").fetchall()[0][2])
+    monkeypatch.setenv("TERMINAL_HOME", str(db.parent.parent))
+    res = CliRunner().invoke(app, ["show", "SAFRY"])
+    assert res.exit_code == 0, res.output
+    assert "H2 diluted shares = 2 x FY - H1" in res.output
+    assert "4 x FY - 3 x 9M" not in res.output
 
 
 def test_yoy_lag_is_two_halves():
