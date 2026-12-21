@@ -38,6 +38,10 @@ DRIVERS = (
     "fcf_to_ni",
     "buyback_pct_fcf",
 )
+# The standard case set, in display order (decision 259); any other id is an extra case.
+CASES = {"bear": "Bear", "base": "Base", "bull": "Bull"}
+NOT_IN_RESEARCH = "Not in research"
+NO_PROBABILITIES = "No probabilities in research"
 
 
 class Drivers(BaseModel):
@@ -332,14 +336,22 @@ def gate(
     }
 
 
-def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
+def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | None:
     px = adjusted(conn, ticker)
     if not px:
         return None
     d, price = px[-1]
     # the multiple-based views read the price less value outside owner EPS (decision 125)
-    core_price = price - (sf.base.non_core_per_share or 0.0)
+    nc = sf.base.non_core_per_share or 0.0
+    core_price = price - nc
     n = sf.horizon_years
+    # each case's IRR bought at today's close, as the Scenarios tiles show it
+    now = {
+        s["id"]: irr(price, s["applied_multiple"] * s["fy_end_owner_eps"] + nc, n, s["dividends"])
+        if s["applied_multiple"] and s["fy_end_owner_eps"]
+        else None
+        for s in scen
+    }
     tre = load_treasury(conn)
     tsy = tre[-1] if tre else None
     # trailing dividend yield: TTM dividends paid / (price x diluted shares) [derived]
@@ -354,7 +366,9 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
     rows = []
     for s in scen:
         er = expected_return(core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy)
-        rows.append({"id": s["id"], "label": s["label"], **(er or {"total": None})})
+        rows.append(
+            {"id": s["id"], "label": s["label"], "case": s["case"], **(er or {"total": None})}
+        )
     cfg = rules_fw.get("expected_return") or {}
     spread = cfg.get("trim_spread", sf.rules.trim_spread)
     lines = None
@@ -377,6 +391,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
         "dividend_yield": dy,
         "dividend_note": dy_note,
         "scenarios": rows,
+        "weighted_irr": weighted_return(scen, w, now),
         "lines": lines,
         "status": status,
         "status_detail": "base case vs the lines (framework 4.4.2); a holder's test, it "
@@ -417,6 +432,43 @@ def sensitivity(
 
 
 # ---- the engine --------------------------------------------------------------------------
+def ordered(scenarios: list[Scenario]) -> list[Scenario]:
+    """Bear, base and bull (by id) first in that order, then the extra cases in file order."""
+    rank = list(CASES)
+    return sorted(scenarios, key=lambda s: rank.index(s.id) if s.id in CASES else len(rank))
+
+
+def missing_cases(scenarios: list[Scenario]) -> list[dict]:
+    """The standard cases the research does not give: shown as placeholders, never valued."""
+    ids = {s.id for s in scenarios}
+    return [
+        {"id": k, "label": v, "note": NOT_IN_RESEARCH} for k, v in CASES.items() if k not in ids
+    ]
+
+
+def weights(scen: list[dict]) -> tuple[dict | None, str | None]:
+    """Probability by case id, or None and the reason. Weights come only from the research:
+    an extra case without one counts 0 (decision 248); a standard case without one, while
+    others have one, leaves the set unweighted rather than guessing its share."""
+    given = {s["id"]: s["probability"] for s in scen if s["probability"] is not None}
+    if not given:
+        return None, NO_PROBABILITIES
+    unweighted = [s["label"] for s in scen if s["id"] in CASES and s["id"] not in given]
+    if unweighted:
+        return None, f"No probability in research for {', '.join(unweighted)}"
+    total = sum(given.values())
+    if abs(total - 1) > 1e-6:
+        return None, f"scenario probabilities sum to {total:.3f}, not 1"
+    return {s["id"]: given.get(s["id"], 0.0) for s in scen}, None
+
+
+def weighted_return(scen: list[dict], w: dict | None, returns: dict) -> float | None:
+    """Probability-weighted return; None when unweighted or a weighted case has no return."""
+    if w is None or any(returns.get(s["id"]) is None for s in scen if w[s["id"]]):
+        return None
+    return sum(w[s["id"]] * returns[s["id"]] for s in scen if w[s["id"]])
+
+
 def _asof(rows, d):
     best = None
     for x, v in rows:
@@ -496,7 +548,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         return m, why
 
     scen = []
-    for s in sf.scenarios:
+    for s in ordered(sf.scenarios):
         path = None
         if s.drivers is not None:
             if rev0 is None or sh0 is None or entry is None:
@@ -521,6 +573,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             {
                 "id": s.id,
                 "label": s.label or s.id,
+                "case": CASES.get(s.id),
                 "probability": s.probability,
                 "fy_end_owner_eps": eps_n,
                 "eps_source": src,
@@ -543,14 +596,10 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "path": path,
             }
         )
-    probs = [s["probability"] for s in scen]
-    weighted = None
-    if all(p is not None for p in probs) and all(s["irr"] is not None for s in scen):
-        total = sum(probs)
-        if abs(total - 1) > 1e-6:
-            notes.append(f"scenario probabilities sum to {total:.3f}, not 1")
-        else:
-            weighted = sum(s["probability"] * s["irr"] for s in scen)
+    w, probability_note = weights(scen)
+    if probability_note and probability_note != NO_PROBABILITIES:
+        notes.append(probability_note)
+    weighted = weighted_return(scen, w, {s["id"]: s["irr"] for s in scen})
 
     base = next((s for s in scen if s["id"] == "base"), None)
     lines = {}
@@ -595,7 +644,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 },
             }
         )
-    today = today_view(conn, t, store, eps0, scen, sf, rules_fw)
+    today = today_view(conn, t, store, eps0, scen, sf, rules_fw, w)
     sens = sensitivity(
         eps0, entry, n, sf.rules.target_return, rules_fw.get("sensitivity") or {}, payout, nc
     )
@@ -623,7 +672,9 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         "trend_status": trend.get("status"),
         "rules": sf.rules.model_dump(),
         "scenarios": scen,
+        "missing_cases": missing_cases(sf.scenarios),
         "weighted_irr": weighted,
+        "probability_note": probability_note,
         "lines": lines,
         "reverse_dcf": reverse,
         "stress": stress,

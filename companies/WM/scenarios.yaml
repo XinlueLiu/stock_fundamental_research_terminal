@@ -23,7 +23,7 @@
 # ~27.3x on the FY2026 estimate below at the Dec 11 close [derived]. Base 25x, 22x as the
 # report's re-rating stress, 20x and 30x for reference.
 as_of: 2026-12-11
-entry_price: 240.53           # [cf] Dec 11 close (financialcontent.com historical prices, read Dec 12; Dec 10 $242.45); check against the Tiingo close in terminal.db after `terminal run WM`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 240.53: [cf] Dec 11 close (financialcontent.com historical prices, read Dec 12; Dec 10 $242.45); check against the Tiingo close in terminal.db after `terminal run WM`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

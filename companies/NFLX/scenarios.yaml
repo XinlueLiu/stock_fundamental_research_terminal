@@ -13,7 +13,7 @@
 #     buyback_price_drift: 0.10   # annual change in the buyback price, from entry
 #     sbc_dilution: 0.01      # annual SBC share issuance
 as_of: 2026-11-10
-entry_price: 63.95            # [L] Nov 10 report
+entry_price: 63.95            # [L] Nov 10 report. Kept, not null (decision 259's one exception, waiting on Lue): the Tiingo Nov 10 close is $63.26, and the golden base IRR 17.4% (tests/golden/nflx.yaml) is from $63.95
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026
 horizon_years: 5

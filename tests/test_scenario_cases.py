@@ -18,12 +18,19 @@ from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices, save_treasury
 from terminal.store import connect
 from terminal.valuation.scenarios import (
+    CASES,
+    NO_PROBABILITIES,
+    NOT_IN_RESEARCH,
+    ScenarioFile,
     ScenarioPresentationBasis,
     dividends,
     eps_path,
     irr,
     load_scenarios,
+    missing_cases,
+    ordered,
     run,
+    weights,
 )
 
 COMPANIES = Path(__file__).resolve().parent.parent / "companies"
@@ -145,3 +152,148 @@ def test_tsm_headquarters_chart_bridges_q4_only_where_never_typed():
     assert len(geo) == 6 and all(t.get("bridge") == "q4" for t in geo)
     typed = yaml.safe_load((COMPANIES / "TSM" / "manual_kpis.yaml").read_text())
     assert not [k for k in typed if k["metric"].startswith("geo_") and k["period"].endswith("Q4")]
+
+
+# ---- decision 259: one case set, placeholders, research-only weights, close on as_of ------
+def _case(id_, p=None, eps=4.0, m=20.0):
+    return {
+        "id": id_,
+        "label": id_.title(),
+        "probability": p,
+        "exit_multiple": m,
+        "fy_end_owner_eps": eps,
+    }
+
+
+def test_cases_run_bear_base_bull_by_id_then_extras_in_file_order(tmp_path):
+    sf = ScenarioFile.model_validate(
+        {
+            "as_of": "2026-12-11",
+            "entry_price": 50.0,
+            "treasury_10y": 4.0,
+            "base_year": 2026,
+            "base": {"owner_eps": 2.0},
+            "scenarios": [_case("base"), _case("x_path"), _case("bull"), _case("bear"), _case("a")],
+        }
+    )
+    assert [s.id for s in ordered(sf.scenarios)] == ["bear", "base", "bull", "x_path", "a"]
+    company = load_company(COMPANIES / "CNSWF")
+    with connect(tmp_path / "terminal.db") as conn:
+        save_prices(conn, "CNSWF", [Bar(sf.as_of, 50.0, 50.0)], "test")
+        v = run(conn, company, sf, {})
+    ids = ["bear", "base", "bull", "x_path", "a"]
+    assert [s["id"] for s in v["scenarios"]] == ids
+    assert [r["id"] for r in v["today"]["scenarios"]] == ids
+    assert [s["case"] for s in v["scenarios"]] == ["Bear", "Base", "Bull", None, None]
+
+
+def test_every_company_lists_its_cases_bear_base_bull_first():
+    for p in sorted(COMPANIES.glob("*/scenarios.yaml")):
+        ids = [s.id for s in ordered(load_scenarios(p.parent).scenarios)]
+        top = [i for i in ids if i in CASES]
+        assert ids[: len(top)] == [i for i in CASES if i in top], p.parent.name
+
+
+def test_missing_standard_cases_are_placeholders_without_numbers():
+    expected = {
+        "BAM": ["bear", "bull"],
+        "BN": ["bear", "bull"],
+        "BRK-B": ["bear", "bull"],
+        "CEG": ["bull"],
+        "META": ["bear", "bull"],
+        "MSFT": ["bear", "bull"],
+        "SAFRY": ["bear"],
+        "SPGI": ["bear", "bull"],
+    }
+    got = {}
+    for p in sorted(COMPANIES.glob("*/scenarios.yaml")):
+        miss = missing_cases(load_scenarios(p.parent).scenarios)
+        assert all(
+            m == {"id": m["id"], "label": CASES[m["id"]], "note": NOT_IN_RESEARCH} for m in miss
+        )
+        if miss:
+            got[p.parent.name] = [m["id"] for m in miss]
+    assert got == expected
+
+
+def test_placeholders_stay_out_of_cases_and_weighting(tmp_path):
+    sf = ScenarioFile.model_validate(
+        {
+            "as_of": "2026-12-11",
+            "entry_price": 50.0,
+            "treasury_10y": 4.0,
+            "base_year": 2026,
+            "base": {"owner_eps": 2.0},
+            "scenarios": [_case("base")],
+        }
+    )
+    company = load_company(COMPANIES / "CNSWF")
+    with connect(tmp_path / "terminal.db") as conn:
+        v = run(conn, company, sf, {})
+    assert [s["id"] for s in v["scenarios"]] == ["base"]
+    assert [m["id"] for m in v["missing_cases"]] == ["bear", "bull"]
+    assert v["weighted_irr"] is None and v["probability_note"] == NO_PROBABILITIES
+
+
+def test_weights_only_from_the_research():
+    def scen(*cases):
+        return [{"id": i, "label": i.title(), "probability": p} for i, p in cases]
+
+    assert weights(scen(("bear", None), ("base", None), ("bull", None))) == (None, NO_PROBABILITIES)
+    # An extra case without a weight counts 0 (decision 248), as SAFRY's management floor.
+    w, note = weights(scen(("base", 0.5), ("bull", 0.25), ("normalizes", 0.25), ("floor", None)))
+    assert note is None and w == {"base": 0.5, "bull": 0.25, "normalizes": 0.25, "floor": 0.0}
+    # A standard case without one, while others have one, is never given a guessed share.
+    assert weights(scen(("bear", None), ("base", 0.6), ("bull", 0.4))) == (
+        None,
+        "No probability in research for Bear",
+    )
+    assert weights(scen(("bear", 0.5), ("base", 0.5), ("bull", 0.25)))[1] == (
+        "scenario probabilities sum to 1.250, not 1"
+    )
+
+
+def test_weighted_return_at_today_matches_the_tiles(tmp_path):
+    sf = ScenarioFile.model_validate(
+        {
+            "as_of": "2026-12-11",
+            "entry_price": None,
+            "treasury_10y": 4.0,
+            "base_year": 2026,
+            "base": {"owner_eps": 2.0, "dividend_payout": 0.0},
+            "scenarios": [
+                _case("bear", 0.25, 3.0, 16),
+                _case("base", 0.5, 4.0, 20),
+                _case("bull", 0.25, 5.0, 22),
+                _case("extra", 0.0, 1.0, 10),
+            ],
+        }
+    )
+    company = load_company(COMPANIES / "CNSWF")
+    with connect(tmp_path / "terminal.db") as conn:
+        save_prices(
+            conn, "CNSWF", [Bar(sf.as_of, 50.0, 50.0), Bar(date(2026, 12, 18), 60.0, 60.0)], "test"
+        )
+        v = run(conn, company, sf, {})
+    assert v["entry_price"] == 50.0 and v["entry_source"] == "close 2026-12-11"
+    at = {"bear": 48, "base": 80, "bull": 110}
+    assert v["weighted_irr"] == pytest.approx(
+        0.25 * irr(50, at["bear"], 5) + 0.5 * irr(50, at["base"], 5) + 0.25 * irr(50, at["bull"], 5)
+    )
+    assert v["today"]["weighted_irr"] == pytest.approx(
+        0.25 * irr(60, at["bear"], 5) + 0.5 * irr(60, at["base"], 5) + 0.25 * irr(60, at["bull"], 5)
+    )
+
+
+def test_entry_price_is_the_close_on_as_of_everywhere_but_nflx():
+    # NFLX keeps the Nov 10 report's $63.95: its golden values are from that price (05).
+    quoted = {
+        p.parent.name: load_scenarios(p.parent).entry_price
+        for p in COMPANIES.glob("*/scenarios.yaml")
+    }
+    assert {t: e for t, e in quoted.items() if e is not None} == {"NFLX": 63.95}
+
+
+def test_standard_labels_replace_central():
+    for t in ("GFL", "ROAD"):
+        assert _cases(t)[1]["base"].label == "Base"

@@ -120,7 +120,9 @@ def render(
                 f"- {s['label']}: FY{val['end_year']} owner EPS {_usd(s.get('fy_end_owner_eps'))}, "
                 f"{s.get('applied_multiple')}x, IRR {_pct(s.get('irr'))}"
             )
-        a(f"- Probability-weighted IRR: {_pct(val.get('weighted_irr'))}")
+        w = val.get("weighted_irr")
+        why = val.get("probability_note") or "—"
+        a(f"- Probability-weighted IRR: {_pct(w) if w is not None else why}")
         base = next((x for x in val.get("scenarios") or [] if x["id"] == "base"), {})
         entry = base.get("entry_for_target") or {}
         for m, ln in (val.get("lines") or {}).items():

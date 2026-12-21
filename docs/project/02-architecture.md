@@ -114,13 +114,16 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 
 Never dropped: `facts`, `manual_inputs`, `restatements`, `checks_log`, `decisions_log`,
 `archive` (the filing archive's record). Rebuildable (dropped and rebuilt when columns
-change): `quarters`, `periods`, `prices`, `treasury`, `insider_trades`, `filings`,
-`filing_kpis`, `text_kpis`. Also `splits`, `filing_text_facts`.
+change): `quarters`, `quarters_reported_currency`, `periods`, `prices`, `treasury`,
+`insider_trades`, `filings`, `filing_kpis`, `text_kpis`. Also `splits`, `filing_text_facts`.
 
 Key columns:
 
 - `facts`: ticker, concept, unit, start, end, value, form, accession, filed, is_original, is_latest
 - `quarters`: ticker, metric, fiscal_period, start, end, value, provenance, formula, input_refs
+- `quarters_reported_currency`: ticker, metric, fiscal_period, end, value, status, currency: a
+  foreign filer's reported quarters and halves before translation to US$, written by `build`;
+  Operations `core:` series read them (decision 260). Empty for US$ filers.
 - `periods`: ticker, fiscal_period, period_type, start, end, filing_accn, filed, **basis**
   (as_first_filed or a restatement id), **acquisitions** (JSON id -> none / partial / full;
   decision 99)
@@ -140,10 +143,13 @@ research leaves stale-data and basis warnings visible in its summary; the full c
 stays in the disclosure.
 
 Static files, opened from disk or any static host. URL hash keeps company, tab, view and
-the excluded items (`x=`); chart ranges are per session. The view toggle
+the excluded items (`x=`). The view toggle
 (Quarterly/TTM/Annual) sits at the right of the tab row. Each chart card owns a compact
-range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; opens on 2Y, decision 84; 1Y minimum on the insider chart) and
-keeps it for the session. Clicking any chart card on any tab (not its controls or a zoom
+range dropdown (1D 1W 1M 6M YTD 1Y 2Y 3Y 5Y 10Y All; opens on 2Y, decision 84; 1Y minimum on the insider chart).
+A range chosen on a card is kept per card, the same for every company, and remembered
+between visits in local storage (`terminal.ranges`; Technicals' Range in `terminal.state`);
+when the company's data is shorter, the card shows all of it and says how much ("2.8Y of
+data", decision 261). Clicking any chart card on any tab (not its controls or a zoom
 drag) opens it large in a dialog with the same range buttons (decision 64): Technicals
 charts have no menu of their own, and their dialog buttons (1M to 5Y) share the tab's Range;
 charts without a time axis (Scenarios heatmaps, projected EPS, Framework buybacks and
@@ -175,7 +181,7 @@ means and how the site computes it, from `site/static/glossary.js` via `term()` 
 | Financials | 2 | statements charts with growth and a labelled 1Y/2Y/3Y/5Y/10Y CAGR band (same in the card and the dialog); held-back values marked; a flagged company's (`ebitda_build`) EBITDA card names the missing filing part ("Not reported: 2025Q4 intangible amortization not filed") and offers an EBITDA / Build table of its parts (GOOGL first, decision 247); toggle cards for FCF (FCF / per share / & SBC / SBC adj. / per share) and owner EPS (owner / & SBC / SBC adj. / + amortization, the Nov 14 definition, shown only when the company tags amortization, decision 92); diluted shares (weighted average) and a Costs and expenses card (stacked types with the total); 14 charts. Orange is reserved for YoY lines (decision 69) |
 | Operations | 6 | per company, from companies/<T>/kpis.yaml `charts` (decision 87). NFLX: revenue by region, region YoY, content spend vs amortization, cash/amortization ratio, content obligations, paid memberships. MSFT (12): segments, Azure, M365 growth vs seats, Cloud gross margin vs capex, OpenAI exposure, FCF vs SBC vs buybacks, net income ex OpenAI marks, Azure guide vs actual, capex guide vs actual, Copilot disclosure tracker, RPO and OpenAI share, old segments. Chips replace the legend and focus one visible trace per chart (Total first on stacked amount bars unless a visible Total trace exists; default focus: optional kpis.yaml `focus`, Total when computable, else the amount trace with the most computable CAGR cells, ties in kpis.yaml order, else the old order; percent-only charts keep the first trace; decision 241), keeping all traces drawn with non-focused ones faded. The band under the plot shows the focused series: Financials 1Y/2Y/3Y/5Y/10Y CAGR for amount levels (when no span has a number, Latest in the axis format first then the "—" cells), latest + vs 1Y/3Y/5Y points changes for percentages, latest + x changes for multiples, latest + axis change for ratios; latest uses the axis format and changes use max(1, axis decimals); spans across a basis or acquisition break are shown and marked * (decision 243). Every band keeps all its slots (five CAGR, or vs 1Y/3Y/5Y), on every tab: a slot the series does not reach reads "—" with the reason as its tooltip ("history starts 2025Q1", "no value for 2024Q3", on the Price card "price history starts 2022-02-02"; decision 256) |
 | Valuation | 2 | point-in-time P/E, P/FCF, P/S, EV/EBITDA, SBC-adj FCF yield vs Treasury |
-| Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles (return, EPS growth, exit P/E) and a "Your scenario" tile fed by its calculator (session only); collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
+| Scenarios | 4 | one question, "buy at today's close, hold 5 years": Bear/Base/Bull tiles by id, always in that order (return, EPS growth, exit P/E; a case the research lacks is a "Not in research" placeholder) and a "Your scenario" tile fed by its calculator (session only); one row under them: the probability-weighted return at today's close, or "No probabilities in research" (decision 259); other cases collapsed; collapsed Details: return breakdown, gate, price lines, exit-P/E grids, stress (decision 71) |
 | Framework | 3 | scorecard tiles (gates, growth trend, owner EPS, buybacks), gates one line each, owner EPS bridge (waterfall, any fiscal year or one of the last eight quarters; an amortization step when tagged, decision 92; quarter table closed), buybacks: price paid vs share price (table closed); tripwires, premises, decisions only when filled; no spread rule (decision 72) |
 | Technicals | tech | own range 1M / 6M / 1Y / 2Y / 3Y / 5Y; tiles (trend, momentum, buy zone with reach, ATR; detail on hover); price chart (candles or line, 20/50/100/200-day averages, buy-zone band, support/resistance, volume, volume by price); RSI, MACD, ATR in one row; closed Reference: levels with evidence, earnings reactions, drawdowns (gaps only in the report, decision 78). Dropped by `--no-prices` |
 | Company | 5 | profile (with website), beta, Piotroski, insiders over price, news; no consensus estimates (decision 79) |

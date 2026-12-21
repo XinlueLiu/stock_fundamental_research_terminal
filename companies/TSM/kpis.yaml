@@ -2,8 +2,9 @@
 #
 # TSMC files no quarterly XBRL (its quarters are 6-Ks), and the filing archive reads 10-K and
 # 10-Q documents only, so no `kpi:` series here. The charts read:
-# - core: the quarters built from filed_quarters.yaml (decision 110), translated to US$ per
-#   the quarter's average NT$ rate (decision 109);
+# - core: the quarters built from filed_quarters.yaml (decision 110), in NT$ as filed (the
+#   Operations tab stays in the reporting currency, decision 260; Financials translates to
+#   US$, decision 109);
 # - manual: the revenue mix in manual_kpis.yaml, typed from the revenue note of TSMC's reviewed
 #   quarterly statements (Q1-Q3, exact) and, for fourth quarters, the management reports'
 #   rounded percentages (the 20-F's revenue note is not read yet, 05); and revenue by region
@@ -83,8 +84,8 @@ charts:
       how: ["The Net Revenue by Geography table of TSMC's quarterly management reports, which rounds to whole percent, so a quarter can add to 99 or 101 (all of these add to 100).", "The report calls them customers based in each region; it has no Taiwan line, so the five regions do not line up with the headquarters split above."]
   - id: revenue_margins
     title: Revenue and margins
-    sub: "Revenue in US$ (bars); gross and operating margin (lines, right)."
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    sub: "Revenue in NT$ (bars); gross and operating margin (lines, right)."
+    y: {div: 1.0e+9, prefix: "NT$", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     traces:
       - {series: core:revenue, name: Revenue, kind: bar, color: accent}
@@ -92,11 +93,11 @@ charts:
       - {ratio: [core:operating_income, core:revenue], scale: 100, name: Operating margin, kind: line, color: teal, axis: y2}
     explain:
       text: "TSMC's pricing power shows in its margins: gross margin went from about 53% in early 2024 to about 66% in 2026 on price increases and full factories, while new overseas fabs and each new node dilute it for a while. Management's long-term floor is 56%."
-      how: ["Net revenue, gross profit and operating income from the reviewed quarterly statements (filed_quarters.yaml); fourth quarters = the 20-F year less nine months.", "Revenue translated to US$ at the quarter's average NT$ rate (FRED DEXTAUS); margins are the same in either currency."]
+      how: ["Net revenue, gross profit and operating income from the reviewed quarterly statements (filed_quarters.yaml); fourth quarters = the 20-F year less nine months.", "Revenue in NT$ as filed, not translated, so the bars show the business without currency moves."]
   - id: capex_depreciation
     title: Capex vs depreciation
-    sub: "Purchases of property, plant and equipment and depreciation and amortization (bars); capex ÷ D&A (line, right)."
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    sub: "Purchases of property, plant and equipment and depreciation and amortization in NT$ (bars); capex ÷ D&A (line, right)."
+    y: {div: 1.0e+9, prefix: "NT$", suffix: "B", decimals: 0}
     y2: {suffix: "x", decimals: 1}
     traces:
       - {series: core:capex, name: Capex, kind: bar, color: accent}
@@ -104,11 +105,11 @@ charts:
       - {ratio: [core:capex, core:depreciation_amortization], name: Capex ÷ D&A, kind: line, color: orange, axis: y2}
     explain:
       text: "How much TSMC is building ahead of today's depreciation. Since 2021 capex has run at about one to three times depreciation and amortization (about 2.2x in the first nine months of 2026): the higher it runs, the bigger the depreciation still to come, which weighs on margins if demand slows."
-      how: ["Acquisition of property, plant and equipment, and depreciation and amortization, from the cash flow statement of the reviewed quarterly statements (Q2 and Q3 are the half-year and nine-month figures less the earlier quarters).", "Translated to US$ at the quarter's average NT$ rate."]
+      how: ["Acquisition of property, plant and equipment, and depreciation and amortization, from the cash flow statement of the reviewed quarterly statements (Q2 and Q3 are the half-year and nine-month figures less the earlier quarters).", "In NT$ as filed."]
   - id: cash_returns
     title: Free cash flow, net income and dividends
-    sub: "Free cash flow and dividends paid (bars); net income and owner net income (lines)."
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    sub: "Free cash flow and dividends paid in NT$ (bars); net income and owner net income (lines)."
+    y: {div: 1.0e+9, prefix: "NT$", suffix: "B", decimals: 0}
     traces:
       - {series: core:fcf, name: Free cash flow, kind: bar, color: accent}
       - {series: core:dividends, name: Dividends paid, kind: bar, color: grey}
@@ -119,9 +120,9 @@ charts:
       how: ["Free cash flow = operating cash flow − purchases of property, plant and equipment; dividends paid from the financing section.", "Owner net income = net income attributable to the parent without the Q2 2026 VIS stake gain (adjustments.yaml)."]
   - id: rd
     title: R&D intensity
-    sub: "Research and development (bars) and as a share of revenue (line, right)."
-    focus: R&D ÷ revenue   # the intensity measure rather than the dollar spend
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    sub: "Research and development in NT$ (bars) and as a share of revenue (line, right)."
+    focus: R&D ÷ revenue   # the intensity measure rather than the amount spent
+    y: {div: 1.0e+9, prefix: "NT$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 1}
     traces:
       - {series: core:tech_dev, name: Research and development, kind: bar, color: accent}

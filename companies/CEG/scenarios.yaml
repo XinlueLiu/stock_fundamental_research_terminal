@@ -31,7 +31,7 @@
 # 14.5% [derived]; the write-up grows the $1.71 by 10% a year, slightly slower than its base
 # path's owner EPS (13.3% a year), so the terminal's dividends read slightly higher.
 as_of: 2026-12-11
-entry_price: 225.93           # [cf] Dec 11 close as reported in a GuruFocus article dated Dec 11, 2026 16:32 ("shares fell 3.1% to $225.93"), read Dec 12; check against the Tiingo close in terminal.db after `terminal run CEG`. The write-up used $245.72 (Nov 4).
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 225.93: [cf] Dec 11 close as reported in a GuruFocus article dated Dec 11, 2026 16:32 ("shares fell 3.1% to $225.93"), read Dec 12; check against the Tiingo close in terminal.db after `terminal run CEG`. The write-up used $245.72 (Nov 4).
 treasury_10y: null            # null -> FRED DGS10 on as_of (the write-up used ~5.0-5.2%)
 base_year: 2026               # five years, FY26 -> FY31 (calendar years)
 horizon_years: 5

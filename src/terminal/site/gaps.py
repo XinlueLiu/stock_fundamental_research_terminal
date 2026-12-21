@@ -380,6 +380,8 @@ def scenarios(d: dict) -> list[Gap]:
                     [str(s.get("note") or "FY+5 owner EPS or exit multiple missing")],
                 )
             )
+    for m in v.get("missing_cases") or []:
+        out.append(Gap("scenarios", m["label"], "blank", "placeholder tile", [m["note"]]))
     return out
 
 

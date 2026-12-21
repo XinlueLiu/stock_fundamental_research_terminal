@@ -31,7 +31,7 @@
 # C$3.5B / 1.40 / 468.5M = US$5.34 a share, as the write-up's own sensitivity grid uses. Bear
 # reads about US$2.3 a share high and Bull about US$4.6 low against the write-up (05).
 as_of: 2026-12-11
-entry_price: 41.13            # [cf] Dec 11 close (Tiingo, in terminal.db from Lue's Mac run, Dec 12: "close $41.13"); was the Dec 8 close $41.05 before the run
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 41.13: [cf] Dec 11 close (Tiingo, in terminal.db from Lue's Mac run, Dec 12: "close $41.13"); was the Dec 8 close $41.05 before the run
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (calendar years); FY0 is the 2027 figure (header)
 horizon_years: 5
@@ -51,7 +51,7 @@ rules:
   line_multiples: [20, 22]
 scenarios:
   - id: base
-    label: Central
+    label: Base                 # the write-up calls it "Central" (decision 259)
     probability: 0.5           # [L] the write-up's weight
     exit_multiple: 22          # [L] the write-up's primary multiple
     fy_end_owner_eps: 2.55     # [L]

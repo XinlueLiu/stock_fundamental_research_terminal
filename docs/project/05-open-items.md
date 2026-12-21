@@ -108,6 +108,20 @@ Lue reopens them:
 
 ## B. Next work, not started
 
+- **History from 2016, the hard cases (Dec 21, decision 262 proposed; 06)**: SNPS, CDNS,
+  ASML, TSM moved to 2016. Left as they are, each needing a choice or code: MSFT (FY2016
+  quarters were restated inside FY2016 and the year again for ASC 606, so the consistent
+  vintage is "as of the FY2016 10-K", which the build cannot select); ISRG (a `bases`
+  ASC 606 break gives 0 fails but blanks zero-filled flows and unrestated buyback shares in
+  every later period, and mis-scales 2016 buyback prices; first_filed exclusions without a
+  break would leave 2016→2017 growth across ASC 606 unmarked); AVGO (FY2016 is annual-only
+  under Broadcom Inc., and the calendar builds it as one "2016Q1"; quarters are under
+  Broadcom Limited, CIK 0001649338); BRK-B (decision 159: re-presented 2016 revenue, no
+  2016 one-offs); CEG (FY2021-22 filed, but adjusted operating EPS only from 2023, decision
+  146); ROAD (IPO 2018; FY2017 annual only); BN (spin-offs, Lue's call); GFL (IPO 2020,
+  FY2021 restated); BAM (listed Dec 2022); CNSWF, SAFRY, TCEHY (typed, not SEC). Site: an
+  annual-only year leaves Quarterly/TTM blank on All (ASML 2016-2022, TSM 2016-2020).
+
 - **Fresh Qualtrim review (Dec 14, decisions 223-229; DATA_NOTES)**: rerun AMZN, MLM, SNPS,
   QCOM, AXON, AVGO and META on the Mac (build, check, verify) and the gap report. Lue's three
   choices are applied: AMZN 2017Q2 capex filled (228), MLM and SNPS cash and debt as first
@@ -728,9 +742,12 @@ Lue reopens them:
     separately disclosed; the engine's zero default cannot establish net cash.
   - **FCF:** The terminal deducts PP&E only. ASML also deducts intangible purchases
     (€33.9m Q3, €162.9m TTM). Keep the definitions distinct when comparing USD and EUR.
-  - **Coverage:** Resolve 12 incomplete FY2023–25 sums and check the dividend concept
-    from FY2019. Assess extending annual history to FY2016 separately from backfilling
-    pre-2023 quarters. Other gaps: sales by technology, end use and region, and SG&A.
+  - **Coverage:** Resolve the incomplete FY2023–25 sums. Done Dec 21 (decision 262
+    proposed): fiscal years from FY2016 (20-F only, FY2016-17 as restated for ASC 606) and
+    dividends from FY2019 (`PaymentsOfOrdinaryDividends`). Still open: pre-2023 quarters
+    (typing 28 quarters from the 6-Ks would fill the blank Quarterly/TTM view 2016-2022),
+    FY2016 R&D (not tagged in companyfacts). Other gaps: sales by technology, end use and
+    region, and SG&A.
   - **Forecasts frozen; 25x cap retained.** Tier 1 vs 2 and a shared correlation group
     with TSM remain open. Thesis premises and tripwire questions stay deferred (A).
 - **INTC** (added Dec 12, cloud, from Lue's Nov 24 Phases 1-4 + 3.5 report; nothing run yet;
@@ -1171,3 +1188,47 @@ Left open:
 - **Technicals drawdowns and open gaps** now span the 11 years for every company, so older
   drawdowns (AAPL 2015-16) enter the top list; the 3Y/5Y ranges of short-history names (CEG,
   CNSWF, SAFRY, TCEHY, BAM, ASML) now hold their whole window.
+
+### Scenario case set (decision 259 proposed, worklog 2026-12-21)
+
+Fill from the research; never invented. The Scenarios tab shows each missing case as a
+"Not in research" placeholder until then.
+
+- **Missing standard cases** (placeholder tiles now):
+  - MSFT bear and bull: the Dec 13 refresh gives their returns (bear 9.8% at 25x, bull
+    19.5%) and entry prices ($359 / $543) but no FY2031 owner EPS; Lue to state it.
+  - BRK-B bear and bull: the Dec 14 rerun has $25.38 / $33.84 FY31 owner EPS ex-stakes
+    (+$145 stakes, 19x exit); its base ($29.35) differs from the yaml's consolidated $27.3.
+  - SPGI bear and bull: the Dec 13 rerun has 25.14 / 35.52 (base 29.98 vs yaml 30.58).
+  - BAM bear and bull: the Dec 13 rerun has bear $2.40 and "management-like" $3.90 (weighted
+    25/50/25 bear / base / management-like). Lue to say if management-like is the bull.
+  - BN bear and bull: bear $3.00 / $2.83 and management-like $4.74 / $4.00 (incl. / ex
+    carry, 15.3x); `ex_legacy_carry` is not in the rerun.
+  - META bear and bull: the Dec 12 refresh has Bear "compounding" $5.14, Base $31.46,
+    Plateau $36.55, Bull "street path" $46.44 at 20x; neither yaml case (A, B) is in it.
+  - CEG bull: none in the Dec 14 rerun.
+  - SAFRY bear: the Dec 13 rerun names no bear; its downside case "Aftermarket normalizes"
+    (weighted 25%) stays an extra case unless Lue maps it to bear.
+- **Mapping only Lue can make**: AMZN's bear (AWS slows from 2028) and bull (MS path) come
+  from decision 248 and the report's weight order "AWS-slows / base / MS path"; the report
+  never says "bear" or "bull". Same for SAFRY above and BAM / BN "management-like".
+- **Probabilities in the research, null in the yaml** (so the tab says "No probabilities in
+  research"): CEG (base 40 / haircut 30 / political bear 30, Dec 14), ISRG, MA, NFLX, QCOM,
+  BAM, BN, META (labelled 25/50/25), AAPL, BRK-B, SPGI, V, WM ("25/50/25" without case
+  names). WM's null is Lue's choice (yaml comment).
+- **Probabilities in the yaml not as the research states**: TCEHY base 0.45 (report 0.50),
+  erosion 0.10 (0.15), bear 0.10 (0.15), and `retreat` 0.15 has no source (no retreat case in
+  the Dec 14 rerun). The tab currently shows the yaml weights "from the research".
+- **Yaml figures behind a newer report** (the reports were rerun Dec 12-14 after the yaml):
+  AAPL, BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, META, NFLX, QCOM, ROAD,
+  SAFRY, SNPS, SPGI, TCEHY, V. A refresh run per company, not part of decision 259.
+- **NFLX entry price** stays $63.95 (the Nov 10 report), not null: the Tiingo Nov 10 close
+  is $63.26 and the golden base IRR 17.4% (tests/golden/nflx.yaml) is from $63.95; null
+  would fail three Phase 4 goldens (17.7% vs 17.4%). Lue to choose: keep the exception,
+  or move the goldens to a new price of record.
+- **Price of record differs from the yaml `as_of` close** (report, not changed): META
+  ($651.17 Dec 9), NFLX ($61.89 Dec 11 in the rerun), SAFRY (ADR $86.28 Dec 10), SNPS
+  ($435.00 Dec 11; yaml as of Dec 17), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml
+  Dec 10), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10), MSFT ($441.60 Dec 10; yaml Dec 4),
+  CDNS ($300.29 Dec 11; yaml Dec 7). None of the Tiingo closes on the yaml dates is more than
+  5% from the old hand quote.

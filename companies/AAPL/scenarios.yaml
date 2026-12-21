@@ -21,7 +21,7 @@
 # earlier) would be the second if it holds. Not applied yet; Lue to decide after the
 # Dec-quarter print (05). The grid shows 20x.
 as_of: 2026-12-11
-entry_price: 338.65           # [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (-$2.78, -0.81%; after hours $339.21); check against the Tiingo close in terminal.db after `terminal run AAPL`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 338.65: [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (-$2.78, -0.81%; after hours $339.21); check against the Tiingo close in terminal.db after `terminal run AAPL`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (Sep 2026 -> Sep 2031)
 horizon_years: 5

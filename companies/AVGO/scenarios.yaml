@@ -31,7 +31,7 @@
 # Weights: the report's weighted case is 25/50/25 bear/base/bull; guide-miss is a test path
 # shown beside them (probability 0 so the weighted return is still computed).
 as_of: 2026-12-11
-entry_price: 350.80           # [cf] Dec 11, 2026 close, up 8.7% (Nasdaq.com / Motley Fool market recap, Dec 11, 2026); check against the Tiingo close in terminal.db after `terminal run AVGO`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 350.80: [cf] Dec 11, 2026 close, up 8.7% (Nasdaq.com / Motley Fool market recap, Dec 11, 2026); check against the Tiingo close in terminal.db after `terminal run AVGO`
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.01%, Dec 4 close)
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

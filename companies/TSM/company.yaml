@@ -20,7 +20,13 @@ adr_ratio: 5               # [filed] 20-F cover: each ADS represents five common
 tier: 2                    # [L] Lue, TSM Phases 1-4 report, Nov 24 2026 (Tier 2)
 correlation_group: null    # Lue to set (05)
 coverage_start: 2021Q1     # the first quarter in filed_quarters.yaml
-history_start: 2021        # fiscal years built (the typed quarters start in 2021)
+# Fiscal years from 2016 (Lue, 2026-12-21: a common 2016 start, decision 262). FY2016-FY2020
+# are the 20-F years only (ifrs-full XBRL in NT$; TSMC's 6-Ks carry none and the quarters are
+# typed from 2021), so those quarters stay blank (quarter_sum flags "FY or a quarter
+# missing"). Diluted weighted-average shares (AdjustedWeightedAverageShares) are tagged for
+# FY2017 and FY2020 only in those 20-Fs, so FY2016, FY2018 and FY2019 diluted shares stay
+# blank; diluted EPS is filed for every year. Stock pay is not tagged before 2019 (05).
+history_start: 2016
 
 # No stock splits inside the history (the ADR ratio has been 5 since 1997) [filed].
 splits: []
@@ -40,6 +46,11 @@ concept_sums:
   depreciation_amortization:
     concepts: ["AdjustmentsForDepreciationExpense", "AdjustmentsForAmortisationExpense"]
     reason: "two lines of the operating section of the cash flow statement, e.g. nine months to Sep 30, 2026: depreciation NT$577,300,259K and amortization NT$6,891,921K (TSMC 2026Q3 reviewed consolidated statements)"
+    # The FY2016-FY2020 20-Fs tag no cash flow lines, only the expense notes' totals; they
+    # are the same figures to the 20-F's NT$0.1M rounding where both exist (FY2021
+    # depreciation NT$414,187.7M both, amortization NT$8,207.2M vs 8,207,169K; FY2024
+    # NT$653,610.5M vs 653,610,486K and NT$9,186.1M vs 9,186,149K; decision 122).
+    or_concepts: ["DepreciationExpense", "AmortisationExpense"]
 
 # TSMC's quarterly statements print no cover-page share count, so the typed quarters left
 # market cap, EV and every price multiple blank from 2026Q3 (decision 218, as ASML in 216).

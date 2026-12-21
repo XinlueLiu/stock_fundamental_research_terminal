@@ -23,7 +23,7 @@
 # 25% on Cloud) the exit would be the current multiple, 24.5x-24.8x. Lue chose 20x on Dec 11
 # (decision 107); the grid keeps 24.5x to show the difference.
 as_of: 2026-12-11
-entry_price: 268.85           # [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome ($271.98 Dec 10 close - $3.13); check against the Tiingo close in terminal.db after `terminal run GOOGL`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 268.85: [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome ($271.98 Dec 10 close - $3.13); check against the Tiingo close in terminal.db after `terminal run GOOGL`
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.05% on Nov 19)
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5

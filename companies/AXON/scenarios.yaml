@@ -33,7 +33,7 @@
 # [est], held flat (non_core_per_share, decision 125); without it its base return is 1.4%
 # a year at 22x instead of 2.9% at $297.21.
 as_of: 2026-12-11
-entry_price: 394.08           # [cf] Dec 11 close (in.investing.com historical data and data.finzdata.com, read Dec 12; Dec 10 $385.31); check against the Tiingo close in terminal.db after `terminal run AXON`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 394.08: [cf] Dec 11 close (in.investing.com historical data and data.finzdata.com, read Dec 12; Dec 10 $385.31); check against the Tiingo close in terminal.db after `terminal run AXON`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

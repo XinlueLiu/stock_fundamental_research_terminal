@@ -27,7 +27,7 @@
 # EPS RMB5.81 + 5.92 + 5.45 = 17.18 (owner EPS 6.59 + 6.61 + 6.41), which leaves RMB4.82 for
 # Q4 if 22.0 holds (Q3 was 5.45); not re-based (no Q4 estimate in the doc).
 as_of: 2026-12-11
-entry_price: 44.63            # [derived] HK$347.20 Dec 11 close (Hong Kong closing report, Dec 11 2026) / 7.78 [cf]; check against the Tiingo TCEHY close in terminal.db after `terminal run TCEHY`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 44.63: [derived] HK$347.20 Dec 11 close (Hong Kong closing report, Dec 11 2026) / 7.78 [cf]; check against the Tiingo TCEHY close in terminal.db after `terminal run TCEHY`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5

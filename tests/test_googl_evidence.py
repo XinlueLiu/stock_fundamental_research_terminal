@@ -285,7 +285,8 @@ def test_operations_export_carries_measure_and_keys_for_googl_chart(tmp_path):
     )
     conn.commit()
     paths = SimpleNamespace(company_dir=lambda ticker: DIR)
-    ctx = SimpleNamespace(conn=conn, ticker="GOOGL", paths=paths)
+    company = SimpleNamespace(config=SimpleNamespace(currency="USD"))
+    ctx = SimpleNamespace(conn=conn, ticker="GOOGL", paths=paths, company=company)
     exported = _phase6(ctx, {})["operations"]
     cloud = next(c for c in exported if c["id"] == "cloud")
     traces = {t["name"]: t for t in cloud["traces"]}

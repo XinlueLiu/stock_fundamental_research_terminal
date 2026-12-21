@@ -3,6 +3,148 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Fundamentals history from 2016 where filings allow (`v0.10`, not committed: lead to review; decision 262 proposed)
+
+- Asked (Lue, via the lead): a common 2016 start (`history_start`) wherever the filings
+  allow; shorter real histories keep theirs. 2015 starts (AMZN, GOOGL, META, NFLX) left.
+- Moved to 2016, rebuilt and checked (pass / fail / flag before → after; fails 0 both):
+  SNPS 2017 → 2016 (585/0/149 → 648/0/150; +4 quarters, FY2016); CDNS 2017 → 2016
+  (578/0/45 → 634/0/46; +4 quarters); ASML 2023 → 2016 (111/0/12 → 144/0/188; FY2016-FY2022
+  from the 20-Fs, 28 quarter slots blank: the 6-Ks carry no XBRL); TSM 2021 → 2016
+  (302/0/13 → 304/0/99; FY2016-FY2020 from the 20-Fs, 20 quarter slots blank). The one new
+  SNPS and CDNS flag is quarter_sum depreciation 2016FY (no quarterly depreciation tag, as in
+  2017-2025). ASML's and TSM's new flags are quarter_sum "FY or a quarter missing" on the
+  annual-only years and restatement-log lines (ASML: the ASC 606 restatement of FY2016-17 in
+  the 2018 20-F, "latest is used").
+- Spot checks: SNPS FY2016 revenue $2,422.532M (`Revenues`, 10-K 0000883241-16-000027);
+  CDNS FY2016 $1,816.083M (10-K 0000813672-17-000006 first filed, same in 0000813672-19-000008;
+  quarters 447.862 + 453.021 + 446.220 + 468.980); ASML FY2016 net sales EUR 6,875.1M as
+  restated for ASC 606 (20-F 0000937966-19-000007: "6,794.8 / 80.3 / 6,875.1"), $7,608.1M at
+  DEXUSEU; TSM FY2016 revenue NT$947,938.3M (20-F 0001193125-19-108390), $29,414.9M at DEXTAUS.
+- ASML company.yaml: `operating_cash_flow` second candidate `...ContinuingOperations` (the
+  2016-2018 20-Fs' tag; FY2016 EUR 1,665.9M); `dividends` second candidate
+  `PaymentsOfOrdinaryDividends` (FY2019 on; FY2023-25 now tie to the typed quarters, three
+  flags gone); four `fact_exclusions` for the minus-signed stated tax rates of FY2016-17
+  (both vintages each; ASML re-tagged positive from the FY2020 20-F; text quoted). FY2016 R&D
+  is not tagged: blank. TSM company.yaml: D&A `or_concepts` DepreciationExpense +
+  AmortisationExpense for FY2016-20 (equal to the cash flow lines where both exist); diluted
+  shares FY2016, 2018, 2019 not tagged: blank; SBC before 2019 not tagged.
+- Code: `FactIndex` (`normalize/build.py`) keeps every exclusion listed for one concept and
+  period (one per vintage); before, the last one silently replaced the others. Test
+  `tests/test_asml_history.py`.
+- Tried and reverted (05 B lists what each needs): MSFT (FY2016 quarters restated inside the
+  year, so neither first-filed nor latest is consistent), ISRG (a `bases` ASC 606 break
+  blanks zero-filled flows and buyback shares in later periods), AVGO (FY2016 annual-only,
+  built as one "2016Q1"). Not tried, by their documented reasons: BRK-B, CEG, ROAD, BN, GFL,
+  BAM, CNSWF, SAFRY, TCEHY. GFL's quarters start 2024Q1 because its 6-Ks carry no XBRL and
+  the typed ledger (decision 235) begins with the continuing-operations basis (2024 =
+  prior-year columns of the 2025 releases); FY2022-23 are 40-F years only.
+- Checks: 834 pytest, ruff clean (5 files of other agents' work need `ruff format`), 101
+  Node tests, `terminal site` built. Browser (OpenCode, file://): ASML Financials Annual All
+  2016FY-2025FY, 5Y CAGR now filled, 10Y "—"; Quarterly All draws 2016Q1-2022Q4 empty (screenshot);
+  SNPS quarterly 10Y CAGR filled; TSM annual 2016FY on; CDNS TTM from 2016Q4; no errors
+  on any tab of the four companies.
+- Left: the Quarterly/TTM blank span for annual-only years (site, app.js: trim leading
+  empty periods or type the quarters); the hard cases in 05 B.
+
+## 2026-12-21: One scenario case set for all 29 companies (`v0.10`, not committed: lead to review; decision 259 proposed)
+
+- Asked (Lue, via the lead): Bear / Base / Bull in that order everywhere, by id; "Central"
+  renamed Base; a missing case shown as "Not in research"; a probability row that is never
+  hidden; weights only where the research states them; `entry_price: null` everywhere (the
+  Tiingo close on `as_of`), with a before/after table.
+- Engine (`valuation/scenarios.py`): `ordered()` puts bear, base, bull first and the extra
+  cases after in file order, so every consumer (tiles, Return breakdown, heatmap, CLI,
+  report) gets one order. `missing_cases()` lists the standard ids a file lacks, exported
+  as `missing_cases` and never valued. `weights()` takes probabilities only from the file:
+  none → "No probabilities in research"; an extra case without one counts 0 (decision
+  248); a standard case without one, while others have one, leaves the set unweighted.
+  Each case carries `case` (Bear / Base / Bull). `today.weighted_irr` is the weighted IRR
+  at today's close, the same return the tiles show. Before, any null (SAFRY's management
+  floor) blanked the weighted return; SAFRY now gets 8.8% at the as-of close.
+- Site (`app.js`, `styles.css`): standard cases are headed Bear / Base / Bull, followed by
+  the research name when it differs ("Bear · AWS slows 2028"); a missing case is a dashed
+  "Not in research" tile in its slot; one row under the tiles gives the weighted return
+  with its weights, or the reason. The exit-multiple heatmap lists its rows bear, base,
+  bull from the top (before, Plotly drew the first row at the bottom). Return breakdown
+  uses the same names. `gaps.py` lists each placeholder; the CLI and the Markdown report
+  print the reason in place of "— (set probabilities)".
+- Yaml: GFL and ROAD `label: Central` → `Base` (comment keeps the write-up's word).
+  `entry_price: null` in 26 files, the old quote kept in the comment. NFLX keeps $63.95:
+  with the Tiingo Nov 10 close ($63.26) its three Phase 4 goldens fail (base IRR 17.7% vs
+  17.4% ± 0.05 pt); not retuned, left for Lue (05).
+- Before / after (old quote → Tiingo close on as_of; base IRR at that price): unchanged
+  for 24 companies (quote = close). SAFRY $88.26 → $87.57 (−0.78%), base 8.7% → 8.9%;
+  TCEHY $44.63 → $44.77 (+0.31%), base 10.2% (weighted 10.2% → 10.1%); NFLX kept (−1.08%
+  if it moved). No company is more than 5% off. CNSWF, SNPS were already null.
+- Research check (two read-only agents): every non-null probability matches its report
+  except TCEHY (three differ, `retreat` unsourced). CEG, ISRG, MA, NFLX, QCOM, BAM, BN, META,
+  AAPL, BRK-B, SPGI, V and WM state weights the yaml leaves null. Most reports were rerun
+  Dec 12-14 after the yaml, so many case figures are behind; all listed in 05 ("Scenario
+  case set"), none changed.
+- Tests: `tests/test_scenario_cases.py` (order by id for the engine and all 29 files,
+  placeholders per company, weights rules, weighted return at today's close, null entry
+  everywhere but NFLX, no "Central"); `tests/card_notes.test.cjs` (headings, placeholder
+  tiles, the note row, the weighted row). 834 pytest, ruff clean, 101 Node tests.
+- Browser (built site, `uv run terminal site`): Scenarios for MSFT, CEG, AMZN, NFLX, GFL
+  (also SAFRY, TCEHY) in light and dark; console clean clicking all 9 tabs for the five;
+  narrow at 500 px (headless Chrome's smallest viewport), tiles wrap two a row with no
+  overlap. Weighted rows match the tiles by hand (AMZN 0.25×4.2 + 0.5×10.4 + 0.25×13.0 =
+  9.5%).
+- Left: Lue's answers in 05 (missing cases, mappings, unrecorded weights, TCEHY weights,
+  NFLX price); decision 259 text; commit.
+
+## 2026-12-21: Operations in the reporting currency, auto-scaled; remembered chart ranges (`v0.10`, not committed: lead to review; decisions 260 and 261 proposed)
+
+- Asked (Lue, via the lead): (A) every Operations chart in the company's reporting currency,
+  never mixed (ASML's cash and buyback charts and all of TSM's money charts were US$);
+  (B) Operations money axes scaled like Financials, one scale per chart from the series
+  shown; (C) a range chosen on a card kept when switching companies and between visits,
+  2Y for untouched cards, Technicals and Insider the same; a range longer than the data
+  degrades gracefully with a truthful label.
+- A: `build` now also writes the untranslated build's reported quarters and halves to a new
+  table `quarters_reported_currency` (`normalize/build.write_reported_currency`, called from
+  `pipeline.build`; empty for US$ filers). `operations.Pool` reads `core:` from it for a
+  foreign filer and raises "run `terminal build T`" when the rows are missing, rather than
+  drawing US$ under a € axis. No FX back-conversion: the values come from filed_quarters.yaml
+  as built before decision 109's translation. kpis.yaml presentation only: ASML
+  `cash_conversion`, `shareholder_returns` and TSM `revenue_margins`, `capex_depreciation`,
+  `cash_returns`, `rd` prefix `$` → `€` / `NT$`, subtitles and "how" text say EUR / NT$ as
+  filed. SAFRY (€), TCEHY (RMB), GFL (C$) were already all in their own currency (manual
+  inputs; TCEHY's core uses are a ratio and a share count). The Operations tab says once
+  "Operations in reported currency: EUR. Financials are translated to US$." Rebuilt ASML,
+  TSM, GFL, SAFRY, TCEHY (quarter counts unchanged).
+- B: `opScaleAxis` / `opScaledAxes` in `app.js`: an axis with a currency prefix and a
+  K/M/B/T suffix picks M, B or T from the largest value in range (a stack from its tallest
+  column); kpis.yaml div/suffix still give the stored unit; hovers and bands unchanged.
+  Ticks before → after: GFL segments `C$0M … C$2,000M` → `C$0B … C$2B`, leverage right axis
+  `C$…M` → `C$0B C$5B C$10B`; SAFRY segment income `€0M … €2,000M` → `€0B … €2B`, FCF
+  `€0M … €3,000M` → `€0B … €3B`, net income → `€0B €2B €4B`; CNSWF revenue `$0M … $3,000M`
+  → `$0B … $3B`, net debt → `$0B $2B $4B`; ASML cash `$…B` → `€0B €5B €10B`; TSM revenue
+  `$0B …` → `NT$0T … NT$1.5T`, capex `NT$0B … NT$400B`; TCEHY unchanged (`RMB 0B … RMB 200B`).
+- Traced: ASML 2026Q3 buybacks €4,071.0M (filed_quarters.yaml `treasury_purchase: 4071.0`,
+  ASML Q3 release); TSM 2026Q3 revenue NT$1,494.2B (`revenue: 1494243284`, NT$ thousands,
+  TSMC Q3 statements); TCEHY 2026Q3 FCF RMB −78,833M (test); GFL, SAFRY, CNSWF values are the
+  manual inputs as before.
+- C: `chartRanges` saved to `localStorage` (`terminal.ranges`), restored at boot; key per card
+  (`fin:revenue`, `op:segments`, `co:insider`), no ticker; an unknown or not-offered value
+  falls back to the card's default. Technicals' `state.tr` was already in `terminal.state`.
+  `plot()` measures the years drawn (`dataYears`: quarters/halves/years by count, dates by
+  span plus step) and `rangeTag` shows "2.8Y of data" (title "Range 10Y: the data covers
+  2.8Y, all shown.") in the card's title row and the dialog when the data is shorter.
+- Tests: pytest `test_reported_currency.py` (RMB core, error without rows, US$ clears, every
+  kpis.yaml money prefix matches the company currency); `test_googl_evidence` fake context
+  gains `company`. Node `op_scale_ranges.test.cjs` (scales, stack, refs, hovers, saved
+  ranges, fallback, Technicals state, data-years note). 834 pytest, 101 Node, ruff clean.
+- Browser (OpenCode, local server): Operations ASML, TSM, SAFRY, GFL, TCEHY, CNSWF ticks as
+  above, console clean; AAPL Revenue 10Y, Insider 5Y, Technicals 5Y → CEG: Revenue 10Y
+  "2.8Y of data", Insider 5Y "4.9Y of data", Technicals 5Y "4.9Y of data" on all four cards;
+  reload keeps all three; dialog shows the tag; ASML and CEG all tabs console clean; light
+  and dark screenshots, narrow (one column) panel.
+- Not fixed, reported: generic Operations charts differ by company (buyback charts named
+  `capital_return` / `cash_returns` / `shareholder_returns` / `buybacks`; EPS, share-count
+  and SBC charts on some companies only). Proposal in the lead's report.
+
 ## 2026-12-21: Share-count ticks; 11-year prices and fixed CAGR slots (`v0.10`, not committed: lead to review; decision 256 proposed)
 
 - Asked (Lue, via the lead): (1) share-count axes with inline scaled ticks like the money

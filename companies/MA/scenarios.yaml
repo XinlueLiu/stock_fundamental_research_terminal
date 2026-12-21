@@ -26,7 +26,7 @@
 # EPS $19.71 [derived]. Base 25x, 22x as stress (Lue's choice in the report); 30x and 35x
 # shown for reference only.
 as_of: 2026-12-11
-entry_price: 661.33           # [cf] Dec 11 close (Qualtrim quote read in Lue's Chrome, Dec 12); check against the Tiingo close in terminal.db after `terminal run MA`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 661.33: [cf] Dec 11 close (Qualtrim quote read in Lue's Chrome, Dec 12); check against the Tiingo close in terminal.db after `terminal run MA`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

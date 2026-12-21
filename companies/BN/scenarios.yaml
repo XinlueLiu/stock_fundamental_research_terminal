@@ -21,7 +21,7 @@
 # predates the rule and is marked "Lue's choice; evidence thin"; it stays in the grid but is
 # not used until Lue records it as an exception (05).
 as_of: 2026-12-11
-entry_price: 41.62            # [cf] Dec 11 close, NYSE, from market coverage (Dec 10 close $40.74); check against the Tiingo close in terminal.db after `terminal run BN`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 41.62: [cf] Dec 11 close, NYSE, from market coverage (Dec 10 close $40.74); check against the Tiingo close in terminal.db after `terminal run BN`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5

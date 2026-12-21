@@ -25,7 +25,7 @@
 # base 8.7% a year, normalizes 6.3%, bull 10.6%, floor 4.2%; weighted 8.6%; the base's 15%
 # entry is $67.17.
 as_of: 2026-12-11
-entry_price: 88.26            # [derived] SAF EUR325.40 (last close shown Dec 11, 2026 on ideal-investisseur.fr, +2.62%; unconfirmed; Dec 9 close EUR318) / 4 x EUR/USD 1.085; check against the Tiingo SAFRY close in terminal.db after `terminal run SAFRY`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 88.26: [derived] SAF EUR325.40 (last close shown Dec 11, 2026 on ideal-investisseur.fr, +2.62%; unconfirmed; Dec 9 close EUR318) / 4 x EUR/USD 1.085; check against the Tiingo SAFRY close in terminal.db after `terminal run SAFRY`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5

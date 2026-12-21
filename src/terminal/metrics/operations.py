@@ -6,7 +6,8 @@ A trace names its numbers with a reference:
   kpi:<id>      an operating KPI read from the company's own XBRL (kpis.yaml `metrics`)
   manual:<id>   a value entered by hand in manual_kpis.yaml, with its source and date
   core:<id>     a built series (fcf, sbc, buybacks, net_income, ...), reported, quarterly
-                (and half-yearly for a half-year filer)
+                (and half-yearly for a half-year filer); a foreign filer's in its own
+                currency, before translation to US$ (decision 260)
   text:<id>     a figure stated in a filing's text (kpis.yaml `text_metrics`), quoted
 A list of references merges them, the first with a value for a period winning (e.g. the
 XBRL figure, then the same figure transcribed from a recast 8-K for earlier quarters). A
@@ -65,8 +66,19 @@ def _plus_months(iso: str, n: int) -> str:
 class Pool:
     """Every series a chart can name, as fiscal period -> Pt."""
 
-    def __init__(self, conn: sqlite3.Connection, ticker: str):
+    def __init__(self, conn: sqlite3.Connection, ticker: str, currency: str | None = None):
         self.conn, self.ticker = conn, ticker
+        # core: reads a foreign filer's quarters as reported, not translated (decision 260).
+        stored = conn.execute(
+            "SELECT currency FROM quarters_reported_currency WHERE ticker=? LIMIT 1", (ticker,)
+        ).fetchone()
+        if currency not in (None, "USD") and stored is None:
+            # Never fall back to the US$ quarters under a reported-currency axis.
+            raise RuntimeError(
+                f"{ticker} reports in {currency}: no reported-currency quarters stored; "
+                f"run `terminal build {ticker}`"
+            )
+        self.currency = stored[0] if stored else "USD"
         rows = conn.execute(
             """SELECT fiscal_period, start, "end", basis, acquisitions FROM periods
                WHERE ticker=? AND period_type IN ('Q', 'H')""",
@@ -165,12 +177,15 @@ class Pool:
                 if r[0] in self.ends
             }
         if kind == "core":
-            rows = self.conn.execute(
+            sql = (
                 """SELECT fiscal_period, "end", value, status FROM quarters WHERE ticker=? AND
                    metric=? AND view='reported' AND period_type IN ('Q', 'H')
-                   AND value IS NOT NULL""",
-                (self.ticker, name),
-            ).fetchall()
+                   AND value IS NOT NULL"""
+                if self.currency == "USD"
+                else """SELECT fiscal_period, "end", value, status
+                        FROM quarters_reported_currency WHERE ticker=? AND metric=?"""
+            )
+            rows = self.conn.execute(sql, (self.ticker, name)).fetchall()
             return {r[0]: Pt(r[1], r[2], r[3] or "filed", self.keys.get(r[0])) for r in rows}
         raise ValueError(f"unknown series reference {ref!r} (use kpi:, manual:, core: or text:)")
 
@@ -369,12 +384,18 @@ def _measure(c: dict, t: dict) -> str:
     return "amount"
 
 
-def charts(conn: sqlite3.Connection, ticker: str, cfg: kpi_mod.KpiConfig | None) -> list[dict]:
+def charts(
+    conn: sqlite3.Connection,
+    ticker: str,
+    cfg: kpi_mod.KpiConfig | None,
+    currency: str | None = None,
+) -> list[dict]:
     """Each chart with its traces as points sorted by period end; charts whose traces have
-    no points at all are left out (a metric the company does not report yet)."""
+    no points at all are left out (a metric the company does not report yet). `currency`:
+    the company's filing currency, so a foreign filer never draws US$ quarters."""
     if cfg is None or not cfg.charts:
         return []
-    pool, out = Pool(conn, ticker), []
+    pool, out = Pool(conn, ticker, currency), []
     for c in cfg.charts:
         if _as_tiles(pool, c):
             tiles = [x for x in (_tile(pool, t) for t in c["tiles"]) if x]

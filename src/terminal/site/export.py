@@ -445,7 +445,7 @@ def _phase6(ctx: pipeline.Context, series: dict) -> dict:
         for m, rs in kpis.series(ctx.conn, ctx.ticker).items()
     }
     cfg = kpis.load_config(ctx.paths.company_dir(ctx.ticker))
-    ops = operations.charts(ctx.conn, ctx.ticker, cfg)
+    ops = operations.charts(ctx.conn, ctx.ticker, cfg, ctx.company.config.currency)
     for c in ops:
         for t in c.get("traces", []):  # a tile card (too little history) has none
             for p in t["points"]:

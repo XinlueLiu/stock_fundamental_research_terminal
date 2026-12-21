@@ -24,7 +24,7 @@
 # Exit multiple: the write-up's primary 20x, with 22x and 25x as sensitivities and 18x as
 # stress. It states no own-history or dead-anchor cap, so none is set.
 as_of: 2026-12-11
-entry_price: 76.14            # [cf] Dec 11 close, Construction Partners investor site historical data (QuoteMedia, delayed), read Dec 12; check against the Tiingo close in terminal.db after `terminal run ROAD`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 76.14: [cf] Dec 11 close, Construction Partners investor site historical data (QuoteMedia, delayed), read Dec 12; check against the Tiingo close in terminal.db after `terminal run ROAD`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (fiscal years end Sep 30)
 horizon_years: 5
@@ -43,7 +43,7 @@ rules:
   line_multiples: [18, 20]
 scenarios:
   - id: base
-    label: Central
+    label: Base                 # the write-up calls it "Central" (decision 259)
     probability: 0.5           # [L] the write-up's weight
     exit_multiple: 20          # [L] the write-up's primary multiple
     fy_end_owner_eps: 6.40     # [L]

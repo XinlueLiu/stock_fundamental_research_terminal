@@ -25,20 +25,69 @@ adr_ratio: 1               # [L] write-up: "1 ADR = 1 ordinary share" (the NASDA
 tier: 1                    # [L] Lue's ASML Phases 1-4 + 3.5 write-up, Nov 24 2026: "Tier 1, borderline" (Lue to confirm Tier 1 or 2; 05)
 correlation_group: AI-capex supplier   # [L] the write-up: "AI-capex, supplier side (with TSM)"; TSM's group is not set yet (05)
 coverage_start: 2023Q1     # the first quarter in filed_quarters.yaml
-history_start: 2023        # fiscal years built (the typed quarters start in 2023; companyfacts has FY2016 on, 05)
+# Fiscal years from 2016 (Lue, 2026-12-21: a common 2016 start, decision 262). FY2016-FY2022
+# are the 20-F years only: ASML's 6-Ks carry no XBRL and quarters are typed from 2023, so
+# those quarters stay blank (quarter_sum flags "FY or a quarter missing"). FY2016 and FY2017
+# are as restated for ASC 606 in the 2018 20-F (0000937966-19-000007: FY2016 total net sales
+# EUR 6,794.8M as previously reported, +80.3M, EUR 6,875.1M as adjusted), the basis of every
+# later year, so the restated years carry no break.
+history_start: 2016
 
 # No split inside the history (ASML's 2012 capital repayment with share consolidation is
 # before it) [filed: 20-F share capital notes].
 splits: []
 
-# None yet. The us-gaap default candidates (normalize/concepts.py) include the concepts
-# ASML's 20-F uses for every metric typed in filed_quarters.yaml (checked Dec 12 through
-# companyconcept, stored copies). One gap: companyfacts has PaymentsOfDividends only to
-# FY2018, so fiscal-year dividends from FY2019 come from the typed quarters or stay blank
-# until `uv run terminal onboard ASML` shows the 20-F's concept (05).
-concept_overrides: {}
+# The us-gaap default candidates (normalize/concepts.py) cover every metric typed in
+# filed_quarters.yaml (checked Dec 12 through companyconcept, stored copies), with two
+# second candidates for the older 20-F years:
+concept_overrides:
+  # The 2016-2018 20-Fs tag "Net cash provided by operating activities" as
+  # ...ContinuingOperations (FY2016 EUR 1,665.9M; 2018 20-F cash flow statement:
+  # "Net cash provided by operating activities 1,665.9 1,818.3 3,072.7"); from FY2017 the
+  # plain concept carries it, so FY2016 needs the second candidate.
+  operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+  # Dividends paid: PaymentsOfDividends to the FY2018 20-F, PaymentsOfOrdinaryDividends from
+  # the FY2019 20-F (both tag FY2017 EUR 516.7M and FY2018 EUR 597.1M, the same line). The
+  # 20-F years tie to the typed quarters: FY2024 EUR 2,452.9M = 571.0 + 688.3 + 595.8 + 597.8.
+  dividends: ["PaymentsOfDividends", "PaymentsOfOrdinaryDividends"]
 
-fact_exclusions: []
+# ASML tagged its stated effective tax rate with a minus sign through the FY2019 20-F
+# (FY2016 -0.13 and -0.131, FY2017 -0.127 and -0.128, FY2018 -0.12) and flipped it in the
+# FY2020 20-F (0000937966-21-000007 re-tags FY2018 as 0.12). The text states positive rates
+# on a tax expense: "The effective tax rate increased to 13.0 percent of income before income
+# taxes in 2016" (2017 20-F, 0000937966-18-000007); "decreased to 12.0 percent ... in 2018
+# compared to 12.8 percent in 2017" (2018 20-F, 0000937966-19-000007). No later filing
+# re-tags 2016 or 2017, so those signed rates are left out and tax_rate_tieout skips the two
+# years (our rates: 13.1% and 12.8%).
+fact_exclusions:
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2016-01-01
+    end: 2016-12-31
+    value: -0.13
+    accessions: ["0000937966-17-000007", "0000937966-18-000007"]
+    reason: "sign: tagged -0.13; the 2017 20-F states 'The effective tax rate increased to 13.0 percent of income before income taxes in 2016'"
+    decided: "Claude, 2026-12-21, history to 2016 (decision 262); for Lue's review"
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2016-01-01
+    end: 2016-12-31
+    value: -0.131
+    accessions: ["0000937966-19-000007"]
+    reason: "sign: the ASC 606 restated FY2016 rate tagged -0.131 on a tax expense (income tax / pre-tax income = 13.1%); ASML re-tagged its rates positive from the FY2020 20-F"
+    decided: "Claude, 2026-12-21, history to 2016 (decision 262); for Lue's review"
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2017-01-01
+    end: 2017-12-31
+    value: -0.127
+    accessions: ["0000937966-18-000007"]
+    reason: "sign: tagged -0.127 on a tax expense; ASML re-tagged its rates positive from the FY2020 20-F"
+    decided: "Claude, 2026-12-21, history to 2016 (decision 262); for Lue's review"
+  - concept: EffectiveIncomeTaxRateContinuingOperations
+    start: 2017-01-01
+    end: 2017-12-31
+    value: -0.128
+    accessions: ["0000937966-19-000007", "0000937966-20-000011"]
+    reason: "sign: tagged -0.128; the 2018 20-F states the rate 'decreased to 12.0 percent ... in 2018 compared to 12.8 percent in 2017'"
+    decided: "Claude, 2026-12-21, history to 2016 (decision 262); for Lue's review"
 
 bases: {}
 

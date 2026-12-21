@@ -26,7 +26,7 @@
 # 17.9, 20.7, 15.8, 20.7) [cf: the report's figures, not rechecked]; the terminal's own
 # history, built on the printed SBC, can differ slightly.
 as_of: 2026-12-11
-entry_price: 155.65           # [cf] Dec 11 close, up 2.4% from $151.96 (MarketBeat Dec 11 report and StatMuse, read Dec 12); check against the Tiingo close in terminal.db after `terminal run QCOM`. The report used about $170 (Nov 4 close; $173.19 per a price history page).
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 155.65: [cf] Dec 11 close, up 2.4% from $151.96 (MarketBeat Dec 11 report and StatMuse, read Dec 12); check against the Tiingo close in terminal.db after `terminal run QCOM`. The report used about $170 (Nov 4 close; $173.19 per a price history page).
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report used about 4.5%)
 base_year: 2026               # five years, FY26 -> FY31 (fiscal years ending late September)
 horizon_years: 5

@@ -25,7 +25,7 @@ const FIN = [
 ];
 
 const state = { t: null, tab: "overview", v: "ttm", x: "", tr: "1Y" };
-const chartRanges = {}; // per-chart range, e.g. "fin:revenue" -> "10Y"; not saved
+const chartRanges = {}; // per-card range, e.g. "fin:revenue" -> "10Y", the same for every company; saved (decision 261)
 let opFocus = {}; // Operations focus chip per chart id, cleared on company switch
 let D = null; // current company data
 // Layout density: Compact is 3 chart columns on wide screens (the default), Comfortable
@@ -304,8 +304,19 @@ function series(metric, view = state.v, rng = DEFAULT_RANGE) {
   if (y !== null) rows = rows.slice(-y * (view === "annual" ? 1 : 4));
   return rows;
 }
-const rangeOf = (id, def = DEFAULT_RANGE) => chartRanges[id] || def;
-const setRange = (id, rng) => { chartRanges[id] = rng; };
+// A remembered range the card does not offer (an edited store) falls back to the card's default.
+const rangeOf = (id, def = DEFAULT_RANGE, ranges = RANGES) => (ranges.includes(chartRanges[id]) ? chartRanges[id] : def);
+// Kept in localStorage like the exclude switches (decision 251), not in the URL.
+const RANGES_KEY = "terminal.ranges";
+const setRange = (id, rng) => {
+  chartRanges[id] = rng;
+  try { localStorage.setItem(RANGES_KEY, JSON.stringify(chartRanges)); } catch (e) { /* private mode */ }
+};
+function restoreRanges() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(RANGES_KEY) || "{}") || {}; } catch (e) { /* private mode, or not JSON */ }
+  for (const [id, r] of Object.entries(saved)) if (RANGES.includes(r)) chartRanges[id] = r;
+}
 const prices = () => D.prices.map((p) => [parseD(p[0]), p[1], p[2]]);
 
 // ---- plotting ----------------------------------------------------------------------
@@ -378,8 +389,44 @@ function wrapChart(el) {
   wrap.append(el);
   const btn = h("button", { class: "zoomback", type: "button", title: "Reset zoom",
     onclick: (e) => { e.stopPropagation(); resetZoom(el); } }, "⤢ Reset"); // not the card's click
-  tools.prepend(btn);
-  return { wrap, btn };
+  const tag = h("span", { class: "rshort", hidden: true }); // see rangeTag
+  tools.prepend(btn, tag);
+  return { wrap, btn, tag };
+}
+// The range a card asked for, per chart div (set by chartCard and expandChart before drawing).
+const askedRange = new WeakMap();
+// Years of data a chart covers, each point standing for its own period: fiscal-period
+// categories by count (2025Q3 a quarter, 2025H1 a half, 2025FY a year; 8 quarters = 2 years);
+// dates by their span plus their usual step (a day, or a quarter for quarter-end points), even
+// beside a numeric axis (the Technicals volume profile, which leaves no single x extent).
+// Other axes are not measured (null).
+const YEAR_MS = 365.25 * 864e5;
+function dataYears(traces, ext) {
+  const xs = [...new Set(traces.flatMap((t) => (Array.isArray(t.x) ? t.x : [])).map(String))];
+  const ts = xs.filter((x) => DATE_X.test(x)).map(parseAxisDate).sort((a, b) => a - b);
+  if (ts.length > 1 && ext?.date !== false) {
+    const steps = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b);
+    return (ts.at(-1) - ts[0] + steps[Math.floor(steps.length / 2)]) / YEAR_MS;
+  }
+  if (!ext || ext.date) return null;
+  const per = [[/^\d{4}Q[1-4]$/, 4], [/^\d{4}H[12]$/, 2], [/^(FY)?\d{4}(FY)?$/, 1]].find(([re]) => xs.length && xs.every((x) => re.test(x)))?.[1];
+  return per ? xs.length / per : null;
+}
+// A remembered range longer than the company's data (5Y of prices on CEG, listed Feb 2022)
+// shows all of it; the tag says how much that is, so the label is not read as the full range
+// (decision 261). A week of slack absorbs weekends and holidays at a daily window's start.
+function rangeNote(rng, years) {
+  const want = RANGE_YEARS[rng];
+  if (!want || !isNum(years) || years >= want - 7 / 365.25) return null;
+  const y = `${Math.max(0.1, Math.round(years * 10) / 10)}Y`;
+  return { text: `${y} of data`, title: `Range ${rng}: the data covers ${y}, all shown.` };
+}
+function rangeTag(el, z, traces) {
+  if (!z.tag) return; // no card around the chart
+  const note = rangeNote(askedRange.get(el), dataYears(traces, z.extent));
+  z.tag.hidden = !note;
+  z.tag.textContent = note?.text ?? "";
+  z.tag.title = note?.title ?? "";
 }
 function plot(el, traces, lay = {}, onDraw = null) {
   traces = traces.map((t) => (Array.isArray(t.x) && t.x.some((v) => v instanceof Date) ? { ...t, x: t.x.map(plotDate) } : t));
@@ -407,6 +454,7 @@ function plot(el, traces, lay = {}, onDraw = null) {
   if (!zoomInfo.has(el)) zoomInfo.set(el, { ...wrapChart(el), base: {}, listening: false });
   const z = zoomInfo.get(el);
   z.extent = xExtent(traces, full);
+  rangeTag(el, z, traces);
   // A category axis opens on exactly its categories. Plotly's autorange pads for marker size
   // (the costs card's Total tick), and the wider range made it label every third quarter
   // where the other cards label every second.
@@ -950,7 +998,7 @@ const refresh = () => render().catch((e) => console.error("Render failed", e));
 const noRange = (spec) => Array.isArray(spec.ranges) && !spec.ranges.length;
 const specRange = (spec) => spec.range || (noRange(spec)
   ? { get: () => null, set: () => {} }
-  : { get: () => rangeOf(spec.id, spec.def), set: (r) => setRange(spec.id, r) });
+  : { get: () => rangeOf(spec.id, spec.def, spec.ranges || RANGES), set: (r) => setRange(spec.id, r) });
 const specTitle = (spec, rng) => (typeof spec.title === "function" ? spec.title(rng) : spec.title);
 // The title, as a term when the card has one: its box carries the card's notes (titleNotes).
 const cardTitle = (spec, rng) => (spec.term ? term(specTitle(spec, rng), spec.term) : specTitle(spec, rng));
@@ -966,6 +1014,7 @@ function chartCard(spec) {
     sub ? h("p", { class: "sub" }, sub) : "",
     spec.extra || "", el, spec.after || "");
   resetNotes(el, spec);
+  askedRange.set(el, rng);
   let down = null;
   card.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   card.addEventListener("click", (e) => {
@@ -994,6 +1043,7 @@ function expandChart(spec) {
   }
   dlg.querySelectorAll(":scope > .cagr, :scope > .fchips").forEach((n) => n.remove()); // reused; the new chart may have none
   resetNotes($("#expand-chart"), spec);
+  askedRange.set($("#expand-chart"), rng);
   spec.draw($("#expand-chart"), rng);
 }
 
@@ -1692,6 +1742,16 @@ const TOP_CASES = ["bear", "base", "bull"];
 function splitCases(cases) {
   return [TOP_CASES.map((id) => cases.find((c) => c.id === id)).filter(Boolean), cases.filter((c) => !TOP_CASES.includes(c.id))];
 }
+// Standard cases are named Bear / Base / Bull, with the research's own name when it differs.
+const caseName = (c) => (c.case && c.label !== c.case ? `${c.case} · ${c.label}` : c.label);
+// One row under the tiles, always shown: the engine's weighted return at today's close (as the
+// tiles), or why there is none. Weights come only from the research (scenarios.py weights()).
+function weightedNote(V) {
+  const W = V.today ? V.today.weighted_irr : V.weighted_irr;
+  if (!isNum(W)) return V.probability_note ?? "Probability-weighted return: — (a weighted case has no return)";
+  const parts = splitCases(V.scenarios).flat().filter((s) => s.probability > 0).map((s) => `${s.case ?? s.label} ${fmtPct(s.probability, 0, false)}`);
+  return `Probability-weighted return: ${fmtPct(W)} / yr (${parts.join(" · ")}, from the research).`;
+}
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
   if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
@@ -1727,11 +1787,12 @@ function renderScenarios() {
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
     const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
-    return { id: s.id, label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
+    return { id: s.id, label: s.label, case: s.case, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
   });
-  // By id, as the valuation gate and price lines: GFL's base is labelled "Central".
+  // By id, as the valuation gate and price lines.
   const base = cases.find((c) => c.id === "base") || cases[0];
-  const [top, others] = splitCases(cases);
+  // A standard case the research lacks keeps its slot as a placeholder (decision 259).
+  const [top, others] = splitCases([...cases, ...(V.missing_cases || []).map((m) => ({ ...m, missing: true }))]);
 
   // Your scenario: starts from the base case until edited.
   const mine = {
@@ -1748,14 +1809,17 @@ function renderScenarios() {
     h("div", { class: `tval ${tone(r)}` }, isNum(r) ? `${fmtPct(r)} / yr` : "—"),
     h("div", { class: "tsub" }, `${growth} ${isNum(g) ? fmtPct(g, 1, false) : "—"} / yr`),
     h("div", { class: "tsub" }, `${exit} ${m}x`), extra);
+  const caseTile = (c) => c.missing
+    ? h("div", { class: "tile placeholder" }, h("div", { class: "tlab" }, c.label), h("div", { class: "tval" }, c.note))
+    : tile(caseName(c), c.r, c.g, c.m);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
     h("p", { class: "sub" }, pay ? `Returns include dividends: ${fmtPct(pay, 1, false)} of each year's ${basis?.per_share ?? "owner EPS"} (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
-    h("div", { class: "tiles" }, ...top.map((c) => tile(c.label, c.r, c.g, c.m)),
-      tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
+    h("div", { class: "tiles" }, ...top.map(caseTile), tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
+    h("p", { class: "sub", style: "margin-top:10px" }, weightedNote(V)),
     others.length ? h("details", { class: "details others" }, h("summary", {}, `Other cases (${others.length})`),
-      h("div", { class: "tiles" }, ...others.map((c) => tile(c.label, c.r, c.g, c.m)))) : null));
+      h("div", { class: "tiles" }, ...others.map(caseTile))) : null));
 
   // A <label> would name its first labelable child, which is the term's button when the label
   // has one, so a field with a term is a plain wrapper and the input carries its own name.
@@ -1797,7 +1861,7 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
   if (TD) {
     // Full row: its six numeric columns do not wrap, and in a third of the page they ran into the next card.
     grid.append(wideTableCard("Return breakdown",
-      table(["Case", `${growth} / yr`, `${multiple} today → exit`, `${multiple} effect / yr`, "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
+      table(["Case", `${growth} / yr`, `${multiple} today → exit`, `${multiple} effect / yr`, "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, caseName(r)), fmtPct(r.eps_growth),
         isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
     const G = TD.gate;
     grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
@@ -1814,8 +1878,11 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
   grid.append(chartCard({
     id: "sc:irr", title: `Return / yr by ${exitInline}, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",
     draw: (el) => {
-      const z = V.scenarios.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends); return isNum(r) ? r * 100 : null; }));
-      plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(s.fy_end_owner_eps)})`), z,
+      // A category axis draws its first row at the bottom (and plot() sets autorange), so the
+      // rows go in reversed to read bear, base, bull from the top.
+      const rows = [...V.scenarios].reverse();
+      const z = rows.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends); return isNum(r) ? r * 100 : null; }));
+      plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: rows.map((s) => `${caseName(s)} ($${fmtN(s.fy_end_owner_eps)})`), z,
         colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: tr * 100,
         text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
         hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
@@ -2065,17 +2132,48 @@ function opPeriods(labels) {
   for (let i = idx(m[0]); i <= idx(m.at(-1)); i++) out.push(`${Math.floor(i / per)}${m[0][2]}${(i % per) + 1}`);
   return out;
 }
-function opTraces(c, rng, ops = []) {
+// The chart's latest quarter end and each trace's points inside the range.
+function opShown(c, rng) {
   const ends = c.traces.flatMap((t) => t.points.map((p) => parseD(p.end))), last = ends.length ? new Date(Math.max(...ends)) : null;
+  return { last, shown: c.traces.map((t) => opWindow(t.points, last, rng)) };
+}
+// Money axes (a currency prefix and a K/M/B/T suffix) tick at one scale chosen from the values
+// shown, as on Financials (decision 260): GFL's C$ millions read C$5B, not C$5,000M. kpis.yaml's
+// div and suffix still say what unit the values are in; hovers and bands keep that format.
+const OP_SCALE = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
+function opScaleAxis(ax, values) {
+  const f = opFmt(ax), unit = OP_SCALE[f.suf];
+  if (!ax || !f.pre || !unit) return ax;
+  const per = unit / f.div; // currency units in one stored value
+  const peak = Math.max(0, ...values.filter(isNum).map((v) => Math.abs(v * per)));
+  const [suffix, scale] = peak >= 1e12 ? ["T", 1e12] : peak >= 1e9 ? ["B", 1e9] : ["M", 1e6];
+  const { decimals, ...rest } = ax; // Plotly's own ticks, as Financials ($10B, not $10.0B)
+  return { ...rest, div: scale / per, suffix };
+}
+// Each axis scaled on what it draws; a stack on its tallest column (parts above and below zero).
+function opScaledAxes(c, rng) {
+  const { shown } = opShown(c, rng), on = (t, axis) => (t.axis === "y2" ? "y2" : "y") === axis;
+  const values = (axis) => {
+    const vs = c.traces.flatMap((t, i) => (on(t, axis) ? shown[i].map((p) => p.v) : []));
+    if (!c.stack) return vs;
+    const col = {};
+    c.traces.forEach((t, i) => { if (t.kind === "bar" && on(t, axis)) for (const p of shown[i]) if (isNum(p.v)) {
+      const s = (col[p.p] ||= [0, 0]); s[p.v < 0 ? 1 : 0] += p.v;
+    } });
+    return [...vs, ...Object.values(col).flat()];
+  };
+  return { y: c.y && opScaleAxis(c.y, values("y")), y2: c.y2 && opScaleAxis(c.y2, values("y2")) };
+}
+function opTraces(c, rng, ops = [], axes = opScaledAxes(c, rng)) {
+  const { last, shown } = opShown(c, rng);
   // Quarters a figure stopped being given in: a grey cross on the zero line.
   const gaps = c.traces.flatMap((t) => opWindow(t.gaps || [], last, rng).map((g) => ({ ...g, name: t.name })));
   const gapTrace = gaps.length ? [{ type: "scatter", mode: "markers", name: "not disclosed", x: gaps.map((g) => g.p), y: gaps.map(() => 0),
     marker: { symbol: "x", size: 11, color: css("grey") }, hoverinfo: "none" }] : [];
-  const shown = c.traces.map((t) => opWindow(t.points, last, rng));
   // Every trace spans the chart's periods with null where it has no value: Plotly breaks a
   // line at a null (connectgaps is off by default) but joins neighbouring array entries.
   const cats = opPeriods([...shown.flat(), ...gaps].map((p) => p.p));
-  const scaled = (t, v) => (isNum(v) ? v / opFmt(t.axis === "y2" ? c.y2 : c.y).div : null); // an explicit null stays null, not 0
+  const scaled = (t, v) => (isNum(v) ? v / opFmt(t.axis === "y2" ? axes.y2 : axes.y).div : null); // an explicit null stays null, not 0
   const bridges = c.traces.flatMap((t, i) => {
     const b = opBridge(t, shown[i]);
     return b ? [{ type: "scatter", mode: "lines", name: `${t.name} (inferred trend)`, x: b.x, y: b.y.map((v) => scaled(t, v)),
@@ -2116,8 +2214,8 @@ const opDataOpacity = (data, ops) => data.map((t, k) => {
   return isNum(t.meta?.bridgeOf) ? OP_BRIDGE_ALPHA * own(t.meta.bridgeOf) : k < ops.length ? own(k) : 1;
 });
 // Threshold lines from the spec (e.g. a tripwire level), drawn across the plot on their axis.
-const opRefs = (c) => (c.refs || []).map((r) => ({ type: "line", xref: "paper", x0: 0, x1: 1, yref: r.axis === "y2" ? "y2" : "y",
-  y0: r.y / opFmt(r.axis === "y2" ? c.y2 : c.y).div, y1: r.y / opFmt(r.axis === "y2" ? c.y2 : c.y).div, line: { color: css(r.color || "red"), dash: "dot", width: 1.5 } }));
+const opRefs = (c, axes = c) => (c.refs || []).map((r) => ({ type: "line", xref: "paper", x0: 0, x1: 1, yref: r.axis === "y2" ? "y2" : "y",
+  y0: r.y / opFmt(r.axis === "y2" ? axes.y2 : axes.y).div, y1: r.y / opFmt(r.axis === "y2" ? axes.y2 : axes.y).div, line: { color: css(r.color || "red"), dash: "dot", width: 1.5 } }));
 // Percent and multiple axes tick at the axis's own decimals (a single point otherwise gets
 // ticks like 45.681%); dollar axes keep Plotly's ticks ($10B, not $10.0B). `range` (in the
 // axis's units) fixes the axis, e.g. 0-100 for a share.
@@ -2146,12 +2244,12 @@ function opDraw(c) {
     const chips = opChips(c), key = `${D.ticker}:${c.id}`;
     const stored = opFocus[key];
     let focus = chips.some((ch) => ch.key === stored) ? stored : opDefaultFocus(c, chips);
-    const traces = opTraces(c, rng, opOpacity(c, chips, focus));
+    const axes = opScaledAxes(c, rng), traces = opTraces(c, rng, opOpacity(c, chips, focus), axes);
     opHideHover(); // a redraw replaces the chart under any open card
     // Traces cover different quarters; sort the axis so a short series listed first cannot reorder it.
     const lay = { showlegend: false, xaxis: { ...CAT(), categoryorder: "category ascending" }, barmode: c.stack ? "relative" : "group", // relative: losses stack below zero (INTC Foundry)
-      yaxis: opAxis(c.y), shapes: opRefs(c) };
-    if (c.y2) lay.yaxis2 = { ...opAxis(c.y2), overlaying: "y", side: "right", showgrid: false };
+      yaxis: opAxis(axes.y), shapes: opRefs(c, axes) };
+    if (c.y2) lay.yaxis2 = { ...opAxis(axes.y2), overlaying: "y", side: "right", showgrid: false };
     const nCats = new Set(traces.flatMap((t) => t.x)).size;
     plot(el, traces, lay, (g) => opWireHover(g, c, chips, () => focus, nCats));
     const wrap = el.closest(".plotwrap"); // plot() has wrapped el by now
@@ -2208,6 +2306,8 @@ function renderOperations() {
   const root = $("#tab-operations"); root.replaceChildren();
   const ops = D.operations || [];
   if (!ops.length) { root.append(h("div", { class: "empty" }, `No operating metrics for ${D.ticker} yet: they are listed in companies/${D.ticker}/kpis.yaml.`)); return; }
+  // One currency per company (decision 260): a foreign filer's charts are as reported, not in US$.
+  if (D.currency && D.currency !== "USD") root.append(h("p", { class: "sub" }, `Operations in reported currency: ${D.currency}. Financials are translated to US$.`));
   const grid = h("div", { class: "grid", style: "margin-top:12px" }); root.append(grid);
   for (const c of ops) grid.append(c.tiles ? opTiles(c) : chartCard(opSpec(c)));
 }
@@ -2305,6 +2405,7 @@ function boot() {
   if (!M || !M.tickers.length) { document.body.replaceChildren(h("div", { class: "empty", style: "margin:40px" }, "No exported data. Run: uv run terminal site")); return; }
   restore();
   restoreDensity();
+  restoreRanges();
   if (!M.tickers.includes(state.t)) state.t = M.tickers[0];
   if (!TABS[state.tab]) state.tab = "overview";
   if (!TECH_RANGES.includes(state.tr)) state.tr = "1Y";

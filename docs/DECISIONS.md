@@ -2387,3 +2387,37 @@ Each entry: the decision, why, and what would change it.
     latest 10-K states, with its as-of date; blank with a reason when the 10-K gives no
     total or no date (never summed). News lists 6-K, 20-F and 40-F like 8-K; non-SEC filers
     show a reason. Site builds delete exports no longer in the manifest.
+
+259. **One scenario case set, research-only weights, the close on as_of** (Lue, 2026-12-21;
+    extends 248). Scenarios lead with Bear, Base, Bull by id on every view; other cases
+    follow, collapsed, in file order. Headings read Bear / Base / Bull with the research's
+    own name after it when different; "Central" is Base. A standard case the research does
+    not give is a "Not in research" placeholder, never valued or weighted, and listed in 05.
+    Probabilities come only from the research; with none the row reads "No probabilities in
+    research". Unnamed research weights ("25/50/25") are read in Bear/Base/Bull order, and
+    the source comment says so. `entry_price` is null (the Tiingo close on `as_of`) for
+    every company, old quotes kept as comments; NFLX moves with its Phase 4 golden values
+    re-based to that close (dated note), in the scenario refresh from the current reports.
+
+260. **Operations in the reporting currency, scaled like Financials** (Lue, 2026-12-21).
+    Every Operations chart for a company is in its reporting currency, never mixed. `core:`
+    series for a foreign filer come from its quarters as built before translation to US$
+    (`quarters_reported_currency`), never converted back with an exchange rate. The tab
+    names the currency once. Financials stays in US$ (decision 109). A money axis picks one
+    scale per chart from the values in range (decision 255); hovers and bands keep the
+    exact unit in `kpis.yaml`.
+
+261. **Chart ranges are remembered** (Lue, 2026-12-21). A range chosen on a card is kept per
+    card, not per company, and remembered between visits in local storage, like the
+    exclude switches (decision 251). Untouched cards open on 2Y; Technicals follows the same
+    rule. When a company's data is shorter than the range, the card shows all of it and
+    says how much ("2.8Y of data"). Replaces "per session" in decision 84.
+
+262. **Fundamentals history from 2016 where the filings allow** (Lue, 2026-12-21).
+    `history_start` 2016 for SNPS and CDNS, and for ASML (FY2016–22) and TSM (FY2016–20) as
+    20-F years only. ASML FY2016–17 are as restated for ASC 606 in the 2018 20-F, the basis
+    of every later year. Second XBRL tags fill ASML operating cash flow (FY2016) and
+    dividends (FY2019 on), and TSM D&A from the expense notes (decision 122). The build keeps
+    every exclusion listed for the same item and period. Not moved, each with its reason in
+    05: MSFT, ISRG, AVGO (restatement or predecessor bases), BRK-B (decision 159), CEG, ROAD,
+    BN, GFL, BAM (shorter or different listings) and the non-SEC filers.

@@ -2,9 +2,9 @@
 #
 # ASML files no quarterly XBRL (its quarters are 6-Ks), so no `kpi:` series here. The charts
 # read:
-# - core: the quarters built from filed_quarters.yaml (decisions 110, 128), translated to US$
-#   at the quarter's average rate (decision 109); margins are ratios, so no exchange-rate
-#   effect;
+# - core: the quarters built from filed_quarters.yaml (decisions 110, 128), in EUR as filed
+#   (the Operations tab stays in the reporting currency, decision 260; Financials translates
+#   to US$, decision 109);
 # - manual: manual_kpis.yaml, typed from the five-quarter tables of ASML's US GAAP
 #   statements: system vs service sales, units, bookings, down payments, staff. Euro amounts
 #   are shown in euros (manual inputs are not translated).
@@ -81,7 +81,7 @@ charts:
       - {ratio: [manual:ibm_sales, {sum: [manual:system_sales, manual:ibm_sales]}], scale: 100, name: Installed base share, kind: line, color: orange, axis: y2}
     explain:
       text: "System sales include new and used machines. Installed Base Management combines service and upgrades. Its share can rise when system sales slow, even without growth in service."
-      how: ["Net system sales and net service and field option sales (ASML's Installed Base Management), three months, from the quarterly summary statement of operations in ASML's US GAAP statements.", "Share: Installed Base Management ÷ (net system sales + Installed Base Management), both in EUR. Total net sales from the built quarters is in US$ and the manual figures are in EUR, so dividing one by the other gave a share near zero (decision 215)."]
+      how: ["Net system sales and net service and field option sales (ASML's Installed Base Management), three months, from the quarterly summary statement of operations in ASML's US GAAP statements.", "Share: Installed Base Management ÷ (net system sales + Installed Base Management), both in EUR. Total net sales from the built quarters was in US$ (before decision 260) and the manual figures are in EUR, so dividing one by the other gave a share near zero (decision 215)."]
   - id: margins
     title: Margins
     sub: "Gross margin and operating margin (lines); gross margin reference (dotted)."
@@ -117,18 +117,18 @@ charts:
       how: ["Net bookings (all system orders with accepted written authorizations), from the quarterly summary ratios table; quarters crossed out from 2026 on are quarters ASML no longer reports it.", "Down payments: contract liabilities, non-current, at the quarter end, from the quarterly summary balance sheet (typed from Q4 2024)."]
   - id: cash_conversion
     title: Cash from operations
-    sub: "Operating cash flow and net income per quarter (bars)."
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    sub: "Operating cash flow and net income per quarter in EUR (bars)."
+    y: {div: 1.0e+9, prefix: "€", suffix: "B", decimals: 1}
     traces:
       - {series: core:operating_cash_flow, name: Operating cash flow, kind: bar, color: accent}
       - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
     explain:
       text: "Customer advances can lift operating cash flow before ASML recognizes revenue. Delivery can then lift earnings without a matching cash inflow."
-      how: ["Net cash provided by operating activities and net income, three months, from filed_quarters.yaml, in US$ at each quarter's average rate."]
+      how: ["Net cash provided by operating activities and net income, three months, from filed_quarters.yaml, in EUR as filed."]
   - id: shareholder_returns
     title: Buybacks and dividends
-    sub: "Buybacks and dividends paid per quarter (bars); diluted shares vs a year earlier (line, right)."
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    sub: "Buybacks and dividends paid per quarter in EUR (bars); diluted shares vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "€", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 1}
     traces:
       - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
@@ -136,6 +136,6 @@ charts:
       - {series: core:diluted_shares, transform: yoy, name: Diluted shares vs a year earlier, kind: line, color: orange, axis: y2}
     explain:
       text: "Compare buybacks with the change in diluted shares to see whether repurchases offset stock issuance."
-      how: ["Purchases of treasury shares and dividends paid, three months, from filed_quarters.yaml, in US$ at each quarter's average rate.", "Diluted weighted-average shares vs the same quarter a year earlier."]
+      how: ["Purchases of treasury shares and dividends paid, three months, from filed_quarters.yaml, in EUR as filed.", "Diluted weighted-average shares vs the same quarter a year earlier."]
 
 glossary: {}

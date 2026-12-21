@@ -82,26 +82,45 @@ test("scenario cases: bear, base, bull by id lead in that order; the rest keep t
 });
 
 test("Scenarios shows primary cases, collapses the rest, and fills the calculator from the base id", () => {
-  const row = (id, label, eps, multiple) => ({ id, label, fy_end_owner_eps: eps, applied_multiple: multiple });
-  const cases = [row("base", "Central", 4, 22), row("alt", "Base-like alternative", 3, 30),
+  const kinds = { bear: "Bear", base: "Base", bull: "Bull" };
+  const row = (id, label, eps, multiple) => ({ id, label, case: kinds[id], fy_end_owner_eps: eps, applied_multiple: multiple });
+  const cases = [row("base", "Base", 4, 22), row("alt", "Base-like alternative", 3, 30),
     row("bull", "Upside", 6, 25), row("bear", "Downside", 1, 15)];
   const d = { scenarios: { scenarios: cases, horizon: 5, eps0: 2, entry_price: 50,
-    rules: { target_return: 0.15 } } };
+    rules: { target_return: 0.15 }, probability_note: "No probabilities in research" } };
   const original = run("scenarioDetails");
   try {
     run("D = d; scenarioDetails = () => null; renderScenarios()", { d });
     const [summary, calculator] = scenarios.children;
-    const [, , tiles, extra] = summary.children;
-    assert.deepEqual(tiles.children.map((tile) => tile.children[0].text), ["Downside", "Central", "Upside", "Your scenario"]);
+    const [, , tiles, weighting, extra] = summary.children;
+    // Standard heading by id; the research's own name follows only when it differs.
+    assert.deepEqual(tiles.children.map((tile) => tile.children[0].text), ["Bear · Downside", "Base", "Bull · Upside", "Your scenario"]);
     assert.equal(tiles.children.at(-1).children[3].text, "Exit P/E 22x");
+    assert.equal(weighting.text, "No probabilities in research");
     assert.equal(extra.tag, "details");
     assert.equal(extra.attrs.open, undefined);
     assert.match(extra.text, /Other cases \(1\).*Base-like alternative/);
     assert.match(calculator.text, /EPS in 5 years \$4\.00/);
 
+    // Base only: Bear and Bull keep their slots as placeholders, with no numbers.
     d.scenarios.scenarios = [cases[0]];
+    d.scenarios.missing_cases = [{ id: "bear", label: "Bear", note: "Not in research" }, { id: "bull", label: "Bull", note: "Not in research" }];
     run("renderScenarios()");
-    assert.equal(scenarios.children[0].children.length, 3); // no "Other cases (0)" on a base-only company
+    const row0 = scenarios.children[0];
+    assert.equal(row0.children.length, 4); // no "Other cases (0)" on a base-only company
+    assert.deepEqual([0, 2].map((i) => row0.children[2].children[i].text), ["Bear Not in research", "Bull Not in research"]);
+    assert.deepEqual(row0.children[2].children.map((tile) => tile.className), ["tile placeholder", "tile", "tile placeholder", "tile mine"]);
+
+    // Weighted at today's close when the research gives probabilities.
+    d.scenarios.scenarios = cases.map((c) => ({ ...c, probability: { bear: 0.25, base: 0.5, bull: 0.25 }[c.id] ?? 0 }));
+    d.scenarios.missing_cases = [];
+    d.scenarios.probability_note = null;
+    d.scenarios.today = { price: 50, date: "2026-12-11", weighted_irr: 0.123, scenarios: [] };
+    run("renderScenarios()");
+    assert.equal(scenarios.children[0].children[3].text, "Probability-weighted return: +12.3% / yr (Bear 25% · Base 50% · Bull 25%, from the research).");
+    delete d.scenarios.today;
+    delete d.scenarios.missing_cases;
+    d.scenarios.probability_note = "No probabilities in research";
 
     d.scenarios.scenarios = [row("base", "Unavailable", null, 35), cases[1], cases[2], cases[3]];
     run("renderScenarios()");

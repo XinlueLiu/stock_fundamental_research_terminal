@@ -665,7 +665,11 @@ def value(ticker: str):
             )
     echo(
         "  probability-weighted IRR: "
-        + (_pct(v["weighted_irr"]) if v["weighted_irr"] is not None else "— (set probabilities)")
+        + (
+            _pct(v["weighted_irr"])
+            if v["weighted_irr"] is not None
+            else v["probability_note"] or "—"
+        )
     )
     base = next((s for s in v["scenarios"] if s["id"] == "base"), None)
     if base:

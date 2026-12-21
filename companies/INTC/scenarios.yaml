@@ -24,7 +24,7 @@
 # are line multiples only. Not entered: the report's margin-flat case (gross margin held at
 # 41.3%, 2031 owner EPS ~$2.54), "proposed, not adopted" (05).
 as_of: 2026-12-11
-entry_price: 54.65            # [cf] Dec 11 close, a Motley Fool quote widget ("As of 4:00 PM ET 12/11/26", read Dec 12); check against the Tiingo close in terminal.db after `terminal run INTC`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 54.65: [cf] Dec 11 close, a Motley Fool quote widget ("As of 4:00 PM ET 12/11/26", read Dec 12); check against the Tiingo close in terminal.db after `terminal run INTC`
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report used 5.05%)
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

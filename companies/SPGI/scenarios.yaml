@@ -29,7 +29,7 @@
 # Returns differ from the write-up's in price and method, not inputs: at $448.5 and 22x it gives
 # base 11.6% (15% entry $386 at 22x, $352 at 20x, $437 at 25x); the engine uses the Dec 11 close.
 as_of: 2026-12-11
-entry_price: 459.89           # [cf] Dec 11 close (Yahoo Finance price history read in Lue's Chrome, Dec 12); check against the Tiingo close in terminal.db after `terminal run SPGI`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 459.89: [cf] Dec 11 close (Yahoo Finance price history read in Lue's Chrome, Dec 12); check against the Tiingo close in terminal.db after `terminal run SPGI`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

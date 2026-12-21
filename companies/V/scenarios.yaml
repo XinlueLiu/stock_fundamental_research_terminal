@@ -30,7 +30,7 @@
 # base ~7.5% at $425.51 and 25x trailing; at $429.40 the engine's method gives base 7.6%,
 # bear 4.1%, bull 9.3% at 25x (4.9% / 1.5% / 6.6% at 22x) [derived, checked by hand].
 as_of: 2026-12-11
-entry_price: 429.40           # [cf] Dec 11, 2026 close (stockanalysis.com price history, read in Lue's Chrome Dec 12); check against the Tiingo close in terminal.db after `terminal run V`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 429.40: [cf] Dec 11, 2026 close (stockanalysis.com price history, read in Lue's Chrome Dec 12); check against the Tiingo close in terminal.db after `terminal run V`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31
 horizon_years: 5

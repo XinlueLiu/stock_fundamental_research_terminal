@@ -10,7 +10,13 @@ from pathlib import Path
 from terminal.checks import breadth_checks, framework_checks, market, report, rules
 from terminal.company import Company, load_company
 from terminal.config import Paths, sec_user_agent
-from terminal.normalize.build import Builder, FactIndex, load_manual_inputs, write
+from terminal.normalize.build import (
+    Builder,
+    FactIndex,
+    load_manual_inputs,
+    write,
+    write_reported_currency,
+)
 from terminal.sec.client import SecClient
 from terminal.sec.facts import fetch_companyfacts, store_facts
 from terminal.store import connect
@@ -95,9 +101,11 @@ def build(ctx: Context) -> dict:
     )
     idx = FactIndex(ctx.conn, ctx.ticker, cfg.fact_exclusions)
     result = Builder(idx, ctx.company).build()
-    if cfg.currency != "USD":
+    local = result if cfg.currency != "USD" else None
+    if local is not None:
         result = _translated(ctx, result)
     n = write(ctx.conn, ctx.ticker, result)
+    write_reported_currency(ctx.conn, ctx.ticker, local, cfg.currency)
     from terminal.judgment.thesis import load_decisions
 
     load_decisions(ctx.conn, ctx.company)

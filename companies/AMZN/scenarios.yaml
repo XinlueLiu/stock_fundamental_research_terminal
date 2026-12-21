@@ -25,7 +25,7 @@
 # returns at 25x from $249.72: MS path 14.3%, AWS leverage 14.0%, capex at street 12.3%, base
 # 11.6%, ads slower 10.8%, AWS slows 5.4%, AI-lab stress 2.0%; weighted 10.7% (3.3).
 as_of: 2026-12-11
-entry_price: 252.39           # [L] Lue, Dec 11: that day's close (= the Tiingo close in terminal.db)
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 252.39: [L] Lue, Dec 11: that day's close (= the Tiingo close in terminal.db)
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report: 5.01%, Dec 8)
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5

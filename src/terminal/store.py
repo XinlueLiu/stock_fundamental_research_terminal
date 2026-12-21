@@ -57,6 +57,19 @@ CREATE TABLE IF NOT EXISTS quarters (
     PRIMARY KEY (ticker, metric, view, fiscal_period)
 );
 
+-- A foreign filer's reported quarters (and halves) before translation to US$ (decision
+-- 260): Operations charts read these so a company's charts stay in its own currency.
+CREATE TABLE IF NOT EXISTS quarters_reported_currency (
+    ticker        TEXT NOT NULL,
+    metric        TEXT NOT NULL,
+    fiscal_period TEXT NOT NULL,
+    "end"         TEXT NOT NULL,
+    value         REAL NOT NULL,
+    status        TEXT,
+    currency      TEXT NOT NULL,     -- the filing currency (EUR, TWD, ...)
+    PRIMARY KEY (ticker, metric, fiscal_period)
+);
+
 CREATE TABLE IF NOT EXISTS periods (
     ticker        TEXT NOT NULL,
     fiscal_period TEXT NOT NULL,     -- 2026Q3 | 2025FY

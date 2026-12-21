@@ -31,7 +31,7 @@
 # Both scenarios carry 22x, confirmed by Lue on Dec 12 ("keep 22") as the exception to the
 # rule's 22.2x; the grid keeps 20x and 24.5x.
 as_of: 2026-12-11
-entry_price: 687.34           # [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (+$38.00, +5.85%); check against the Tiingo close in terminal.db after `terminal run META`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 687.34: [cf] Dec 11 close, Qualtrim quote read in Lue's Chrome (+$38.00, +5.85%); check against the Tiingo close in terminal.db after `terminal run META`
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report used ~5.10%, Oct 15)
 base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5

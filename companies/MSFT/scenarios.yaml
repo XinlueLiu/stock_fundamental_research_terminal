@@ -10,7 +10,7 @@
 # returns. The engine includes dividends using a constant payout ratio applied to projected
 # owner EPS (decision 111). The report instead grows $3.92 by 10% a year, untaxed.
 as_of: 2026-12-04
-entry_price: 450.00           # [L] the report's price, Dec 4 close (= Tiingo close)
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 450.00: [L] the report's price, Dec 4 close (= Tiingo close)
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
 horizon_years: 5

@@ -31,7 +31,7 @@
 # [derived]; the write-up grows the $3.36 by 5% a year instead ($4.29 in FY2031, 14% of base
 # owner EPS), so the terminal's dividends and IRRs read slightly above the write-up's.
 as_of: 2026-12-11
-entry_price: 561.00           # [cf] Dec 11 close, NYSE quote (massive.com quote page, 15-minute delayed, 5:03 PM ET Dec 11; previous close $542.90), read Dec 12; check against the Tiingo close in terminal.db after `terminal run MLM`. The write-up used $542.57 (Nov 27 close).
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 561.00: [cf] Dec 11 close, NYSE quote (massive.com quote page, 15-minute delayed, 5:03 PM ET Dec 11; previous close $542.90), read Dec 12; check against the Tiingo close in terminal.db after `terminal run MLM`. The write-up used $542.57 (Nov 27 close).
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026               # five years, FY26 -> FY31 (calendar years)
 horizon_years: 5

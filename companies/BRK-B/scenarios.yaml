@@ -36,7 +36,7 @@
 # Current at $560.72 on $21.81 is 25.7x, so the rule gives 22x. 25x is in the grid as the
 # write-up's second figure (7.4% at ~$498).
 as_of: 2026-12-11
-entry_price: 560.72           # [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
+entry_price: null             # null -> Tiingo close on as_of (decision 259); was 560.72: [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
 treasury_10y: null            # null -> FRED DGS10 on as_of
 base_year: 2026
 horizon_years: 5

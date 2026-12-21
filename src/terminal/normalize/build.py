@@ -133,8 +133,11 @@ COMMON_NUMERATORS = (
 class FactIndex:
     def __init__(self, conn: sqlite3.Connection, ticker: str, exclusions: list | None = None):
         # company.yaml fact_exclusions: proven mis-tags, matched on concept, period and the
-        # exact filed value. `excluded` records which matched (for the check report).
-        excl = {(e.concept, e.start, e.end): e for e in (exclusions or [])}
+        # exact filed value. `excluded` records which matched (for the check report). A
+        # period can list one exclusion per vintage (first filed and re-filed values).
+        excl: dict[tuple, list] = {}
+        for e in exclusions or []:
+            excl.setdefault((e.concept, e.start, e.end), []).append(e)
         self.excluded: list[tuple] = []
         rows = conn.execute(
             """SELECT l.concept, l.unit, l.start, l."end", l.value, l.accession, l.filed,
@@ -169,8 +172,9 @@ class FactIndex:
                 r["oa"],
                 _d(r["of"]),
             )
-            e = excl.get((f.concept, f.start, f.end))
-            if e is not None and e.first_filed:
+            es = excl.get((f.concept, f.start, f.end), [])
+            e = next((x for x in es if x.first_filed), None)
+            if e is not None:
                 if e.value == f.value and f.value != f.original_value:
                     # leave out the re-filed vintage only: back to the fact as first filed
                     self.excluded.append((e, f))
@@ -180,8 +184,8 @@ class FactIndex:
                         accession=f.original_accession,
                         filed=f.original_filed,
                     )
-            elif e is not None and e.value in (f.value, f.original_value):
-                self.excluded.append((e, f))
+            elif hits := [x for x in es if x.value in (f.value, f.original_value)]:
+                self.excluded += [(x, f) for x in hits]
                 continue
             self._by_key[(f.concept, f.unit, f.start, f.end)] = f
             self._by_concept.setdefault(f.concept, []).append(f)
@@ -1443,6 +1447,32 @@ def write(conn: sqlite3.Connection, ticker: str, result: BuildResult) -> int:
             )
             for r in result.restatements
         ],
+    )
+    conn.commit()
+    return len(rows)
+
+
+def write_reported_currency(
+    conn: sqlite3.Connection, ticker: str, result: BuildResult | None, currency: str
+) -> int:
+    """The untranslated build's reported quarters and halves (decision 260), for the
+    Operations charts. `result` None (a US$ filer) clears the ticker's rows."""
+    conn.execute("DELETE FROM quarters_reported_currency WHERE ticker=?", (ticker,))
+    rows = (
+        []
+        if result is None
+        else [
+            (ticker, metric, fp, result.periods[fp].end.isoformat(), v.value, v.status, currency)
+            for (view, fp, metric), v in result.values.items()
+            if view == "reported"
+            and result.periods[fp].period_type in ("Q", "H")
+            and v.value is not None
+        ]
+    )
+    conn.executemany(
+        """INSERT INTO quarters_reported_currency (ticker, metric, fiscal_period, "end",
+           value, status, currency) VALUES (?,?,?,?,?,?,?)""",
+        rows,
     )
     conn.commit()
     return len(rows)
