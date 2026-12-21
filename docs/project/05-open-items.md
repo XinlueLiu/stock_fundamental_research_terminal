@@ -208,11 +208,12 @@ Lue reopens them:
   start at FY2023 Q2. Open: disposition-specific basis markers; FY2026 Q4 owner-EPS
   adjustments under the existing policy; whether the buybacks chart should reflect cash
   paid for the ASR or the delivered-share amount.
-- **SNPS**: `scenarios.yaml` keeps the Dec 7 numbers (Lue, Dec 11; the Dec 8 FY2027 guide
-  gives the report's $14.92 FY27 owner EPS). Q4 FY2026 reaches the site with the 10-K (by
-  Dec 30): then `terminal fetch SNPS --refresh` and `build SNPS` (`update` does not). The gate and owner P/E use the TTM base ($9.82, 40.7x) where the report uses FY2027
-  owner EPS $14.92 (26.8x): the engine has one FY0 for both the IRR and the gate; a forward
-  base for the gate would be a new field (Lue's call). Whether time-based revenue holds any Ansys (its growth stays blocked across
+- **SNPS**: `scenarios.yaml` FY0 is the filed FY2026 owner EPS $10.464 (10-K filed Dec 17)
+  at the Dec 17 close $474.32 (45.3x); the Dec 7 report's FY2031 cases are unchanged (Lue,
+  Dec 20; decision 248). The gate and owner P/E use that FY2026 base where the report uses
+  FY2027 owner EPS $14.92 (31.8x at $474.32): the engine has one FY0 for both the IRR and
+  the gate; a forward base for the gate would be a new field (Lue's call). FY2026 Q4 owner
+  EPS has no one-offs entered yet, so FY0 may move. Whether time-based revenue holds any Ansys (its growth stays blocked across
   the acquisition until the 10-K says); Q3 FY2026 buyback price (~$735) reflects the $1B
   ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table's NULL-start
   duplicates are fixed (Dec 12, `restatements_uniq`).

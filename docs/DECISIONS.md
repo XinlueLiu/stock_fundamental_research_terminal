@@ -2289,3 +2289,20 @@ Each entry: the decision, why, and what would change it.
     part is missing and the total blank; the card notes EBITDA is blank where a part is not
     filed (latest 2025Q4 intangible amortization). Quarterly EBITDA for 2025Q1-Q3 and
     2026Q1-Q3 stays as it was.
+
+248. **Scenario cases by id; CNSWF, SNPS, AMZN and TSM updated** (Lue, 2026-12-20). The
+    Scenarios top row shows the cases with id `bear`, `base` and `bull`; any other case is
+    an extra case (probability 0 unless the report weights it), shown under "Other cases".
+    (1) **CNSWF** scenarios from Lue's Dec 15 report on normalized FCFA2S per share (a
+    stated basis, as GFL's owner FCF and BN's DE): FY0 $100.1 [L, est], FY2031 $151 / $202 /
+    $259, exit 20.5x, 25/50/25, AI erosion $127 as an extra case; closes decision 215 (4).
+    The site gives 8.8 / 15.3 / 21.2% against the report's 8.7 / 15.2 / 21.1%: the engine's
+    dividend is a share of each year's FCFA2S, the report holds $85M flat. (2) **SNPS** FY0
+    is the filed FY2026 owner EPS $10.464 (the same metric as the earlier TTM $9.82), as of
+    the 10-K date Dec 17 at $474.32 (45.3x); the FY2031 cases are unchanged; the buy zone is
+    current again. (3) **AMZN** rebuilt from the Dec 12 report: bear AWS slows 2028 $12.98,
+    base $17.31, bull MS path $19.49, 25/50/25; AWS leverage, capex at street, ads slower
+    and AI-lab stress kept at their Dec 12 figures as extra cases; Leo capitalized dropped
+    (not in the Dec 12 report). (4) **TSM** "Revenue by customer headquarters" gets decision
+    245's dashed Q3-to-Q1 bridge on its six series (Q4 is never typed: the annual report uses
+    other regions); no Q4 value or hover is drawn.

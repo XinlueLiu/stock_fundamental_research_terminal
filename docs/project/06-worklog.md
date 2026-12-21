@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Scenario cases by id; CNSWF, SNPS, AMZN, TSM (`v0.10`, decision 248)
+
+- Asked (Lue, review items 1, 8, 13, 16): bear / base / bull for every company, CNSWF
+  scenarios from the Dec 15 report, SNPS re-based after its 10-K, TSM dotted Q4 lines.
+- Done: `companies/CNSWF/scenarios.yaml` (FCFA2S basis); SNPS FY0 $10.464 at $474.32
+  (bear 4.7%, base 10.9%, bull 13.5% at 25x, checked by hand); AMZN bear / base / bull from
+  the Dec 12 report (5.2 / 11.4 / 14.1% at $252.39); TSM `bridge: q4` on the six
+  headquarters series. `tests/test_scenario_cases.py`. 05 SNPS item updated.
+- Left: the other companies' latest reports carry bear / bull figures the yaml files do not
+  yet hold or hold stale (SPGI, CEG, SAFRY, META, TCEHY, BAM, BN, BRK-B; MSFT only if Lue
+  adopts the Dec 15 forecast). CNSWF's report says 15.4% weighted; its own cases weight to
+  15.05% (Lue to check).
+
 ## 2026-12-20: FRED API key; TCEHY tripwires read Tencent's own figures (`v0.10`)
 
 - Asked (Lue): fix the hosted site's FRED downloads (Lue added the `FRED_API_KEY` secret);

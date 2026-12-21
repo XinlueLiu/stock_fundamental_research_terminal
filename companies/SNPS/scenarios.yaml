@@ -13,14 +13,19 @@
 #
 # Owner EPS here is the report's definition (non-GAAP EPS - after-tax SBC), which the
 # terminal's owner EPS (Nov 14) matches within the tax convention (decision 100).
-as_of: 2026-12-07
-entry_price: 399.90           # [L] the report's price of record, Dec 7 close (= Tiingo close)
+#
+# Re-based Dec 20 (Lue): FY0 is the filed FY2026 owner EPS (10-K 0000883241-26-000027, filed
+# Dec 17, 2026), and as_of / entry move to the 10-K date, so the buy zone no longer reads
+# expired after the Dec 8 print. The FY2031 case targets are unchanged. Until Dec 20 FY0 was
+# the TTM to 2026Q3, $9.82, at the report's Dec 7 price $399.90 (40.7x).
+as_of: 2026-12-17
+entry_price: null             # null -> close on as_of: Tiingo SNPS Dec 17 close $474.32 (the report's Dec 7 price was $399.90)
 treasury_10y: null            # null -> FRED DGS10 on as_of (the report: ~5.05% [news])
-base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
+base_year: 2026               # five fiscal years, FY2026 (Oct 2026) -> FY2031
 horizon_years: 5
 base:
-  owner_eps: 9.82             # [derived] TTM owner EPS (Nov 14) to FY2026 Q3, from the filings ($9.815)
-  source: "[derived] terminal owner_eps_full, four quarters to 2026Q3 ($1.905 + $2.653 + $2.408 + $2.849); the report carries ~$9.87 (non-GAAP at 18% tax). The report's gate and growth use FY2027 owner EPS $14.92 (guide-derived), which the engine's TTM base does not: its owner P/E and FY0->FY31 CAGR differ from the report's on purpose (05)."
+  owner_eps: 10.464           # [derived] FY2026 owner EPS from the filings
+  source: "[derived] terminal owner_eps_full FY2026, four quarters to 2026Q4 ($2.653 + $2.408 + $2.849 + $2.554 = $10.464), the same metric as the earlier TTM to 2026Q3 ($9.82); 2026Q4 from the FY2026 10-K (0000883241-26-000027). The report carries ~$9.87 TTM (non-GAAP at 18% tax). The report's gate and growth use FY2027 owner EPS $14.92 (guide-derived), which the engine's FY2026 base does not: its owner P/E and FY0->FY31 CAGR differ from the report's on purpose (05)."
 rules:
   exit_multiples: [20, 22, 25]   # the report's grid (3.1)
   own_history_cap: null       # [cf] ~38-40x, second carry, not used (the report)

@@ -54,16 +54,19 @@ charts:
     title: Revenue by customer headquarters
     sub: "Share of net revenue by where customers are headquartered (lines); first three quarters of each year."
     y: {suffix: "%", decimals: 0}
+    # bridge: q4 draws a faint dashed Q3 -> Q1 connector over the missing fourth quarter (Lue,
+    # Dec 20, extending decision 245 beyond GOOGL). The Q4 management report uses other regions,
+    # so no Q4 headquarters split is typed; the connector is a trend line, not a value.
     traces:
-      - {series: manual:geo_us, name: United States, kind: line, color: accent}
-      - {series: manual:geo_china, name: China, kind: line, color: red}
-      - {series: manual:geo_taiwan, name: Taiwan, kind: line, color: teal}
-      - {series: manual:geo_japan, name: Japan, kind: line, color: violet}
-      - {series: manual:geo_emea, name: "Europe, Middle East and Africa", kind: line, color: green}
-      - {series: manual:geo_other, name: Others, kind: line, color: grey}
+      - {series: manual:geo_us, name: United States, kind: line, color: accent, bridge: q4}
+      - {series: manual:geo_china, name: China, kind: line, color: red, bridge: q4}
+      - {series: manual:geo_taiwan, name: Taiwan, kind: line, color: teal, bridge: q4}
+      - {series: manual:geo_japan, name: Japan, kind: line, color: violet, bridge: q4}
+      - {series: manual:geo_emea, name: "Europe, Middle East and Africa", kind: line, color: green, bridge: q4}
+      - {series: manual:geo_other, name: Others, kind: line, color: grey, bridge: q4}
     explain:
       text: "Who buys: mostly US chip designers (Nvidia, Apple, AMD, Broadcom, Qualcomm). China's share shows the effect of US export controls. It is where the customer is headquartered, not where the chips are shipped."
-      how: ["Revenue by geography ÷ net revenue, from the revenue note of the reviewed quarterly statements (Q1-Q3).", "Fourth quarters are blank: the management report uses different regions (North America, Asia Pacific), so the two are not mixed."]
+      how: ["Revenue by geography ÷ net revenue, from the revenue note of the reviewed quarterly statements (Q1-Q3).", "Fourth quarters are blank: the management report uses different regions (North America, Asia Pacific), so the two are not mixed. A faint dashed line joins each Q3 to the next Q1 as a trend only, with no Q4 value."]
   - id: report_regions
     title: Revenue by region
     sub: "Share of net revenue by region, as TSMC's quarterly report states it (bars, stacked); every quarter."
