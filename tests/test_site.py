@@ -3,14 +3,27 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
+from terminal.checks.rules import CheckResult
 from terminal.company import load_company
 from terminal.metrics import kpis
-from terminal.site.export import _ebitda_gap, _financials, _research, export_site
+from terminal.metrics.growth import range_start
+from terminal.site.adjustment_rank import rank_adjustments
+from terminal.site.export import (
+    _ebitda_gap,
+    _financials,
+    _research,
+    _site_framework,
+    _tripwire_unit,
+    company_data,
+    export_site,
+)
+from terminal.store import connect
 from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 
 
@@ -57,6 +70,9 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
         d["prices"] and d["valuation"]["reported"]["date"] and set(d["valuation"]) == {"reported"}
     )
     assert d["framework"]["trend"]["status"] == "met"
+    assert [r["id"] for r in d["scenarios"]["today"]["scenarios"]] == [
+        r["id"] for r in d["scenarios"]["scenarios"]
+    ]
     T = d["technicals"]
     assert set(T["ranges"]) == {"1M", "6M", "1Y", "2Y", "3Y", "5Y"} and T["series"]["date"]
     # report-only parts stay out of the site (decisions 72, 77, 78)
@@ -64,6 +80,115 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     assert not {"spread", "not_verified", "manual_kpis"} & set(d["framework"])
     m = _load(out / "data" / "manifest.js", "window.TERMINAL_MANIFEST")
     assert m["tickers"] == ["NFLX"] and m["prices"] is True
+
+
+@pytest.mark.parametrize("held_period", [None, "2025Q4", "2026Q3"])
+def test_adjustment_rank_uses_pit_dates_and_export_hold_keys(market_home, held_period, monkeypatch):
+    _, ctx = market_home
+    rank_inputs = {}
+
+    def capture_rank(items, bases, history, **kwargs):
+        rank_inputs.update(kwargs, history=list(history))
+        return rank_adjustments(items, bases, rank_inputs["history"], **kwargs)
+
+    monkeypatch.setattr("terminal.site.export.rank_adjustments", capture_rank)
+    if held_period:
+        failure = CheckResult("eps_rebuild", "eps_diluted", held_period, 1, 2, "fail", "test")
+        monkeypatch.setattr("terminal.site.export.report.latest_run", lambda *_: [failure])
+
+    d = company_data(ctx)
+    snapshot = d["snapshot"]["reported"]
+    close = snapshot["date"]
+    cutoff = range_start(date.fromisoformat(close), "5Y").isoformat()
+    history = d["valuation"]["reported"]
+    assert rank_inputs["history"] == [
+        (date.fromisoformat(day), basis)
+        for day, basis in zip(history["date"], history["basis"], strict=True)
+    ]
+    assert rank_inputs["as_of"] == date.fromisoformat(close)
+    assert rank_inputs["current_basis"] == snapshot["basis_quarter"]
+    periods = {
+        period
+        for day, period in zip(history["date"], history["basis"], strict=True)
+        if cutoff <= day <= close
+    } | {snapshot["basis_quarter"]}
+    ttm = {r["p"]: r["v"] for r in d["series"]["eps_diluted"]["reported.ttm"]}
+    if held_period:
+        # The quarterly failure blanks the same period's TTM row but does not cascade.
+        assert ttm[held_period] is None
+    if held_period == "2025Q4":
+        assert ttm["2026Q1"] > 0
+    (item,) = d["adjustments"]
+    moves = []
+    for period in periods:
+        reported = ttm.get(period)
+        if reported is None or reported <= 0:
+            continue
+        excl = reported - item["bases"].get(period, {}).get("ttm_eps_diluted", 0)
+        if excl > 0:
+            moves.append(abs(reported / excl - 1))
+    (rank,) = d["adjustment_rank"]
+    assert rank == {
+        "label": item["label"],
+        "pe_change": pytest.approx(max(moves)),
+        "material": max(moves) > 0.05,
+    }
+
+
+@pytest.fixture
+def manual_db(tmp_path):
+    conn = connect(tmp_path / "t.db")
+    rows = [  # an older row in another unit: the latest period's row decides
+        ("net_cash", "2026Q2", 58191.0, "CNY_billions", "2026-08-13"),
+        ("net_cash", "2026Q3", -13702.0, "CNY_millions", "2026-11-12"),
+        ("marketing_services_yoy", "2026Q3", 19.0, "pct", "2026-11-12"),
+        ("cloud_backlog", "2026Q3", 5.0, "USD", "2026-11-12"),
+    ]
+    conn.executemany(
+        """INSERT INTO manual_inputs (ticker, metric, fiscal_period, value, unit, source,
+           source_date) VALUES ('TCEHY', ?, ?, ?, ?, 'test', ?)""",
+        [(m, p, v, u, d) for m, p, v, u, d in rows],
+    )
+    yield conn
+    conn.close()
+
+
+def test_tripwire_unit_follows_the_reading(manual_db):
+    """The site formats a tripwire by the unit its reading is in (judgment/thesis.py)."""
+
+    def unit(metric):
+        return _tripwire_unit(manual_db, "TCEHY", metric, "reported")
+
+    assert unit("manual:net_cash") == "CNY_millions"  # the typed figure, in its own unit
+    assert unit("manual:marketing_services_yoy") == "pct"
+    assert unit("manual:not_typed") is None
+    assert unit("diluted_shares_yoy") == "pct"  # a growth rate in points
+    assert unit("net_cash") == "CNY_millions"  # the built series is empty, so the manual row wins
+    assert unit("revenue_ttm") == "USD"
+    assert unit("eps_diluted") == "USD/shares"
+    assert unit("diluted_shares") == "shares"
+    assert unit("cloud_backlog") == "USD"  # no built series: a manual KPI, its row's unit
+    assert unit("some_manual_kpi") is None
+    assert _tripwire_unit(manual_db, "GOOGL", "manual:net_cash", "reported") is None
+
+
+def test_tripwire_built_view_takes_precedence_over_manual_fallback(manual_db):
+    manual_db.execute(
+        """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period, start,
+           "end", value, unit, status) VALUES
+           ('TCEHY', 'net_cash', 'reported', 'Q', '2026Q3', '2026-07-01',
+            '2026-09-30', -2000000000, 'USD', 'derived')"""
+    )
+    assert _tripwire_unit(manual_db, "TCEHY", "net_cash", "reported") == "USD"
+    assert _tripwire_unit(manual_db, "TCEHY", "net_cash", "clean") == "CNY_millions"
+    assert _tripwire_unit(manual_db, "TCEHY", "manual:net_cash", "reported") == "CNY_millions"
+
+
+def test_site_framework_drops_report_parts_and_adds_tripwire_units(manual_db):
+    fw = {"spread": {}, "trend": {}, "tripwires": [{"id": "t4", "metric": "manual:net_cash"}]}
+    out = _site_framework(fw, manual_db, "TCEHY", {"t4": "reported"})
+    assert "spread" not in out and "trend" in out
+    assert out["tripwires"] == [{"id": "t4", "metric": "manual:net_cash", "unit": "CNY_millions"}]
 
 
 def _rows(*series):
@@ -143,13 +268,17 @@ def test_ebitda_gap_skips_a_held_value_or_one_blank_for_another_reason():
 
 
 def test_no_prices_mode_strips_licensed_data(market_home, tmp_path):
-    paths, _ = market_home
+    paths, ctx = market_home
     out = tmp_path / "public"
     export_site(paths, ["NFLX"], out, prices=False)
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
     assert d["prices"] == [] and d["price_source"] is None
     assert d["snapshot"] == {"reported": None}
     assert all(v == {"date": []} for v in d["valuation"].values())
+    assert "adjustment_rank" not in d
+    priced = company_data(ctx)
+    assert d["adjustments"] == priced["adjustments"]
+    assert d["valuation_bases"] == priced["valuation_bases"]
     assert d["position"] is None  # lots, weights and the position card stay private
     assert d["technicals"] is None  # built from Tiingo bars
     assert d["company"]["profile"]["name"] == "Netflix, Inc."  # filings-based data stays

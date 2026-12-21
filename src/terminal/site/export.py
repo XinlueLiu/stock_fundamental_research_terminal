@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+import sqlite3
 from dataclasses import asdict, is_dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -22,9 +23,10 @@ from terminal import pipeline
 from terminal.checks import report, rules
 from terminal.config import Paths
 from terminal.metrics import growth, valuation
-from terminal.metrics.series import Store, view_series
+from terminal.metrics.series import Store, ttm, view_series
 from terminal.normalize.concepts import PER_SHARE, UNITS, label
 from terminal.prices.store import adjusted, load_bars
+from terminal.site.adjustment_rank import rank_adjustments
 
 STATIC = Path(__file__).parent / "static"
 VIEW_KEYS = ("quarterly", "ttm", "annual")
@@ -111,7 +113,7 @@ def _series(store, held, metric, view, clean, conv):
     return rows
 
 
-def company_data(ctx: pipeline.Context) -> dict:
+def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True) -> dict:
     t = ctx.ticker
     conn = ctx.conn
     run = report.latest_run(conn, t) or []
@@ -138,7 +140,19 @@ def company_data(ctx: pipeline.Context) -> dict:
             **{f: [_r(x.get(f)) for x in h] for f in VALUATION_FIELDS},
         }
     }
-    snap = {"reported": _plain(valuation.snapshot(conn, t)) if adj else None}
+    snap = valuation.snapshot(conn, t) if adj else None
+    adjustments = _adjustments(ctx, store, metrics)
+    if include_adjustment_rank and adj and adjustments["adjustments"]:
+        adjustments["adjustment_rank"] = rank_adjustments(
+            adjustments["adjustments"],
+            adjustments["valuation_bases"],
+            ((row["date"], row["basis_quarter"]) for row in h),
+            as_of=snap["date"] if snap else None,
+            current_basis=snap["basis_quarter"] if snap else None,
+            # Like _series(), check the TTM point's fiscal-period key. The export gate
+            # does not propagate earlier quarters' holds into subsequent TTM points.
+            held=held,
+        )
     cfg = ctx.company.config
     return {
         "ticker": t,
@@ -156,18 +170,19 @@ def company_data(ctx: pipeline.Context) -> dict:
         "prices": prices,
         "price_source": "Tiingo (personal use only; do not publish)" if prices else None,
         "valuation": hist,
-        "snapshot": snap,
-        **_adjustments(ctx, store, metrics),
+        "snapshot": {"reported": _plain(snap)},
+        **adjustments,
         # Checks stay local (terminal check, data/reports/): the site ships only the
         # held-back values (blanked in the series), no verdict.
         # Left to `terminal framework` and the report: the spread rule (Valuation compares
         # the yield with the Treasury, decision 72) and the data-audit lists, not-verified
         # items and manual KPIs (verification stays internal, decisions 58 and 77).
-        "framework": {
-            k: v
-            for k, v in _plain(pipeline.framework_view(ctx)).items()
-            if k not in SITE_FRAMEWORK_DROP
-        },
+        "framework": _site_framework(
+            _plain(pipeline.framework_view(ctx)),
+            conn,
+            t,
+            {tripwire.id: tripwire.view for tripwire in ctx.company.thesis.tripwires},
+        ),
         "scenarios": _plain(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
         **_phase6(ctx, series),
@@ -195,6 +210,47 @@ def _bases(cfg) -> dict | None:
             {"id": a.id, "label": a.label, "closed": a.closed.isoformat()} for a in b.acquisitions
         ],
     }
+
+
+def _site_framework(fw: dict, conn: sqlite3.Connection, ticker: str, views: dict[str, str]) -> dict:
+    """The framework view without the report-only parts; each tripwire carries the unit of
+    its reading so the site formats it (money, percent, count) instead of a raw number."""
+    out = {k: v for k, v in fw.items() if k not in SITE_FRAMEWORK_DROP}
+    out["tripwires"] = [
+        {**t, "unit": _tripwire_unit(conn, ticker, t["metric"], views[t["id"]])}
+        for t in out.get("tripwires", [])
+    ]
+    return out
+
+
+def _tripwire_unit(conn: sqlite3.Connection, ticker: str, metric: str, view: str) -> str | None:
+    """Use the unit of the source selected by judgment.thesis._reading."""
+    if metric.startswith("manual:"):
+        return _manual_unit(conn, ticker, metric.removeprefix("manual:"))
+    if metric.endswith("_yoy"):
+        return "pct"
+    core = UNITS.get(metric.removesuffix("_ttm"))
+    manual = _manual_unit(conn, ticker, metric)
+    if not core or not manual or core == manual:
+        return core or manual
+    # The reading falls back to the manual row only when the requested built series is empty.
+    store = Store(conn, ticker)
+    points = (
+        ttm(store, metric.removesuffix("_ttm"), view)
+        if metric.endswith("_ttm")
+        else (store.series(metric, view))
+    )
+    return core if any(p.value is not None for p in points) else manual
+
+
+def _manual_unit(conn: sqlite3.Connection, ticker: str, metric: str) -> str | None:
+    """The unit of the row judgment/thesis.py reads: the latest period, newest source."""
+    row = conn.execute(
+        """SELECT unit FROM manual_inputs WHERE ticker=? AND metric=?
+           ORDER BY fiscal_period DESC, source_date DESC LIMIT 1""",
+        (ticker, metric),
+    ).fetchone()
+    return row[0] if row else None
 
 
 def _financials(cfg, series: dict) -> dict | None:
@@ -438,7 +494,7 @@ def export_site(
         n = ctx.conn.execute("SELECT COUNT(*) FROM quarters WHERE ticker=?", (t,)).fetchone()[0]
         if not n:
             raise ValueError(f"no built data for {t}: run `terminal run {t}` first")
-        payload = company_data(ctx)
+        payload = company_data(ctx, include_adjustment_rank=prices)
         if not prices:  # for anything public: Tiingo's free terms forbid redistribution
             payload["prices"], payload["price_source"] = [], None
             payload["valuation"] = {k: {"date": []} for k in payload["valuation"]}

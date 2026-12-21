@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Site cleanup and exclusion ranking (`v0.10`, decisions 252–253)
+
+- Aligned chart cards, moved repeating notes into title help, made the return breakdown
+  and tripwire tables full width and scrollable, and showed the reason for uncomputed
+  Piotroski scores. Scenarios prioritize Bear/Base/Bull by ID with other cases collapsed.
+  Tencent's T4 uses Tencent's reported unit: RMB −13.7B.
+- Featured adjustments by standalone reported TTM P/E impact at the latest close or in
+  the last five years. The remaining switches stay individually usable under More
+  adjustments. AVGO: 5 of 21 featured; its IP transfer tax charge moved P/E from
+  146.72x to 79.65x on Dec 3, 2024, checked against the reported valuation basis.
+- Site rebuilt for all 29 companies and checked without prices. 797 pytest and 84 Node
+  tests passed, Ruff clean. Checked light/dark desktop and narrow browser views, with no
+  console errors across the nine tabs tested.
+
 ## 2026-12-21: Redact older tracked material (`v0.10`)
 
 - Removed personal details from the current copies of the investment framework, AXON

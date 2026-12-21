@@ -69,9 +69,11 @@ function term(label, key, caption = "") {
 }
 function showTerm(btn, key, caption = "") {
   const g = glossaryEntry(key), pop = $("#termpop");
-  // `how` is one line, or a list of lines (one per part, e.g. each margin).
-  pop.replaceChildren(h("b", {}, g.term), caption ? h("p", { class: "cap" }, caption) : null, h("p", {}, g.text),
-    ...[].concat(g.how || []).map((line) => h("p", { class: "how" }, line)));
+  // `how` is one line, or a list of lines (one per part, e.g. each margin); a card title's box
+  // adds that card's notes after it.
+  // The native replaceChildren writes a null as the text "null" (it showed as "EBITDAnull").
+  pop.replaceChildren(h("b", {}, g.term), ...(caption ? [h("p", { class: "cap" }, caption)] : []), h("p", {}, g.text),
+    ...[].concat(g.how || [], titleNotes(btn)).map((line) => h("p", { class: "how" }, line)));
   pop.showPopover();
   termOpen = key;
   // Under the term, kept inside the window; above it when there is no room below.
@@ -79,6 +81,20 @@ function showTerm(btn, key, caption = "") {
   pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
   pop.style.top = `${r.bottom + 6 + ht > innerHeight ? Math.max(8, r.top - ht - 6) : r.bottom + 6}px`;
 }
+// Card notes: what one drawing needs said (a blank YoY, a break a CAGR crosses, a series that
+// stopped early) sits in the box of the card's title, not under the chart. Kept per chart div,
+// one list per source, so a focus change replaces only its band's lines.
+const cardNotes = new WeakMap();
+function setNotes(el, source, lines) {
+  if (!cardNotes.has(el)) cardNotes.set(el, new Map());
+  cardNotes.get(el).set(source, lines.filter(Boolean));
+}
+const notesOf = (el) => [...(cardNotes.get(el)?.values() || [])].flat();
+// Only a title (a card's head, or the dialog's) shows notes: other terms in a card are not about its chart.
+const titleNotes = (btn) => {
+  const chart = btn.closest?.(".cardhead, .expandhead")?.parentElement.querySelector(".chart");
+  return chart ? notesOf(chart) : [];
+};
 // A theme colour (#rrggbb) with transparency, as Plotly reads it (it does not read color-mix()).
 const alpha = (hex, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",")},${a})`;
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
@@ -98,6 +114,25 @@ const fmtPct = (v, d = 1, sign = true) => (isNum(v) ? `${sign && v > 0 ? "+" : "
 const fmtX = (v) => (isNum(v) ? `${v.toFixed(1)}x` : "—");
 const fmtN = (v, d = 2) => (isNum(v) ? v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
 const cls = (v) => (isNum(v) ? (v >= 0 ? "up" : "down") : "");
+// A value in the unit the export names (tripwire readings): USD in the money format, a typed
+// company figure in its own currency and scale (CNY_millions -13702: "RMB −13.7B"), `pct` in
+// percent points (19: "19%"), anything else (counts, ratios) as a plain number.
+const CURRENCY = { CNY: "RMB ", CAD: "C$", EUR: "€", USD: "$" };
+const SCALE = { millions: 1e6, billions: 1e9 };
+function fmtUnit(v, unit) {
+  if (!isNum(v)) return "—";
+  if (unit === "USD") return fmtMoney(v);
+  if (unit === "USD/shares") return `$${fmtN(v)}`;
+  if (unit === "shares") return `${fmtN(v / 1e6, 1)}M shares`;
+  if (unit === "pct") return `${+v.toFixed(1)}%`;
+  if (unit === "x") return fmtX(v);
+  const [cur, sc] = String(unit).split("_");
+  return CURRENCY[cur] && SCALE[sc] ? fmtCurrency(v * SCALE[sc], CURRENCY[cur]) : fmtN(v);
+}
+function fmtCurrency(v, sym) {
+  const a = Math.abs(v), [d, s] = a >= 1e12 ? [1e12, "T"] : a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : [1, ""];
+  return `${sym}${v < 0 ? "−" : ""}${(a / d).toLocaleString("en-US", { maximumFractionDigits: 1 })}${s}`;
+}
 
 function scale(metric) {
   const u = D.units[metric] || "USD";
@@ -164,14 +199,31 @@ function adjNote() {
   const items = adjItems();
   return items.length ? `excluding ${[...new Set(items.map((a) => a.label))].join(", ")}` : "as reported";
 }
-function adjPanel() {
-  const groups = adjGroups(), on = adjOn();
+// Keep the native disclosure's live state when replacing the panel, without persisting it.
+const adjDisclosures = new WeakMap();
+function adjMore(groups, chip, checked) {
   if (!groups.length) return null;
-  return h("div", { class: "card adj" }, ...groups.map((g) => {
-    const checked = g.ids.every((id) => on.includes(id));
-    return h("label", { class: `chip${checked ? " on" : ""}`, title: g.items.map((a) => `${a.item} (${a.period})`).join("\n") },
-      h("b", {}, g.label), h("input", { type: "checkbox", checked, onchange: () => toggleAdj(g.ids) }), "exclude");
-  }));
+  const count = groups.filter(checked).length;
+  const more = h("details", { class: "details adj-more", open: adjDisclosures.get(D)?.open },
+    h("summary", {}, `More adjustments (${groups.length})${count ? ` · ${count} checked` : ""}`),
+    h("div", { class: "adj-chips" }, groups.map(chip)));
+  adjDisclosures.set(D, more);
+  return more;
+}
+function adjPanel() {
+  const groups = new Map(adjGroups().map((g) => [g.label, g])), on = new Set(adjOn());
+  if (!groups.size) return null;
+  const featured = [];
+  for (const { label, material } of D.adjustment_rank || []) {
+    if (material && groups.has(label)) {
+      featured.push(groups.get(label));
+      groups.delete(label);
+    }
+  }
+  const checked = (g) => g.ids.every((id) => on.has(id));
+  const chip = (g) => h("label", { class: `chip${checked(g) ? " on" : ""}`, title: g.items.map((a) => `${a.item} (${a.period})`).join("\n") },
+    h("b", {}, g.label), h("input", { type: "checkbox", checked: checked(g), onchange: () => toggleAdj(g.ids) }), "exclude");
+  return h("div", { class: "card adj" }, featured.map(chip), adjMore([...groups.values()], chip, checked));
 }
 function adjRows(metric, view) {
   const rows = (D.series[metric] || {})[`reported.${view}`] || [], items = adjItems();
@@ -316,7 +368,7 @@ function resetZoom(el) {
   }
   Plotly.relayout(el, upd).catch((e) => console.error("Reset zoom failed", e));
 }
-// The wrap marks where the chart ends (the CAGR band and notes go after it); the button goes
+// The wrap marks where the chart ends (the CAGR band goes after it); the button goes
 // first in the title row's .cardtools (chartCard and the dialog each have one).
 function wrapChart(el) {
   // Callers append the chart div to its card before plotting; warn rather than fail if not.
@@ -507,13 +559,8 @@ function barWithGrowth(el, rows, metric, color, name) {
   // Gaps in the line are periods with no year-earlier value above zero: growth from a loss
   // (or from nothing) has no meaning, so none is drawn. Across a restatement or acquisition
   // the rate is drawn as reported with an open marker (decision 243).
-  const gaps = rows.some((r) => isNum(r.v) && !isNum(r.yoy)), crossed = rows.some((r) => r.yx);
-  if (gaps || crossed) {
-    const text = [gaps ? "YoY is blank where there is no year-earlier value above zero." : "",
-      crossed ? "Open markers: YoY across a restatement or acquisition, as reported, not like-for-like." : ""].filter(Boolean).join(" ");
-    const wrap = el.closest(".plotwrap"), band = wrap?.nextElementSibling;
-    (band?.classList.contains("cagr") ? band : wrap)?.after(h("p", { class: "note yoynote" }, text));
-  }
+  setNotes(el, "yoy", [rows.some((r) => isNum(r.v) && !isNum(r.yoy)) && "YoY is blank where there is no year-earlier value above zero.",
+    rows.some((r) => r.yx) && "Open markers: YoY across a restatement or acquisition, as reported, not like-for-like."]);
 }
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
@@ -537,9 +584,10 @@ function crossedBreaks(keys, last) {
   }
   return [...out];
 }
-const crossNote = (spans) => {
+// The card note for figures marked *: the breaks they cross, or null.
+const crossLine = (spans) => {
   const all = [...new Set(spans.flatMap((s) => s.crossed || []))];
-  return all.length ? h("div", { class: "cnote" }, `* Across ${all.join("; ")}: reported, not like-for-like.`) : null;
+  return all.length ? `* Across ${all.join("; ")}: reported, not like-for-like.` : null;
 };
 const cagrCell = ({ y, start, end, span, crossed = [] }) => {
   const v = cagr(start, end, y), star = crossed.length ? "*" : "";
@@ -550,7 +598,7 @@ const cagrCell = ({ y, start, end, span, crossed = [] }) => {
 };
 function cagrBand(spans) {
   const items = spans.map(cagrCell);
-  return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items, crossNote(spans)) : null;
+  return items.length ? h("div", { class: "cagr", role: "group", "aria-label": "Compound annual growth" }, items) : null;
 }
 // Spans for the newest point: same period N years back, full history. `suffix` overrides the
 // period suffix (the annual view uses FY). A span across a break carries the breaks it crosses.
@@ -581,6 +629,7 @@ function priceCagrSpans(px) {
 function addCagrRow(el, spans) {
   const row = cagrBand(spans), wrap = el.closest(".plotwrap");
   if (row && wrap) wrap.after(row); // cards are rebuilt on render; expandChart clears the dialog
+  setNotes(el, "cagr", [crossLine(spans)]);
 }
 // Operations focus chips (decision 241): chips replace the legend; one series is focused,
 // the plot keeps every trace with non-focused ones faded. The band under the plot reads the
@@ -650,20 +699,20 @@ function opChangeFmts(chip) {
   if (chip.measure === "multiple") return [latest, (v) => `${v > 0 ? "+" : ""}${v.toFixed(d)}x`];
   return [latest, (v) => opAxisVal(v, chip.axis, true)];
 }
+// Change from the same period 1, 3 and 5 years back, where that period has a value.
+function opChangeSpans(rows, last) {
+  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v]));
+  return [1, 3, 5].map((y) => ({ y, p: `${+last.p.slice(0, 4) - y}${last.p.slice(4)}` })).filter(({ p }) => isNum(byP[p]))
+    .map(({ y, p }) => ({ y, p, start: byP[p], d: last.v - byP[p], crossed: crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k) }));
+}
 function opChangeBand(chip, rows, last) {
-  const byP = Object.fromEntries(rows.map((r) => [r.p, r.v])), [fmt, fmtChg] = opChangeFmts(chip);
+  const [fmt, fmtChg] = opChangeFmts(chip);
   const items = [h("div", { class: "citem", title: `${last.p}: ${fmt(last.v)}` },
     h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, fmt(last.v)))];
-  const spans = [];
-  for (const y of [1, 3, 5]) {
-    const p = `${+last.p.slice(0, 4) - y}${last.p.slice(4)}`;
-    if (!isNum(byP[p])) continue; // no start period
-    const d = last.v - byP[p], crossed = crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k);
-    spans.push({ crossed });
-    items.push(h("div", { class: "citem", title: `${p} ${fmt(byP[p])} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}${crossed.length ? ` (across ${crossed.join("; ")})` : ""}` },
+  for (const { y, p, start, d, crossed } of opChangeSpans(rows, last))
+    items.push(h("div", { class: "citem", title: `${p} ${fmt(start)} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}${crossed.length ? ` (across ${crossed.join("; ")})` : ""}` },
       h("span", { class: "clab" }, `vs ${y}Y${crossed.length ? "*" : ""}`), h("b", { class: cls(d) }, fmtChg(d))));
-  }
-  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items, crossNote(spans));
+  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items);
 }
 // The company's newest quarter: the latest period end with a value in any Financials series.
 // Not only revenue: BN's revenue stops at 2025Q2 while its other lines run to 2025Q4.
@@ -683,20 +732,22 @@ function companyLastQuarter() {
 const QUARTER_MS = 45 * 864e5;
 // A focused series that stops before the rest of the chart (ASML's bookings end 2025Q4), or
 // before the company's newest quarter when nothing else on the chart runs on (NFLX's paid
-// memberships end 2024Q4), says so under its band, so its figures do not read as current.
-function opBand(c, chip) {
-  const band = opBandCells(c, chip);
-  if (!band) return null;
-  const last = opRows(chip.points).at(-1);
+// memberships end 2024Q4), says so in the card's notes, so its figures do not read as current.
+function opStopLine(c, last) {
   const ends = (c.traces || []).flatMap((t) => (t.points || []).filter((x) => isNum(x.v))).sort((a, b) => String(a.end).localeCompare(String(b.end)));
   const chartLast = ends.at(-1), co = companyLastQuarter();
-  if (chartLast && String(last.end) < String(chartLast.end))
-    band.append(h("div", { class: "cnote" }, `Last reported ${last.p}; the chart runs to ${chartLast.p}.`));
-  else if (co && parseD(co.end) - parseD(last.end) > QUARTER_MS)
-    band.append(h("div", { class: "cnote" }, `Last reported ${last.p}; the company has reported to ${co.p}.`));
-  return band;
+  if (chartLast && String(last.end) < String(chartLast.end)) return `Last reported ${last.p}; the chart runs to ${chartLast.p}.`;
+  if (co && parseD(co.end) - parseD(last.end) > QUARTER_MS) return `Last reported ${last.p}; the company has reported to ${co.p}.`;
+  return null;
 }
-function opBandCells(c, chip) {
+// The focused band's notes: the breaks its * figures cross, and an early stop.
+function opBandNotes(c, chip) {
+  const rows = opRows(chip?.points), last = rows.at(-1);
+  if (!last || !isNum(last.v)) return [];
+  const spans = chip.measure === "amount" ? cagrSpans(rows, last) : opChangeSpans(rows, last);
+  return [crossLine(spans), opStopLine(c, last)].filter(Boolean);
+}
+function opBand(c, chip) {
   if (!chip) return null;
   const rows = opRows(chip.points), last = rows[rows.length - 1];
   if (!last || !isNum(last.v)) return null;
@@ -709,7 +760,7 @@ function opBandCells(c, chip) {
     return h("div", { class: "cagr", role: "group", "aria-label": "Latest value" }, latest);
   if (spans.some(({ y, start, end }) => isNum(cagr(start, end, y)))) return cagrBand(spans);
   // No span has a number (e.g. a negative latest): the latest level first, then the "—" spans.
-  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)], crossNote(spans));
+  return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)]);
 }
 // Operations hover (decision 242): one card per hovered period instead of Plotly's label per
 // trace, which scatter and overlap on stacked charts. Rows come from the export, so a period
@@ -888,15 +939,20 @@ const specRange = (spec) => spec.range || (noRange(spec)
   ? { get: () => null, set: () => {} }
   : { get: () => rangeOf(spec.id, spec.def), set: (r) => setRange(spec.id, r) });
 const specTitle = (spec, rng) => (typeof spec.title === "function" ? spec.title(rng) : spec.title);
+// The title, as a term when the card has one: its box carries the card's notes (titleNotes).
+const cardTitle = (spec, rng) => (spec.term ? term(specTitle(spec, rng), spec.term) : specTitle(spec, rng));
+// Before each draw: the chart div starts with only the spec's own note (the dialog reuses its div).
+const resetNotes = (el, spec) => { cardNotes.delete(el); setNotes(el, "spec", [spec.note]); };
 function chartCard(spec) {
   const rng = specRange(spec).get();
   const el = h("div", { class: "chart" + (spec.tall ? " tall" : ""), style: spec.height ? `height:${spec.height}` : null });
   const sub = typeof spec.sub === "function" ? spec.sub(rng) : spec.sub;
   const card = h("div", { class: "card chartcard", style: spec.style || null },
-    h("div", { class: "cardhead" }, h("h3", {}, spec.term ? term(specTitle(spec, rng), spec.term) : specTitle(spec, rng)),
+    h("div", { class: "cardhead" }, h("h3", {}, cardTitle(spec, rng)),
       h("div", { class: "cardtools" }, (spec.range || noRange(spec)) ? "" : rangeSelect(spec.id, rng, spec.ranges || RANGES))),
     sub ? h("p", { class: "sub" }, sub) : "",
-    spec.extra || "", el, spec.note ? h("p", { class: "note" }, spec.note) : "", spec.after || "");
+    spec.extra || "", el, spec.after || "");
+  resetNotes(el, spec);
   let down = null;
   card.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   card.addEventListener("click", (e) => {
@@ -910,14 +966,21 @@ function chartCard(spec) {
 }
 function expandChart(spec) {
   const dlg = $("#expand"), segEl = $("#expand-range"), rg = specRange(spec), rng = rg.get();
-  $("#expand-title").replaceChildren(specTitle(spec, rng));
+  const pop = $("#termpop");
+  if (pop.matches(":popover-open")) pop.hidePopover();
+  $("#expand-title").replaceChildren(cardTitle(spec, rng));
   $("#expand-sub").textContent = (typeof spec.sub === "function" ? spec.sub(rng) : spec.sub) || "";
   segEl.replaceChildren(...(spec.ranges || RANGES).map((r) => h("button", {
     "aria-pressed": r === rng ? "true" : "false",
     onclick: () => { rg.set(r); refresh(); expandChart(spec); },
   }, r)));
-  if (!dlg.open) dlg.showModal();
-  dlg.querySelectorAll(":scope > .cagr, :scope > .yoynote, :scope > .opnote, :scope > .fchips, :scope > .ebitdanote").forEach((n) => n.remove()); // reused; the new chart may have none
+  if (!dlg.open) {
+    // Content outside a modal dialog is inert, even the popover opened from its title.
+    dlg.append(pop);
+    dlg.showModal();
+  }
+  dlg.querySelectorAll(":scope > .cagr, :scope > .fchips").forEach((n) => n.remove()); // reused; the new chart may have none
+  resetNotes($("#expand-chart"), spec);
   spec.draw($("#expand-chart"), rng);
 }
 
@@ -1034,11 +1097,7 @@ function mixedTtmNote(s) {
 }
 
 // ---- financials ------------------------------------------------------------------------
-// One dot-joined note row under the chart; in Build mode there is no plotwrap, so after el.
-function addEbitdaNote(el, text) {
-  const note = h("p", { class: "note ebitdanote" }, text), wrap = el.closest(".plotwrap");
-  if (wrap) wrap.after(note); else el.after(note);
-}
+const ebitdaGapLine = (gap) => `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`;
 function drawFin(el, rng, metric, title, color) {
   const rows = series(metric, state.v, rng);
   const gap = metric === "ebitda" ? D.financials?.ebitda_gap : null;
@@ -1058,7 +1117,7 @@ function drawFin(el, rng, metric, title, color) {
   barWithGrowth(el, rows, metric, color, title.split(" (")[0]);
   // In quarterly, only when the blank quarter shown is the gap itself, not a later window that has no value yet.
   if (gap && rows.some((r) => !isNum(r.v)) && (state.v !== "quarterly" || rows.some((r) => r.p === gap.period && !isNum(r.v))))
-    addEbitdaNote(el, `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`);
+    setNotes(el, "ebitda", [ebitdaGapLine(gap)]);
 }
 function finCard(metric, title, color) {
   if (metric === "ebitda" && D.financials?.ebitda_build) return ebitdaCard(title);
@@ -1087,10 +1146,9 @@ function drawEbitdaBuild(el, rng) {
   const cell = (v) => fmtN(isNum(v) ? v / 1e6 : null, 0);
   const rows = [...eb].reverse().map((r) => [r.p, ...maps.map((m) => cell(m.get(r.p))), cell(r.v)]);
   el.replaceChildren(h("div", { class: "scroll ebitda-build", style: "height:100%;max-height:none" },
-    table(["Period", ...parts.map(([, name]) => name), "EBITDA"], rows, [1, 2, 3, 4])));
+    table(["Period", ...[...parts.map(([, name]) => name), "EBITDA"].map((name) => `${name} ($M)`)], rows, [1, 2, 3, 4])));
   const gap = D.financials?.ebitda_gap;
-  addEbitdaNote(el, "USD millions. EBITDA = operating income + depreciation + intangible amortization." +
-    (gap ? ` EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).` : ""));
+  setNotes(el, "ebitda", [gap && ebitdaGapLine(gap)]);
 }
 // Toggle cards (like Qualtrim's FCF chart): one card, several views; "& SBC" puts SBC
 // bars right next to the metric. The choice is kept for the session, not in the URL.
@@ -1102,8 +1160,9 @@ const TOGGLES = {
     ["owner", "Owner EPS", ["owner_eps"]], ["owner_sbc", "Owner EPS & SBC", ["owner_eps", "sbc_after_tax_per_share"]],
     ["full", "+ amortization", ["owner_eps_full"]]],
     // No "minus SBC" mode: diluted EPS already has stock pay expensed, so taking it off again
-    // is the double count framework 4.2.2 forbids (decision 100).
-    note: "Owner EPS = diluted EPS minus after-tax one-offs; stock pay is already expensed in it (shown alongside for scale). + amortization = plus acquired-intangible amortization after tax (framework Nov 14 definition, in full)." },
+    // is the double count framework 4.2.2 forbids (decision 100). The definitions are in the
+    // owner_eps glossary entry.
+  },
 };
 const toggleMode = { "@fcf": "fcf_sbc", "@owner": "owner_sbc" };
 // A mode is offered only when the company has the numbers (Netflix tags no amortization).
@@ -1118,7 +1177,7 @@ function toggleCard(key) {
   segEl.replaceChildren(...modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
   return chartCard({
-    id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl, note: T.note,
+    id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl,
     draw: (el, rng) => {
       const metrics = mode[2], rows0 = series(metrics[0], state.v, rng);
       if (!rows0.some((r) => isNum(r.v))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
@@ -1184,7 +1243,7 @@ function costsCard() {
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines
       // the company tags (BAM: G&A, while compensation is its largest cost).
-      if (!hasTot) el.closest(".plotwrap")?.after(h("p", { class: "note" }, "No total: no operating income is filed, so these bars may not be all costs."));
+      setNotes(el, "costs", [!hasTot && "No total: no operating income is filed, so these bars may not be all costs."]);
     },
   });
 }
@@ -1284,6 +1343,8 @@ function renderValuation() {
 // ---- framework ---------------------------------------------------------------------------
 const table = (heads, rows, numeric = []) => h("table", {}, h("thead", {}, h("tr", {}, heads.map((x, i) => h("th", { class: numeric.includes(i) ? "n" : "" }, x)))),
   h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { class: numeric.includes(i) ? "n" : "" }, c))))));
+const wideTableCard = (title, contents) => h("div", { class: "card wide-table" }, h("h3", {}, title),
+  h("div", { class: "table-overflow", tabindex: "0", role: "region", "aria-label": title }, contents));
 const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 
 // A dated review is independent of the interactive chart view and what-if inputs.
@@ -1554,8 +1615,10 @@ function renderFramework() {
   }));
 
   // 5. Decision-layer sections, only with entries.
-  if (F.tripwires.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Tripwires"),
-    table(["", "Tripwire", "Reading", "Rule", "Period", "Next read"], F.tripwires.map((r) => [pill(r.status), r.text, fmtN(r.reading), `${r.metric} ${r.comparison} ${r.threshold}`, r.period || "—", r.next_read || "—"]), [2])));
+  // Full row: six columns do not fit a third of the page.
+  if (F.tripwires.length) grid.append(wideTableCard("Tripwires",
+    table(["", "Tripwire", "Reading", "Rule", "Period", "Next read"], F.tripwires.map((r) => [pill(r.status), r.text, fmtUnit(r.reading, r.unit),
+      `${r.metric.replace(/^manual:/, "")} ${r.comparison} ${fmtUnit(r.threshold, r.unit)}`, r.period || "—", r.next_read || "—"]), [2])));
   if (F.premises.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Premises"),
     h("ul", {}, F.premises.map((p) => h("li", {}, h("b", {}, p.id), ` [${p.status}]: ${p.text}`,
       p.contradiction.length ? h("span", { class: "warn" }, ` ⚠ contradicted by ${p.contradiction.join(", ")}`) : "")))));
@@ -1572,6 +1635,12 @@ function renderFramework() {
 // the calculator alike. Dividends = the engine's payout x each year's owner EPS. Bear / base / bull come from scenarios.yaml; "Your
 // scenario" is the visitor's own inputs (kept for the session only), shown as a fourth tile.
 const myCase = {};
+// Bear, base and bull (by id, whichever exist) lead in that order; every other case follows
+// in scenarios.yaml order. Returns [those three, the rest].
+const TOP_CASES = ["bear", "base", "bull"];
+function splitCases(cases) {
+  return [TOP_CASES.map((id) => cases.find((c) => c.id === id)).filter(Boolean), cases.filter((c) => !TOP_CASES.includes(c.id))];
+}
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
   if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
@@ -1604,14 +1673,16 @@ function renderScenarios() {
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && isNum(s.applied_multiple)).map((s) => {
     const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
-    return { label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
+    return { id: s.id, label: s.label, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, r: annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
   });
-  const base = cases.find((c) => /base/i.test(c.label)) || cases[Math.floor(cases.length / 2)];
+  // By id, as the valuation gate and price lines: GFL's base is labelled "Central".
+  const base = cases.find((c) => c.id === "base") || cases[0];
+  const [top, others] = splitCases(cases);
 
   // Your scenario: starts from the base case until edited.
   const mine = {
     price: myCase.price ?? price, years: myCase.years ?? n, eps0: myCase.eps0 ?? V.eps0,
-    growth: myCase.growth ?? (base ? base.g : null) ?? 0.1, pe: myCase.pe ?? (base ? base.m : 20), target: myCase.target ?? tr,
+    growth: myCase.growth ?? base?.g ?? 0.1, pe: myCase.pe ?? base?.m ?? 20, target: myCase.target ?? tr,
   };
   const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
   const myDivs = divPath(mine.eps0, myEps, mine.years);
@@ -1627,8 +1698,10 @@ function renderScenarios() {
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
     h("p", { class: "sub" }, pay ? `Returns include dividends: ${fmtPct(pay, 1, false)} of each year's owner EPS (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
-    h("div", { class: "tiles" }, ...cases.map((c) => tile(c.label, c.r, c.g, c.m)),
-      tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine"))));
+    h("div", { class: "tiles" }, ...top.map((c) => tile(c.label, c.r, c.g, c.m)),
+      tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
+    others.length ? h("details", { class: "details others" }, h("summary", {}, `Other cases (${others.length})`),
+      h("div", { class: "tiles" }, ...others.map((c) => tile(c.label, c.r, c.g, c.m)))) : null));
 
   // A <label> would name its first labelable child, which is the term's button when the label
   // has one, so a field with a term is a plain wrapper and the input carries its own name.
@@ -1665,8 +1738,9 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
     });
   });
   if (TD) {
-    grid.append(h("div", { class: "card" }, h("h3", {}, "Return breakdown"),
-      table(["Case", "EPS growth / yr", "P/E today → exit", "P/E effect / yr", "Dividend", "Total / yr"], TD.scenarios.map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
+    // Full row: its six numeric columns do not wrap, and in a third of the page they ran into the next card.
+    grid.append(wideTableCard("Return breakdown",
+      table(["Case", "EPS growth / yr", "P/E today → exit", "P/E effect / yr", "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
         isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
     const G = TD.gate;
     grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
@@ -1688,7 +1762,8 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
         colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: tr * 100,
         text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
         hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
-      { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
+      // automargin: case names longer than the 120px margin ("AI-lab stress ($11.03)") were cut at the card edge.
+      { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" }, yaxis: { automargin: true, gridcolor: css("line") } });
     },
   }));
   const SG = V.sensitivity;
@@ -1858,9 +1933,11 @@ function renderCompany() {
       kv("Website", man.website ? h("a", { href: man.website, target: "_blank", rel: "noopener" }, man.website) : null, man.website ? "[L]" : "company.yaml profile"),
       kv("HQ", P.address || null), kv("Incorporated", P.state_of_incorporation || null), kv("Filer", P.filer_category || null))),
     ...(man.description ? [h("p", { class: "sub" }, man.description)] : [])));
-  grid.append(h("div", { class: "card" }, h("h3", {}, term(`Piotroski F-score, FY${pio.year ?? "—"}`, "piotroski")),
+  grid.append(h("div", { class: "card" }, h("h3", {}, term(`Piotroski F-score${pio.year ? `, FY${pio.year}` : ""}`, "piotroski")),
     h("p", { class: "sub" }, "Nine tests on the last two fiscal years (Piotroski 2000); reported basis."),
-    table(["", "Test", "Detail"], (pio.tests || []).map((t) => [pill(t.pass === null ? "n/a" : t.pass ? "pass" : "fail"), t.test, t.detail]))));
+    // No tests run (CNSWF: too few year-end balance sheets): the reason, not an empty table.
+    (pio.tests || []).length ? table(["", "Test", "Detail"], pio.tests.map((t) => [pill(t.pass === null ? "n/a" : t.pass ? "pass" : "fail"), t.test, t.detail]))
+      : h("div", { class: "empty" }, `Not computed: ${pio.reason || "no data"}.`)));
 
   // insiders over price
   const I = C.insiders, S = I.summary;
@@ -1870,9 +1947,9 @@ function renderCompany() {
     id: "co:insider", title: "Insider trades (Form 4)", term: "insiders", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
     style: "grid-column:1/-1",
     sub: `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
-      + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `). Plus ${S.other_lines} award, exercise, tax and gift lines.`,
-    note: (pts.length ? "" : "No prices in this export, so trades are shown without the price line. ")
-      + "Prices and shares are on today's share basis (split-adjusted). Marker size scales with dollar value. Range is at least 1Y.",
+      + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `). Plus ${S.other_lines} award, exercise, tax and gift lines.`
+      + (pts.length ? "" : " No prices in this export, so trades are shown without the price line."),
+    note: "Prices and shares are on today's share basis (split-adjusted). Marker size scales with dollar value. Range is at least 1Y.",
     draw: (el, rng) => {
       const win = windowPts(pts.map((p) => [p[0], p[1]]), ["1D", "1W", "1M"].includes(rng) ? "1Y" : rng);
       const from = win.length ? win[0][0] : null;
@@ -1998,9 +2075,10 @@ function opSetFocus(el, c, chips, key, next, wrap, row) {
   // Opacity only: restyle keeps the plot (and any zoom) without a redraw.
   const all = opDataOpacity(el.data, opOpacity(c, chips, next)); // el.data: the traces as drawn (public)
   Plotly.restyle(el, { opacity: all }, all.map((_, i) => i)).catch((e) => console.error("Focus update failed", e));
-  const old = wrap.nextElementSibling, nb = opBand(c, chips.find((ch) => ch.key === next));
+  const chip = chips.find((ch) => ch.key === next), old = wrap.nextElementSibling, nb = opBand(c, chip);
   if (old && old.classList.contains("cagr")) { if (nb) old.replaceWith(nb); else old.remove(); }
   else if (nb) wrap.after(nb);
+  setNotes(el, "band", opBandNotes(c, chip));
 }
 function opDraw(c) {
   return (el, rng) => {
@@ -2017,11 +2095,10 @@ function opDraw(c) {
     plot(el, traces, lay, (g) => opWireHover(g, c, chips, () => focus, nCats));
     const wrap = el.closest(".plotwrap"); // plot() has wrapped el by now
     if (!wrap) return;
-    const bandEl = opBand(c, chips.find((ch) => ch.key === focus));
+    const chip = chips.find((ch) => ch.key === focus), bandEl = opBand(c, chip);
     if (bandEl) wrap.after(bandEl);
-    // After the band: a focus change swaps the band, which must stay next to the plot.
-    if (traces.some((t) => t.meta?.bridgeOf != null))
-      (bandEl || wrap).after(h("p", { class: "note opnote" }, "Dashed lines show inferred trends, not reported Q4 values."));
+    setNotes(el, "band", opBandNotes(c, chip));
+    setNotes(el, "bridge", [traces.some((t) => t.meta?.bridgeOf != null) && "Dashed lines show inferred trends, not reported Q4 values."]);
     const row = opChipRow(chips, focus, (next) => { if (next !== focus) { focus = next; opSetFocus(el, c, chips, key, next, wrap, row); } });
     if (row) wrap.before(row);
   };
@@ -2191,7 +2268,13 @@ function boot() {
   });
   window.addEventListener("hashchange", () => { const before = JSON.stringify(state); restore(); if (JSON.stringify(state) !== before) refresh(); });
   // A focus picked in the expanded dialog is stored per chart; re-render so the card shows it too.
-  $("#expand").addEventListener("close", () => { opHideHover(); refresh(); });
+  $("#expand").addEventListener("close", () => {
+    const pop = $("#termpop");
+    if (pop.matches(":popover-open")) pop.hidePopover();
+    document.body.append(pop);
+    opHideHover();
+    refresh();
+  });
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest?.(".js-plotly-plot")) opHideHover(); }); // tap elsewhere closes a tapped card
   render().catch((e) => document.body.append(h("div", { class: "empty" }, String(e))));
 }

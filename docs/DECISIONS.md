@@ -2339,3 +2339,19 @@ Each entry: the decision, why, and what would change it.
 251. **Exclude-switch choices are remembered between visits** (Lue, 2026-12-20). The page
     keeps the active selection in the URL and in the browser's local storage. It does not
     store a separate selection per company. This replaces decision 56's "never saved".
+
+252. **Feature exclusions that materially move reported P/E** (Lue, 2026-12-20). Feature a
+    label when excluding it on its own changes reported TTM P/E by more than 5% at the
+    latest close or on any trading date in the preceding five years. Use the basis
+    available on each date and compare only positive, non-held EPS on both sides; rank
+    by the largest absolute move. All other labels remain individually selectable in
+    **More adjustments**, with a checked count. Do not change saved selections, combine
+    adjustments automatically or remove covered companies. No-price exports omit the rank.
+
+253. **Put chart explanations in title help and give wide tables room** (Lue,
+    2026-12-20). Chart notes move from card footers into title help, also in expanded
+    charts. Keep visible missing states, open YoY markers, CAGR asterisks and dashed gap
+    connectors. Cards align by row. Return breakdown and Tripwires span the grid and
+    scroll locally on narrow screens; tripwire readings display the source unit. Show
+    the Piotroski reason instead of an empty table. Scenarios follow decision 248;
+    the calculator starts from `base` by ID, or the first calculable case if absent.

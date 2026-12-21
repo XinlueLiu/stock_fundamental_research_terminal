@@ -65,6 +65,10 @@ const bandOf = (c, key) => {
   const chip = run("opChips(c).find((ch) => ch.key === key)", { c, key });
   return run("opBand(c, chip)", { c, chip });
 };
+const notesOf = (c, key) => {
+  const chip = run("opChips(c).find((ch) => ch.key === key)", { c, key });
+  return [...run("opBandNotes(c, chip)", { c, chip })];
+};
 const cell = (item) => ({ label: item.children[0].text, value: item.children[1].text,
   cls: item.children[1].className, title: item.attrs.title });
 
@@ -154,7 +158,7 @@ test("percentage band: latest value, then vs 1Y/3Y/5Y points changes with axis d
   assert.equal(d.cls, "down");
 });
 
-test("across a break: spans are shown marked * with a footnote naming the break (decision 243)", () => {
+test("across a break: spans are shown marked * with a card note naming the break (decision 243)", () => {
   const bases = { restatements: [], acquisitions: [{ id: "acq", label: "Acme acquired", closed: "2024-08-01" }] };
   const broken = { y: AXIS_PCT0, traces: [trace("Margin", [
     pt("2021Q3", 10, "as_first_filed|acq:none"), pt("2023Q3", 20, "as_first_filed|acq:none"),
@@ -163,29 +167,30 @@ test("across a break: spans are shown marked * with a footnote naming the break 
   run("D = { bases }", { bases });
   try {
     const band = bandOf(broken, "Margin");
-    const cells = band.children.filter((x) => x.className === "citem").map(cell);
+    assert.ok(band.children.every((x) => x.className === "citem")); // the band holds cells only
+    const cells = band.children.map(cell);
     assert.deepEqual(cells.map((x) => x.label), ["Latest 2026Q3", "vs 1Y", "vs 3Y*", "vs 5Y*"]);
     assert.equal(cells[1].value, "+12.5 pts");
     assert.match(cells[2].title, /across Acme acquired, 2024-08-01/);
-    const note = band.children.find((x) => x.className === "cnote");
-    assert.equal(note.text, "* Across Acme acquired, 2024-08-01: reported, not like-for-like.");
+    assert.deepEqual(notesOf(broken, "Margin"), ["* Across Acme acquired, 2024-08-01: reported, not like-for-like."]);
     const amount = { y: AXIS_B, traces: [trace("Rev", [pt("2023Q3", 50e9, "as_first_filed|acq:none"), pt("2025Q3", 100e9, "as_first_filed|acq:full"), pt("2026Q3", 110e9, "as_first_filed|acq:full")])] };
     const ab = bandOf(amount, "Rev");
-    assert.deepEqual(ab.children.filter((x) => x.className === "citem").map((x) => cell(x).label), ["1Y CAGR", "3Y CAGR*"]);
+    assert.deepEqual(ab.children.map((x) => cell(x).label), ["1Y CAGR", "3Y CAGR*"]);
+    assert.deepEqual(notesOf(amount, "Rev"), ["* Across Acme acquired, 2024-08-01: reported, not like-for-like."]);
   } finally { run("D = null"); }
   const short = { y: AXIS_PCT0, traces: [trace("Margin", [pt("2024Q3", 20), pt("2025Q3", 23.7), pt("2026Q3", 36.2)], { measure: "pct" })] };
   assert.deepEqual(bandOf(short, "Margin").children.map((x) => cell(x).label), ["Latest 2026Q3", "vs 1Y"]);
+  assert.deepEqual(notesOf(short, "Margin"), []);
 });
 
-test("a focused series that stops early says when under its band", () => {
+test("a focused series that stops early says when in the card notes", () => {
   const c = { y: AXIS_B, traces: [
     trace("Bookings", [pt("2024Q4", 10e9), pt("2025Q4", 13e9)], { kind: "bar" }),
     trace("Down payments", [pt("2024Q4", 4e9), pt("2025Q4", 5e9), pt("2026Q3", 8e9)]),
   ] };
-  const band = bandOf(c, "Bookings");
-  assert.equal(band.children.at(-1).className, "cnote");
-  assert.equal(band.children.at(-1).text, "Last reported 2025Q4; the chart runs to 2026Q3.");
-  assert.ok(!bandOf(c, "Down payments").children.some((x) => x.className === "cnote"));
+  assert.ok(bandOf(c, "Bookings").children.every((x) => x.className === "citem"));
+  assert.deepEqual(notesOf(c, "Bookings"), ["Last reported 2025Q4; the chart runs to 2026Q3."]);
+  assert.deepEqual(notesOf(c, "Down payments"), []);
 });
 
 test("a single series that stops before the company's newest quarter says so too (NFLX memberships)", () => {
@@ -194,7 +199,7 @@ test("a single series that stops before the company's newest quarter says so too
   const nflx = { series: { revenue: fin([["2026Q2", "2026-06-30", 1], ["2026Q3", "2026-09-30", 2]]), capex: fin([["2026Q4", "2026-12-31", null]]) } };
   const msft = { series: { revenue: fin([["2027Q1", "2026-09-30", 1]]) } };
   const aapl = { series: { revenue: fin([["2026Q4", "2026-09-26", 1]]) } };
-  const note = (c, key) => bandOf(c, key).children.find((x) => x.className === "cnote")?.text;
+  const note = (c, key) => notesOf(c, key)[0];
   const members = { y: AXIS_B, traces: [trace("Memberships", [pt("2023Q4", 260e6), pt("2024Q4", 301e6)], { kind: "bar" })] };
   try {
     run("D = d", { d: nflx });

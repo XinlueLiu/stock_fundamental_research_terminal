@@ -1,0 +1,165 @@
+// Run with node --test tests/*.test.cjs. Card notes in the title's term box (not under the
+// chart), the Scenarios case order (bear, base, bull, then the rest), and tripwire readings in
+// their own unit.
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { test } = require("node:test");
+const vm = require("node:vm");
+
+const app = readFileSync(join(__dirname, "../src/terminal/site/static/app.js"), "utf8");
+function fakeElement(tag) {
+  const e = {
+    nodeType: 1, tag, className: "", attrs: {}, children: [], text: "", style: {}, events: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener(k, fn) { this.events[k] = fn; },
+    append(...items) {
+      for (const item of items.flat()) {
+        if (item === null || item === undefined || item === false) continue;
+        this.children.push(item.nodeType ? item : String(item));
+      }
+      this.text = this.children.map((c) => (c.nodeType ? c.text : c)).join(" ");
+    },
+  };
+  e.replaceChildren = (...items) => { e.children = []; e.append(...items); };
+  return e;
+}
+const pop = Object.assign(fakeElement("div"), { offsetWidth: 300, offsetHeight: 100, showPopover() {} });
+const scenarios = fakeElement("section");
+const fill = pop.replaceChildren;
+pop.replaceChildren = (...items) => { pop.raw = items; fill(...items); }; // the native one writes a null as "null"
+const context = {
+  window: { GLOSSARY: { revenue: { term: "Revenue", text: "Total sales.", how: "As filed." } } }, console, innerWidth: 1500, innerHeight: 1000,
+  document: { documentElement: {}, body: { replaceChildren() {} }, createElement: fakeElement,
+    querySelector: (s) => ({ "#termpop": pop, "#tab-scenarios": scenarios })[s] || null },
+  getComputedStyle: () => ({ getPropertyValue: (name) => `var(${name})` }),
+};
+vm.runInNewContext(app, context);
+const run = (code, vars = {}) => { Object.assign(context, vars); return vm.runInNewContext(code, context); };
+
+// A title button inside a card head, whose card holds the chart div.
+function titleIn(chart, head = ".cardhead") {
+  const card = { querySelector: (s) => (s === ".chart" ? chart : null) };
+  return { getBoundingClientRect: () => ({ left: 10, top: 10, bottom: 30 }),
+    closest: (s) => (s.split(", ").includes(head) ? { parentElement: card } : null) };
+}
+const popLines = () => pop.children.filter((c) => c.className === "how").map((c) => c.text);
+
+test("a card title's box adds the card's notes after the definition", () => {
+  const chart = {};
+  run("setNotes(chart, 'yoy', ['YoY is blank here.', false]); setNotes(chart, 'cagr', ['* Across a break.'])", { chart });
+  run("D = { glossary: {} }; showTerm(btn, 'revenue')", { btn: titleIn(chart) });
+  assert.deepEqual(popLines(), ["As filed.", "YoY is blank here.", "* Across a break."]);
+  assert.ok(pop.raw.every((x) => x && x.nodeType)); // no caption: no null for the browser to print
+  // A redraw of one source replaces only its lines; the dialog's head reads its own chart.
+  run("setNotes(chart, 'cagr', [])", { chart });
+  run("showTerm(btn, 'revenue')", { btn: titleIn(chart, ".expandhead") });
+  assert.deepEqual(popLines(), ["As filed.", "YoY is blank here."]);
+});
+
+test("a term outside a card head shows the definition only", () => {
+  const chart = {};
+  run("setNotes(chart, 'yoy', ['YoY is blank here.'])", { chart });
+  run("showTerm(btn, 'revenue')", { btn: titleIn(chart, ".somewhere-else") });
+  assert.deepEqual(popLines(), ["As filed."]);
+});
+
+test("each draw starts from the spec's own note only", () => {
+  const chart = {};
+  run("setNotes(chart, 'yoy', ['old']); resetNotes(chart, { note: 'Marker size scales with value.' })", { chart });
+  assert.deepEqual([...run("notesOf(chart)", { chart })], ["Marker size scales with value."]);
+  run("resetNotes(chart, {})", { chart });
+  assert.deepEqual([...run("notesOf(chart)", { chart })], []);
+});
+
+test("scenario cases: bear, base, bull by id lead in that order; the rest keep their order", () => {
+  const ids = (xs) => xs.map((c) => c.id);
+  const split = (list) => [...run("splitCases(cs)", { cs: list.map((id) => ({ id })) })].map((part) => ids([...part]));
+  assert.deepEqual(split(["base", "bear", "bull"]), [["bear", "base", "bull"], []]);
+  // CEG: no bull; its "Phase 3 bear" has id bear, the other cases go under Other cases.
+  assert.deepEqual(split(["base", "mgmt_path", "haircut", "political_bear", "bear"]), [["bear", "base"], ["mgmt_path", "haircut", "political_bear"]]);
+  assert.deepEqual(split(["base", "ms_path", "aws_leverage"]), [["base"], ["ms_path", "aws_leverage"]]);
+});
+
+test("Scenarios shows primary cases, collapses the rest, and fills the calculator from the base id", () => {
+  const row = (id, label, eps, multiple) => ({ id, label, fy_end_owner_eps: eps, applied_multiple: multiple });
+  const cases = [row("base", "Central", 4, 22), row("alt", "Base-like alternative", 3, 30),
+    row("bull", "Upside", 6, 25), row("bear", "Downside", 1, 15)];
+  const d = { scenarios: { scenarios: cases, horizon: 5, eps0: 2, entry_price: 50,
+    rules: { target_return: 0.15 } } };
+  const original = run("scenarioDetails");
+  try {
+    run("D = d; scenarioDetails = () => null; renderScenarios()", { d });
+    const [summary, calculator] = scenarios.children;
+    const [, , tiles, extra] = summary.children;
+    assert.deepEqual(tiles.children.map((tile) => tile.children[0].text), ["Downside", "Central", "Upside", "Your scenario"]);
+    assert.equal(tiles.children.at(-1).children[3].text, "Exit P/E 22x");
+    assert.equal(extra.tag, "details");
+    assert.equal(extra.attrs.open, undefined);
+    assert.match(extra.text, /Other cases \(1\).*Base-like alternative/);
+    assert.match(calculator.text, /EPS in 5 years \$4\.00/);
+
+    d.scenarios.scenarios = [cases[0]];
+    run("renderScenarios()");
+    assert.equal(scenarios.children[0].children.length, 3); // no "Other cases (0)" on a base-only company
+
+    d.scenarios.scenarios = [row("base", "Unavailable", null, 35), cases[1], cases[2], cases[3]];
+    run("renderScenarios()");
+    assert.equal(scenarios.children[0].children[2].children.at(-1).children[3].text, "Exit P/E 30x");
+    assert.match(scenarios.children[1].text, /EPS in 5 years \$3\.00/);
+
+    d.scenarios.scenarios = [row("base", "Unavailable", null, 35)];
+    run("renderScenarios()");
+    assert.equal(scenarios.children[0].children[2].children.at(-1).children[3].text, "Exit P/E 20x");
+    assert.match(scenarios.children[0].children[2].children.at(-1).text, /EPS growth 10\.0%/);
+  } finally {
+    run("scenarioDetails = original", { original });
+  }
+});
+
+test("adjustment panel leads with ranked material labels and preserves individual hidden choices", () => {
+  const item = (id, label) => ({ id, label, item: label, period: "2026Q3" });
+  const d = { adjustments: [item("minor", "Minor"), item("low", "Lower"), item("higher-a", "Higher"),
+    item("higher-b", "Higher"), item("zero", "Zero"), item("missing", "Unscorable")],
+    adjustment_rank: [{ label: "Higher", material: true }, { label: "Lower", material: true },
+      { label: "Minor", material: false }, { label: "Zero", material: false }, { label: "Unscorable", material: false }] };
+  run("D = d; state.x = 'minor,higher-a,higher-b'", { d });
+  const panel = () => run("adjPanel()");
+  const [high, low, more] = panel().children;
+  assert.deepEqual([high, low].map((c) => c.children[0].text), ["Higher", "Lower"]);
+  assert.equal(high.children[1].attrs.checked, "");
+  assert.equal(more.tag, "details");
+  assert.equal(more.attrs.open, undefined);
+  assert.equal(more.children[0].text, "More adjustments (3) · 1 checked");
+  assert.deepEqual(more.children[1].children.map((c) => c.children[0].text), ["Minor", "Zero", "Unscorable"]);
+  more.open = true;
+  assert.equal(panel().children.at(-1).attrs.open, "");
+
+  const save = run("save"), render = run("render");
+  // Let the real change handler update the pre-existing x state, without booting tabs.
+  try {
+    run("save = () => {}; render = async () => {}");
+    more.children[1].children[1].children[1].events.change();
+  } finally {
+    run("save = originalSave; render = originalRender", { originalSave: save, originalRender: render });
+  }
+  assert.equal(run("state.x"), "minor,higher-a,higher-b,zero");
+  assert.equal(panel().children.at(-1).children[0].text, "More adjustments (3) · 2 checked");
+  delete d.adjustment_rank;
+  assert.equal(panel().children[0].children[0].text, "More adjustments (5) · 3 checked");
+});
+
+test("tripwire readings and thresholds read in their own unit", () => {
+  const f = (v, unit) => run("fmtUnit(v, unit)", { v, unit });
+  assert.equal(f(-13702, "CNY_millions"), "RMB −13.7B");
+  assert.equal(f(0, "CNY_millions"), "RMB 0");
+  assert.equal(f(1.5, "CNY_billions"), "RMB 1.5B");
+  assert.equal(f(19, "pct"), "19%");
+  assert.equal(f(-1.677225, "pct"), "-1.7%");
+  assert.equal(f(-45896338280.3, "USD"), "-$45.90B");
+  assert.equal(f(1.234, "USD/shares"), "$1.23");
+  assert.equal(f(1.5, "x"), "1.5x");
+  assert.equal(f(37, "count"), "37.00"); // counts and anything else: as before
+  assert.equal(f(37, null), "37.00");
+  assert.equal(f(null, "pct"), "—");
+});

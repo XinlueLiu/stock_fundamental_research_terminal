@@ -2,8 +2,9 @@
 // metric: a card whose periods are all blank reads "Not reported" (BAM files no operating
 // income), a card of filed zeros reads "None" (Amazon's dividends), and the costs stack leaves
 // untagged lines out of the legend, drops the Total marker when there is no total, and says so
-// under the plot. Break labels point toward the middle of the chart. GOOGL's EBITDA card
-// names its missing filing part and offers a Build table of the parts (decision 247).
+// in the title's box (card notes). Break labels point toward the middle of the chart. GOOGL's
+// EBITDA card names its missing filing part in its notes and offers a Build table of the parts
+// (decision 247).
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -49,6 +50,7 @@ function draw(card) {
   card.draw(el, null);
   return { el, wrap };
 }
+const notes = (el) => [...run("notesOf(el)", { el })];
 const rows = (vals) => vals.map((v, i) => ({ p: `2025Q${i + 1}`, v, k: "as_first_filed" }));
 
 test("a Financials card with only blank periods reads Not reported", () => {
@@ -63,15 +65,16 @@ test("a card whose values are all filed zeros reads None, not Not reported", () 
   assert.equal(draw(run('finCard("dividends", "Dividends", "violet")')).el.text, "None: zero in every period shown");
 });
 
-test("costs stack: untagged lines and an empty Total stay out; a note says there is no total", () => {
+test("costs stack: untagged lines and an empty Total stay out; a card note says there is no total", () => {
   run("DATA = d", { d: { g_and_a: rows([60e6, 65e6, 75e6]), marketing: rows([null, null, null]), total_costs: rows([null, null, null]) } });
   const { el, wrap } = draw(run("costsCard()"));
   assert.deepEqual([...el.plotted.map((t) => t.name)], ["General & admin"]);
-  assert.match(wrap.afterItems[0].text, /^No total: no operating income is filed/);
+  assert.match(notes(el)[0], /^No total: no operating income is filed/);
+  assert.equal(wrap.afterItems, undefined); // nothing under the plot
   run("DATA = d", { d: { g_and_a: rows([60e6, 65e6, 75e6]), total_costs: rows([900e6, 950e6, 990e6]) } });
   const full = draw(run("costsCard()"));
   assert.deepEqual([...full.el.plotted.map((t) => t.name)], ["General & admin", "Total"]);
-  assert.equal(full.wrap.afterItems, undefined);
+  assert.deepEqual(notes(full.el), []);
   run("DATA = d", { d: {} });
   assert.equal(draw(run("costsCard()")).el.text, "Not reported");
 });
@@ -162,14 +165,14 @@ test("an unflagged EBITDA card still reads Not reported and has no Build switch"
   assert.equal(draw(card).el.text, "Not reported");
 });
 
-test("a quarterly EBITDA chart with the gap quarter blank draws and names the gap under it", () => {
+test("a quarterly EBITDA chart with the gap quarter blank draws and names the gap in its notes", () => {
   run("series = (m) => DATA[m] || []; state.v = 'quarterly'; ebitdaMode = 'ebitda'; DATA = d", { d: googl });
   run("D = d", { d: { bases: {}, series: {}, units: {}, financials: { ebitda_build: true, ebitda_gap: GAP } } });
   const { el, wrap } = draw(run('finCard("ebitda", "EBITDA (operating income + D&A)", "accent")'));
   assert.deepEqual([...el.plotted.map((t) => t.name)], ["EBITDA"]);
-  const note = wrap.afterItems[0];
-  assert.equal(note.className, "note ebitdanote");
-  assert.equal(note.text, "EBITDA is blank where a part is not filed (latest: 2025Q4 intangible amortization).");
+  assert.equal(wrap.afterItems, undefined); // nothing under the plot
+  assert.deepEqual(notes(el), ["YoY is blank where there is no year-earlier value above zero.",
+    "EBITDA is blank where a part is not filed (latest: 2025Q4 intangible amortization)."]);
 });
 
 test("Build mode shows each part, a dash where unfiled, and the blank total", () => {
@@ -182,7 +185,7 @@ test("Build mode shows each part, a dash where unfiled, and the blank total", ()
   const wrap = el.children[0], tbl = wrap.children[0];
   assert.equal(wrap.className, "scroll ebitda-build");
   const heads = tbl.children[0].children[0].children.map((th) => th.text);
-  assert.deepEqual(heads, ["Period", "Operating income", "Depreciation", "Intangible amortization", "EBITDA"]);
+  assert.deepEqual(heads, ["Period", "Operating income ($M)", "Depreciation ($M)", "Intangible amortization ($M)", "EBITDA ($M)"]);
   const body = tbl.children[1].children.map((tr) => tr.children.map((td) => td.text));
   assert.deepEqual(body, [
     ["2026Q2", "40,770", "7,104", "367", "48,241"],
@@ -190,9 +193,8 @@ test("Build mode shows each part, a dash where unfiled, and the blank total", ()
     ["2025Q4", "35,934", "6,040", "—", "—"],
     ["2025Q3", "31,228", "5,611", "129", "36,968"],
   ]);
-  const note = el.afterItems[0];
-  assert.equal(note.className, "note ebitdanote");
-  assert.equal(note.text, "USD millions. EBITDA = operating income + depreciation + intangible amortization. EBITDA is blank where a part is not filed (latest: 2025Q4 intangible amortization).");
+  assert.equal(el.afterItems, undefined); // nothing under the table
+  assert.deepEqual(notes(el), ["EBITDA is blank where a part is not filed (latest: 2025Q4 intangible amortization)."]);
   // Nothing filed in this view: the empty card, no table.
   run("state.v = 'ttm'; DATA = { ebitda: [], operating_income: [], depreciation: [], intangible_amortization: [] }");
   const empty = fakeElement("div");
