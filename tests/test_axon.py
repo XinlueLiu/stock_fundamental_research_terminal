@@ -154,13 +154,16 @@ def test_every_chart_series_is_defined():
     kpis = set(cfg.metrics) | set(cfg.derived)
     core = set(FILED_METRICS) | set(DERIVED_LABELS) | {"owner_net_income"}
     manual = {k["metric"] for k in yaml.safe_load((DIR / "manual_kpis.yaml").read_text())}
+    text = {m.id for m in cfg.text_metrics}
     for c in cfg.charts:
         for t in c["traces"]:
-            for ref in [t.get("series")] + list(t.get("ratio") or []):
+            series = t.get("series")
+            refs = series if isinstance(series, list) else [series]
+            for ref in refs + list(t.get("ratio") or []):
                 if not ref:
                     continue
                 kind, name = ref.split(":", 1)
-                pool = {"kpi": kpis, "core": core, "manual": manual}[kind]
+                pool = {"kpi": kpis, "core": core, "manual": manual, "text": text}[kind]
                 assert name in pool, f"{c['id']}: {ref}"
 
 
@@ -180,7 +183,8 @@ def test_revenue_lines_match_their_members():
         fact(rev, "axon:PlatformSolutionsMember", 124_952e3),
         fact(rev, "axon:SoftwareAndServicesMember", 437_030e3),
         fact(agm, "axon:ConnectedDevicesMember", 210_475e3, seg),
-        fact(agm, "axon:SoftwareAndSensorsMember", 327_765e3, seg),
+        # the Q3 2026 10-Q's name for the segment, aliased to the FY2025 one
+        fact(agm, "axon:SoftwareAndServicesSegmentMember", 327_765e3, seg),
         Fact(rev, 908_554e3, "USD", start, end),
     ]
     got = collect([("acc", "2026-11-06", facts)], cfg)

@@ -14,14 +14,16 @@
 #   find with `uv run terminal survey AXON --match TASER` and add as separate series (05).
 # - Adjusted gross margin by segment: axon:AdjustedGrossMargins on the segment axis,
 #   axon:ConnectedDevicesMember (Q3 2026: 210,475) and the Software and Services segment
-#   (327,765). The schema defines both axon:SoftwareAndSensorsMember (documentation: "Software
-#   And Sensors Segment") and axon:SoftwareAndServicesSegmentMember; which one carries the
-#   segment figures is to confirm with `terminal survey AXON --match AdjustedGrossMargins` (05).
+#   (327,765). The software segment's member is axon:SoftwareAndSensorsSegmentMember in every
+#   10-Q and 10-K from Q2 2024 to FY2025 and axon:SoftwareAndServicesSegmentMember from Q3 2026
+#   (read in the archived filings, Dec 20): a rename, the Q3 2025 figure is $234,322K under
+#   both (Q3 2025 and Q3 2026 10-Qs), so member_aliases maps the new name to the old.
 #   Segment reporting in this form starts with ASU 2023-07 (FY2024).
 # - Contract assets (us-gaap:ContractWithCustomerAssetNetCurrent and ...Noncurrent: 866,856
 #   and 298,906 at Sep 30, 2026), deferred revenue (ContractWithCustomerLiability current and
 #   non-current: 742,247 and 435,326), remaining performance obligations ("approximately
-#   $10.2 billion"; concept to confirm with survey).
+#   $10.2 billion"): RevenueRemainingPerformanceObligation is tagged in only some 10-Qs (none
+#   from Q4 2024 to Q2 2026), so the figure is read from the text (text_metrics below).
 # - ARR, net revenue retention and future contracted bookings: releases only
 #   (manual_kpis.yaml).
 # No reference lines: Lue passed on AXON (not held), so no owner-set levels.
@@ -29,7 +31,8 @@ ignore_dims:
   - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
   - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
 
-member_aliases: {}
+member_aliases:
+  "axon:SoftwareAndServicesSegmentMember": "axon:SoftwareAndSensorsSegmentMember"
 
 metrics:
   taser_revenue:
@@ -55,7 +58,11 @@ metrics:
   ss_adj_gross_margin:
     concepts: *agm
     kind: flow
-    dims: {"us-gaap:StatementBusinessSegmentsAxis": "axon:SoftwareAndSensorsMember"}
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "axon:SoftwareAndSensorsSegmentMember"}
+    # 2023 figures under this member are the 2024 filings' segment (before the 2025 recast;
+    # FY2023 $445.6M in the FY2025 10-K is on the new one), so the series starts with 2024Q1,
+    # the first quarter the recast covers ($144,095K, the Q1 2025 10-Q's comparative).
+    first: 2024Q1
   contract_assets_current:
     concepts: ["us-gaap:ContractWithCustomerAssetNetCurrent"]
     kind: instant
@@ -78,7 +85,16 @@ derived:
   contract_assets: [[1, contract_assets_current], [1, contract_assets_noncurrent]]
   deferred_revenue: [[1, deferred_revenue_current], [1, deferred_revenue_noncurrent]]
 
-text_metrics: []
+# Remaining performance obligations as each 10-Q and 10-K states them ("As of September 30,
+# 2026, we had approximately $10.2 billion of remaining performance obligations"; the same
+# wording since 2020). A 10-K's figure is the Q4 balance (`instant`).
+text_metrics:
+  - id: rpo_text
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true
+    patterns:
+      - 'we had approximately \$ ?(?P<rpo_text>\d[\d,]*(?:\.\d+)?) (?P<rpo_text_unit>billion|million) of remaining performance obligations'
 
 # ---- the Operations tab ---------------------------------------------------------------
 charts:
@@ -123,7 +139,7 @@ charts:
   - id: recurring
     title: Annual recurring revenue and retention
     sub: "Annual recurring revenue (bars); net revenue retention (line, right)."
-    y: {prefix: "$", suffix: "M", decimals: 0}
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     traces:
       - {series: manual:arr, name: ARR, kind: bar, color: accent}
@@ -134,13 +150,13 @@ charts:
   - id: backlog
     title: Bookings vs firm backlog
     sub: "Future contracted bookings and remaining performance obligations, end of quarter."
-    y: {div: 1.0e+3, prefix: "$", suffix: "B", decimals: 1}
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     traces:
       - {series: manual:future_contracted_bookings, name: Future contracted bookings, kind: line, color: accent}
-      - {series: kpi:rpo, scale: 1.0e-6, name: Remaining performance obligations, kind: line, color: orange}
+      - {series: [kpi:rpo, text:rpo_text], name: Remaining performance obligations, kind: line, color: orange}
     explain:
       text: "Bookings include contracts an agency can cancel or that hold options; the 10-Q's remaining performance obligations count only the firm part. The gap was $5.6B (35%) at Sep 30, 2026, and firm backlog grew 3% in nine months against 10% for bookings."
-      how: ["Future contracted bookings as stated in each release ($ millions as typed).", "Remaining performance obligations as filed in the revenue note, in $ millions to match."]
+      how: ["Future contracted bookings as stated in each release.", "Remaining performance obligations as the revenue note of each 10-Q / 10-K states them (approximately, to $0.1 billion); the XBRL figure where it is tagged."]
   - id: unbilled
     title: Unbilled revenue
     sub: "Contract assets and deferred revenue (bars); contract assets ÷ annualized quarterly revenue (line, right)."

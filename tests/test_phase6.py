@@ -239,6 +239,22 @@ def test_ytd_difference_and_q4_from_full_year():
     assert "2026Q3" not in got
 
 
+def test_first_drops_quarters_before_the_definition():
+    # `first`: the 2025 full year minus nine months would mix two definitions (AXON's
+    # software segment before its recast), so nothing before 2026Q1 is derived.
+    add = "nflx:AdditionsToStreamingContentAssets"
+    y25, y26 = date(2025, 1, 1), date(2026, 1, 1)
+    docs = [
+        ("a-9m25", "2025-10-21", [_f(add, 12.0, y25, date(2025, 9, 30))]),
+        ("a-fy25", "2026-01-23", [_f(add, 17.0, y25, date(2025, 12, 31))]),
+        ("a-q1", "2026-04-17", [_f(add, 4.0, y26, date(2026, 3, 31))]),
+    ]
+    spec = NFLX_KPIS.metrics["content_additions"].model_copy(update={"first": "2026Q1"})
+    cfg = NFLX_KPIS.model_copy(update={"metrics": {"content_additions": spec}, "derived": {}})
+    got = {r["fiscal_period"]: r["value"] for r in kpis.derive(kpis.collect(docs, cfg), Q, cfg)}
+    assert got == {"2026Q1": 4.0}
+
+
 def test_restated_value_keeps_first_reported():
     am = "nflx:CostOfServicesAmortizationOfStreamingContentAssets"
     s, e = date(2026, 1, 1), date(2026, 3, 31)

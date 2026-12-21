@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, AVGO and AXON (`v0.9`)
+
+- AVGO: no change. Noted for Lue: EBITDA is blank for FY2020 to FY2024 quarters because the
+  10-Qs tag intangible amortization only together with right-of-use amortization
+  (`avgo:Amortizationofintangibleandrightofuseassets`); using it would mix lease cost in.
+- AXON, axis units: ARR read "$1.5BM" (no `div`), bookings "$15MB" (`div: 1e3` and a
+  `scale: 1e-6` on RPO, from an older unit). Both now in plain dollars.
+- AXON, RPO: the XBRL tag is missing from Q4 2024 to Q2 2026 and in every 10-K; every 10-Q
+  and 10-K since 2020 states it in the text ("we had approximately $10.2 billion of remaining
+  performance obligations"). A `text_metrics` pattern fills 2018Q3 to 2026Q3; 1Y +25.9%.
+- AXON, segment margin: the software segment's member was named wrong in kpis.yaml; it is
+  axon:SoftwareAndSensorsSegmentMember to FY2025 and ...SoftwareAndServicesSegmentMember from
+  Q3 2026 (same Q3 2025 figure, $234,322K), now a `member_aliases` entry. The 2023 figures
+  under that member are the pre-recast segment, so the new `first:` option on a KPI metric
+  starts it at 2024Q1 (it had derived a 2023Q4 of $28.2M across the two). 2026Q3 75.0%.
+- `metrics/kpis.py`: `first` on a KPI spec; test in `test_phase6.py`. `test_axon.py` named the
+  wrong member too; it now uses the filed one and accepts list and `text:` references.
+
 ## 2026-12-20: Company review, ASML (`v0.9`)
 
 - Site, all companies: an Operations band whose focused series stops before the rest of the

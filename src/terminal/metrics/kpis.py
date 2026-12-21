@@ -40,6 +40,10 @@ class Spec(BaseModel):
     # the same period, before the quarter derivation: SNPS EDA $ = EDA share x revenue, so
     # Q4 is the year's dollars minus nine months' dollars, never a difference of shares.
     times: str | None = None
+    # The first quarter of the definition (fiscal label): earlier facts under the same member
+    # belong to another one (AXON's software segment before its 2025 recast), and a fourth
+    # quarter derived across the two would mix them.
+    first: str | None = None
 
     @property
     def dim_key(self) -> tuple[tuple[str, str], ...]:
@@ -226,6 +230,8 @@ def derive(
     for m, spec in cfg.metrics.items():
         series = obs[m]
         for fp, s, e in qs:
+            if spec.first and fp < spec.first:
+                continue
             if spec.kind == "instant":
                 o = series.get((None, e))
                 if o:
