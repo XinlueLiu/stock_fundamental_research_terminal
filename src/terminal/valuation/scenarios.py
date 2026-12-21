@@ -11,9 +11,9 @@ Return math (decision 111): cash in is the dividends of years 1..N plus the exit
 (exit multiple x FY+N owner EPS) at year N; the IRR is the rate that discounts them to the
 entry price, and the entry price for a target return is their value at that rate. Each
 year's dividend = payout x that year's owner EPS (a driver scenario's own path, else a
-constant-growth path from FY0 to FY+N). The payout is base.dividend_payout, else TTM
-dividends paid / diluted shares / FY0 owner EPS from the filings. With no dividends it is
-(exit price / entry price)^(1/N) - 1.
+constant-growth path from FY0 to FY+N), or a fixed base.dividend_per_share every year.
+The payout is base.dividend_payout, else TTM dividends paid / diluted shares / FY0 owner
+EPS from the filings. With no dividends the IRR is (exit price / entry price)^(1/N) - 1.
 """
 
 from __future__ import annotations
@@ -86,11 +86,18 @@ class Base(BaseModel):
     diluted_shares_m: float | None = None  # None -> latest diluted shares [cf]
     # share of owner EPS paid as dividends; None -> TTM dividends / shares / FY0 owner EPS
     dividend_payout: float | None = None
+    dividend_per_share: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     # Value per share outside owner EPS, held flat to the exit (Tencent's listed and unlisted
     # stakes after haircuts; decision 125): the exit price is multiple x owner EPS plus this,
     # and today's multiple is (price - this) / owner EPS. None or 0: no change.
     non_core_per_share: float | None = None
     source: str | None = None
+
+    @model_validator(mode="after")
+    def _one_dividend_model(self):
+        if self.dividend_payout is not None and self.dividend_per_share is not None:
+            raise ValueError("give dividend_payout or dividend_per_share, not both")
+        return self
 
 
 class Rules(BaseModel):
@@ -153,8 +160,12 @@ def eps_path(eps0: float | None, eps_n: float, years: int) -> list[float]:
     return [start + (eps_n - start) * (y + 1) / years for y in range(years)]
 
 
-def dividends(payout: float, path: list[float | None]) -> list[float]:
-    """Dividend per share for each year of an EPS path: payout x EPS, none in a loss year."""
+def dividends(
+    payout: float | None, path: list[float | None], *, flat: float | None = None
+) -> list[float]:
+    """Dividend per share by year: fixed cash, or payout x positive owner EPS."""
+    if flat is not None:
+        return [flat] * len(path)
     if not payout:
         return []
     return [payout * e if e and e > 0 else 0.0 for e in path]
@@ -188,13 +199,24 @@ def irr(entry: float, exit_price: float, years: int, divs=None) -> float | None:
     return _solve(lambda r: price_for_return(exit_price, r, years, divs) - entry, -0.99, 10.0)
 
 
-def implied_growth(price, r, multiple, eps0, years, payout: float = 0.0, non_core: float = 0.0):
+def implied_growth(
+    price,
+    r,
+    multiple,
+    eps0,
+    years,
+    payout: float | None = 0.0,
+    non_core: float = 0.0,
+    *,
+    flat: float | None = None,
+):
     """Owner-EPS growth a year that makes `price` earn r at the exit multiple (exit price =
     multiple x owner EPS + `non_core`, decision 125)."""
     if eps0 <= 0:
         return None
-    if not payout:
-        core = price * (1 + r) ** years - non_core
+    if flat is not None or not payout:
+        dividend_pv = price_for_return(0, r, years, [flat] * years) if flat is not None else 0
+        core = (price - dividend_pv) * (1 + r) ** years - non_core
         if core <= 0:
             return None
         return (core / multiple / eps0) ** (1 / years) - 1
@@ -271,6 +293,27 @@ def expected_return(price, eps0, eps_n, multiple, n, dividend_yield=0.0) -> dict
         "dividend_yield": dividend_yield,
         "multiple_effect": m,
         "current_multiple": cur,
+        "exit_multiple": multiple,
+    }
+
+
+def cash_return(price, eps0, scenario, n, non_core, total) -> dict | None:
+    """Whole-share IRR with a breakdown that includes the effect of holding stakes flat."""
+    if total is None:
+        return None
+    eps_n, multiple = scenario["fy_end_owner_eps"], scenario["applied_multiple"]
+    growth = irr(eps0, eps_n, n)
+    # The whole cash-flow IRR can be available without a price-only CAGR.
+    exit_price = multiple * eps_n + non_core if multiple is not None and eps_n is not None else None
+    price_growth = irr(price, exit_price, n)
+    return {
+        "total": total,
+        "eps_growth": growth,
+        "dividend_effect": total - price_growth if price_growth is not None else None,
+        "multiple_effect": (
+            price_growth - growth if price_growth is not None and growth is not None else None
+        ),
+        "current_multiple": (price - non_core) / eps0 if price and eps0 and eps0 > 0 else None,
         "exit_multiple": multiple,
     }
 
@@ -354,10 +397,14 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
     }
     tre = load_treasury(conn)
     tsy = tre[-1] if tre else None
-    # trailing dividend yield: TTM dividends paid / (price x diluted shares) [derived]
+    flat = sf.base.dividend_per_share
+    # Keep the trailing yield for payout models; fixed dividends use the stated forward cash.
     divs = [p for p in ttm(store, "dividends") if p.value is not None]
     sh = [p for p in store.series("diluted_shares") if p.value]
-    if divs and divs[-1].value and sh and price:
+    if flat is not None:
+        dy = flat / price if price > 0 else None
+        dy_note = "modeled annual cash dividend / whole-share price (needs a positive price)"
+    elif divs and divs[-1].value and sh and price:
         dy = divs[-1].value / (price * sh[-1].value)
         dy_note = f"TTM dividends to {divs[-1].fiscal_period} / (price x diluted shares)"
     else:
@@ -365,7 +412,12 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
     base = next((s for s in scen if s["id"] == "base"), None)
     rows = []
     for s in scen:
-        er = expected_return(core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy)
+        if flat is not None:
+            er = cash_return(price, eps0, s, n, nc, now[s["id"]])
+        else:
+            er = expected_return(
+                core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy
+            )
         rows.append(
             {"id": s["id"], "label": s["label"], "case": s["case"], **(er or {"total": None})}
         )
@@ -390,6 +442,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
         "price": price,
         "dividend_yield": dy,
         "dividend_note": dy_note,
+        **({"return_basis": "cash_flow_irr"} if flat is not None else {}),
         "scenarios": rows,
         "weighted_irr": weighted_return(scen, w, now),
         "lines": lines,
@@ -407,7 +460,15 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
 
 
 def sensitivity(
-    eps0, entry, n, target, cfg: dict, payout: float = 0.0, non_core: float = 0.0
+    eps0,
+    entry,
+    n,
+    target,
+    cfg: dict,
+    payout: float | None = 0.0,
+    non_core: float = 0.0,
+    *,
+    flat: float | None = None,
 ) -> dict | None:
     """IRR and the target-return entry price for owner-EPS growth x exit multiple, from FY0
     owner EPS (framework 4.2.9): exit = multiple x EPS0 x (1 + g)^n (+ `non_core`, decision
@@ -416,7 +477,7 @@ def sensitivity(
     if not (gs and ms and eps0 and entry) or eps0 <= 0:
         return None
     paths = {g: [eps0 * (1 + g) ** (y + 1) for y in range(n)] for g in gs}
-    divs = {g: dividends(payout, paths[g]) for g in gs}
+    divs = {g: dividends(payout, paths[g], flat=flat) for g in gs}
     return {
         "growth": gs,
         "multiples": ms,
@@ -512,7 +573,12 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             if eps0 is not None
             else f"open: FY{sf.base_year} needs consensus EPS for {', '.join(oy.missing)}"
         )
-    payout, payout_src = payout_ratio(store, eps0, sf.base.dividend_payout)
+    flat = sf.base.dividend_per_share
+    payout, payout_src = (
+        (None, "[L] scenarios.yaml base.dividend_per_share")
+        if flat is not None
+        else payout_ratio(store, eps0, sf.base.dividend_payout)
+    )
     nc = sf.base.non_core_per_share or 0.0  # added to every exit price (decision 125)
     if nc:
         notes.append(f"exit price = multiple x owner EPS + {nc:.2f} a share held flat (stakes)")
@@ -560,9 +626,9 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             eps_n, src = s.fy_end_owner_eps, s.source or "[L] direct input"
         m, why = applied(s.exit_multiple)
         if path is not None:
-            divs = dividends(payout, [y["owner_eps"] for y in path])
+            divs = dividends(payout, [y["owner_eps"] for y in path], flat=flat)
         else:
-            divs = dividends(payout, eps_path(eps0, eps_n, n)) if eps_n else []
+            divs = dividends(payout, eps_path(eps0, eps_n, n), flat=flat) if eps_n else []
         grid = {
             str(int(x) if float(x).is_integer() else x): irr(entry, x * eps_n + nc, n, divs)
             if eps_n and entry
@@ -618,7 +684,9 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                     {
                         "required_return": r,
                         "multiple": m,
-                        "implied_eps_cagr": implied_growth(entry, r, m, eps0, n, payout, nc),
+                        "implied_eps_cagr": implied_growth(
+                            entry, r, m, eps0, n, payout, nc, flat=flat
+                        ),
                     }
                 )
     stress = []
@@ -628,7 +696,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             eps_n = by_id.get(st.scenario, {}).get("fy_end_owner_eps")
         else:
             eps_n = eps0 * (1 + (st.eps_change or 0.0)) if eps0 else None
-        sdivs = dividends(payout, eps_path(eps0, eps_n, n)) if eps_n else []
+        sdivs = dividends(payout, eps_path(eps0, eps_n, n), flat=flat) if eps_n else []
         stress.append(
             {
                 "id": st.id,
@@ -646,7 +714,14 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         )
     today = today_view(conn, t, store, eps0, scen, sf, rules_fw, w)
     sens = sensitivity(
-        eps0, entry, n, sf.rules.target_return, rules_fw.get("sensitivity") or {}, payout, nc
+        eps0,
+        entry,
+        n,
+        sf.rules.target_return,
+        rules_fw.get("sensitivity") or {},
+        payout,
+        nc,
+        flat=flat,
     )
     return {
         **(
@@ -667,6 +742,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         "eps0": eps0,
         "eps0_source": eps0_src,
         "dividend_payout": payout,
+        **({"dividend_per_share": flat} if flat is not None else {}),
         "dividend_source": payout_src,
         "non_core_per_share": nc,
         "trend_status": trend.get("status"),

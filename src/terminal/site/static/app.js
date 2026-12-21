@@ -1768,7 +1768,7 @@ function renderFramework() {
 // One question: buy at today's close, sell in N years at an exit P/E on that year's owner EPS.
 // Return per year = the rate at which each year's dividend and the exit price (exit P/E x
 // year-N EPS) are worth the price, the engine's IRR (decision 111), used by the case tiles and
-// the calculator alike. Dividends = the engine's payout x each year's owner EPS. Bear / base / bull come from scenarios.yaml; "Your
+// the calculator alike. Dividends are a payout or fixed annual cash. Bear / base / bull come from scenarios.yaml; "Your
 // scenario" is the visitor's own inputs (kept for the session only), shown as a fourth tile.
 const myCase = {};
 // Bear, base and bull (by id, whichever exist) lead in that order; every other case follows
@@ -1796,11 +1796,13 @@ function renderScenarios() {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return;
   const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
   const pay = isNum(V.dividend_payout) ? V.dividend_payout : 0;
+  const flat = V.dividend_per_share;
   // value a share outside owner EPS, held flat and added to every exit price (decision 125)
   const NC = isNum(V.non_core_per_share) ? V.non_core_per_share : 0;
   // Dividends a share for years 1..yrs: payout x owner EPS on a constant-growth path from e0 to eN
   // (a straight line when either is not positive), as the engine's eps_path and dividends.
   const divPath = (e0, eN, yrs) => {
+    if (isNum(flat)) return Array.from({ length: yrs }, () => flat);
     if (!pay || !isNum(eN)) return [];
     const geo = isNum(e0) && e0 > 0 && eN > 0, s0 = isNum(e0) ? e0 : 0;
     return Array.from({ length: yrs }, (_, i) => {
@@ -1849,8 +1851,10 @@ function renderScenarios() {
     : tile(caseName(c), c.r, c.g, c.m);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
+  const dividendText = isNum(flat) ? `$${fmtN(flat)} in cash per share each year`
+    : pay ? `${fmtPct(pay, 1, false)} of each year's ${basis?.per_share ?? "owner EPS"}` : "";
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
-    h("p", { class: "sub" }, pay ? `Returns include dividends: ${fmtPct(pay, 1, false)} of each year's ${basis?.per_share ?? "owner EPS"} (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
+    h("p", { class: "sub" }, dividendText ? `Returns include dividends: ${dividendText} (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
     h("div", { class: "tiles" }, ...top.map(caseTile), tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
     h("p", { class: "sub", style: "margin-top:10px" }, weightedNote(V)),
     others.length ? h("details", { class: "details others" }, h("summary", {}, `Other cases (${others.length})`),
@@ -1895,9 +1899,11 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
   });
   if (TD) {
     // Full row: its six numeric columns do not wrap, and in a third of the page they ran into the next card.
-    grid.append(wideTableCard("Return breakdown",
-      table(["Case", `${growth} / yr`, `${multiple} today → exit`, `${multiple} effect / yr`, "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, caseName(r)), fmtPct(r.eps_growth),
-        isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
+    const cashIrr = TD.return_basis === "cash_flow_irr";
+    const priceEffect = cashIrr && NC ? "Multiple + stakes effect / yr" : `${multiple} effect / yr`;
+    grid.append(wideTableCard(cashIrr ? "Cash-flow IRR breakdown" : "Return breakdown",
+      table(["Case", `${growth} / yr`, `${multiple} today → exit`, priceEffect, cashIrr ? "Dividend effect" : "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, caseName(r)), fmtPct(r.eps_growth),
+        isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_effect ?? r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
     const G = TD.gate;
     grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
       G.rows ? table(["", "Test", "Value", "Rule"], G.rows.map((r) => [pill(r.ok ? "pass" : "fail"), r.label, isNum(r.value) ? (r.id === "peg" ? fmtN(r.value, 2) : fmtX(r.value)) : "—", r.detail]), [2]) : ""));

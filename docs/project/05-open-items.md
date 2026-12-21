@@ -155,20 +155,18 @@ Lue reopens them:
   fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`; FCF differs by definition, DATA_NOTES); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
-- **TCEHY, on Lue's Mac (Dec 12)**: (1) run `terminal run / check TCEHY` (FX from FRED
-  DEXCHUS, blocked in the cloud; the tests used a flat rate); (2) exit multiple: the rule
-  gives 10.7x at today's price, the report used 13.6x; keeping 13.6x is an exception for Lue
-  to record; (3) diluted shares are derived (attributable profit / diluted EPS), 0.7% above
+- **TCEHY, on Lue's Mac (Dec 12)**: rerun `terminal run / check TCEHY` (FX from FRED
+  DEXCHUS, blocked in the cloud; the tests used a flat rate). Diluted shares are derived
+  (attributable profit / diluted EPS), 0.7% above
   Tencent's own weighted diluted count where one is printed (FY2025 9,309.1M vs 9,244M, FY2024
   9,473.4M vs 9,408M, annual results note 6; decision 218), so market cap runs ~0.7% high;
   Lue's call whether to type the printed counts for the years and halves (EPS then no longer
-  rebuilds exactly, since Tencent's diluted numerator is lower); (4) dividends are
-  not typed, so the today view's yield shows 0 (scenarios use the HK$5.30 FY2025 dividend as
-  a payout); (5) 2023 has no balance-sheet figures (the 2024 releases restate only the
-  income statement); (6) the HK$ per US$ rate (7.78) is the report's [cf]: check against the
-  day's rate; (7) check the Dec 11 price against Tiingo's TCEHY close; (8) Operations charts
-  built Dec 12 on Lue's OK (five, kpis.yaml; decision 163): check them on the Mac; (9) Qualtrim read Dec 13 in RMB: no reading file, as for TSM (DATA_NOTES); (10) T1, T2, T6, T7 are comments only (no series for them yet); (11) Mac run Dec 12: 9 FCF
-  fails fixed by decision 162 (rerun); two `quarter_sum` flags for 2023 stay: 2023 quarterly
+  rebuilds exactly, since Tencent's diluted numerator is lower). The 2024 releases recast
+  only the income statement, so 2023 balance-sheet figures are missing. Five Operations
+  charts were built Dec 12 (`kpis.yaml`, decision 163). The Dec 13 Qualtrim reading was
+  in RMB and has no reading file, as for TSM (DATA_NOTES). T1, T2, T6, T7 are comments
+  only (no series for them yet). Decision 162 fixed nine FCF fails; two `quarter_sum`
+  flags for 2023 stay: 2023 quarterly
   capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
   - Reviewed Dec 20: operating cash flow and parent cash dividends now fill all 15 quarters,
     and annual buyback payments fill FY2023-25. Quarterly and TTM buybacks stay blank because
@@ -1093,8 +1091,7 @@ Chart reading and shared definitions:
     shipments, guidance vs actual, monthly revenue and top customers are not charted
     (each needs a chosen source).
 22. **TCEHY**: the Q3 2026 filing prints 9,125M weighted diluted shares against the
-    derived 9,156.8M; switching needs the filed numerator. The write-up's 13.6x exit
-    multiple is an exception to the rule's 10.7x.
+    derived 9,156.8M; switching needs the filed numerator.
 23. **V**: correlation group still null (the write-up reads V alongside MA; e.g.
     `payments` for both); amortization is annual-only, so the "+ amortization" switch stays
     blank; ASC 606 was adopted without restating earlier years, so no basis break.
@@ -1219,12 +1216,18 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   research"): CEG (base 40 / haircut 30 / political bear 30, Dec 14), ISRG, MA, QCOM,
   BAM, BN, META (labelled 25/50/25), AAPL, BRK-B, SPGI, V, WM ("25/50/25" without case
   names). WM's null is Lue's choice (yaml comment).
-- **Probabilities in the yaml not as the research states**: TCEHY base 0.45 (report 0.50),
-  erosion 0.10 (0.15), bear 0.10 (0.15), and `retreat` 0.15 has no source (no retreat case in
-  the Dec 14 rerun). The tab currently shows the yaml weights "from the research".
 - **Yaml figures behind a newer report** (the reports were rerun Dec 12-14 after the yaml):
   AAPL, BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, META, QCOM, ROAD,
-  SAFRY, SNPS, SPGI, TCEHY, V. A refresh run per company, not part of decision 259.
+  SAFRY, SNPS, SPGI, V. A refresh run per company, not part of decision 259.
+- **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at
+  $44.77). The report's 7.2% is reproduced by taking one IRR on the mean exit cash flow
+  (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
+  the report uses FY27 EPS and FY27–31 growth. Both pass. The report's 20% haircut is on
+  FY31 base EPS; the stress input currently accepts a case or a change on FY0 EPS. The
+  report-shaped haircut and the two forward gate inputs remain open.
+- **Technicals for payout models with non-core stakes**: the legacy buy zone omits stakes
+  even though the scenario entry line includes them (AXON and GFL). Tencent's fixed-cash
+  zone uses the whole-share exit. Align the legacy zones separately if approved.
 - **Price of record differs from the yaml `as_of` close** (report, not changed): META
   ($651.17 Dec 9), SAFRY (ADR $86.28 Dec 10), SNPS
   ($435.00 Dec 11; yaml as of Dec 17), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml

@@ -95,11 +95,11 @@ def test_presentation_basis_requires_two_nonblank_text_labels(basis):
 
 
 def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
-    assert [
+    assert {
         p.parent.name
         for p in COMPANIES.glob("*/scenarios.yaml")
         if load_scenarios(p.parent).presentation_basis is not None
-    ] == ["CNSWF"]
+    } == {"CNSWF", "TCEHY"}
 
     sf = load_scenarios(COMPANIES / "CNSWF")
     company = load_company(COMPANIES / "CNSWF")

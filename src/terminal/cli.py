@@ -640,10 +640,13 @@ def value(ticker: str):
         f"({v['entry_source']}); FY{v['base_year']} owner EPS {v['eps0']} ({v['eps0_source']});"
         f" 10Y {v['treasury'] * 100:.2f}% ({v['treasury_source']})"
     )
-    echo(
-        f"Dividends: {v['dividend_payout']:.1%} of each year's owner EPS, counted in every "
-        f"return and entry price ({v['dividend_source']})"
+    flat = v.get("dividend_per_share")
+    dividend = (
+        f"${flat:.4f} cash per share each year"
+        if flat is not None
+        else f"{v['dividend_payout']:.1%} of each year's owner EPS"
     )
+    echo(f"Dividends: {dividend}, counted in return and entry price ({v['dividend_source']})")
     mults = list(v["scenarios"][0]["irr_grid"]) if v["scenarios"] else []
     echo(f"\n{n}-year IRR by exit multiple (FY{v['end_year']} owner EPS x multiple)")
     echo("  " + "scenario".ljust(10) + "EPS".rjust(7) + "".join(f"{m + 'x':>7}" for m in mults))
@@ -694,14 +697,19 @@ def value(ticker: str):
         echo(f"  {s['label']}: " + ", ".join(f"{m}x {_pct(i)}" for m, i in s["irr"].items()))
     td = v.get("today")
     if td:
-        echo(f"\nAt today's price ${td['price']:,.2f} ({td['date']}): expected 5-year return")
+        cash_irr = td.get("return_basis") == "cash_flow_irr"
+        label = "cash-flow IRR" if cash_irr else f"expected {n}-year return"
+        effect = "multiple + stakes effect" if cash_irr and v["non_core_per_share"] else "effect"
+        echo(f"\nAt today's price ${td['price']:,.2f} ({td['date']}): {label}")
         for r in td["scenarios"]:
             if r["total"] is None:
                 continue
+            current = "—" if r["current_multiple"] is None else f"{r['current_multiple']:.1f}x"
             echo(
                 f"  {r['label']:5} {_pct(r['total'])} = EPS growth {_pct(r['eps_growth'])}, "
-                f"multiple {r['current_multiple']:.1f}x -> {r['exit_multiple']:g}x "
-                f"{_pct(r['multiple_effect'])}, dividend {_pct(r['dividend_yield'])}"
+                f"multiple {current} -> {r['exit_multiple']:g}x "
+                f"{effect} {_pct(r['multiple_effect'])}, "
+                f"dividend {_pct(r.get('dividend_effect', r.get('dividend_yield')))}"
             )
         if td["lines"]:
             ln = td["lines"]

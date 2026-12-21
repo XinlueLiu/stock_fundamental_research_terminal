@@ -2437,3 +2437,12 @@ Each entry: the decision, why, and what would change it.
     Rebase only Phase 4 tests using independent return and discount calculations.
     Keep the FY31 haircut distinct from the FY26 stress and leave driver verification
     pending rather than fitting drivers to the published EPS.
+
+265. **Use fixed cash dividends for the December TCEHY rerun** (2026-12-21;
+    extends 111, 125 and 259). A scenario can state a flat annual dividend per
+    share instead of an earnings payout. TCEHY uses its Dec 11 ADR close, the
+    December report's core EPS and case weights, its 10.7x exit, and the report's
+    exchange rate. Include held-flat stakes once in whole-ADR returns and price
+    lines; subtract them from the quote only for the core P/E gate. The weighted
+    result remains the mean of case IRRs, not an IRR on weighted cash flows.
+    Leave legacy payout-model calculations unchanged.

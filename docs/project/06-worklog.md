@@ -3,6 +3,37 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: TCEHY Phase 4 Dec 14 rerun (`v0.10`, decision 265)
+
+- Verified the stored Dec 11 Tiingo TCEHY close is $44.77 and DGS10 is 4.88%.
+  The report confirms one ADR per ordinary share. Converted its RMB figures at 6.7088:
+  FY26 core EPS RMB22.13; FY31 Bear/Base/Bull/Erosion RMB22.00/33.15/38.13/25.61,
+  weighted 15/50/20/15%; annual cash RMB4.54; held-flat stakes RMB64.1. The rule fixes
+  10.7x. Replaced the old retreat and 13.6x figures; 9.5x is the report's lower-multiple
+  test. At 10.7x the dated 15% entry is $33.31, trim is $45.43 and sell-most is $52.13.
+- Added a mutually exclusive flat annual dividend model. Whole-ADR base IRR at the
+  dated close is 8.2063%; mean case IRR is 7.0458%, versus 7.2241% when taking one IRR
+  on weighted exit cash flow (the report's 7.2%). At the latest stored close of $43.40
+  (Dec 18), base and weighted returns are 8.8992% and 7.7317%, with hold status on the base.
+  Technicals uses the $33.31 entry at the fixed multiple. Existing payout models'
+  behavior is preserved. See 05 for the different gate basis and the unresolved FY31
+  haircut stress and legacy technical zones.
+- Checks: the 29-company site built; 837 pytest and 106 Node tests passed; Ruff was clean.
+  Headless Chrome showed no console errors across all nine TCEHY tabs and a TSM payout
+  check. Checked Scenarios in light, dark and at 500px; changing the calculator to three
+  years gave $37.40 at 15%, reset restored $33.31, and Technicals showed the same $33.31
+  buy-zone ceiling. The other 28 scenario exports and technical entry zones exactly match
+  `f523d34` on the same database.
+- Review follow-up: a valid cash-flow IRR remains available to the status check even when
+  price-only CAGR is unavailable. The breakdown leaves the dependent effects blank. The
+  reverse DCF uses a supplied flat amount (including zero) ahead of payout, matching the
+  cash-flow helper. An offline TCEHY fixture distinguishes the exact Dec 11 report inputs
+  from prior and latest market rows. The actual Tiingo and FRED rows were also checked in
+  the local database. The regression tests supply the IRR to the breakdown directly;
+  the existing solver still requires a positive exit. Full suite: 843 pytest and 106 Node
+  tests, with Ruff clean. Verified all 29 exports in the rebuilt site manifest, then
+  rechecked all nine TCEHY tabs, the calculator, Technicals, and TSM's payout in Chrome.
+
 ## 2026-12-21: NFLX Phase 4 Dec 14 rerun (`v0.10`, based on `2405090`)
 
 - Moved the scenario date to Dec 11 and removed the manual quote. The stored Tiingo

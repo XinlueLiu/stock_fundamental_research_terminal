@@ -37,7 +37,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
 | `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
-| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout`, `base.non_core_per_share` held flat in every exit, decision 125) |
+| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout` or `base.dividend_per_share`, and `base.non_core_per_share` held flat in every exit, decision 125) |
 | `companies/<T>/estimates.yaml` | dated consensus snapshots (NFLX: waiting on Lue) |
 | `companies/<T>/news.yaml` | optional manual news |
 | `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |
@@ -109,6 +109,15 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the single commit of the orphan `publisher` branch and force-push it there only (decision 66) |
 
 (`src/terminal/dashboard/` only holds stale `__pycache__` from the removed Streamlit app.)
+
+**Scenario dividends.** `base.dividend_per_share` is fixed annual cash in the same currency
+and share unit as EPS and price, paid at each year-end. It is mutually exclusive with
+`base.dividend_payout`; omitting both retains the filing-derived payout. Cash-flow IRR
+discounts dividends and the exit (`EPS × multiple + non-core value`) at the whole-share
+entry price. Fixed-cash scenarios also use this IRR for the current-price breakdown and
+sell-side status, and the whole-share exit for the Technicals buy zone. The core multiple
+and valuation gate subtract non-core value from the quote. Payout models retain their
+existing current-price breakdown and Technicals basis.
 
 ## Database tables (`data/terminal.db`)
 
