@@ -26,7 +26,7 @@ charts:
       - {series: manual:rev_propulsion, name: Propulsion, kind: bar, color: accent}
       - {series: manual:rev_equipment_defense, name: Equipment & Defense, kind: bar, color: teal}
       - {series: manual:rev_interiors, name: Aircraft Interiors, kind: bar, color: violet}
-      - {series: manual:rev_adjusted, name: Group total, kind: line, color: grey}
+      - {series: manual:rev_adjusted, name: Total, kind: line, color: grey}   # the filed Group total; named Total so no second, summed Total chip (it would stop at Q2 2026)
       - {series: manual:organic_growth, name: Organic growth, kind: line, color: orange, axis: y2}
     explain:
       text: "Safran's three businesses: Propulsion (CFM's LEAP and CFM56 engines with GE, helicopter engines, and their spare parts and services), Equipment & Defense (landing gear, wiring, nacelles, defense electronics) and Aircraft Interiors (seats, cabins). Organic growth leaves out currency, acquisitions and disposals."
@@ -34,6 +34,7 @@ charts:
   - id: segment_margins
     title: Recurring operating income by segment
     sub: "Recurring operating income by segment each half in EUR (bars) and recurring operating margin (lines, right)."
+    focus: Group margin   # the Group's figure; the default picks the Propulsion bars
     y: {prefix: "€", suffix: "M", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     traces:

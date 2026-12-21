@@ -53,7 +53,7 @@ def test_every_chart_and_trace_has_values(charts):
 def test_quarter_charts_have_quarters_and_half_charts_halves(charts):
     quarters = {f"{y}Q{q}" for y in (2024, 2025) for q in range(1, 5)} | {"2026Q1", "2026Q2"}
     assert set(_pts(charts["revenue_by_segment"], "Propulsion")) == quarters
-    assert set(_pts(charts["revenue_by_segment"], "Group total")) == quarters | {"2026Q3"}
+    assert set(_pts(charts["revenue_by_segment"], "Total")) == quarters | {"2026Q3"}
     # Safran states no Q2 2026 organic growth: blank, not filled
     assert "2026Q2" not in _pts(charts["revenue_by_segment"], "Organic growth")
     for cid in ("segment_margins", "fcf_conversion", "capex_intensity", "net_income"):
@@ -83,4 +83,4 @@ def test_values_against_the_releases(charts):
         parts = sum(
             _pts(rev, n)[q] for n in ("Propulsion", "Equipment & Defense", "Aircraft Interiors")
         )
-        assert 0 <= _pts(rev, "Group total")[q] - parts <= 5
+        assert 0 <= _pts(rev, "Total")[q] - parts <= 5

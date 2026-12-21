@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, SAFRY (`v0.9`)
+
+- SAFRY, Operations: the filed Group total in "Revenue by segment" is named "Total", so the
+  band reads it (1Y +14.7%: €9,003M against €7,852M in Q3) rather than a summed total that
+  stops at Q2 2026 (the Q3 release gives segments only in a picture). "Recurring operating
+  income by segment" focuses the Group margin (2026H1 18%, +1.4 pts; "Operating margin stood
+  at 18.4% of revenue, up 1.4pt").
+- Half years checked: labels, spacing and like-for-like growth are right. Financials TTM has
+  two points only until the 2024H1 IFRS figures are typed (05, SAFRY item 5).
+
 ## 2026-12-20: Company review, MLM; no fourth quarter across a recast (`v0.9`)
 
 - Operating KPIs, all companies (decision 244): a fourth quarter derived as the year less
