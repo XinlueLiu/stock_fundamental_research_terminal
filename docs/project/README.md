@@ -16,6 +16,7 @@ in order. Everything here is kept current (see "Keeping this folder current" bel
 | [08-mac-setup.md](08-mac-setup.md) | Moving the workspace to a Mac: setup commands, OpenCode, a prompt for a fresh session |
 | [09-adding-a-company.md](09-adding-a-company.md) | The method for adding a company (from MSFT): inputs, sources, traps, chart patterns, checks |
 | [10-phase-research-progress.md](10-phase-research-progress.md) | The phase-research tracker: each company's status, next run, open questions |
+| [11-company-review.md](11-company-review.md) | The per-company review checklist for the Operations and Financials tabs (one agent per company) |
 
 Deeper reference, kept alongside the code (read when you touch that area):
 

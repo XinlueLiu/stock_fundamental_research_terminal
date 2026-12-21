@@ -122,3 +122,15 @@ def test_assessments_table():
         "processing_assessments": 4781,
         "other_assessments": 285,
     }
+
+
+def test_release_wordings_found_after_refill():
+    # Q1 2026 release: the drivers table only; 2022 releases: "increased 26%".
+    table = (
+        "Q1 2026 Key Business Drivers (YoY growth) Gross dollar volume Cross-border volume "
+        "Switched transactions (local currency basis) (local currency basis) up 7% up 13% up 9%"
+    )
+    assert _val("crossborder_growth", table) == {"crossborder_growth": 13}
+    assert _val(
+        "rebates_growth", "Rebates and incentives (contra-revenue) increased 26%, or 29% on a"
+    ) == {"rebates_growth": 26}

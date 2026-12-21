@@ -63,6 +63,8 @@ text_metrics:
     patterns:
       - '(?P<dir>[Ii]ncrease|[Dd]ecrease) in cross-border volumes? of ?(?P<crossborder_growth>\d+(?:\.\d+)?) ?%'
       - 'Cross-border volume (?P<dir>growth|decline) of ?(?P<crossborder_growth>\d+(?:\.\d+)?) ?%'
+      # Q1 releases give it only in the Key Business Drivers table (GDV, cross-border, switched):
+      - 'Gross dollar volume Cross-border volume Switched transactions \(local currency basis\) \(local currency basis\) (?:up|down) \d+(?:\.\d+)? ?% (?P<dir>up|down) (?P<crossborder_growth>\d+(?:\.\d+)?) ?%'
   - id: switched_growth
     docs: exhibit99
     forms: ["8-K"]
@@ -78,6 +80,7 @@ text_metrics:
     patterns:
       - '(?P<dir>[Ii]ncrease|[Dd]ecrease) in rebates and incentives of ?(?P<rebates_growth>\d+(?:\.\d+)?) ?%'
       - 'Rebates and incentives (?:\(contra-revenue\) )?(?P<dir>growth|increase|decline|decrease) of ?(?P<rebates_growth>\d+(?:\.\d+)?) ?%'
+      - 'Rebates and incentives (?:\(contra-revenue\) )?(?P<dir>increased|decreased) (?P<rebates_growth>\d+(?:\.\d+)?) ?%'
   - id: pn_rebates_growth       # payment network rebates and incentives, as reported; from 2023
     docs: exhibit99
     forms: ["8-K"]
@@ -127,6 +130,7 @@ charts:
       how: ["The 10-Q MD&A table of payment network key metrics, three-month column, $ millions (not in XBRL), from 2023 under these names.", "The 10-K gives only the year, so fourth quarters are blank."]
   - id: rebates
     title: Rebates and incentives
+    focus: Payment network rebates and incentives (from 2023)   # the current definition; the old one ends 2022
     sub: "Growth of rebates and incentives and of net revenue vs a year earlier, as reported."
     y: {suffix: "%", decimals: 0}
     traces:

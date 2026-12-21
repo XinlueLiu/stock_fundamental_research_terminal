@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, MA (`v0.9`)
+
+- Archive, all companies: the Exhibit 99 name pattern now matches Workiva's "exx991x"
+  ("ma09302026-exx991xearnings.htm"). Every MA release after Q4 2019 had been skipped, so
+  GDV, cross-border and switched-transaction growth ended in 2019. `terminal archive MA`
+  refilled 39 releases; the three series now run 2016Q4 (switched 2017Q1) to 2026Q3. Only
+  MA's filings use this naming.
+- MA, text patterns: cross-border growth from the Q1 releases' Key Business Drivers table
+  (2026Q1 13%, as released) and the 2022 rebate wording ("increased 26%"). Rebate growth is
+  still missing 2020Q1 and 2022Q4 (question for Lue).
+- MA, Operations: "Rebates and incentives" opens on the current definition (from 2023;
+  2026Q3 18%, "Payment network rebates and incentives increased 18%").
+- Docs: `11-company-review.md`, the per-company review checklist, for one agent per company.
+
 ## 2026-12-20: Company review, ISRG (`v0.9`)
 
 - Site, all companies: an Operations axis with `decimals` in kpis.yaml now formats its ticks

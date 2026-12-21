@@ -130,6 +130,10 @@ def test_statement_reports_and_letters():
     assert ar.letter_docs(["exhibit991_earningspressre.htm", "exhibit101.htm"], "x.htm") == [
         "exhibit991_earningspressre.htm"
     ]
+    # Workiva's naming (MA's releases since 2020): "exx991x".
+    ma = ["ma-20261029.htm", "ma09302026-exx991xearnings.htm", "mclogoa03.jpg", "R1.htm"]
+    assert ar.letter_docs(ma, "ma-20261029.htm") == ["ma09302026-exx991xearnings.htm"]
+    assert ar.letter_docs(["ma-exx101.htm", "ma-exx31.htm"], "x.htm") == []
 
 
 def test_archive_downloads_once_and_verifies(client, conn, tmp_path):
