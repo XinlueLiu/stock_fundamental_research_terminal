@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, TSM (`v0.9`)
+
+- Stock pay now fills every quarter and fiscal year from the cash-flow adjustment in each
+  6-K (FY2021-24 from the 20-F facts, FY2025 from the audited 6-K). It was a missing input,
+  not a zero; owner EPS and every other Financials line are unchanged.
+- Spot-checked: 2026Q3 NT$103,298K (nine months less six months) = US$3.228M, and FY2025
+  NT$1,246,070K = US$39.702M with Q4 US$5.577M.
+- Node mix now focuses 7nm and below (78.70% of wafer revenue) rather than 2nm, R&D focuses
+  the intensity ratio, Capex ÷ D&A is named for its denominator, and both geography labels
+  read in full. Check 302 pass / 0 fail / 13 flag.
+
 ## 2026-12-20: Company review, TCEHY (`v0.9`)
 
 - Financials now shows operating cash flow and parent cash dividends for all 15 quarters,

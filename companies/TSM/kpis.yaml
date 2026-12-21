@@ -36,6 +36,7 @@ charts:
   - id: node_mix
     title: Revenue by technology node
     sub: "Share of wafer revenue by process node (bars, stacked); 7nm and below together (line)."
+    focus: 7nm and below   # the combined advanced-node share, not just the newest node
     y: {suffix: "%", decimals: 0}
     stack: true
     traces:
@@ -58,7 +59,7 @@ charts:
       - {series: manual:geo_china, name: China, kind: line, color: red}
       - {series: manual:geo_taiwan, name: Taiwan, kind: line, color: teal}
       - {series: manual:geo_japan, name: Japan, kind: line, color: violet}
-      - {series: manual:geo_emea, name: Europe, Middle East and Africa, kind: line, color: green}
+      - {series: manual:geo_emea, name: "Europe, Middle East and Africa", kind: line, color: green}
       - {series: manual:geo_other, name: Others, kind: line, color: grey}
     explain:
       text: "Who buys: mostly US chip designers (Nvidia, Apple, AMD, Broadcom, Qualcomm). China's share shows the effect of US export controls. It is where the customer is headquartered, not where the chips are shipped."
@@ -73,7 +74,7 @@ charts:
       - {series: manual:region_asia_pacific, name: Asia Pacific, kind: bar, color: teal}
       - {series: manual:region_china, name: China, kind: bar, color: red}
       - {series: manual:region_japan, name: Japan, kind: bar, color: violet}
-      - {series: manual:region_emea, name: Europe, Middle East and Africa, kind: bar, color: green}
+      - {series: manual:region_emea, name: "Europe, Middle East and Africa", kind: bar, color: green}
     explain:
       text: "The same question as the chart above, in the regions TSMC uses when it reports each quarter, so fourth quarters are included. North America went from about two thirds of revenue in 2021 to almost four fifths in 2026; China fell from 16% in Q2 2024 to 5%."
       how: ["The Net Revenue by Geography table of TSMC's quarterly management reports, which rounds to whole percent, so a quarter can add to 99 or 101 (all of these add to 100).", "The report calls them customers based in each region; it has no Taiwan line, so the five regions do not line up with the headquarters split above."]
@@ -91,15 +92,15 @@ charts:
       how: ["Net revenue, gross profit and operating income from the reviewed quarterly statements (filed_quarters.yaml); fourth quarters = the 20-F year less nine months.", "Revenue translated to US$ at the quarter's average NT$ rate (FRED DEXTAUS); margins are the same in either currency."]
   - id: capex_depreciation
     title: Capex vs depreciation
-    sub: "Purchases of property, plant and equipment and depreciation and amortization (bars); capex ÷ depreciation (line, right)."
+    sub: "Purchases of property, plant and equipment and depreciation and amortization (bars); capex ÷ D&A (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     y2: {suffix: "x", decimals: 1}
     traces:
       - {series: core:capex, name: Capex, kind: bar, color: accent}
       - {series: core:depreciation_amortization, name: Depreciation and amortization, kind: bar, color: grey}
-      - {ratio: [core:capex, core:depreciation_amortization], name: Capex ÷ depreciation, kind: line, color: orange, axis: y2}
+      - {ratio: [core:capex, core:depreciation_amortization], name: Capex ÷ D&A, kind: line, color: orange, axis: y2}
     explain:
-      text: "How much TSMC is building ahead of today's depreciation. Since 2021 capex has run at between about one and three times depreciation (about 2.2x in the first nine months of 2026): the higher it runs, the bigger the depreciation still to come, which weighs on margins if demand slows."
+      text: "How much TSMC is building ahead of today's depreciation. Since 2021 capex has run at about one to three times depreciation and amortization (about 2.2x in the first nine months of 2026): the higher it runs, the bigger the depreciation still to come, which weighs on margins if demand slows."
       how: ["Acquisition of property, plant and equipment, and depreciation and amortization, from the cash flow statement of the reviewed quarterly statements (Q2 and Q3 are the half-year and nine-month figures less the earlier quarters).", "Translated to US$ at the quarter's average NT$ rate."]
   - id: cash_returns
     title: Free cash flow, net income and dividends
@@ -116,6 +117,7 @@ charts:
   - id: rd
     title: R&D intensity
     sub: "Research and development (bars) and as a share of revenue (line, right)."
+    focus: R&D ÷ revenue   # the intensity measure rather than the dollar spend
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 1}
     traces:

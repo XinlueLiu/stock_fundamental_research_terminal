@@ -8,6 +8,11 @@
 # is 0. `filed` is an estimate (mid-month after the quarter): TSMC's board approves the
 # statements about six weeks after the quarter ends. tests/test_tsm_quarters.py cross-foots
 # every report (quarters add to the year-to-date, EPS = net income / shares).
+# SBC is the separately stated "Share-based compensation" cash-flow adjustment, not
+# total expense in the share-based payment note or employee cash bonuses. The 6-K
+# statement accessions are cited on the inputs. Q2/Q3 are cumulative, as filed.
+# FY2021–24 use the rounded NT$ million 20-F facts in companyfacts; FY2025 is typed from
+# the audited cash-flow table in NT$ thousands (the 20-F confirms NT$1,246.1 million).
 scale: 1000
 reports:
   - period: 2021Q1
@@ -37,6 +42,7 @@ reports:
       diluted_eps: 5.39
       diluted_shares: 25930380
       cfo: 227815706
+      sbc: 1704  # SEC 6-K 0001564590-21-027791
       depreciation: 98972867
       amortization: 1927451
       capex: 248028725
@@ -81,6 +87,7 @@ reports:
       diluted_eps: 10.57
       diluted_shares: 25930380
       cfo: 415255198
+      sbc: 3454  # SEC 6-K 0001564590-21-044132
       depreciation: 200697053
       amortization: 4008423
       capex: 414999829
@@ -126,6 +133,7 @@ reports:
       diluted_eps: 16.59
       diluted_shares: 25930380
       cfo: 733961405
+      sbc: 6007  # SEC 6-K 0001564590-22-037471, prior-year column; also 0001564590-21-056389
       depreciation: 305598797
       amortization: 6133442
       capex: 603639699
@@ -172,6 +180,7 @@ reports:
       diluted_eps: 7.82
       diluted_shares: 25929834
       cfo: 372169688
+      sbc: 27453  # SEC 6-K 0001564590-22-019989
       depreciation: 108934265
       amortization: 2167798
       capex: 262134719
@@ -216,6 +225,7 @@ reports:
       diluted_eps: 16.96
       diluted_shares: 25929508
       cfo: 711019117
+      sbc: 141801  # SEC 6-K 0001564590-22-029201
       depreciation: 219975000
       amortization: 4351710
       capex: 479857668
@@ -260,6 +270,7 @@ reports:
       diluted_eps: 27.79
       diluted_shares: 25929393
       cfo: 1123717284
+      sbc: 222091  # SEC 6-K 0001564590-22-037471
       depreciation: 323122219
       amortization: 6550157
       capex: 745827757
@@ -306,6 +317,7 @@ reports:
       diluted_eps: 7.98
       diluted_shares: 25929376
       cfo: 385244745
+      sbc: 100772  # SEC 6-K 0001628280-23-017752
       depreciation: 108083376
       amortization: 2239265
       capex: 302498628
@@ -350,6 +362,7 @@ reports:
       diluted_eps: 14.99
       diluted_shares: 25929365
       cfo: 552492724
+      sbc: 228352  # SEC 6-K 0001628280-23-029161
       depreciation: 229727337
       amortization: 4534992
       capex: 553032845
@@ -394,6 +407,7 @@ reports:
       diluted_eps: 23.13
       diluted_shares: 25929338
       cfo: 847138000
+      sbc: 355701  # SEC 6-K 0001046179-23-000023
       depreciation: 374654167
       amortization: 6888324
       capex: 779656605
@@ -445,6 +459,7 @@ reports:
       diluted_eps: 8.7
       diluted_shares: 25929856
       cfo: 436311108
+      sbc: 181831  # SEC 6-K 0001046179-24-000061
       depreciation: 156697101
       amortization: 2326061
       capex: 181304802
@@ -491,6 +506,7 @@ reports:
       diluted_eps: 18.25
       diluted_shares: 25930334
       cfo: 813979318
+      sbc: 412787  # SEC 6-K 0001046179-24-000094
       depreciation: 319626411
       amortization: 4563345
       capex: 386979486
@@ -537,6 +553,7 @@ reports:
       diluted_eps: 30.8
       diluted_shares: 25929711
       cfo: 1205971785
+      sbc: 735748  # SEC 6-K 0001046179-24-000126
       depreciation: 485541546
       amortization: 6876767
       capex: 594058374
@@ -585,6 +602,7 @@ reports:
       diluted_eps: 13.94
       diluted_shares: 25928799
       cfo: 625573672
+      sbc: 455241  # SEC 6-K 0001046179-25-000059
       depreciation: 173004927
       amortization: 2134152
       capex: 330826730
@@ -629,6 +647,7 @@ reports:
       diluted_eps: 29.3
       diluted_shares: 25928771
       cfo: 1122637757
+      sbc: 799647  # SEC 6-K 0001046179-25-000097
       depreciation: 359012194
       amortization: 4184797
       capex: 628052531
@@ -673,6 +692,7 @@ reports:
       diluted_eps: 46.75
       diluted_shares: 25929859
       cfo: 1549466838
+      sbc: 1073063  # SEC 6-K 0001046179-25-000128
       depreciation: 519704707
       amortization: 6279555
       capex: 915504525
@@ -711,6 +731,7 @@ reports:
       diluted_eps: 66.25
       diluted_shares: 25930557
       cfo: 2274975625
+      sbc: 1246070  # SEC 6-K 0001046179-26-000024; 20-F 0001628280-26-025362 rounds this
       depreciation: 679683958
       amortization: 8412412
       capex: 1272410529
@@ -743,6 +764,7 @@ reports:
       diluted_eps: 22.08
       diluted_shares: 25931285
       cfo: 698976265
+      sbc: 113979  # SEC 6-K 0001046179-26-000278
       depreciation: 163312605
       amortization: 2137832
       capex: 350762799
@@ -787,6 +809,7 @@ reports:
       diluted_eps: 49.32
       diluted_shares: 25931544
       cfo: 1482341242
+      sbc: 237026  # SEC 6-K 0001046179-26-000541
       depreciation: 359541458
       amortization: 4447147
       capex: 846764746
@@ -831,6 +854,7 @@ reports:
       diluted_eps: 78.75
       diluted_shares: 25931693
       cfo: 2402116725
+      sbc: 340324  # SEC 6-K 0001046179-26-000801
       depreciation: 577300259
       amortization: 6891921
       capex: 1289970777
@@ -861,3 +885,4 @@ reports:
       cost_of_revenue: 185948304
     year_to_date:
       cost_of_revenue: 358519104
+      sbc: 3454  # SEC 6-K 0001564590-22-029201, prior-year column; retains precision after NT$3.4M filing

@@ -150,12 +150,14 @@ Lue reopens them:
   (the typed 2026Q3 had no cover shares); rerun `run / check TSM` and the gap report, expecting
   market cap, EV and the multiples filled at 2026Q3; (1) companyfacts has no 2025 figures from the 2025 20-F,
   so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should
-  match); rerun `run / check TSM` and confirm 2025Q4 fills; (1b) SBC is blank: not typed (about NT$0.1-0.2B a quarter), type it from the
-  cash-flow statements if Lue wants it; (2) the VIS gain's tax (12%) is an estimate until the
+  match); rerun `run / check TSM` and confirm 2025Q4 fills; (1b) SBC is done (Dec 20): typed from the cash-flow adjustment in
+  each 6-K, 23 quarters plus FY2025 from the audited 6-K, so FCF less SBC fills as well; (2) the VIS gain's tax (12%) is an estimate until the
   2026 20-F; (3) Q4 revenue mix is the management report's rounded percentages: replace with
   the 20-F note; (4) charts not built: wafer shipments, guidance vs actual, monthly revenue,
   top customers (each needs a source chosen with Lue); (5) no crosscheck file (Qualtrim
-  needs Lue's browser); (6) `correlation_group` not set.
+  needs Lue's browser); (6) `correlation_group` not set; (7) reviewed Dec 20: SBC now fills
+  every quarter and fiscal year; node mix and R&D focus the combined 7nm-and-below share and
+  the intensity ratio; the two geography labels read in full.
 
 - **MSFT, waiting on Lue**: (1) bear and bull scenarios as year-5 owner EPS (the report
   gives rules and returns only; decision 94); (2) the "operating margin at the old server

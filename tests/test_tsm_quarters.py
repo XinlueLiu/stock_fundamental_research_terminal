@@ -73,7 +73,7 @@ def test_quarters_add_up_to_the_year_to_date(period):
     for k in FLOWS:
         gap = r["year_to_date"][k] - before[k] - r["three_months"][k]
         assert gap == KNOWN.get((period, k), 0), (period, k, gap)
-    for k in ("cfo", "depreciation", "capex", "dividends_paid"):  # cumulative, never falls
+    for k in ("cfo", "depreciation", "capex", "dividends_paid", "sbc"):  # cumulative, never falls
         assert r["year_to_date"][k] >= before[k], (period, k)
 
 
@@ -208,3 +208,18 @@ def test_the_build_uses_the_typed_quarters_and_the_20f_year(tmp_path):
     assert rev["2025Q4"] == pytest.approx(1_046_090e6, abs=1e6)
     assert res.periods["2026Q3"].end == date(2026, 9, 30)
     assert res.values[("reported", "2026Q2", "net_income")].value == 706_561_938_000
+
+
+def test_sbc_uses_the_cash_flow_adjustment_and_decumulates_in_twd(tmp_path):
+    conn = connect(tmp_path / "t.db")
+    store_typed_facts(conn, "TSM", FILE, "TWD", "12-31")
+    company = Company(config=config(), adjustments=[], manual_kpis=[], thesis=ThesisFile())
+    values = Builder(FactIndex(conn, "TSM"), company).build().values
+    # Cash flow table: NT$1,246,070K for FY2025 and NT$1,073,063K through September.
+    # It is not the expense-by-nature note (2025 local statements: NT$3,888,675K).
+    assert values[("reported", "2025FY", "sbc")].value == 1_246_070_000
+    assert values[("reported", "2025Q4", "sbc")].value == 173_007_000
+    # Reviewed 2026 cash flow tables: 113,979K (Q1), 237,026K (H1), 340,324K (9M).
+    expected = {"2026Q1": 113_979_000, "2026Q2": 123_047_000, "2026Q3": 103_298_000}
+    for period, sbc in expected.items():
+        assert values[("reported", period, "sbc")].value == sbc
