@@ -4,7 +4,8 @@
   primary document. It changes with every new filing, so it is re-fetched on each run
   (the previous copy is kept under history/). Archive documents never change once filed
   and are cached forever.
-- Used for: Form 4 insider trades, news (8-K items), earnings-print dates (8-K Item 2.02),
+- Used for: Form 4 insider trades, news (8-K items; 6-K / 20-F / 40-F by form),
+  earnings-print dates (8-K Item 2.02),
   the profile (SIC, exchange, state, address) and the 10-K headcount sentence.
 """
 
@@ -13,7 +14,7 @@ from __future__ import annotations
 import re
 import sqlite3
 from html import unescape
-from typing import Any
+from typing import Any, NamedTuple
 
 from terminal.sec.client import SecClient
 
@@ -116,16 +117,54 @@ def filing_url(cik: str, accession: str) -> str:
 
 
 # ---- text facts from the 10-K ---------------------------------------------------------------
-HEADCOUNT = re.compile(
-    # "we had approximately 14,000 full-time employees" (Netflix); "we employed
-    # approximately 223,000 people on a full-time basis" (Microsoft); "As of fiscal 2025
-    # year-end, Synopsys had approximately 28,000 employees" (Synopsys names itself); "we
-    # employed approximately 1,576,000 full-time and part-time employees" (Amazon)
-    r"(?:As of|At)\s+([A-Z][a-z]+ \d{1,2}, \d{4}|fiscal \d{4} year-end),?\s+"
-    r"(?:we|[A-Z][a-z]+) (?:had|employed) "
-    r"(?:approximately |about )?([\d,]+)\s+(?:full-time\s+(?:and part-time\s+)?)?"
-    r"(?:employees|people(?: on a full-time basis)?)",
-)
+_DATE = r"[A-Z][a-z]+ \d{1,2}, \d{4}|fiscal \d{4} year-end"
+_N = r"(?P<q>approximately |about |more than )?(?P<n>\d{1,3}(?:,\d{3})+|\d+)"
+# Each 10-K's own Human Capital wording, tried in order; every pattern names the as-of date
+# (`date`) and the stated number (`n`). A sentence that splits the count into parts with no
+# total (ROAD: "2,013 salaried employees and 5,448 hourly employees") is not matched: the
+# headcount is only ever a number the 10-K states.
+HEADCOUNT = [
+    re.compile(
+        # "we had approximately 16,000 full-time employees" (NFLX); "we employed approximately
+        # 223,000 people on a full-time basis" (MSFT); "Synopsys had approximately 24,800
+        # employees" (SNPS); "1,576,000 full-time and part-time employees" (AMZN); "the Company
+        # had approximately 167,000 full-time equivalent employees" (AAPL); "we had more than
+        # 5,100 full-time employees" (AXON); "39,800 persons globally" (MA); "the Company has
+        # approximately 9,600 employees" (MLM); "57,000 full-time, part-time and temporary
+        # workers" (QCOM); "44,500 permanent employees" (SPGI)
+        rf"(?:As of|At)\s+(?P<date>{_DATE}),?\s+(?:we|the Company|[A-Z][a-z]+) "
+        rf"(?:had|has|employed) {_N}\s+(?:[a-z][a-z-]*,?\s+){{0,4}}"
+        r"(?:employees|people|persons|workers)(?: on a full-time basis)?(?!\s+and\s+\d)"
+    ),
+    # "We had a global workforce of 78,865 employees as of December 31, 2025" (META)
+    re.compile(rf"workforce of {_N} employees as of (?P<date>{_DATE})"),
+    # "our highly skilled workforce, which was comprised of 85,100 1 people as of December 27,
+    # 2025" (INTC; the "1" is a footnote mark set in its own superscript span)
+    re.compile(rf"workforce, which was comprised of {_N}(?: \d)? people as of (?P<date>{_DATE})"),
+    # "Berkshire and its operating subsidiaries employed approximately 387,800 people
+    # worldwide at the end of 2025" (BRK-B: a year, no day)
+    re.compile(
+        rf"[A-Z][a-z]+ and its (?:operating )?subsidiaries employed {_N} people worldwide "
+        r"at (?P<date>the end of \d{4})"
+    ),
+    # A table, not a sentence (CEG): "total number of employees, management, and executives
+    # as of December 31, 2025: Metric All Employees Full-Time 15,291 Part-Time 48 Total
+    # Employees 15,339"
+    re.compile(
+        rf"total number of employees[^.:]{{0,60}} as of (?P<date>{_DATE}):"
+        rf"[^.]{{0,120}}?Total Employees {_N}"
+    ),
+]
+# A word split over two inline spans ("approxima</span><span ...>tely", QCOM FY2026) reads as
+# two words once tags become spaces; join the spans when both sides are letters.
+_SPLIT_WORD = re.compile(r"(?<=[a-z])</span><span[^>]*>(?=[a-z])")
+
+
+class Headcount(NamedTuple):
+    value: float
+    text: str  # the 10-K's words, quoted
+    as_of: str  # as the 10-K states it: "December 31, 2025", "fiscal 2026 year-end"
+    qualifier: str | None  # "approximately", "about", "more than", or None for an exact count
 
 
 def html_text(body: bytes) -> str:
@@ -134,13 +173,21 @@ def html_text(body: bytes) -> str:
     return re.sub(r"\s+", " ", unescape(t).replace("\xa0", " "))
 
 
-def headcount(body: bytes) -> tuple[float, str] | None:
-    """The 'As of <date>, we had approximately N full-time employees' sentence (Item 1,
-    Human Capital). Returns (N, sentence) for the first match, or None."""
-    m = HEADCOUNT.search(html_text(body))
-    if not m:
+def parse_headcount(text: str) -> Headcount | None:
+    """The first headcount statement in plain text (the earliest in the document across all
+    patterns: Item 1, Human Capital, comes before any later mention)."""
+    hits = [m for p in HEADCOUNT if (m := p.search(text))]
+    if not hits:
         return None
-    return float(m.group(2).replace(",", "")), m.group(0) + "."
+    m = min(hits, key=lambda x: x.start())
+    q = (m.group("q") or "").strip() or None
+    return Headcount(float(m.group("n").replace(",", "")), m.group(0) + ".", m.group("date"), q)
+
+
+def headcount(body: bytes) -> Headcount | None:
+    """The headcount statement of a 10-K primary document (Item 1, Human Capital)."""
+    raw = body.decode("utf-8", errors="replace")
+    return parse_headcount(html_text(_SPLIT_WORD.sub("", raw).encode()))
 
 
 def store_text_fact(

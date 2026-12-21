@@ -2366,3 +2366,24 @@ Each entry: the decision, why, and what would change it.
     use dollar ticks with one scale per chart for totals (for example `$20B`), and
     dollar ticks for per-share amounts (for example `$2`). Remove the separate monetary
     axis titles. Leave percentages, shares and the EBITDA Build table in their own units.
+
+256. **Fixed price depth, fixed growth slots, inline share ticks** (Lue, 2026-12-21).
+    Daily prices start Jan 1 eleven years back for every company (`PRICE_HISTORY_YEARS`),
+    not at the fundamentals start; a later listing starts at its first trade. Splits in that
+    window go in company.yaml with their filing; spin-offs the feed books as splits go in
+    `price_distributions` (accepted by the check, not adjusted: prices stay price-only).
+    Every growth band keeps all its slots (1Y 2Y 3Y 5Y 10Y; Operations changes vs 1Y/3Y/5Y);
+    a slot the data does not reach reads "—" with the reason as tooltip. Share-count axes
+    tick inline like money (`4B`, `500M`) without an axis title.
+
+257. **Overview YoY follows the chart rule** (Lue, 2026-12-21; extends 243). Overview
+    revenue and earnings growth (Q, YoY) show the reported figure across a restatement or
+    acquisition, marked "*", with the breaks named as on the Financials YoY line. "—" only
+    when there is no year-earlier value above zero, with that reason. Gates, scores,
+    tripwires and valuation medians keep decision 99.
+
+258. **Same filing coverage for every SEC filer** (Lue, 2026-12-21). Earnings markers and
+    Form 4s read the full EDGAR index, not only the recent block. Headcount is the figure the
+    latest 10-K states, with its as-of date; blank with a reason when the 10-K gives no
+    total or no date (never summed). News lists 6-K, 20-F and 40-F like 8-K; non-SEC filers
+    show a reason. Site builds delete exports no longer in the manifest.

@@ -38,6 +38,9 @@ class QuarterBasis:
     values: dict[str, float | None] = field(default_factory=dict)
     key: tuple | None = None  # comparability key (metrics/basis.py)
     mixed_ttm: bool = False  # a TTM input sums quarters on two bases (decision 215)
+    # metrics whose `<m>_yoy_q` compares across a restatement or acquisition: shown as
+    # reported and marked on Overview, as on the Financials charts (decision 243)
+    yoy_crossed: set[str] = field(default_factory=set)
 
 
 def quarter_bases(
@@ -78,9 +81,10 @@ def quarter_bases(
                 and pts[i - n].value
                 and p.value is not None
                 and pts[i - n].value > 0
-                and basis.comparable(p.key, pts[i - n].key)
             ):
                 out[p.fiscal_period].values[f"{m}_yoy_q"] = p.value / pts[i - n].value - 1
+                if not basis.comparable(p.key, pts[i - n].key):
+                    out[p.fiscal_period].yoy_crossed.add(m)
     return sorted(out.values(), key=lambda b: b.filed)
 
 
@@ -145,6 +149,8 @@ def snapshot(
     out["basis_quarter"] = basis.fiscal_period
     out["basis_filed"] = basis.filed
     out["ttm_mixed"] = basis.mixed_ttm
+    out["revenue_yoy_q_x"] = "revenue" in basis.yoy_crossed
+    out["earnings_yoy_q_x"] = "net_income" in basis.yoy_crossed
     return out
 
 

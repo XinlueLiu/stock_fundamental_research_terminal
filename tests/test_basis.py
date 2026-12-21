@@ -278,3 +278,16 @@ def test_site_yoy_crosses_a_break_flagged_while_gates_do_not(tmp_path):
     assert all("yx" not in r for r in same)
     keys = [("as_first_filed", ()), ("continuing_ops", ())]
     assert growth.yoy([100, 95], "annual", keys) == [None, None]
+
+
+def test_overview_yoy_crosses_a_break_marked(built):
+    # Overview follows the Financials rule (decision 243): the quarterly YoY across a
+    # restatement or acquisition is the reported one, flagged, never blanked by the break.
+    from terminal.metrics import valuation
+
+    conn, _ = built
+    bases_ = {b.fiscal_period: b for b in valuation.quarter_bases(conn, "TST")}
+    q2 = bases_["2023Q2"]  # continuing_ops, acq none, against 2022Q2 as first filed
+    assert q2.values["revenue_yoy_q"] == pytest.approx(95 / 100 - 1)
+    assert q2.yoy_crossed == {"revenue"}
+    assert "revenue_yoy_q" not in bases_["2022Q2"].values  # nothing a year earlier

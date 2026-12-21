@@ -196,3 +196,29 @@ def test_price_calls_are_counted_per_company_in_a_shared_session(tmp_path, monke
     ctx = pipeline.open_context(pipeline.Paths(tmp_path), "NFLX")
     assert pipeline.prices(ctx, refresh=True, provider=t)["network_calls"] == 2  # NFLX, SPY
     assert pipeline.prices(ctx, refresh=True, provider=t)["network_calls"] == 0  # same run
+
+
+def test_prices_reach_back_eleven_years_whatever_the_fundamentals_start(tmp_path, monkeypatch):
+    """Price depth is fixed (decision 256): every company's Price card can show a 10Y CAGR,
+    not only those whose fundamentals start early (CEG 2023, CNSWF 2024)."""
+    make_home(tmp_path)
+    monkeypatch.setenv("TERMINAL_HOME", str(tmp_path))
+    monkeypatch.setenv("TERMINAL_TODAY", "2026-01-02")
+    asked = []
+
+    class Recording:
+        name = "tiingo"
+
+        def daily(self, ticker, start, refresh=False):
+            asked.append((ticker, start))
+            return []
+
+    ctx = pipeline.open_context(pipeline.Paths(tmp_path), "NFLX")
+    pipeline.prices(ctx, provider=Recording())
+    # 2026-01-02 needs a close on or before 2016-01-02 for its 10Y CAGR: Jan 1, 2015 covers it.
+    assert asked == [("NFLX", date(2015, 1, 1)), ("SPY", date(2015, 1, 1))]
+    # Not read from history_start (NFLX's is 2015): the window moves with today.
+    monkeypatch.setenv("TERMINAL_TODAY", "2030-06-01")
+    asked.clear()
+    pipeline.prices(ctx, provider=Recording())
+    assert asked[0] == ("NFLX", date(2019, 1, 1))

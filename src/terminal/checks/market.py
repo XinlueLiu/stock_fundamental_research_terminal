@@ -65,6 +65,9 @@ def price_checks(
                 f"company.yaml split vs price feed: {why}",
             )
         )
+    matched, dist = _distributions(company, events, first)
+    out += dist
+    claimed |= matched
     for e, f in events:
         if e not in claimed:
             out.append(
@@ -133,6 +136,39 @@ def price_checks(
         )
     )
     return out
+
+
+def _distributions(
+    company: Company, events: list[tuple[date, float]], first: date
+) -> tuple[set[date], list[CheckResult]]:
+    """company.yaml `price_distributions`: feed events that are spin-offs, not splits. Each
+    passes when the feed has it (same date and factor) and flags when it matches nothing."""
+    matched: set[date] = set()
+    out: list[CheckResult] = []
+    for x in company.config.price_distributions:
+        if x.ex_date < first:
+            continue
+        hit = [f for e, f in events if e == x.ex_date and abs(f / x.factor - 1) <= SPLIT_RATIO_TOL]
+        if hit:
+            matched.add(x.ex_date)
+        why = (
+            "a distribution, not a split: prices are not adjusted for it (price only, as for "
+            "dividends)"
+            if hit
+            else "matches no feed event on that date"
+        )
+        out.append(
+            CheckResult(
+                "price_splits",
+                "split_factor",
+                x.ex_date.isoformat(),
+                x.factor,
+                hit[0] if hit else None,
+                "pass" if hit else "flag",
+                f"company.yaml distribution vs price feed: {why} ({x.source})",
+            )
+        )
+    return matched, out
 
 
 MW_PRICE_TOL = 0.005 + 1e-9  # MarketWatch shows prices to the cent: half a cent of rounding

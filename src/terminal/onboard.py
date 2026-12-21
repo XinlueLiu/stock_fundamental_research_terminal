@@ -78,8 +78,10 @@ correlation_group: null    # yours
 coverage_start: {d.history_start}Q1   # no golden window: the rules check the whole history
 history_start: {d.history_start}        # fiscal years built (10-year charts need eleven)
 
-# Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
-# check compares these with the split events in the price feed and flags any it misses.
+# Stock splits inside the price history (Jan 1 eleven years back, decision 256), each with the
+# 8-K that announced it ([filed]). The price check compares these with the split events in the
+# price feed and fails any it misses; a spin-off the feed books as a split goes in
+# price_distributions instead.
 splits: []
 
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one

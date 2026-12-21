@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import sqlite3
 from dataclasses import asdict, is_dataclass
@@ -469,6 +470,24 @@ ROBOTS_TXT = "User-agent: *\nDisallow: /\n"
 NOINDEX_HEADERS = "/*\n  X-Robots-Tag: noindex, nofollow\n"
 
 
+_COMPANY_JS = re.compile(r"[A-Z][A-Z0-9.\-]*\.js")
+
+
+def remove_stale_exports(data_dir: Path, tickers: list[str]) -> list[str]:
+    """Delete company files the manifest no longer lists (KKR.js outlived the removal of
+    companies/KKR, decision 191: each build only overwrote the files it wrote). Only
+    `<TICKER>.js` names are touched; manifest.js and anything else stay."""
+    keep = {f"{t}.js" for t in tickers}
+    gone = sorted(
+        p.name
+        for p in data_dir.iterdir()
+        if p.is_file() and _COMPANY_JS.fullmatch(p.name) and p.name not in keep
+    )
+    for name in gone:
+        (data_dir / name).unlink()
+    return gone
+
+
 def export_site(
     paths: Paths, tickers: list[str], out: Path, prices: bool = True, private: bool = True
 ) -> dict:
@@ -516,6 +535,7 @@ def export_site(
         "private": prices and private,
     }
     (data_dir / "manifest.js").write_text(_js("window.TERMINAL_MANIFEST", manifest), "utf-8")
+    remove_stale_exports(data_dir, tickers)
     # A folder can be reused for both kinds of build, so a private build removes the files.
     for name, text in (("robots.txt", ROBOTS_TXT), ("_headers", NOINDEX_HEADERS)):
         if manifest["private"]:

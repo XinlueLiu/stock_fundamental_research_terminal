@@ -20,6 +20,7 @@ from terminal.company import Company
 from terminal.metrics import basis
 from terminal.prices.store import adjusted
 from terminal.sec import form4
+from terminal.sec.filings import parse_headcount
 
 
 def identity(submissions: dict | None) -> dict:
@@ -66,7 +67,27 @@ def headcount(conn: sqlite3.Connection, ticker: str) -> dict | None:
            WHERE ticker=? AND key='headcount' ORDER BY filed DESC LIMIT 1""",
         (ticker,),
     ).fetchone()
-    return dict(r) | {"source": f"[filed] 10-K {r['accession']}"} if r else None
+    if not r:
+        return None
+    # The as-of date and qualifier come from the stored quote itself, by the same parser.
+    hc = parse_headcount(r["text"])
+    return dict(r) | {
+        "as_of": hc.as_of if hc else None,
+        "qualifier": hc.qualifier if hc else None,
+        "source": f"[filed] 10-K {r['accession']}",
+    }
+
+
+def headcount_reason(conn: sqlite3.Connection, company: Company) -> str | None:
+    """Why the headcount is blank, or None when it is there."""
+    t = company.config.ticker
+    if headcount(conn, t):
+        return None
+    if not company.config.sec_filer:
+        return "not an SEC filer"
+    if not conn.execute("SELECT 1 FROM filings WHERE ticker=? AND form='10-K'", (t,)).fetchone():
+        return "files no 10-K (foreign issuer)"
+    return "the latest 10-K states no single as-of headcount"
 
 
 # ---- beta -----------------------------------------------------------------------------------
@@ -253,6 +274,7 @@ def view(conn: sqlite3.Connection, company: Company, cache_dir: Path, rules: dic
         "officers": [o for o in offs if o["role"] and o["role"] != "Director"][:12],
         "directors": [o["insider"] for o in offs if "Director" in (o["role"] or "")],
         "headcount": headcount(conn, t),
+        "headcount_reason": headcount_reason(conn, company),
         "beta": beta(conn, t, bench.get("ticker", "SPY"), bench.get("beta_months", 60)),
         "piotroski": piotroski(conn, t),
     }

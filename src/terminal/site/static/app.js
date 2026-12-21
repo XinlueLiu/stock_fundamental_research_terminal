@@ -261,6 +261,7 @@ function multiples(price, b, tsy) { // mirrors metrics/valuation.py multiples()
   o.sbc_adj_fcf_yield_minus_10y = isNum(o.sbc_adj_fcf_yield) && isNum(tsy) ? o.sbc_adj_fcf_yield - tsy : null;
   return o;
 }
+const yearAgo = (fp) => `${+fp.slice(0, 4) - 1}${fp.slice(4)}`; // 2026Q3 -> 2025Q3, 2026H1 -> 2025H1
 function adjBases(items = adjItems()) { // fiscal period -> adjusted basis values
   const out = {};
   for (const [fp, vals] of Object.entries(D.valuation_bases || {})) {
@@ -268,11 +269,9 @@ function adjBases(items = adjItems()) { // fiscal period -> adjusted basis value
     for (const a of items) for (const [k, e] of Object.entries(a.bases[fp] || {})) if (isNum(v[k])) v[k] -= e;
     out[fp] = v;
   }
-  const K = D.valuation_keys || {};
-  for (const [fp, v] of Object.entries(out)) { // quarterly YoY, as in quarter_bases()
-    const prevFp = `${+fp.slice(0, 4) - 1}${fp.slice(4)}`, prev = out[prevFp];
-    const ok = sameKey(K[fp], K[prevFp]);
-    for (const m of ["revenue", "net_income"]) v[`${m}_yoy_q`] = ok && prev && isNum(prev[m]) && prev[m] > 0 && isNum(v[m]) ? v[m] / prev[m] - 1 : null;
+  for (const [fp, v] of Object.entries(out)) { // quarterly YoY, as in quarter_bases(): across a break too, marked by yoyCell
+    const prev = out[yearAgo(fp)];
+    for (const m of ["revenue", "net_income"]) v[`${m}_yoy_q`] = prev && isNum(prev[m]) && prev[m] > 0 && isNum(v[m]) ? v[m] / prev[m] - 1 : null;
   }
   return out;
 }
@@ -565,7 +564,9 @@ function barWithGrowth(el, rows, metric, color, name) {
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
 const CAGR_YEARS = [1, 2, 3, 5, 10];
-// One band cell per span the data reaches: [{ y, start, end, span }], span naming both ends.
+// One band cell per year in CAGR_YEARS, so every company's band has the same five slots:
+// [{ y, start, end, span }], span naming both ends, or { y, missing } when the data does not
+// reach that far back (the reason is the cell's tooltip).
 const cagrTitle = (v, span) => (isNum(v) ? `${span}: ${fmtPct(v, 2)} a year` : `no CAGR: needs a positive start and end (${span})`);
 // A figure across a restatement or acquisition is shown as reported and marked * (decision
 // 243): the breaks it crosses, named from D.bases by comparing the comparability keys.
@@ -589,11 +590,12 @@ const crossLine = (spans) => {
   const all = [...new Set(spans.flatMap((s) => s.crossed || []))];
   return all.length ? `* Across ${all.join("; ")}: reported, not like-for-like.` : null;
 };
-const cagrCell = ({ y, start, end, span, crossed = [] }) => {
+const cagrCell = ({ y, start, end, span, crossed = [], missing }) => {
   const v = cagr(start, end, y), star = crossed.length ? "*" : "";
   // The tooltip names the two ends and the unrounded rate: two neighbouring years can
   // round to the same one-decimal figure (Revenue 2Y 15.03% vs 3Y 14.95%).
-  return h("div", { class: "citem", title: cagrTitle(v, span) + (star ? ` (across ${crossed.join("; ")})` : "") },
+  const title = missing ? `no ${y}Y CAGR: ${missing}` : cagrTitle(v, span) + (star ? ` (across ${crossed.join("; ")})` : "");
+  return h("div", { class: "citem", title },
     h("span", { class: "clab" }, `${y}Y CAGR${star}`), h("b", { class: cls(v) }, fmtPct(v)));
 };
 function cagrBand(spans) {
@@ -606,8 +608,17 @@ function cagrSpans(rows, last, suffix = null) {
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v]));
   const label = (y) => `${+last.p.slice(0, 4) - y}${suffix ?? last.p.slice(4)}`; // Q3 or H1
   const crossed = (p) => crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k);
-  return CAGR_YEARS.filter((y) => isNum(byP[label(y)]))
-    .map((y) => ({ y, start: byP[label(y)], end: last.v, span: `${label(y)} → ${last.p}`, crossed: crossed(label(y)) }));
+  return CAGR_YEARS.map((y) => {
+    const p = label(y);
+    if (!isNum(byP[p])) return { y, missing: missingStart(rows, p) };
+    return { y, start: byP[p], end: last.v, span: `${p} → ${last.p}`, crossed: crossed(p) };
+  });
+}
+// Why period `p` has no value: before the series starts, or a gap inside it. Period labels of
+// one series share a format (2021Q3, 2021H1, 2021FY), so they sort as strings.
+function missingStart(rows, p) {
+  const first = rows.find((r) => isNum(r.v))?.p;
+  return first && p < first ? `history starts ${first}` : `no value for ${p}`;
 }
 function metricCagrSpans(metric) {
   const rows = series(metric, state.v, "All"), last = rows[rows.length - 1];
@@ -621,10 +632,10 @@ function priceCagrSpans(px) {
   const [d1, c1] = px[px.length - 1], fmt = (d, c) => `${iso(d)} $${fmtN(c)}`;
   return CAGR_YEARS.map((y) => {
     const from = minusMonths(d1, 12 * y), before = px.filter((p) => p[0] <= from);
-    if (!before.length) return null; // history does not reach back N years
+    if (!before.length) return { y, missing: `price history starts ${iso(px[0][0])}` }; // listed later (CEG, 2022)
     const [d0, c0] = before[before.length - 1];
     return { y, start: c0, end: c1, span: `${fmt(d0, c0)} → ${fmt(d1, c1)}` };
-  }).filter(Boolean);
+  });
 }
 function addCagrRow(el, spans) {
   const row = cagrBand(spans), wrap = el.closest(".plotwrap");
@@ -699,19 +710,22 @@ function opChangeFmts(chip) {
   if (chip.measure === "multiple") return [latest, (v) => `${v > 0 ? "+" : ""}${v.toFixed(d)}x`];
   return [latest, (v) => opAxisVal(v, chip.axis, true)];
 }
-// Change from the same period 1, 3 and 5 years back, where that period has a value.
+// Change from the same period 1, 3 and 5 years back; always three slots, as the CAGR band
+// keeps its five: { y, p, missing } where that period has no value.
 function opChangeSpans(rows, last) {
   const byP = Object.fromEntries(rows.map((r) => [r.p, r.v]));
-  return [1, 3, 5].map((y) => ({ y, p: `${+last.p.slice(0, 4) - y}${last.p.slice(4)}` })).filter(({ p }) => isNum(byP[p]))
-    .map(({ y, p }) => ({ y, p, start: byP[p], d: last.v - byP[p], crossed: crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k) }));
+  return [1, 3, 5].map((y) => ({ y, p: `${+last.p.slice(0, 4) - y}${last.p.slice(4)}` }))
+    .map(({ y, p }) => (!isNum(byP[p]) ? { y, p, missing: missingStart(rows, p) }
+      : { y, p, start: byP[p], d: last.v - byP[p], crossed: crossedBreaks(rows.slice(rows.findIndex((r) => r.p === p)).map((r) => r.k), last.k) }));
 }
 function opChangeBand(chip, rows, last) {
   const [fmt, fmtChg] = opChangeFmts(chip);
   const items = [h("div", { class: "citem", title: `${last.p}: ${fmt(last.v)}` },
     h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, fmt(last.v)))];
-  for (const { y, p, start, d, crossed } of opChangeSpans(rows, last))
-    items.push(h("div", { class: "citem", title: `${p} ${fmt(start)} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}${crossed.length ? ` (across ${crossed.join("; ")})` : ""}` },
-      h("span", { class: "clab" }, `vs ${y}Y${crossed.length ? "*" : ""}`), h("b", { class: cls(d) }, fmtChg(d))));
+  for (const { y, p, start, d, crossed, missing } of opChangeSpans(rows, last))
+    items.push(missing ? h("div", { class: "citem", title: `no change vs ${y}Y: ${missing}` }, h("span", { class: "clab" }, `vs ${y}Y`), h("b", {}, "—"))
+      : h("div", { class: "citem", title: `${p} ${fmt(start)} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}${crossed.length ? ` (across ${crossed.join("; ")})` : ""}` },
+        h("span", { class: "clab" }, `vs ${y}Y${crossed.length ? "*" : ""}`), h("b", { class: cls(d) }, fmtChg(d))));
   return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items);
 }
 // The company's newest quarter: the latest period end with a value in any Financials series.
@@ -756,10 +770,9 @@ function opBand(c, chip) {
   const val = opAxisVal(last.v, chip.axis);
   const latest = h("div", { class: "citem", title: `${last.p}: ${val}` },
     h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, val));
-  if (!spans.length) // too short for a span: just the latest level
-    return h("div", { class: "cagr", role: "group", "aria-label": "Latest value" }, latest);
   if (spans.some(({ y, start, end }) => isNum(cagr(start, end, y)))) return cagrBand(spans);
-  // No span has a number (e.g. a negative latest): the latest level first, then the "—" spans.
+  // No span has a number (a negative latest, or too short a history): the latest level
+  // first, then the five "—" spans with their reasons.
   return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and CAGR" }, [latest, ...spans.map(cagrCell)]);
 }
 // Operations hover (decision 242): one card per hovered period instead of Plotly's label per
@@ -1070,21 +1083,40 @@ function renderOverview() {
   const s = snapshotNow();
   if (!s) right.append(h("div", { class: "empty" }, "Valuation metrics need prices."));
   else {
-    // [label, value, glossary key]
+    // [label, value, glossary key, value tooltip]
+    const half = D.cadence === "H", ry = yoyCell(s, "revenue_yoy_q", "revenue"), ey = yoyCell(s, "earnings_yoy_q", "net_income");
     const rows = [
       ["Market cap", fmtMoney(s.market_cap), "market_cap"], ["Enterprise value", fmtMoney(s.enterprise_value), "enterprise_value"],
       ["P/E (TTM)", fmtX(s.pe_ttm), "pe_ttm"], ["P/S (TTM)", fmtX(s.ps_ttm), "ps_ttm"], ["EV/EBITDA (TTM)", fmtX(s.ev_ebitda_ttm), "ev_ebitda_ttm"], ["P/B", fmtX(s.pb), "pb"],
       ["FCF yield", fmtPct(s.fcf_yield, 2, false), "fcf_yield"], ["SBC-adjusted FCF yield", fmtPct(s.sbc_adj_fcf_yield, 2, false), "sbc_adj_fcf_yield"],
       ["SBC as % of FCF", fmtPct(s.sbc_pct_fcf, 1, false), "sbc_pct_fcf"], ["Operating margin (TTM)", fmtPct(s.operating_margin, 1, false), "operating_margin"],
-      ["Net margin (TTM)", fmtPct(s.net_margin, 1, false), "net_margin"], [`Revenue growth (${D.cadence === "H" ? "half" : "Q"}, YoY)`, fmtPct(s.revenue_yoy_q), "revenue_yoy_q"],
-      [`Earnings growth (${D.cadence === "H" ? "half" : "Q"}, YoY)`, fmtPct(s.earnings_yoy_q), "earnings_yoy_q"], ["Cash", fmtMoney(s.cash), "cash"], ["Total debt", fmtMoney(s.total_debt), "total_debt"],
+      ["Net margin (TTM)", fmtPct(s.net_margin, 1, false), "net_margin"], [`Revenue growth (${half ? "half" : "Q"}, YoY)`, ry.text, "revenue_yoy_q", ry.title],
+      [`Earnings growth (${half ? "half" : "Q"}, YoY)`, ey.text, "earnings_yoy_q", ey.title], ["Cash", fmtMoney(s.cash), "cash"], ["Total debt", fmtMoney(s.total_debt), "total_debt"],
       ["Net cash (debt)", fmtMoney(s.net_cash), "net_cash"], ["10-year Treasury", fmtPct(s.treasury_10y, 2, false), "treasury_10y"],
       ["SBC-adj. FCF yield − 10Y", fmtPct(s.sbc_adj_fcf_yield_minus_10y, 2), "sbc_adj_fcf_yield_minus_10y"],
     ];
     right.append(h("div", { class: "card" }, h("h3", {}, `Metrics${adjItems().length ? ` (${adjNote()})` : ""}`),
       h("p", { class: "sub" }, `As of ${s.date}; fundamentals from ${s.basis_quarter} (filed ${s.basis_filed}).${mixedTtmNote(s)}`),
-      h("table", {}, h("tbody", {}, rows.map(([k, v, g]) => h("tr", {}, h("td", {}, term(k, g)), h("td", { class: "n" }, v)))))));
+      h("table", {}, h("tbody", {}, rows.map(([k, v, g, t]) => h("tr", {}, h("td", {}, term(k, g)), h("td", t ? { class: "n", title: t } : { class: "n" }, v))))),
+      ...[crossLine([ry, ey])].filter(Boolean).map((n) => h("p", { class: "sub" }, n))));
   }
+}
+
+// Quarterly YoY on Overview, one rule with the Financials YoY line (decision 243): across a
+// restatement or acquisition it is shown as reported and marked *, naming the break; "—" only
+// when there is nothing to compare with, and the tooltip says why.
+function yoyCell(s, key, metric) {
+  const fp = s.basis_quarter, prev = yearAgo(fp), v = s[key], K = D.valuation_keys || {};
+  if (isNum(v)) {
+    const named = s[`${key}_x`] ? crossedBreaks([K[prev]], K[fp]) : [];
+    const crossed = s[`${key}_x`] && !named.length ? ["a basis break"] : named;
+    return { text: fmtPct(v) + (crossed.length ? "*" : ""), crossed,
+      title: `${fp} vs ${prev}` + (crossed.length ? `, across ${crossed.join("; ")}: reported, not like-for-like` : "") };
+  }
+  const B = adjBases(), a = B[fp]?.[metric], b = B[prev]?.[metric], what = metric === "revenue" ? "revenue" : "net income";
+  const why = !isNum(a) ? `no ${fp} ${what}` : !isNum(b) ? `no ${prev} ${what} to compare with`
+    : `${prev} ${what} is not above zero (${fmtMoney(b)}): growth from it is not meaningful`;
+  return { text: fmtPct(null), crossed: [], title: why };
 }
 
 // A TTM that spans a restatement the company file lets it cross (decision 215): name both
@@ -1097,22 +1129,25 @@ function mixedTtmNote(s) {
 }
 
 // ---- financials ------------------------------------------------------------------------
+// `unit` is what scale() divides into: "$M" and "M shares" are millions, "$" a per-share amount.
 function finPlot(el, traces, unit, lay) {
   const base = { gridcolor: css("line"), ...lay.yaxis };
-  if (unit !== "$M" && unit !== "$") {
-    plot(el, traces, { ...lay, yaxis: { ...base, ...(unit === "%" ? { ticksuffix: "%" } : { title: { text: unit } }) } });
+  if (unit === "%") {
+    plot(el, traces, { ...lay, yaxis: { ...base, ticksuffix: "%" } });
     return;
   }
+  const millions = unit === "$M" || unit === "M shares";
   const amounts = traces.filter((t) => !t.yaxis || t.yaxis === "y");
-  const peak = unit === "$M" ? Math.max(0, ...amounts.flatMap((t) => t.y.filter(isNum).map(Math.abs))) : 0;
-  const [div, suffix] = unit === "$" ? [1, ""] : peak >= 1e6 ? [1e6, "T"] : peak >= 1e3 ? [1e3, "B"] : [1, "M"];
-  // Use one unit per axis, as on Operations. Keep the original $M values for the hovers.
+  const peak = millions ? Math.max(0, ...amounts.flatMap((t) => t.y.filter(isNum).map(Math.abs))) : 0;
+  const [div, suffix] = !millions ? [1, ""] : peak >= 1e6 ? [1e6, "T"] : peak >= 1e3 ? [1e3, "B"] : [1, "M"];
+  // Use one unit per axis, as on Operations. Keep the original values for the hovers.
   const scaled = div === 1 ? traces : traces.map((t) => {
     if (!amounts.includes(t)) return t;
     return { ...t, y: t.y.map((v) => (isNum(v) ? v / div : null)), customdata: t.y,
       hovertemplate: t.hovertemplate.replace("%{y:", "%{customdata:") };
   });
-  plot(el, scaled, { ...lay, yaxis: { ...base, ...opAxis({ prefix: "$", suffix }) } });
+  // Share counts tick like money without the dollar sign (4B, 500M), so no axis title either.
+  plot(el, scaled, { ...lay, yaxis: { ...base, ...opAxis({ prefix: unit === "M shares" ? "" : "$", suffix }) } });
 }
 const ebitdaGapLine = (gap) => `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`;
 function drawFin(el, rng, metric, title, color) {
@@ -1951,7 +1986,8 @@ function renderCompany() {
       kv("CEO", P.ceo.length ? P.ceo.map((c) => `${c.insider} (${c.role})`).join("; ") : null, "Form 4 titles"),
       kv("Industry", P.industry ? `${P.industry} (SIC ${P.sic})` : null, "EDGAR"),
       kv("Exchange", (P.exchanges || []).join(", ") || null),
-      kv("Headcount", hc ? `${fmtN(hc.value, 0)} (${hc.text.match(/^(?:As of|At) ([A-Z][a-z]+ \d{1,2}, \d{4}|fiscal \d{4} year-end)/)?.[1] || hc.filed})` : null, hc ? hc.source : "run terminal filings"),
+      // "more than" is kept (AXON states a floor); "approximately" is the norm and left out.
+      kv("Headcount", hc ? `${hc.qualifier === "more than" ? "more than " : ""}${fmtN(hc.value, 0)} (${hc.as_of || `10-K filed ${hc.filed}`})` : `— (${P.headcount_reason || "run terminal filings"})`, hc ? hc.source : null),
       kv(term("Beta", "beta"), isNum(b.value) ? `${b.value.toFixed(2)} vs ${b.benchmark}, ${b.months} months` : `— (${b.reason})`),
       kv(term("Piotroski", "piotroski"), isNum(pio.score) ? `${pio.score} / 9 (FY${pio.year})` : `— (${pio.reason || "no data"})`),
       kv("Website", man.website ? h("a", { href: man.website, target: "_blank", rel: "noopener" }, man.website) : null, man.website ? "[L]" : "company.yaml profile"),
@@ -1996,9 +2032,10 @@ function renderCompany() {
 
   // news
   grid.append(h("div", { class: "card", style: "grid-column:1/-1" }, h("h3", {}, "News"),
-    h("p", { class: "sub" }, `The company's own 8-Ks (by item) and anything you add to companies/${D.ticker}/news.yaml. Headlines and links only.`),
-    h("div", { class: "scroll" }, table(["Date", "Publisher", "Headline"], C.news.map((n) => [n.date, n.publisher,
-      n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title])))));
+    h("p", { class: "sub" }, `The company's own 8-Ks (by item; a foreign issuer's 6-Ks and 20-F / 40-F by form) and anything you add to companies/${D.ticker}/news.yaml. Headlines and links only.`),
+    C.news.length ? h("div", { class: "scroll" }, table(["Date", "Publisher", "Headline"], C.news.map((n) => [n.date, n.publisher,
+      n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title])))
+      : h("div", { class: "empty" }, `No news: ${C.news_reason || "none filed"}.`)));
 }
 
 // ---- operations: the company's own operating metrics (companies/<T>/kpis.yaml charts) -----

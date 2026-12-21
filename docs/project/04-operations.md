@@ -46,7 +46,7 @@ Other environment variables:
 | `uv run terminal check NFLX` | all checks + golden values; writes `data/reports/` |
 | `uv run terminal show NFLX [--metric m --view quarterly/ttm/annual --clean --convention a/b --provenance]` | tables in the terminal |
 | `uv run terminal export NFLX --csv` | `data/exports/NFLX.csv` with provenance |
-| `uv run terminal prices NFLX [--refresh]` | Tiingo daily prices |
+| `uv run terminal prices NFLX [--refresh]` | Tiingo daily prices from Jan 1 eleven years back (`PRICE_HISTORY_YEARS` in `pipeline.py`, decision 256), whatever year the fundamentals start; a later listing starts at its first trade. Without `--refresh` a cached file is reused as it is, so after the depth changes run `update` (it refreshes every company) or `prices T --refresh` |
 | `uv run terminal treasury` | FRED DGS10 |
 | `uv run terminal framework NFLX` | Phase 3 numbers |
 | `uv run terminal decide NFLX --decision hold --price 63.95 --reason "..."` | append to the decision log; for the passed-ideas log use `--decision pass --buy-zone "<= $64" --wrong-if "..."` |

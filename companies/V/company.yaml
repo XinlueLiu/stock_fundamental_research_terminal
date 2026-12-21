@@ -13,9 +13,14 @@ correlation_group: null    # the report names none; Lue to set (05)
 coverage_start: 2016Q1   # no golden window: the rules check the whole history
 history_start: 2016        # fiscal years built (10-year charts need eleven)
 
-# Stock splits inside the history. The 4-for-1 split of March 2015 is before the history and
-# is not listed; none since.
-splits: []
+# Stock splits inside the price history (from Jan 1 eleven years back, decision 256; the
+# fundamentals start later, so this split restates no built period). None since.
+splits:
+  - ratio: 4
+    # Paid as a dividend of three more class A shares on March 18, 2015; split-adjusted trading
+    # from March 19, so March 18 is the last day on the old basis.
+    effective: 2015-03-18
+    source: "[filed] 8-K 0001193125-15-025534 (filed 2015-01-29, Ex. 99.1: 'four-for-one split of its class A common stock', 'On March 18, 2015, each class A common stockholder of record ... will receive a dividend of three additional shares', 'Trading will begin on a split-adjusted basis on March 19, 2015')"
 
 # Share classes (decision 117). Visa has class A common (traded) and class B-1, B-2, B-3 and
 # C common, which convert into class A at rates that change as U.S. covered litigation is

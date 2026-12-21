@@ -157,8 +157,7 @@ def _yoy_reason(d: dict, metric: str, period: str) -> str:
         return input_reason(d, metric, period)
     if i < 4 or not _num(rows[i - 4]["v"]):
         return f"{metric}: no value a year before {period}"
-    if rows[i].get("k") != rows[i - 4].get("k"):
-        return f"{metric}: {period} and {rows[i - 4]['p']} are on different bases (decision 99)"
+    # a basis break no longer blanks it: shown as reported, marked * (decision 243)
     if rows[i - 4]["v"] <= 0:
         return f"{metric}: the year-earlier value is not positive"
     return f"{metric}: present; blank for another reason"

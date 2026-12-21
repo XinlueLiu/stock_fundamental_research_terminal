@@ -221,13 +221,23 @@ def exclusion_results(ctx: Context) -> list[rules.CheckResult]:
     return out
 
 
+# Daily prices start on Jan 1 this many years back, whatever year the fundamentals start:
+# enough for a 10-year price CAGR on any day of the year (decision 256). A stock listed later
+# starts at its listing (Tiingo returns what it has).
+PRICE_HISTORY_YEARS = 11
+
+
+def price_start(today: date) -> date:
+    return date(today.year - PRICE_HISTORY_YEARS, 1, 1)
+
+
 def prices(ctx: Context, refresh: bool = False, provider=None) -> dict:
     from terminal.prices.store import save_prices
     from terminal.prices.tiingo import Tiingo
 
     provider = provider or Tiingo(ctx.paths.data / "cache" / "prices" / "tiingo")
     calls_before = getattr(provider, "network_calls", 0)  # `update` shares one session
-    start = date(ctx.company.config.history_start_year, 1, 1)
+    start = price_start(_today())
     bars = provider.daily(ctx.ticker, start, refresh=refresh)
     n = save_prices(ctx.conn, ctx.ticker, bars, provider.name)
     bench = (framework(ctx).get("benchmark") or {}).get("ticker")
@@ -339,6 +349,7 @@ def filings(
     headcount sentence from the latest 10-K. Filed documents are cached forever."""
     from datetime import timedelta
 
+    from terminal.sec import archive as ar
     from terminal.sec import filings as fl
     from terminal.sec import form4
 
@@ -347,7 +358,9 @@ def filings(
     client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
     cik = ctx.company.config.cik
     payload = fl.fetch_submissions(client, cik, refresh=refresh_index)
-    rows = fl.filing_rows(payload)
+    # The full index, not only the `recent` block: for heavy Form 4 filers that block ends a
+    # year or two back (GOOGL 2023-11), which cut the earnings markers and news short.
+    rows = ar.all_filing_rows(client, payload)
     fl.store_filings(ctx.conn, ctx.ticker, rows)
     years = (framework(ctx).get("insiders") or {}).get("years", 3)
     since = since or (_today() - timedelta(days=round(365.25 * years)))
@@ -360,7 +373,7 @@ def filings(
         trades = form4.parse(body, f["accession"], f["filed"], issuer_cik=cik)
         n_lines += form4.store(ctx.conn, ctx.ticker, trades)
         n_docs += 1
-    tenk = next((f for f in rows if f["form"] == "10-K"), None)
+    tenk = max((f for f in rows if f["form"] == "10-K"), key=lambda f: f["filed"], default=None)
     hc = None
     if tenk:
         body = fl.fetch_doc(client, cik, tenk["accession"], tenk["primary_doc"])
@@ -488,6 +501,12 @@ def company_view(ctx: Context, today: date | None = None) -> dict:
     ins_cfg = rules_.get("insiders") or {}
     rows = form4.trades(ctx.conn, ctx.ticker)
     as_of = date.fromisoformat(rows[0]["filed"]) if rows else today
+    heads = news.headlines(
+        ctx.conn,
+        ctx.ticker,
+        ctx.company.config.cik,
+        news.load_manual(ctx.paths.company_dir(ctx.ticker)),
+    )
     return {
         "profile": profile.view(ctx.conn, ctx.company, ctx.paths.sec_cache, rules_),
         "estimates": est.view(
@@ -506,12 +525,8 @@ def company_view(ctx: Context, today: date | None = None) -> dict:
             ],
             "codes": form4.CODES,
         },
-        "news": news.headlines(
-            ctx.conn,
-            ctx.ticker,
-            ctx.company.config.cik,
-            news.load_manual(ctx.paths.company_dir(ctx.ticker)),
-        ),
+        "news": heads,
+        "news_reason": None if heads else news.empty_reason(ctx.company.config.sec_filer),
     }
 
 

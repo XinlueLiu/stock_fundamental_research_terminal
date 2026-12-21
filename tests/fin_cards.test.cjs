@@ -128,10 +128,36 @@ test("money ticks use Operations options and keep signed financial values, gaps,
   const millions = draw(run('finCard("sbc", "Stock-based compensation", "violet")')).el;
   assert.equal(millions.layout.yaxis.ticksuffix, "M");
   assert.deepEqual([...millions.plotted[0].y], [0, 250, -500]);
-  const shares = draw(run('D.units.diluted_shares = "shares"; finCard("diluted_shares", "Diluted shares", "teal")')).el;
-  assert.equal(shares.layout.yaxis.tickprefix, undefined);
-  assert.equal(shares.layout.yaxis.title.text, "M shares");
-  assert.deepEqual([...shares.plotted[0].y], [4000]);
+});
+
+test("share-count ticks are scaled inline like money, without a dollar sign or an axis title", () => {
+  // AAPL's diluted shares read "M shares" on a rotated title with ticks 0 2000 4000 before.
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: { diluted_shares: 'shares' } }", { d: {
+    diluted_shares: rows([4.2e9, 4.1e9, null, 4e9]),
+  } });
+  const big = draw(run('finCard("diluted_shares", "Diluted shares", "teal")')).el;
+  assert.equal(big.layout.yaxis.title, undefined);
+  for (const [key, value] of Object.entries(run('opAxis({ prefix: "", suffix: "B" })'))) {
+    assert.equal(big.layout.yaxis[key], value, key);
+  }
+  assert.equal(big.layout.yaxis.tickprefix, "");
+  assert.equal(big.layout.yaxis.ticksuffix, "B");
+  assert.deepEqual([...big.plotted[0].y], [4.2, 4.1, null, 4]);
+  // The hover keeps the exact count in millions.
+  assert.deepEqual([...big.plotted[0].customdata], [4200, 4100, null, 4000]);
+  assert.equal(big.plotted[0].hovertemplate, "%{customdata:,.3f} M shares<extra>Diluted shares</extra>");
+
+  // Under a billion: millions on the ticks, values unchanged.
+  run("DATA = d", { d: { diluted_shares: rows([520e6, 500e6]) } });
+  const small = draw(run('finCard("diluted_shares", "Diluted shares", "teal")')).el;
+  assert.equal(small.layout.yaxis.ticksuffix, "M");
+  assert.equal(small.layout.yaxis.tickprefix, "");
+  assert.equal(small.layout.yaxis.title, undefined);
+  assert.deepEqual([...small.plotted[0].y], [520, 500]);
+  assert.match(small.plotted[0].hovertemplate, /^%\{y:,\.3f\} M shares/);
+  // The YoY axis keeps its percent ticks.
+  run("DATA = d", { d: { diluted_shares: rows([520e6, 500e6]).map((r) => ({ ...r, yoy: -0.04 })) } });
+  assert.equal(draw(run('finCard("diluted_shares", "Diluted shares", "teal")')).el.layout.yaxis2.ticksuffix, "%");
 });
 
 test("every Owner EPS and FCF mode uses the primary metric's unit on its shared axis", () => {
@@ -273,4 +299,36 @@ test("Build mode shows each part, a dash where unfiled, and the blank total", ()
   run(googlSpec).draw(empty, null);
   assert.equal(empty.text, "Not reported");
   run("ebitdaMode = 'ebitda'");
+});
+
+// Every CAGR band has the same five slots (1Y 2Y 3Y 5Y 10Y): a slot the history does not reach
+// reads "—" with the reason as its tooltip, so CEG (listed 2022) lines up with AAPL.
+const bandCells = (band) => band.children.map((c) => [c.children[0].text, c.children[1].text, c.attrs.title]);
+test("the Price card always shows five CAGR slots; ones before the listing say when prices start", () => {
+  const day = (s) => run("parseD(s)", { s });
+  const px = [["2022-02-02", 50], ["2023-12-18", 100], ["2025-12-18", 200], ["2026-12-18", 300]].map(([d, c]) => [day(d), c]);
+  const spans = run("priceCagrSpans(px)", { px });
+  assert.deepEqual([...spans.map((s) => s.y)], [1, 2, 3, 5, 10]);
+  const cells = bandCells(run("cagrBand(spans)", { spans }));
+  assert.deepEqual(cells.map((c) => c[0]), ["1Y CAGR", "2Y CAGR", "3Y CAGR", "5Y CAGR", "10Y CAGR"]);
+  assert.deepEqual(cells.map((c) => c[1]), ["+50.0%", "+73.2%", "+44.2%", "—", "—"]);
+  assert.equal(cells[0][2], "2025-12-18 $200.00 → 2026-12-18 $300.00: +50.00% a year");
+  assert.equal(cells[3][2], "no 5Y CAGR: price history starts 2022-02-02");
+  assert.equal(cells[4][2], "no 10Y CAGR: price history starts 2022-02-02");
+  assert.deepEqual([...run("priceCagrSpans(px)", { px: px.slice(0, 1) })], []); // one close: no band
+});
+
+test("Financials CAGR bands keep five slots and name where the history starts", () => {
+  const q = (p, v) => ({ p, v, k: "as_first_filed" });
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: {} }", { d: {
+    diluted_shares: [q("2021Q3", 5e9), q("2023Q3", 4.6e9), q("2024Q3", null), q("2025Q3", 4.3e9), q("2026Q3", 4.2e9)],
+  } });
+  const cells = bandCells(run("cagrBand(metricCagrSpans('diluted_shares'))"));
+  assert.deepEqual(cells.map((c) => c[0]), ["1Y CAGR", "2Y CAGR", "3Y CAGR", "5Y CAGR", "10Y CAGR"]);
+  assert.deepEqual(cells.map((c) => c[1]), ["-2.3%", "—", "-3.0%", "-3.4%", "—"]);
+  assert.equal(cells[1][2], "no 2Y CAGR: no value for 2024Q3");
+  assert.equal(cells[4][2], "no 10Y CAGR: history starts 2021Q3");
+  run("state.v = 'annual'; DATA = d", { d: { diluted_shares: [q("2024FY", 4.4e9), q("2025FY", 4.3e9), q("2026FY", 4.2e9)] } });
+  assert.equal(bandCells(run("cagrBand(metricCagrSpans('diluted_shares'))"))[2][2], "no 3Y CAGR: history starts 2024FY");
+  run("state.v = 'quarterly'");
 });

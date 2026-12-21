@@ -1,10 +1,11 @@
 // Run with node --test tests/*.test.cjs. Operations focus chips and the focused band:
 // default focus (explicit kpis.yaml focus, stacked Total, most computable amount CAGRs,
 // fallback/percent-only), chip order/Total rules (no duplicate visible Total), opacity per
-// focus, band content for amounts (CAGR, Latest when no span, Latest + "—" spans when no
-// number at all), percentages (latest + points change with change decimals), multiples
-// (latest + x change with axis change decimals) and ratios on amount axes, plus break
-// omission, H1/H2 labels and single-trace no chips.
+// focus, band content for amounts (always the five CAGR slots, "—" with the reason where the
+// history is too short; Latest + the five "—" slots when no span has a number), percentages
+// (latest + points change with change decimals, always vs 1Y/3Y/5Y), multiples (latest + x
+// change with axis change decimals) and ratios on amount axes, plus break marking, H1/H2
+// labels and single-trace no chips.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -78,18 +79,24 @@ test("amount band: CAGR spans use the full history with Financials values and to
   assert.equal(band.className, "cagr");
   assert.equal(band.attrs["aria-label"], "Compound annual growth");
   const cells = band.children.map(cell);
-  assert.deepEqual(cells.map((x) => x.label), ["1Y CAGR", "2Y CAGR"]);
-  assert.deepEqual(cells.map((x) => x.value), ["+10.0%", "+14.9%"]);
+  assert.deepEqual(cells.map((x) => x.label), ["1Y CAGR", "2Y CAGR", "3Y CAGR", "5Y CAGR", "10Y CAGR"]);
+  assert.deepEqual(cells.map((x) => x.value), ["+10.0%", "+14.9%", "—", "—", "—"]);
   assert.equal(cells[0].title, "2025Q3 → 2026Q3: +10.00% a year");
   assert.equal(cells[1].title, "2024Q3 → 2026Q3: +14.89% a year");
+  assert.equal(cells[2].title, "no 3Y CAGR: history starts 2024Q3");
+  assert.equal(cells[4].title, "no 10Y CAGR: history starts 2024Q3");
   assert.equal(cells[0].cls, "up");
 });
 
 test("amount band: a negative or zero start keeps the span with '—' when another span has a number", () => {
   const c = chartOf([trace("A", [pt("2024Q3", 0), pt("2025Q3", 10e9), pt("2026Q3", 12e9)])]);
   const cells = bandOf(c, "A").children.map(cell);
-  assert.deepEqual(cells.map((x) => x.value), ["+20.0%", "—"]);
+  assert.deepEqual(cells.map((x) => x.value), ["+20.0%", "—", "—", "—", "—"]);
   assert.equal(cells[1].title, "no CAGR: needs a positive start and end (2024Q3 → 2026Q3)");
+  assert.equal(cells[2].title, "no 3Y CAGR: history starts 2024Q3");
+  // A gap inside the history is named as such, not as a short history.
+  const gap = chartOf([trace("G", [pt("2023Q3", 8e9), pt("2024Q3", null), pt("2025Q3", 10e9), pt("2026Q3", 12e9)])]);
+  assert.equal(bandOf(gap, "G").children.map(cell)[1].title, "no 2Y CAGR: no value for 2024Q3");
 });
 
 test("amount band: no span has a number -> Latest cell first in the axis format, then '—' cells", () => {
@@ -100,30 +107,33 @@ test("amount band: no span has a number -> Latest cell first in the axis format,
   assert.equal(band.className, "cagr");
   assert.equal(band.attrs["aria-label"], "Latest value and CAGR");
   const cells = band.children.map(cell);
-  assert.deepEqual(cells.map((x) => x.label), ["Latest 2026Q3", "1Y CAGR"]);
-  assert.deepEqual(cells.map((x) => x.value), ["-$9B", "—"]);
+  assert.deepEqual(cells.map((x) => x.label), ["Latest 2026Q3", "1Y CAGR", "2Y CAGR", "3Y CAGR", "5Y CAGR", "10Y CAGR"]);
+  assert.deepEqual(cells.map((x) => x.value), ["-$9B", "—", "—", "—", "—", "—"]);
   assert.equal(cells[0].title, "2026Q3: -$9B");
   assert.equal(cells[0].cls, "");
   assert.equal(cells[1].title, "no CAGR: needs a positive start and end (2025Q3 → 2026Q3)");
   assert.equal(cells[1].cls, "");
 });
 
-test("amount band: too-short history (no span at all) shows one Latest cell only", () => {
+test("amount band: too-short history (no span at all) shows Latest, then the five '—' slots", () => {
   const one = chartOf([trace("Backlog", [pt("2026Q3", 132e9)])]);
   const only = bandOf(one, "Backlog");
   assert.equal(only.className, "cagr");
-  assert.equal(only.attrs["aria-label"], "Latest value");
-  assert.equal(only.children.length, 1);
-  assert.deepEqual(cell(only.children[0]), { label: "Latest 2026Q3", value: "$132.0B", cls: "", title: "2026Q3: $132.0B" });
+  assert.equal(only.attrs["aria-label"], "Latest value and CAGR");
+  const cells = only.children.map(cell);
+  assert.deepEqual(cells[0], { label: "Latest 2026Q3", value: "$132.0B", cls: "", title: "2026Q3: $132.0B" });
+  assert.deepEqual(cells.slice(1).map((x) => [x.label, x.value]), [["1Y CAGR", "—"], ["2Y CAGR", "—"], ["3Y CAGR", "—"], ["5Y CAGR", "—"], ["10Y CAGR", "—"]]);
+  assert.ok(cells.slice(1).every((x) => /^no \d+Y CAGR: history starts 2026Q3$/.test(x.title)));
 });
 
 test("H1 and H2 labels: amount spans and percentage changes use the same half-year label", () => {
   for (const half of ["H1", "H2"]) {
     const c = chartOf([trace("Rev", [pt(`2024${half}`, 100e9), pt(`2025${half}`, 110e9), pt(`2026${half}`, 121e9)])]);
     const band = bandOf(c, "Rev");
-    assert.deepEqual(band.children.map((x) => cell(x).title), [
+    assert.deepEqual(band.children.map((x) => cell(x).title).slice(0, 3), [
       `2025${half} → 2026${half}: +10.00% a year`,
       `2024${half} → 2026${half}: +10.00% a year`,
+      `no 3Y CAGR: history starts 2024${half}`,
     ]);
   }
   const pct = { y: AXIS_PCT0, traces: [trace("Margin", [pt("2025H1", 25), pt("2026H1", 36.2)], { measure: "pct" })] };
@@ -151,7 +161,8 @@ test("percentage band: latest value, then vs 1Y/3Y/5Y points changes with axis d
     pt("2025Q3", 23.7), pt("2026Q3", 36.21),
   ], { measure: "pct" })] };
   const d1 = bandOf(oneDec, "Margin").children.map(cell);
-  assert.deepEqual(d1.map((x) => x.value), ["36.2%", "+12.5 pts"]); // max(1, 1) decimals
+  assert.deepEqual(d1.map((x) => x.value), ["36.2%", "+12.5 pts", "—", "—"]); // max(1, 1) decimals
+  assert.equal(d1[2].title, "no change vs 3Y: history starts 2025Q3"); // three slots always
   const down = { y: AXIS_PCT0, traces: [trace("Margin", [pt("2025Q3", 23.7), pt("2026Q3", 20.0)], { measure: "pct" })] };
   const d = cell(bandOf(down, "Margin").children[1]);
   assert.equal(d.value, "-3.7 pts");
@@ -175,11 +186,12 @@ test("across a break: spans are shown marked * with a card note naming the break
     assert.deepEqual(notesOf(broken, "Margin"), ["* Across Acme acquired, 2024-08-01: reported, not like-for-like."]);
     const amount = { y: AXIS_B, traces: [trace("Rev", [pt("2023Q3", 50e9, "as_first_filed|acq:none"), pt("2025Q3", 100e9, "as_first_filed|acq:full"), pt("2026Q3", 110e9, "as_first_filed|acq:full")])] };
     const ab = bandOf(amount, "Rev");
-    assert.deepEqual(ab.children.map((x) => cell(x).label), ["1Y CAGR", "3Y CAGR*"]);
+    assert.deepEqual(ab.children.map((x) => cell(x).label), ["1Y CAGR", "2Y CAGR", "3Y CAGR*", "5Y CAGR", "10Y CAGR"]);
+    assert.equal(cell(ab.children[1]).title, "no 2Y CAGR: no value for 2024Q3"); // no star on a missing slot
     assert.deepEqual(notesOf(amount, "Rev"), ["* Across Acme acquired, 2024-08-01: reported, not like-for-like."]);
   } finally { run("D = null"); }
   const short = { y: AXIS_PCT0, traces: [trace("Margin", [pt("2024Q3", 20), pt("2025Q3", 23.7), pt("2026Q3", 36.2)], { measure: "pct" })] };
-  assert.deepEqual(bandOf(short, "Margin").children.map((x) => cell(x).label), ["Latest 2026Q3", "vs 1Y"]);
+  assert.deepEqual(bandOf(short, "Margin").children.map((x) => cell(x).label), ["Latest 2026Q3", "vs 1Y", "vs 3Y", "vs 5Y"]);
   assert.deepEqual(notesOf(short, "Margin"), []);
 });
 
@@ -245,13 +257,13 @@ test("ratio on an amount axis: latest and change in the axis unit and format", (
     pt("2025Q3", 6.2), pt("2026Q3", 6.5),
   ], { measure: "ratio" })] };
   const cells = bandOf(c, "Owner EPS").children.map(cell);
-  assert.deepEqual(cells.map((x) => x.value), ["$6.50", "+$0.30"]);
+  assert.deepEqual(cells.map((x) => x.value), ["$6.50", "+$0.30", "—", "—"]);
   assert.equal(cells[0].title, "2026Q3: $6.50");
   assert.equal(cells[1].title, "2025Q3 $6.20 → 2026Q3 $6.50: +$0.30");
   const asym = { y: { prefix: "€", suffix: "M", decimals: 0 }, traces: [trace("System sales per system", [
     pt("2025Q3", 77), pt("2026Q3", 69),
   ], { measure: "ratio" })] };
-  assert.deepEqual(bandOf(asym, "System sales per system").children.map((x) => cell(x).value), ["€69M", "-€8M"]);
+  assert.deepEqual(bandOf(asym, "System sales per system").children.map((x) => cell(x).value), ["€69M", "-€8M", "—", "—"]);
 });
 
 test("chips replace the legend: Total first on a stack of two or more amount bars, then trace order", () => {

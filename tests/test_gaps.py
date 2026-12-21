@@ -30,11 +30,16 @@ def _payload():
                 "basis_quarter": "2026Q1",
                 "net_margin_ttm": 0.2,
                 "cash": 5.0,
+                "revenue_yoy_q": 0.2,  # 2026Q1 on b1 vs 2025Q1 on b0
+                "revenue_yoy_q_x": True,
             }
         },
         "series": {
             "revenue": {"reported.quarterly": q, "reported.ttm": [_row("2026Q1", 44.0)]},
-            "net_income": {"reported.quarterly": q, "reported.ttm": [_row("2026Q1", 8.0)]},
+            "net_income": {
+                "reported.quarterly": [_row("2025Q1", -1.0)] + q[1:],
+                "reported.ttm": [_row("2026Q1", 8.0)],
+            },
             "eps_diluted": {
                 "reported.quarterly": q,
                 "reported.ttm": [_row("2026Q1", -0.5)],
@@ -71,9 +76,11 @@ def test_blank_metrics_name_the_missing_input_and_its_reason():
     ]
     # a multiple of a loss is blank by design, and says so
     assert gaps["pe_ttm"].reasons == ["ttm_eps_diluted is -0.5: a multiple of a loss is left blank"]
-    # an acquisition or restatement basis change blanks growth by design (decision 99)
-    assert gaps["revenue_yoy_q"].reasons == [
-        "revenue: 2026Q1 and 2025Q1 are on different bases (decision 99)"
+    # growth across a basis break is shown, marked (decision 243): not a gap; a year-earlier
+    # loss still blanks it, and says so
+    assert "revenue_yoy_q" not in gaps
+    assert gaps["earnings_yoy_q"].reasons == [
+        "net_income: the year-earlier value is not positive"
     ]
     # a metric with no concept at all points to `terminal onboard`
     assert (

@@ -77,7 +77,16 @@ def test_company_files_load():
     co = load_company(DIR)
     cfg = co.config
     assert (cfg.ticker, cfg.currency, cfg.taxonomy) == ("BN", "USD", "ifrs-full")
-    assert [(s.ratio, s.effective.isoformat()) for s in cfg.splits] == [(1.5, "2025-10-09")]
+    # 2015 and 2020 are inside the 11-year price history (decision 256), before the fundamentals.
+    assert [(s.ratio, s.effective.isoformat()) for s in cfg.splits] == [
+        (1.5, "2015-05-12"),
+        (1.5, "2020-04-01"),
+        (1.5, "2025-10-09"),
+    ]
+    assert [(x.ex_date.isoformat(), x.factor) for x in cfg.price_distributions] == [
+        ("2021-06-28", 1.007),
+        ("2022-12-12", 1.237),
+    ]
     assert len(co.manual_kpis) == len(DE)
     sf = load_scenarios(DIR)
     assert sf is not None and sf.base.owner_eps == 2.67

@@ -1120,6 +1120,28 @@ Left open:
 - **CEG archived 10-Q**: companyfacts lacks Q3 2026 figures though the XBRL is archived;
   reading core metrics from the archived instance when companyfacts lags is a code change
   (question 19).
+- **Earnings markers and next print for 6-K filers** (ASML, BN, GFL, TSM; worklog
+  2026-12-21): not added. The index gives no item numbers for a 6-K, the cover pages are
+  boilerplate, and BN/GFL file names are print-house numbers (`tm2626649d2_6k.htm`), so an
+  earnings 6-K cannot be told apart from metadata. Two ways, for Lue to pick: read each 6-K's
+  Exhibit 99.1 headline ("TSMC Reports Third Quarter EPS…", about one index and one exhibit
+  request per 6-K, some 1,500 for the four over ten years, cached forever), or a dated
+  `releases:` list per company in YAML with the accession of each release.
+- **TSM insider trades** (347 in the 3-year window): genuine TSMC Form 4s (issuer CIK
+  1046179, filed since 2026-03-24, when foreign insiders became subject to Section 16), but
+  307 lines are code P buys of common shares (2330.TW) made by the ESPP administrator
+  (footnote: "purchased by the administrator of the issuer's Employee Stock Purchase Plan …
+  pursuant to terms predetermined by the issuer"), so the summary counts them as open-market
+  buys. Their price is US$ per common share translated from NT$; one ADS is five shares, so
+  on the ADR price chart they sit at a fifth of the price. Not fixed (needs a rule for
+  ESPP footnotes and an ADS ratio).
+- **BN insider lines**: 45 Form 4s in BN's index in the window parse to 0 lines (issuer is
+  not CIK 1001085; likely the successor CIK 0002161815). Not looked into.
+- **Headcount left blank**: ROAD's 10-K states 2,013 salaried and 5,448 hourly employees
+  with no total (not summed: the value must be the 10-K's); BAM's 10-K says "over 5,800 …
+  professionals and employees" with no as-of date. The Company tab says why.
+- **KKR rows** remain in `data/terminal.db` (filings, prices, insider trades) after its
+  removal (decision 191); only the stale `KKR.js` export was deleted. Harmless; left.
 
 ### Data and operations still to revisit after filings
 
@@ -1133,3 +1155,19 @@ Left open:
 - TCEHY: quarterly and TTM buybacks stay blank by design (Tencent prints annual and
   interim totals only); the Annual view still shows FY2023-25.
 - AVGO, ROAD and others: FY2026 10-K checks where listed in section B.
+
+### From the 11-year price history (decision 256, worklog 2026-12-21)
+
+- **Spin-offs in price CAGRs**: prices are not adjusted for spin-offs (price only, as for
+  dividends), so price CAGRs across one leave out the value handed to holders: BN (BAM Re
+  2021, BAM 2022, now listed as `price_distributions`) and CNSWF (Topicus 2021, Lumine 2023;
+  Tiingo books no event for the OTC line, so nothing flags them). Lue to say whether a
+  total-return or spin-adjusted view is wanted; not built.
+- **MSFT `buyback_price` flag, FY2017 Q1** (new: closes now reach back to that quarter):
+  average buyback price vs closes 51.16 to 58.30; not looked into.
+- **MSFT valuation history** starts 2016-10-20 (the FY2017 Q1 10-Q) instead of 2017-01-03:
+  50 points with price, market cap, EV, P/B and the Treasury yield; TTM multiples blank
+  (no FY2016 quarters). Every other company's valuation history starts where it did.
+- **Technicals drawdowns and open gaps** now span the 11 years for every company, so older
+  drawdowns (AAPL 2015-16) enter the top list; the 3Y/5Y ranges of short-history names (CEG,
+  CNSWF, SAFRY, TCEHY, BAM, ASML) now hold their whole window.

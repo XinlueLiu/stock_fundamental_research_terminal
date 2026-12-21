@@ -309,6 +309,35 @@ def test_feed_split_on_wrong_day_fails_with_dates(tmp_path):
     assert "2024-08-05 x2" in rows[0].detail and "2024-08-02" in rows[0].detail
 
 
+def test_listed_distribution_passes_and_a_stale_one_is_flagged(tmp_path):
+    """BN's spin-offs come through Tiingo as split factors (decision 256): listed under
+    price_distributions they pass, and do not adjust the closes; unlisted they fail."""
+    from terminal.company import PriceDistribution
+    from tests.test_normalize import company
+
+    ev = {date(2024, 8, 2): 2.0, date(2024, 8, 20): 1.237}
+    bars = _days(date(2024, 7, 29), 30, ev)
+    assert ("2024-08-20", "fail") in [(r.period, r.status) for r in _split_rows(tmp_path, bars)]
+    conn = connect(tmp_path / "d.db")
+    save_prices(conn, "TST", bars, "t")
+    c = company()
+    c.config.price_distributions = [
+        PriceDistribution(ex_date=date(2024, 8, 20), factor=1.237, source="[filed] 6-K test"),
+        PriceDistribution(ex_date=date(2024, 8, 21), factor=1.1, source="[filed] 6-K stale"),
+    ]
+    rows = [
+        r for r in market.price_checks(conn, c, today=bars[-1].date) if r.check == "price_splits"
+    ]
+    assert [(r.period, r.status) for r in rows] == [
+        ("2024-08-01", "pass"),
+        ("2024-08-20", "pass"),
+        ("2024-08-21", "flag"),
+    ]
+    assert "not a split" in rows[1].detail and "matches no feed event" in rows[2].detail
+    adj = dict(adjusted_closes(bars, [(x.effective, x.ratio) for x in c.config.splits]))
+    assert adj[date(2024, 8, 19)] == adj[date(2024, 8, 20)] == 10  # not adjusted for it
+
+
 def test_adjustment_uses_company_splits_not_feed():
     bars = [
         Bar(date(2025, 11, 14), 1010, 1010),

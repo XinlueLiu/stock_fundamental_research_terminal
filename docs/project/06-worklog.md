@@ -3,6 +3,145 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Share-count ticks; 11-year prices and fixed CAGR slots (`v0.10`, not committed: lead to review; decision 256 proposed)
+
+- Asked (Lue, via the lead): (1) share-count axes with inline scaled ticks like the money
+  axes (14d65e7), no rotated "M shares" title; (2) the same CAGR windows for every company:
+  AAPL's Price card showed five CAGRs, CEG three, CNSWF two, because `pipeline.prices`
+  fetched from `history_start_year`.
+- Share axes: `finPlot()` in `app.js` scales "M shares" like "$M" (one scale per chart from
+  the plotted bars), with `opAxis` and no prefix. AAPL Diluted shares: ticks `0 2000 4000`
+  under a rotated "M shares" title before, `0B 5B 10B 15B` after (dialog `0B … 14B`); a
+  sub-billion count reads `500M`. Hover unchanged (`14,630.318 M shares`); the YoY axis keeps
+  `%`. No other tab plots share counts on a titled axis (Operations share charts already use
+  kpis.yaml suffixes; Technicals volume keeps its `M` suffix).
+- Price depth: `pipeline.PRICE_HISTORY_YEARS = 11`, `price_start(today)` = Jan 1 eleven
+  years back (2015-01-01 now; `TERMINAL_TODAY` honoured), for every company and SPY. Refetched
+  with one shared Tiingo session (the `update` price step, 30 calls). Starts before → after:
+  2015-01-02 for AAPL (was 2016-01-04), AMZN (same), ASML (2023-01-03), AVGO (2017-01-03),
+  AXON (2016-01-04), BN (2023-01-03), BRK-B, CDNS, ISRG, MSFT, SNPS (2017-01-03), CNSWF,
+  SAFRY (2024-01-02), GOOGL, META, NFLX (same), INTC, MA, MLM, QCOM, SPGI, V, WM (2016-01-04),
+  TCEHY (2023-01-03), TSM (2021-01-04); listed later: BAM 2022-12-01 (was 2024-01-02), CEG
+  2022-02-02 (2023-01-03), GFL 2020-03-03 (2022-01-03), ROAD 2018-05-04 (same).
+- Splits the deeper prices reach: `price_splits` failed for V (4-for-1, 2015) and BN (3-for-2
+  in 2015 and 2020, plus Tiingo factors 1.007 on 2021-06-28 and 1.237 on 2022-12-12 for the
+  BAM Re and BAM spin-offs). Added to company.yaml with quoted filings (V 8-K
+  0001193125-15-025534; BN 6-K 0001102624-15-000551 and 0001171843-20-002265). New optional
+  `price_distributions` list (company.py `PriceDistribution`, check in `checks/market.py`):
+  a listed feed event passes as "a distribution, not a split" and does not adjust prices; one
+  that matches no feed event is flagged. BN lists both spin-offs (6-Ks 0001171843-21-004541,
+  0001193125-22-302324). Rebuilt BN and V: quarters identical. All 29 checks: 0 fail.
+- Fixed slots: `cagrSpans()` and `priceCagrSpans()` return all five years; a slot the data
+  does not reach is `{ y, missing }`, drawn "—" with the tooltip "no 5Y CAGR: price history
+  starts 2022-02-02" / "history starts 2025Q1" / "no value for 2024Q3" (`missingStart()`).
+  `*` break markers and the "needs a positive start and end" title are unchanged. The
+  Operations amount band shows Latest + the five slots when none has a number (was Latest
+  alone for a short series); the change band always shows vs 1Y/3Y/5Y. Node sweep of every
+  band in the built site: 29 price bands, 3,338 Financials bands, 431 Operations CAGR bands
+  all 5 slots; 220 change bands all Latest + 3; 29 Latest + 5.
+- Price CAGRs now (close 2026-12-18): CNSWF 1Y -17.4%, 2Y -20.0%, 3Y -6.4%, 5Y +2.7%
+  (2021-12-17 $1,743.34 → $1,992.00), 10Y +16.0% (2016-12-16 $453.00); CEG -24.2%, +10.1%,
+  +31.9%, —, — (listed 2022-02-02). Price-card slots with a number went up for ASML, AVGO,
+  BAM, BN, BRK-B, CDNS, CNSWF, GFL, ISRG, MSFT, SAFRY, SNPS, TCEHY, TSM; BAM and CEG (5Y,
+  10Y), GFL and ROAD (10Y) show "—" for spans before their listing.
+- Other numbers that moved (export diff, same DB before the refetch): beta (60 months where
+  there were fewer) ASML 1.54 → 1.81, BAM 0.78 → 1.13, BN 1.52 → 1.58, CEG 1.73 → 1.13,
+  CNSWF 0.74 → 0.98, GFL 0.63 → 0.66, SAFRY 0.85 → 1.04, TCEHY 0.50 → 0.27. MSFT valuation
+  history gains 50 points (2016-10-20 to 2016-12-30, basis FY2017 Q1; TTM multiples blank).
+  No other valuation history gained a point. Technicals: drawdowns, open gaps and earnings
+  reactions span the 11 years; MA200 etc. now filled at the start of TSM's 5Y window; the
+  3Y/5Y ranges of short-history names are complete; tiles and buy zones unchanged. New check
+  flag: MSFT `buyback_price` FY2017 Q1. Not from the depth: ASML, GOOGL and MSFT had stale
+  closes (Dec 15-16) and moved to Dec 18 (MSFT and GOOGL owner P/E crossed 25x, so their
+  gate reads fail at today's price). Site data 43 → 44 MB.
+- Tests: pytest (price start fixed and not read from history_start; distribution pass / stale
+  flag / no adjustment; BN company files), Node (`fin_cards`: share ticks, Price and Financials
+  five slots with reasons; `ops_cagr` updated to fixed slots). 821 pytest, 95 Node, ruff clean.
+  Browser (OpenCode, local server): AAPL, CEG, CNSWF Overview light and dark; AAPL Diluted
+  shares card, hover and dialog; CEG at 360 px (five slots wrap 3 + 2, no overlap; a single
+  row would push "+31.9%" past 52 px cells); AVGO Operations at 360 px; console clean on
+  every tab of the three companies.
+- Left: see 05 ("From the 11-year price history"). A cached Tiingo file is reused without
+  `--refresh` (the nightly `update` refreshes every company, so it fetches the new depth on
+  its first run).
+
+## 2026-12-21: Cross-company filings consistency (`v0.10`, not committed: lead to review)
+
+- Asked (lead session, from an audit): earnings markers cut short for heavy filers, headcount
+  missing for 10 10-K filers, no news for 6-K filers, 6-K earnings markers, the orphan
+  `KKR.js`, and whether TSM's 347 insider trades are real.
+- Full filing index: `pipeline.filings()` now stores `sec/archive.all_filing_rows()` (the
+  `recent` block plus the numbered older pages, cached forever) instead of only `recent`
+  (about 1,000 filings, mostly Form 4s). The latest 10-K is picked by date. Earnings
+  reactions now start at the price history (2015) for every company: GOOGL 12 → 45
+  (from 2015-10-22), META 10 → 48, NFLX 13 → 50, AMZN 24 → 48, MSFT 24 → 47, CDNS 28 → 48,
+  AAPL 46 → 49 (from 2015-01-27); AVGO, CEG, ROAD, BAM unchanged (their SEC history starts
+  later). Side effect: the Form 4 loop now covers the whole 3-year insider window; META's
+  insider lines 3,018 → 5,640 (228 Form 4s were missing). NFLX 1,844 → 1,835 and AXON
+  807 → 803 are the window's start moving to 2023-12-21 since the last filings run.
+- Headcount: `sec/filings.py` `HEADCOUNT` is now one pattern per 10-K wording, each
+  returning the number, the as-of date as stated and the qualifier (`Headcount`).
+  `metrics/profile.py` exports `as_of`, `qualifier` and `headcount_reason`. The Company tab
+  shows "more than 5,100" for AXON and the reason when blank. New values (latest 10-K):
+  AAPL 167,000 (September 26, 2026; 0000320193-26-000026), AXON more than 5,100
+  full-time (December 31, 2025; 0001628280-26-011360), CEG 15,339 total employees (table,
+  December 31, 2025; 0001868275-26-000032), INTC 85,100 (December 27, 2025;
+  0000050863-26-000011), MA 39,800 persons (December 31, 2025; 0001141391-26-000013),
+  META 78,865 (December 31, 2025; 0001628280-26-003942), MLM 9,600 (January 31, 2026;
+  0001193125-26-059193), QCOM 57,000 full-time, part-time and temporary workers (September
+  27, 2026; 0000804328-26-000128), SPGI 44,500 permanent employees (December 31, 2025;
+  0000064040-26-000013), and BRK-B 387,800 (the end of 2025; 0001193125-26-083899).
+  ROAD and BAM stay blank with a reason (05). Existing values unchanged.
+- News: `judgment/news.py` lists 6-K, 20-F and 40-F (and amendments) like 8-Ks, titled by
+  form. ASML, BN, GFL, TSM 0 → 60. CNSWF, SAFRY, TCEHY show "No news: not an SEC filer …"
+  (`news_reason` in the company export) instead of an empty table.
+- 6-K earnings markers: not added; an earnings 6-K cannot be identified from the index (05).
+- `KKR.js`: written by a build on Dec 12 before KKR was removed (decision 191); builds only
+  overwrote the files they wrote. `site/export.py` `remove_stale_exports()` now deletes any
+  `<TICKER>.js` the manifest does not list; it removed `KKR.js` in this build.
+- TSM insiders: genuine TSMC Form 4s, mostly ESPP purchases priced per common share (05).
+- Tests: `tests/test_filing_consistency.py` (older index pages, ten 10-K wordings from the
+  filed text, ROAD not summed, foreign-form news, empty reason, stale exports);
+  `test_phase5` parser test updated for the named tuple. Commands run: `terminal filings`
+  for all 29 companies, `terminal site`. pytest 820 passed, 1 failed (`test_bn_de` BN
+  splits, another agent's BN work in progress); ruff: 1 E501 in `tests/test_phase2.py`
+  (another agent's); my files pass ruff check and format. Node tests 95/95. Browser:
+  GOOGL Technicals 45 releases from 2015-10-22; AAPL, META Company headcount with as-of;
+  ASML news lists 6-K / 20-F; every tab of ASML, GOOGL, META, AAPL, CNSWF, TSM opened with
+  no page errors.
+
+## 2026-12-21: One YoY rule for Overview and charts (`v0.10`, decision 243; new decision proposed)
+
+- Asked (Lue): the Overview Metrics card left Revenue and Earnings growth (Q, YoY) blank
+  ("—") when the year-ago quarter sat across an acquisition or restatement (BAM, CEG, GFL,
+  MLM, SPGI), while the Financials YoY line showed the reported figure with an open marker.
+  Overview now uses the same rule.
+- Done: `metrics/valuation.py` `quarter_bases()` computes the quarterly YoY across a basis
+  break and records it in `QuarterBasis.yoy_crossed`; `snapshot()` adds
+  `revenue_yoy_q_x` / `earnings_yoy_q_x`. In `app.js`, `adjBases()` drops the same-key
+  gate, and `yoyCell()` marks a crossed value `*`. Its tooltip names the quarter pair and
+  the breaks (from `crossedBreaks`), and the card adds the `crossLine` footnote. "—"
+  remains only when there is no year-earlier value above zero. Its tooltip gives that
+  reason, such as AXON earnings: "2025Q3 net income is not above zero (-$2M)". The gap
+  report (`site/gaps.py`) no longer lists a basis break as a blank reason.
+- Values (Overview = Financials YoY, also recomputed from `data/terminal.db`): CEG 2026Q2
+  revenue +23.0%* (7,504 vs 6,101 $M), earnings −38.9%* (513 vs 839), across Calpine
+  2026-01-07. MLM 2026Q3 revenue +28.3%* (2,369 vs 1,846), earnings −38.2%* (256 vs 414),
+  across Quikrete exchange 2026-02-23 and Lhoist NA 2026-08-21. BAM revenue +71.6%*, earnings
+  +333.4%*; GFL +25.2%*, −118.6%*; SPGI −5.4%*, +5.4%*. AXON and QCOM earnings stay "—".
+  Every rebuilt company's Overview YoY equals its Financials YoY for the basis quarter.
+- Unchanged: gates, scores, tripwires (`judgment/thesis.py`), the framework and
+  valuation medians still leave a cross-break pair out (decision 99); no
+  Framework result changes. The export's `valuation_bases` still strips `_yoy_q`.
+- Checks: site rebuilt; pytest 803 passed, 2 failed (`test_bn_de` BN splits and
+  `test_phase5` headcount parser, both in files another agent is editing). Ruff: 1 E501 in
+  `tests/test_phase2.py` (same). Node: 95 passed. In headless Chrome, CEG, MLM, AXON and
+  SPGI had clean consoles on all nine tabs. Checked the CEG/MLM light and dark screenshots
+  and MLM with an exclusion on (earnings −38.9%*). New tests are in `tests/test_basis.py`,
+  `tests/test_gaps.py` and `tests/overview_yoy.test.cjs`.
+- Left: not committed (lead agent commits). KKR's site file is stale (Dec 12) and
+  absent from the manifest, so it was not checked.
+
 ## 2026-12-21: Financials money ticks (`v0.10`, decision 255)
 
 - Financials charts now share Operations' tick styling for dollar values. Dollar totals use

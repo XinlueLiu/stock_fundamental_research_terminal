@@ -28,6 +28,16 @@ class Split(BaseModel):
         return v
 
 
+class PriceDistribution(BaseModel):
+    """A price-feed adjustment event that is not a split (a spin-off paid in shares, such as
+    BN's Dec 2022 BAM distribution). Prices are not adjusted for it, as for dividends; the
+    price_splits check passes the event instead of failing it."""
+
+    ex_date: date  # the feed's event date
+    factor: float  # the feed's splitFactor on that date
+    source: str
+
+
 class KpiDefinition(BaseModel):
     id: str
     label: str
@@ -180,6 +190,7 @@ class CompanyConfig(BaseModel):
     coverage_start: str  # first fiscal quarter of the verified (golden) window, e.g. 2021Q4
     history_start: int | None = None  # first fiscal year built; default: coverage year
     splits: list[Split] = Field(default_factory=list)
+    price_distributions: list[PriceDistribution] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
     fact_exclusions: list[FactExclusion] = Field(default_factory=list)
     bases: Bases | None = None  # restatements / acquisitions; see docs/DECISIONS.md 99

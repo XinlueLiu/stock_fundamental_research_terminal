@@ -427,7 +427,7 @@ def _download_error(e: Exception) -> typer.Exit:
 
 @app.command()
 def prices(ticker: str, refresh: bool = typer.Option(False, help="Re-download from Tiingo.")):
-    """Load daily closes (Tiingo, disk-cached) from the first history year on."""
+    """Load daily closes (Tiingo, disk-cached) from Jan 1 eleven years back on."""
     _load_prices(ticker, refresh)
 
 
