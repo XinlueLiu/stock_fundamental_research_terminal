@@ -4,14 +4,8 @@
 # The Operations charts for MLM, built with the company (Lue, Dec 12, 2026: "also build these
 # companies"). Written in the cloud, where the archive cannot be fetched, so nothing here has
 # been run yet. Read in the filings (Dec 12):
-# - Segments: the Q3 2026 10-Q's taxonomy (mlm-20260930.xsd) defines mlm:EastGroupMember,
-#   mlm:WestGroupMember and mlm:SpecialtiesMember. The axis and the concepts (revenues, and
-#   earnings from operations as us-gaap:OperatingIncomeLoss) are the usual ones, not checked
-#   against the facts: run `uv run terminal survey MLM --match Group` and correct them. The
-#   segment that was "Magnesia Specialties" until 2024 probably has its own member (alias it
-#   below once the survey names it). The 2025 recast moved cement and concrete: West Group's
-#   revenue for Q4 2024 is $812M as first filed and $592M restated, so West reads across the
-#   continuing-operations break (Q3 2024) as two businesses.
+# - Segments: members corrected against the archived facts on Dec 20 (see member_aliases),
+#   and started at the 2026 regrouping's first recast quarter.
 # - Aggregates shipments and average selling price: stated in the text of each release
 #   (patterns below) and in its tables (manual_kpis.yaml, Q1 2023 to Q3 2026). Gross profit
 #   per ton and adjusted EBITDA: tables only (manual_kpis.yaml).
@@ -38,33 +32,55 @@ ignore_dims:
   - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
   - ["srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
 
-member_aliases: {}
+# Segment members as filed (archived 10-Q / 10-K XBRL, read Dec 20): the groups are
+# mlm:BuildingMaterialsBusinessEastGroupMember and ...WestGroupMember (the names above were
+# guesses and matched nothing). Specialties is mlm:MagnesiaSpecialtiesMember to the Q2 2025
+# 10-Q and mlm:SpecialtiesMember from the Q3 2025 10-Q: a rename, the same figures under both
+# (Q3 2024 revenue $82M in the Q3 2024 and Q3 2025 10-Qs; Q1 2025 $87M and Q2 2025 $90M,
+# earnings from operations $33M and $31M, in the 2025 and 2026 10-Qs).
+# The groups were redrawn with the Quikrete exchange: "As of March 31, 2026 ... East Group
+# (comprised of the East and Southwest divisions) and West Group (comprised of the Central and
+# West divisions). The Company has recast all comparative prior-period information" (Q1 2026
+# 10-Q 0001193125-26-196029, segment note). Texas moved from West to East. Only 2025 was
+# recast, so the same members before 2025Q1 hold the old groups (Q1 2025 East revenue $599M
+# as first filed, $758M recast): all three series start at 2025Q1, the stack staying whole.
+# 2025Q4 would be the FY2025 10-K's year (old groups) less the recast nine months (Q3 2026
+# 10-Q): East $3,194M - $2,578M = $616M, against $775M on the old groups. The derivation
+# leaves such a quarter blank (kpis.derive, Dec 20) until the FY2026 10-K recasts the year.
+member_aliases:
+  "mlm:MagnesiaSpecialtiesMember": "mlm:SpecialtiesMember"
 
 metrics:
   east_revenue:
     concepts: &rev ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"]
     kind: flow
-    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:EastGroupMember"}
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:BuildingMaterialsBusinessEastGroupMember"}
+    first: 2025Q1
   west_revenue:
     concepts: *rev
     kind: flow
-    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:WestGroupMember"}
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:BuildingMaterialsBusinessWestGroupMember"}
+    first: 2025Q1
   specialties_revenue:
     concepts: *rev
     kind: flow
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:SpecialtiesMember"}
+    first: 2025Q1
   east_earnings:
     concepts: &efo ["us-gaap:OperatingIncomeLoss"]
     kind: flow
-    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:EastGroupMember"}
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:BuildingMaterialsBusinessEastGroupMember"}
+    first: 2025Q1
   west_earnings:
     concepts: *efo
     kind: flow
-    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:WestGroupMember"}
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:BuildingMaterialsBusinessWestGroupMember"}
+    first: 2025Q1
   specialties_earnings:
     concepts: *efo
     kind: flow
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "mlm:SpecialtiesMember"}
+    first: 2025Q1
 
 derived: {}
 
@@ -84,7 +100,8 @@ text_metrics:
     docs: exhibit99
     forms: ["8-K"]
     patterns:
-      - '[Oo]rganic mix-adjusted ASP\d? (?P<dir>increased|decreased|declined) (?P<mix_adj_asp>\d+(?:\.\d+)?) percent'
+      # The footnote mark can sit apart: "organic mix-adjusted ASP 7 increased 3.7 percent" (Q2 2026).
+      - '[Oo]rganic mix-adjusted ASP(?: ?\d)? (?P<dir>increased|decreased|declined) (?P<mix_adj_asp>\d+(?:\.\d+)?) percent'
       - '(?P<mix_adj_asp>\d+(?:\.\d+)?) percent on an organic mix-adjusted basis'
 
 # ---- the Operations tab ---------------------------------------------------------------
@@ -121,7 +138,7 @@ charts:
       how: ["As stated in the text of each release; quarters with no such sentence are blank."]
   - id: segment_revenue
     title: Revenue by segment
-    sub: "East Group, West Group and Specialties revenue as filed (stacked)."
+    sub: "East Group, West Group and Specialties revenue as filed (stacked), on the groups as redrawn in 2026."
     y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
     stack: true
     traces:
@@ -129,8 +146,8 @@ charts:
       - {series: kpi:west_revenue, name: West Group, kind: bar, color: teal}
       - {series: kpi:specialties_revenue, name: Specialties, kind: bar, color: orange}
     explain:
-      text: "East is mostly aggregates in the Southeast and Mid-Atlantic; West is Texas, Colorado and California, where cement and Texas ready mixed concrete were until the Quikrete exchange; Specialties was magnesia products until Lhoist North America's lime joined in August 2026 (Q3 2026: $362M, from $131M)."
-      how: ["Segment revenues from the 10-Q / 10-K segment note."]
+      text: "With the Quikrete exchange MLM redrew its groups (Q1 2026): East is the East and Southwest divisions (the Southeast, Mid-Atlantic and Texas), West the Central and West divisions (the Midwest, Colorado, California and British Columbia). Only 2025 was recast, so the chart starts there. Specialties was magnesia products until Lhoist North America's lime joined in August 2026 (Q3 2026: $362M, from $131M)."
+      how: ["Segment revenues from the 10-Q / 10-K segment note, from 2025Q1 (the first quarter on the 2026 groups).", "2025Q4 East and West are blank: the FY2025 10-K's year is on the old groups and the nine months were recast, so their difference would mix the two. The FY2026 10-K will recast the year."]
   - id: segment_earnings
     title: Earnings from operations by segment
     sub: "East Group, West Group and Specialties earnings from operations as filed."
@@ -140,8 +157,8 @@ charts:
       - {series: kpi:west_earnings, name: West Group, kind: bar, color: teal}
       - {series: kpi:specialties_earnings, name: Specialties, kind: bar, color: orange}
     explain:
-      text: "Segment profit before corporate costs. West's 2024 includes the $1.3B gain on the South Texas cement sale (Q1 2024); the 2026 quarters carry the charges for selling acquired inventory at its marked-up value. Q3 2026: East $312M, West $180M, Specialties $68M."
-      how: ["Segment earnings from operations from the 10-Q / 10-K segment note."]
+      text: "Segment profit before corporate costs, on the 2026 groups. West loses money in the winter quarter (Q1 2026 -$43M); the 2026 quarters carry the charges for selling acquired inventory at its marked-up value. Q3 2026: East $312M, West $180M, Specialties $68M."
+      how: ["Segment earnings from operations from the 10-Q / 10-K segment note, from 2025Q1 (the first quarter on the 2026 groups).", "2025Q4 East and West are blank, as on the revenue chart, until the FY2026 10-K recasts the year."]
   - id: adj_ebitda
     title: Adjusted EBITDA
     sub: "Adjusted EBITDA as MLM states it: as first released (cement in) and from continuing operations."
@@ -175,6 +192,8 @@ charts:
     title: Reported vs owner EPS
     sub: "Diluted EPS as reported and owner EPS without the items in adjustments.yaml."
     y: {prefix: "$", decimals: 2}
+    # GAAP EPS swings with the Quikrete exchange gain ($25.06 in Q1 2026): the band reads owner EPS.
+    focus: Owner EPS
     traces:
       - {series: core:eps_diluted, name: Diluted EPS (GAAP), kind: bar, color: grey}
       - {ratio: [core:owner_net_income, core:diluted_shares], name: Owner EPS, kind: line, color: accent}

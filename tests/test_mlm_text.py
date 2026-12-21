@@ -65,6 +65,12 @@ def test_mix_adjusted_price():
         "Organic ASP increased 1.0 percent, while organic mix-adjusted ASP6 increased 2.7 percent."
     )
     assert _val("mix_adjusted_price", q3_26) == {"mix_adj_asp": 2.7}
+    # Q2 2026 release (8-K 0001193125-26-324863), the footnote mark set apart as html_text gives it
+    q2_26 = (
+        "Organic ASP increased 2.1 percent and organic mix-adjusted ASP 7 increased 3.7 percent, "
+        "reflecting continued strong organic shipment momentum ..."
+    )
+    assert _val("mix_adjusted_price", q2_26) == {"mix_adj_asp": 3.7}
     down = "... organic mix-adjusted ASP decreased 0.5 percent ..."
     assert _val("mix_adjusted_price", down) == {"mix_adj_asp": -0.5}
     older = "... or 7.6 percent on an organic mix-adjusted basis."

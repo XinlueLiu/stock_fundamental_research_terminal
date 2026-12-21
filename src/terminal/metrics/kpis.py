@@ -8,7 +8,8 @@ filing it came from and how the quarter was obtained:
 
 - quarter:  the filing reports the three months directly (income statement items).
 - ytd_diff: the filing reports year-to-date only (cash-flow items, and the fourth quarter,
-            which the 10-K reports as a full year): quarter = YTD - YTD one quarter earlier.
+            which the 10-K reports as a full year): quarter = YTD - YTD one quarter earlier;
+            blank when the earlier YTD was recast after the later one (decision 244).
 - instant:  a balance at the quarter end.
 
 When a later filing reports the same period with a different number, the latest is used
@@ -255,6 +256,11 @@ def derive(
             if pair is None:
                 continue
             ytd, before = pair
+            if before.filed > ytd.filed and _recast(before):
+                # a later filing recast the earlier months (new segments, discontinued
+                # operations) but not yet the year: the difference would mix two definitions
+                # (MLM 2025Q4 East: FY on the old groups minus nine months on the new)
+                continue
             first = None
             if ytd.first_value is not None or before.first_value is not None:
                 first = (ytd.first_value if ytd.first_value is not None else ytd.value) - (
@@ -284,6 +290,16 @@ def derive(
                 }
             )
     return rows
+
+
+def _recast(o: Obs) -> bool:
+    """Changed since first reported by more than one unit of its decimals: a restatement,
+    not a re-report rounded differently (ISRG nine months 2021 services, $678.3M then
+    $678.2M, tagged to $0.1M)."""
+    if o.first_value is None:
+        return False
+    unit = 10 ** (-o.precision) if o.precision > -99 else 0.5
+    return abs(o.value - o.first_value) > unit * 1.001
 
 
 def _row(m, fp, s, e, v, spec, o: Obs, basis, first, prec=None):

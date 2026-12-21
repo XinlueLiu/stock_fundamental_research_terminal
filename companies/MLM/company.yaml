@@ -75,7 +75,8 @@ bases:
   # read here; add it after `terminal run MLM` (05).
   restatements:
     - id: continuing_ops
-      label: "Continuing operations (Texas cement and ready mixed concrete exchanged with Quikrete)"
+      # Read in the CAGR footnote ("restated to <label> from 2024Q3"); kept short.
+      label: "Continuing operations (Texas cement and concrete to Quikrete)"
       first_filing: 2025-11-04
       annual_from: 2024
       quarterly_from: 2024Q3

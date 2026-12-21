@@ -247,6 +247,25 @@ def test_ytd_difference_and_q4_from_full_year():
     assert "2026Q3" not in got
 
 
+def test_q4_left_blank_when_nine_months_recast_after_the_year():
+    # MLM 2025Q4: the Q3 2026 10-Q recast the 2025 nine months to new segments, the 10-K's
+    # full year is still on the old ones. One unit of the decimals is a rounding re-report.
+    add = "nflx:AdditionsToStreamingContentAssets"
+    y25, end9, end12 = date(2025, 1, 1), date(2025, 9, 30), date(2025, 12, 31)
+
+    def q4(recast_9m: float):
+        docs = [
+            ("a-9m25", "2025-10-21", [_f(add, 12e6, y25, end9, dec="-6")]),
+            ("a-fy25", "2026-01-23", [_f(add, 17e6, y25, end12, dec="-6")]),
+            ("a-9m26", "2026-10-20", [_f(add, recast_9m, y25, end9, dec="-6")]),
+        ]
+        rows = kpis.derive(kpis.collect(docs, NFLX_KPIS), Q, NFLX_KPIS)
+        return {r["fiscal_period"]: r["value"] for r in rows if r["metric"] == "content_additions"}
+
+    assert "2025Q4" not in q4(14e6)
+    assert q4(13e6)["2025Q4"] == 4e6
+
+
 def test_first_drops_quarters_before_the_definition():
     # `first`: the 2025 full year minus nine months would mix two definitions (AXON's
     # software segment before its recast), so nothing before 2026Q1 is derived.

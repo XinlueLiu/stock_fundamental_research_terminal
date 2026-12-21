@@ -2236,3 +2236,14 @@ Each entry: the decision, why, and what would change it.
     that mixes bases stays blank. Why: blanking left BAM, MLM, CEG, GFL and SPGI Operations
     tabs with only a latest value (28 charts); the reported growth is a fact as long as it
     says it is not organic.
+
+244. **A fourth quarter is not derived across a recast** (lead, 2026-12-20, company review).
+    When an operating KPI's quarter comes from a year-to-date difference (the year less nine
+    months) and a later filing recast the earlier months by more than one unit of its decimals
+    while the year still stands as first filed, the quarter is left blank. Why: the difference
+    mixes two definitions (MLM 2025Q4 East Group: the FY2025 10-K's $3,194M on the old groups
+    less the recast nine months' $2,578M = $616M, against $775M on the old groups). It fills
+    once the next 10-K recasts the year. Blanks today: MLM 2025Q4 East and West (revenue and
+    earnings), SPGI 2025Q4 Ratings and Indices operating profit, MSFT 2017Q4 old segment
+    operating income, GOOGL 2019Q4 Google Network revenue. A rounding re-report (ISRG 2021
+    services, $678.3M then $678.2M tagged to $0.1M) does not count.

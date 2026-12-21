@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, MLM; no fourth quarter across a recast (`v0.9`)
+
+- Operating KPIs, all companies (decision 244): a fourth quarter derived as the year less
+  nine months is left blank when the nine months were recast after the year was filed.
+  Blanks: MLM 2025Q4 East/West, SPGI 2025Q4 Ratings and Indices operating profit, MSFT
+  2017Q4 old segments, GOOGL 2019Q4 Google Network. Test in `tests/test_phase6.py`.
+- MLM, segments: the members were guesses and matched nothing. Now
+  mlm:BuildingMaterialsBusinessEast/WestGroupMember, with mlm:MagnesiaSpecialtiesMember
+  aliased to mlm:SpecialtiesMember (renamed Q3 2025, same figures). All six series start at
+  2025Q1, the first quarter recast to the 2026 groups (Texas moved from West to East). Q3
+  2026: East $1,020M, West $987M, Specialties $362M revenue.
+- MLM, text: organic mix-adjusted ASP with the footnote mark set apart (2026Q2 3.7%).
+- MLM, Operations focus: owner EPS (GAAP $25.06 in Q1 2026 from the Quikrete gain). The
+  restatement label is shorter ("Texas cement and concrete to Quikrete").
+
 ## 2026-12-20: Company review, MSFT (`v0.9`)
 
 - MSFT, seat growth: seats are counted at the period end, so a 10-K's growth is the fourth
