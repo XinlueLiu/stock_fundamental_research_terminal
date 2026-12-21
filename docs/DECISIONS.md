@@ -2361,3 +2361,8 @@ Each entry: the decision, why, and what would change it.
     multiple in Scenarios and the Technicals buy zone. CNSWF calls them normalized
     FCFA2S/share and price-to-FCFA2S. Other companies keep their existing labels.
     These fields do not change inputs, assumptions, or calculations.
+
+255. **Put currency units on Financials chart ticks** (Lue, 2026-12-21). Match Operations:
+    use dollar ticks with one scale per chart for totals (for example `$20B`), and
+    dollar ticks for per-share amounts (for example `$2`). Remove the separate monetary
+    axis titles. Leave percentages, shares and the EBITDA Build table in their own units.

@@ -549,7 +549,7 @@ function barWithGrowth(el, rows, metric, color, name) {
   }
   if (held.length) traces.push({ type: "scatter", mode: "markers", x: held.map((r) => r.p), y: held.map(() => 0), name: "held",
     marker: { symbol: "x", size: 12, color: css("red") }, text: held.map((r) => r.held), hovertemplate: "held: %{text}<extra></extra>" });
-  plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { title: { text: unit }, gridcolor: css("line"), zerolinecolor: css("line") },
+  finPlot(el, traces, unit, { showlegend: true, hovermode: "closest", yaxis: { zerolinecolor: css("line") },
     // Whole percents, or one decimal when the YoY values span under 5 points (else the ticks
     // of e.g. 23.7-24.4% all read "24%").
     ...(hasYoy && { yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickformat: yoySpan(yoy) < 5 ? ".1f" : ".0f", zeroline: true, zerolinecolor: css("line"),
@@ -1097,6 +1097,23 @@ function mixedTtmNote(s) {
 }
 
 // ---- financials ------------------------------------------------------------------------
+function finPlot(el, traces, unit, lay) {
+  const base = { gridcolor: css("line"), ...lay.yaxis };
+  if (unit !== "$M" && unit !== "$") {
+    plot(el, traces, { ...lay, yaxis: { ...base, ...(unit === "%" ? { ticksuffix: "%" } : { title: { text: unit } }) } });
+    return;
+  }
+  const amounts = traces.filter((t) => !t.yaxis || t.yaxis === "y");
+  const peak = unit === "$M" ? Math.max(0, ...amounts.flatMap((t) => t.y.filter(isNum).map(Math.abs))) : 0;
+  const [div, suffix] = unit === "$" ? [1, ""] : peak >= 1e6 ? [1e6, "T"] : peak >= 1e3 ? [1e3, "B"] : [1, "M"];
+  // Use one unit per axis, as on Operations. Keep the original $M values for the hovers.
+  const scaled = div === 1 ? traces : traces.map((t) => {
+    if (!amounts.includes(t)) return t;
+    return { ...t, y: t.y.map((v) => (isNum(v) ? v / div : null)), customdata: t.y,
+      hovertemplate: t.hovertemplate.replace("%{y:", "%{customdata:") };
+  });
+  plot(el, scaled, { ...lay, yaxis: { ...base, ...opAxis({ prefix: "$", suffix }) } });
+}
 const ebitdaGapLine = (gap) => `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`;
 function drawFin(el, rng, metric, title, color) {
   const rows = series(metric, state.v, rng);
@@ -1184,10 +1201,10 @@ function toggleCard(key) {
       if (metrics.length === 1) { barWithGrowth(el, rows0, metrics[0], "green", mode[1]); return; }
       const [k, unit] = scale(metrics[0]), names = { fcf: "FCF", sbc: "SBC", owner_eps: "Owner EPS", sbc_after_tax_per_share: "SBC after tax / share" };
       const mk = basisMarkers(rows0);
-      plot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
-        marker: { color: css(i ? "violet" : "green") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }),
+      finPlot(el, metrics.map((m, i) => { const rs = series(m, state.v, rng); return { type: "bar", name: names[m] || m, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / k : null)),
+        marker: { color: css(i ? "violet" : "green") }, hovertemplate: `${names[m] || m} %{y:,.3f} ${unit}<extra></extra>` }; }), unit,
       { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
-        ...(mk.shapes.length && { margin: { t: 32 } }), yaxis: { title: { text: unit }, gridcolor: css("line") } });
+        ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans(metrics[0])); // the primary metric; the second bar is the SBC comparison
     },
   });
@@ -1201,16 +1218,15 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
       const traces = Object.entries(metrics).map(([m, name], i) => {
         const rows = series(m, state.v, rng), k = pctOf ? 1 : 1e6;
         const y = rows.map((r) => (!isNum(r.v) ? null : pctOf ? (isNum(base[r.p]) && base[r.p] ? (100 * r.v) / base[r.p] : null) : r.v / k));
-        if (kind !== "line") return [{ type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` }];
+        if (kind !== "line") return [{ type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f} ${pctOf ? "%" : "$M"}<extra></extra>` }];
         const runs = basisRuns(rows);
         return runs.map(([a, b], j) => ({ type: "scatter", mode: "lines+markers", x: rows.slice(a, b).map((r) => r.p), y: y.slice(a, b),
           name, legendgroup: name, showlegend: j === 0, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }));
       }).flat();
       if (!traces.some((t) => t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       const mk = basisMarkers(series(Object.keys(metrics)[0], state.v, rng));
-      plot(el, traces, { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
-        ...(mk.shapes.length && { margin: { t: 32 } }),
-        yaxis: { ticksuffix: pctOf ? "%" : "", gridcolor: css("line"), title: { text: pctOf ? "" : "$M" } } });
+      finPlot(el, traces, pctOf ? "%" : "$M", { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+        ...(mk.shapes.length && { margin: { t: 32 } }) });
     },
   });
 }
@@ -1221,12 +1237,12 @@ function costsCard() {
   const parts = [["cost_of_revenue", "Cost of revenue"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"]];
   const palette = ["accent", "teal", "green", "violet"];
   return chartCard({
-    id: "fin:costs", title: "Costs and expenses ($M)", term: "total_costs",
+    id: "fin:costs", title: "Costs and expenses", term: "total_costs",
     draw: (el, rng) => {
       const traces = parts.map(([m, name], i) => {
         const rs = series(m, state.v, rng);
         return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
-          marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
+          marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f} $M<extra></extra>` };
       });
       const tot = series("total_costs", state.v, rng), hasTot = tot.some((r) => isNum(r.v));
       if (!hasTot && traces.every((t) => !t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
@@ -1234,12 +1250,12 @@ function costsCard() {
       for (let i = traces.length - 1; i >= 0; i--) if (!traces[i].y.some(isNum)) traces.splice(i, 1);
       if (hasTot) traces.push({ type: "scatter", mode: "markers", name: "Total", x: tot.map((r) => r.p), y: tot.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
         text: tot.map((r) => (isNum(r.yoy) ? `YoY ${fmtPct(r.yoy)}` : "YoY —")),
-        marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} · %{text}<extra></extra>" });
+        marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} $M · %{text}<extra></extra>" });
       const mk = basisMarkers(tot);
       // Five long names do not fit one row, and Plotly then lays them out one per row (a
       // scrolling column in a compact card); fixed half-width entries wrap two to a row.
-      plot(el, traces, { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
-        ...(mk.shapes.length && { margin: { t: 32 } }), yaxis: { title: { text: "$M" }, gridcolor: css("line") } });
+      finPlot(el, traces, "$M", { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+        ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines
       // the company tags (BAM: G&A, while compensation is its largest cost).
@@ -1252,7 +1268,7 @@ function renderFinancials() {
   root.replaceChildren(...(panel ? [panel] : []),
     h("div", { class: "grid" }, FIN.map(([m, t, c]) => (m.startsWith("@") ? toggleCard(m) : finCard(m, t, c))),
     costsCard(),
-    multiCard("Cash vs debt ($M)", { cash: "Cash", total_debt: "Total debt" }, "bar", null, "cash_debt"),
+    multiCard("Cash vs debt", { cash: "Cash", total_debt: "Total debt" }, "bar", null, "cash_debt"),
     multiCard("Margins (%)", { gross_profit: "Gross", operating_income: "Operating", net_income: "Net", fcf: "FCF" }, "line", "revenue", "margins")));
 }
 

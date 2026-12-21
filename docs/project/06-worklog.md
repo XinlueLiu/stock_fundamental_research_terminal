@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Financials money ticks (`v0.10`, decision 255)
+
+- Financials charts now share Operations' tick styling for dollar values. Dollar totals use
+  millions, billions or trillions according to the displayed series; per-share charts use
+  dollars. This covers the standard charts, Owner EPS and FCF modes, costs, cash vs debt,
+  and expanded charts. Shares, percentages and GOOGL's EBITDA Build table keep their units.
+- Chrome check: AVGO quarterly revenue tick `20k` with `$M` became `$20B`; the 2026Q4
+  revenue hover still reads `35,442.000 $M`. AVGO Operations' ticks were unchanged.
+  Checked the AVGO modes, range, reset and expansion, INTC's millions and negative ticks,
+  and the GOOGL Build table. All nine AVGO tabs were clear of browser warnings and errors;
+  reviewed light, dark, and narrow screenshots.
+- Rebuilt the site for all 29 companies; 802 pytest and 88 Node tests passed. Ruff lint
+  passed; the separate format check flagged four pre-existing Python files.
+
 ## 2026-12-21: CNSWF scenario basis labels (`v0.10`, decision 254)
 
 - Scenarios and the Technicals buy zone now label CNSWF's measure normalized free cash

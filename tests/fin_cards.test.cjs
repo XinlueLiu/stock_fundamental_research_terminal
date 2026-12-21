@@ -106,6 +106,75 @@ test("a bar chart with no YoY values leaves out the YoY trace and its right axis
   assert.ok(el.layout.yaxis2);
 });
 
+test("money ticks use Operations options and keep signed financial values, gaps, hover and YoY", () => {
+  const revenue = rows([-20e9, 0, null, 19311e6]);
+  revenue[3].yoy = 0.25;
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: {} }", { d: {
+    revenue, sbc: rows([0, 250e6, -500e6]), diluted_shares: rows([4e9]),
+  } });
+  const { el } = draw(run('finCard("revenue", "Revenue", "accent")'));
+  const [bar, yoy] = el.plotted;
+  assert.equal(el.layout.yaxis.title, undefined);
+  for (const [key, value] of Object.entries(run('opAxis({ prefix: "$", suffix: "B" })'))) {
+    assert.equal(el.layout.yaxis[key], value);
+  }
+  assert.deepEqual([...bar.x], revenue.map((r) => r.p));
+  assert.deepEqual([...bar.y], [-20, 0, null, 19.311]);
+  assert.deepEqual([...bar.customdata], [-20000, 0, null, 19311]);
+  assert.equal(bar.hovertemplate, "%{customdata:,.3f} $M<extra>Revenue</extra>");
+  assert.deepEqual([...yoy.customdata], [null, null, null, 25]);
+  assert.equal(el.layout.yaxis2.ticksuffix, "%");
+
+  const millions = draw(run('finCard("sbc", "Stock-based compensation", "violet")')).el;
+  assert.equal(millions.layout.yaxis.ticksuffix, "M");
+  assert.deepEqual([...millions.plotted[0].y], [0, 250, -500]);
+  const shares = draw(run('D.units.diluted_shares = "shares"; finCard("diluted_shares", "Diluted shares", "teal")')).el;
+  assert.equal(shares.layout.yaxis.tickprefix, undefined);
+  assert.equal(shares.layout.yaxis.title.text, "M shares");
+  assert.deepEqual([...shares.plotted[0].y], [4000]);
+});
+
+test("every Owner EPS and FCF mode uses the primary metric's unit on its shared axis", () => {
+  const data = {
+    owner_eps: rows([2]), owner_eps_full: rows([2.1]), sbc_after_tax_per_share: rows([0.1]),
+    fcf: rows([20e9]), fcf_per_share: rows([4]), sbc: rows([500e6]),
+    fcf_ex_sbc: rows([19.5e9]), fcf_ex_sbc_per_share: rows([3.9]),
+  };
+  const perShare = ["owner_eps", "owner_eps_full", "sbc_after_tax_per_share", "fcf_per_share", "fcf_ex_sbc_per_share"];
+  const units = Object.fromEntries(perShare.map((m) => [m, "USD/shares"]));
+  const exported = Object.fromEntries(Object.entries(data).map(([m, rows]) => [m, { "reported.quarterly": rows }]));
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: exported, units }", { d: data, exported, units });
+  for (const [key, mode, suffix, values] of [
+    ["@owner", "owner", "", [2]], ["@owner", "owner_sbc", "", [2, 0.1]], ["@owner", "full", "", [2.1]],
+    ["@fcf", "fcf", "B", [20]], ["@fcf", "fcf_ps", "", [4]], ["@fcf", "fcf_sbc", "B", [20, 0.5]],
+    ["@fcf", "adj", "B", [19.5]], ["@fcf", "adj_ps", "", [3.9]],
+  ]) {
+    const { el } = draw(run("toggleMode[key] = mode; toggleCard(key)", { key, mode }));
+    assert.equal(el.layout.yaxis.tickprefix, "$", mode);
+    assert.equal(el.layout.yaxis.ticksuffix, suffix, mode);
+    assert.equal(el.layout.yaxis.title, undefined, mode);
+    assert.deepEqual([...el.plotted.map((t) => t.y[0])], values, mode);
+  }
+});
+
+test("cost stack and cash vs debt keep all traces on the same monetary scale", () => {
+  run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: {} }", { d: {
+    cost_of_revenue: rows([2.4e9]), g_and_a: rows([500e6]), total_costs: rows([3e9]),
+    cash: rows([500e6]), total_debt: rows([5e9]),
+  } });
+  const costs = draw(run("costsCard()")).el;
+  assert.equal(costs.layout.barmode, "stack");
+  assert.equal(costs.layout.yaxis.ticksuffix, "B");
+  assert.deepEqual([...costs.plotted.map((t) => t.y[0])], [2.4, 0.5, 3]);
+  assert.deepEqual([...costs.plotted.map((t) => t.customdata[0])], [2400, 500, 3000]);
+  assert.match(costs.plotted.at(-1).hovertemplate, /%\{customdata:,.0f\} \$M · %\{text\}/);
+
+  const cashDebt = draw(run('multiCard("Cash vs debt", { cash: "Cash", total_debt: "Total debt" }, "bar", null, "cash_debt")')).el;
+  assert.equal(cashDebt.layout.barmode, "group");
+  assert.equal(cashDebt.layout.yaxis.ticksuffix, "B");
+  assert.deepEqual([...cashDebt.plotted.map((t) => t.y[0])], [0.5, 5]);
+});
+
 test("a margin line breaks at a restatement without dropping the first new-basis value", () => {
   const base = (k, vals) => vals.map((v, i) => ({ p: `P${i}`, v, k: i < 2 ? k : "continuing_ops" }));
   run("DATA = d; state.v = 'quarterly'; D = { bases: {}, series: {}, units: {} }", { d: {
@@ -118,6 +187,8 @@ test("a margin line breaks at a restatement without dropping the first new-basis
   assert.deepEqual(net.map((t) => [...t.y]), [[10, 20], [30, 40]]);
   assert.deepEqual(net.map((t) => t.showlegend), [true, false]);
   assert.deepEqual(net.map((t) => t.legendgroup), ["Net", "Net"]);
+  assert.equal(el.layout.yaxis.ticksuffix, "%");
+  assert.equal(el.layout.yaxis.tickprefix, undefined);
 });
 
 test("break labels point toward the middle, so the axis is not widened past the data", () => {
