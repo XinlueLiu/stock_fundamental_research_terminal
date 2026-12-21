@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, SNPS (`v0.9`)
+
+- Recovered FY2023 Q2–Q4 continuing-operations segment figures from legacy XBRL
+  tags. EDA, product mix and revenue by type start at FY2023 Q2, the first
+  consistently supported quarter on that basis. Removed the legacy IP trace.
+- FY2023 Q2 revenue by type totals $1,262.744M, matching the filing. EDA and
+  Design IP estimates use filed percentages against that same revenue. Financials
+  and the underlying total-revenue series are unchanged.
+- Chart definitions identify Ansys and the divestitures and distinguish reported
+  time-based growth from organic growth. Three SNPS regressions added.
+
 ## 2026-12-20: Company review, SPGI (`v0.9`)
 
 - Clarified the 2017 revenue comparatives and the intentional FY2025 Q4 segment
