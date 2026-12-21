@@ -2355,3 +2355,9 @@ Each entry: the decision, why, and what would change it.
     scroll locally on narrow screens; tripwire readings display the source unit. Show
     the Piotroski reason instead of an empty table. Scenarios follow decision 248;
     the calculator starts from `base` by ID, or the first calculable case if absent.
+
+254. **Name the per-share basis of CNSWF's scenarios** (2026-12-21; decision 248).
+    Optional `presentation_basis` labels name the per-share measure and its matching
+    multiple in Scenarios and the Technicals buy zone. CNSWF calls them normalized
+    FCFA2S/share and price-to-FCFA2S. Other companies keep their existing labels.
+    These fields do not change inputs, assumptions, or calculations.

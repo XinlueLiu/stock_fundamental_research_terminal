@@ -1644,6 +1644,9 @@ function splitCases(cases) {
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
   if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
+  const basis = V.presentation_basis;
+  const growth = basis ? `${basis.per_share} growth` : "EPS growth";
+  const exit = basis ? `Exit ${basis.multiple}` : "Exit P/E";
   const n = V.horizon, TD = V.today, tr = V.rules.target_return;
   const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
   const pay = isNum(V.dividend_payout) ? V.dividend_payout : 0;
@@ -1692,12 +1695,12 @@ function renderScenarios() {
   const tile = (label, r, g, m, extra, cls = "tile") => h("div", { class: cls },
     h("div", { class: "tlab" }, label),
     h("div", { class: `tval ${tone(r)}` }, isNum(r) ? `${fmtPct(r)} / yr` : "—"),
-    h("div", { class: "tsub" }, `EPS growth ${isNum(g) ? fmtPct(g, 1, false) : "—"} / yr`),
-    h("div", { class: "tsub" }, `Exit P/E ${m}x`), extra);
+    h("div", { class: "tsub" }, `${growth} ${isNum(g) ? fmtPct(g, 1, false) : "—"} / yr`),
+    h("div", { class: "tsub" }, `${exit} ${m}x`), extra);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
-    h("p", { class: "sub" }, pay ? `Returns include dividends: ${fmtPct(pay, 1, false)} of each year's owner EPS (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
+    h("p", { class: "sub" }, pay ? `Returns include dividends: ${fmtPct(pay, 1, false)} of each year's ${basis?.per_share ?? "owner EPS"} (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
     h("div", { class: "tiles" }, ...top.map((c) => tile(c.label, c.r, c.g, c.m)),
       tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
     others.length ? h("details", { class: "details others" }, h("summary", {}, `Other cases (${others.length})`),
@@ -1712,20 +1715,23 @@ function renderScenarios() {
   root.append(h("div", { class: "card", style: "margin-top:16px" }, h("h3", {}, "Your scenario"),
     h("div", { class: "fields" },
       field("Buy price ($)", "price", mine.price, "0.01"), field("Years", "years", mine.years, "1"),
-      field(`Owner EPS now ($, FY${V.base_year})`, "eps0", mine.eps0, "0.01", false, "owner_eps"), field("EPS growth (% / yr)", "growth", mine.growth, "0.5", true, "eps_growth"),
-      field("Exit P/E (x)", "pe", mine.pe, "0.5", false, "exit_pe"), field("Target return (% / yr)", "target", mine.target, "0.5", true, "target_return"),
+      field(`${basis?.per_share ?? "Owner EPS"} now ($, FY${V.base_year})`, "eps0", mine.eps0, "0.01", false, basis ? "scenario_basis" : "owner_eps"),
+      field(`${growth} (% / yr)`, "growth", mine.growth, "0.5", true, basis ? "scenario_growth" : "eps_growth"),
+      field(`${exit} (x)`, "pe", mine.pe, "0.5", false, basis ? "scenario_multiple" : "exit_pe"), field("Target return (% / yr)", "target", mine.target, "0.5", true, "target_return"),
       Object.keys(myCase).length ? h("button", { class: "search", style: "width:auto;cursor:pointer;align-self:end", onclick: () => { Object.keys(myCase).forEach((k) => delete myCase[k]); refresh(); } }, "Reset") : null),
     h("div", { class: "tiles", style: "margin-top:12px" },
-      out(`EPS in ${mine.years} years`, isNum(myEps) ? `$${fmtN(myEps)}` : "—"),
+      out(`${basis?.per_share ?? "EPS"} in ${mine.years} years`, isNum(myEps) ? `$${fmtN(myEps)}` : "—"),
       out("Price then", isNum(myP5) ? `$${fmtN(myP5)}` : "—"),
       out(`Max price for ${fmtPct(mine.target, 0, false)}`, isNum(maxPrice) ? `$${fmtN(maxPrice)}` : "—", isNum(maxPrice) && maxPrice >= mine.price ? "up" : "down"))));
 
-  root.append(scenarioDetails(V, price, annual, pvAt, NC));
+  root.append(scenarioDetails(V, price, annual, pvAt, NC, growth, exit));
 }
 // 4. Everything else, open by default (Lue, Dec 8): the framework's breakdowns and screens,
 // at today's price.
-function scenarioDetails(V, price, annual, pvAt, NC) {
+function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return, tsy = V.treasury, mults = V.rules.exit_multiples;
+  const basis = V.presentation_basis, multiple = basis?.multiple ?? "P/E";
+  const exitInline = `exit ${multiple}`;
   const grid = h("div", { class: "grid", style: "margin-top:12px" });
   const box = h("details", { class: "details", style: "margin-top:16px", open: true },
     h("summary", {}, "Details: return breakdown, valuation gate, price lines, exit-multiple grids, stress cases"), grid);
@@ -1740,7 +1746,7 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
   if (TD) {
     // Full row: its six numeric columns do not wrap, and in a third of the page they ran into the next card.
     grid.append(wideTableCard("Return breakdown",
-      table(["Case", "EPS growth / yr", "P/E today → exit", "P/E effect / yr", "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
+      table(["Case", `${growth} / yr`, `${multiple} today → exit`, `${multiple} effect / yr`, "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, r.label), fmtPct(r.eps_growth),
         isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
     const G = TD.gate;
     grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
@@ -1750,12 +1756,12 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
   if (base && isNum(base.fy_end_owner_eps)) {
     const e5 = base.fy_end_owner_eps, pv = (x, r) => pvAt(x, r, base.dividends || [], n);
     grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
-      table(["Exit P/E", `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
+      table([exit, `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
         V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5 + NC, tr))}`,
           isNum(tsy) ? `$${fmtN(pv(m * e5 + NC, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5 + NC, tsy))}` : "—"]), [1, 2, 3])));
   }
   grid.append(chartCard({
-    id: "sc:irr", title: `Return / yr by exit P/E, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",
+    id: "sc:irr", title: `Return / yr by ${exitInline}, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",
     draw: (el) => {
       const z = V.scenarios.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends); return isNum(r) ? r * 100 : null; }));
       plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: V.scenarios.map((s) => `${s.label} ($${fmtN(s.fy_end_owner_eps)})`), z,
@@ -1768,7 +1774,7 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
   }));
   const SG = V.sensitivity;
   if (SG) grid.append(chartCard({
-    id: "sc:sens", title: `Grid: EPS growth × exit P/E (return / yr from $${fmtN(SG.entry_price)})`, ranges: [], style: "grid-column:1/-1",
+    id: "sc:sens", title: `Grid: ${growth} × ${exitInline} (return / yr from $${fmtN(SG.entry_price)})`, ranges: [], style: "grid-column:1/-1",
     draw: (el) => {
       const z = SG.irr.map((r) => r.map((v) => (isNum(v) ? v * 100 : null)));
       plot(el, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
@@ -1779,11 +1785,11 @@ function scenarioDetails(V, price, annual, pvAt, NC) {
   }));
   const sm = V.stress.length ? Object.keys(V.stress[0].irr) : [];
   if (sm.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Stress cases"),
-    table(["Case", `FY${V.end_year} EPS`, ...sm.map((m) => `${m}x`)], V.stress.map((s) =>
+    table(["Case", `FY${V.end_year} ${basis?.per_share ?? "EPS"}`, ...sm.map((m) => `${m}x`)], V.stress.map((s) =>
       [s.label, fmtN(s.fy_end_owner_eps), ...sm.map((m) => fmtPct(annual(price, Number(m), s.fy_end_owner_eps)))]), [1, 2, 3])));
   const withPath = V.scenarios.filter((s) => s.path);
   if (withPath.length) grid.append(chartCard({
-    id: "sc:path", title: "Projected owner EPS (driver scenarios)", ranges: [], style: "grid-column:1/-1",
+    id: "sc:path", title: `Projected ${basis?.per_share ?? "owner EPS"} (driver scenarios)`, ranges: [], style: "grid-column:1/-1",
     draw: (el) => plot(el, withPath.map((s, i) => ({ type: "scatter", mode: "lines+markers", name: s.label,
       x: s.path.map((p) => `FY${V.base_year + p.year}`), y: s.path.map((p) => p.owner_eps),
       line: { color: css(["red", "accent", "green"][i % 3]) } })),
@@ -1842,6 +1848,7 @@ function renderTechnicals() {
   const root = $("#tab-technicals"), T = D.technicals; root.replaceChildren();
   if (!T) { root.append(h("div", { class: "empty" }, D.prices.length ? "Re-export with this version to see the technical map." : "The technical map is built from daily prices, which a publishable export (--no-prices) leaves out.")); return; }
   const rng = state.tr, R = T.ranges[rng], Z = T.zone;
+  const basis = D.scenarios?.presentation_basis;
   const segEl = h("div", { class: "seg small" }); seg(segEl, Object.fromEntries(TECH_RANGES.map((r) => [r, r])), "tr", "Range");
   root.append(h("div", { class: "row", style: "margin:0 0 8px" }, segEl));
   // The tab's Range seg and the expanded dialog share state.tr, so changing either changes both.
@@ -1858,11 +1865,12 @@ function renderTechnicals() {
   const zoneVal = !isNum(top) ? "—" : Z.expired ? "Expired" : lastClose <= top ? "Inside" : `${fmtPct(top / lastClose - 1)} away`;
   const zoneHover = [...Z.entries.map((e) => `${e.label}: ${fmt$(e.price)}`), ...Z.tranches.map((t) => `Tranche ${t.id} price gate: ${fmt$(t.price)}`),
     Z.expired ? `Expired: an earnings release was filed ${Z.expired}, after the scenarios' as-of ${Z.as_of}.` : Z.as_of ? `From scenarios.yaml as of ${Z.as_of}; expires at the next earnings release.` : "No zone: needs a base case in scenarios.yaml."].join("\n");
+  const zoneTerm = basis ? term("Buy zone", "buy_zone_basis", `Base case: ${basis.per_share} × exit ${basis.multiple}.`) : term("Buy zone", "buy_zone");
   root.append(h("div", { class: "tiles" },
     stat(term("Trend", "trend"), trendVal, T.cross_50_200 ? `50/200-day ${T.cross_50_200.kind} cross ${T.cross_50_200.date}` : "", same === "up" ? "up" : same === "down" ? "down" : "", trendHover),
     stat(term("Momentum", "momentum"), `RSI ${fmtN(T.rsi, 1)}`, `MACD ${T.macd.hist >= 0 ? "above" : "below"} signal`, "",
       `RSI(${T.config.rsi}): below 30 oversold, above 70 overbought.\nMACD ${fmtN(T.macd.line, 2)} vs signal ${fmtN(T.macd.signal, 2)}: above = momentum turning up.`),
-    stat(term("Buy zone", "buy_zone"), zoneVal, isNum(top) ? `top ${fmt$(top)}${zr ? ` · reached ${zr.hits} of ${zr.sessions} days` : ""}` : "", Z.expired ? "down" : isNum(top) && lastClose <= top ? "up" : "", zoneHover),
+    stat(zoneTerm, zoneVal, isNum(top) ? `top ${fmt$(top)}${zr ? ` · reached ${zr.hits} of ${zr.sessions} days` : ""}` : "", Z.expired ? "down" : isNum(top) && lastClose <= top ? "up" : "", zoneHover),
     stat(term("Daily move (ATR)", "atr"), fmt$(T.atr), `${fmtPct(T.atr_pct, 1, false)} of price`, "",
       `Average true range over ${T.config.atr} sessions: a normal day's swing. Under 1 ATR is noise; 2-3 ATR or more means news.`)));
 
@@ -1871,7 +1879,7 @@ function renderTechnicals() {
   grid.append(chartCard({
     id: "tech:price", ranges: TECH_RANGES, range: techRange, style: "grid-column:1/-1", height: "560px",
     title: (r) => { const { R } = techWindow(T, r); return `Price, ${r}: ${fmtPct(R.change)} · range ${fmt$(R.low)} to ${fmt$(R.high)}`; },
-    sub: "Green band: buy zone · green / red lines: support / resistance (thicker = more touches) · right: volume by price",
+    sub: `Green band: buy zone${basis ? ` (${basis.multiple})` : ""} · green / red lines: support / resistance (thicker = more touches) · right: volume by price`,
     draw: drawTechPrice,
   }));
 

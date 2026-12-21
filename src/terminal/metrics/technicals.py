@@ -416,6 +416,9 @@ def buy_zone(valuation: dict | None, tranches: list, releases: list[date], today
         base = next((s for s in valuation["scenarios"] if s["id"] == "base"), None)
         r, n = valuation["rules"]["target_return"], valuation["horizon"]
         if base and base.get("fy_end_owner_eps"):
+            presentation = valuation.get("presentation_basis")
+            measure = presentation["per_share"] if presentation else "owner EPS"
+            multiple_suffix = f" {presentation['multiple']}" if presentation else ""
             for m in valuation["rules"]["line_multiples"]:
                 out["entries"].append(
                     {
@@ -423,8 +426,9 @@ def buy_zone(valuation: dict | None, tranches: list, releases: list[date], today
                         "price": price_for_return(
                             m * base["fy_end_owner_eps"], r, n, base.get("dividends")
                         ),
-                        "label": f"{r:.0%} entry at {m:g}x (base FY{valuation['end_year']} "
-                        f"owner EPS {base['fy_end_owner_eps']:.2f})",
+                        "label": f"{r:.0%} entry at {m:g}x{multiple_suffix} "
+                        f"(base FY{valuation['end_year']} {measure} "
+                        f"{base['fy_end_owner_eps']:.2f})",
                     }
                 )
         as_of = valuation.get("as_of")

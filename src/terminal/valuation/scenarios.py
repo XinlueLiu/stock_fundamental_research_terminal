@@ -21,9 +21,10 @@ from __future__ import annotations
 import sqlite3
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from terminal.company import Company
 from terminal.metrics import framework as fw
@@ -106,6 +107,15 @@ class Stress(BaseModel):
     scenario: str | None = None  # or a scenario's FY+N owner EPS
 
 
+class ScenarioPresentationBasis(BaseModel):
+    """Display names for a per-share valuation input and the price multiple on it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    per_share: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    multiple: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class ScenarioFile(BaseModel):
     as_of: date | None = None
     entry_price: float | None = None  # None -> latest close
@@ -118,6 +128,7 @@ class ScenarioFile(BaseModel):
     stress: list[Stress] = Field(default_factory=list)
     stress_multiples: list[float] = Field(default_factory=lambda: [18.0, 20.0])
     source: str | None = None
+    presentation_basis: ScenarioPresentationBasis | None = None
 
 
 def load_scenarios(company_dir: Path) -> ScenarioFile | None:
@@ -260,13 +271,16 @@ def expected_return(price, eps0, eps_n, multiple, n, dividend_yield=0.0) -> dict
     }
 
 
-def gate(price, eps0, growth_pct, cfg: dict) -> dict:
+def gate(
+    price, eps0, growth_pct, cfg: dict, *, presentation: ScenarioPresentationBasis | None = None
+) -> dict:
     """Gate screen (framework 4.2.5), veto only. Owner P/E = price / FY0 owner EPS; PEG =
     owner P/E / min(growth %, cap). 25-30x passes only with growth >= high_growth_min."""
     if not cfg:
         return {"status": "n/a", "detail": "no valuation_gate in config/framework.yaml"}
     if not (price and eps0) or eps0 <= 0:
-        return {"status": "n/a", "detail": "needs a price and a positive FY0 owner EPS"}
+        measure = presentation.per_share if presentation else "owner EPS"
+        return {"status": "n/a", "detail": f"needs a price and a positive FY0 {measure}"}
     pe = price / eps0
     rows = []
     std, hard, hg = cfg["owner_pe_max"], cfg["owner_pe_abs_max"], cfg["high_growth_min"]
@@ -277,14 +291,16 @@ def gate(price, eps0, growth_pct, cfg: dict) -> dict:
         why = f"{pe:.1f}x is between {std:g}x and {hard:g}x: passes only with growth >= {hg:g}%"
     else:
         pe_ok, why = False, f"{pe:.1f}x > {hard:g}x absolute cap"
-    rows.append({"id": "owner_pe", "label": "Owner P/E", "value": pe, "ok": pe_ok, "detail": why})
+    multiple = presentation.multiple if presentation else "Owner P/E"
+    ratio = "Multiple / growth" if presentation else "PEG"
+    rows.append({"id": "owner_pe", "label": multiple, "value": pe, "ok": pe_ok, "detail": why})
     peg = None
     if growth_pct is not None and growth_pct > 0:
         peg = pe / min(growth_pct, cfg["peg_growth_cap"])
         rows.append(
             {
                 "id": "peg",
-                "label": "PEG",
+                "label": ratio,
                 "value": peg,
                 "ok": peg <= cfg["peg_max"],
                 "detail": f"{pe:.1f}x / min({growth_pct:.1f}, {cfg['peg_growth_cap']:g}) = "
@@ -295,10 +311,15 @@ def gate(price, eps0, growth_pct, cfg: dict) -> dict:
         rows.append(
             {
                 "id": "peg",
-                "label": "PEG",
+                "label": ratio,
                 "value": None,
                 "ok": False,
-                "detail": "owner-EPS growth not positive: PEG undefined, the gate vetoes",
+                "detail": (
+                    f"{presentation.per_share} growth not positive: the ratio is undefined, "
+                    "the gate vetoes"
+                    if presentation
+                    else "owner-EPS growth not positive: PEG undefined, the gate vetoes"
+                ),
             }
         )
     return {
@@ -360,7 +381,13 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw) -> dict | None:
         "status": status,
         "status_detail": "base case vs the lines (framework 4.4.2); a holder's test, it "
         "starts a written review, never a trade",
-        "gate": gate(core_price, eps0, growth_pct, rules_fw.get("valuation_gate") or {}),
+        "gate": gate(
+            core_price,
+            eps0,
+            growth_pct,
+            rules_fw.get("valuation_gate") or {},
+            presentation=sf.presentation_basis,
+        ),
     }
 
 
@@ -573,6 +600,11 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         eps0, entry, n, sf.rules.target_return, rules_fw.get("sensitivity") or {}, payout, nc
     )
     return {
+        **(
+            {"presentation_basis": sf.presentation_basis.model_dump()}
+            if sf.presentation_basis
+            else {}
+        ),
         "today": today,
         "sensitivity": sens,
         "as_of": sf.as_of,

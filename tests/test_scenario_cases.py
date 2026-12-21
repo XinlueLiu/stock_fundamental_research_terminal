@@ -5,12 +5,26 @@ the engine's own math. TSM's headquarters chart bridges its never-typed fourth q
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
 import yaml
+from pydantic import ValidationError
 
-from terminal.valuation.scenarios import dividends, eps_path, irr, load_scenarios
+from terminal.company import load_company
+from terminal.metrics.technicals import buy_zone
+from terminal.prices.provider import Bar
+from terminal.prices.store import save_prices, save_treasury
+from terminal.store import connect
+from terminal.valuation.scenarios import (
+    ScenarioPresentationBasis,
+    dividends,
+    eps_path,
+    irr,
+    load_scenarios,
+    run,
+)
 
 COMPANIES = Path(__file__).resolve().parent.parent / "companies"
 
@@ -57,6 +71,65 @@ def test_cnswf_returns_match_the_report():
         divs = dividends(sf.base.dividend_payout, eps_path(100.1, s.fy_end_owner_eps, 5))
         got = irr(2049.95, s.exit_multiple * s.fy_end_owner_eps, 5, divs)
         assert got == pytest.approx(r, abs=0.0015), k
+
+
+@pytest.mark.parametrize(
+    "basis",
+    [
+        {"per_share": "FCFA2S"},
+        {"per_share": "  ", "multiple": "price-to-FCFA2S"},
+        {"per_share": 42, "multiple": "price-to-FCFA2S"},
+        {"per_share": "FCFA2S", "multiple": "P/FCFA2S", "unexpected": "label"},
+    ],
+)
+def test_presentation_basis_requires_two_nonblank_text_labels(basis):
+    with pytest.raises(ValidationError):
+        ScenarioPresentationBasis.model_validate(basis)
+
+
+def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
+    assert [
+        p.parent.name
+        for p in COMPANIES.glob("*/scenarios.yaml")
+        if load_scenarios(p.parent).presentation_basis is not None
+    ] == ["CNSWF"]
+
+    sf = load_scenarios(COMPANIES / "CNSWF")
+    company = load_company(COMPANIES / "CNSWF")
+    rules = yaml.safe_load((COMPANIES.parent / "config/framework.yaml").read_text(encoding="utf-8"))
+    with connect(tmp_path / "terminal.db") as conn:
+        save_prices(conn, "CNSWF", [Bar(sf.as_of, 2049.95, 2049.95)], "test")
+        save_treasury(conn, "DGS10", [(sf.as_of, 4.84)], "test")
+        labelled = run(conn, company, sf, rules)
+        default = run(conn, company, sf.model_copy(update={"presentation_basis": None}), rules)
+
+    assert labelled["presentation_basis"] == {
+        "per_share": "normalized FCFA2S/share",
+        "multiple": "price-to-FCFA2S",
+    }
+    labelled_zone = buy_zone(labelled, [], [], date(2026, 12, 21))
+    default_zone = buy_zone(default, [], [], date(2026, 12, 21))
+    assert "presentation_basis" not in default
+    assert [r["label"] for r in labelled["today"]["gate"]["rows"]] == [
+        "price-to-FCFA2S",
+        "Multiple / growth",
+    ]
+    assert [r["label"] for r in default["today"]["gate"]["rows"]] == ["Owner P/E", "PEG"]
+    for payload in (labelled, default):
+        payload.pop("presentation_basis", None)
+        for row in payload["today"]["gate"]["rows"]:
+            del row["label"]
+    assert labelled == default  # includes returns, price lines, sensitivity, stress, and gate
+
+    for entry, plain in zip(labelled_zone["entries"], default_zone["entries"], strict=True):
+        multiple = entry["multiple"]
+        assert entry.pop("label") == (
+            f"15% entry at {multiple:g}x price-to-FCFA2S "
+            "(base FY2031 normalized FCFA2S/share 202.00)"
+        )
+        assert plain.pop("label") == f"15% entry at {multiple:g}x (base FY2031 owner EPS 202.00)"
+    assert labelled_zone == default_zone
+    assert labelled_zone["top"] > 0
 
 
 def test_snps_rebased_to_fy2026():

@@ -109,6 +109,11 @@ window.GLOSSARY = {
     how: "EPS in N years = owner EPS now × (1 + growth)^N." },
   exit_pe: { term: "Exit P/E", text: "The P/E you assume the stock trades at when you sell.",
     how: "Price then = EPS in N years × exit P/E. Return / yr = (price then ÷ buy price)^(1/N) − 1." },
+  scenario_basis: { term: "Starting value per share", text: "The starting per-share measure used to project this valuation scenario." },
+  scenario_growth: { term: "Per-share growth", text: "How fast you assume the per-share measure grows each year while you hold.",
+    how: "Value per share in N years = starting value per share × (1 + growth)^N." },
+  scenario_multiple: { term: "Exit multiple", text: "The price multiple on the projected per-share measure when you sell.",
+    how: "Multiply the projected per-share measure by this multiple to value the core business at exit." },
   target_return: { term: "Target return", text: "The yearly return you want. The max price is the most you can pay and still get it.",
     how: "Max price = price then ÷ (1 + target)^N." },
 
@@ -127,6 +132,8 @@ window.GLOSSARY = {
     how: "Wilder's average true range over the days in the title. True range = the day's high − low, widened to a gap from the prior close." },
   buy_zone: { term: "Buy zone", text: "Prices at which the base scenario still gives the target return a year.",
     how: "Top = base-case owner EPS in year 5 × exit P/E, discounted back at the target return. Expires at the next earnings release." },
+  buy_zone_basis: { term: "Buy zone", text: "Prices at which the base scenario still gives the target return a year.",
+    how: "The exit price and dividends are discounted back at the target return. Expires at the next earnings release." },
 
   // ---- Company ----
   beta: { term: "Beta", text: "How much the stock tends to move when the market moves: 1 moves with it, above 1 more, below 1 less.",

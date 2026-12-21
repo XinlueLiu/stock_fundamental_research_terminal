@@ -34,6 +34,9 @@ entry_price: null             # null -> close on as_of: Tiingo CNSWF Dec 15 clos
 treasury_10y: null            # null -> FRED DGS10 on as_of (4.84%, as the report)
 base_year: 2026               # five years, FY26 -> FY31 (calendar years)
 horizon_years: 5
+presentation_basis:
+  per_share: normalized FCFA2S/share
+  multiple: price-to-FCFA2S
 base:
   owner_eps: 100.1            # [L, est] report 2.4 and 3.1: FY2026E normalized FCFA2S $2,121M / 21,191,530 shares
   dividend_payout: 0.04       # [L, derived] the report's dividends $85M a year (2.6) / 21,191,530 shares = $4.01 / $100.1

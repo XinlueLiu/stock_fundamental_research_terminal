@@ -117,6 +117,37 @@ test("Scenarios shows primary cases, collapses the rest, and fills the calculato
   }
 });
 
+test("Scenarios uses the configured basis throughout and preserves calculator results", () => {
+  const base = { id: "base", label: "Base", fy_end_owner_eps: 202, applied_multiple: 20.5,
+    path: [{ year: 1, owner_eps: 115 }] };
+  const d = { scenarios: { scenarios: [base], horizon: 5, base_year: 2026, end_year: 2031,
+    eps0: 100.1, entry_price: 2049.95, dividend_payout: 0.04, dividend_source: "test",
+    rules: { target_return: 0.15, exit_multiples: [20.5], line_multiples: [20.5] },
+    today: { price: 2049.95, date: "2026-12-15", scenarios: [base], gate: { status: "pass" } },
+    stress: [{ ...base, irr: { "20.5": 0.15 } }], sensitivity: { entry_price: 2049.95 } } };
+  const original = run("chartCard");
+  const text = (node) => node.nodeType ? node.children.map(text).join(" ").trim() : node;
+  try {
+    run("chartCard = (spec) => h('div', {}, spec.title); D = d; renderScenarios()", { d });
+    assert.match(text(scenarios), /Owner EPS now \(\$, FY2026\).*Exit P\/E \(x\)/);
+    assert.match(text(scenarios), /EPS growth \/ yr P\/E today → exit P\/E effect \/ yr/);
+    const outputs = () => scenarios.children[1].children[2].children.map((tile) => tile.children[1].text);
+    const defaultValues = outputs();
+
+    d.scenarios.presentation_basis = { per_share: "normalized FCFA2S/share", multiple: "price-to-FCFA2S" };
+    run("renderScenarios()");
+    assert.match(text(scenarios), /4\.0% of each year's normalized FCFA2S\/share/);
+    assert.match(text(scenarios), /normalized FCFA2S\/share now \(\$, FY2026\).*Exit price-to-FCFA2S \(x\)/);
+    assert.match(text(scenarios), /price-to-FCFA2S today → exit price-to-FCFA2S effect \/ yr/);
+    assert.match(text(scenarios), /Grid: normalized FCFA2S\/share growth × exit price-to-FCFA2S/);
+    assert.match(text(scenarios), /FY2031 normalized FCFA2S\/share.*Projected normalized FCFA2S\/share/);
+    assert.doesNotMatch(text(scenarios), /EPS|P\/E|PEG/);
+    assert.deepEqual(outputs(), defaultValues);
+  } finally {
+    run("chartCard = original", { original });
+  }
+});
+
 test("adjustment panel leads with ranked material labels and preserves individual hidden choices", () => {
   const item = (id, label) => ({ id, label, item: label, period: "2026Q3" });
   const d = { adjustments: [item("minor", "Minor"), item("low", "Lower"), item("higher-a", "Higher"),

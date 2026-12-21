@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: CNSWF scenario basis labels (`v0.10`, decision 254)
+
+- Scenarios and the Technicals buy zone now label CNSWF's measure normalized free cash
+  flow available to shareholders per share (FCFA2S/share), and its multiple
+  price-to-FCFA2S. Other companies keep their wording. Tested that the labels change
+  neither the calculator nor the valuation, gate and buy-zone results.
+- All 29 companies rebuilt, 802 pytest and 85 Node tests passed, Ruff clean. Checked all
+  nine tabs for CNSWF and NFLX in Chrome; reviewed light, dark and narrow views.
+
 ## 2026-12-21: Site cleanup and exclusion ranking (`v0.10`, decisions 252–253)
 
 - Aligned chart cards, moved repeating notes into title help, made the return breakdown
