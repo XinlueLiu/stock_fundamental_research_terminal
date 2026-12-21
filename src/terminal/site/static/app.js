@@ -1855,7 +1855,8 @@ const opRefs = (c) => (c.refs || []).map((r) => ({ type: "line", xref: "paper", 
 const opAxis = (ax = {}) => {
   const f = opFmt(ax);
   return { tickprefix: f.pre, ticksuffix: f.suf, gridcolor: css("line"), exponentformat: "none", separatethousands: true, automargin: true,
-    ...(["%", "x"].includes(f.suf) && { tickformat: `,.${f.d}f` }),
+    // The axis's own decimals when kpis.yaml gives them (ISRG's Ion systems read "1,118.7").
+    ...((["%", "x"].includes(f.suf) || ax.decimals != null) && { tickformat: `,.${f.d}f` }),
     ...(Array.isArray(ax.range) && { range: ax.range.map((v) => v / f.div) }) };
 };
 function opSetFocus(el, c, chips, key, next, wrap, row) {

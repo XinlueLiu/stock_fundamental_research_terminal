@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, ISRG (`v0.9`)
+
+- Site, all companies: an Operations axis with `decimals` in kpis.yaml now formats its ticks
+  with them (ISRG's Ion installed base read "1,118.7" systems; now "1,119"). Before, only %
+  and x axes did.
+
 ## 2026-12-20: Company review, GOOGL and INTC (`v0.9`)
 
 - GOOGL: no change (Lue's pilot). Noted for Lue: "Free cash flow and funding" opens on total
