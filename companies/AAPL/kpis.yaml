@@ -139,6 +139,7 @@ charts:
       how: ["Net sales by segment as filed (the segment note, 10-Q / 10-K XBRL); Europe includes India, the Middle East and Africa, Greater China includes Hong Kong and Taiwan.", "Share = Greater China net sales ÷ total net sales; growth vs the same quarter a year earlier."]
   - id: products_margin
     title: Products gross margin
+    focus: Products gross margin   # the chart's subject; the refund bars have two points
     sub: "Products and company gross margin (lines); the FY2026 tariff refunds, before tax (bars, left)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 0}

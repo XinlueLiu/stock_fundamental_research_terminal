@@ -1051,7 +1051,7 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
 // a tick over each bar; the CAGR band is the total's. In 11 quarters of 2015-2019 the filed
 // parts do not add up to the derived total (DATA_NOTES), so the tick can sit off the stack.
 function costsCard() {
-  const parts = [["cost_of_revenue", "Cost of revenue"], ["marketing", "Marketing"], ["tech_dev", "Technology & development"], ["g_and_a", "General & administrative"]];
+  const parts = [["cost_of_revenue", "Cost of revenue"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"]];
   const palette = ["accent", "teal", "green", "violet"];
   return chartCard({
     id: "fin:costs", title: "Costs and expenses ($M)", term: "total_costs",
@@ -1069,7 +1069,9 @@ function costsCard() {
         text: tot.map((r) => (isNum(r.yoy) ? `YoY ${fmtPct(r.yoy)}` : "YoY —")),
         marker: { symbol: "line-ew-open", size: 16, color: css("ink"), line: { width: 2, color: css("ink") } }, hovertemplate: "Total %{y:,.0f} · %{text}<extra></extra>" });
       const mk = basisMarkers(tot);
-      plot(el, traces, { showlegend: true, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
+      // Five long names do not fit one row, and Plotly then lays them out one per row (a
+      // scrolling column in a compact card); fixed half-width entries wrap two to a row.
+      plot(el, traces, { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "stack", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }), yaxis: { title: { text: "$M" }, gridcolor: css("line") } });
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines

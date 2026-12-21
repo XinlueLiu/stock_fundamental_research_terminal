@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, AAPL (`v0.9`)
+
+- Operations: "Products gross margin" focused the tariff-refund bars (two points, so only a
+  latest value); now `focus: Products gross margin` (2026Q4 37.2% vs 36.2% a year earlier,
+  +1.0 pts, from the filed products gross profit and net sales).
+- Site, all companies: the costs card legend wraps two entries to a row (fixed half-width
+  entries) instead of a scrolling one-per-row column; two labels shortened to fit ("Tech &
+  development", "General & admin").
+- Noted for Lue: the three revenue charts open on the same Total, so the same CAGR row
+  shows three times.
+
 ## 2026-12-20: Company review, BAM (`v0.9`)
 
 - Operations: every growth figure checked against `manual_inputs` (FRE 864/754 +14.6%, FBC

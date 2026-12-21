@@ -59,11 +59,11 @@ test("a Financials card with only blank periods reads Not reported", () => {
 test("costs stack: untagged lines and an empty Total stay out; a note says there is no total", () => {
   run("DATA = d", { d: { g_and_a: rows([60e6, 65e6, 75e6]), marketing: rows([null, null, null]), total_costs: rows([null, null, null]) } });
   const { el, wrap } = draw(run("costsCard()"));
-  assert.deepEqual([...el.plotted.map((t) => t.name)], ["General & administrative"]);
+  assert.deepEqual([...el.plotted.map((t) => t.name)], ["General & admin"]);
   assert.match(wrap.afterItems[0].text, /^No total: no operating income is filed/);
   run("DATA = d", { d: { g_and_a: rows([60e6, 65e6, 75e6]), total_costs: rows([900e6, 950e6, 990e6]) } });
   const full = draw(run("costsCard()"));
-  assert.deepEqual([...full.el.plotted.map((t) => t.name)], ["General & administrative", "Total"]);
+  assert.deepEqual([...full.el.plotted.map((t) => t.name)], ["General & admin", "Total"]);
   assert.equal(full.wrap.afterItems, undefined);
   run("DATA = d", { d: {} });
   assert.equal(draw(run("costsCard()")).el.text, "Not reported");
