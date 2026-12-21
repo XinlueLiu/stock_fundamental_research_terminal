@@ -90,8 +90,10 @@ def statement_reports(filing_summary: bytes) -> list[str]:
 # filing number + "d" + exhibit), the date style "cdns10262026ex9901.htm" (CDNS), where
 # no separator precedes "ex", and the spelled-out "exhibit991_earnings093021.htm" (ROAD's
 # own filings, decision 139), and Workiva's "ma09302026-exx991xearnings.htm" (MA since 2020:
-# "ex" then "x", so every MA release after Q4 2019 was missed).
-EX99 = re.compile(r"(?:^|[_\-.\d]|\dd)ex(?:hibit|x)?[-_]?99", re.I)
+# "ex" then "x", so every MA release after Q4 2019 was missed), and Workiva's
+# "x" before "ex": "meta-09302026xexhibit991.htm", "amzn-20220331xex991.htm" (META, AMZN,
+# AVGO, AXON, NFLX, WM, review Dec 20).
+EX99 = re.compile(r"(?:^|[_\-.\dx]|\dd)ex(?:hibit|x)?[-_]?99", re.I)
 
 
 def letter_docs(names: list[str], primary: str) -> list[str]:

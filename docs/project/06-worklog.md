@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, META and NFLX; archive exhibit names (`v0.9`)
+
+- Archive, all companies: the Exhibit 99 name pattern also matches Workiva's "x" before
+  "ex" ("meta-09302026xexhibit991.htm", "amzn-20220331xex991.htm"). `terminal archive`
+  refilled META 34, AMZN 40, AVGO 27, AXON 22 and NFLX 8 earnings releases (WM's one match
+  was already kept). New text figures: AVGO AI revenue 2025Q1 to 2026Q4 (2026Q4 $22.3B, "AI
+  semiconductor revenue of $22.3 billion increased 245%"), META impressions and price per ad
+  for the fourth quarters from 2022Q4. AMZN, AXON and NFLX figures unchanged.
+- META, text figures: DAP and headcount read from the 10-Q / 10-K text (`instant: true`),
+  which states the same figures as the release; DAP now runs 2019Q4 to 2026Q3 (3.64 billion),
+  headcount 2016Q4 to 2026Q3 (66,775). The 10-Q impression and price-per-ad patterns also
+  match the wording from 2022 ("Ad impressions delivered across our Family of Apps in the
+  third quarter of 2026 increased by 10%"); fourth quarters 2016 to 2021 stay blank (only
+  the release states them, in older wording). `tests/test_meta_text.py`.
+- META, Operations focus: capex incl. finance leases, free cash flow (Meta), owner net
+  income (GAAP swings +264% over a year from the Q3 2025 tax charge).
+- NFLX: reviewed, no change. Paid memberships end 2024Q4; no filing since tags them.
+
 ## 2026-12-20: Company review, MA (`v0.9`)
 
 - Archive, all companies: the Exhibit 99 name pattern now matches Workiva's "exx991x"

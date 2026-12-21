@@ -134,6 +134,10 @@ def test_statement_reports_and_letters():
     ma = ["ma-20261029.htm", "ma09302026-exx991xearnings.htm", "mclogoa03.jpg", "R1.htm"]
     assert ar.letter_docs(ma, "ma-20261029.htm") == ["ma09302026-exx991xearnings.htm"]
     assert ar.letter_docs(["ma-exx101.htm", "ma-exx31.htm"], "x.htm") == []
+    # ... and with the "x" before "ex" (META, AMZN, AVGO, AXON, NFLX, WM).
+    wk = ["meta-09302026xexhibit991.htm", "fb-12312016xex991.htm", "axon-20240506xex99d1.htm"]
+    assert ar.letter_docs(wk + ["meta-20261029.htm", "meta-x10q.htm"], "meta-20261029.htm") == wk
+    assert ar.letter_docs(["meta-20240331xex101.htm", "box99.htm"], "x.htm") == []
 
 
 def test_archive_downloads_once_and_verifies(client, conn, tmp_path):

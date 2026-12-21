@@ -21,8 +21,9 @@
 # of Q1 2016, Q1 2017, Q4 2019, Q4 2021, Q4 2022, Q1 2022, Q4 2023, Q1 2024, Q3 2024 and
 # Q3 2026, and on the Q3 2018 and Q3 2021 10-Qs: DAP from Q4 2019 ("DAP was 2.26 billion on
 # average"), headcount from Q1 2017, ad impressions and price per ad in the releases from Q1
-# 2022, before that in the 10-Q text only. Confirm with `terminal textscan` after the archive
-# is built.
+# 2022, before that in the 10-Q text only. Review Dec 20: DAP, headcount and the 10-Q growth
+# rates now read from the archived 10-Q / 10-K text, every filing Q4 2016 to Q3 2026 matched
+# (see text_metrics).
 #
 # Tripwire lines (`refs`) are the ones Lue set in the META report (Nov 2, 2026): advertising
 # growth below 15% (constant currency) two quarters running while capex rises, and cash costs
@@ -101,12 +102,17 @@ derived:
   cash_costs: [[1, revenue_total], [-1, operating_income_total], [-1, depreciation_amortization]]
 
 # ---- figures stated only in the earnings release ---------------------------------------
+# Until Dec 20 only six releases were archived (Q1 2022 to Q3 2023; the rest are named
+# "xexhibit991.htm" / "xex991.htm", which the exhibit name pattern missed). The 10-Q / 10-K
+# state the same DAP, headcount and quarter growth rates (all 24 figures of those six
+# quarters equal), so those are read there; the releases add the fourth quarters.
 text_metrics:
-  - id: dap
-    docs: exhibit99
-    forms: ["8-K"]
+  - id: dap                           # 10-Q / 10-K: "Family daily active people (DAP) was 3.64 billion on average for September 2026"
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true                     # a 10-K's figure is December's, the fourth quarter's
     first: 2019Q4
-    patterns: ['DAP was (?P<dap>\d+(?:\.\d+)?) (?P<dap_unit>billion) on average']
+    patterns: ['DAP\) was (?P<dap>\d+(?:\.\d+)?) (?P<dap_unit>billion) on average for \w+ \d{4}']
   - id: ad_impressions                # earnings releases from Q1 2022 ("ad impressions delivered across our Family of Apps increased by 23%"; capitalized from 2024)
     docs: exhibit99
     forms: ["8-K"]
@@ -117,23 +123,22 @@ text_metrics:
     forms: ["8-K"]
     first: 2022Q1
     patterns: ['(?i)average price per ad (?P<dir>increased|decreased) by (?P<price_per_ad_yoy>\d+)%']
-  - id: ads_delivered_10q             # before 2022 only the 10-Q text gives them, quarter first ("increased by 25% and 18%, respectively"); no fourth quarters
+  - id: ads_delivered_10q             # the 10-Q text, quarter first: "the number of ads delivered increased by 25% and 18%, respectively" (to 2021), "Ad impressions delivered across our Family of Apps in the third quarter of 2026 increased by 10%" (from 2022); no fourth quarters (a 10-K gives the year)
     docs: primary
     forms: ["10-Q"]
     first: 2016Q1
-    last: 2021Q3
-    patterns: ['number of ads delivered (?P<dir>increased|decreased) by (?P<impressions_yoy_10q>\d+)%']
-  - id: price_per_ad_10q
+    patterns: ['(?i)(?:number of ads|ad impressions) delivered (?:across our Family of Apps )?(?:in the \w+ quarter of \d{4} )?(?P<dir>increased|decreased) by (?P<impressions_yoy_10q>\d+)%']
+  - id: price_per_ad_10q              # "average price per ad increased by 24% and 19%, respectively" (to 2021), "Average price per ad in the third quarter of 2026 increased by 14%" (from 2022)
     docs: primary
     forms: ["10-Q"]
     first: 2016Q1
-    last: 2021Q3
-    patterns: ['average price per ad (?P<dir>increased|decreased) by (?P<price_per_ad_yoy_10q>\d+)%']
-  - id: headcount
-    docs: exhibit99
-    forms: ["8-K"]
-    first: 2017Q1
-    patterns: ['Headcount was (?P<headcount>[\d,]+) as of']
+    patterns: ['(?i)average price per ad (?:in the \w+ quarter of \d{4} )?(?P<dir>increased|decreased) by (?P<price_per_ad_yoy_10q>\d+)%']
+  - id: headcount                     # 10-Q / 10-K: "Headcount was 66,775 as of September 30, 2026"
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true
+    first: 2016Q4
+    patterns: ['Headcount was (?P<headcount>[\d,]+) as of \w+ \d+, \d{4}']
 
 # ---- the Operations tab ---------------------------------------------------------------
 charts:
@@ -183,7 +188,7 @@ charts:
       - {series: [text:price_per_ad_yoy, text:price_per_ad_yoy_10q], name: Price per ad, kind: line, color: orange}
     explain:
       text: "Ad revenue is volume × price. Price rising with volume means ads convert better (the report's price-gouging screen passes); price carrying growth while impressions fade would be the warning."
-      how: ["From Q1 2022: the growth rates Meta states in each earnings release (8-K Ex. 99.1, 'ad impressions delivered … increased by N%', 'average price per ad increased by N%').", "Before 2022: the 10-Q's revenue discussion ('the number of ads delivered increased by N%'), first quarters to third only; fourth quarters 2016-2021 are not stated quarter by quarter."]
+      how: ["The growth rates Meta states for the quarter in each 10-Q ('Ad impressions delivered across our Family of Apps in the third quarter of 2026 increased by N%'; before 2022 'the number of ads delivered increased by N%') or earnings release (8-K Ex. 99.1, the same figures).", "Fourth quarters: only the earnings release states them (the 10-K gives the year), from Q4 2022; fourth quarters 2016-2021 are blank."]
   - id: dap
     title: Family daily active people
     sub: "Daily active people across Facebook, Instagram, Messenger and WhatsApp, average for the quarter's last month."
@@ -192,12 +197,13 @@ charts:
       - {series: text:dap, name: DAP, kind: bar, color: accent}
     explain:
       text: "The attention the ad system sells: 3.64 billion people a day in September 2026, growing about 3% a year. Growth now comes from price and time spent more than from new people."
-      how: "As stated in each earnings release (8-K Ex. 99.1, 'DAP was N billion on average for …'), from Q4 2019, when Meta began reporting it."
+      how: "As stated in each 10-Q and 10-K ('Family daily active people (DAP) was N billion on average for …', the same figure as the earnings release), from Q4 2019, when Meta began reporting it."
   - id: capex_vs_da
     title: Capex vs depreciation
     sub: "Capex including finance-lease principal (bars) and depreciation and amortization (line); capex as a share of revenue (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
+    focus: Capex incl. finance leases   # the chart's subject; D&A has a longer history, so the default took it
     traces:
       - {sum: [core:capex, kpi:finance_lease_principal], name: Capex incl. finance leases, kind: bar, color: orange}
       - {series: kpi:depreciation_amortization, name: Depreciation and amortization, kind: line, color: grey}
@@ -220,6 +226,7 @@ charts:
     sub: "Free cash flow as Meta defines it (bars), stock-based compensation and dividends paid (lines)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     refs: [{y: 0, color: grey}]
+    focus: Free cash flow (Meta)   # the chart's subject; negative in Q3 2026, so the default fell back to SBC
     traces:
       - {diff: [core:fcf, kpi:finance_lease_principal], name: Free cash flow (Meta), kind: bar, color: accent}
       - {series: core:sbc, name: Stock-based compensation, kind: line, color: red}
@@ -248,7 +255,7 @@ charts:
       - {series: text:headcount, name: Headcount, kind: line, color: grey, axis: y2}
     explain:
       text: "Lue's report: SBC up 45% in the first nine months of 2026 while headcount fell 15%. Pay is concentrating on AI researchers, and SBC is a real cost that owner EPS keeps."
-      how: ["SBC from the cash flow statement (XBRL).", "Headcount as stated in each earnings release (8-K Ex. 99.1, 'Headcount was N as of …'), from Q1 2017."]
+      how: ["SBC from the cash flow statement (XBRL).", "Headcount as stated in each 10-Q and 10-K ('Headcount was N as of …', the same figure as the earnings release), from Q4 2016."]
   - id: geography
     title: Revenue by user geography
     sub: "US & Canada, Europe, Asia-Pacific and rest of world (bars, stacked); US & Canada share (line, right)."
@@ -268,6 +275,7 @@ charts:
     title: "Net income: reported vs owner net income"
     sub: "Net income as filed (grey) and owner net income without the one-offs in adjustments.yaml (accent)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    focus: Owner net income   # GAAP growth swings with the one-offs (+264% over a year from the Q3 2025 tax charge)
     traces:
       - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
       - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
