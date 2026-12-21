@@ -113,6 +113,7 @@ charts:
       how: ["MD&A after-tax table: investment and derivative contract gains (losses) and net earnings attributable to Berkshire shareholders."]
   - id: per_share
     title: Earnings per class B share
+    focus: Operating EPS   # GAAP EPS swings with the marks on the stock portfolio
     sub: "GAAP EPS and operating EPS per average equivalent class B share."
     y: {prefix: "$", decimals: 2}
     traces:
@@ -123,6 +124,7 @@ charts:
       how: ["GAAP EPS: net earnings per average equivalent class B share as filed (XBRL, EquivalentClassBMember).", "Operating EPS = operating earnings ÷ average equivalent class B shares as filed."]
   - id: capital
     title: Buybacks and book value
+    focus: Book value per class B share   # buybacks are lumpy and often zero
     sub: "Share repurchases (bars) and book value per class B share (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {prefix: "$", decimals: 0}

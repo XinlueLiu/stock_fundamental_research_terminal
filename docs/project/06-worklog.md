@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, BRK-B (`v0.9`)
+
+- Operations: "Earnings per class B share" now focuses operating EPS (2026Q3 $5.94, -$0.31
+  vs a year earlier) instead of GAAP EPS, which swings with the marks on the stock
+  portfolio; "Buybacks and book value" focuses book value per class B share ($356, +$32)
+  instead of buybacks, which are lumpy and often zero (no 1Y or 2Y figure).
+- Financials: total debt stays blank (Berkshire tags debt by business segment only; the
+  null reason says so).
+
 ## 2026-12-20: Company review, BN (`v0.9`)
 
 - Operations: "DE by business" opened on the stacked bars' Total, which leaves out corporate
