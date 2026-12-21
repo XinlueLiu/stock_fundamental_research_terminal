@@ -25,8 +25,10 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     sizes = export_site(paths, ["NFLX"], out)
     for f in ("index.html", "app.js", "styles.css", "plotly.min.js", "data/manifest.js"):
         assert (out / f).is_file(), f
+    assert (out / "favicon.svg").is_file()
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "http" not in html  # no CDN or remote asset: works offline and from disk
+    assert '<link rel="icon" type="image/svg+xml" href="favicon.svg">' in html
     assert sizes["NFLX"] < 5_000_000
     d = _load(out / "data" / "NFLX.js", 'window.TERMINAL_DATA["NFLX"]')
     assert "checks" not in d  # the check verdict stays local

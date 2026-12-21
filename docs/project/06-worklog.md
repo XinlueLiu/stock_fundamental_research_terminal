@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Brand mark, header and favicon (`v0.9`)
+
+- Replaced the header's `◆` character with Lue's chosen mark (02A): a rounded diamond
+  with an upright four-point star cut out of it, drawn as one `evenodd` path in
+  `currentColor` so it keeps the existing accent colour in both themes.
+- Same 13 px box and 7 px gap as before, so the wordmark does not move. It is
+  `aria-hidden`; the accessible name is still the "Zentrinsic" text.
+- Added `favicon.svg` (same path, accent in light and dark) and its link. The export
+  copies it, and `test_site.py` now asserts the file and the link.
+
 ## 2026-12-20: Company review, V (`v0.9`)
 
 - Client-incentive growth now draws all 40 quarters. Visa files incentives as
