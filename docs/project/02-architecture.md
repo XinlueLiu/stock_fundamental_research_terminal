@@ -49,7 +49,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `tests/` | pytest suite, `golden/nflx.yaml` (golden values, incl. `pending` rows), `fixtures/sec/` (frozen SEC responses and a trimmed real 10-Q archive) |
 | `docs/` | BRIEF, DECISIONS, DATA_NOTES, CHECKS, `examples/`, and this `project/` handoff folder |
 | `.opencode/skills/phase-research/SKILL.md` | the phase-research skill: points to the local framework, encodes the workflow, privacy and rerun rules |
-| `companies/phase_research/` | **local-only, git-ignored**: Lue's raw phased research (`Group-*/`) and the framework reference; never exported, never built as a company |
+| `companies/phase_research/` | **committed, no position data**: Lue's phased research (`Group-*/`) and the framework reference, redacted of personal position data (guarded by `tests/test_research_public.py`); never exported, never built as a company. Unredacted originals: `portfolio/phase_research_originals/` (git-ignored) |
 
 The CLI, site and nightly job discover companies only through `companies/<T>/company.yaml`.
 

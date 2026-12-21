@@ -4,6 +4,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+# Lue's private holdings and the unredacted originals of the phased research
+# (portfolio/phase_research_originals/): never committed.
 /portfolio/
-# Lue's raw phased research and the local framework reference: private, never committed.
-/companies/phase_research/

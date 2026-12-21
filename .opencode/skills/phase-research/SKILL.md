@@ -1,6 +1,6 @@
 ---
 name: phase-research
-description: Run or refresh phased stock research from the local framework. Filings first, no price in Phase 1, private outputs. Use for "do phases research on <ticker>", a phase rerun, or a light refresh.
+description: Run or refresh phased stock research from the local framework. Filings first, no price in Phase 1, committed outputs with no personal position data. Use for "do phases research on <ticker>", a phase rerun, or a light refresh.
 ---
 
 # Phase research
@@ -19,13 +19,35 @@ description: Run or refresh phased stock research from the local framework. Fili
 
 ## Privacy and scope
 
-- Keep the framework, raw reports and outputs inside the ignored `companies/phase_research/`.
-  Never stage, publish, export or quote private material in chat, docs or logs. Exclude
-  personal, account, portfolio and tax details from all outputs.
+- Reports and the framework live in `companies/phase_research/`, which is **committed to
+  git**. Write every report as neutral company research that anyone may read. It is still
+  never exported to the site.
+- **Nothing about the owner in a report:** no holding status (held, not held, watcher,
+  tranche filled, sold earlier), no past trades or decisions, no record, lessons,
+  weaknesses or admiration notes, no preferences or choices attributed to the owner, no
+  weights, cost basis, account type, lots, broker, tax notes, job or residence, and no
+  action that depends on a holding (hold, no adds, trim). A generic framework verdict
+  ("Tier 3; pass at this price") is fine; so are generic rules ("Tier 2 cap 6–8% of the
+  sleeve") and trim / sell-most price lines titled neutrally.
+- No "edge" or "blind spot" sections, no "public information only" reminders, compliance
+  flags or conflict disclosures, and nothing implying the owner has domain or inside
+  knowledge of any industry.
+- **Apple:** omit references by default, including in peer and supplier reports. Keep one
+  only when a figure, case or calculation needs it and the cited source directly supports
+  the statement. Open the source and verify the claim. Cite the issuer and filing section
+  (`[filed: <company> <form>, <section>]`) and link the filing in Sources. For an official
+  company release or website, cite `[company: <issuer>, <title>](<official URL>)`. For a
+  major newsroom's own factual reporting, cite `[news: <outlet>, <title>](<article URL>)`.
+  Omit rumors, anonymous sourcing, analyst and supply-chain notes, aggregation, and
+  inferred relationships or plans.
+- If a step (Phase 3.5 sizing) would need the owner's holdings, ask in chat and keep the
+  answer out of the file, or keep it in the git-ignored `portfolio/`.
+- `tests/test_research_public.py` scans the folder and fails on such lines; run it before
+  finishing. Never copy from `portfolio/phase_research_originals/` into the committed tree.
 - Research only. No trading instructions, sizing, tranches or decision logging.
   The decision layer in `docs/project/05-open-items.md` stays deferred; do not request
   or populate those inputs. Stop at Phase 3 by default. Phases 3.5 and 4 each require
-  explicit authorization from Lue and are private, non-actionable analysis only.
+  explicit authorization and are non-actionable analysis only.
 - **SNPS and CDNS are numbers-only runs.** Refresh the numbers and tie-outs; leave the
   narrative as written; do not invent changes.
 - No invented changes: every changed number or claim traces to a filing, release, call
@@ -81,7 +103,8 @@ description: Run or refresh phased stock research from the local framework. Fili
 
 ## Files
 
-- Treat raw reports and prior runs as read-only. Create a new dated file under
+- Treat reports and prior runs as read-only except for approved privacy redactions.
+  Create a new dated file under
   `companies/phase_research/Group-<n>-<name>/<TICKER>-Phases-1-4-<MonDD-YYYY>.md`
   (framework naming). If it exists, use a unique revision suffix. Never overwrite or
   append to an existing report.

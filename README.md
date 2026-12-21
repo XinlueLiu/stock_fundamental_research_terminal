@@ -60,8 +60,9 @@ keys out of git, screenshots and shared builds.
   prices and Technicals, for your own unlisted hosted copy; not a redistribution build.
 - Either non-default build writes `robots.txt` and no-index `_headers` to discourage search
   engines, but they are not access control. Keep `SEC_USER_AGENT` and `TIINGO_API_KEY` in
-  your environment only; `data/`, `portfolio/` and `companies/phase_research/` are
-  git-ignored.
+  your environment only; `data/` and `portfolio/` are git-ignored.
+  `companies/phase_research/` is committed and must hold no personal position data
+  (`tests/test_research_public.py`).
 
 ## Documentation and tests
 

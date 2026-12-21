@@ -196,7 +196,7 @@ with the SEC (non-SEC names such as TCEHY need a manual path, not built yet):
    owner's stated inputs.
 7. Commit the company folder; the nightly job picks it up from `main`.
 
-## Phase research (local, private, v0.6)
+## Phase research (committed, no position data)
 
 Use the `phase-research` skill for a full run or light refresh. Check
 `docs/project/10-phase-research-progress.md` for status.
@@ -205,8 +205,12 @@ Use the `phase-research` skill for a full run or light refresh. Check
   `companies/phase_research/Phased-Stock-Research-Framework-Dec15-2026.md`. If it is
   missing, the skill stops; do not run from memory.
 - Write a new dated file in `companies/phase_research/Group-*/` for each run. Never
-  overwrite raw reports or prior runs. Keep the whole tree ignored and out of exports,
-  docs and logs. Exclude sensitive information from outputs.
+  overwrite raw reports or prior runs. The tree is committed (since 2026-12-20) but stays
+  out of site exports. Never write Lue's position into a report: no weights, cost basis,
+  account, lots, trade dates or prices, broker, employer or residence. If a step needs
+  them, ask Lue in chat or keep them in the git-ignored `portfolio/`.
+  `tests/test_research_public.py` fails on such lines. Unredacted originals of the first
+  39 files: `portfolio/phase_research_originals/`.
 - Rerun after new earnings or if the prior report predates 2026-11-22; otherwise refresh.
   Keep the capped research-date exit multiple fixed on price-only updates.
 - Filings first. No price in Phase 1. Stop at Phase 3 unless Lue explicitly authorizes

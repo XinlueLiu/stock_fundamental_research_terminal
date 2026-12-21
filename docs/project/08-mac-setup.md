@@ -13,7 +13,8 @@ work moved from Lue's Windows PC. Nothing here contains a secret; keys are typed
 | `AGENTS.md` / `CLAUDE.md` (rules for every model) | yes | nothing to do |
 | `TIINGO_API_KEY`, `SEC_USER_AGENT` | no (secrets) | set by hand (step 3) |
 | `data/` (database, SEC and price caches, local site, reports, MarketWatch CSVs) | no (git-ignored) | rebuild (step 4) or copy from the PC |
-| `portfolio/` (lots, holdings) | no (git-ignored, private) | copy by hand only if needed |
+| `companies/phase_research/` (phased research, redacted of position data) | yes (committed 2026-12-20) | nothing to do |
+| `portfolio/` (lots, holdings, unredacted research originals) | no (git-ignored, private) | copy by hand only if needed |
 | OpenCode sessions (this chat) | no (`~/.local/share/opencode/opencode.db` on the PC) | start fresh with the prompt below |
 | OpenCode provider logins | no | sign in again (step 5) |
 | Nightly website build | runs on GitHub Actions from `main` | nothing to do |

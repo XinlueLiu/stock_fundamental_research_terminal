@@ -406,5 +406,5 @@ To start new work: check out the development branch (`v0.10` now) and commit the
 
 ## Phase research foundation (v0.6, Dec 15, 2026)
 
-The `phase-research` skill uses the Dec 15 local framework (04). Raw reports stay
-private and outside ticker discovery. Foundation only; see 10 for company progress.
+The `phase-research` skill uses the Dec 15 local framework (04). Reports are
+committed without personal position data (Dec 20) and stay outside ticker discovery. Foundation only; see 10 for company progress.

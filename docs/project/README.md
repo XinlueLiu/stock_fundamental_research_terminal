@@ -31,8 +31,8 @@ Deeper reference, kept alongside the code (read when you touch that area):
   the repo is private, and the site never includes it). It is the method the
   terminal implements; Part 6 (phased research) and Part 7 (companion workflows) are the
   feature source.
-- For private phase research, use `.opencode/skills/phase-research/SKILL.md`.
-  See [04](04-operations.md#phase-research-local-private-v06) for the required local
+- For phase research, use `.opencode/skills/phase-research/SKILL.md`.
+  See [04](04-operations.md#phase-research-committed-no-position-data) for the required local
   framework and [10](10-phase-research-progress.md) for progress.
 
 ## How to resume in five minutes

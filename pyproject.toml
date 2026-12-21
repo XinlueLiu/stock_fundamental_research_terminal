@@ -22,6 +22,9 @@ build-backend = "uv_build"
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+# Phased research is committed as read-only reports (one research script among them),
+# not terminal code; reformatting it would rewrite Lue's work.
+extend-exclude = ["companies/phase_research"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

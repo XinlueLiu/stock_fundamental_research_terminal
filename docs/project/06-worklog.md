@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Finish privacy review before publication (`v0.10`, decision 250)
+
+- Removed holding status, personal decision history and remaining personal references from
+  the research reports. Removed Apple references from peer and supplier reports; AAPL's
+  own report cites the official filing for the claims it retains. Updated the phase-research
+  skill and added synthetic guard cases for uncited claims and rumors.
+- Verified all 39 research files were reviewed and that the original backup is git-ignored.
+  Replaced the earlier local research commit before publication. Older released history
+  outside the research folder is a separate review.
+
+## 2026-12-20: Phased research committed without personal data (`v0.10`, decisions 250, 251)
+
+- Asked (Lue): commit the research reports (the site's scenario figures come from them)
+  with weights, cost basis and account lines removed; then drop edge / blind-spot sections
+  and "public information only" reminders.
+- Done: originals backed up byte-identical to `portfolio/phase_research_originals/`; 32
+  files redacted in place (full diff reviewed; employer and residence lines removed too);
+  `.gitignore` tracks the folder; `tests/test_research_public.py` guards it; the skill and
+  docs 01/02/03/04/08/10/README reworded; ruff excludes the folder. Decision 56's "never
+  saved" corrected: switch choices are remembered (decision 251).
+- Left: `MSFT_forecast_Dec15_2026.py:212` uses `debt_old_bal` / `debt_new_bal`, never
+  defined (ruff F821); Lue's script, not changed.
+
 ## 2026-12-20: BN quarters typed from the 6-K interim reports (`v0.10`, decision 249)
 
 - Asked (Lue): BN showed almost nothing (only Q1/Q2, no TTM, no market cap).

@@ -247,7 +247,7 @@ Each entry: the decision, why, and what would change it.
     accounting noise), so each adjustments.yaml item is its own switch, "<label> [ ]
     exclude", at the top of the Overview, Financials and Valuation tabs (one shared
     setting). All start off (= as
-    reported); the choice is in the URL, never saved. The build stores one view per item,
+    reported); the choice is in the URL and remembered by the browser (decision 251). The build stores one view per item,
     `x:<id>` (only that item applied); the export ships as-reported values plus each item's
     effect (reported - x:<id>) per metric and view and on the valuation bases; the browser
     subtracts the effects of the items that are on and recomputes YoY and the multiples
@@ -2321,3 +2321,21 @@ Each entry: the decision, why, and what would change it.
     at $41.35. Every quarter's diluted EPS rebuilds within $0.01; 0 check fails. DE per
     share stays BN's main measure on Operations (decision 116). FY2026 waits for the new
     parent's first annual filing.
+
+250. **Phased research is committed, without personal data** (Lue, 2026-12-20).
+    `companies/phase_research/` (39 files) is tracked. Removed from every report: Lue's
+    weights, cost basis, account types, trades and lots, holdings snapshots, tax-lot notes,
+    broker, employer, role and residence; the framework's edge and blind-spot step (Phase 1
+    step 16; 17-18 renumbered) and every report's edge / blind-spot items; conflict
+    disclosures, compliance flags and "public information only" reminders. Holding status
+    and personal decision history are also removed, even without amounts or dates.
+    Omit Apple references unless necessary for the research and directly supported by a
+    cited official company source or a major newsroom's own factual reporting. Omit
+    rumors regardless of outlet. Research scenarios and model calculations are unchanged.
+    The unredacted originals remain in `portfolio/phase_research_originals/` (git-ignored).
+    The phase-research skill records the rule and `tests/test_research_public.py` checks
+    for common violations. Ruff excludes the folder (reports and one research script).
+
+251. **Exclude-switch choices are remembered between visits** (Lue, 2026-12-20). The page
+    keeps the active selection in the URL and in the browser's local storage. It does not
+    store a separate selection per company. This replaces decision 56's "never saved".

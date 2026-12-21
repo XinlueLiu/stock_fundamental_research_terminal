@@ -4,7 +4,8 @@ Started 2026-12-15 on `v0.6`. As of 2026-12-17, ASML takes priority; MSFT remain
 ASML completed a private light refresh (Phases 1–3) on December 16.
 GOOGL also completed a private light refresh through Phase 3; forecasts remain frozen.
 The local `phase-research` skill reads the December 15
-framework. Raw reports stay local. This register tracks work on the terminal, **not**
+framework. Reports are committed without personal position data (2026-12-20); the
+unredacted originals stay in the git-ignored `portfolio/phase_research_originals/`. This register tracks work on the terminal, **not**
 whether a company has passed an investment screen.
 
 ## Coverage
