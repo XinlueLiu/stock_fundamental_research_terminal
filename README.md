@@ -5,11 +5,13 @@ the SEC filings behind them.
 
 [**Open Zentrinsic →**](https://zentrinsic.pages.dev/)
 
-[![Zentrinsic dark theme: ASML Financials charts in Compact density](docs/images/final-dark-compact.png)](docs/images/final-dark-compact.png)
+[![Zentrinsic dark theme: Alphabet (GOOGL) Financials charts in Compact density](docs/images/googl-financials.png)](docs/images/googl-financials.png)
 
-[![Zentrinsic light theme: ASML Financials charts in Compact density](docs/images/final-light-compact.png)](docs/images/final-light-compact.png)
+[![Zentrinsic dark theme: Alphabet (GOOGL) Operations charts in Compact density](docs/images/googl-operations.png)](docs/images/googl-operations.png)
 
-*ASML Financials (TTM, Compact): dark first, light second. Click for full size.*
+[![Zentrinsic dark theme: Alphabet (GOOGL) Technicals charts in Compact density](docs/images/googl-technicals.png)](docs/images/googl-technicals.png)
+
+*Alphabet (GOOGL), Compact density, dark theme: Financials (TTM), Operations and Technicals. Click any for full size.*
 
 ## What it includes
 

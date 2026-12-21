@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Root README: GOOGL Financials, Operations and Technicals screenshots (`v0.10`)
+
+- Asked: replace the landing-page screenshots with the latest three screenshots of
+  Alphabet (GOOGL): Financials, Operations and Technicals.
+- Done: captured the three tabs from the rebuilt local site at 1500x1000, Compact, TTM,
+  dark theme (`docs/images/googl-financials.png`, `googl-operations.png`,
+  `googl-technicals.png`), updated the `README.md` links/alt text/caption and removed the
+  old ASML images (`final-dark-compact.png`, `final-light-compact.png`).
+- Checked why GOOGL's TTM EBITDA card stays "Not reported": the FY2025 10-K reports only
+  "Depreciation of property and equipment" ($21,136M) and no separate intangible
+  amortization (that line appears in the 2026 10-Qs: $122M / $124M / $129M for 2025Q1-Q3
+  and $178M / $367M / $375M for 2026Q1-Q3), so 2025Q4 amortization cannot be derived and
+  TTM/annual EBITDA stay blank. Q1-Q3 2025 and Q1-Q3 2026 quarterly EBITDA exist. No data
+  change; do not back-solve 2025Q4.
+- Verified: screenshots inspected, links resolve, headless console clean, `uv run pytest -q`
+  and `uv run ruff check .` pass.
+
 ## 2026-12-20: Company review wrap-up: shared site fixes, open items, review sheet (`v0.10`)
 
 - Closed the shared site defects the 29-company review found:
@@ -16,10 +33,11 @@ lives, what is left.
     Annual` when the annual view has figures (TCEHY buybacks).
 - Tests: `tests/fin_cards.test.cjs` covers the Annual pointer, the YoY-less bar and the
   restatement split; `tests/test_site.py` checks `sec_filer`; `tests/test_half_years.py`
-  checks the half-year `show` footnote. 73 node tests pass, 742 pytest pass, ruff clean. Rebuilt `data/site`; headless Chrome checked every Financials tab (29
-  companies) and all nine tabs for NFLX, SAFRY, TCEHY and MLM with 0 console errors or
-  exceptions. Light and dark screenshots checked for TCEHY's Annual pointer and footer,
-  SAFRY's YoY-less bars and MLM's quarterly margin break.
+  checks the half-year `show` footnote. 73 node tests pass, 742 pytest pass, ruff clean.
+  Rebuilt `data/site`; headless Chrome checked every Financials tab (29 companies) and all
+  nine tabs for NFLX, SAFRY, TCEHY and MLM with 0 console errors or exceptions. Light and
+  dark screenshots checked for TCEHY's Annual pointer and footer, SAFRY's YoY-less bars and
+  MLM's quarterly margin break.
 - Regenerated `data/review/README.md` from the final `data/review/review.json` (both
   git-ignored): 8 no number (2 short history, 3 missing year-earlier, 3 negative latest),
   56 marked across a break, 2 near-duplicate, 3 with 3+ chip rows, 13 busy. Spot-checked the
