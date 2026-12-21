@@ -74,3 +74,9 @@ test("costs stack: untagged lines and an empty Total stay out; a note says there
   run("DATA = d", { d: {} });
   assert.equal(draw(run("costsCard()")).el.text, "Not reported");
 });
+
+test("toggle and multi-line cards with no numbers in the view read Not reported", () => {
+  run("DATA = d; D = { bases: {}, series: {} }", { d: { revenue: rows([null, null]), net_income: rows([null, null]) } });
+  assert.equal(draw(run('multiCard("Margins (%)", { net_income: "Net" }, "line", "revenue", "margins")')).el.text, "Not reported");
+  assert.equal(draw(run('toggleCard("@fcf")')).el.text, "Not reported");
+});

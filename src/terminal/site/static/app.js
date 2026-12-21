@@ -1022,6 +1022,9 @@ const hasValues = (m) => ((D.series[m] || {})[`reported.${state.v}`] || []).some
 function toggleCard(key) {
   const T = TOGGLES[key], modes = T.modes.filter((m) => m[2].every(hasValues));
   const mode = modes.find((m) => m[0] === toggleMode[key]) || modes[0];
+  // No mode has numbers in this view (BN's TTM: a half-year filer read as quarters).
+  if (!mode) return chartCard({ id: `toggle:${key}`, title: T.title, term: T.term,
+    draw: (el) => el.replaceChildren(h("div", { class: "empty" }, "Not reported")) });
   const segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
   segEl.replaceChildren(...modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
@@ -1054,6 +1057,7 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
           ? { type: "scatter", mode: "lines+markers", x: rows.map((r) => r.p), y: breakAtBasis(rows, y), name, line: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.1f}${pctOf ? "%" : ""}<extra></extra>` }
           : { type: "bar", x: rows.map((r) => r.p), y, name, marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f}<extra></extra>` };
       });
+      if (!traces.some((t) => t.y.some(isNum))) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       const mk = basisMarkers(series(Object.keys(metrics)[0], state.v, rng));
       plot(el, traces, { showlegend: true, barmode: "group", xaxis: CAT(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }),

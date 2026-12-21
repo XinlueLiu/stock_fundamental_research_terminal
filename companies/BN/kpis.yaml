@@ -32,6 +32,7 @@ charts:
       how: ["As stated in BN's quarterly press releases (furnished on 6-K), on BN's 2026 basis; 2025 from the 2026 releases' prior-year columns.", "Q4 2025: the Q3 2026 release's LTM figure less Q1-Q3 2026 (rounded per-share figures, so plus or minus one cent)."]
   - id: de_by_engine
     title: DE by business
+    focus: DE before realizations   # the total after corporate costs; the stacked bars' sum leaves them out
     sub: "DE before realizations by business (bars, stacked), corporate costs (line, negative) and the total (line)."
     y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
     stack: true
@@ -58,6 +59,7 @@ charts:
       how: ["Wealth solutions line of the distributable earnings table in BN's quarterly releases."]
   - id: carry
     title: Realized carried interest
+    focus: Last twelve months   # one quarter's carry is lumpy
     sub: "Realized carry net to BN, each quarter (bars) and last twelve months (line; red: $400M, N6)."
     y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
     refs: [{y: 4.0e+8, color: red}]

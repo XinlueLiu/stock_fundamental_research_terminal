@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-20: Company review, BN (`v0.9`)
+
+- Operations: "DE by business" opened on the stacked bars' Total, which leaves out corporate
+  costs (+17.7%); now `focus: DE before realizations`, BN's own total (2026Q3 $1,496M vs
+  $1,333M, +12.2%). "Realized carried interest" now focuses the twelve-month line (+1.4%,
+  $588M vs $580M) instead of one lumpy quarter.
+- Financials: BN's XBRL is a half-year filer's (an H1 6-K and the 40-F), so the TTM view is
+  blank on almost every card. Site, all companies: toggle cards (FCF, Owner EPS) and
+  multi-line cards (Margins) with no numbers in the view read "Not reported" instead of a
+  blank card or empty axes. Noted for Lue: make BN a half-year filer like SAFRY
+  (`half_years: true`, decision 215), which gives it a TTM of two halves.
+
 ## 2026-12-20: Company review, AVGO and AXON (`v0.9`)
 
 - AVGO: no change. Noted for Lue: EBITDA is blank for FY2020 to FY2024 quarters because the
