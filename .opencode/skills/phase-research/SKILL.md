@@ -53,6 +53,14 @@ description: Run or refresh phased stock research from the local framework. Fili
 - No invented changes: every changed number or claim traces to a filing, release, call
   transcript or dated source. Missing = blank with a reason.
 
+## Who owns the reasoning
+
+The lead model reads the primary evidence and prior analysis, chooses and explains
+the assumptions, challenges the strongest contrary case and owns the conclusions.
+Delegate source extraction and code, not investment judgment. Give the implementer
+explicit inputs, formulas, units, timing and tests. Independently check a material
+cash-flow or earnings bridge and the valuation before accepting the result.
+
 ## Order of work
 
 1. **Phase 1 — Business.** No price, market cap or multiples. Key-debate register, moat
@@ -64,6 +72,34 @@ description: Run or refresh phased stock research from the local framework. Fili
 4. **Phase 3.5, if authorized:** evidence, constraints and expiry.
 5. **Phase 4, if authorized:** premises, observable risks and checkpoints.
 6. **Technical map** only if asked: descriptive context, never changes the valuation or gate.
+
+## Connecting the phases
+
+- On a refresh or rebuild, read the original thesis and the latest report or
+  proposal, not just the terminal inputs. Check which assumptions were actually
+  adopted. Respect the phase order: defer valuation sections until Phase 3.
+  Name the versions and sections reviewed, missing evidence and scope skipped.
+  A focused model revision does not replace a full business review.
+- In Phase 2, map each material debate to a forecast driver, a stress test or
+  an explicit unresolved question. Preserve existing tripwires and contrary
+  evidence. Show why the incremental sales should earn the assumed margin;
+  test the strongest alternative, including a favorable one. A prior forecast
+  or correlation is not evidence that the assumptions will persist.
+- When reinvestment drives value, reconcile demand, pricing and productive
+  capacity with the budget. Separate expansion from renewal, commissioning
+  from purchase, and accounting life from economic retirement. Check utilization,
+  cost per useful unit, commitments, rental and lease cash flows, and renewals
+  just beyond exit. Do not add replacements already funded in the budget.
+  Compare flexible cuts with delayed cuts under weak demand. Label proxies and
+  test their limits; do not infer product returns from group profits.
+- For companies exposed to the same economic shift, use a common Bear/Base/Bull
+  backdrop, but explain each company's monetization, costs, timing and financing
+  separately. Preserve sourced probabilities or extra cases; never invent weights.
+- In Phase 3, show prior published results alongside a like-for-like comparison
+  where reproducible. Hold quote date, horizon, exit multiple, dividends and
+  stake treatment constant to isolate earnings changes. Separate new evidence,
+  changed judgment, accounting corrections and market moves. Flag incompatible
+  EPS or cash definitions rather than forcing a reconciliation.
 
 ## Hard rules (apply, do not restate)
 

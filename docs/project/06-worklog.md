@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: Connect phase research to the original thesis (`v0.10`)
+
+- Updated the local `phase-research` skill after comparing the original MSFT
+  report, Dec 15 forecast and Dec 22 proposal. Require lead-owned judgments,
+  explicit links from business debates to model drivers, conditional checks
+  on reinvestment and comparable return bridges. A focused revision does
+  not supersede the original business review. No framework, report or site edits.
+
 ## 2026-12-22: Microsoft AI investment rebuild (`v0.10`, research only)
 
 - Added the Group 1 December 22 MSFT proposal and offline model. Compared
