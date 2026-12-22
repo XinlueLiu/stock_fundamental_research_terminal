@@ -17,6 +17,7 @@ fx_series: DEXCHUS         # FRED: the Fed's noon buying rate, yuan per US$
 adr_ratio: 1               # [cf] Lue's Tencent Phases doc, Nov 2026: 1 ADR = 1 share
 tier: 2                    # [L] Lue's Tencent Phases doc, Nov 2026
 correlation_group: china_internet   # [L] Lue's Tencent Phases doc, Nov 2026
+research_group: Group-7-China-and-Attention   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2023Q1     # the first quarter in filed_quarters.yaml
 history_start: 2023        # fiscal years built
 

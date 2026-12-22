@@ -25,6 +25,7 @@ fx_inverted: true          # DEXUSEU is US$ per euro (decision 123)
 adr_ratio: 0.25            # [cf] one SAFRY ADR = one quarter of an SAF share (Lue's Phases 1-4 report, Nov 9 2026: "÷4"); check against the depositary's notice (05)
 tier: 2                    # [L] Lue, Safran Phases 1-4 report, Nov 9 2026
 correlation_group: aerospace aftermarket   # [L] Lue's report: Safran, GE, HONA
+research_group: Group-5-Aerospace-Aftermarket   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2024Q1     # the first year typed in filed_quarters.yaml
 history_start: 2024
 half_years: true           # decision 215: half years as periods of their own

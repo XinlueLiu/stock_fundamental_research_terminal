@@ -21,7 +21,7 @@ checks (rules, market, framework, breadth, verify) ──check──> checks_log
                                                           │  (a failing value is held back)
 judgment YAML (thesis, scenarios, estimates, decisions) + portfolio/ (private)
                                                           ▼
-                     terminal site ──> data/site/ (index.html, app.js, data/<T>.js)
+                     terminal site ──> data/site/ (index.html, app.js, data/<T>.js, data/summary.js)
 ```
 
 Everything is offline after the first download: the SEC cache, the Tiingo JSON cache and
@@ -32,7 +32,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 
 | Path | What |
 |---|---|
-| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, splits (with 8-K source), concept overrides, fact exclusions (proven mis-tags, quoted), coverage/history start, KPI list, `bases` (restatements and acquisitions, decision 99) |
+| `companies/<T>/company.yaml` | identity, CIK, fiscal year end, tier, correlation group, research group (the `companies/phase_research/Group-*` folder), splits (with 8-K source), concept overrides, fact exclusions (proven mis-tags, quoted), coverage/history start, KPI list, `bases` (restatements and acquisitions, decision 99) |
 | `companies/<T>/adjustments.yaml` | one-time items → the clean view (e.g. NFLX 2026Q1 WBD $2.8B fee) |
 | `companies/<T>/kpis.yaml` | optional: operating metrics from the company's own XBRL (concepts, dimension members, derived sums), the Operations charts, and the company's wording for shared terms |
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
@@ -106,7 +106,7 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `portfolio/` | private holdings models, tax lots and wash-sale windows, portfolio view |
 | `checks/` | rules (Phase 1, incl. `restatement_bridge`), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
 | `reportgen.py` | Markdown research report with computed numbers filled in, judgment left to write |
-| `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js`; the static site (index.html, app.js, styles.css, favicon.svg); builds that leave the PC add `robots.txt` and `_headers` (noindex) |
+| `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js` and `data/summary.js` (the home page's one row per company, read from the same payloads); the static site (index.html, app.js, styles.css, favicon.svg); builds that leave the PC add `robots.txt` and `_headers` (noindex) |
 | `site/gaps.py` | `terminal gaps`: reads the built `data/site/data/<T>.js` and lists every blank or thin spot per tab with the reason the export holds for it (decision 200); computes nothing |
 | `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the single commit of the orphan `publisher` branch and force-push it there only (decision 66) |
 
@@ -147,6 +147,11 @@ Key columns:
   (quarter / ytd_diff / instant / derived), accession, filed, first_value, rounding
 
 ## The site (`terminal site` → `data/site/`)
+
+No company in the address (bare URL or `#home`): the Home page (decision 275). Research groups
+as sections in group order; tiles sorted by expected return at today's price (scenario-weighted,
+Base only when the research has no probabilities), a Clear 15% line, a research-date toggle
+(`terminal.homeBasis`); status is always today's. Reads only `data/summary.js`.
 
 **Layout for v0.7 (decision 238).** Keep horizontal navigation and all charts. Remember
 the density locally (`terminal.density`): Compact (default, up to three columns) or

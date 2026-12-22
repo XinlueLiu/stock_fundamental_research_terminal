@@ -22,6 +22,7 @@ fx_series: DEXCAUS         # FRED daily noon buying rate, C$ per US$
 adr_ratio: 1               # [filed] the NYSE and TSX lines are the same subordinate voting shares
 tier: 2                    # [L] Lue's GFL Phases 1-4 + 3.5 write-up, Nov 11 2026: "Tier 2 assets, Tier 3 sizing" (Lue to confirm; sizing stays out of this repo, 05)
 correlation_group: physical-moat-waste   # [L] the write-up, with WM (spelled as in companies/WM)
+research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2024Q1     # the first quarter in manual_kpis.yaml (continuing-operations basis)
 # Fiscal years built from 2022. Two reasons not to go further back: FY2021 revenue was restated
 # in the 2022 40-F (C$5,525.5M first filed, C$5,136.6M in the 2023 40-F; the cause was not read

@@ -8,6 +8,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, SNPS Phases 1-4 + 3.5 report, Dec 7 2026
 correlation_group: eda     # [L] same report (SNPS + CDNS)
+research_group: Group-6-Semis-and-EDA   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2016Q1   # no golden window: the rules check the whole history
 history_start: 2016        # [L] Lue, Dec 21: a common 2016 start (decision 262; was FY2017, Dec 7)
 

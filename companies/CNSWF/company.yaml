@@ -14,6 +14,7 @@ currency: USD              # [filed] the statements are in US$ millions
 taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; no XBRL, the typed lines use ifrs-full names
 tier: 1                    # [L] Lue, Constellation management score (Nov 15, 2026): 4.1 simple, 4.2 weighted, Tier 1
 correlation_group: null    # Lue to set (05)
+research_group: Group-8-Standalones   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2024Q1     # the first quarter in filed_quarters.yaml
 history_start: 2024        # fiscal years built (the typed quarters start in 2024)
 

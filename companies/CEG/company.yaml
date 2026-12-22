@@ -13,6 +13,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, CEG Phases 1-4 + 3.5 write-up (Nov 4, 2026): Tier 2, conditional
 correlation_group: ai-capex-megacaps  # [L] the write-up counts CEG inside the AI-capex exposure (data-center buyers AMZN, META, MSFT, GOOGL); Lue to confirm the group name (05)
+research_group: Group-8-Standalones   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2023Q1     # adjusted operating EPS reconciles after tax only from 2023 (decision 146)
 history_start: 2023
 #

@@ -10,6 +10,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 1                    # [L] Lue, ISRG Phases 1-4 + 3.5, Nov 20 2026 ("Tier 1, narrowly")
 correlation_group: "medtech / US procedure volume"   # [L] same report
+research_group: Group-8-Standalones   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2017Q1     # no golden window: the rules check the whole history
 # FY2016 is built from its annual figures only (decision 270; before, left out by decision 153,
 # the MSFT precedent of decision 88): ISRG adopted ASC 606 on the full retrospective method, so

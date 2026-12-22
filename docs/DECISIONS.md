@@ -2526,3 +2526,16 @@ Each entry: the decision, why, and what would change it.
     the Dec 13 cases. GFL uses the central $5.19 stakes for every case. The engine's
     pre-tax payout dividends stay for all companies; reports that tax and separately grow
     dividends (BAM most) read lower.
+
+275. **Home page: research groups as tiles, ranked by expected return** (Lue, 2026-12-21).
+    With no company in the address the site opens on the home page, chosen from three
+    mockups (design B, simplified). Sections are Lue's research groups, set per company as
+    `research_group` (the `companies/phase_research/Group-*` folder holding its report);
+    tiles inside a group are sorted by the scenario-weighted expected return at today's
+    close, or the base case labelled "Base only" when the research gives no probabilities.
+    The heading says "expected return at today's price", never "undervalued". One 15%
+    hurdle line (every `target_return` is 0.15 today). A tile shows price, day change,
+    return, status and the bear/base/bull bar; badges only for "In buy zone" and research
+    over 60 days old; the rest is in the tooltip. The page reads only `data/summary.js`,
+    built from the exported payloads. The next-print date is kept on the hosted copy
+    although it sits in the private position block: it is an estimate from public filings.

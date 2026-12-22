@@ -1,7 +1,8 @@
 """Export verified data for the static site.
 
 The site is plain HTML/CSS/JS that renders everything in the browser. This module writes
-the data it renders: one `data/<TICKER>.js` per company and a `data/manifest.js`. They are
+the data it renders: one `data/<TICKER>.js` per company, a `data/manifest.js`, and the home
+page's `data/summary.js` (one row per company, read from those payloads). They are
 JavaScript files (`window.TERMINAL...=`) rather than JSON so the site also works when
 index.html is opened straight from disk (browsers block fetch() on file:// pages).
 
@@ -159,6 +160,8 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         "ticker": t,
         "name": cfg.name,
         "tier": cfg.tier,
+        "research_group": cfg.research_group
+        and {"n": cfg.research_group_number, "name": cfg.research_group_name},
         "currency": cfg.currency,
         "cadence": store.cadence,  # Q, or H for a half-year filer (decision 215)
         "sec_filer": cfg.sec_filer,  # footer: SEC XBRL vs company reports (decision 121)
@@ -463,6 +466,95 @@ def _phase6(ctx: pipeline.Context, series: dict) -> dict:
     }
 
 
+SUMMARY_CASES = ("bear", "base", "bull")  # the Scenarios tab's top tiles; other cases left out
+BASE_ONLY_NOTE = "No probabilities in research: Base only"
+
+
+def _expected(weighted, base) -> dict:
+    """The return the home page ranks by: probability-weighted, or the base case when the
+    research gives no probabilities (GOOGL, ISRG, WM, MSFT), flagged so it is labelled."""
+    if weighted is not None:
+        return {"v": weighted, "basis": "weighted"}
+    if base is not None:
+        return {"v": base, "basis": "base"}
+    return {"v": None, "basis": None}
+
+
+def _summary_cases(s: dict) -> dict:
+    """Bear / base / bull by id: label, probability, and the return at both prices (today:
+    `today.scenarios[].total`; research date: `scenarios[].irr`). A missing case is None."""
+    today = {c["id"]: c for c in (s.get("today") or {}).get("scenarios") or []}
+    out = {}
+    for cid in SUMMARY_CASES:
+        c = next((c for c in s.get("scenarios") or [] if c["id"] == cid), None)
+        out[cid] = c and {
+            "label": c["label"],
+            "probability": c.get("probability"),
+            "today": (today.get(cid) or {}).get("total"),
+            "research": c.get("irr"),
+        }
+    return out
+
+
+def _summary_zone(tech: dict | None) -> dict | None:
+    """The Technicals tab's buy-zone tile in numbers: top, expired, inside, and the distance
+    the tile shows (top / close - 1, negative = the zone is below the close)."""
+    if not tech or tech["zone"]["top"] is None:
+        return None
+    z, close = tech["zone"], tech["close"]
+    return {
+        "top": z["top"],
+        "expired": z["expired"],
+        "in_zone": not z["expired"] and close <= z["top"],
+        "distance": _r(z["top"] / close - 1),
+    }
+
+
+def summary_row(payload: dict, next_print: dict | None) -> dict:
+    """One company's line for the home page, read from its exported payload (after any
+    --no-prices / --no-private drops) so the two files can never disagree. `next_print` is
+    passed apart: it sits in the private position block but is public (a filing date)."""
+    s = payload["scenarios"] or {}
+    today = s.get("today") or {}
+    cases = _summary_cases(s) if s else dict.fromkeys(SUMMARY_CASES)
+    px = payload["prices"]
+    close, prev = (px[-1] if px else None), (px[-2] if len(px) > 1 else None)
+    expected = {
+        "today": _expected(today.get("weighted_irr"), (cases["base"] or {}).get("today")),
+        "research": _expected(s.get("weighted_irr"), (cases["base"] or {}).get("research")),
+    }
+    base_only = any(e["basis"] == "base" for e in expected.values())
+    return {
+        "ticker": payload["ticker"],
+        "name": payload["name"],
+        "tier": payload["tier"],
+        "group": payload["research_group"],
+        "close": close and {"date": close[0], "close": close[1], "prev": prev and prev[1]},
+        "change_1d": _r(close[1] / prev[1] - 1) if close and prev and prev[1] else None,
+        "expected": expected,
+        "probability_note": (s.get("probability_note") or BASE_ONLY_NOTE) if base_only else None,
+        "cases": cases,
+        "status": today.get("status"),
+        "gate": (today.get("gate") or {}).get("status"),
+        "zone": _summary_zone(payload["technicals"]),
+        "as_of": s.get("as_of"),
+        "next_print": next_print and {"date": next_print["date"], "status": next_print["status"]},
+    }
+
+
+def summary(rows: list[dict]) -> dict:
+    """The home page's file: every company's row, and the latest close across them, which
+    research age is measured against (a weekend build still counts from Friday's close)."""
+    latest = max((r["close"]["date"] for r in rows if r["close"]), default=None)
+    for r in rows:
+        r["research_age_days"] = (
+            (date.fromisoformat(latest) - date.fromisoformat(r["as_of"])).days
+            if latest and r["as_of"]
+            else None
+        )
+    return {"latest_close": latest, "companies": rows}
+
+
 def _js(var: str, payload) -> str:
     return f"{var} = {json.dumps(payload, separators=(',', ':'), allow_nan=False)};\n"
 
@@ -512,12 +604,14 @@ def export_site(
     data_dir = out / "data"
     data_dir.mkdir(exist_ok=True)
     written = {}
+    rows = []
     for t in tickers:
         ctx = pipeline.open_context(paths, t)
         n = ctx.conn.execute("SELECT COUNT(*) FROM quarters WHERE ticker=?", (t,)).fetchone()[0]
         if not n:
             raise ValueError(f"no built data for {t}: run `terminal run {t}` first")
         payload = company_data(ctx, include_adjustment_rank=prices)
+        next_print = (payload["position"] or {}).get("next_print")
         if not prices:  # for anything public: Tiingo's free terms forbid redistribution
             payload["prices"], payload["price_source"] = [], None
             payload["valuation"] = {k: {"date": []} for k in payload["valuation"]}
@@ -532,6 +626,9 @@ def export_site(
             encoding="utf-8",
         )
         written[t] = path.stat().st_size
+        rows.append(summary_row(payload, next_print))
+    # The home page reads only this (a few KB), never the full company files (~50 MB).
+    (data_dir / "summary.js").write_text(_js("window.TERMINAL_SUMMARY", summary(rows)), "utf-8")
     manifest = {
         "tickers": tickers,
         "generated": datetime.now(UTC).isoformat(timespec="seconds"),

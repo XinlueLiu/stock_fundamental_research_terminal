@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Home page, design B (`v0.10`, decision 275)
+
+- Lue chose design B of three real-data mockups (ranked table, grouped tiles, morning
+  brief), then asked for less small text. `research_group` in every company.yaml (the
+  phase_research folder; number and name parsed from it, tested against the folders).
+  `terminal site` writes `data/summary.js` (~22 KB; one row per company from the exported
+  payload: both price bases, base-only fallback, cases, status, gate, zone, research age,
+  next print). No ticker in the address (or `#home`) shows the groups as tiles sorted by
+  expected return, a "Clear 15%" line and a research-date toggle; logo and dropdown Home go
+  there; deep links unchanged.
+- Spot checks against the company files and the database: MA 7.38% and CEG 10.41% at the
+  research-date price; NFLX 17.8% today (close $61.53, Tiingo); BRK-B "sell most".
+- Tests: `test_home_summary.py`, `tests/home_page.test.cjs`. 1013 pytest, 116 Node, Ruff
+  clean. Browser: light and dark at 1400 and 500px, tile -> company -> Back/Forward, console
+  clean on home and all NFLX tabs; no real phone.
+
 ## 2026-12-21: Insider card, ADR note and one amount format (`v0.10`)
 
 - Lue asked why TSM's insider dots sit below the price line. They are Taipei ordinary-share

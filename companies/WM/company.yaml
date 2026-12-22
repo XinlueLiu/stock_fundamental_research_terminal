@@ -10,6 +10,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 1                    # [L] Lue, WM Phases 1-4 + 3.5, session two, Nov 13, 2026: "Tier 1, narrowly"
 correlation_group: physical-moat-waste   # [L] the same report: "physical-moat waste" (WM, GFL)
+research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2016Q1   # no golden window: the rules check the whole history
 history_start: 2016        # fiscal years built (10-year charts need eleven)
 

@@ -359,3 +359,67 @@ dialog .close:hover { color: var(--ink); }
 .plotwrap { position: relative; }
 .opband { position: absolute; pointer-events: none; z-index: 1; border-radius: 4px;
   background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+/* Home (no company in the address): the research groups as tiles. Company-page controls
+   hide; the logo links here. Detail lives in each tile's tooltip. */
+a.brand { color: inherit; text-decoration: none; }
+/* Not id="home": the #home address would scroll to it. */
+#home-view { display: none; font-size: 15px; }
+body.at-home #home-view { display: block; }
+body.at-home .tabs, body.at-home .tab, body.at-home #research-panel, body.at-home #density { display: none; }
+#home-view .muted { color: var(--muted); }
+#home-view .pagehead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 14px; }
+#home-view .pagehead h1 { font-size: 20px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+#home-view .pagehead .sub { color: var(--muted); font-size: 13.5px; margin: 4px 0 0; }
+/* The price switch, kept quiet: one small text button. */
+#home-view .basislink { background: none; border: 0; padding: 0; color: var(--muted); font-size: 12.5px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+#home-view .basislink:hover { color: var(--ink); }
+#home-view .banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding: 12px 16px; margin: 0 0 26px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+#home-view .banner.ok { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+#home-view .banner .bt { color: var(--soft); font-weight: 600; }
+#home-view .banner a { color: inherit; text-decoration: none; font-weight: 650; white-space: nowrap; }
+#home-view .banner a:hover { color: var(--accent); }
+#home-view section.group { margin: 0 0 30px; }
+#home-view section.group > h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }
+#home-view section.group > h2 .n { color: var(--muted); font-weight: 500; font-size: 14px; }
+#home-view .gdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+#home-view .tgrid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+#home-view a.ctile { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel); color: inherit; text-decoration: none; min-width: 0; }
+#home-view a.ctile:hover { border-color: var(--line-hover); }
+#home-view a.ctile.clear { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+#home-view .ctile .r1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+#home-view .ctile .tk { font-weight: 750; font-size: 18px; letter-spacing: -.01em; flex: none; }
+#home-view .ctile .nm { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#home-view .ctile .px { font-size: 15px; white-space: nowrap; color: var(--soft); }
+#home-view .ctile .px b { color: var(--ink); font-weight: 600; }
+/* Wraps so a long line (a negative return, Base only, sell most) moves the chip down, not out of the tile. */
+#home-view .ctile .r3 { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+/* Expected return against the hurdle: green at or above it, red below zero. */
+#home-view .er { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+#home-view .ctile .er { font-size: 32px; letter-spacing: -.02em; line-height: 1.1; }
+#home-view .er.clear { color: var(--green); }
+#home-view .er.below { color: var(--ink); }
+#home-view .er.neg { color: var(--red); }
+#home-view .er.muted { color: var(--muted); }
+#home-view .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+#home-view .badge { display: inline-block; font-size: 12px; font-weight: 600; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; white-space: nowrap; letter-spacing: 0; }
+#home-view .badge.zone { color: var(--green); }
+#home-view .badge.stale { color: var(--orange); }
+#home-view .badge.base { color: var(--orange); font-size: 11.5px; padding: 0 7px; vertical-align: 8px; margin-left: 6px; }
+/* Status chips: hold neutral, trim orange, sell most red, buy green. */
+#home-view .pill { font-size: 13px; padding: 2px 10px; white-space: nowrap; }
+#home-view .pill.st-hold { color: var(--soft); }
+#home-view .pill.st-trim { color: var(--orange); }
+#home-view .pill.st-sell { color: var(--red); }
+#home-view .pill.st-buy { color: var(--green); }
+/* Bear / base / bull bar: fixed size, left-aligned, shrinks in a narrow tile. */
+#home-view .cbar { display: block; overflow: visible; max-width: 100%; height: auto; }
+#home-view .cbar .track { fill: var(--line); }
+#home-view .cbar .zero { stroke: var(--line-hover); stroke-width: 1; }
+#home-view .cbar .hurdle { stroke: var(--green); stroke-width: 1; stroke-dasharray: 2 2; }
+#home-view .cbar .range { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+#home-view .cbar .bear { fill: var(--red); }
+#home-view .cbar .bull { fill: var(--green); }
+#home-view .cbar .base { fill: var(--ink); }

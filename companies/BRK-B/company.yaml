@@ -12,6 +12,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, BRK.B Phases 1-4 (Oct 2, 2026; update Oct 8)
 correlation_group: brookfield   # [L] Lue, Dec 12 2026: one group with BN (the write-up's "one thesis shape twice"); BN and BAM spell it brookfield
+research_group: Group-8-Standalones   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 # History from 2017 (decision 159, MSFT decision 88 pattern): the 2018 10-K re-presented
 # FY2016 revenues without investment gains ($215,114M, filed 2019-02-25, against $223,604M
 # first filed), but Berkshire never re-filed the 2016 quarters, so they could not add to the

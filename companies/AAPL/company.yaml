@@ -10,6 +10,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, AAPL Phases 1-4 report, Nov 1 2026 (Tier 2)
 correlation_group: null    # the report names none; Lue to set (05)
+research_group: Group-8-Standalones   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2016Q1   # no golden window: the rules check the whole history
 history_start: 2016        # fiscal years built (10-year charts need eleven)
 

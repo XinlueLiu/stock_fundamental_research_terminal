@@ -24,6 +24,7 @@ fx_inverted: true          # DEXUSEU is US$ per euro (decision 123)
 adr_ratio: 1               # [L] write-up: "1 ADR = 1 ordinary share" (the NASDAQ line is New York registry shares, one per ordinary share); check against the 20-F cover (05)
 tier: 1                    # [L] Lue's ASML Phases 1-4 + 3.5 write-up, Nov 24 2026: "Tier 1, borderline" (Lue to confirm Tier 1 or 2; 05)
 correlation_group: AI-capex supplier   # [L] the write-up: "AI-capex, supplier side (with TSM)"; TSM's group is not set yet (05)
+research_group: Group-6-Semis-and-EDA   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2023Q1     # the first quarter in filed_quarters.yaml
 # Fiscal years from 2016 (Lue, 2026-12-21: a common 2016 start, decision 262). FY2016-FY2022
 # are the 20-F years only: ASML's 6-Ks carry no XBRL and quarters are typed from 2023, so

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -13,6 +14,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from terminal.judgment.adjustments import Adjustment
 from terminal.judgment.estimates import EstimateSnapshot
 from terminal.judgment.kpis import ManualKpi
+
+# A research-group folder name: "Group-<number>-<Words-joined-by-hyphens>".
+RESEARCH_GROUP = re.compile(r"^Group-(\d+)-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)$")
 
 
 class Split(BaseModel):
@@ -250,6 +254,9 @@ class CompanyConfig(BaseModel):
     adr_ratio: float | None = None
     tier: int | None = None
     correlation_group: str | None = None
+    # The folder under companies/phase_research/ that holds this company's research
+    # ("Group-6-Semis-and-EDA"): the home page's sections, numbered and named from it.
+    research_group: str | None = Field(default=None, pattern=RESEARCH_GROUP.pattern)
     coverage_start: str  # first fiscal quarter of the verified (golden) window, e.g. 2021Q4
     history_start: int | None = None  # first fiscal year built; default: coverage year
     # fiscal year -> why its quarters are left out: the year is built from its annual figures
@@ -318,6 +325,17 @@ class CompanyConfig(BaseModel):
     @property
     def sec_filer(self) -> bool:
         return self.cik is not None
+
+    @property
+    def research_group_number(self) -> int | None:
+        m = RESEARCH_GROUP.fullmatch(self.research_group or "")
+        return int(m[1]) if m else None
+
+    @property
+    def research_group_name(self) -> str | None:
+        """The folder's words as written: "Semis-and-EDA" -> "Semis and EDA"."""
+        m = RESEARCH_GROUP.fullmatch(self.research_group or "")
+        return m[2].replace("-", " ") if m else None
 
     @property
     def coverage_start_year(self) -> int:

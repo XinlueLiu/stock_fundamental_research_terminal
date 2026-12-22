@@ -1137,6 +1137,11 @@ Left open:
 - **CEG archived 10-Q**: companyfacts lacks Q3 2026 figures though the XBRL is archived;
   reading core metrics from the archived instance when companyfacts lags is a code change
   (question 19).
+- **Home page follow-ups** (decision 275): the hurdle is one 15% constant, while each
+  scenarios.yaml has its own `target_return` (all 0.15 today); read it per company if one
+  changes. A GOOGL Form 4 line is dated 2027-01-25, after today (not yet looked into). AMZN
+  has no tier and an EDGAR-capitals name; CNSWF, SAFRY and TCEHY have no next print. A
+  search box (type a ticker or name) was discussed, not built. Not tried on a real phone.
 - **6-K earnings markers, gaps** (decision 272): TSM 2015Q3 has none (no TSM filing on
   EDGAR between 2015-10-08 and 10-26); GFL has none before 2020Q1 (FY2019 was in the IPO
   prospectus). The subsidiary and renamed-entity rule has no real case yet.

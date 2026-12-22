@@ -19,6 +19,7 @@ fx_series: DEXTAUS         # Lue, Dec 12: the Fed's daily noon buying rate (NT$ 
 adr_ratio: 5               # [filed] 20-F cover: each ADS represents five common shares
 tier: 2                    # [L] Lue, TSM Phases 1-4 report, Nov 24 2026 (Tier 2)
 correlation_group: null    # Lue to set (05)
+research_group: Group-6-Semis-and-EDA   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2021Q1     # the first quarter in filed_quarters.yaml
 # Fiscal years from 2016 (Lue, 2026-12-21: a common 2016 start, decision 262). FY2016-FY2020
 # are the 20-F years only (ifrs-full XBRL in NT$; TSMC's 6-Ks carry none and the quarters are

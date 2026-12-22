@@ -10,6 +10,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, QCOM Phases 1-4 fresh re-derivation, Nov 4 2026 ("Tier: Tier 2, low end")
 correlation_group: "semis / AI-capex supplier"   # [L] same report: "Count QCOM as correlated with AMZN and META, not as a pure diversifier"
+research_group: Group-6-Semis-and-EDA   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2016Q1     # no golden window: the rules check the whole history
 history_start: 2016        # fiscal years built (10-year charts need eleven)
 

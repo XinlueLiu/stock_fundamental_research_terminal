@@ -6,6 +6,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, AVGO Phases 1-4 + 3.5 report, Dec 11 2026 ("Tier 2 (strong but conditional)")
 correlation_group: ai-capex-megacaps   # [L] same report places it in the AI-capex group as a supplier; whether the documented ~20% exception covers a supplier is Lue's call (05)
+research_group: Group-6-Semis-and-EDA   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2017Q1   # no golden window: the rules check the whole history
 # Fiscal years built from FY2016 (decision 270). Broadcom Inc. (CIK 0001730168) files from FY2018
 # and carries FY2017 as comparatives; FY2016 and FY2017 were filed by Broadcom Limited (CIK

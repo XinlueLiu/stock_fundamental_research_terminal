@@ -75,6 +75,7 @@ currency: USD
 taxonomy: us-gaap
 tier: null                 # yours (framework Layer 1)
 correlation_group: null    # yours
+research_group: null       # the companies/phase_research/Group-* folder holding its research
 coverage_start: {d.history_start}Q1   # no golden window: the rules check the whole history
 history_start: {d.history_start}        # fiscal years built (10-year charts need eleven)
 

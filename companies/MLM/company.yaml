@@ -10,6 +10,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 3                    # [L] Lue, MLM Phases 1-4 + 3.5 write-up (Nov 29, 2026): Tier 3 sizing if ever bought (ROIC gate), as for ROAD
 correlation_group: null    # the write-up proposes "US road/infrastructure, rate-sensitive" with ROAD and VMC; Lue to set (05)
+research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2016Q1     # no golden window: the rules check the whole history
 history_start: 2016
 # MLM files in millions, so filed figures round to $1M (the default unit_usd tolerance).

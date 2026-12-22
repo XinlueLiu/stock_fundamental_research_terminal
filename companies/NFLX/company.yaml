@@ -7,6 +7,7 @@ currency: USD
 taxonomy: us-gaap
 tier: 2
 correlation_group: standalone
+research_group: Group-7-China-and-Attention   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2021Q4     # golden-verified window starts here
 history_start: 2015        # fiscal years built for the dashboard (10-year charts need 2015+)
 

@@ -40,6 +40,7 @@ currency: USD              # [filed] BN reports in US$ (40-F and quarterly repor
 taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; US GAAP from Q1 2027 (05)
 tier: 2                    # [L] Lue, BN Phases 1-4, Nov 9 2026 (Tier 2)
 correlation_group: brookfield   # [L] same report ("Correlation group: Brookfield", with BAM; spelled as in companies/BAM)
+research_group: Group-3-Brookfield   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2023Q1     # no golden window; the rules check the whole history
 # Fiscal years built from 2016 (decision 270); before, from 2023 (the Phases doc calls BN's
 # per-share history before then broken by the spin-offs). 2016-2022 are 40-F years only, as
