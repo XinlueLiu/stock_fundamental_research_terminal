@@ -2471,23 +2471,24 @@ function renderPosition() {
 
 // ---- home: the research groups as tiles (the address names no company) -----------------------
 // Reads only data/summary.js (TERMINAL_SUMMARY), one row per company written from the same
-// payload as data/<T>.js; never the full company files.
+// payload as data/<T>.js; never the full company files. Returns are at the latest close only.
 const HURDLE = 0.15; // Lue's required return: target_return in every scenarios.yaml
 const STALE_DAYS = 60; // research older than this, against the latest close, gets a badge
-const HOME_BASES = { today: "today's price", research: "the research-date price" };
-const BASIS_LINK = { today: "Show at today's price", research: "Show at research-date price" };
-let homeBasis = "today"; // which price the returns are at; remembered in terminal.homeBasis
+const ER_TITLE = "Expected return at the latest close (probability-weighted)";
 // One theme colour per group, by group number (the dot before each heading).
 const GROUP_COLORS = ["accent", "orange", "green", "violet", "teal", "red", "grey", "soft"];
 const HOME_CASES = ["bear", "base", "bull"];
 
 const atHome = (hash = location.hash) => !new URLSearchParams(hash.replace(/^#/, "")).get("t");
-const homeEr = (r) => r.expected[homeBasis]; // { v, basis: "weighted" | "base" | null }
-const erRank = (r) => (isNum(homeEr(r).v) ? homeEr(r).v : -Infinity);
-const byReturn = (a, b) => erRank(b) - erRank(a) || a.ticker.localeCompare(b.ticker);
-const erTitle = () => `Expected return at ${HOME_BASES[homeBasis]} (scenario-weighted)`;
+// `expected` is the probability-weighted return at the latest close, or null; never a case fallback.
 const erClass = (v) => (!isNum(v) ? "muted" : v >= HURDLE ? "clear" : v >= 0 ? "below" : "neg");
 const fmtEr = (v) => fmtPct(v, 1, false);
+// Numeric returns first, best to worst; negative returns still before null, then by ticker.
+function byReturn(a, b) {
+  const an = isNum(a.expected), bn = isNum(b.expected);
+  if (an !== bn) return an ? -1 : 1;
+  return (an ? b.expected - a.expected : 0) || a.ticker.localeCompare(b.ticker);
+}
 // Sections in group-number order, best return first inside each; a company with no group last.
 function homeGroups(rows) {
   const groups = new Map();
@@ -2498,7 +2499,7 @@ function homeGroups(rows) {
   }
   return [...groups.values()].sort((a, b) => a.n - b.n).map((g) => ({ ...g, rows: g.rows.sort(byReturn) }));
 }
-const clearing = (rows) => rows.filter((r) => homeEr(r).v >= HURDLE).sort(byReturn);
+const clearing = (rows) => rows.filter((r) => isNum(r.expected) && r.expected >= HURDLE).sort(byReturn);
 // Only what applies: inside the buy zone, or research older than STALE_DAYS.
 function homeBadges(r) {
   const out = [];
@@ -2509,7 +2510,7 @@ function homeBadges(r) {
 function caseLine(r, id) {
   const c = r.cases[id], name = id[0].toUpperCase() + id.slice(1);
   if (!c) return `${name}: — (not in research)`;
-  return `${name}${c.label !== name ? ` (${c.label})` : ""}: ${fmtEr(c[homeBasis])}${isNum(c.probability) ? ` · p ${Math.round(c.probability * 100)}%` : ""}`;
+  return `${name}${c.label !== name ? ` (${c.label})` : ""}: ${fmtEr(c.today)}${isNum(c.probability) ? ` · p ${Math.round(c.probability * 100)}%` : ""}`;
 }
 function zoneLine(z) {
   if (!z) return "— (needs a base case)";
@@ -2518,11 +2519,12 @@ function zoneLine(z) {
 }
 // The tile's tooltip: every detail the tile itself does not print, one per line.
 function tileTitle(r) {
-  const er = homeEr(r), np = r.next_print;
+  const np = r.next_print;
+  const erLine = `${ER_TITLE}: ${fmtEr(r.expected)}${isNum(r.expected) || !r.probability_note ? "" : ` · ${r.probability_note}`}`;
   return [
     `${r.ticker} · ${r.name}`,
     r.close ? `Close $${fmtN(r.close.close)} on ${r.close.date} (${fmtPct(r.change_1d)})` : "Close: no prices",
-    `${erTitle()}: ${fmtEr(er.v)}${er.basis === "base" ? ` · Base only (${r.probability_note})` : ""}`,
+    erLine,
     ...HOME_CASES.map((id) => caseLine(r, id)),
     `Status at today's close: ${r.status || "—"}`,
     `Research: ${r.as_of ? `${r.as_of} (${r.research_age_days} days before the latest close)` : "—"}`,
@@ -2540,7 +2542,7 @@ function caseBar(r) {
   const x = (v) => ((Math.max(BAR_LO, Math.min(BAR_HI, v)) - BAR_LO) / (BAR_HI - BAR_LO)) * BAR_W;
   const add = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); s.append(e); };
   for (const [k, v] of Object.entries({ viewBox: `0 0 ${BAR_W} ${BAR_H}`, width: BAR_W, height: BAR_H, class: "cbar", "aria-hidden": "true" })) s.setAttribute(k, v);
-  const [bear, base, bull] = HOME_CASES.map((id) => r.cases[id]?.[homeBasis]), mid = BAR_H / 2;
+  const [bear, base, bull] = HOME_CASES.map((id) => r.cases[id]?.today), mid = BAR_H / 2;
   add("rect", { x: 0, y: mid - 1, width: BAR_W, height: 2, class: "track" });
   add("line", { x1: x(0), x2: x(0), y1: 2, y2: BAR_H - 2, class: "zero" });
   add("line", { x1: x(HURDLE), x2: x(HURDLE), y1: 0, y2: BAR_H, class: "hurdle" });
@@ -2554,39 +2556,33 @@ const STATUS_CLASS = { hold: "hold", trim: "trim", "sell most": "sell", buy: "bu
 const statusChip = (s) => (s ? h("span", { class: `pill st-${STATUS_CLASS[s] || "other"}`, title: "Status at today's close" }, s) : h("span", { class: "muted" }, "—"));
 const companyHref = (t) => `#t=${encodeURIComponent(t)}&tab=overview`;
 function homeTile(r) {
-  const er = homeEr(r), badges = homeBadges(r);
-  return h("a", { class: `ctile${er.v >= HURDLE ? " clear" : ""}`, href: companyHref(r.ticker), title: tileTitle(r) },
+  const er = r.expected, badges = homeBadges(r);
+  return h("a", { class: `ctile${isNum(er) && er >= HURDLE ? " clear" : ""}`, href: companyHref(r.ticker), title: tileTitle(r) },
     h("div", { class: "r1" }, h("span", { class: "tk" }, r.ticker), h("span", { class: "nm" }, r.name)),
     h("div", { class: "px num" }, r.close ? h("b", {}, `$${fmtN(r.close.close)}`) : "no prices", " ", h("span", { class: cls(r.change_1d) }, fmtPct(r.change_1d))),
     h("div", { class: "r3" },
-      h("span", { class: `er ${erClass(er.v)}` }, fmtEr(er.v), er.basis === "base" ? h("span", { class: "badge base" }, "Base only") : null),
+      h("span", { class: `er ${erClass(er)}` }, fmtEr(er)),
       statusChip(r.status)),
     caseBar(r),
     badges.length ? h("div", { class: "badges" }, badges.map(([c, text]) => h("span", { class: `badge ${c}` }, text))) : null);
 }
 function homeBanner(rows) {
   const c = clearing(rows), pct = fmtPct(HURDLE, 0, false);
-  if (!c.length) return h("div", { class: "banner" }, h("span", { class: "bt" }, `None clear ${pct} ${homeBasis === "today" ? "today" : "at the research-date price"}`));
+  if (!c.length) return h("div", { class: "banner" }, h("span", { class: "bt" }, `None clear ${pct} at the latest close`));
   return h("div", { class: "banner ok" }, h("span", { class: "bt" }, `Clear ${pct}:`),
-    c.map((r) => h("a", { href: companyHref(r.ticker) }, `${r.ticker} `, h("span", { class: "er clear" }, fmtEr(homeEr(r).v)))));
-}
-function setHomeBasis(b) {
-  homeBasis = b;
-  try { localStorage.setItem("terminal.homeBasis", b); } catch (e) { /* private mode */ }
-  refresh();
+    c.map((r) => h("a", { href: companyHref(r.ticker) }, `${r.ticker} `, h("span", { class: "er clear" }, fmtEr(r.expected)))));
 }
 function renderHome() {
-  const S = window.TERMINAL_SUMMARY, other = homeBasis === "today" ? "research" : "today";
+  const S = window.TERMINAL_SUMMARY;
   $("#ticker").value = ""; // the dropdown's Home entry
   $("#quote").replaceChildren(...[h("span", { class: "name" }, "All companies"),
     S?.latest_close ? h("span", { class: "asof" }, `latest close ${CLOSE_DAY.format(parseD(S.latest_close))}`) : null,
     builtLine(window.TERMINAL_MANIFEST)].filter(Boolean));
   $("#footer").textContent = "Expected returns and status from each company's scenarios.yaml (Phase 4); hover a tile for its details.";
   if (!S) { $("#home-view").replaceChildren(h("div", { class: "empty" }, "No home summary (data/summary.js). Run: uv run terminal site")); return; }
-  const sub = `${erTitle()} · hurdle ${fmtPct(HURDLE, 0, false)}${homeBasis === "research" ? " · status is at today's close" : ""}`;
+  const sub = `${ER_TITLE} · hurdle ${fmtPct(HURDLE, 0, false)}`;
   $("#home-view").replaceChildren(
-    h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, "Research groups"), h("p", { class: "sub" }, sub)),
-      h("button", { type: "button", class: "basislink", onclick: () => setHomeBasis(other) }, BASIS_LINK[other])),
+    h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, "Research groups"), h("p", { class: "sub" }, sub))),
     homeBanner(S.companies),
     ...homeGroups(S.companies).map((g) => h("section", { class: "group" },
       h("h2", {}, h("span", { class: "gdot", style: `background:var(--${GROUP_COLORS[g.n - 1] || "grey"})` }), g.name, h("span", { class: "n" }, g.rows.length)),
@@ -2635,7 +2631,6 @@ function boot() {
   if (!M.tickers.includes(state.t)) state.t = M.tickers[0];
   if (!TABS[state.tab]) state.tab = "overview";
   if (!TECH_RANGES.includes(state.tr)) state.tr = "1Y";
-  try { if (localStorage.getItem("terminal.homeBasis") in HOME_BASES) homeBasis = localStorage.getItem("terminal.homeBasis"); } catch (e) { /* private mode */ }
   const sel = $("#ticker");
   // "Home" (value "") is the dropdown's state on the home page, and choosing it goes there.
   sel.replaceChildren(h("option", { value: "" }, "Home"), ...M.tickers.map((t) => h("option", { value: t }, t)));

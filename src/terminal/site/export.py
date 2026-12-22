@@ -467,22 +467,12 @@ def _phase6(ctx: pipeline.Context, series: dict) -> dict:
 
 
 SUMMARY_CASES = ("bear", "base", "bull")  # the Scenarios tab's top tiles; other cases left out
-BASE_ONLY_NOTE = "No probabilities in research: Base only"
-
-
-def _expected(weighted, base) -> dict:
-    """The return the home page ranks by: probability-weighted, or the base case when the
-    research gives no probabilities (GOOGL, ISRG, WM, MSFT), flagged so it is labelled."""
-    if weighted is not None:
-        return {"v": weighted, "basis": "weighted"}
-    if base is not None:
-        return {"v": base, "basis": "base"}
-    return {"v": None, "basis": None}
 
 
 def _summary_cases(s: dict) -> dict:
-    """Bear / base / bull by id: label, probability, and the return at both prices (today:
-    `today.scenarios[].total`; research date: `scenarios[].irr`). A missing case is None."""
+    """Bear / base / bull by id: label, probability, and the return at the latest close
+    (`today.scenarios[].total`). A missing case is None. Scenario context only; the home
+    page ranks on the probability-weighted return, never a case fallback."""
     today = {c["id"]: c for c in (s.get("today") or {}).get("scenarios") or []}
     out = {}
     for cid in SUMMARY_CASES:
@@ -491,7 +481,6 @@ def _summary_cases(s: dict) -> dict:
             "label": c["label"],
             "probability": c.get("probability"),
             "today": (today.get(cid) or {}).get("total"),
-            "research": c.get("irr"),
         }
     return out
 
@@ -512,18 +501,17 @@ def _summary_zone(tech: dict | None) -> dict | None:
 
 def summary_row(payload: dict, next_print: dict | None) -> dict:
     """One company's line for the home page, read from its exported payload (after any
-    --no-prices / --no-private drops) so the two files can never disagree. `next_print` is
-    passed apart: it sits in the private position block but is public (a filing date)."""
+    --no-prices / --no-private drops) so the two files can never disagree. `expected` is the
+    probability-weighted return at the latest close, or None (never a case fallback) with
+    the research's own note when it gives one. `as_of` and `research_age_days` keep the
+    research date in view. `next_print` is passed apart: it sits in the private position
+    block but is public (a filing date)."""
     s = payload["scenarios"] or {}
     today = s.get("today") or {}
     cases = _summary_cases(s) if s else dict.fromkeys(SUMMARY_CASES)
     px = payload["prices"]
     close, prev = (px[-1] if px else None), (px[-2] if len(px) > 1 else None)
-    expected = {
-        "today": _expected(today.get("weighted_irr"), (cases["base"] or {}).get("today")),
-        "research": _expected(s.get("weighted_irr"), (cases["base"] or {}).get("research")),
-    }
-    base_only = any(e["basis"] == "base" for e in expected.values())
+    expected = today.get("weighted_irr")
     return {
         "ticker": payload["ticker"],
         "name": payload["name"],
@@ -532,7 +520,7 @@ def summary_row(payload: dict, next_print: dict | None) -> dict:
         "close": close and {"date": close[0], "close": close[1], "prev": prev and prev[1]},
         "change_1d": _r(close[1] / prev[1] - 1) if close and prev and prev[1] else None,
         "expected": expected,
-        "probability_note": (s.get("probability_note") or BASE_ONLY_NOTE) if base_only else None,
+        "probability_note": s.get("probability_note") if expected is None else None,
         "cases": cases,
         "status": today.get("status"),
         "gate": (today.get("gate") or {}).get("status"),

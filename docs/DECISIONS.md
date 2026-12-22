@@ -2539,3 +2539,10 @@ Each entry: the decision, why, and what would change it.
     over 60 days old; the rest is in the tooltip. The page reads only `data/summary.js`,
     built from the exported payloads. The next-print date is kept on the hosted copy
     although it sits in the private position block: it is an estimate from public filings.
+
+276. **Home compares weighted returns at the latest close only** (Lue, 2026-12-21;
+    supersedes the return display in 275). No research-price switch or base-case
+    fallback. A company without a weighted return stays visible with an em dash and
+    the existing data note when available. Missing values sort after numeric returns
+    within each group and do not count toward the 15% hurdle. The research date and
+    scenario cases remain available for context; Company Scenarios is unchanged.

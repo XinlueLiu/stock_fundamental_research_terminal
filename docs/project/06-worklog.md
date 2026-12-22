@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Home page: weighted latest-close returns only (`v0.10`, decision 276)
+
+- At Lue's request, removed the research-date price toggle and `terminal.homeBasis` (old value ignored,
+  not migrated), then chose weighted-only: Home ranks and shows only the
+  probability-weighted return at the latest close (`scenarios.today.weighted_irr`). No
+  Base only badge or base-case fallback; a null weighted return (GOOGL, ISRG, MSFT, WM:
+  "No probabilities in research") shows an em dash, with the research's existing
+  `probability_note` in the tile tooltip. Tiles stay present; numeric returns sort first
+  (negative before null), and only numeric weighted returns are eligible for Clear 15%.
+  Bear/base/bull latest-close returns stay in the tooltip; heading, banner, case bar,
+  sorting and tooltip are latest close. `data/summary.js` drops the research-price fields
+  and the Base-only note. Company Scenarios untouched (payload keeps research-date `irr`
+  / `weighted_irr`; UI unchanged).
+- Spot checks against the full payloads: NFLX 17.7689% (17.8%) at $61.53 (cases 11.8% /
+  18.5% / 22.3%); GOOGL `expected` null with "No probabilities in research" at $282.49
+  (cases -3.4% / 8.5% / 14.0%; Base case 8.5% below 15%). Clear 15%: NFLX 17.8%, AVGO
+  15.8%, CNSWF 15.8%.
+- Tests: `tests/test_home_summary.py`, `tests/home_page.test.cjs` (stale
+  `terminal.homeBasis` ignored, nulls after negatives, Base case 20% not eligible for
+  Clear 15%, notes, tooltip). 1013 pytest, 117 Node, Ruff clean. Browser (headless Chrome
+  CDP): Home at 1400 and 500px light/dark, tile/Back/Forward/banner/logo links, console
+  clean on Home and all nine NFLX tabs; screenshots looked at.
+
 ## 2026-12-21: Home page, design B (`v0.10`, decision 275)
 
 - Lue chose design B of three real-data mockups (ranked table, grouped tiles, morning

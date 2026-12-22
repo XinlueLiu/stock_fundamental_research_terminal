@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from terminal.company import CompanyConfig, load_company
-from terminal.site.export import BASE_ONLY_NOTE, export_site, summary, summary_row
+from terminal.site.export import export_site, summary, summary_row
 from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 from tests.test_site import _load
 
@@ -82,17 +82,13 @@ def _payload(**kw):
 
 def test_summary_row_keeps_bear_base_bull_and_a_missing_case_is_null():
     r = summary_row(_payload(), {"date": "2027-02-23", "status": "est", "basis": "52 weeks"})
-    assert r["expected"] == {
-        "today": {"v": 0.06, "basis": "weighted"},
-        "research": {"v": 0.10, "basis": "weighted"},
-    }
+    assert r["expected"] == 0.06  # today's probability-weighted return, never a case fallback
     assert set(r["cases"]) == {"bear", "base", "bull"}  # haircut is left out
     assert r["cases"]["bull"] is None
     assert r["cases"]["bear"] == {
         "label": "Political bear",
         "probability": 0.3,
         "today": 0.04,
-        "research": 0.08,
     }
     assert r["close"] == {"date": "2026-12-18", "close": 273.0, "prev": 268.0}
     assert r["change_1d"] == pytest.approx(273 / 268 - 1, abs=1e-6)  # rounded like the export
@@ -106,20 +102,34 @@ def test_summary_row_keeps_bear_base_bull_and_a_missing_case_is_null():
     assert r["next_print"] == {"date": "2027-02-23", "status": "est"}
 
 
-def test_no_probabilities_falls_back_to_the_base_case_and_says_so():
+def test_no_weighted_return_is_null_with_the_research_note_never_the_base_case():
+    """Probabilities absent: the weighted return is null (not the base case), the note says
+    why, and a base case that clears the hurdle stays scenario context only."""
     p = _payload()
     p["scenarios"]["weighted_irr"] = p["scenarios"]["today"]["weighted_irr"] = None
     p["scenarios"]["probability_note"] = "No probabilities in research"
+    p["scenarios"]["today"]["scenarios"][1]["total"] = 0.20  # base clears 15% on its own
     r = summary_row(p, None)
-    assert r["expected"] == {
-        "today": {"v": 0.09, "basis": "base"},
-        "research": {"v": 0.13, "basis": "base"},
-    }
+    assert r["expected"] is None
     assert r["probability_note"] == "No probabilities in research"
-    p["scenarios"]["probability_note"] = None  # the note is still given when the research has none
-    assert summary_row(p, None)["probability_note"] == BASE_ONLY_NOTE
-    p["scenarios"]["scenarios"] = [c for c in p["scenarios"]["scenarios"] if c["id"] != "base"]
-    assert summary_row(p, None)["expected"]["today"] == {"v": None, "basis": None}
+    assert r["cases"]["base"]["today"] == 0.20
+    # Missing probabilities keep the reason when the engine says something else.
+    p["scenarios"]["probability_note"] = "scenario probabilities sum to 0.800, not 1"
+    assert summary_row(p, None)["probability_note"] == "scenario probabilities sum to 0.800, not 1"
+    # A weighted case with no return has no probability note; no reason is invented.
+    p["scenarios"]["probability_note"] = None
+    r = summary_row(p, None)
+    assert r["expected"] is None and r["probability_note"] is None
+    # Weighted present keeps the weighted return even when a case is missing.
+    p = _payload()
+    p["scenarios"]["today"]["scenarios"] = [
+        c for c in p["scenarios"]["today"]["scenarios"] if c["id"] != "base"
+    ]
+    assert summary_row(p, None)["expected"] == 0.06
+    # Without scenarios at all there is no expected return and no cases.
+    r = summary_row(_payload(scenarios=None), None)
+    assert r["expected"] is None and r["probability_note"] is None
+    assert r["cases"] == {"bear": None, "base": None, "bull": None}
 
 
 def test_zone_inside_expired_and_absent():
@@ -138,7 +148,7 @@ def test_no_prices_and_no_scenarios():
     r = summary_row(_payload(prices=[], scenarios=None, technicals=None), None)
     assert r["close"] is None and r["change_1d"] is None
     assert r["cases"] == {"bear": None, "base": None, "bull": None}
-    assert r["expected"]["today"] == {"v": None, "basis": None}
+    assert r["expected"] is None and r["probability_note"] is None
     assert r["status"] is None and r["as_of"] is None
 
 
@@ -166,11 +176,12 @@ def test_summary_file_matches_the_company_file(market_home, tmp_path):
         "prev": d["prices"][-2][1],
     }
     assert s["latest_close"] == d["prices"][-1][0]
-    assert r["expected"]["today"]["v"] == today["weighted_irr"]
-    assert r["expected"]["research"]["v"] == S["weighted_irr"]
+    assert r["expected"] == today["weighted_irr"]
+    assert r["probability_note"] is None
     for cid in ("bear", "base", "bull"):
         case = next(c for c in S["scenarios"] if c["id"] == cid)
-        assert r["cases"][cid]["research"] == case["irr"]
+        assert set(r["cases"][cid]) == {"label", "probability", "today"}  # no research-date price
+        assert r["cases"][cid]["label"] == case["label"]
         assert r["cases"][cid]["probability"] == case.get("probability")
         assert r["cases"][cid]["today"] == next(
             c["total"] for c in today["scenarios"] if c["id"] == cid

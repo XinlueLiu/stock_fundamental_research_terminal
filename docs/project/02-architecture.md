@@ -148,10 +148,13 @@ Key columns:
 
 ## The site (`terminal site` → `data/site/`)
 
-No company in the address (bare URL or `#home`): the Home page (decision 275). Research groups
-as sections in group order; tiles sorted by expected return at today's price (scenario-weighted,
-Base only when the research has no probabilities), a Clear 15% line, a research-date toggle
-(`terminal.homeBasis`); status is always today's. Reads only `data/summary.js`.
+No company in the address (bare URL or `#home`): the Home page (decisions 275–276). Research groups
+as sections in group order; tiles sorted by the probability-weighted expected return at the
+latest close (numeric first, negative returns before a null), a Clear 15% line over numeric
+weighted returns only; a null weighted return shows an em dash with the research's
+`probability_note` in the tile tooltip, never a case fallback or a saved research-date
+price. Bear/base/bull latest-close returns stay as tooltip scenario context; status is
+always today's. Reads only `data/summary.js`.
 
 **Layout for v0.7 (decision 238).** Keep horizontal navigation and all charts. Remember
 the density locally (`terminal.density`): Compact (default, up to three columns) or
