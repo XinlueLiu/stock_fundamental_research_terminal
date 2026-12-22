@@ -11,13 +11,16 @@ taxonomy: us-gaap
 tier: 1                    # [L] Lue, ISRG Phases 1-4 + 3.5, Nov 20 2026 ("Tier 1, narrowly")
 correlation_group: "medtech / US procedure volume"   # [L] same report
 coverage_start: 2017Q1     # no golden window: the rules check the whole history
-# FY2016 is left out (decision 153, the MSFT precedent of decision 88): ISRG adopted ASC 606
-# on the full retrospective method, so companyfacts holds FY2016 as restated in the 2018
-# 10-K (revenue $2,706.5M, net income $738.3M, 0001035267-19-000012) but its quarters only
-# as first filed (revenue $594.5M + $670.1M + $682.9M + $756.9M = $2,704.4M). Lue's Dec 12 run:
-# quarter_sum failed on 2016 revenue, net income, gross profit and total costs. FY2017 on is
-# on one basis (the 2018 10-Qs restate 2017's quarters).
-history_start: 2017        # fiscal years built (10-year charts need eleven)
+# FY2016 is built from its annual figures only (decision 270; before, left out by decision 153,
+# the MSFT precedent of decision 88): ISRG adopted ASC 606 on the full retrospective method, so
+# companyfacts holds FY2016 as restated in the 2018 10-K (revenue $2,706.5M, net income $738.3M,
+# diluted EPS $6.26, 0001035267-19-000012), the basis of 2017 on, but its quarters only as first
+# filed (revenue $594.5M + $670.1M + $682.9M + $756.9M = $2,704.4M). Lue's Dec 12 run: quarter_sum
+# failed on 2016 revenue, net income, gross profit and total costs. The quarters stay blank; FY2017
+# on is on one basis (the 2018 10-Qs restate 2017's quarters).
+history_start: 2016        # fiscal years built (10-year charts need eleven)
+annual_only:
+  2016: "the 2018 10-K restated the year for ASC 606 (full retrospective); its quarters were never re-filed on that basis"
 
 # Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
 # check compares these with the split events in the price feed and flags any it misses.
@@ -52,8 +55,8 @@ concept_overrides:
 fact_exclusions: []
 
 # ASC 606 adopted Jan 1, 2018 on the full retrospective method: the 2018 10-Qs and 10-K
-# restate 2017 and FY2016. FY2016 is outside the history (above), so 2017 on is one basis
-# and no break is declared (decision 153).
+# restate 2017 and FY2016. FY2016 is annual only, on the restated figures (above), so 2016 on
+# is one basis and no break is declared (decisions 153, 270).
 bases: {}
 
 # ISRG files every dollar figure to $0.1M (decimals -5: revenue $3,048.7M, amortization

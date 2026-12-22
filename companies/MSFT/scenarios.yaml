@@ -1,39 +1,56 @@
-# Phase 4 valuation inputs (judgment), from Lue's MSFT Phases 1-4 report (Dec 6, 2026).
-# Fields as in companies/NFLX/scenarios.yaml.
+# Phase 4 inputs from the Dec 15, 2026 MSFT driver-built forecast proposal, §§1, 3 and 6:
+# companies/phase_research/Group-1-Hyperscalers/MSFT-Forecast-Proposal-Dec15-2026.md
+# (script MSFT_forecast_Dec15_2026.py in the same folder). Adopted by Lue on Dec 21, 2026,
+# replacing the Dec 6 report's base-only file (decision 94) and the legacy $17.23 base.
 #
-# Only what the report states is entered. Base: owner EPS (framework Nov 14 definition) FY31
-# $33.83 and FY32 $38.32, exit on calendar-2031 owner EPS $36.08 (half each) at 25x. Bear and
-# bull are given in the report as rules and returns (bear: FY28 +12%, 9% after, 5-year
-# accelerator life, 9.8% at 25x; bull: consensus FY28, 18% after, 19.5%), not as year-5 owner
-# EPS; reproducing them needs the report's full model (SBC and amortization paths, the
-# depreciation haircut), so they are left for Lue to enter (05), never back-solved from the
-# returns. The engine includes dividends using a constant payout ratio applied to projected
-# owner EPS (decision 111). The report instead grows $3.92 by 10% a year, untaxed.
-as_of: 2026-12-04
-entry_price: null             # null -> Tiingo close on as_of (decision 259); was 450.00: [L] the report's price, Dec 4 close (= Tiingo close)
-treasury_10y: null            # null -> FRED DGS10 on as_of
-base_year: 2026               # the horizon runs five years from the report (Dec 2026 -> Dec 2031)
+# Years: Microsoft's fiscal year ends June 30. The horizon is calendar, as in the Dec 6
+# file: Dec 15, 2026 -> Dec 2031, FY0 is the TTM to FY27 Q1 (Sep 30, 2026) and the exit is
+# on calendar-2031 owner EPS (half FY31 + half FY32, §3). base_year 2026 / end 2031 are
+# those calendar years, not fiscal years.
+as_of: 2026-12-15
+entry_price: null             # Tiingo Dec 15 close $422.28 (decision 259); the proposal's price
+treasury_10y: null            # FRED DGS10 on as_of (4.84%; the proposal used Dec 14's 4.86%)
+base_year: 2026               # calendar: Dec 2026 -> Dec 2031
 horizon_years: 5
 base:
-  owner_eps: 17.23            # Legacy FY27 Q1 TTM before OpenAI and SBC corrections; restate with forecast (05)
-  source: "[derived] Legacy TTM through FY27 Q1, superseded by the OpenAI and SBC corrections. Retained pending joint restatement of the base and forecast."
+  owner_eps: 18.513445
+  # Decision 265 offers fixed cash or a payout. The proposal grows the declared $0.98 a
+  # quarter [filed; Tiingo ex-date Nov 19, 2026] by 5 / 8 / 10% a year by case (§2.2; base
+  # calendar 4.00 ... 5.44); neither model carries that. Flat $3.92 keeps one case-free
+  # filed amount and sits below the schedule: about −0.15 pt on each case's IRR.
+  dividend_per_share: 3.92
+  source: "[derived] Dec 15 MSFT proposal §1: corrected TTM owner_eps_full FY26 Q2–FY27 Q1 = GAAP $19.156612 − after-tax OpenAI $1.106915 + after-tax acquired amortization $0.463748; GAAP already expenses SBC (decision 100)."
 rules:
-  exit_multiples: [20, 22, 25, 28, 31]   # the report's grid
-  own_history_cap: 31         # [cf] report: 10-year median ~31-32x (does not bind)
-  dead_anchor_cap: 20         # applies only while trend tripwire A is met (it is not)
-  re_rating_test: 22          # the report's re-rating test
+  exit_multiples: [20, 22, 22.8, 23.5, 25]  # §6.2 grid; 23.5x = current multiple ex the ~$0.51 non-operating excess
+  own_history_cap: 32.4       # [derived] §6.1 variant B: 10-year owner P/E median from terminal.db; does not bind
+  dead_anchor_cap: 20         # §6.1: deceleration test not triggered; applies only while the trend tripwire is met
+  re_rating_test: 22          # §6.2: one step down
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [22, 25]
+  line_multiples: [22, 22.8]
+# §6.2: "No probability weights: scenarios.yaml leaves them null." No weighted return.
 scenarios:
+  - id: bear
+    label: Bear
+    probability: null
+    exit_multiple: 22.8        # §6.1: min(median 32.4x, 25x, current 22.81x at $422.28), fixed at the research date
+    fy_end_owner_eps: 18.45
+    source: "[L, est] Dec 15 MSFT proposal §§3, 6.2: Bear calendar-2031 owner EPS (FY31 $17.47, FY32 $19.42)."
   - id: base
     label: Base
     probability: null
-    exit_multiple: 25          # [mine] the report: lowest of history ~31x, the 25x cap, current 26.4x
-    fy_end_owner_eps: 36.08    # [L] calendar-2031 owner EPS: half FY31 $33.83, half FY32 $38.32
-    source: "[L] MSFT Phases 1-4 report, Dec 6 2026, 2.3 and Phase 3 (non-GAAP FY27 $20.30, FY28 $24.60 [cons], +13% a year after)"
+    exit_multiple: 22.8
+    fy_end_owner_eps: 31.33
+    source: "[L, est] Dec 15 MSFT proposal §§3, 6.2: Base calendar-2031 owner EPS (FY31 $29.58, FY32 $33.07; FY27 $20.02)."
+  - id: bull
+    label: Bull
+    probability: null
+    exit_multiple: 22.8
+    fy_end_owner_eps: 41.59
+    source: "[L, est] Dec 15 MSFT proposal §§3, 6.2: Bull calendar-2031 owner EPS (FY31 $38.93, FY32 $44.26)."
+# Terminal sensitivities on the TTM base; distinct from the proposal's §6.2 stresses.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [22, 25]
+stress_multiples: [20, 22.8]

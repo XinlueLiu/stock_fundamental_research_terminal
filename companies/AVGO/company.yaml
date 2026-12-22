@@ -7,7 +7,14 @@ taxonomy: us-gaap
 tier: 2                    # [L] Lue, AVGO Phases 1-4 + 3.5 report, Dec 11 2026 ("Tier 2 (strong but conditional)")
 correlation_group: ai-capex-megacaps   # [L] same report places it in the AI-capex group as a supplier; whether the documented ~20% exception covers a supplier is Lue's call (05)
 coverage_start: 2017Q1   # no golden window: the rules check the whole history
-history_start: 2017        # fiscal years built. Broadcom Inc. (CIK 0001730168) files from FY2018; its 10-Ks and 10-Qs carry FY2017 as comparatives. FY2016 is only under Broadcom Limited (CIK 0001649338), which the terminal does not read.
+# Fiscal years built from FY2016 (decision 270). Broadcom Inc. (CIK 0001730168) files from FY2018
+# and carries FY2017 as comparatives; FY2016 and FY2017 were filed by Broadcom Limited (CIK
+# 0001649338), the same reporting entity: Broadcom Inc. became its successor issuer under Rule
+# 12g-3 on the April 2018 redomicile, as Broadcom Limited had to Avago on Feb 1, 2016 (8-K12B
+# 0001193125-16-446865: "Holdco is the successor issuer to Avago and to Broadcom"). Its 10-Qs
+# and 10-Ks are read through fact_ciks; where both CIKs file a period the later filing wins.
+history_start: 2016
+fact_ciks: ["0001649338"]   # [filed] Broadcom Limited (formerly Pavonia Ltd), FY2016-FY2017 10-Qs and 10-Ks
 
 # Ten-for-one forward split, completed July 12, 2024; trading split-adjusted from July 15.
 splits:
@@ -30,7 +37,11 @@ concept_overrides:
   # Dividends to common holders: PaymentsOfDividends also carried the 8.00% mandatory
   # convertible preferred dividends (Sept 2019 to Sept 2022; FY2020 $5,534M vs $5,235M to
   # common, FY2020 10-K).
-  dividends: ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"]
+  # Broadcom Limited's Q3 FY2016 10-Q and FY2016 10-K give the common dividends only in the
+  # equity statement, DividendsCommonStockCash (nine months $514M, the year $716M, the same
+  # $716M as PaymentsOfDividendsCommonStock in the FY2018 10-K); PaymentsOfDividends there
+  # also carries the partnership's distributions to its limited partners ($23M nine months).
+  dividends: ["PaymentsOfDividendsCommonStock", "DividendsCommonStockCash", "PaymentsOfDividends"]
   # Current debt: DebtCurrent (commercial paper plus the current portion of term debt) from
   # Nov 2024; before that only LongTermDebtCurrent. No ShortTermBorrowings tag. The Q2 FY2021
   # 10-Q (May 2, 2021) tags its current portion only as
@@ -58,7 +69,7 @@ fact_exclusions:
     start: 2016-10-31
     end: 2017-10-29
     value: 2371000000
-    first_filed: true              # keeps $2,383M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    first_filed: true              # keeps $2,383M, as first filed in Broadcom Limited's FY2017 10-K (0001649338-17-000158)
     accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
     reason: &asu "FY2019 10-K, selected financial data note 5: 'During fiscal year 2019, we adopted Accounting Standards Update 2017-07 ... gross margin and operating expenses have been restated for prior fiscal years presented'. FY2017 quarters were never re-filed on that basis."
     decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
@@ -66,7 +77,7 @@ fact_exclusions:
     start: 2016-10-31
     end: 2017-10-29
     value: 6138000000
-    first_filed: true              # keeps $6,126M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    first_filed: true              # keeps $6,126M, as first filed in Broadcom Limited's FY2017 10-K (0001649338-17-000158)
     accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
     reason: *asu
     decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
@@ -74,7 +85,7 @@ fact_exclusions:
     start: 2016-10-31
     end: 2017-10-29
     value: 3302000000
-    first_filed: true              # keeps $3,292M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    first_filed: true              # keeps $3,292M, as first filed in Broadcom Limited's FY2017 10-K (0001649338-17-000158)
     accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
     reason: *asu
     decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
@@ -82,7 +93,7 @@ fact_exclusions:
     start: 2016-10-31
     end: 2017-10-29
     value: 789000000
-    first_filed: true              # keeps $787M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    first_filed: true              # keeps $787M, as first filed in Broadcom Limited's FY2017 10-K (0001649338-17-000158)
     accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
     reason: *asu
     decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
@@ -90,7 +101,7 @@ fact_exclusions:
     start: 2016-10-31
     end: 2017-10-29
     value: 74000000
-    first_filed: true              # keeps $62M, as first filed in the FY2018 10-K (0001730168-18-000084)
+    first_filed: true              # keeps $62M, as first filed in Broadcom Limited's FY2017 10-K (0001649338-17-000158)
     accessions: ["0001730168-19-000144 (10-K FY2019)", "0001730168-20-000126 (8-K)"]
     reason: *asu
     decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
@@ -101,6 +112,90 @@ fact_exclusions:
     accessions: ["0001730168-18-000019 (10-Q Q2 FY2018)"]
     reason: "Q2 FY2018 10-Q income statement: 'Amortization of acquisition-related intangible assets 67' under operating expenses, with 765 more in cost of products sold; the Q2 FY2019 10-Q (0001730168-19-000101) re-files six months FY2018 as $1,894M against $406M first filed, and no later filing gives the three months"
     decided: "Claude, 2026-12-12 (Lue's Mac run: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2015-11-02
+    end: 2016-01-31
+    value: 54000000
+    accessions: ["0001649338-16-000019 (10-Q Q1 FY2016)"]
+    reason: &opex_only "Broadcom Limited's statements of operations show amortization twice, under cost of products sold and under operating expenses (Q1 FY2017 10-Q: 'Amortization of acquisition-related intangible assets 559' and '... 440'), and tag AmortizationOfIntangibleAssets for the operating-expense line only (the cost line is CostOfGoodsSoldAmortization). The total is filed only for the years (FY2016 $2,640M, FY2017 $4,286M, FY2018 10-K) and nine months FY2017 ($3,184M, Q3 FY2018 10-Q), so these quarters stay blank (decision 112)"
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2015-11-02
+    end: 2016-05-01
+    value: 789000000
+    accessions: ["0001649338-16-000088 (10-Q Q2 FY2016)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2015-11-02
+    end: 2016-07-31
+    value: 1517000000
+    accessions: ["0001649338-16-000104 (10-Q Q3 FY2016)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2016-02-01
+    end: 2016-05-01
+    value: 735000000
+    accessions: ["0001649338-16-000088 (10-Q Q2 FY2016)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2016-05-02
+    end: 2016-07-31
+    value: 728000000
+    accessions: ["0001649338-16-000104 (10-Q Q3 FY2016)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2016-08-01
+    end: 2016-10-30
+    value: 402000000
+    accessions: ["0001649338-16-000151 (10-K FY2016, quarterly data)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2016-10-31
+    end: 2017-01-29
+    value: 440000000
+    accessions: ["0001649338-17-000027 (10-Q Q1 FY2017)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2016-10-31
+    end: 2017-04-30
+    value: 882000000
+    accessions: ["0001649338-17-000093 (10-Q Q2 FY2017)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2017-01-30
+    end: 2017-04-30
+    value: 442000000
+    accessions: ["0001649338-17-000093 (10-Q Q2 FY2017)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: AmortizationOfIntangibleAssets
+    start: 2017-05-01
+    end: 2017-07-30
+    value: 441000000
+    accessions: ["0001649338-17-000107 (10-Q Q3 FY2017)"]
+    reason: *opex_only
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: quarter_sum fails)"
+  - concept: WeightedAverageNumberOfDilutedSharesOutstanding
+    start: 2015-11-02
+    end: 2016-07-31
+    value: 370000000
+    accessions: ["0001649338-16-000104 (10-Q Q3 FY2016)", "0001649338-17-000107 (10-Q Q3 FY2017)"]
+    reason: "nine months FY2016 diluted shares (370M) and the year's (383M) count the exchangeable limited partnership units, whose share of the loss is in the diluted numerator (FY2016 -$1,861M, NetIncomeLossAvailableToCommonStockholdersDiluted, FY2018 10-K) but not in net income to ordinary shareholders (-$1,739M). No Q4 numerator is filed and no Q4 EPS is tagged, so a Q4 count from 4 x FY - 3 x 9M would give an EPS on mixed bases (-$632M / 422M = -$1.50 before the split, against the -$1.64 implied by the filed year and nine months); Q4 FY2016 diluted shares and EPS stay blank (decision 151)"
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270)"
+  - concept: WeightedAverageNumberOfDilutedSharesOutstanding
+    start: 2016-02-01
+    end: 2016-05-01
+    value: 415000000
+    accessions: ["0001649338-17-000093 (10-Q Q2 FY2017)"]
+    reason: "Q2 FY2016 diluted shares (415M) count the exchangeable limited partnership units with the loss before their noncontrolling share (ProfitLoss -$1,255M / 415M = the filed -$3.02); net income to ordinary shareholders is -$1,186M and no diluted numerator is tagged for the quarter, so the EPS rebuild cannot use the pair (the nine-month FY2017 precedent below, decision 151). The filed EPS stands"
+    decided: "Claude, 2026-12-21 (history from FY2016, decision 270: eps_rebuild 2016Q2)"
   - concept: WeightedAverageNumberOfDilutedSharesOutstanding
     start: 2016-10-31
     end: 2017-07-30
@@ -130,6 +225,12 @@ rounding_tolerances:
 # Acquisitions large enough to break the history (8-K Item 2.01 filing dates).
 bases:
   acquisitions:
+    # Broadcom Corporation: Q1 FY2016 (to Jan 31, 2016) is Avago alone; revenue went from
+    # $1,771M that quarter to $3,541M the next (10-Qs 0001649338-16-000019, -16-000088).
+    - id: broadcom_corp
+      label: "Broadcom Corporation acquired"
+      closed: 2016-02-01
+      source: "Broadcom Limited 8-K12B 0001193125-16-446865 (CIK 0001649338), Item 2.01, filed Feb 2 2016: the Avago-Broadcom transactions completed with the press release dated February 1, 2016"
     - id: brocade
       label: "Brocade acquired"
       closed: 2017-11-17

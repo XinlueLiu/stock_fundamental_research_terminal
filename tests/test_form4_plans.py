@@ -50,13 +50,13 @@ def test_summary_leaves_plan_purchases_out_of_buys(tsm):
     )
     assert s["plan_purchases"] == {"transactions": 1, "insiders": 1, "value_usd": 50 * 70.14}
     assert s["other_lines"] == 1
-    assert {b["insider"] for b in s["by_insider"]} == {
+    assert {b["insider_filed"] for b in s["by_insider"]} == {
         "Chuang Tzu-Sou",  # the sale; the same insider's plan buy adds nothing
         *(t.insider for t in lines("0001046179-26-000285", TSMC)),
         "BURNS URSULA M",
     }
-    chuang = next(b for b in s["by_insider"] if b["insider"] == "Chuang Tzu-Sou")
-    assert chuang["bought_usd"] == 0
+    chuang = next(b for b in s["by_insider"] if b["insider_filed"] == "Chuang Tzu-Sou")
+    assert chuang["bought_usd"] == 0 and chuang["insider"] == "Tzu-Sou Chuang"
 
 
 def test_common_share_lines_read_in_adr_equivalents(tsm):

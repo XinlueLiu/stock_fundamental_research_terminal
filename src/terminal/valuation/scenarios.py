@@ -413,17 +413,22 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
     else:
         dy, dy_note = 0.0, "no dividends paid in the filings (TTM): yield 0"
     base = next((s for s in scen if s["id"] == "base"), None)
+    # One basis for the breakdown, the status and the tiles: with stakes or fixed cash, the
+    # whole-share cash-flow IRR (stakes once in the exit, price not reduced; decisions 125,
+    # 265). Only a payout model without stakes keeps the framework's growth x multiple +
+    # trailing-yield total, where the two agree closely and the legacy figures are kept.
+    cash_basis = flat is not None or bool(nc)
     rows = []
     for s in scen:
-        if flat is not None:
+        if cash_basis:
             er = cash_return(price, eps0, s, n, nc, now[s["id"]])
         else:
             er = expected_return(
                 core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy
             )
-        rows.append(
-            {"id": s["id"], "label": s["label"], "case": s["case"], **(er or {"total": None})}
-        )
+        # A case without an exit only feeds a stress row; say so rather than show blanks.
+        blank = {"total": None, **({"no_exit": True} if s["applied_multiple"] is None else {})}
+        rows.append({"id": s["id"], "label": s["label"], "case": s["case"], **(er or blank)})
     cfg = rules_fw.get("expected_return") or {}
     spread = cfg.get("trim_spread", sf.rules.trim_spread)
     lines = None
@@ -445,7 +450,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
         "price": price,
         "dividend_yield": dy,
         "dividend_note": dy_note,
-        **({"return_basis": "cash_flow_irr"} if flat is not None else {}),
+        **({"return_basis": "cash_flow_irr"} if cash_basis else {}),
         "scenarios": rows,
         "weighted_irr": weighted_return(w, now),
         "lines": lines,

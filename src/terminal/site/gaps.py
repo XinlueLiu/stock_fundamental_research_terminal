@@ -427,8 +427,9 @@ def company(d: dict) -> list[Gap]:
             out.append(Gap("company", k, "partial", str(x.get("summary"))))
         elif not _num(x.get(sub)):
             out.append(Gap("company", k, "blank", str(x.get(why) or "no data")))
-    if not ((c.get("insiders") or {}).get("trades")):
-        out.append(Gap("company", "insider trades", "info", "no Form 4 trades"))
+    if not ((ins := c.get("insiders") or {}).get("trades")):
+        why = ins.get("reason") or "no Form 4 trades"
+        out.append(Gap("company", "insider trades", "info", why))
     return out
 
 

@@ -31,7 +31,7 @@ def test_company_files_load():
     assert ov["stockholders_equity"][-1].startswith("StockholdersEquityIncludingPortion")
     assert len({a.id for a in co.adjustments}) == len(co.adjustments) == 108
     sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == pytest.approx(13.19)
+    assert sf is not None and sf.base.owner_eps == pytest.approx(12.87)  # Dec 13 report basis
 
 
 def test_fy2026_items_tie_to_non_gaap_net_income():

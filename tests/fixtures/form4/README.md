@@ -17,3 +17,11 @@ Brookfield:
 - `0001104659-26-135569.xml`: same issuer, Howard Marks, code S, 122,391 at US$43.21.
 - `0001193125-26-473371.xml`: in the old Brookfield CIK 0001001085 index, but the issuer is
   Brookfield Real Estate Income Trust (Brookfield as a reporting owner), so not BN's insider.
+
+Brookfield Asset Management (BAM, CIK 0001937926), for `tests/test_insider_names.py`:
+
+- `0001193125-26-139182.xml`: in BAM's own index, but the issuer is Brookfield Real Estate
+  Income Trust Inc. (CIK 0001713407); BAM Ltd. and seven Brookfield entities are the
+  reporting owners. All 8 Form 4s in BAM's index since 2023-12 are of this kind (BREIT or
+  Oaktree Acquisition Corp. III Life Sciences); EDGAR's issuer ownership page for BAM lists
+  no reporting owners (checked 2026-12-21).

@@ -9,10 +9,16 @@ taxonomy: us-gaap
 tier: 2                    # [L] Lue, MSFT Phases 1-4 report, Dec 6 2026
 correlation_group: ai-capex-megacaps   # [L] same report (with AMZN, META)
 coverage_start: 2017Q1     # no golden window yet: the whole history is checked by rules
-# FY2016 is left out: companyfacts holds its fiscal-year values as restated for ASC 606
-# (revenue $91,154M) but its quarters only as first filed (sum $85,320M), so the year does
-# not add up (quarter_sum fails, onboarding report 2026-12-06). FY2017 on is consistent.
-history_start: 2017
+# FY2016 is built from its annual figures only (decision 270): companyfacts holds the year as
+# restated for ASC 606 in the FY2018 10-K (0001564590-18-019062: revenue $91,154M, net income
+# $20,539M, diluted EPS $2.56), the basis of FY2017 on, but its quarters only as first filed
+# (sum $85,320M), so the year and its quarters do not add up (onboarding report 2026-12-06).
+# Its quarters stay blank. The June 30, 2016 balance sheet is mixed: equity as restated
+# ($83,090M, the FY2018 10-K's equity statement), assets as last filed before ASC 606
+# ($193,468M, FY2017 10-K): no filing restates the whole balance sheet that day.
+history_start: 2016
+annual_only:
+  2016: "the FY2018 10-K restated the year for ASC 606; its quarters were never re-filed on that basis"
 
 # Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
 # check compares these with the split events in the price feed and flags any it misses.

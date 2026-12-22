@@ -3,6 +3,111 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: December scenario refresh, one return basis (`v0.10`, decisions 273-274)
+
+Lue's Dec 21 answers, case by case (decision 274). Every number checked against the quoted
+report section and the Tiingo close on `as_of`; each case IRR recomputed outside the engine.
+
+| | as_of close | Weighted (engine / report) | Notes |
+|---|---|---|---|
+| BRK-B | Dec 11 $560.72 | 4.64% / 4.6% | ex-stakes $21.88, $145 stakes, 19x |
+| SAFRY | Dec 10 $84.42 | 9.73% / 9.1% | 25x; report at derived $86.28 and May dividends |
+| GFL | Dec 11 $41.13 | 6.71% / 6.6% | central $5.19 stakes for every case |
+| BN | Dec 11 $41.62 | 8.16% / 8.0% | Management-like as Bull; ex-carry at 17.1x |
+| BAM | Dec 11 $51.21 | 11.71% / 10.0% | report taxes and grows dividends |
+| CEG | Dec 11 $225.93 | 10.41% / 10.4% | Political bear 30 / Base 40 / Haircut 30 |
+| QCOM | Dec 11 $155.65 | 6.53% / 6.4% | |
+| MA | Dec 11 $661.33 | 7.38% / 7.4% | report's owner EPS basis $19.74 |
+| V | Dec 11 $429.40 | 6.42% / 6.4% | $12.87 |
+| SPGI | Dec 11 $459.89 | 8.45% / 8.4% | $17.37; $4.15 dividend read as FY27 |
+| MSFT | Dec 15 $422.28 | none (base 11.85% / 12.0%) | Dec 15 proposal, 22.8x, flat $3.92 |
+| SNPS | Dec 17 $474.32 | 9.80% | decision 248 anchor; at $435: 11.72% / 11.7% |
+
+- Engine (decision 273): with stakes, the Return breakdown total and hold/trim/sell status
+  now use the whole-share return the tiles show (`today_view`'s `cash_basis`). BRK-B at
+  $576.17: base breakdown 5.28% -> 4.05%, status trim -> sell most. GFL 9.42% -> 8.40%,
+  hold. AXON totals equal its tiles, still sell most. 23 of 29 exports identical; NFLX,
+  SAFRY, TCEHY gain only `no_exit` ("No exit (stress reference)").
+- MSFT kpis.yaml `scenario_warning` removed (the adopted proposal is on the current base).
+- Tests: `test_brkb_safry_gfl_scenarios.py`, `test_december_scenarios.py`,
+  `test_december_scenarios_bn_bam_ceg_qcom.py`, `test_scenario_return_basis.py`; updated
+  `test_scenario_cases.py`, `test_brkb.py`, `test_gfl_kpis.py`, `test_bn_de.py`,
+  `test_ceg.py`, `test_qcom.py`, `test_visa.py`. Scenarios checked in Chrome for all 12
+  (light/dark, 500px).
+- Left: 05 (dividend method, GFL per-case stakes, gate basis, conditional caps, MSFT labels).
+
+## 2026-12-21: 6-K earnings releases (`v0.10`, decision 272)
+
+- Lue chose reading each 6-K's own release. New `sec/sixk.py` classifies every 6-K since
+  `price_start` from its main document (lowest EX-99 by the SGML header, else the 6-K
+  after its cover signature) by headline or lead sentence, checking the subject against
+  the registrant's name at filing time. New table `earnings_releases`;
+  `position.dated_releases` merges them with 8-K Item 2.02 for earnings reactions, buy-zone
+  expiry, next print and the calendar. ASML 48, BN 48, GFL 27, TSM 47, BAM 8 (2022Q4-
+  2024Q3). First fetch 2,876 SEC requests, cached. Tests: `test_sixk.py` (28).
+
+## 2026-12-21: History from 2016, BN's new parent (`v0.10`, decision 270)
+
+- MSFT and ISRG start at FY2016 (annual only, `annual_only`: ASC 606 restated the year, not
+  its quarters). AVGO starts 2016Q1 from Broadcom Limited (CIK 0001649338) via `fact_ciks`,
+  with a Feb 1, 2016 Broadcom Corporation break and ten amortization plus two share-count
+  values excluded with quoted reasons. BN starts 2016 (40-F years; 2017-22 Q1/Q2 from
+  half-year 6-K XBRL), with the Dec 2022 asset-manager distribution as a break (Lue). BN
+  also reads the new parent's CIK 0002161815 (IFRS and cover facts only). CEG keeps 2023
+  (decision 146, Lue). `eps_rebuild` honours `fact_exclusions`.
+- Spot checks: MSFT FY2016 revenue $91,154M; ISRG 2016 $2,706.5M; AVGO FY2016 $13,240M
+  (quarters sum to it); BN 2018 $56,771M. Checks: MSFT 702/0/131, ISRG 569/0/100, AVGO
+  638/0/74, BN 161/0/74. Tests: `test_history_sources.py`.
+
+## 2026-12-21: QCOM latest revenue, MSFT 2017Q1 buyback flag (`v0.10`)
+
+- QCOM 2026Q4 revenue was present ($10,322M = FY $43,120M less nine months; the release
+  prints 10,322; quarters sum to the year). No change. MSFT 2017Q1: the flag is two filed
+  numbers on different bases (cash repurchases include tax withholding; the 63M shares are
+  the program only). Kept and explained in DATA_NOTES.
+
+## 2026-12-21: Company-tab names, dates, BAM insiders, ticker dropdown (`v0.10`, decision 271)
+
+Three fixes to the Company tab.
+
+- **Insider names.** Form 4 `rptOwnerName` is EDGAR's "LAST FIRST MIDDLE" order, often in
+  capitals. `form4.display_name` shows it as "First Middle Last": all-capital names
+  re-cased (O'Brien, Lavizzo-Mourey, McBrady), mixed-case names left as the filer spelled
+  them (McGrath, Van den hove), a lone initial gets its point, Jr./Sr./II-IV go last, and
+  surname particles stay together ("Aart de Geus", "Yann Le Pallec"). Chinese names are
+  filed family name first too, so "Wei Che-Chia" reads "Che-Chia Wei" (TSMC's 20-F: "C.C.
+  Wei"). Entities and joint filings' entity owners stay as filed. Seven people the rule
+  can't place have a sourced company.yaml `insider_names` entry, keyed by owner CIK: GOOGL
+  Sergey Brin, MA Sachin J. Mehra (both filed first-last), CEG Ashish K. Khandpur, CDNS
+  Alberto Sangiovanni-Vincentelli, V Kelly Mahon Tullier, INTC April Miller Boise, INTC
+  Lip-Bu Tan. The filed name stays as `insider_filed`. A person is now identified by owner
+  CIK for single-owner filings, so GOOGL's John L. Hennessy, INTC's Steve Sanghi and META's
+  Tracey Thomas Travis (each filed under two spellings) count once. All 493 names across
+  the 23 companies with Form 4s were checked by eye. The display names apply on the site
+  (Profile CEO, chart hovers, by-insider table), `terminal company` and the report.
+- **Headcount dates.** A filed as-of date that is a day is shown in ISO ("December 31,
+  2025" becomes 2025-12-31, the same as the manual dates), and the filing's words are kept
+  in `as_of_filed`. BRK-B's "the end of 2025" and SNPS's "fiscal 2026 year-end" are shown
+  as filed.
+- **BAM insiders.** All 8 Form 4s in BAM's index from the last 3 years list BAM Ltd. as one
+  of the reporting owners, and the issuer is someone else: Brookfield Real Estate Income
+  Trust (CIK 0001713407; 7 filings, e.g. 0001193125-26-139182) or Oaktree Acquisition Corp.
+  III Life Sciences (0000950170-24-119552). EDGAR's issuer ownership page for BAM's CIK
+  lists no reporting owners. Its CEO Bruce Flatt and Vice Chair Cyrus Madon have no BAM Form
+  3 or 4 under their own CIKs (their latest are for Brookfield Corp Ltd.). BAM's 10-K has
+  no Section 16(a) section. So no `form4_ciks` entry applies. The filings pass records
+  other-issuer Form 4s (`filing_text_facts` key `form4_other_issuer`), and an empty insider
+  card says why (`insiders.reason`; also `terminal company` and `terminal gaps`).
+- **Ticker dropdown.** `renderControls()` sets the dropdown from `state.t`, so a hash-only
+  change (Back, an edited link) no longer leaves the old ticker showing.
+- Files: `sec/form4.py`, `metrics/profile.py`, `pipeline.py`, `company.py`, `cli.py`,
+  `site/export.py`, `site/gaps.py`, `site/static/app.js`; company.yaml for GOOGL, MA, CEG,
+  CDNS, V, INTC. Tests: new `test_insider_names.py` (with BAM's 0001193125-26-139182 in
+  `tests/fixtures/form4/`), updated `test_filing_consistency.py`, `test_form4_plans.py`,
+  `test_phase5.py`, `test_profile_manual.py`, one Node test in `ui_hybrid.test.cjs`.
+  `terminal filings --offline` re-run for BAM, ASML, GFL, then the site built.
+- Left: 05 (insider display names).
+
 ## 2026-12-21: Company-tab data gaps (`v0.10`, decisions 267-269)
 
 Lue: fill the Company-tab gaps, starting from CNSWF's near-empty tab. Four parts.

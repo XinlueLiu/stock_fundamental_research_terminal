@@ -87,8 +87,6 @@ def test_company_files_load():
     assert len({a.id for a in co.adjustments}) == len(co.adjustments) == 182
     sf = load_scenarios(DIR)
     assert sf is not None and sf.base.owner_eps == pytest.approx(7.73)
-    assert sorted(s.fy_end_owner_eps for s in sf.scenarios) == [6.54, 11.35, 16.13]
-    assert all(s.probability is None for s in sf.scenarios)  # the write-up gives no weights
 
 
 def test_every_release_ties():

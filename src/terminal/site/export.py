@@ -371,6 +371,7 @@ def _technicals(ctx: pipeline.Context) -> dict | None:
 INSIDER_FIELDS = (
     "date",
     "insider",
+    "insider_filed",
     "role",
     "code",
     "acq_disp",

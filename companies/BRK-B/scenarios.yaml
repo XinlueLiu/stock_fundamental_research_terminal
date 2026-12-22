@@ -1,66 +1,64 @@
-# Phase 4 valuation inputs (judgment), from Lue's BRK.B Phases 1-4 write-up (Oct 2, 2026 at
-# ~$498; update Oct 8). Fields as in companies/NFLX/scenarios.yaml. US$ per class B share.
+# Phase 4 inputs from the Dec 14, 2026 BRK.B rerun, §§2.2–2.3 and 3.1–3.7:
+# companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4.md
+# US$ per class B share, on the report's ex-stakes basis (the framework's special case,
+# §3.3): exit = 19.0x FY31 owner EPS ex-stakes + $145 a share of equity stakes at book,
+# held flat (decision 125). No dividend.
 #
-# Re-based Dec 12, 2026 to the filings (decisions 179 and 186). Trailing four quarters to
-# 2026Q3, Berkshire's operating earnings after tax (net earnings less investment gains and the
-# 2025 impairments, adjustments.yaml), each quarter over its own average equivalent class B
-# shares as the build reads them (XBRL; per-share convention (a), the four quarters added):
-# 2025Q4 $10,200M / 2,157.335M = $4.73, 2026Q1 $11,346M / 2,157.186M = $5.26, Q2 $12,983M /
-# 2,154.664M = $6.03, Q3 $12,705M / 2,139.557M = $5.94; together $21.95 ($47,234M). Plus
-# after-tax acquisition amortization, Berkshire's last printed year (FY2024 $531M, 10-K
-# 0000950170-25-025210 Other earnings table), a quarter of it over each quarter's shares,
-# $0.25 = $22.20 (decision 189; Lue, Dec 12 2026: "Use the filings" over the write-up's
-# $0.62 [L]; 2021-2023 were $690M, $681M, $693M). Q3 2026 operating earnings were $12.7B,
-# down 5.8% from $13.5B in Q3 2025.
-# Less the write-up's FX step (FX gains on non-USD notes, after tax, decision 219): $617M
-# (2025Q4), $249M (Q1 2026), $326M (Q2 2026) and $(354)M (Q3 2026, derived: XBRL pre-tax
-# $(459)M at the first six months' after-tax ratio, $575M / $745M), each over its quarter's
-# shares, $0.39 = $21.81.
+# Gate: the engine reads (price − $145) / $21.88 = 19.0x at $560.72 and PEG on base
+# growth (~6.0%) ≈ 3.1. The report's gate uses the consolidated owner P/E, $560.72 /
+# $23.78 = 23.6x, and PEG 3.9 (§3.6); both veto on PEG.
 #
-# Owner EPS (write-up, Phase 2) = operating EPS (net earnings less after-tax investment and
-# derivative gains) less FX gains on non-USD debt plus after-tax amortization; SBC ~0 (cash
-# pay). FY2025 bridge per class B share: GAAP $31.04 - investment gains $10.42 = operating
-# $20.62, + FX losses ~$0.74 + amortization $0.62 = ~$22.0 [L, to check].
+# Retired: the Dec 12 consolidated cross-check case (FY31 $27.3 at 22x, decision 190).
+# It is on the consolidated basis, while every exit here adds the $145 stakes, so it
+# cannot sit beside these cases without counting the stakes twice. The report's
+# look-through cross-check (6.9%, §3.3) stays in the report (Lue, Dec 12: not built).
 #
-# Two methods (the write-up's written resolution): the look-through owner IRR is primary
-# (equities net of deferred tax compounding 8%, excess cash at 3.1% after tax, operating
-# businesses as the residual at 17x on 5% growth, 70% upstreamed: ~8.9% at ~$498). The
-# terminal's engine values one owner-EPS stream times an exit multiple, so it can only run
-# the consolidated method, entered below. Lue, Dec 12 2026: the look-through valuation stays
-# in the write-up and is not built; the engine's consolidated figure is the cross-check, not
-# the verdict.
-#
-# Exit multiple: rule min(10-year median, 25x, current). The write-up's median (~22x owner,
-# ~23x operating) is reconstructed from year-end market cap / operating earnings 2016-2025,
-# not a published series, and includes the zero-rate years; flagged by the write-up itself.
-# Current at $560.72 on $21.81 is 25.7x, so the rule gives 22x. 25x is in the grid as the
-# write-up's second figure (7.4% at ~$498).
+# The filings-based TTM base ($21.81 to 2026Q3, decisions 186, 189 and 219) is kept in
+# tests/test_brkb.py; the report's FY26E below includes an estimated Q4 and replaces it.
+source: "[L] BRK.B Phased Research, full rerun Dec 14 2026, §§2.2–2.3 and 3.1–3.7."
 as_of: 2026-12-11
-entry_price: null             # null -> Tiingo close on as_of (decision 259); was 560.72: [cf] Dec 11 close, NYSE "official closing price" (markets.chroniclejournal.com quote page, Dec 11 4:10 PM ET; previous close $563.55); check against the Tiingo close after `terminal run BRK-B`
-treasury_10y: null            # null -> FRED DGS10 on as_of
+entry_price: null             # exact Dec 11 Tiingo close $560.72 (decision 259); matches the report's price of record
+treasury_10y: null            # FRED DGS10 on as_of; the report cites 4.88% [3P]
 base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 21.81            # [derived] TTM operating EPS to 2026Q3 $21.95 (four quarters, each over its own class B shares, 10-K and 10-Qs) + after-tax amortization $0.25 (FY2024 $531M, the last year Berkshire printed; Lue's pick, decision 189) - FX gains on non-USD debt $0.39 (decision 219); the write-up's FY2026E was $22.6
-  dividend_payout: 0.0        # Berkshire pays no dividend
-  source: "[derived] Berkshire MD&A after-tax tables, 10-K FY2025 less 10-Q Q3 2025 nine months, 10-Qs Q1-Q3 2026 (manual_kpis.yaml operating_earnings); amortization FY2024 10-K 0000950170-25-025210 Other earnings table; FX adjustments.yaml brkb-2025q4..2026q3-fx"
+  owner_eps: 21.88
+  dividend_payout: 0.0        # §3.3: no dividend
+  non_core_per_share: 145     # [L, derived] §3.3 / "What changed": equity stakes net of deferred tax, (335.5 − 21% × 227.1 + 20.7) ÷ 2,128M, at book, held flat
+  source: "[L, est] Dec 14 BRK.B rerun §2.2: FY26E owner EPS ex-stakes $21.88 = operating earnings 9M $37.0B + Q4 est $12.5B ($23.26) − after-tax FX gain $0.11 + after-tax acquired-intangible amortization ~$1.34B ($0.63, a carried schedule) − after-tax dividends from the stakes ~$4.0B est ($1.9). Includes the estimated Q4 and the $1.34B amortization."
 rules:
-  exit_multiples: [17, 20, 22, 25]
-  own_history_cap: 22         # [L] reconstructed 10-year median owner multiple (write-up; not a published series)
-  dead_anchor_cap: null       # the write-up has no dead-anchor test for BRK
-  re_rating_test: 17          # the write-up's operating-business peer blend (look-through conservatism)
+  exit_multiples: [17, 19, 22, 25]  # §3.3 grid
+  own_history_cap: null       # §3.2: the Oct ~22x reconstructed median expired (R6), not verified; 19.0x current binds
+  dead_anchor_cap: null       # §3.2: not triggered; 19.0x already below 20x
+  re_rating_test: 17          # §3.5: 19x → 17x
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.08, 0.10, 0.12, 0.15]
-  line_multiples: [17, 22]
+  line_multiples: [17, 19]    # §3.7 lines are at 19x
+# §3.3 "Weighted 25/50/25" is unnamed; read in Bear/Base/Bull order (decision 259).
 scenarios:
-  - id: base                 # the engine reads the gate and the hold/trim/sell lines from the scenario with id base (decision 220)
-    label: Consolidated (cross-check)
-    probability: null
-    exit_multiple: 22
-    fy_end_owner_eps: 27.3     # [L] Lue, Dec 12 2026 (decision 190): the write-up's ~4.6% a year ($22.6 FY26E to $27.1 FY30E) grown five years from the base; $21.81 x 1.046^5 = 27.31 after the FX step (decision 219); the write-up had FY31E $28.5
-    source: "[L] Lue Dec 12 2026, growth from the BRK.B write-up Oct 2 2026, Phase 3 (FY31E $28.5 x 22 = $627, IRR 4.7% at ~$498, 7.4% at 25x)"
+  - id: bear
+    label: Bear
+    probability: 0.25
+    exit_multiple: 19
+    fy_end_owner_eps: 25.38
+    source: "[L, est] Dec 14 BRK.B rerun §2.3: Bear, ops growth 2.5%, buybacks 0.5% a year; FY31 owner EPS ex-stakes $25.38."
+  - id: base
+    label: Base
+    probability: 0.50
+    exit_multiple: 19
+    fy_end_owner_eps: 29.35
+    source: "[L, est] Dec 14 BRK.B rerun §2.3: Base, ops growth 5%, buybacks 1.0% a year; FY31 owner EPS ex-stakes $29.35."
+  - id: bull
+    label: Bull
+    probability: 0.25
+    exit_multiple: 19
+    fy_end_owner_eps: 33.84
+    source: "[L, est] Dec 14 BRK.B rerun §2.3: Bull, ops growth 7.5%, buybacks 1.5% a year; FY31 owner EPS ex-stakes $33.84."
+# §3.5 stresses: EPS flat at FY27 at 17x; EPS −15% at 19x; both (−15%, 17x). The report's
+# FY27 is FY26 grown one year at the base CAGR: $21.88 × ($29.35 / $21.88)^(1/5).
 stress:
-  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [17, 20, 22]
+  - {id: eps_flat, label: "EPS flat at FY2026", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+  - {id: fy27_flat, label: "EPS flat at FY2027 (one year of base growth)", eps_change: 0.06050362556031086}
+stress_multiples: [17, 19]

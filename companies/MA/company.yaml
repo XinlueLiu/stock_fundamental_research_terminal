@@ -5,6 +5,9 @@
 ticker: MA
 name: Mastercard Incorporated
 cik: "0001141391"
+# Form 4 display names the "Last First" rule cannot give (form4.display_name), by owner CIK.
+insider_names:
+  "0001427531": Sachin J. Mehra   # filed first-last "SACHIN J. MEHRA"; 10-K 0001141391-26-000013 "Sachin Mehra Chief Financial Officer"
 fiscal_year_end: "12-31"   # [filed] calendar year
 currency: USD
 taxonomy: us-gaap

@@ -1,7 +1,8 @@
 """Position card, tranches, key debates and the checkpoint calendar (Phase 5).
 
 Judgment comes from thesis.yaml; weights and lots from the private portfolio files; the
-print calendar from the company's own 8-K history.
+print calendar from the company's own earnings releases (8-K Item 2.02, or 6-K for a foreign
+issuer).
 """
 
 from __future__ import annotations
@@ -15,26 +16,43 @@ from terminal.company import Company
 ACTIONS_48H = ("buy", "add", "trim", "sell")
 
 
-# ---- print calendar from 8-K Item 2.02 --------------------------------------------------
-def releases(conn: sqlite3.Connection, ticker: str) -> list[date]:
+# ---- print calendar from the earnings releases ---------------------------------------------
+def dated_releases(conn: sqlite3.Connection, ticker: str) -> list[tuple[date, str]]:
+    """(date, what it is) of every earnings release: each 8-K Item 2.02 at its filing date,
+    and each 6-K release of a foreign issuer at its release date (sec/sixk.py)."""
     rows = conn.execute(
         "SELECT filed, items FROM filings WHERE ticker=? AND form='8-K' ORDER BY filed",
         (ticker,),
     )
-    return [date.fromisoformat(r["filed"]) for r in rows if "2.02" in (r["items"] or "")]
+    out = [
+        (date.fromisoformat(r["filed"]), "8-K Item 2.02")
+        for r in rows
+        if "2.02" in (r["items"] or "")
+    ]
+    six = conn.execute("SELECT released FROM earnings_releases WHERE ticker=?", (ticker,))
+    out += [(date.fromisoformat(r["released"]), "6-K") for r in six]
+    return sorted(out)
+
+
+def releases(conn: sqlite3.Connection, ticker: str) -> list[date]:
+    return [d for d, _ in dated_releases(conn, ticker)]
 
 
 def next_print(conn: sqlite3.Connection, ticker: str, today: date) -> dict | None:
     """Estimate the next earnings release as one year (52 weeks, so the same weekday) after
     the release for the same quarter a year earlier. [derived, est]"""
-    rel = releases(conn, ticker)
-    cands = sorted((d + timedelta(days=364), d) for d in rel if d + timedelta(days=364) > today)
+    rel = dated_releases(conn, ticker)
+    cands = sorted(
+        (d + timedelta(days=364), d, src) for d, src in rel if d + timedelta(days=364) > today
+    )
     if not cands:
         return None
-    nxt, base = cands[0]
+    nxt, base, src = cands[0]
+    said = "filed" if src.startswith("8-K") else "release of"
     return {
         "date": nxt.isoformat(),
-        "basis": f"52 weeks after the 8-K Item 2.02 filed {base.isoformat()}",
+        "basis": f"52 weeks after the {src} {said} {base.isoformat()}",
+        "source": src,
         "status": "est",
     }
 
@@ -170,7 +188,7 @@ def calendar(
 
     np_ = next_print(conn, t, today)
     if np_:
-        add(np_["date"], "Earnings release (8-K Item 2.02)", "print", np_["basis"], "est")
+        add(np_["date"], f"Earnings release ({np_['source']})", "print", np_["basis"], "est")
     for form in ("10-K", "10-Q"):
         nf = next_filing(conn, t, form, today)
         if nf:

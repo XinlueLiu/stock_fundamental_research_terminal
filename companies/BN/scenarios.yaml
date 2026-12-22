@@ -1,57 +1,69 @@
-# Phase 4 valuation inputs (judgment), from Lue's BN Phases 1-4 report (Nov 9, 2026, at
-# $41.38, the Nov 6 close). Fields as in companies/NFLX/scenarios.yaml. US$ per BN share.
+# Phase 4 inputs from the Dec 13, 2026 BN rerun, §§2.2, 2.4, 2.7 and 3.2–3.3:
+# companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Nov9-2026.md
+# US$ per BN share. Owner EPS is distributable earnings (DE) less after-tax stock pay
+# ($0.05 [est]), including realized carry (decision 116), not IFRS EPS. Supersedes the Nov 9
+# cases ($4.07 base, $3.75 ex legacy carry) and the trailing-quarter base ($2.67).
 #
-# Owner EPS for BN is distributable earnings (DE) per share, including realized carry, less
-# stock pay ($0.05 a share, the report's figure) - not IFRS EPS, which carries fair-value
-# changes of the operating businesses (decision 116). The report's FY2031 cases are from its
-# segment model (Phase 2): BAM stake +11% then 12.5% a year, direct investments -5% a year,
-# Wealth Solutions +12% a year, operating flat, corporate +3%, shares 2.400B in FY27 (merger
-# conversion at the worst case +2.4%) less 0.7% a year, legacy carry $0.55B rising to $0.75B.
-# Entered as printed; nothing back-solved (decision 94). The report gives the bear,
-# history-anchored and management-like cases only as growth rates and returns, with no FY2031
-# EPS: they are pending in 05, not derived here. No probabilities in the report.
-#
-# Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
-# are to be checked). Base owner EPS re-based to the trailing four quarters to 2026Q3 from
-# BN's releases (the report's FY26E segment base was Q2 figures carried forward).
-#
-# Exit multiple: the rule is min(10-year median, 25x, current multiple). BN has no usable
-# 10-year median (the 2021 and 2022 spin-offs break its per-share history), and the current
-# multiple at $41.62 on $2.67 is 15.6x, so the rule gives 15.6x. The report's base 17x
-# predates the rule and is marked "Lue's choice; evidence thin"; it stays in the grid but is
-# not used until Lue records it as an exception (05).
+# Dividends: the engine pays 10.3% of each year's owner EPS before tax (decision 111). §2.4
+# grows the $0.28 by 10% a year to $0.45 and §3.3 taxes dividends at 28%, so the report's
+# returns run slightly below the engine's on the same endpoints.
+source: "[L] BN Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
 as_of: 2026-12-11
-entry_price: null             # null -> Tiingo close on as_of (decision 259); was 41.62: [cf] Dec 11 close, NYSE, from market coverage (Dec 10 close $40.74); check against the Tiingo close in terminal.db after `terminal run BN`
-treasury_10y: null            # null -> FRED DGS10 on as_of
-base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+entry_price: null             # Tiingo Dec 11 close $41.62 (decision 259); matches the report's [3P] quote
+treasury_10y: null            # FRED DGS10 on as_of (4.88%); the report uses 5.01% (Dec 8)
+base_year: 2026               # FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5
 base:
-  owner_eps: 2.67             # [derived] trailing four quarters to 2026Q3: total DE per share $2.72 (Q3 2026 release, LTM column; DE before realizations $2.47 plus realized carry) less stock pay $0.05 [cf, the report]
-  dividend_payout: 0.105      # [derived] declared dividend $0.07 a quarter (Q3 2026 release; payable Dec 31, 2026) x 4 = $0.28 / $2.67
-  source: "[derived] BN Q3 2026 press release (Nov 12, 2026), LTM 2026 total DE per share $2.72, less $0.05 stock pay from the report. The report's FY27 owner EPS incl. carry is $2.79 [L]."
+  owner_eps: 2.72             # §2.2: FY26E DE before realizations $2.46 + carry $730M / 2,352M shares, less $0.05 stock pay
+  dividend_payout: 0.103      # [derived] $0.07 a quarter x 4 = $0.28 (§2.4) / $2.72
+  source: "[derived, est] Dec 13 BN rerun §2.2: FY26E owner EPS incl. carry $2.72 (9M filed plus Q4E); ex-carry $2.41."
 rules:
-  exit_multiples: [14, 15.6, 17, 20]   # the report's grid plus 15.6x (the rule at today's price)
-  own_history_cap: null       # no 10-year median: per-share history broken by the 2021 (BAM Reinsurance) and Dec 2022 (BAM) spin-offs (the report)
-  dead_anchor_cap: null       # the report has no dead-anchor test for BN
-  re_rating_test: 14          # the report's low multiple (base 7.2% at 14x at $41.38)
+  exit_multiples: [14, 15.3, 17, 20]   # §3.3 incl.-carry grid
+  # §3.2: no clean 10-year median (2022 BAM spin); [3P, cf] ~17.1x on DE before realizations
+  # binds only the ex-carry basis. The incl.-carry exit is the 15.3x current multiple (D1).
+  own_history_cap: null
+  dead_anchor_cap: null       # §3.2: not triggered (one deceleration)
+  re_rating_test: 14          # §3.5
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [14, 17]
+  line_multiples: [15.3, 17]  # §3.8 lines at 15.3x, 17x shown as the sensitivity
+# §3.3 weights bear / base / management-like 25 / 50 / 25 (decision 248 reads the
+# management-like path as Bull, as AMZN's MS path). Other cases are unweighted.
 scenarios:
+  - id: bear
+    label: "Credit and rates bite"
+    probability: 0.25
+    exit_multiple: 15.3
+    fy_end_owner_eps: 3.00
+    source: "[L, est] Dec 13 BN rerun §2.7: Bear (BAM 7%, WS 5%, operating −3%/yr, carry $0.4B); §3.3 2.6% at 15.3x."
   - id: base
     label: Base
+    probability: 0.50
+    exit_multiple: 15.3
+    fy_end_owner_eps: 4.00
+    source: "[L, est] Dec 13 BN rerun §§2.4, 2.7: Base incl. carry (BAM 12.5%, WS 12%, carry $0.80–1.00B); §3.3 8.6% at 15.3x."
+  - id: bull
+    label: "Management-like"
+    probability: 0.25
+    exit_multiple: 15.3
+    fy_end_owner_eps: 4.74
+    source: "[L, est] Dec 13 BN rerun §2.7: Management-like (BAM 14%, WS 18%, carry $1.2–1.7B); §3.3 12.2% at 15.3x."
+  - id: history_anchored
+    label: History-anchored
     probability: null
-    exit_multiple: 15.6        # rule: current multiple (see header); the report used 17x
-    fy_end_owner_eps: 4.07     # [L] report, Phase 2: owner EPS incl. carry FY2031
-    source: "[L] BN Phases 1-4 report, Nov 9 2026, Phase 2 table: owner EPS incl. carry $2.79 (FY27) to $4.07 (FY31), 9.9% a year; report: 11.4% at 17x at $41.38"
-  - id: ex_legacy_carry
-    label: Ex legacy carry
+    exit_multiple: 15.3
+    fy_end_owner_eps: 3.49
+    source: "[L, est] Dec 13 BN rerun §2.7: History-anchored (BAM 10%, WS 8%, carry $0.6B); §3.3 5.7% at 15.3x. Not weighted."
+  # Ex-carry basis at its own exit (§3.2: the 17.1x median binds below the 17.2x current
+  # multiple). The engine's dividend path still starts from the incl.-carry $2.72.
+  - id: ex_carry
+    label: "Base, ex-carry"
     probability: null
-    exit_multiple: 15.6
-    fy_end_owner_eps: 3.75     # [L] report, Phase 2: owner EPS ex legacy carry (after $0.05 stock pay) FY2031
-    source: "[L] BN Phases 1-4 report, Nov 9 2026, Phase 2 table: owner EPS ex legacy carry $2.56 (FY27) to $3.75 (FY31), 10.0% a year; report: 9.6% at 17x at $41.38"
+    exit_multiple: 17.1
+    fy_end_owner_eps: 3.57
+    source: "[L, est] Dec 13 BN rerun §§2.4, 2.7: Base owner EPS ex-carry FY31 $3.57 (FY26E $2.41); §3.3 8.5% at 17.1x. Not weighted."
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [12, 14, 17]
+stress_multiples: [12, 14, 15.3]   # §3.5 stresses at 12x, 14x and 15.3x

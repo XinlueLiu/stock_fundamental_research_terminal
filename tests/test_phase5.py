@@ -63,7 +63,9 @@ def test_form4_for_another_issuer_is_ignored():
 def test_profile_from_filings(nflx):
     c = pipeline.company_view(nflx["ctx"], TODAY)
     p = c["profile"]
-    assert {o["insider"] for o in p["ceo"]} == {"Peters Gregory K"}
+    assert [(o["insider"], o["insider_filed"]) for o in p["ceo"]] == [
+        ("Gregory K. Peters", "Peters Gregory K")  # shown first-last, kept as filed
+    ]
     assert p["headcount"]["value"] == 16_000 and "16,000 full-time" in p["headcount"]["text"]
     assert p["industry"] == "Services-Video Tape Rental" and p["exchanges"] == ["Nasdaq"]
     assert p["beta"]["value"] is None  # no benchmark prices in the fixture

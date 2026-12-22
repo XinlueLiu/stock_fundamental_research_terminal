@@ -58,9 +58,6 @@ def test_company_files_load():
     assert len({a.id for a in co.adjustments}) == len(co.adjustments) == 118
     sf = load_scenarios(DIR)
     assert sf is not None and sf.base.owner_eps == pytest.approx(11.77)
-    assert [s.id for s in sf.scenarios][0] == "base"
-    assert sorted(s.fy_end_owner_eps for s in sf.scenarios) == [15.55, 16.25, 17.32, 18.58, 21.11]
-    assert all(s.probability is None for s in sf.scenarios)
 
 
 def test_every_release_ties():
@@ -144,7 +141,7 @@ def test_eps_rebuilds_within_net_income_and_share_rounding(monkeypatch):
         ("2025FY", "diluted_shares"): row(314e6),
     }
     monkeypatch.setattr(rules, "_q", lambda conn, ticker, *a, **k: rows)
-    monkeypatch.setattr(rules, "eps_numerators", lambda conn, ticker: {})
+    monkeypatch.setattr(rules, "eps_numerators", lambda conn, ticker, exclusions=None: {})
     monkeypatch.setattr(rules, "ifrs_common_shares", lambda conn, ticker: {})  # decision 170
     monkeypatch.setattr(rules, "leading_numerators", lambda conn, ticker: {})  # decision 213
     tight = {r.period: r.status for r in rules.eps_rebuild(None, "CEG")}

@@ -1,36 +1,32 @@
-# Phase 4 valuation inputs (judgment), from Lue's SNPS Phases 1-4 + 3.5 report (Dec 7, 2026,
-# the day before the Q4 FY2026 print). Fields as in companies/NFLX/scenarios.yaml.
+# Phase 4 inputs from the Dec 13, 2026 SNPS light refresh (body: the Dec 8 post-print
+# rerun), §§2.4 and 3.1 and the refresh IRR band:
+# companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec8-2026.md
+# FY31 cases adopted by Lue on Dec 21, 2026, superseding the Dec 7 report's $23.83 /
+# $31.78 / $35.68. The guide-miss case ($25.49) stays out (Lue, Dec 7: "lets not count
+# guide miss case"). Exit 25x for every case: the lowest of the 10-year median (~38–40x,
+# second carry, not used), 25x and the current multiple (§Phase 3).
 #
-# Only what the report states is entered. FY2031 owner EPS per case, correlated scenarios
-# with sources and uses (report 2.4): bear $23.83, base $31.78, bull $35.68; weights 25 / 50
-# / 25 (report 3.1). The guide-miss case ($25.67) is left out (Lue, Dec 7: "lets not count
-# guide miss case"). Exit 25x for every case: the lowest of the 10-year median (~38-40x, not
-# usable on its second carry), the 25x cap and the current multiple (report Phase 3).
-# Kept after the Dec 8 print (Lue, Dec 11). The FY2027 guide in the Q4 FY2026 release
-# (8-K 0001193125-26-491035) holds the report's FY27 anchor: non-GAAP EPS $19.04-19.12, SBC
-# $960-980M, 18% tax, 191M shares -> owner EPS $19.08 - $970M x 0.82 / 191M = $14.92, the
-# report's figure. Revenue $11.10-11.20B, "consistent with guidance provided at Investor Day".
-#
-# Owner EPS here is the report's definition (non-GAAP EPS - after-tax SBC), which the
+# Owner EPS here is the report's definition (non-GAAP EPS − after-tax SBC), which the
 # terminal's owner EPS (Nov 14) matches within the tax convention (decision 100).
 #
-# Re-based Dec 20 (Lue): FY0 is the filed FY2026 owner EPS (10-K 0000883241-26-000027, filed
-# Dec 17, 2026), and as_of / entry move to the 10-K date, so the buy zone no longer reads
-# expired after the Dec 8 print. The FY2031 case targets are unchanged. Until Dec 20 FY0 was
-# the TTM to 2026Q3, $9.82, at the report's Dec 7 price $399.90 (40.7x).
+# FY0 stays decision 248's filed anchor: FY2026 owner EPS $10.464 from the 10-K
+# (0000883241-26-000027, filed Dec 17, 2026), as of the 10-K date. The report's FY26 actual
+# is $11.39 and its gate and growth use FY27 $14.92 (guide-derived); the engine's FY26
+# base does not, so its owner P/E and FY0 -> FY31 CAGR differ on purpose (05). The report's
+# IRRs are exit-only, so FY0 does not move them: at its $435 the engine gives its figures.
 as_of: 2026-12-17
-entry_price: null             # null -> close on as_of: Tiingo SNPS Dec 17 close $474.32 (the report's Dec 7 price was $399.90)
-treasury_10y: null            # null -> FRED DGS10 on as_of (the report: ~5.05% [news])
+entry_price: null             # Tiingo SNPS Dec 17 close $474.32 (decision 259); the refresh used Dec 11 $435.00
+treasury_10y: null            # FRED DGS10 on as_of (the refresh: 4.88% on Dec 11)
 base_year: 2026               # five fiscal years, FY2026 (Oct 2026) -> FY2031
 horizon_years: 5
 base:
-  owner_eps: 10.464           # [derived] FY2026 owner EPS from the filings
-  source: "[derived] terminal owner_eps_full FY2026, four quarters to 2026Q4 ($2.653 + $2.408 + $2.849 + $2.554 = $10.464), the same metric as the earlier TTM to 2026Q3 ($9.82); 2026Q4 from the FY2026 10-K (0000883241-26-000027). The report carries ~$9.87 TTM (non-GAAP at 18% tax). The report's gate and growth use FY2027 owner EPS $14.92 (guide-derived), which the engine's FY2026 base does not: its owner P/E and FY0->FY31 CAGR differ from the report's on purpose (05)."
+  owner_eps: 10.464           # [derived] FY2026 owner EPS from the filings (decision 248)
+  source: "[derived] terminal owner_eps_full FY2026, four quarters to 2026Q4 ($2.653 + $2.408 + $2.849 + $2.554 = $10.464); 2026Q4 from the FY2026 10-K (0000883241-26-000027). The report's FY26 actual is $11.39 (non-GAAP at 18% tax); its gate and growth use FY2027 owner EPS $14.92 (guide-derived)."
 rules:
-  exit_multiples: [20, 22, 25]   # the report's grid (3.1)
+  exit_multiples: [20, 22, 25]   # §3.1 grid
   own_history_cap: null       # [cf] ~38-40x, second carry, not used (the report)
-  dead_anchor_cap: 20         # applies only while trend tripwire A is met (the report: it is not)
-  re_rating_test: 22          # the report's re-rating test (3.1: base at 22x = 11.8%)
+  dead_anchor_cap: 20         # applies only while trend tripwire A is met (the report: Q4 accelerated)
+  re_rating_test: 22          # §3.1: base at 22x below 10% -> multiple-compression sensitive
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
@@ -40,20 +36,20 @@ scenarios:
     label: Bear
     probability: 0.25
     exit_multiple: 25
-    fy_end_owner_eps: 23.83    # [L] report 2.4: FY27 = guide, then 9% / 8% growth, 45% margin FY30
-    source: "[L] SNPS Phases 1-4 + 3.5 report, Dec 7 2026, 2.4 (correlated scenarios, sources and uses)"
+    fy_end_owner_eps: 23.72
+    source: "[L, est] Dec 13 SNPS refresh §§2.4, 3.1: Bear (FY27 = guide, then 9% / 8% growth, 45% margin FY30); 25/50/25 read in Bear/Base/Bull order (decision 259)."
   - id: base
     label: Base
     probability: 0.50
     exit_multiple: 25
-    fy_end_owner_eps: 31.78    # [L] report 2.4: FY27 = guide, 13.5% / 12% growth, 48% margin FY30
-    source: "[L] SNPS Phases 1-4 + 3.5 report, Dec 7 2026, 2.4 and 3.1 (15% entry ~$395)"
+    fy_end_owner_eps: 31.52
+    source: "[L, est] Dec 13 SNPS refresh §§2.4, 3.1: Base (FY27 = guide, 13.5% / 12% growth, 48% margin FY30; 15% entry ~$392); 25/50/25 read in Bear/Base/Bull order (decision 259)."
   - id: bull
     label: Bull
     probability: 0.25
     exit_multiple: 25
-    fy_end_owner_eps: 35.68    # [L] report 2.4: FY27 = guide, 15% / 13% growth, 50% margin FY30
-    source: "[L] SNPS Phases 1-4 + 3.5 report, Dec 7 2026, 2.4"
+    fy_end_owner_eps: 35.36
+    source: "[L, est] Dec 13 SNPS refresh §§2.4, 3.1: Bull (FY27 = guide, 15% / 13% growth, 50% margin FY30); 25/50/25 read in Bear/Base/Bull order (decision 259)."
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}

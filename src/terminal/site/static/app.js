@@ -1092,6 +1092,7 @@ function renderDensity() {
   }, text)));
 }
 function renderControls() {
+  $("#ticker").value = state.t; // every path that changes state.t (dropdown, hash, storage) ends here
   seg($("#view"), D.cadence === "H" ? { ...VIEWS, quarterly: "Half-yearly" } : VIEWS, "v");
   renderDensity();
   $("#tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", {
@@ -1903,7 +1904,7 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
     const cashIrr = TD.return_basis === "cash_flow_irr";
     const priceEffect = cashIrr && NC ? "Multiple + stakes effect / yr" : `${multiple} effect / yr`;
     grid.append(wideTableCard(cashIrr ? "Cash-flow IRR breakdown" : "Return breakdown",
-      table(["Case", `${growth} / yr`, `${multiple} today → exit`, priceEffect, cashIrr ? "Dividend effect" : "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => [h("b", {}, caseName(r)), fmtPct(r.eps_growth),
+      table(["Case", `${growth} / yr`, `${multiple} today → exit`, priceEffect, cashIrr ? "Dividend effect" : "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => r.no_exit ? [h("b", {}, caseName(r)), "", h("span", { class: "note" }, "No exit (stress reference)"), "", "", ""] : [h("b", {}, caseName(r)), fmtPct(r.eps_growth),
         isNum(r.current_multiple) ? `${fmtX(r.current_multiple)} → ${r.exit_multiple}x` : "—", fmtPct(r.multiple_effect), fmtPct(r.dividend_effect ?? r.dividend_yield, 1, false), h("b", {}, fmtPct(r.total))]), [1, 3, 4, 5])));
     const G = TD.gate;
     grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
@@ -2120,7 +2121,7 @@ function renderCompany() {
   grid.append(chartCard({
     id: "co:insider", title: "Insider trades (Form 4)", term: "insiders", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
     style: "grid-column:1/-1",
-    sub: `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
+    sub: !I.trades.length && I.reason ? `No Form 4 lines: ${I.reason}.` : `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
       + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `).`
       + (S.plan_purchases?.transactions ? ` ${S.plan_purchases.transactions} employee stock purchase plan buys (${fmtMoney(S.plan_purchases.value_usd)}) not counted as buys.` : "")
       + ` Plus ${S.other_lines - (S.plan_purchases?.transactions || 0)} award, exercise, tax and gift lines.`

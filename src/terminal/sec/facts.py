@@ -55,9 +55,15 @@ def iter_facts(
                     yield taxonomy, concept, unit, r
 
 
-def store_facts(conn: sqlite3.Connection, ticker: str, payload: dict[str, Any]) -> dict[str, int]:
+def store_facts(
+    conn: sqlite3.Connection,
+    ticker: str,
+    payload: dict[str, Any],
+    taxonomies: tuple[str, ...] = ("us-gaap", "ifrs-full", "dei"),
+) -> dict[str, int]:
     """Insert new facts (existing rows are never changed) and refresh the
-    original/latest flags. Returns counts."""
+    original/latest flags. Returns counts. `taxonomies` limits what is read (another CIK of
+    the same company: its own taxonomy and dei only, decision 270)."""
     before = conn.execute("SELECT COUNT(*) FROM facts WHERE ticker=?", (ticker,)).fetchone()[0]
     rows = [
         (
@@ -75,7 +81,7 @@ def store_facts(conn: sqlite3.Connection, ticker: str, payload: dict[str, Any]) 
             r.get("fp"),
             r.get("frame"),
         )
-        for tax, concept, unit, r in iter_facts(payload)
+        for tax, concept, unit, r in iter_facts(payload, taxonomies)
     ]
     conn.executemany(
         """INSERT OR IGNORE INTO facts

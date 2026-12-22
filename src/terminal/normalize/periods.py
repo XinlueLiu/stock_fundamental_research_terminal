@@ -168,7 +168,7 @@ def build_calendar(durations: list[tuple[date, date, str]]) -> list[FiscalYear]:
             # exist, with no values until quarterly figures are loaded, instead of one
             # 12-month "Q1" or a six-month "Q1" ending at the half year (decision 118).
             end = fy.end or _year_later(fy.start) - timedelta(days=1)
-            months_q = _month_quarter_ends(fy.start, end)
+            months_q = month_quarter_ends(fy.start, end)
             if fy.end is None:  # an open year runs only to its last filed quarter
                 months_q = [e for e in months_q if fy.ytd_ends and e <= max(fy.ytd_ends)]
             if months_q and set(fy.ytd_ends) <= set(months_q):
@@ -193,7 +193,7 @@ def _year_later(d: date) -> date:
         return d.replace(year=d.year + 1, day=28)
 
 
-def _month_quarter_ends(start: date, end: date) -> list[date]:
+def month_quarter_ends(start: date, end: date) -> list[date]:
     """The 3-, 6- and 9-month ends of a fiscal year that starts on the first of a month and
     ends on the last day of a month; empty for any other year (a 52/53-week year)."""
     if start.day != 1 or (end + timedelta(days=1)).day != 1:

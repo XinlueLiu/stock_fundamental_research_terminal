@@ -5,6 +5,9 @@
 ticker: GOOGL
 name: Alphabet Inc.
 cik: "0001652044"
+# Form 4 display names the "Last First" rule cannot give (form4.display_name), by owner CIK.
+insider_names:
+  "0001295032": Sergey Brin   # filed already first-last ("Sergey Brin"); 10-K 0001652044-26-000018 "Larry Page and Sergey Brin"
 fiscal_year_end: "12-31"   # [filed] SEC submissions index
 currency: USD
 taxonomy: us-gaap

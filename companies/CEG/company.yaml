@@ -5,6 +5,9 @@
 ticker: CEG
 name: Constellation Energy Corporation
 cik: "0001868275"
+# Form 4 display names the "Last First" rule cannot give (form4.display_name), by owner CIK.
+insider_names:
+  "0001614139": Ashish K. Khandpur   # filed "Ashish Khandpur K"; 10-K 0001868275-26-000032 signatures "Ashish Khandpur"
 fiscal_year_end: "12-31"   # [filed] calendar fiscal years (Q3 2026 10-Q 0001868275-26-000119)
 currency: USD
 taxonomy: us-gaap

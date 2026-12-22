@@ -5,7 +5,7 @@
   (the previous copy is kept under history/). Archive documents never change once filed
   and are cached forever.
 - Used for: Form 4 insider trades, news (8-K items; 6-K / 20-F / 40-F by form),
-  earnings-print dates (8-K Item 2.02),
+  earnings-print dates (8-K Item 2.02; a 6-K's release is read by sec/sixk.py),
   the profile (SIC, exchange, state, address) and the headcount sentence of the latest
   annual report (10-K, 20-F or 40-F).
 """

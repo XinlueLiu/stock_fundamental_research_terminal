@@ -15,7 +15,6 @@ import yaml
 from terminal.company import load_company
 from terminal.metrics.kpis import load_config
 from terminal.normalize.concepts import DERIVED_LABELS, FILED_METRICS
-from terminal.valuation.scenarios import load_scenarios
 
 DIR = Path(__file__).resolve().parent.parent / "companies" / "BRK-B"
 
@@ -105,11 +104,6 @@ def test_company_files_load():
     assert (cfg.ticker, cfg.cik, cfg.history_start) == ("BRK-B", "0001067983", 2017)
     assert all("EquivalentClassBMember" in c for c in cfg.concept_overrides["eps_diluted"])
     assert len({a.id for a in co.adjustments}) == len(co.adjustments)
-    sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == pytest.approx(21.81)
-    # FY2031 (decision 190): the write-up's ~4.6% a year grown five years from the base
-    (cons,) = [s for s in sf.scenarios if s.id == "base"]
-    assert cons.fy_end_owner_eps == pytest.approx(round(sf.base.owner_eps * 1.046**5, 1))
     assert cfg.correlation_group == load_company(DIR.parent / "BN").config.correlation_group
 
 
@@ -143,7 +137,8 @@ def test_one_offs_are_the_filed_lines():
         by_q[p].pop("fx", None)  # FX on non-USD debt: test_fx_one_offs_are_in_the_filings
         by_q[p].pop("amortization", None)  # test_amortization_is_in_the_filings
         assert by_q[p] == ({"impairment": -10900} if p == "2020Q2" else {}), p
-    # the TTM owner-EPS base (decision 186): each quarter's operating earnings over its own
+    # the filings' TTM owner EPS (decision 186; the scenarios now use the Dec 14 rerun's FY26E,
+    # tests/test_brkb_safry_gfl_scenarios.py): each quarter's operating earnings over its own
     # average equivalent class B shares as the build reads them (Lue's Mac run, Dec 12 2026)
     shares = {"2025Q4": 2157.335, "2026Q1": 2157.186, "2026Q2": 2154.664, "2026Q3": 2139.557}
     ops = {p: sum(QUARTERS[p][1][k] for k in OPERATING) for p in shares}

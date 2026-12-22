@@ -779,7 +779,8 @@ def filings(
     typer.echo(
         f"{ctx.ticker}: {r['filings']} filings indexed, {r['form4_docs']} Form 4s "
         f"({r['insider_lines']} lines), headcount {r['headcount'] or '—'}. "
-        f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
+        + (f"{r['earnings_6k']} earnings releases on 6-K. " if r.get("earnings_6k") else "")
+        + f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
     )
 
 
@@ -911,6 +912,8 @@ def company(ticker: str):
         echo(f"  Forward P/E {f['period']}: " + (f"{f['pe']:.1f}x" if f["pe"] else "—"))
     s = c["insiders"]["summary"]
     echo(f"\nInsiders, open market, {s['since']} to {s['as_of']}:")
+    if c["insiders"]["reason"]:
+        echo(f"  no Form 4 lines: {c['insiders']['reason']}")
     for k in ("buys", "sells"):
         x = s[k]
         echo(

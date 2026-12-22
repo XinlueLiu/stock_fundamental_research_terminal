@@ -195,6 +195,18 @@ CREATE TABLE IF NOT EXISTS filings (
     description TEXT,
     PRIMARY KEY (ticker, accession)
 );
+-- A foreign issuer's earnings releases furnished on 6-K (sec/sixk.py), the first per quarter.
+CREATE TABLE IF NOT EXISTS earnings_releases (
+    ticker        TEXT NOT NULL,
+    accession     TEXT NOT NULL,
+    form          TEXT NOT NULL,
+    filed         TEXT NOT NULL,
+    released      TEXT NOT NULL,   -- the release's dateline if 0-7 days before filed, else filed
+    fiscal_period TEXT NOT NULL,   -- the quarter its words name ("2026Q3")
+    headline      TEXT NOT NULL,   -- the words that made it a release, as written
+    doc           TEXT NOT NULL,   -- the document read (usually Exhibit 99.1)
+    PRIMARY KEY (ticker, accession)
+);
 -- Values read from filing text (not XBRL), e.g. headcount from the 10-K, with the sentence.
 CREATE TABLE IF NOT EXISTS filing_text_facts (
     ticker    TEXT NOT NULL,
@@ -263,6 +275,7 @@ REBUILDABLE = (
     "treasury",
     "insider_trades",
     "filings",
+    "earnings_releases",
     "filing_kpis",
 )
 

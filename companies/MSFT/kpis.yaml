@@ -36,10 +36,6 @@ research:
       - Does Azure growth translate into cash? Persistent declines in free cash flow as datacenter spending rises would challenge the payoff.
       - Does Copilot usage lead to paid renewals? Rising usage without higher revenue per seat would weaken the distribution case.
       - Does contracted backlog turn into revenue and collections? Repeated delays in recognition or payment would undermine confidence in conversion.
-  scenario_warning: >-
-    The frozen base used outdated OpenAI adjustments and deducted SBC twice.
-    Forecasts still use the superseded double-SBC basis. The entire forecast path
-    and its returns await restatement. This is not current guidance.
   sources:
     FY27 Q1 10-Q: https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm
     FY27 Q1 release: https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm

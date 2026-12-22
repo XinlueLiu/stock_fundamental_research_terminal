@@ -264,6 +264,14 @@ section.
   the half-year 6-K carries XBRL (six months and three months to June 30, diluted EPS among
   them; decision 118). From Dec 1, 2026 the parent is Brookfield Corporation Ltd. (Bermuda, CIK
   0002161815), which is to file 10-K / 10-Q from fiscal 2026 and use US GAAP from Q1 2027.
+- (Dec 21) The new parent's 6-K covers tick Form 20-F, not 10-K, and its F-3ASR treats the
+  old 40-F filer as its predecessor; its companyfacts hold no financials yet. It is read
+  through `fact_ciks` (IFRS and cover facts only; decision 270).
+- The 2019 40-F tags 2018's EPS-note figures on 2017's dates ($3,328M profit, 977.4M shares;
+  the 2018 40-F's 2017 column is $1,317M and 980.0M). 2017 is kept as first filed.
+- History from 2016 (decision 270): 2016-22 are 40-F years; the half-year 6-K XBRL adds Q1
+  and Q2 for 2017-22. Equity before 2023 is tagged only with a dimension, and 2016 diluted
+  shares are untagged (blank).
 - Distributable earnings: in Q1 2026 BN revised its 2025 figures (returns on capital as the
   basis for FFO from direct investments). The 2025 quarters are taken from the 2026
   releases' prior-year columns; the 2025 releases are on the old basis and are not mixed in.
@@ -376,6 +384,13 @@ section.
 - Two registrants: Broadcom Inc. (CIK 0001730168) from its April 2018 redomiciliation; before
   that Broadcom Limited (CIK 0001649338). companyfacts for 0001730168 carry the FY2017
   comparatives, so coverage starts 2017Q1 with no second CIK.
+- (Dec 21, decision 270) Broadcom Limited's facts are now read through `fact_ciks`, so
+  coverage starts 2016Q1 (its 8-K12B 0001193125-16-446865: "Holdco is the successor issuer
+  to Avago and to Broadcom"). It tagged `AmortizationOfIntangibleAssets` for the
+  operating-expense line only (the cost line is `CostOfGoodsSoldAmortization`), so FY2016
+  Q1-Q4 and FY2017 Q1-Q3 amortization are excluded (blank). Its FY2016 diluted count
+  includes the partnership units (-$1,861M / 383M = -$4.86), so Q2 and 9M FY2016 diluted
+  shares are excluded. Q3/Q4 FY2016 dividends read `DividendsCommonStockCash` (common only).
 - Net income: NetIncomeLoss through FY2024 (to Nov 3, 2024), then ProfitLoss only; FY2024 both
   $5,895M. Before FY2019 ProfitLoss includes the noncontrolling interest (FY2018 $12,610M vs
   $12,259M to Broadcom), so NetIncomeLoss is listed first.
@@ -886,3 +901,15 @@ same full typed ledger from its quarterly reports (05).
   switch; Build lists operating income, depreciation, intangible amortization and EBITDA
   (USD millions) from the same series, with `—` where a part is missing and the total
   blank. No value is estimated or added.
+
+## MSFT (2026-12-21)
+
+- FY2017 Q1 average buyback price: the cash flow's "Common stock repurchased" $4,362M
+  includes shares repurchased to settle employee tax withholding on vesting awards (equity
+  statement $1,374M + $3,003M = $4,377M), while Note 15's 63M shares ("excludes shares
+  repurchased to settle statutory employee tax withholding") are the program only
+  ($3,550M). Cash / shares = $69.24, above the quarter's closes (51.16-58.30), so
+  `buyback_price` flags; program value / shares = $56.35 (Item 2: September 20,076,491
+  shares at $57.28). Both inputs are as filed; the flag stays.
+- FY2016 is annual only (decision 270): the FY2018 10-K restates the year for ASC 606
+  (revenue $91,154M, diluted EPS $2.56), but its quarters exist only as first filed.

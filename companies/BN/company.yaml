@@ -27,23 +27,35 @@ ticker: BN
 name: Brookfield Corporation
 cik: "0001001085"          # [filed] Brookfield Corp /ON/ (old CIK; its 6-Ks and 40-F for 2025). Successor: 0002161815 (05)
 form4_ciks: ["0002161815"]  # [filed] Brookfield Corp Ltd., the new parent: BN's insiders file Form 4s under it from Dec 2026
+# The new parent's companyfacts, read beside the old CIK's (decision 270): it is the same
+# reporting entity, Brookfield Corp.'s successor issuer under Rule 12g-3 (6-K 0001104659-26-135293:
+# "to report its succession to Brookfield Corp. and BWS"; its F-3ASR incorporates "The Form 40-F
+# of Brookfield Corp., as predecessor to the Company"). As of Dec 21, 2026 it holds filing-fee
+# facts only (no financial statements yet); its 6-K covers tick "Form 20-F". Only IFRS (and dei)
+# facts are read from it, so a US GAAP annual report would add nothing until taxonomy and a
+# `bases` restatement are set for it (05).
+fact_ciks: ["0002161815"]
 fiscal_year_end: "12-31"   # [filed] calendar year
 currency: USD              # [filed] BN reports in US$ (40-F and quarterly reports)
 taxonomy: ifrs-full        # [filed] IFRS as issued by the IASB; US GAAP from Q1 2027 (05)
 tier: 2                    # [L] Lue, BN Phases 1-4, Nov 9 2026 (Tier 2)
 correlation_group: brookfield   # [L] same report ("Correlation group: Brookfield", with BAM; spelled as in companies/BAM)
 coverage_start: 2023Q1     # no golden window; the rules check the whole history
-# Fiscal years built from 2023: the Phases doc calls BN's per-share history before then broken by
-# the 2021 (BAM Reinsurance) and Dec 2022 (25% of the asset manager, BAM) spin-offs. Neither
-# spin-off is entered as a `bases` break (whether the 40-F statements were restated is not
-# read yet, 05); history_start keeps them out of every growth rate instead. Lue can move it
-# back (05).
-history_start: 2023
+# Fiscal years built from 2016 (decision 270); before, from 2023 (the Phases doc calls BN's
+# per-share history before then broken by the spin-offs). 2016-2022 are 40-F years only, as
+# for ASML and TSM (decision 262): BN furnished no quarterly XBRL then, and the typed quarters
+# (decision 249) start in 2023. Neither spin-off restated the 40-F statements: FY2021 revenue
+# $75,731M and profit to owners $3,966M are the same in the 2021 and 2022 40-Fs, FY2022's
+# $92,769M and $2,056M the same in the 2022 and 2023 40-Fs. The Dec 2022 distribution of 25% of
+# the asset manager is a `bases` break below, so growth across it is marked; the 2021 BAM Re
+# distribution (one share per 145) is too small to break anything. Equity before 2023 is
+# blank (tagged only with a dimension); 2016 diluted shares are not tagged.
+history_start: 2016
 
 # Stock splits inside the price history ([filed]; prices start Jan 1 eleven years back,
 # decision 256). The price check compares these with the split events in the price feed and
-# fails any it misses. The 2015 and 2020 splits are before the fundamentals (2023), so they
-# restate no built period; they keep the older closes on today's share basis.
+# fails any it misses. The 2015 split is before the fundamentals (2016); the 2020 and 2025
+# splits put the earlier per-share figures on today's share basis.
 splits:
   - ratio: 1.5
     # Paid as a stock dividend; ex-dividend (post-split) trading from May 13, 2015.
@@ -76,9 +88,38 @@ price_distributions:
 # the defaults goes here (05). BN tags many lines with its own extension concepts.
 concept_overrides: {}
 
-fact_exclusions: []
+# The 2019 40-F (0001001085-20-000009) tags its prior-year column of the EPS note on 2017's
+# dates, with 2018's figures: profit to ordinary holders $3,328M and diluted shares 977.4M,
+# the 2018 figures of the 2018 40-F (0001001085-19-000012), whose 2017 column is $1,317M and
+# 980.0M (2017 diluted EPS $1.34 = $1,317M / 980.0M). The 2017 figures as first filed are kept.
+fact_exclusions:
+  - concept: ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity
+    start: 2017-01-01
+    end: 2017-12-31
+    value: 3328000000
+    first_filed: true              # keeps $1,317M (2018 40-F 0001001085-19-000012)
+    accessions: ["0001001085-20-000009 (40-F 2019)"]
+    reason: &bn2017 "the 2019 40-F's EPS note carries 2018's figures on 2017's dates: $3,328M and 977.4M are the 2018 profit to ordinary holders and diluted shares of the 2018 40-F (0001001085-19-000012), whose 2017 column gives $1,317M and 980.0M; 2017 diluted EPS $1.34 = $1,317M / 980.0M"
+    decided: "Claude, 2026-12-21 (history from 2016, decision 270: eps_rebuild 2017FY)"
+  - concept: AdjustedWeightedAverageShares
+    start: 2017-01-01
+    end: 2017-12-31
+    value: 977400000
+    first_filed: true              # keeps 980.0M (2018 40-F 0001001085-19-000012)
+    accessions: ["0001001085-20-000009 (40-F 2019)"]
+    reason: *bn2017
+    decided: "Claude, 2026-12-21 (history from 2016, decision 270: eps_rebuild 2017FY)"
 
-bases: {}
+bases:
+  # The distribution of 25% of the asset management business (BAM) to BN's shareholders: BN
+  # still consolidates the manager, so revenue does not step, but profit and equity to BN's
+  # shareholders lose a quarter of it, so growth across Dec 2022 is marked (decision 99; the
+  # price feed's factor 1.237 is in price_distributions above).
+  acquisitions:
+    - id: bam_distribution
+      label: "25% of the asset manager distributed"
+      closed: 2022-12-09
+      source: "[filed] 6-K 0001193125-22-302324 (filed 2022-12-12, Ex. 99.1 dated December 9, 2022: 'today jointly announced the completion of the public listing and distribution of a 25% interest in the Corporation's asset management business, through the Manager')"
 
 # Market cap: BN's 6-Ks carry no cover-page share count, and BN's per-share figures (EPS, DE
 # per share) divide by Class A and B shares and share equivalents, so the market cap uses the

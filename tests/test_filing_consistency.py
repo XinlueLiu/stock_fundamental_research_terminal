@@ -246,7 +246,8 @@ def test_headcount_from_the_40f_annual_information_form(tmp_path, monkeypatch):
     from terminal.metrics.profile import headcount as profile_headcount
 
     hc = profile_headcount(ctx.conn, "NFLX")
-    assert (hc["source"], hc["as_of"]) == (f"[filed] 40-F {acc}", "December 31, 2025")
+    assert (hc["source"], hc["as_of"]) == (f"[filed] 40-F {acc}", "2025-12-31")
+    assert hc["as_of_filed"] == "December 31, 2025"  # the filing's words stay in the data
 
 
 def test_headcount_takes_the_first_statement():

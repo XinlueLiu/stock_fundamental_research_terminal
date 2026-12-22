@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from terminal.company import Company, ManualProfile
@@ -63,6 +63,16 @@ def ceo(officers: list[dict]) -> list[dict]:
     return [o for o in officers if is_ceo(o["role"] or "")]
 
 
+def iso_as_of(stated: str) -> str:
+    """A headcount's as-of date in ISO form, as the site shows dates ("December 31, 2025"
+    2025-12-31); words that are not a day ("the end of 2025", "fiscal 2026 year-end") are
+    kept as the filing states them, never given an invented day."""
+    try:
+        return datetime.strptime(stated, "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return stated
+
+
 def headcount(conn: sqlite3.Connection, ticker: str) -> dict | None:
     r = conn.execute(
         """SELECT t.value, t.text, t.accession, t.filed, f.form FROM filing_text_facts t
@@ -75,7 +85,8 @@ def headcount(conn: sqlite3.Connection, ticker: str) -> dict | None:
     # The as-of date and qualifier come from the stored quote itself, by the same parser.
     hc = parse_headcount(r["text"])
     return dict(r) | {
-        "as_of": hc.as_of if hc else None,
+        "as_of": iso_as_of(hc.as_of) if hc else None,
+        "as_of_filed": hc.as_of if hc else None,
         "qualifier": hc.qualifier if hc else None,
         "source": f"[filed] {r['form'] or 'annual report'} {r['accession']}",
     }
@@ -400,11 +411,13 @@ def with_manual(p: dict, manual: ManualProfile) -> dict:
             p[key] = m.value
             cite(key, m)
     if manual.ceo and not p["ceo"]:
-        p["ceo"] = [{"insider": manual.ceo.name, "role": manual.ceo.role, "filed": None}]
+        c = manual.ceo
+        p["ceo"] = [{"insider": c.name, "insider_filed": None, "role": c.role, "filed": None}]
         cite("ceo", manual.ceo)
     if (h := manual.headcount) and not p["headcount"]:
         label = f"[L] {h.source}"  # as_of is the count's own date, shown beside the value
-        hc = {"value": h.value, "as_of": h.as_of.isoformat(), "qualifier": None, "source": label}
+        hc = {"value": h.value, "as_of": h.as_of.isoformat(), "as_of_filed": None}
+        hc |= {"qualifier": None, "source": label}
         p |= {"headcount": hc, "headcount_reason": None}
         cite("headcount", h, label)
     return p | {"sources": src}
@@ -412,7 +425,7 @@ def with_manual(p: dict, manual: ManualProfile) -> dict:
 
 def view(conn: sqlite3.Connection, company: Company, cache_dir: Path, rules: dict) -> dict:
     t = company.config.ticker
-    offs = form4.officers(conn, t)
+    offs = form4.officers(conn, t, company.config.insider_names)
     bench = rules.get("benchmark") or {}
     filed = {
         **identity(load_submissions(cache_dir, company.config.cik)),

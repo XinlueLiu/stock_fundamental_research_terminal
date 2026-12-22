@@ -362,27 +362,51 @@ EPS_NUMERATORS = (
 )
 
 
-def eps_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
+def eps_numerators(
+    conn: sqlite3.Connection, ticker: str, exclusions: list | None = None
+) -> dict[tuple[str, str], float]:
     """(start, end) -> net income available to common stockholders, diluted, as filed.
     Only US dollar facts: a 20-F filer's net income is translated (decision 109) and its
-    filing-currency figure would not divide against it."""
+    filing-currency figure would not divide against it. `exclusions`: company.yaml
+    fact_exclusions, honored as the build honors them."""
     rank = {c: i for i, c in enumerate(EPS_NUMERATORS)}
     best: dict[tuple[str, str], tuple[int, float]] = {}
-    for r in conn.execute(
-        f"""SELECT concept, start, "end", value FROM facts WHERE ticker=? AND is_latest=1
-            AND unit='USD' AND start IS NOT NULL
-            AND concept IN ({",".join("?" * len(EPS_NUMERATORS))})""",
-        (ticker, *EPS_NUMERATORS),
-    ):
-        k, i = (r["start"], r["end"]), rank[r["concept"]]
+    for concept, start, end, value in _numerator_facts(conn, ticker, exclusions):
+        k, i = (start, end), rank[concept]
         if k not in best or i < best[k][0]:
-            best[k] = (i, r["value"])
+            best[k] = (i, value)
     out = {k: v for k, (_, v) in best.items()}
     # No numerator tagged, but the earnings allocated to participating securities are:
     # net income less them (decision 169).
     for k, v in participating_numerators(conn, ticker).items():
         out.setdefault(k, v)
     return out
+
+
+def _numerator_facts(
+    conn: sqlite3.Connection, ticker: str, exclusions: list | None
+) -> list[tuple[str, str, str, float]]:
+    """(concept, start, end, value) of the latest USD numerator facts. Where company.yaml
+    leaves a numerator out, they come through the build's FactIndex, so the check divides
+    the figure the build reads (decision 270: BN's 2019 40-F tags 2018's profit on 2017)."""
+    ex = [e for e in exclusions or [] if e.concept in EPS_NUMERATORS]
+    if ex:
+        from terminal.normalize.build import FactIndex  # build imports nothing from checks
+
+        idx = FactIndex(conn, ticker, ex)
+        return [
+            (c, f.start.isoformat(), f.end.isoformat(), f.value)
+            for c in EPS_NUMERATORS
+            for f in idx.of_concept(c)
+            if f.unit == "USD" and f.start is not None
+        ]
+    rows = conn.execute(
+        f"""SELECT concept, start, "end", value FROM facts WHERE ticker=? AND is_latest=1
+            AND unit='USD' AND start IS NOT NULL
+            AND concept IN ({",".join("?" * len(EPS_NUMERATORS))})""",
+        (ticker, *EPS_NUMERATORS),
+    )
+    return [tuple(r) for r in rows]
 
 
 def derived_numerators(conn: sqlite3.Connection, ticker: str) -> dict[tuple[str, str], float]:
@@ -507,6 +531,7 @@ def eps_rebuild(
     ticker: str,
     in_diluted_eps: dict[str, float] | None = None,
     rounding: dict[str, dict] | None = None,
+    exclusions: list | None = None,
 ) -> list[CheckResult]:
     """Net income / diluted shares against the reported diluted EPS, within $0.01.
 
@@ -522,7 +547,7 @@ def eps_rebuild(
     numerator is tagged only inside the half-year takes the half-year less Q2 (decision 213)."""
     rows = _q(conn, ticker)
     rounding = rounding or {}
-    nums = eps_numerators(conn, ticker)
+    nums = eps_numerators(conn, ticker, exclusions)
     leading = leading_numerators(conn, ticker)
     common_share = ifrs_common_shares(conn, ticker)
     in_diluted_eps = in_diluted_eps or {}
@@ -787,12 +812,13 @@ def run_all(
     rounding: dict[str, dict] | None = None,
     bases=None,
     in_diluted_eps: dict[str, float] | None = None,
+    exclusions: list | None = None,
 ) -> list[CheckResult]:
     results = (
         quarter_sum(conn, ticker, rounding)
         + decumulation(conn, ticker, rounding)
         + company_reported(conn, ticker)
-        + eps_rebuild(conn, ticker, in_diluted_eps, rounding)
+        + eps_rebuild(conn, ticker, in_diluted_eps, rounding, exclusions)
         + split_continuity(conn, ticker, bases)
         + restatements(conn, ticker)
         + restatement_bridge(conn, ticker, bases)

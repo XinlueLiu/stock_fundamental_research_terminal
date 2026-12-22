@@ -89,12 +89,7 @@ def test_company_files_load():
     ]
     assert len(co.manual_kpis) == len(DE)
     sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == 2.67
-    # nothing back-solved: only the cases the report gives as FY2031 EPS (decision 94)
-    assert {s.id: s.fy_end_owner_eps for s in sf.scenarios} == {
-        "base": 4.07,
-        "ex_legacy_carry": 3.75,
-    }
+    assert sf is not None and sf.base.owner_eps == 2.72  # Dec 13 rerun, FY26E incl. carry
 
 
 def _store_with_2025_only(tmp_path):

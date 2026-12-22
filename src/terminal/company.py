@@ -228,6 +228,15 @@ class CompanyConfig(BaseModel):
     # More issuer CIKs whose Form 4s count as this company's insiders: the new parent after
     # a re-domicile (BN: 0002161815). Only Form 4s are read from them.
     form4_ciks: list[str] = Field(default_factory=list)
+    # Display names for Form 4 reporting owners whose filed name `form4.display_name` cannot
+    # reorder (filed first-last, or a two-word surname), by owner CIK, each sourced in a
+    # comment. The filed name stays in the data.
+    insider_names: dict[str, str] = Field(default_factory=dict)
+    # More CIKs whose companyfacts are this same reporting entity's: a predecessor registrant
+    # (AVGO: Broadcom Limited) or the successor after a re-domicile (BN: Brookfield
+    # Corporation Ltd.). Only facts in `taxonomy` (and dei) are read from them, so a switch of
+    # accounting basis under the other CIK never mixes into the series (decision 270).
+    fact_ciks: list[str] = Field(default_factory=list)
     fiscal_year_end: str  # MM-DD, informational; periods are keyed by dates in the facts
     currency: str = "USD"  # the currency the filings report in (TWD for TSMC)
     taxonomy: str = "us-gaap"  # us-gaap | ifrs-full (a 20-F filer; decision 109)
@@ -243,6 +252,11 @@ class CompanyConfig(BaseModel):
     correlation_group: str | None = None
     coverage_start: str  # first fiscal quarter of the verified (golden) window, e.g. 2021Q4
     history_start: int | None = None  # first fiscal year built; default: coverage year
+    # fiscal year -> why its quarters are left out: the year is built from its annual figures
+    # alone, as a 20-F year is (decision 270: MSFT and ISRG FY2016, whose 10-K figures were
+    # restated for ASC 606 but whose quarters exist only as first filed). Its quarters stay
+    # as empty slots; the year-end balance sheet is kept.
+    annual_only: dict[int, str] = Field(default_factory=dict)
     splits: list[Split] = Field(default_factory=list)
     price_distributions: list[PriceDistribution] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)

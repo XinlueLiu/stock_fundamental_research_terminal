@@ -3,6 +3,9 @@
 ticker: CDNS
 name: Cadence Design Systems, Inc.   # registrant name as in its 10-K (SEC's ticker list has CADENCE DESIGN SYSTEMS INC)
 cik: "0000813672"
+# Form 4 display names the "Last First" rule cannot give (form4.display_name), by owner CIK.
+insider_names:
+  "0001181490": Alberto Sangiovanni-Vincentelli   # filed "SANGIOVANNI VINCENTELLI ALBERTO"; 10-K 0000813672-26-000016 signature
 fiscal_year_end: "12-31"   # [filed] SEC submissions index
 currency: USD
 taxonomy: us-gaap

@@ -2476,3 +2476,53 @@ Each entry: the decision, why, and what would change it.
     "N of M", never as a /9 score: `score` stays null and the partial score is a separate
     field. Basis breaks, missing years and one-off gaps stay unscored. CEG gross margin and
     BRK-B leverage stay n/a with no proxy.
+
+270. **History from 2016 for restated or predecessor years** (2026-12-21; supersedes 88
+    and 153 on the FY2016 start). `annual_only` builds a year from its annual figures when
+    only the year was re-filed on the new basis (MSFT and ISRG FY2016, ASC 606), leaving
+    its quarters empty. `fact_ciks` reads the companyfacts of the same reporting entity
+    under another CIK (a predecessor or successor issuer: AVGO's Broadcom Limited, BN's
+    Brookfield Corporation Ltd.), only in the company's own taxonomy, so a change of
+    accounting basis never mixes in; where both file a period, the later filing wins.
+    `eps_rebuild` honours `fact_exclusions`. BN's Dec 2022 distribution of 25% of the asset
+    manager is a basis break (Lue). CEG keeps its 2023 start (decision 146; Lue).
+
+271. **Insider names shown first-last; identity by owner CIK** (2026-12-21). Form 4 owner
+    names show as "First Middle Last": all-capitals names in title case, mixed case as
+    filed, suffixes last, surname particles kept with the surname; companies and funds as
+    filed. The filed name stays as `insider_filed`. Names the rule cannot order come from
+    company.yaml `insider_names` by owner CIK, with a source. A single-owner line is keyed
+    by owner CIK, so one person filing under two spellings counts once. Headcount dates
+    that are a day show in ISO with the filing's words kept; a phrase that is not a day is
+    never given one. An empty insider list says why (BAM: every Form 4 in its index is BAM
+    as an owner of another issuer).
+
+272. **A 6-K earnings release is read from its own words** (Lue, 2026-12-21; extends 258).
+    Each 6-K in the price window is classified from its main document (lowest EX-99 by the
+    SGML header, else the 6-K after its cover signature). It is a release when the headline
+    names the registrant, a reports/announces verb, a results metric and a period, or the
+    lead says it published results for a period. Notices, monthly revenue, meetings,
+    investor days, interim statements, conversions and other entities' results are not;
+    the subject must match the registrant's name at filing time. The quarter is the one
+    the words name (annual = Q4), ended 1-120 days before filing; the first release per
+    quarter is kept. The date is the release's dateline when 0-7 days before filing, else
+    the filing date. A quarter with no recognised release stays missing.
+
+273. **One return basis at today's price** (2026-12-21; extends 125 and 265). With
+    held-flat stakes or a fixed cash dividend, the Scenarios breakdown total and the
+    hold/trim/sell status are the whole-share cash-flow return the tiles show: stakes once
+    in the exit, price not reduced. A payout model without stakes keeps the framework total
+    (growth x multiple effect + trailing yield). The gate keeps price less stakes. Cases
+    without an exit read "No exit (stress reference)".
+
+274. **December scenario refresh choices** (Lue, 2026-12-21; applies 259). BRK-B on the
+    report's ex-stakes basis ($21.88 FY26, $145 stakes, 19x; the consolidated cross-check
+    retired). SAFRY: "Aftermarket normalizes" in the Bear slot, 25x kept with 20x as the
+    comparison, Dec 10 close. BN and BAM: "Management-like" in the Bull slot; BN keeps an
+    unweighted ex-carry case at 17.1x. CEG: Political bear in the Bear slot, no Bull. MA, V
+    and SPGI start from the reports' owner EPS (adjusted less SBC), not decision 100's
+    basis, so FY0 and FY31 share one basis; SPGI's $4.15 dividend is FY27. MSFT adopts the
+    Dec 15 proposal (22.8x, no weights, flat $3.92). SNPS keeps decision 248's anchor with
+    the Dec 13 cases. GFL uses the central $5.19 stakes for every case. The engine's
+    pre-tax payout dividends stay for all companies; reports that tax and separately grow
+    dividends (BAM most) read lower.

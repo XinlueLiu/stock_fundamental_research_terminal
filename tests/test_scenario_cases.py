@@ -46,7 +46,10 @@ def _cases(t):
     ("ticker", "eps"),
     [
         ("CNSWF", {"bear": 151, "base": 202, "bull": 259, "ai_erosion": 127}),
-        ("SNPS", {"bear": 23.83, "base": 31.78, "bull": 35.68}),
+        ("SNPS", {"bear": 23.72, "base": 31.52, "bull": 35.36}),
+        ("MA", {"bear": 30.29, "base": 37.71, "bull": 41.43}),
+        ("V", {"bear": 19.26, "base": 23.37, "bull": 24.56}),
+        ("SPGI", {"bear": 25.14, "base": 29.98, "bull": 35.52}),
         (
             "AMZN",
             {
@@ -197,13 +200,7 @@ def test_every_company_lists_its_cases_bear_base_bull_first():
 
 def test_missing_standard_cases_are_placeholders_without_numbers():
     expected = {
-        "BAM": ["bear", "bull"],
-        "BN": ["bear", "bull"],
-        "BRK-B": ["bear", "bull"],
         "CEG": ["bull"],
-        "MSFT": ["bear", "bull"],
-        "SAFRY": ["bear"],
-        "SPGI": ["bear", "bull"],
     }
     got = {}
     for p in sorted(COMPANIES.glob("*/scenarios.yaml")):

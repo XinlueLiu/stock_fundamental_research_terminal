@@ -25,7 +25,7 @@ from terminal.normalize.concepts import (
     candidates_for,
     fact_unit,
 )
-from terminal.normalize.periods import FiscalYear, Quarter, build_calendar
+from terminal.normalize.periods import FiscalYear, Quarter, build_calendar, month_quarter_ends
 from terminal.normalize.shares import basis_date, last_from_fy_and_ytd, split_factor
 
 ANCHORS = ("revenue", "operating_cash_flow")
@@ -379,7 +379,15 @@ class Builder:
                 durations += [
                     (f.start, f.end, f.form) for f in self.idx.of_concept(c) if f.start is not None
                 ]
-        return build_calendar(durations)
+        years = build_calendar(durations)
+        for fy in years:
+            if fy.label in self.cfg.annual_only and fy.end is not None:
+                # the calendar quarters of the year, as for a 20-F year (decision 118)
+                ends = month_quarter_ends(fy.start, fy.end)
+                if not ends:
+                    raise ValueError(f"annual_only {fy.label}: not a year of whole months")
+                fy.ytd_ends = ends
+        return years
 
     # ---- filed metrics per quarter -------------------------------------------------
     def quarter_value(
@@ -553,6 +561,14 @@ class Builder:
         if basis_reason and not reasons:
             return V.null(basis_reason)
         return V.null("; ".join(reasons) or basis_reason or "no candidate concept")
+
+    def _annual_only(self, fy: FiscalYear, q: Quarter, mdef: MetricDef) -> V | None:
+        """A blank for a quarter of an `annual_only` year (decision 270), None otherwise. The
+        year-end balance sheet is read as usual: it is the fiscal year's own."""
+        why = self.cfg.annual_only.get(fy.label)
+        if why is None or (mdef.kind == "instant" and q.end == fy.end):
+            return None
+        return V.null(f"FY{fy.label} is built from its annual figures only: {why}")
 
     def _zero_words(self, mdef: MetricDef) -> re.Pattern[str] | None:
         """What a concept of `mdef`'s kind is called, where a quarter with none tagged can be
@@ -778,7 +794,8 @@ class Builder:
                 accn = self.filing_for(fy, q)
                 rest = self.restatement_for(q.label)
                 filed = {
-                    m: self.quarter_value(d, fy, q, prev_end, accn, rest, next_q)
+                    m: self._annual_only(fy, q, d)
+                    or self.quarter_value(d, fy, q, prev_end, accn, rest, next_q)
                     for m, d in FILED_METRICS.items()
                 }
                 self._market_cap_shares(filed)

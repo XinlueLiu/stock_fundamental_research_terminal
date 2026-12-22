@@ -5,6 +5,10 @@
 ticker: INTC
 name: Intel Corporation
 cik: "0000050863"
+# Form 4 display names the "Last First" rule cannot give (form4.display_name), by owner CIK.
+insider_names:
+  "0001680881": April Miller Boise   # filed "Miller Boise April" (two-word surname); 10-K 0000050863-26-000011
+  "0001008463": Lip-Bu Tan           # filed "TAN LIP BU"; the 10-K 0000050863-26-000011 hyphenates "Lip-Bu Tan"
 fiscal_year_end: "12-26"   # [filed] SEC submissions index (1226); 52/53-week year ending the last Saturday of December (FY2026 ends Dec 26, 2026; Q1 2016 had 14 weeks, per its release)
 currency: USD
 taxonomy: us-gaap

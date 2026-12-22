@@ -320,10 +320,10 @@ def drawdowns(rows: list[Row], top: int) -> list[dict]:
 def earnings_reactions(
     rows: list[Row], releases: list[date], follow: int, recovery: int
 ) -> list[dict]:
-    """Move around each earnings release (8-K Item 2.02 filing date): last close before the
-    filing date to the first close after it, so it captures a release before the open or
-    after the close. Then the change over the next `follow` sessions, and for a drop whether
-    the close got back above the pre-release close within `recovery` sessions."""
+    """Move around each earnings release (8-K Item 2.02 filing date, or a 6-K release's date):
+    last close before that date to the first close after it, so it captures a release before
+    the open or after the close. Then the change over the next `follow` sessions, and for a
+    drop whether the close got back above the pre-release close within `recovery` sessions."""
     out = []
     idx = {r.date: i for i, r in enumerate(rows)}
     dates = [r.date for r in rows]
@@ -592,8 +592,8 @@ def render_map(ticker: str, name: str, t: dict, today: date, mw_checks: list | N
         "",
         "## Earnings behaviour",
         "",
-        f"Close before the 8-K Item 2.02 filing date to the first close after it. Average "
-        f"absolute move {pct(avg, False)} over {len(er)} releases.",
+        "Close before the release date (8-K Item 2.02 filing date; 6-K release date) to the "
+        f"first close after it. Average absolute move {pct(avg, False)} over {len(er)} releases.",
         "",
         f"| Release | Move | Next {c['earnings_follow_sessions']} sessions | Drop recovered |",
         "|---|---|---|---|",
@@ -636,7 +636,7 @@ def render_map(ticker: str, name: str, t: dict, today: date, mw_checks: list | N
         "## Sources",
         "",
         "- Tiingo end-of-day prices (personal use only; not for publication).",
-        "- SEC EDGAR filing index (8-K Item 2.02 dates).",
+        "- SEC EDGAR filing index (8-K Item 2.02 dates; 6-K releases read from Exhibit 99.1).",
         "- companies/<T>/scenarios.yaml and thesis.yaml (buy zone).",
         "",
     ]

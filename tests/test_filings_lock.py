@@ -9,6 +9,7 @@ import sqlite3
 
 from terminal import pipeline
 from terminal.sec import filings as fl
+from terminal.sec import sixk
 from tests.conftest import make_home
 
 # The forms ASML files: an annual report on 20-F and reports on 6-K, no 10-K, no Form 4.
@@ -33,8 +34,13 @@ def test_filings_pass_with_no_10k_and_no_form4_commits(tmp_path, monkeypatch):
     monkeypatch.setattr(fl, "fetch_submissions", lambda client, cik, refresh=True: PAYLOAD)
     # The 20-F is read for a headcount; this one states none.
     monkeypatch.setattr(fl, "fetch_doc", lambda client, cik, acc, doc: b"<p>Form 20-F</p>")
+    # The 6-K is read for an earnings release (sec/sixk.py); this one is not one.
+    head = "<DOCUMENT>\n<TYPE>EX-99.1\n<SEQUENCE>2\n<FILENAME>ex.htm\n"
+    monkeypatch.setattr(sixk, "header", lambda client, cik, acc: head)
+    monkeypatch.setattr(sixk, "fetch_doc", lambda client, cik, acc, doc: b"<p>Notice</p>")
     r = pipeline.filings(ctx, refresh_index=False)
     assert (r["filings"], r["form4_docs"], r["headcount"]) == (2, 0, None)
+    assert r["earnings_6k"] == 0
     assert not ctx.conn.in_transaction
     from terminal.metrics.profile import headcount_reason
 

@@ -109,20 +109,16 @@ Lue reopens them:
 
 ## B. Next work, not started
 
-- **History from 2016, the hard cases (Dec 21, decision 262 proposed; 06)**: SNPS, CDNS,
-  ASML, TSM moved to 2016. Left as they are, each needing a choice or code: MSFT (FY2016
-  quarters were restated inside FY2016 and the year again for ASC 606, so the consistent
-  vintage is "as of the FY2016 10-K", which the build cannot select); ISRG (a `bases`
-  ASC 606 break gives 0 fails but blanks zero-filled flows and unrestated buyback shares in
-  every later period, and mis-scales 2016 buyback prices; first_filed exclusions without a
-  break would leave 2016→2017 growth across ASC 606 unmarked); AVGO (FY2016 is annual-only
-  under Broadcom Inc., and the calendar builds it as one "2016Q1"; quarters are under
-  Broadcom Limited, CIK 0001649338); BRK-B (decision 159: re-presented 2016 revenue, no
-  2016 one-offs); CEG (FY2021-22 filed, but adjusted operating EPS only from 2023, decision
-  146); ROAD (IPO 2018; FY2017 annual only); BN (spin-offs, Lue's call); GFL (IPO 2020,
-  FY2021 restated); BAM (listed Dec 2022); CNSWF, SAFRY, TCEHY (typed, not SEC). Site: an
-  annual-only year still has no Quarterly/TTM values (ASML 2016-2022, TSM 2016-2020).
-  Charts now omit that empty leading span; Annual keeps the available years.
+- **History from 2016, the hard cases (decisions 262, 270; 06)**: SNPS, CDNS, ASML, TSM,
+  MSFT, ISRG (FY2016 annual only), AVGO (quarters from Broadcom Limited) and BN (40-F
+  years, H1 from half-year 6-Ks) now start in 2016. Left: BRK-B (decision 159: re-presented
+  2016 revenue, no 2016 one-offs); CEG (keeps 2023, decision 146, Lue Dec 21); ROAD (IPO
+  2018; FY2017 annual only); GFL (IPO 2020, FY2021 restated); BAM (listed Dec 2022); CNSWF,
+  SAFRY, TCEHY (typed, not SEC). Follow-ups from the backfill: AVGO 2016 non-GAAP tax rate
+  not set (after-tax amortization blank for 2016); MSFT FY2016 one-offs not entered ($1,110M
+  impairment and restructuring), so clean = reported that year; MSFT's June 30, 2016 balance
+  sheet mixes restated equity with unrestated assets; BN equity before 2023 and 2016 diluted
+  shares untagged. Site: an annual-only year has no Quarterly/TTM values.
 
 - **Fresh Qualtrim review (Dec 14, decisions 223-229; DATA_NOTES)**: rerun AMZN, MLM, SNPS,
   QCOM, AXON, AVGO and META on the Mac (build, check, verify) and the gap report. Lue's three
@@ -1141,15 +1137,19 @@ Left open:
 - **CEG archived 10-Q**: companyfacts lacks Q3 2026 figures though the XBRL is archived;
   reading core metrics from the archived instance when companyfacts lags is a code change
   (question 19).
-- **Earnings markers and next print for 6-K filers** (ASML, BN, GFL, TSM; worklog
-  2026-12-21): not added. The index gives no item numbers for a 6-K, the cover pages are
-  boilerplate, and BN/GFL file names are print-house numbers (`tm2626649d2_6k.htm`), so an
-  earnings 6-K cannot be told apart from metadata. Two ways, for Lue to pick: read each 6-K's
-  Exhibit 99.1 headline ("TSMC Reports Third Quarter EPS…", about one index and one exhibit
-  request per 6-K, some 1,500 for the four over ten years, cached forever), or a dated
-  `releases:` list per company in YAML with the accession of each release.
-- **BAM insider lines**: 8 Form 4s in BAM's index parse to 0 lines; probably BAM filing as
-  an owner of other issuers, as BN's old CIK was (decision 268). Not looked into.
+- **6-K earnings markers, gaps** (decision 272): TSM 2015Q3 has none (no TSM filing on
+  EDGAR between 2015-10-08 and 10-26); GFL has none before 2020Q1 (FY2019 was in the IPO
+  prospectus). The subsidiary and renamed-entity rule has no real case yet.
+- **BN's new parent** (CIK 0002161815, decision 270): its companyfacts hold no financials
+  yet and its 6-K covers tick Form 20-F. A 20-F in IFRS (about Mar 2027) flows in through
+  `fact_ciks`; a 10-K in US GAAP needs `taxonomy`, a restatement break and probably the
+  `cik` switched. The archive and filings passes still read only the old CIK for filings
+  other than Form 4s. Watch for the old CIK filing anything periodic for 2026.
+- **Insider display names** (worklog 2026-12-21, names and dates): a new reporting owner
+  whose Form 4 name is filed first-last or has a two-word surname reads wrong order until it
+  gets a sourced `insider_names` entry in company.yaml (seven so far). Nothing flags one
+  automatically; recheck the Company tab's names when a company's board or officers change.
+  Joint filings with entities (ROAD's SunTx filing) show the entities as filed, in capitals.
 - **Headcount left blank**: ROAD's 10-K states 2,013 salaried and 5,448 hourly employees
   with no total (not summed: the value must be the filing's); BAM's 10-K and BN's 40-F say
   "over 5,800 … professionals and employees" with no as-of date. The Company tab says why.
@@ -1162,11 +1162,6 @@ Left open:
   10-K that has two full years: WM FY2026, ROAD and SNPS FY2027); BAM, CNSWF, SAFRY, TCEHY
   (no Dec 2023 balance sheet; Lue, Dec 21: don't type them; BAM computes from its FY2026
   10-K). CEG gross margin and BRK-B leverage stay n/a with no proxy (Lue, Dec 21).
-- **Profile formatting**: Form 4 names keep the filing's order and case ("Flatt Bruce",
-  "DEVGAN ANIRUDH") while manual entries read "Gregory E. Abel"; filed headcount dates read
-  "December 31, 2025", manual ones "2024-12-31". Normalize both.
-- **Ticker dropdown** keeps the old ticker after a hash-only navigation (seen by two agents,
-  pre-existing).
 - **KKR rows** remain in `data/terminal.db` (filings, prices, insider trades) after its
   removal (decision 191); only the stale `KKR.js` export was deleted. Harmless; left.
 
@@ -1190,8 +1185,9 @@ Left open:
   2021, BAM 2022, now listed as `price_distributions`) and CNSWF (Topicus 2021, Lumine 2023;
   Tiingo books no event for the OTC line, so nothing flags them). Lue to say whether a
   total-return or spin-adjusted view is wanted; not built.
-- **MSFT `buyback_price` flag, FY2017 Q1** (new: closes now reach back to that quarter):
-  average buyback price vs closes 51.16 to 58.30; not looked into.
+- **MSFT `buyback_price` flag, FY2017 Q1**: explained (DATA_NOTES MSFT): cash repurchases
+  include tax-withholding shares that the 63M program count excludes. Kept as a flag.
+  Optional: price the check from `StockRepurchasedDuringPeriodValue` where tagged.
 - **MSFT valuation history** starts 2016-10-20 (the FY2017 Q1 10-Q) instead of 2017-01-03:
   50 points with price, market cap, EV, P/B and the Treasury yield; TTM multiples blank
   (no FY2016 quarters). Every other company's valuation history starts where it did.
@@ -1204,29 +1200,34 @@ Left open:
 Fill from the research; never invented. The Scenarios tab shows each missing case as a
 "Not in research" placeholder until then.
 
-- **Missing standard cases** (placeholder tiles now):
-  - MSFT bear and bull: the Dec 13 refresh gives their returns (bear 9.8% at 25x, bull
-    19.5%) and entry prices ($359 / $543) but no FY2031 owner EPS; Lue to state it.
-  - BRK-B bear and bull: the Dec 14 rerun has $25.38 / $33.84 FY31 owner EPS ex-stakes
-    (+$145 stakes, 19x exit); its base ($29.35) differs from the yaml's consolidated $27.3.
-  - SPGI bear and bull: the Dec 13 rerun has 25.14 / 35.52 (base 29.98 vs yaml 30.58).
-  - BAM bear and bull: the Dec 13 rerun has bear $2.40 and "management-like" $3.90 (weighted
-    25/50/25 bear / base / management-like). Lue to say if management-like is the bull.
-  - BN bear and bull: bear $3.00 / $2.83 and management-like $4.74 / $4.00 (incl. / ex
-    carry, 15.3x); `ex_legacy_carry` is not in the rerun.
-  - CEG bull: none in the Dec 14 rerun.
-  - SAFRY bear: the Dec 13 rerun names no bear; its downside case "Aftermarket normalizes"
-    (weighted 25%) stays an extra case unless Lue maps it to bear.
-- **Mapping only Lue can make**: AMZN's bear (AWS slows from 2028) and bull (MS path) come
-  from decision 248 and the report's weight order "AWS-slows / base / MS path"; the report
-  never says "bear" or "bull". Same for SAFRY above and BAM / BN "management-like".
-- **Probabilities in the research, null in the yaml** (so the tab says "No probabilities in
-  research"): CEG (base 40 / haircut 30 / political bear 30, Dec 14), ISRG, MA, QCOM,
-  BAM, BN, BRK-B, SPGI, V, WM ("25/50/25" without case
-  names). WM's null is Lue's choice (yaml comment).
-- **Yaml figures behind a newer report** (the reports were rerun Dec 12-14 after the yaml):
-  BN, BRK-B, CEG (cites the superseded Nov 4 pass), GFL, MA, QCOM,
-  SAFRY, SNPS, SPGI, V. A refresh run per company, not part of decision 259.
+- **December refresh done** (decision 274): BRK-B, SAFRY, GFL, BN, BAM, CEG, QCOM, MA, V,
+  SPGI, MSFT and SNPS now use the Dec 12-15 research. Left from it:
+  - CEG Bull: none in the research (placeholder).
+  - AMZN's bear and bull mapping comes from decision 248's weight order; the report never
+    says "bear" or "bull".
+  - Probabilities still null: ISRG and WM (WM's null is Lue's choice); MSFT (none in the
+    proposal).
+  - Dividend method: the engine pays a pre-tax payout of each year's EPS. Reports that tax
+    dividends and grow them separately read lower: BAM 11.7% vs 10.0% weighted (Bull 16.0%
+    vs 13.8%, so it clears 15% only in the engine), QCOM Bull 15.6% vs 14.8%, SAFRY
+    (prior-year dividend paid in May) ~0.2 pt, MSFT 0.15 pt (flat $3.92 vs a growing
+    schedule). An after-tax or scheduled dividend model would be an engine-wide decision.
+  - GFL per-case stakes ($2.74 / $5.19 / $9.64) vs one value: Bear reads 1.3 pt high, Bull
+    1.3 pt low. Per-case `non_core_per_share` is a code change if wanted.
+  - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI, SNPS and BRK-B
+    reports use FY27 or consolidated figures (BRK-B engine 19.0x vs report 23.6x; both veto
+    on PEG).
+  - Conditional caps to check by hand at the next print: SPGI 20x (Feb 9: Q4 organic below
+    7.1%), BAM 20x (Feb 2: fee-related earnings growth below 14.6%), V 20x after Q2 FY27.
+    The engine's dead-anchor test reads the terminal tripwire, not these triggers.
+  - MSFT: the calculator and buy zone label calendar years "FY"; the Anthropic gain in the
+    base and the PEG growth basis are still open.
+  - BN: the ex-carry case pays dividends from the including-carry base (~0.1 pt); the
+    Return-breakdown dividend reads 0.0% (no filed TTM dividend).
+  - CEG: replace FY26 $11.77 with the filed figure after the Feb 23 print. BRK-B: roll after
+    the Q4 10-K. SAFRY: recheck at the Feb 9 FY26 results.
+  - AXON's "today" multiple reads 261x (price less $23 stakes over FY0 $1.60); check the
+    FY0 basis.
 - **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at
   $44.77). The report's 7.2% is reproduced by taking one IRR on the mean exit cash flow
   (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
@@ -1236,8 +1237,8 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   even though the scenario entry line includes them (AXON and GFL). Tencent's fixed-cash
   zone uses the whole-share exit. Align the legacy zones separately if approved.
 - **Price of record differs from the yaml `as_of` close** (report, not changed):
-  SAFRY (ADR $86.28 Dec 10), SNPS
-  ($435.00 Dec 11; yaml as of Dec 17), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml
-  Dec 10), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10), MSFT ($441.60 Dec 10; yaml Dec 4),
+  SAFRY (report's derived ADR $86.28 vs the $84.42 Dec 10 close), SNPS ($435.00 Dec 11;
+  yaml as of Dec 17, decision 248), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml
+  Dec 10), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10),
   CDNS ($300.29 Dec 11; yaml Dec 7). None of the Tiingo closes on the yaml dates is more than
   5% from the old hand quote.

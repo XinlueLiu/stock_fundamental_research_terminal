@@ -45,8 +45,16 @@ def fetch(ctx: Context, refresh: bool = False, client: SecClient | None = None) 
         out["note"] = "no SEC filer: figures come from filed_quarters.yaml"
     else:
         client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
-        payload = fetch_companyfacts(client, ctx.company.config.cik, refresh=refresh)
+        cfg = ctx.company.config
+        payload = fetch_companyfacts(client, cfg.cik, refresh=refresh)
         counts = store_facts(ctx.conn, ctx.ticker, payload)
+        for extra in cfg.fact_ciks:
+            # The same entity under another CIK: one fact per period still wins (latest by
+            # filing date), and only facts on the company's own basis are read (decision 270)
+            more = fetch_companyfacts(client, extra, refresh=refresh)
+            c = store_facts(ctx.conn, ctx.ticker, more, (cfg.taxonomy, "dei"))
+            counts = {"seen": counts["seen"] + c["seen"], "new": counts["new"] + c["new"]}
+            counts["total"] = c["total"]
         out = {**counts, "network_calls": client.network_calls, "cache_hits": client.cache_hits}
     if ctx.company.config.fx_series:
         import httpx
@@ -153,6 +161,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
         ctx.company.config.rounding_tolerances,
         ctx.company.config.bases,
         in_diluted_eps(ctx.company),
+        ctx.company.config.fact_exclusions,
     )
     results += market.price_checks(ctx.conn, ctx.company)
     results += market.treasury_checks(ctx.conn)
@@ -377,7 +386,7 @@ def filings(
 
     from terminal.sec import archive as ar
     from terminal.sec import filings as fl
-    from terminal.sec import form4
+    from terminal.sec import form4, sixk
 
     if not ctx.company.config.sec_filer:
         return {**_NO_SEC, "filings": 0, "form4_docs": 0, "insider_lines": 0, "headcount": None}
@@ -391,6 +400,9 @@ def filings(
     years = (framework(ctx).get("insiders") or {}).get("years", 3)
     since = since or (_today() - timedelta(days=round(365.25 * years)))
     ctx.conn.execute("DELETE FROM insider_trades WHERE ticker=?", (ctx.ticker,))
+    ctx.conn.execute(
+        "DELETE FROM filing_text_facts WHERE ticker=? AND key='form4_other_issuer'", (ctx.ticker,)
+    )
     n_docs = n_lines = 0
     for f4_cik, f4_rows in _form4_indexes(ctx, client, cik, rows, refresh_index):
         for f in f4_rows:
@@ -398,6 +410,10 @@ def filings(
                 continue
             body = fl.fetch_doc(client, f4_cik, f["accession"], f["primary_doc"])
             trades = form4.parse(body, f["accession"], f["filed"], issuer_cik=f4_cik)
+            # Kept so an empty insider list can say why (BAM: every one is BAM as an owner).
+            if not trades and (other := form4.other_issuer(body, f4_cik)):
+                key, acc = "form4_other_issuer", f["accession"]
+                fl.store_text_fact(ctx.conn, ctx.ticker, key, None, other, acc, f["filed"])
             n_lines += form4.store(ctx.conn, ctx.ticker, trades)
             n_docs += 1
     annual = max(
@@ -419,6 +435,12 @@ def filings(
                 annual["accession"],
                 annual["filed"],
             )
+    # A 6-K names no items, so a foreign issuer's earnings releases are read from their own
+    # words, over the price window the earnings reactions use (sec/sixk.py).
+    releases = sixk.releases(
+        client, cik, rows, price_start(_today()), ctx.company.config.fiscal_year_end
+    )
+    sixk.store(ctx.conn, ctx.ticker, releases)
     # Commit whatever this pass changed, whether or not a 10-K or a Form 4 was found: the
     # insider_trades delete above opens a write transaction, and left open it held the lock,
     # so the next step of `terminal run` failed with "database is locked" (MSFT with no
@@ -429,6 +451,7 @@ def filings(
         "form4_docs": n_docs,
         "insider_lines": n_lines,
         "headcount": hc[0] if hc else None,
+        "earnings_6k": len(releases),
         "network_calls": client.network_calls,
         "cache_hits": client.cache_hits,
     }
@@ -533,7 +556,8 @@ def company_view(ctx: Context, today: date | None = None) -> dict:
     px = adjusted(ctx.conn, ctx.ticker)
     price = px[-1][1] if px else None
     ins_cfg = rules_.get("insiders") or {}
-    rows = form4.trades(ctx.conn, ctx.ticker, adr_ratio=ctx.company.config.adr_ratio)
+    cfg = ctx.company.config
+    rows = form4.trades(ctx.conn, ctx.ticker, adr_ratio=cfg.adr_ratio, names=cfg.insider_names)
     as_of = date.fromisoformat(rows[0]["filed"]) if rows else today
     heads = news.headlines(
         ctx.conn,
@@ -558,6 +582,9 @@ def company_view(ctx: Context, today: date | None = None) -> dict:
                 r for r in rows if date.fromisoformat(r["date"]) >= today - timedelta(days=3 * 366)
             ],
             "codes": form4.CODES,
+            "reason": None
+            if rows
+            else form4.empty_reason(ctx.conn, ctx.ticker, cfg.sec_filer, ins_cfg.get("years", 3)),
         },
         "news": heads,
         "news_reason": None if heads else news.empty_reason(ctx.company.config.sec_filer),

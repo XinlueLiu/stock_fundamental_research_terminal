@@ -12,7 +12,8 @@ manual_kpis.yaml (company-reported FCF etc.)               │
 Tiingo (daily OHLCV + splits) ──prices──> prices   FRED DGS10 ──treasury──> treasury
 MarketWatch CSVs (by hand, data/technical/) ──check──> price cross-check (flags)
 prices + scenarios (buy zone) ──technicals──> technical map (site tab + Markdown file)
-EDGAR submissions + Form 4 XML ──filings──> filings, insider_trades, filing_text_facts
+EDGAR submissions + Form 4 XML + 6-K releases ──filings──> filings, insider_trades,
+                                     filing_text_facts, earnings_releases
 EDGAR archive (10-K/10-Q/8-K docs) ──archive──> data/cache/sec/archives/ + archive table
                                      └─ XBRL instances ──> filing_kpis (region revenue, content…)
                                                           │
@@ -79,10 +80,11 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `pipeline.py` | the steps the CLI runs (fetch, build, prices, treasury, filings, archive, verification, check) |
 | `cli.py` | Typer CLI (`terminal ...`), see 04-operations.md |
 | `sec/client.py` | EDGAR client: User-Agent, 10 req/s, disk cache |
-| `sec/facts.py` | companyfacts → facts table; company-specific concepts named in concept_overrides loaded from the archived instances (decision 100) |
+| `sec/facts.py` | companyfacts → facts table; company-specific concepts named in concept_overrides loaded from the archived instances (decision 100); `fact_ciks` adds the same entity's facts under a predecessor or successor CIK, own taxonomy only (decision 270) |
 | `sec/filings.py` | submissions index, archive keys, document fetch |
 | `sec/typed.py` | a company's `filed_quarters.yaml` (quarters typed from its filed statements) → facts, `frame = 'typed'` (decision 110) |
-| `sec/form4.py` | Form 4 XML → insider trades |
+| `sec/form4.py` | Form 4 XML → insider trades; ESPP lines apart, ADR equivalents (decision 268), display names first-last with `insider_names` overrides (decision 271); `form4_ciks` adds issuer CIKs |
+| `sec/sixk.py` | 6-K earnings releases classified from their own words → earnings_releases (decision 272) |
 | `sec/archive.py` | Phase 6 local filing archive (download once, SHA-256, verify) |
 | `sec/xbrl.py` | XBRL instance parser (dimensions, typed members, precision) |
 | `normalize/periods.py`, `shares.py`, `concepts.py`, `build.py` | fiscal calendar, de-cumulation, split basis, Q4 share derivation, metric→concept map (us-gaap and IFRS), build quarters |
@@ -124,7 +126,8 @@ existing current-price breakdown and Technicals basis.
 Never dropped: `facts`, `manual_inputs`, `restatements`, `checks_log`, `decisions_log`,
 `archive` (the filing archive's record). Rebuildable (dropped and rebuilt when columns
 change): `quarters`, `quarters_reported_currency`, `periods`, `prices`, `treasury`,
-`insider_trades`, `filings`, `filing_kpis`, `text_kpis`. Also `splits`, `filing_text_facts`.
+`insider_trades`, `filings`, `filing_kpis`, `text_kpis`. Also `splits`, `filing_text_facts`,
+`earnings_releases`.
 
 Key columns:
 

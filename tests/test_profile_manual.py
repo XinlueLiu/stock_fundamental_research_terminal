@@ -37,7 +37,8 @@ def blank_view() -> dict:
 
 def test_manual_fills_every_blank_with_its_citation():
     p = with_manual(blank_view(), FULL)
-    assert p["ceo"] == [{"insider": "A. Person", "role": "Chief Executive Officer", "filed": None}]
+    ceo = {"insider": "A. Person", "insider_filed": None, "role": "Chief Executive Officer"}
+    assert p["ceo"] == [ceo | {"filed": None}]
     assert p["address"] == "1 Main St, Paris, France"
     assert p["exchanges"] == ["Euronext Paris (SAF)"]
     assert p["industry"] == "Aerospace and defense" and "sic" not in p
@@ -45,6 +46,7 @@ def test_manual_fills_every_blank_with_its_citation():
     assert p["headcount"] == {
         "value": 100_000,
         "as_of": "2025-12-31",
+        "as_of_filed": None,  # a manual count's date is already ISO
         "qualifier": None,
         "source": "[L] Annual Report 2025, p. 3",
     }

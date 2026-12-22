@@ -1,0 +1,137 @@
+"""BRK-B, SAFRY and GFL scenarios from the December reruns (Lue, Dec 21): the inputs are the
+reports' own, no cap cuts the chosen exits, the engine's case IRRs solve the cash flows at the
+Tiingo close on as_of, and the reports' published returns follow from their stated method."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from terminal.company import load_company
+from terminal.metrics.framework import load_framework
+from terminal.prices.provider import Bar
+from terminal.prices.store import save_prices
+from terminal.store import connect
+from terminal.valuation.scenarios import load_scenarios, run
+
+ROOT = Path(__file__).resolve().parent.parent
+COMPANIES = ROOT / "companies"
+FRAMEWORK = load_framework(ROOT / "config" / "framework.yaml")
+SAFRY_FX = 1.0884 / 4  # report header: € per share ÷ 4 × EUR/USD = US$ per ADR
+GFL_FX = 1.4386  # report header: C$ per US$
+
+
+def _pv(rate: float, exit_value: float, divs: list[float]) -> float:
+    return exit_value / (1 + rate) ** 5 + sum(d / (1 + rate) ** (y + 1) for y, d in enumerate(divs))
+
+
+def _value(ticker, close, monkeypatch, tmp_path):
+    """Run the engine at the as_of close, with the trend tripwire met so any dead-anchor cap
+    left in the file would bind."""
+    sf = load_scenarios(COMPANIES / ticker)
+    monkeypatch.setattr("terminal.metrics.framework.trend_tripwire", lambda *_: {"status": "met"})
+    with connect(tmp_path / "terminal.db") as conn:
+        save_prices(conn, ticker, [Bar(sf.as_of, close, close)], "test")
+        v = run(conn, load_company(COMPANIES / ticker), sf, FRAMEWORK)
+    assert v["entry_price"] == close and v["entry_source"] == f"close {sf.as_of}"
+    return sf, v, {s["id"]: s for s in v["scenarios"]}
+
+
+def _check_irrs(v, cases, multiple, stakes):
+    """Every valued case at `multiple`, uncapped; extras without an exit only feed a stress."""
+    for c in cases.values():
+        if c["exit_multiple"] is None:
+            assert c["irr"] is None and c["probability"] is None, c["id"]
+            continue
+        assert c["applied_multiple"] == multiple and c["cap"] == "", c["id"]
+        exit_value = multiple * c["fy_end_owner_eps"] + stakes
+        assert _pv(c["irr"], exit_value, c["dividends"]) == pytest.approx(v["entry_price"])
+    w = {k: c["probability"] for k, c in cases.items() if c["probability"]}
+    assert v["weighted_irr"] == pytest.approx(sum(p * cases[k]["irr"] for k, p in w.items()))
+
+
+def test_brkb_ex_stakes_cases_at_19x(monkeypatch, tmp_path):
+    sf, v, cases = _value("BRK-B", 560.72, monkeypatch, tmp_path)
+    assert sf.as_of == date(2026, 12, 11) and sf.entry_price is None
+    assert (v["eps0"], v["non_core_per_share"], v["dividend_payout"]) == (21.88, 145, 0.0)
+    assert (sf.rules.own_history_cap, sf.rules.dead_anchor_cap) == (None, None)
+    assert {k: (c["fy_end_owner_eps"], c["probability"]) for k, c in cases.items()} == {
+        "bear": (25.38, 0.25),
+        "base": (29.35, 0.50),
+        "bull": (33.84, 0.25),
+    }
+    assert v["missing_cases"] == []
+    _check_irrs(v, cases, 19, 145)
+    # no dividend: IRR = (19 x FY31 + 145) / 560.72, to the fifth root; report §3.3 rounds
+    # to 2.3% / 4.6% / 7.0%, weighted 4.6%
+    got = {k: round(c["irr"], 4) for k, c in cases.items()}
+    assert got == {"bear": 0.0227, "base": 0.0462, "bull": 0.0704}
+    assert round(v["weighted_irr"], 4) == 0.0464
+    # the engine's gate reads the price less the stakes (≈19.0x); the report's uses 23.6x
+    gate = v["today"]["gate"]
+    assert gate["owner_pe"] == pytest.approx(415.72 / 21.88)
+    assert gate["peg"] == pytest.approx(415.72 / 21.88 / (cases["base"]["eps_cagr"] * 100))
+    assert gate["status"] == "fail"  # PEG ≈ 3.1 vetoes, as the report's 3.9 does
+
+
+def test_safry_cases_at_lues_25x(monkeypatch, tmp_path):
+    sf, v, cases = _value("SAFRY", 84.42, monkeypatch, tmp_path)
+    assert sf.as_of == date(2026, 12, 10)
+    assert v["eps0"] == pytest.approx(10.80 * SAFRY_FX)
+    assert v["dividend_payout"] == 0.40 and v["non_core_per_share"] == 0
+    assert (sf.rules.own_history_cap, sf.rules.dead_anchor_cap) == (None, None)
+    euros = {k: c["fy_end_owner_eps"] / SAFRY_FX for k, c in cases.items()}
+    assert euros == pytest.approx(
+        {
+            "bear": 16.53,
+            "base": 18.40,
+            "bull": 20.05,
+            "mgmt_floor": 14.99,
+            "fy31_eps_minus_20": 18.40 * 0.8,
+        }
+    )
+    probs = {k: c["probability"] for k, c in cases.items()}
+    assert probs == {
+        "bear": 0.25,
+        "base": 0.50,
+        "bull": 0.25,
+        "mgmt_floor": None,
+        "fy31_eps_minus_20": None,
+    }
+    _check_irrs(v, cases, 25, 0)
+    assert round(cases["base"]["irr"], 4) == 0.0983
+    assert round(v["weighted_irr"], 4) == 0.0973
+
+
+def test_safry_report_returns_pay_the_prior_years_dividend():
+    """§3.3 at €317.10: base 4.6% at 20x and 9.2% at 25x, with §2.4's dividends (40% of
+    reported EPS) paid the following May, FY26 to FY30. The engine pays each year's own
+    dividend, about 0.2 points more."""
+    from terminal.valuation.scenarios import irr
+
+    paid = [3.70, 4.58, 5.71, 6.26, 6.79]
+    assert round(irr(317.10, 20 * 18.40, 5, paid), 3) == 0.046
+    assert round(irr(317.10, 25 * 18.40, 5, paid), 3) == 0.092
+
+
+def test_gfl_cases_with_central_stakes(monkeypatch, tmp_path):
+    sf, v, cases = _value("GFL", 41.13, monkeypatch, tmp_path)
+    stakes = 3500 / GFL_FX / 468.5
+    assert sf.as_of == date(2026, 12, 11)
+    assert (v["eps0"], v["dividend_payout"]) == (1.35, 0.045)
+    assert v["non_core_per_share"] == pytest.approx(stakes)
+    assert (sf.rules.own_history_cap, sf.rules.dead_anchor_cap) == (None, None)
+    assert {k: (c["fy_end_owner_eps"], c["probability"]) for k, c in cases.items()} == {
+        "bear": (1.45, 0.25),
+        "base": (2.42, 0.50),
+        "bull": (3.30, 0.25),
+        "fy31_minus_15": (2.057, None),
+    }
+    _check_irrs(v, cases, 22, stakes)
+    assert round(cases["base"]["irr"], 3) == 0.075  # report §3.3: 7.4%
+    # one stakes value: Bear reads high and Bull low against the report's per-case stakes
+    assert round(cases["bear"]["irr"], 3) == -0.019  # report −3.2% with C$1.85B
+    assert round(cases["bull"]["irr"], 3) == 0.138  # report 15.0% with C$6.5B
+    assert round(v["weighted_irr"], 3) == 0.067  # report 6.6%

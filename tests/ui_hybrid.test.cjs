@@ -102,3 +102,15 @@ test("dark palette keeps accent, teal, green and violet series visually distinct
   const media = (css.match(/@media \(prefers-color-scheme: dark\)\s*\{([\s\S]*?)\n\}/) || [])[1] || "";
   for (const c of colors) assert.ok(media.includes(c), `prefers-color-scheme dark block missing ${c}`);
 });
+
+test("the ticker dropdown follows state on every render, including hash-only navigation", () => {
+  const { context } = browser();
+  const nodes = {};
+  // Each selector gets one stub node; renderControls only sets properties on them here.
+  context.document.querySelector = (s) => (nodes[s] ||= { value: "", replaceChildren() {}, append() {} });
+  context.document.querySelectorAll = () => [];
+  vm.runInNewContext("seg = () => {}; renderDensity = () => {}; D = { cadence: 'Q' };", context);
+  nodes["#ticker"] = { value: "BN" }; // as left by the last dropdown change
+  vm.runInNewContext('state.t = "TSM"; renderControls()', context); // what a hashchange to t=TSM renders
+  assert.equal(nodes["#ticker"].value, "TSM");
+});
