@@ -203,6 +203,16 @@ Lue reopens them:
   EPS, $28.41 calendar-2031 Base, 22×). Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
+- **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
+  everywhere, so be cautious once and equally). To decide:
+  (1) Exit multiples: ten Base cases exit at 25× (AAPL, AMZN, ASML, CDNS, ISRG, MA, SAFRY,
+  SNPS, V, WM), others at 22× or less. At the lower of 22× and today's multiple, AMZN
+  falls from 10.4% to 7.6%, MA from 8.1% to 5.6% and V from 7.0% to 4.6% (Dec 18 closes).
+  (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
+  the META, MSFT and GOOGL Bases hold spending roughly flat after 2027. Check TSM and ASML too.
+  (3) Stakes: credit them at book for every company or none.
+- **GOOGL Dec 22 cases**: research only. Adopt, or revise first? See the
+  [report](../../companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec22-2026.md).
 - **META scenarios, revise after Q4 results** (expected Jan 27, 2027; comparison with the
   original Dec 12 report): (1) r2 leaves out the $25B New Mexico penalty (Q3 10-Q, under
   appeal). Paid in FY28 it cuts Base FY31 EPS by about $0.54 and the return by 0.3 pt.

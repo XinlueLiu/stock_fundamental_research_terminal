@@ -1,11 +1,12 @@
 # Phase research progress
 
 Started 2026-12-15 on `v0.6`. The MSFT terminal scenarios use the
-December 22 [forecast](../../companies/phase_research/Group-1-Hyperscalers/MSFT-Phases-1-4-Dec22-2026.md).
+December 22 [forecast](../../companies/phase_research/Group-1-Hyperscalers/MSFT-Phases-1-4-Dec22-2026.md)
 (decision 279). The rest of that rebuild stays in the report. Recheck the
 lease mix, equipment renewal costs, Azure yield and cash conversion at FY27 Q2.
 ASML completed a private light refresh (Phases 1–3) on December 16.
-GOOGL also completed a private light refresh through Phase 3; forecasts remain frozen.
+GOOGL has a December 22 [rebuild](../../companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec22-2026.md)
+on the MSFT and META rules, research only; the terminal keeps the November 22 cases.
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the
 unredacted originals stay in the git-ignored `portfolio/phase_research_originals/`. This register tracks work on the terminal, **not**

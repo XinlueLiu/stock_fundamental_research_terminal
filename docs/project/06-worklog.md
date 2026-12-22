@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: GOOGL rebuilt on the MSFT and META rules; portfolio caution check (`v0.10`)
+
+- New research-only GOOGL report and model: at $290.16 and 22×, Bear −11.4%, Base 2.6%,
+  Bull 12.6%; Base 15% price $164. The terminal keeps the Nov 22 cases until Lue decides.
+- First pass kept the old $320–360B spending with flat margins and gave Base −0.4%. That
+  stacked two cautions, so Base spending is $300B a year, in line with MSFT per new
+  dollar of sales. Bull now earns the cash margin recent filings show.
+- Compared Base assumptions across the 29 companies on Home. Uneven exit multiples and
+  AVGO's AI growth against flat hyperscaler spending are in 05 for a decision.
+
 ## 2026-12-22: MSFT adopts the Dec 22 cases; original META report reviewed (`v0.10`, decision 279)
 
 - Replaced the Dec 15 MSFT scenarios with the Dec 22 Bear/Base/Bull at 22×, flat $3.92
