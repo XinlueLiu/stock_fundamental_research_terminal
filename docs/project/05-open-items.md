@@ -187,25 +187,22 @@ Lue reopens them:
   harmless: 3 `quarter_sum` buybacks for FY2021, FY2023 and FY2025 (no quarter-by-quarter
   buybacks tagged in every period) and 10 restatements of typed 2021 prior-year figures.
 
-- **MSFT, waiting on Lue**: (1) bear and bull scenarios as year-5 owner EPS (the report
-  gives rules and returns only; decision 94); (2) the "operating margin at the old server
-  life" chart: needs a method. Proposal: depreciation as filed, rescaled by the life change
-  Microsoft disclosed (FY2023 4 -> 6 years; the FY2027 "useful life update" in the recast 8-K),
-  [derived], before building; (3) Google Cloud / AWS growth lines: add GOOGL and AMZN first.
+- **MSFT charts**: isolate server depreciation for a counterfactual FY2023
+  four- vs six-year life. The FY27 change concerns buildings, not servers
+  (July 29 call, linked in the Dec 22 proposal). Google Cloud / AWS growth
+  lines would need explicit scope differences.
 - **MSFT data notes**: FY26 OpenAI marks now reconcile to +$4,963M after tax
   ([quarterly evidence](research-audit/MSFT.md)). EBITDA
   quarterly only from FY2025 (Microsoft tags depreciation quarterly from then, decision 95); shares
-  repurchased are tagged yearly only (the buyback price chart is sparse); Anthropic gains are
-  not disclosed separately; the earnings releases in the archive start mid-2023 (release-based
+  repurchased are tagged yearly only (the buyback price chart is sparse); the FY26 Q4
+  release identifies a $3.2B Anthropic gain but not its standalone after-tax effect;
+  the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
-- **MSFT scenario base** (decision 100): `base.owner_eps` $17.23 is the old owner EPS (Nov 14)
-  line, which deducted SBC twice. Correcting the OpenAI inputs moves FY27 Q1 TTM full owner
-  EPS from $18.59 to $18.51. Obtain the bridge for the report's $17.06 and restate the base
-  and forecast together with Lue (FY31 $33.83, FY32 $38.32, calendar 2031 $36.08).
-  A private driver-built proposal (Dec 15) gives base calendar-2031 $31.33. Lue to decide:
-  adopt it; keep the FY26 Q4 Anthropic gain in the base; the PEG growth basis (FY27-31
-  CAGR vs the IRR band's TTM-to-CY2031 CAGR); management scores (evidence in research-audit).
+- **MSFT scenarios**: terminal uses the Dec 15 cases ($18.51 trailing owner EPS,
+  $31.33 calendar-2031 Base). Review the Dec 22 proposal before any replacement.
+  Open: actual lease migration, capacity economics, gain treatment, PEG basis,
+  management scores and the historical report's unresolved $17.06 bridge.
 - **CDNS** (added Dec 8):
   - One-offs before FY2024 are as reported (as SNPS); Q4 2019 includes a one-time tax
     benefit (net income $659.7M), so owner EPS that quarter is $2.64.

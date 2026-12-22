@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: Microsoft AI investment rebuild (`v0.10`, research only)
+
+- Added the Group 1 December 22 MSFT proposal and offline model. Compared
+  demand with commissioned equipment after renewals, checked post-exit needs,
+  removed automatic Base margin expansion and separated longer building lives
+  from physical equipment replacement. At the Dec 21 $458.76 close, 22× Base
+  gives 7.14% and a $323.88 PV at 15%. The FY27-based PEG still fails there.
+- Verified the Base cash and valuation bridge; 1,058 tests including research
+  privacy passed and Ruff was clean. No terminal or prior report edits.
+  Review the assumptions before adopting; commands in 04, open items in 05.
+
 ## 2026-12-22: META adopts the r2 Stock cases (`v0.10`, decision 278)
 
 - Replaced the old scenarios with unweighted Bear/Base/Bull at 22×, $2.10 annual

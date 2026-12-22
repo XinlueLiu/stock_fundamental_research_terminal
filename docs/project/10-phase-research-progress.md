@@ -1,6 +1,9 @@
 # Phase research progress
 
-Started 2026-12-15 on `v0.6`. As of 2026-12-17, ASML takes priority; MSFT remains paused.
+Started 2026-12-15 on `v0.6`. The MSFT terminal pilot is separate from the
+December 22 [forecast proposal](../../companies/phase_research/Group-1-Hyperscalers/MSFT-Phases-1-4-Dec22-2026.md).
+The Phase 2 rebuild and Phase 3 comparison are research only. Recheck the
+lease mix, equipment renewal costs, Azure yield and cash conversion at FY27 Q2.
 ASML completed a private light refresh (Phases 1–3) on December 16.
 GOOGL also completed a private light refresh through Phase 3; forecasts remain frozen.
 The local `phase-research` skill reads the December 15
