@@ -2109,8 +2109,29 @@ function insiderSub(I, om, hasPrices) {
     + (S.plan_purchases?.transactions ? ` ${S.plan_purchases.transactions} employee stock purchase plan buys (${insiderUsd(S.plan_purchases.value_usd)}) not counted as buys.` : "")
     + ` Plus ${S.other_lines - (S.plan_purchases?.transactions || 0)} award, exercise, tax and gift lines.`
     + (hasPrices ? "" : " No prices in this export, so trades are shown without the price line.")
-    // Converted at the ratio, the ordinary shares' price still lacks the ADR premium (form4.py).
-    + (ratio ? ` Trades in the ordinary shares are shown per ADR (${+ratio.toFixed(4)} shares each) at the price paid; the ADR usually trades above the ordinary shares, so those points sit below the ADR close.` : "");
+    + (ratio ? ` Trades in the ordinary shares are drawn at that day's ADR close (${+ratio.toFixed(4)} shares per ADR); the hover gives the price paid in the home market, which sits below the ADR by its premium.` : "");
+}
+
+// The close on or before an ISO date (a weekend trade takes Friday's), by binary search over
+// the price points ([Date, close], sorted as exported); null before the first close.
+function closeOnOrBefore(pts, date) {
+  const t = parseD(date).getTime();
+  let lo = 0, hi = pts.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (pts[m][0].getTime() <= t) lo = m + 1; else hi = m; }
+  return lo && isNum(pts[lo - 1][1]) ? pts[lo - 1][1] : null;
+}
+
+// Where an insider trade is drawn, and its hover. A converted line goes on the ADR close: the
+// price paid, even per ADR, lacks the ADR premium and would sit below the line. The paid price
+// and value stay in the hover; "worth" is derived, for display only.
+function insiderPoint(t, pts) {
+  const who = `${t.insider} (${t.role})<br>`, plan = t.plan_10b5_1 ? "<br>10b5-1 plan" : "";
+  if (!perAdr(t)) return { y: t.price_adj, text: `${who}${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)} = ${insiderUsd(t.value)}${plan}` };
+  const close = closeOnOrBefore(pts, t.date);
+  const at = isNum(close) ? `ADR close $${fmtN(close)}; worth ${insiderUsd(t.shares_adj * close)} at the ADR close`
+    : "No ADR close on or before this date, so drawn at the price paid";
+  return { y: isNum(close) ? close : t.price_adj,
+    text: `${who}${fmtN(t.shares_adj, 0)} ADR-equiv. sh @ $${fmtN(t.price_adj)} paid (home market, per ADR equivalent)<br>${at}<br>Paid ${insiderUsd(t.value)}${plan}` };
 }
 
 function renderCompany() {
@@ -2150,16 +2171,16 @@ function renderCompany() {
     id: "co:insider", title: "Insider trades (Form 4)", term: "insiders", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
     style: "grid-column:1/-1",
     sub: insiderSub(I, om, pts.length > 0),
-    note: "Prices and shares are on today's share basis (split-adjusted); a foreign issuer's ordinary-share lines are in ADR equivalents and sit below the close by the ADR premium. Marker size scales with dollar value. Range is at least 1Y.",
+    note: "Prices and shares are on today's share basis (split-adjusted); a foreign issuer's ordinary-share lines are in ADR equivalents, drawn at the ADR close; the hover gives the price paid. Marker size scales with dollar value. Range is at least 1Y.",
     draw: (el, rng) => {
       const win = windowPts(pts.map((p) => [p[0], p[1]]), ["1D", "1W", "1M"].includes(rng) ? "1Y" : rng);
       const from = win.length ? win[0][0] : null;
       const shown = om.filter((t) => !from || parseD(t.date) >= from);
       const mk = (code, name, color) => {
-        const xs = shown.filter((t) => t.code === code);
-        return { type: "scatter", mode: "markers", name, x: xs.map((t) => t.date), y: xs.map((t) => t.price_adj),
+        const xs = shown.filter((t) => t.code === code), at = xs.map((t) => insiderPoint(t, pts));
+        return { type: "scatter", mode: "markers", name, x: xs.map((t) => t.date), y: at.map((p) => p.y),
           marker: { color: css(color), size: xs.map((t) => sz(t.value)), opacity: 0.75, line: { width: 0 } },
-          text: xs.map((t) => `${t.insider} (${t.role})<br>${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)}${perAdr(t) ? " per ADR equivalent" : ""} = ${insiderUsd(t.value)}${t.plan_10b5_1 ? "<br>10b5-1 plan" : ""}`),
+          text: at.map((p) => p.text),
           hovertemplate: "%{x}<br>%{text}<extra></extra>" };
       };
       const traces = [];

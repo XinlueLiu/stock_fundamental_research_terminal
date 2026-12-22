@@ -13,6 +13,10 @@ lives, what is left.
   equivalent". Checked: Chuang's sale, 40,000 ADR-equivalent shares at $349.15 = $14M.
 - Amounts on the card use `fmtMoney(v, true)`: $14M, $3.5M, $822K, $3.8K, $640; "—" for none
   (was "$822,089.40" and "$0.00" beside "$14M"). The summary drops empty amounts.
+- Follow-up (Lue: dots on the line): converted lines are drawn at that day's ADR close (last
+  close on or before the trade date, `closeOnOrBefore`); the hover keeps the price and value
+  paid and adds the ADR close and a derived "worth at the ADR close". Size, table and totals
+  stay on the paid value. Chuang's May 19 sale: drawn at $392.61 (Tiingo close), paid $349.15.
 - Tests: `test_form4_plans.py` (per_adr, export fields), `tests/insider_card.test.cjs`.
   Browser: TSM light/dark at 500, 659 and 1400px; MSFT dark desktop; console clean.
 

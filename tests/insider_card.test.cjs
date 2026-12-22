@@ -31,12 +31,12 @@ const summary = (buys, sells) => ({
   buys: { transactions: buys ? 1 : 0, insiders: buys ? 1 : 0, value_usd: buys },
   sells: { transactions: sells ? 2 : 0, insiders: sells ? 2 : 0, value_usd: sells, plan_10b5_1_share: sells ? 0 : null },
 });
-const NOTE = "Trades in the ordinary shares are shown per ADR (5 shares each)";
+const NOTE = "Trades in the ordinary shares are drawn at that day's ADR close (5 shares per ADR)";
 
 test("the ADR note follows a converted line, with the ratio from the data", () => {
   const om = [{ code: "S", per_adr: 5 }, { code: "P", per_adr: 1 }];
   const sub = run("insiderSub(I, om, true)", { I: { trades: om, summary: summary(3730, 13966000) }, om });
-  assert.ok(sub.includes(`${NOTE} at the price paid;`), sub);
+  assert.ok(sub.includes(`${NOTE}; the hover gives the price paid in the home market`), sub);
   assert.ok(sub.startsWith("Last 365 days, open market: 1 buys ($3.7K), 2 sales by 2 insiders ($14M, 0% under 10b5-1 plans)."), sub);
 });
 
@@ -47,4 +47,21 @@ test("no converted line, no note; no amount, no empty parentheses", () => {
   assert.ok(sub.startsWith("Last 365 days, open market: 0 buys, 0 sales by 0 insiders. Plus 3"), sub);
   // An export from before per_adr existed reads as not converted.
   assert.equal(run("adrRatioOf([{ code: 'S' }])"), null);
+});
+
+test("a converted trade is drawn at the ADR close on or before its date; others at the price paid", () => {
+  // Fri 2026-05-15 and Tue 2026-05-19 closes, as prices() gives them.
+  const pts = run("[['2026-05-15', 400], ['2026-05-19', 420]].map((p) => [parseD(p[0]), p[1]])");
+  const trade = (date, per_adr) => ({ date, per_adr, insider: "A", role: "VP", shares_adj: 40000, price_adj: 349.15, value: 13966000 });
+  const at = (t) => run("insiderPoint(t, pts)", { t, pts });
+  const day = at(trade("2026-05-19", 5));
+  assert.equal(day.y, 420);
+  assert.ok(day.text.includes("ADR close $420.00; worth $17M at the ADR close<br>Paid $14M"), day.text);
+  assert.equal(at(trade("2026-05-17", 5)).y, 400); // Sunday: Friday's close
+  const early = at(trade("2026-05-01", 5)); // before the first close: the price paid, said so
+  assert.equal(early.y, 349.15);
+  assert.ok(early.text.includes("No ADR close on or before this date"), early.text);
+  const plain = at(trade("2026-05-19", 1));
+  assert.equal(plain.y, 349.15);
+  assert.ok(!plain.text.includes("ADR"), plain.text);
 });
