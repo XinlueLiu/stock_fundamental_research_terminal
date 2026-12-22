@@ -215,6 +215,11 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Filings first. No price in Phase 1. Stop at Phase 3 unless Lue explicitly authorizes
   private Phase 3.5 or 4 analysis. No trading instructions; decisions stay deferred (05).
 - SNPS and CDNS are numbers-only runs: numbers and tie-outs, no rewritten narrative.
+- META Dec 22 snapshot: `uv run python scripts/meta_dec2026.py` prints the dated
+  FY26E–31 annual and valuation tables offline. `scripts/meta_dec2026.yaml` is the
+  research-only scenario input (JSON subset of YAML); filing constants and the frozen
+  market snapshot are in the script. Neither file feeds the site. Check the tables with
+  `uv run pytest -q tests/test_meta_dec2026.py tests/test_research_public.py`.
 
 ## Git workflow (local first)
 

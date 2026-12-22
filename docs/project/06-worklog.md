@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: META research-only reconstruction (`v0.10`)
+
+- Rebuilt Phases 1–3 from FY25 and Q1–Q3 filings, guidance, financing terms and
+  December product news. New dated Group 1 report, standalone model, scenario inputs
+  and tests. Reproduction in 04; open evidence in 10. The $230B FY27 case is a
+  sensitivity, not verified consensus. Separated spend-only runs, correlated outcomes,
+  replacement exposure and the Dec 21 fixed 22× comparison without stakes across
+  three server mixes from the Dec 18 capped framework example with stakes.
+- No change to the earlier report, terminal settings, weights, decision layer or site code.
+
 ## 2026-12-21: Home page: weighted latest-close returns only (`v0.10`, decision 276)
 
 - At Lue's request, removed the research-date price toggle and `terminal.homeBasis` (old value ignored,

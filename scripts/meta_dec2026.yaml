@@ -1,0 +1,11 @@
+{
+  "reference": 230,
+  "bear_increments": [0, 15, 25, 30, 30],
+  "base_decline": 0.05,
+  "bull_decline": 0.10,
+  "cases": {
+    "Bear": {"volume": [7,6,5,4,3], "yield": [8,7,6,5,4], "cost_points": 2},
+    "Base": {"volume": [9,8,7,6,5], "yield": [10,9,8,7,6], "cost_points": 0},
+    "Bull": {"volume": [10,9,8,7,6], "yield": [13,12,11,10,9], "cost_points": -2}
+  }
+}

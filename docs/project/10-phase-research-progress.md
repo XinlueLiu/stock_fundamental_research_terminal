@@ -19,7 +19,8 @@ complete. A dash means pending; N/A means no terminal company.
 |---|---|---|---|---|---|
 | [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | [FY27 Q1, TTM bridge and cloud comparison](research-audit/MSFT.md) | Six tabs; business review on Company and Framework | Pilot approved for further development |
 | [1 · Hyperscalers](research-audit/01-03.md) | GOOGL | Read | [Business audit](research-audit/GOOGL.md); [Q3 2026 and TTM earnings](research-audit/GOOGL-earnings.md) | Six tabs; Search, cloud peers, cash and EPS bridges, scenario basis | Nine tabs in both themes, screenshots, console and privacy checked; 703 tests passed, Ruff clean |
-| [1 · Hyperscalers](research-audit/01-03.md) | AMZN, META | Read | — | — | — |
+| [1 · Hyperscalers](research-audit/01-03.md) | AMZN | Read | — | — | — |
+| [1 · Hyperscalers](research-audit/01-03.md) | META | Read | [Dec 22 FY26E–31 rebuild, Phases 1–3](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026.md): FY25 K, through Q3 2026 plus October–December funding and releases | Research only; terminal unchanged | Offline model and report tie-outs, see 04 |
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, MLM, ROAD, WM | Read | — | — | — |
@@ -35,6 +36,12 @@ All 32 reports were read through the end and compared locally. The tables record
 not approved changes. Preserve explicit exceptions (e.g. SAFRY's multiple, CDNS's tax basis
 and SNPS's excluded guide-miss case). Recheck suspected duplicate stock-pay deductions in
 both reports and model inputs before changing either.
+
+META follow-up: verify FY27 guidance and consensus after Q4, commissioning and
+replacement costs, cloud versus owned capacity, settlement cash, share issuance and
+standalone product contribution. Complete proxy and peer checks. The Dec 21 close
+is for the 22× no-stakes comparison only; the high-mix framework example remains
+frozen at Dec 18 (close) and Dec 17 (Treasury). Neither is a live update.
 
 ## Before rollout
 
