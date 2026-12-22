@@ -220,6 +220,10 @@ Use the `phase-research` skill for a full run or light refresh. Check
   research-only scenario input (JSON subset of YAML); filing constants and the frozen
   market snapshot are in the script. Neither file feeds the site. Check the tables with
   `uv run pytest -q tests/test_meta_dec2026.py tests/test_research_public.py`.
+- META same-day r2: `uv run python scripts/meta_dec2026_r2.py` prints the revised
+  scenario tables using the original engine and `scripts/meta_dec2026_r2.yaml`.
+  Run `uv run pytest -q tests/test_meta_dec2026_r2.py tests/test_research_public.py`.
+  Offline research only; prices and filing anchors are not refreshed.
 
 ## Git workflow (local first)
 

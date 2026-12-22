@@ -37,10 +37,14 @@ not approved changes. Preserve explicit exceptions (e.g. SAFRY's multiple, CDNS'
 and SNPS's excluded guide-miss case). Recheck suspected duplicate stock-pay deductions in
 both reports and model inputs before changing either.
 
-META follow-up: verify FY27 guidance and consensus after Q4, commissioning and
+META [Dec 22 r2](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026-r2.md)
+refines Phases 1–3 scenarios only. All three Base mixes miss 15% and fail the
+growth gate. Check whether useful work per dollar, idle capacity and actual asset
+retirements support the modeled refresh budgets; company-wide returns do not
+identify AI returns. Verify FY27 guidance and consensus after Q4, commissioning and
 replacement costs, cloud versus owned capacity, settlement cash, share issuance and
 standalone product contribution. Complete proxy and peer checks. The Dec 21 close
-is for the 22× no-stakes comparison only; the high-mix framework example remains
+is for the 22× no-stakes comparison only; framework examples remain
 frozen at Dec 18 (close) and Dec 17 (Treasury). Neither is a live update.
 
 ## Before rollout

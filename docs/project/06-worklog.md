@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: META investment-response scenarios (`v0.10`)
+
+- Added the [r2 research note](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026-r2.md),
+  offline scenario extension, inputs and tests. Preserved the Dec 22 reconstruction
+  at `9937a41`. No site or company settings changed. See 04 for commands.
+- Tested delayed cuts, sustained reinvestment, server replacement through FY33
+  orders and lagged company-wide returns. Installed-mix Base FY31 after-SBC cash
+  falls by $25.22B with unchanged EPS. Recheck capacity and service economics at
+  Q4; see 10. Not a new market snapshot or full rerun.
+
 ## 2026-12-22: META research-only reconstruction (`v0.10`)
 
 - Rebuilt Phases 1–3 from FY25 and Q1–Q3 filings, guidance, financing terms and
