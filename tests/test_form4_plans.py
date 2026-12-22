@@ -12,6 +12,7 @@ import pytest
 
 from terminal import pipeline, store
 from terminal.sec import archive, filings, form4
+from terminal.site import export
 
 FIX = Path(__file__).parent / "fixtures" / "form4"
 TSMC, BN_OLD, BN_NEW = "0001046179", "0001001085", "0002161815"
@@ -66,10 +67,15 @@ def test_common_share_lines_read_in_adr_equivalents(tsm):
         349.15
     )
     assert sale["value"] == pytest.approx(200_000 * 69.83)  # value does not change basis
+    assert sale["per_adr"] == 5  # the site's "shown per ADR" note keys on this
     ads = rows[("0001046179-26-000132", 0)]  # already in ADS: unchanged
     assert (ads["shares_adj"], ads["price_adj"], ads["share_factor"]) == (1000, 322.05, 1)
+    assert ads["per_adr"] == 1
     plain = {(r["accession"], r["line"]): r for r in form4.trades(tsm, "TSM")}
     assert plain[("0001046179-26-000286", 0)]["price_adj"] == pytest.approx(69.83)
+    assert plain[("0001046179-26-000286", 0)]["per_adr"] == 1  # no ratio, no conversion
+    # The site export copies these keys from each row (a missing one would raise there).
+    assert set(export.INSIDER_FIELDS) <= set(sale)
 
 
 def test_bn_insiders_are_under_the_new_parent():

@@ -382,6 +382,7 @@ INSIDER_FIELDS = (
     "accession",
     "owned_after",
     "split_factor",
+    "per_adr",
 )
 
 

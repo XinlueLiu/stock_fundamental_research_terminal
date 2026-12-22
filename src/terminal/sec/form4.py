@@ -309,8 +309,9 @@ def trades(
     """Every stored line, newest first, with shares and price on today's basis next to the
     as-filed values: split-adjusted, and for an ADR issuer (`adr_ratio` ordinary shares per
     ADR) an ordinary-share line in ADR equivalents. `share_factor` turns filed shares into
-    those (the price is divided by it). `insider` is the display name (`names`: company.yaml
-    `insider_names`), `insider_filed` the name as filed."""
+    those (the price is divided by it); `per_adr` is the ordinary shares behind one shown
+    share (the ratio on a converted line, else 1). `insider` is the display name
+    (`names`: company.yaml `insider_names`), `insider_filed` the name as filed."""
     splits = [
         (date.fromisoformat(r["effective"]), r["ratio"])
         for r in conn.execute("SELECT effective, ratio FROM splits WHERE ticker=?", (ticker,))
@@ -329,6 +330,7 @@ def trades(
         row["insider_filed"] = r["insider"]
         row["insider"] = _shown(r, names)
         row["split_factor"] = k
+        row["per_adr"] = per_adr
         row["share_factor"] = f = k / per_adr
         row["shares_adj"] = r["shares"] * f if r["shares"] is not None else None
         row["price_adj"] = r["price"] / f if r["price"] is not None else None

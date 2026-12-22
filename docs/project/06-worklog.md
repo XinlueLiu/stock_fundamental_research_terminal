@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-21: Insider card, ADR note and one amount format (`v0.10`)
+
+- Lue asked why TSM's insider dots sit below the price line. They are Taipei ordinary-share
+  trades on the ADR basis (5 shares per ADR, decision 268); the ADR trades at a premium.
+  Lue chose to say so on the card. `form4.trades` adds `per_adr` (the ADR ratio on a
+  converted line, else 1), exported with each trade; the subtitle adds the note only when a
+  plotted line was converted (TSM; ratio from the data), and those hovers say "per ADR
+  equivalent". Checked: Chuang's sale, 40,000 ADR-equivalent shares at $349.15 = $14M.
+- Amounts on the card use `fmtMoney(v, true)`: $14M, $3.5M, $822K, $3.8K, $640; "—" for none
+  (was "$822,089.40" and "$0.00" beside "$14M"). The summary drops empty amounts.
+- Tests: `test_form4_plans.py` (per_adr, export fields), `tests/insider_card.test.cjs`.
+  Browser: TSM light/dark at 500, 659 and 1400px; MSFT dark desktop; console clean.
+
 ## 2026-12-21: December scenario refresh, one return basis (`v0.10`, decisions 273-274)
 
 Lue's Dec 21 answers, case by case (decision 274). Every number checked against the quoted

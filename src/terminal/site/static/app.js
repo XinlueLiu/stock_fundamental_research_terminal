@@ -102,12 +102,18 @@ const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 const parseD = (s) => new Date(s + "T00:00:00Z");
 const iso = (d) => d.toISOString().slice(0, 10);
 
-function fmtMoney(v) {
+// `short` (insider amounts, where $14M and $3,761.00 sat in one column): thousands as K and
+// whole dollars below, one decimal under 10 of a unit: "$14M", "$3.5M", "$822K", "$3.8K",
+// "$640". Off for lots
+// and tax, where the cents matter.
+function fmtMoney(v, short = false) {
   if (!isNum(v)) return "—";
   const a = Math.abs(v), s = v < 0 ? "-" : "";
   if (a >= 1e12) return `${s}$${(a / 1e12).toFixed(2)}T`;
   if (a >= 1e9) return `${s}$${(a / 1e9).toFixed(2)}B`;
-  if (a >= 1e6) return `${s}$${(a / 1e6).toLocaleString(undefined, { maximumFractionDigits: 0 })}M`;
+  if (a >= 1e6 || (short && a >= 999.5e3)) return `${s}$${(a / 1e6).toLocaleString(undefined, { maximumFractionDigits: short && a < 9.95e6 ? 1 : 0 })}M`;
+  if (short && a >= 999.5) return `${s}$${(a / 1e3).toLocaleString(undefined, { maximumFractionDigits: a < 9950 ? 1 : 0 })}K`;
+  if (short) return `${s}$${a.toFixed(0)}`;
   return `${s}$${a.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 const fmtPct = (v, d = 1, sign = true) => (isNum(v) ? `${sign && v > 0 ? "+" : ""}${(v * 100).toFixed(d)}%` : "—");
@@ -2085,6 +2091,28 @@ function renderTechnicals() {
 }
 
 // ---- company (Phase 5): profile, estimates, insiders, news --------------------------------
+// An insider amount: the short money format, "—" for none (a seller's Bought column is 0).
+const insiderUsd = (v) => (v ? fmtMoney(v, true) : "—");
+// An ordinary-share line put on the ADR basis (form4.trades), and the ratio when any plotted
+// line was (TSM: 5). form4 converts with one ratio per company, so the first one is it.
+const perAdr = (t) => isNum(t.per_adr) && t.per_adr !== 1;
+const adrRatioOf = (trades) => trades.find(perAdr)?.per_adr ?? null;
+
+// The insider card's subtitle: the window's open-market totals, then what the chart holds.
+function insiderSub(I, om, hasPrices) {
+  if (!I.trades.length && I.reason) return `No Form 4 lines: ${I.reason}.`;
+  const S = I.summary, ratio = adrRatioOf(om);
+  const sold = [S.sells.value_usd ? insiderUsd(S.sells.value_usd) : "",
+    isNum(S.sells.plan_10b5_1_share) ? `${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : ""].filter(Boolean);
+  return `Last ${S.window_days} days, open market: ${S.buys.transactions} buys${S.buys.value_usd ? ` (${insiderUsd(S.buys.value_usd)})` : ""}, `
+    + `${S.sells.transactions} sales by ${S.sells.insiders} insiders${sold.length ? ` (${sold.join(", ")})` : ""}.`
+    + (S.plan_purchases?.transactions ? ` ${S.plan_purchases.transactions} employee stock purchase plan buys (${insiderUsd(S.plan_purchases.value_usd)}) not counted as buys.` : "")
+    + ` Plus ${S.other_lines - (S.plan_purchases?.transactions || 0)} award, exercise, tax and gift lines.`
+    + (hasPrices ? "" : " No prices in this export, so trades are shown without the price line.")
+    // Converted at the ratio, the ordinary shares' price still lacks the ADR premium (form4.py).
+    + (ratio ? ` Trades in the ordinary shares are shown per ADR (${+ratio.toFixed(4)} shares each) at the price paid; the ADR usually trades above the ordinary shares, so those points sit below the ADR close.` : "");
+}
+
 function renderCompany() {
   const root = $("#tab-company"), C = D.company; root.replaceChildren();
   if (!C) { root.append(h("div", { class: "empty" }, "Re-export with this version to see the company tab.")); return; }
@@ -2121,11 +2149,7 @@ function renderCompany() {
   grid.append(chartCard({
     id: "co:insider", title: "Insider trades (Form 4)", term: "insiders", def: "1Y", ranges: ["1Y", "2Y", "3Y", "5Y", "10Y", "All"],
     style: "grid-column:1/-1",
-    sub: !I.trades.length && I.reason ? `No Form 4 lines: ${I.reason}.` : `Last ${S.window_days} days, open market: ${S.buys.transactions} buys (${fmtMoney(S.buys.value_usd)}), ${S.sells.transactions} sales by ${S.sells.insiders} insiders (${fmtMoney(S.sells.value_usd)}`
-      + (isNum(S.sells.plan_10b5_1_share) ? `, ${fmtPct(S.sells.plan_10b5_1_share, 0, false)} under 10b5-1 plans` : "") + `).`
-      + (S.plan_purchases?.transactions ? ` ${S.plan_purchases.transactions} employee stock purchase plan buys (${fmtMoney(S.plan_purchases.value_usd)}) not counted as buys.` : "")
-      + ` Plus ${S.other_lines - (S.plan_purchases?.transactions || 0)} award, exercise, tax and gift lines.`
-      + (pts.length ? "" : " No prices in this export, so trades are shown without the price line."),
+    sub: insiderSub(I, om, pts.length > 0),
     note: "Prices and shares are on today's share basis (split-adjusted); a foreign issuer's ordinary-share lines are in ADR equivalents and sit below the close by the ADR premium. Marker size scales with dollar value. Range is at least 1Y.",
     draw: (el, rng) => {
       const win = windowPts(pts.map((p) => [p[0], p[1]]), ["1D", "1W", "1M"].includes(rng) ? "1Y" : rng);
@@ -2135,7 +2159,7 @@ function renderCompany() {
         const xs = shown.filter((t) => t.code === code);
         return { type: "scatter", mode: "markers", name, x: xs.map((t) => t.date), y: xs.map((t) => t.price_adj),
           marker: { color: css(color), size: xs.map((t) => sz(t.value)), opacity: 0.75, line: { width: 0 } },
-          text: xs.map((t) => `${t.insider} (${t.role})<br>${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)} = ${fmtMoney(t.value)}${t.plan_10b5_1 ? "<br>10b5-1 plan" : ""}`),
+          text: xs.map((t) => `${t.insider} (${t.role})<br>${fmtN(t.shares_adj, 0)} sh @ $${fmtN(t.price_adj)}${perAdr(t) ? " per ADR equivalent" : ""} = ${insiderUsd(t.value)}${t.plan_10b5_1 ? "<br>10b5-1 plan" : ""}`),
           hovertemplate: "%{x}<br>%{text}<extra></extra>" };
       };
       const traces = [];
@@ -2144,7 +2168,7 @@ function renderCompany() {
       plot(el, traces, { showlegend: true, hovermode: "closest", yaxis: { tickprefix: "$", gridcolor: css("line") } });
     },
     after: h("div", { class: "scroll" }, table(["Insider", "Role", "Sold", "Bought", "Last"],
-      S.by_insider.map((b) => [b.insider, b.role, fmtMoney(b.sold_usd), fmtMoney(b.bought_usd), b.last]), [2, 3])),
+      S.by_insider.map((b) => [b.insider, b.role, insiderUsd(b.sold_usd), insiderUsd(b.bought_usd), b.last]), [2, 3])),
   }));
 
   // news
