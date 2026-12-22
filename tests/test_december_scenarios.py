@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts import msft_dec2026
 from terminal.company import load_company
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices
@@ -29,10 +30,10 @@ CASES = {
         0.084,
     ),
     "MSFT": (
-        date(2026, 12, 15),
-        422.28,
+        date(2026, 12, 21),
+        458.76,
         18.513445,
-        {"bear": 0.010, "base": 0.120, "bull": 0.184},
+        {"bear": -0.0320, "base": 0.0714, "bull": 0.1527},
         None,
     ),
 }
@@ -61,11 +62,7 @@ def test_returns_at_the_close_on_as_of(tmp_path, ticker):
     assert list(cases) == ["bear", "base", "bull"]
     for k, case in cases.items():
         assert _present_value(case, case["irr"]) == pytest.approx(close), k
-        if ticker == "MSFT":
-            # flat $3.92 (decision 265) sits below the proposal's growing schedule
-            assert -0.002 < case["irr"] - research[k] < 0, k
-        else:
-            assert case["irr"] == pytest.approx(research[k], abs=0.0006), k
+        assert case["irr"] == pytest.approx(research[k], abs=0.0006), k
     if research_weighted is None:
         assert v["weighted_irr"] is None and v["probability_note"] == "No probabilities in research"
     else:
@@ -86,10 +83,15 @@ def test_payouts_are_the_research_dividend_over_fy27_owner_eps():
     assert (msft.dividend_payout, msft.dividend_per_share) == (None, 3.92)  # $0.98 x 4
 
 
-def test_msft_exit_is_the_research_date_multiple():
-    sf = load_scenarios(COMPANIES / "MSFT")
-    assert {s.exit_multiple for s in sf.scenarios} == {22.8}
-    assert 422.28 / sf.base.owner_eps == pytest.approx(22.8, abs=0.05)
+def test_msft_matches_the_dec22_model_at_the_common_exit(tmp_path):
+    _, v = _valuation(tmp_path, "MSFT", msft_dec2026.PRIMARY_PRICE)
+    assert v["eps0"] == msft_dec2026.TTM_OWNER
+    for case in v["scenarios"]:
+        eps = msft_dec2026.cy31(msft_dec2026.run_case(case["id"]).rows)
+        assert case["fy_end_owner_eps"] == pytest.approx(eps, rel=1e-12)
+        assert case["exit_multiple"] == case["applied_multiple"] == 22
+        assert case["dividends"] == [msft_dec2026.DPS] * 5
+        assert case["entry_for_target"]["22"] == pytest.approx(msft_dec2026.pv(eps, 22))
 
 
 def test_snps_keeps_the_filed_anchor_and_reproduces_the_refresh(tmp_path):

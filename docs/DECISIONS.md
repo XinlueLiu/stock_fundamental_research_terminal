@@ -2564,3 +2564,12 @@ Each entry: the decision, why, and what would change it.
     Dec 21 as the price of record. The terminal uses the FY26E–31 endpoints;
     the research's annual investment and replacement schedules, FY27-based gate
     and separate capped valuation remain in the report.
+
+279. **MSFT adopts the Dec 22 cases at the common 22×** (Lue, 2026-12-22; supersedes
+    the MSFT part of 274). Bear, Base and Bull calendar-2031 owner EPS come from the
+    Dec 22 model, unweighted, with a flat $3.92 dividend and Dec 21 as the price of
+    record. The $18.51 trailing anchor is unchanged. Base no longer assumes margins
+    before depreciation expand every year; only Bull does. The exit is fixed at 22×,
+    not the Dec 15 research-date multiple of 22.8×, so MSFT and META compare on one
+    exit multiple and the same Bear/Base/Bull AI backdrop. The history and slowdown
+    caps are off, as for META.

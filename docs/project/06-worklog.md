@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: MSFT adopts the Dec 22 cases; original META report reviewed (`v0.10`, decision 279)
+
+- Replaced the Dec 15 MSFT scenarios with the Dec 22 Bear/Base/Bull at 22×, flat $3.92
+  dividends, no weights, Dec 21 price of record. At $458.76 the annual returns are −3.20%,
+  +7.14% and +15.27%, tied to the model by test. The local build has closes only through
+  Dec 18 ($452.15): Base 7.5%, 15% line $323.88, PEG gate fails.
+- Read the original Dec 12 META report against r2 and the filings. The conclusion holds,
+  and r2 keeps its numbers. Gaps to fix after Q4 results are in 05: the New Mexico
+  penalty, AI revenue in Bull and the undisclosed server share.
+- 1,058 Python and 117 Node tests passed; Ruff clean. Home and eight MSFT tabs checked in
+  the browser, console clean.
+
 ## 2026-12-22: Connect phase research to the original thesis (`v0.10`)
 
 - Updated the local `phase-research` skill after comparing the original MSFT

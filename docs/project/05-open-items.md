@@ -199,10 +199,18 @@ Lue reopens them:
   the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
-- **MSFT scenarios**: terminal uses the Dec 15 cases ($18.51 trailing owner EPS,
-  $31.33 calendar-2031 Base). Review the Dec 22 proposal before any replacement.
+- **MSFT scenarios**: terminal uses the Dec 22 cases (decision 279: $18.51 trailing owner
+  EPS, $28.41 calendar-2031 Base, 22×). Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
+- **META scenarios, revise after Q4 results** (expected Jan 27, 2027; comparison with the
+  original Dec 12 report): (1) r2 leaves out the $25B New Mexico penalty (Q3 10-Q, under
+  appeal). Paid in FY28 it cuts Base FY31 EPS by about $0.54 and the return by 0.3 pt.
+  (2) Non-ad revenue is flat even in Bull, unlike MSFT's Bull; give Bull a sourced AI
+  revenue line, and Base only once Meta quantifies one. (3) The server share is
+  undisclosed: 66.2% needs about 57% of the construction in progress added since
+  December 2024 to be servers; 45% needs almost none. (4) An FY27 capex guide above
+  $210B with no quantified non-ad revenue trips the original report's T3.
 - **CDNS** (added Dec 8):
   - One-offs before FY2024 are as reported (as SNPS); Q4 2019 includes a one-time tax
     benefit (net income $659.7M), so owner EPS that quarter is $2.64.
@@ -1205,7 +1213,7 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
 "Not in research" placeholder until then.
 
 - **December refresh done** (decision 274): BRK-B, SAFRY, GFL, BN, BAM, CEG, QCOM, MA, V,
-  SPGI, MSFT and SNPS now use the Dec 12-15 research. Left from it:
+  SPGI and SNPS now use the Dec 12-15 research; MSFT moved to Dec 22 (279). Left from it:
   - CEG Bull: none in the research (placeholder).
   - AMZN's bear and bull mapping comes from decision 248's weight order; the report never
     says "bear" or "bull".
@@ -1214,8 +1222,7 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   - Dividend method: the engine pays a pre-tax payout of each year's EPS. Reports that tax
     dividends and grow them separately read lower: BAM 11.7% vs 10.0% weighted (Bull 16.0%
     vs 13.8%, so it clears 15% only in the engine), QCOM Bull 15.6% vs 14.8%, SAFRY
-    (prior-year dividend paid in May) ~0.2 pt, MSFT 0.15 pt (flat $3.92 vs a growing
-    schedule). An after-tax or scheduled dividend model would be an engine-wide decision.
+    (prior-year dividend paid in May) ~0.2 pt. An after-tax or scheduled dividend model would be an engine-wide decision.
   - GFL per-case stakes ($2.74 / $5.19 / $9.64) vs one value: Bear reads 1.3 pt high, Bull
     1.3 pt low. Per-case `non_core_per_share` is a code change if wanted.
   - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI, SNPS and BRK-B
