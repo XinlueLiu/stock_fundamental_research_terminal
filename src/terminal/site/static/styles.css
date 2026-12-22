@@ -360,7 +360,7 @@ dialog .close:hover { color: var(--ink); }
 .opband { position: absolute; pointer-events: none; z-index: 1; border-radius: 4px;
   background: color-mix(in srgb, var(--ink) 7%, transparent); }
 
-/* Home (no company in the address): the research groups as tiles. Company-page controls
+/* Home (no company in the address): companies as tiles. Company-page controls
    hide; the logo links here. Detail lives in each tile's tooltip. */
 a.brand { color: inherit; text-decoration: none; }
 /* Not id="home": the #home address would scroll to it. */
@@ -393,7 +393,7 @@ body.at-home .tabs, body.at-home .tab, body.at-home #research-panel, body.at-hom
 #home-view .ctile .px b { color: var(--ink); font-weight: 600; }
 /* Wraps so a long line (a negative return, sell most) moves the chip down, not out of the tile. */
 #home-view .ctile .r3 { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-/* Expected return against the hurdle: green at or above it, red below zero. */
+/* Base return against the hurdle: green at or above it, red below zero. */
 #home-view .er { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
 #home-view .ctile .er { font-size: 32px; letter-spacing: -.02em; line-height: 1.1; }
 #home-view .er.clear { color: var(--green); }

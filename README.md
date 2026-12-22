@@ -15,6 +15,9 @@ the SEC filings behind them.
 
 ## What it includes
 
+- **Start on Home**: compare Base-case annual returns at the latest close within six
+  groups and see which companies clear 15%. Open Scenarios for the other cases and
+  probability-weighted returns where the research provides weights.
 - **Compare 29 companies** across Overview, Financials, Operations, Valuation, Scenarios,
   Framework, Technicals and Company tabs (plus a private Position tab).
 - **Read the charts**: per-chart 1D–All ranges, zoom and reset, expandable cards,

@@ -1,5 +1,5 @@
 // Run with node --test tests/*.test.cjs. The home page (no company in the address): routing,
-// groups sorted by probability-weighted return at the latest close, the badges, the
+// groups sorted by Base return at the latest close, the badges, the
 // "Clear 15%" line, and no old research-price preference. Rows are shaped as data/summary.js
 // writes them.
 const assert = require("node:assert/strict");
@@ -26,18 +26,18 @@ const context = {
 vm.runInNewContext(app, context); // boot exits early: no manifest in this test
 const run = (code, vars = {}) => { Object.assign(context, vars); return vm.runInNewContext(code, context); };
 
-// A summary row: `expected` is the probability-weighted return at the latest close, or null.
+// A summary row: `expected` is the Base return at the latest close, or null.
 const row = (ticker, n, expected, extra = {}) => ({
   ticker, name: `${ticker} Inc.`, tier: 2, group: n ? { n, name: `Group ${n}` } : null,
   close: { date: "2026-12-18", close: 100, prev: 99 }, change_1d: 0.0101,
-  expected, probability_note: null, cases: { bear: null, base: null, bull: null },
+  expected, cases: { bear: null, base: expected === null ? null : { label: "Base", today: expected }, bull: null },
   status: "hold", gate: "pass", zone: null, as_of: "2026-12-11", next_print: null,
   research_age_days: 7, ...extra,
 });
 const ROWS = [
   row("META", 1, 0.025), row("MSFT", 1, 0.103), row("AMZN", 1, 0.095),
-  row("AVGO", 6, 0.158), row("INTC", 6, null), row("TSM", 6, 0.127),
-  row("NFLX", 7, 0.178), row("CNSWF", 8, 0.158), row("NEW", null, 0.3),
+  row("AVGO", 5, 0.158), row("INTC", 5, null), row("TSM", 5, 0.127),
+  row("NFLX", 6, 0.178), row("CNSWF", 6, 0.158), row("NEW", null, 0.3),
 ];
 
 test("no company in the address is the home page; a deep link is not", () => {
@@ -45,11 +45,11 @@ test("no company in the address is the home page; a deep link is not", () => {
   for (const hash of ["#t=TSM&tab=company", "#t=BRK-B", "#tab=overview&t=MA"]) assert.equal(run(`atHome(${JSON.stringify(hash)})`), false, hash);
 });
 
-test("groups follow their number; tiles sort by weighted return, negatives before null, no group last", () => {
+test("groups follow their number; tiles sort by Base return, negatives before null, no group last", () => {
   const groups = run("homeGroups(rows).map((g) => [g.n, g.name, g.rows.map((r) => r.ticker).join(' ')])", { rows: ROWS });
   assert.deepEqual(JSON.parse(JSON.stringify(groups)), [
-    [1, "Group 1", "MSFT AMZN META"], [6, "Group 6", "AVGO TSM INTC"], [7, "Group 7", "NFLX"],
-    [8, "Group 8", "CNSWF"], [null, "Ungrouped", "NEW"], // Infinity does not survive JSON
+    [1, "Group 1", "MSFT AMZN META"], [5, "Group 5", "AVGO TSM INTC"],
+    [6, "Group 6", "NFLX CNSWF"], [null, "Ungrouped", "NEW"], // Infinity does not survive JSON
   ]);
   const mixed = [
     row("POS", 1, 0.02), row("NULLZ", 1, null), row("NEG", 1, -0.05),
@@ -69,28 +69,27 @@ test("badges only when they apply: inside the zone, research over 60 days old", 
   assert.deepEqual(badges({ research_age_days: null }), []);
 });
 
-test("the Clear 15% line ranks only numeric weighted returns; a Base case that clears does not", () => {
+test("the Clear 15% line and tile use Base even if weighted would reverse eligibility", () => {
   const banner = (rows) => run("homeBanner(rows).text", { rows });
   assert.equal(banner(ROWS), "Clear 15%:NEW 30.0%NFLX 17.8%AVGO 15.8%CNSWF 15.8%");
   assert.equal(banner([row("A", 1, 0.15)]), "Clear 15%:A 15.0%"); // at the hurdle clears
-  assert.equal(banner([row("A", 1, 0.149), row("B", 1, null), row("C", 1, -0.01)]), "None clear 15% at the latest close");
-  // Base case 20% at the latest close, but the weighted return is unavailable: not eligible.
-  const noProb = row("GOOGL", 1, null, {
-    probability_note: "No probabilities in research",
-    cases: { bear: { label: "Bear", probability: null, today: -0.03 },
-      base: { label: "Base", probability: null, today: 0.20 }, bull: null },
-  });
-  assert.equal(banner([noProb]), "None clear 15% at the latest close");
-  const tile = run("homeTile(r)", { r: noProb });
-  assert.equal(tile.className, "ctile"); // not the clear border
-  const er = tile.children.find((c) => c.className === "r3").children.find((c) => c.className.startsWith("er "));
-  assert.equal(er.className, "er muted");
-  assert.equal(er.text, "—");
-  assert.ok(!er.text.includes("Base only"));
+  assert.equal(banner([row("A", 1, 0.149), row("B", 1, null), row("C", 1, -0.01)]), "No Base case clears 15% at the latest close");
+  const high = row("A", 1, 0.2, { weighted_irr: 0.1 }), low = row("B", 1, 0.1, { weighted_irr: 0.2 });
+  assert.equal(banner([low, high]), "Clear 15%:A 20.0%");
+  for (const [r, text, color] of [[high, "20.0%", "clear"], [low, "10.0%", "below"],
+    [row("X", 1, 0), "0.0%", "below"], [row("Y", 1, null), "—", "muted"]]) {
+    const tile = run("homeTile(r)", { r });
+    assert.equal(tile.className, color === "clear" ? "ctile clear" : "ctile");
+    const er = tile.children.find((c) => c.className === "r3").children[0];
+    assert.equal(er.className, `er ${color}`);
+    assert.equal(er.text, text);
+    const bar = tile.children.find((c) => c.tag === "svg");
+    assert.equal(bar.children.some((c) => c.attrs.class === "base"), r.expected !== null);
+  }
 });
 
-test("the tooltip shows the weighted return at the latest close, or an em dash and the existing note", () => {
-  const weighted = row("NFLX", 7, 0.178, {
+test("hover shows today’s cases without probabilities and explains missing Base", () => {
+  const weighted = row("NFLX", 6, 0.20, {
     cases: {
       bear: { label: "Bear", probability: 0.25, today: 0.10 },
       base: { label: "Base", probability: 0.50, today: 0.20 },
@@ -98,12 +97,13 @@ test("the tooltip shows the weighted return at the latest close, or an em dash a
     },
   });
   const title = run("tileTitle(r)", { r: weighted }).split("\n");
-  assert.equal(title[2], "Expected return at the latest close (probability-weighted): 17.8%");
-  assert.deepEqual(title.slice(3, 6), ["Bear: 10.0% · p 25%", "Base: 20.0% · p 50%", "Bull: 25.0% · p 25%"]);
+  assert.equal(title[2], "Annual returns at the latest close:");
+  assert.deepEqual(title.slice(3, 6), ["Bear: 10.0%", "Base: 20.0%", "Bull: 25.0%"]);
   assert.ok(title.includes("Status at today's close: hold"), title);
   assert.ok(title.includes("Research: 2026-12-11 (7 days before the latest close)"), title);
+  assert.match(run("tileTitle(r)", { r: row("META", 1, 0, { research_age_days: -3 }) }), /3 days after the latest close/);
 
-  const noProb = row("GOOGL", 1, null, {
+  const noProb = row("GOOGL", 1, 0.096, {
     probability_note: "No probabilities in research", status: "sell most",
     cases: { bear: { label: "Bear", probability: null, today: -0.034 },
       base: { label: "Base", probability: null, today: 0.096 }, bull: null },
@@ -111,20 +111,22 @@ test("the tooltip shows the weighted return at the latest close, or an em dash a
     next_print: { date: "2027-02-03", status: "est" },
   });
   const googl = run("tileTitle(r)", { r: noProb }).split("\n");
-  assert.equal(googl[2], "Expected return at the latest close (probability-weighted): — · No probabilities in research");
+  assert.doesNotMatch(googl.join(" "), /probab|weighted|base only/i);
   assert.deepEqual(googl.slice(3, 6), ["Bear: -3.4%", "Base: 9.6%", "Bull: — (not in research)"]);
   assert.ok(googl.includes("Status at today's close: sell most"), googl);
   assert.ok(googl.includes("Buy zone: -17.6% away (top $232.83)"), googl);
   assert.ok(googl.includes("Next earnings: 2027-02-03 (est)"), googl);
-  // No existing note: no reason invented.
-  const noNote = run("tileTitle(r)", { r: row("X", 1, null) }).split("\n");
-  assert.equal(noNote[2], "Expected return at the latest close (probability-weighted): —");
+  const missing = row("X", 1, null);
+  assert.match(run("tileTitle(r)", { r: missing }), /Base: — \(not in research\)/);
+  missing.cases.base = { label: "Base", today: null };
+  assert.match(run("tileTitle(r)", { r: missing }), /Base: — \(no return at the latest close\)/);
+  missing.cases.base.no_exit = true;
+  assert.match(run("tileTitle(r)", { r: missing }), /Base: — \(no exit multiple\)/);
   assert.equal(run("erClass(0.15) + ' ' + erClass(0.149) + ' ' + erClass(-0.001) + ' ' + erClass(null)"), "clear below neg muted");
 });
 
 test("a stale terminal.homeBasis preference cannot bring back research-date returns", () => {
-  // Fresh page: old storage key says the research-date price; summary rows carry weighted
-  // latest-close returns only (and one GOOGL-like null with a Base case above 15%).
+  // Fresh page: old storage key says the research-date price.
   const storage = { "terminal.homeBasis": "research" };
   const gets = [];
   const localStorage = {
@@ -143,8 +145,8 @@ test("a stale terminal.homeBasis preference cannot bring back research-date retu
     addEventListener() {},
     TERMINAL_MANIFEST: { tickers: ["NFLX", "GOOGL"] },
     TERMINAL_SUMMARY: { latest_close: "2026-12-18", companies: [
-      row("NFLX", 7, 0.178, { status: "hold", research_age_days: 7 }),
-      row("GOOGL", 1, null, {
+      row("NFLX", 6, 0.178, { status: "hold", research_age_days: 7 }),
+      row("GOOGL", 1, 0.20, {
         probability_note: "No probabilities in research", status: "sell most",
         research_age_days: 7,
         cases: { bear: { label: "Bear", probability: null, today: -0.034 },
@@ -162,8 +164,10 @@ test("a stale terminal.homeBasis preference cannot bring back research-date retu
   assert.equal(storage["terminal.homeBasis"], "research", "left in place, not migrated");
   const view = query("#home-view");
   const text = view.text;
-  assert.ok(text.includes("Expected return at the latest close (probability-weighted) · hurdle 15%"), text);
-  assert.ok(text.includes("Clear 15%:NFLX 17.8%"), text); // GOOGL null not in the clear line
+  assert.equal(text.split("Base-case annual return at the latest close · hurdle 15%").length, 2);
+  assert.ok(text.startsWith("Companies"), text);
+  assert.doesNotMatch(text, /probab|weighted/i);
+  assert.ok(text.includes("Clear 15%:GOOGL 20.0%NFLX 17.8%"), text);
   assert.ok(!text.includes("research-date"), text);
   assert.ok(!text.includes("Show at"), text);
   assert.ok(!text.includes("Base only"), text);
@@ -177,8 +181,8 @@ test("a stale terminal.homeBasis preference cannot bring back research-date retu
   assert.equal(tiles.length, 2);
   const googl = tiles.find((t) => t.attrs.title.startsWith("GOOGL"));
   assert.ok(googl, "GOOGL tile stays present");
-  assert.ok(googl.attrs.title.includes("Expected return at the latest close (probability-weighted): — · No probabilities in research"), googl.attrs.title);
-  assert.ok(googl.attrs.title.includes("Base: 20.0%"), googl.attrs.title); // context only
+  assert.doesNotMatch(googl.attrs.title, /probab|weighted|base only/i);
+  assert.ok(googl.attrs.title.includes("Base: 20.0%"), googl.attrs.title);
   const nflx = tiles.find((t) => t.attrs.title.startsWith("NFLX"));
-  assert.ok(nflx.attrs.title.includes("Expected return at the latest close (probability-weighted): 17.8%"), nflx.attrs.title);
+  assert.ok(nflx.attrs.title.includes("Base: 17.8%"), nflx.attrs.title);
 });

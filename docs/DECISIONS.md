@@ -2546,3 +2546,21 @@ Each entry: the decision, why, and what would change it.
     the existing data note when available. Missing values sort after numeric returns
     within each group and do not count toward the 15% hurdle. The research date and
     scenario cases remain available for context; Company Scenarios is unchanged.
+
+277. **Home compares Base with Base in six groups** (Lue, 2026-12-22; supersedes
+    276 and the Home grouping in 275). Use the Base case's annual return at the
+    latest close for every headline, sort and 15% comparison. Label the measure
+    once, not with individual "Base only" badges. No Base return means a dash,
+    sorted last, never a substitute from another case or a weighted return.
+    Research probabilities remain available on Scenarios where documented; they
+    are not required. Home groups are for navigation, independent of the eight
+    research folders and the correlation groups.
+
+278. **META adopts the Dec 22 r2 installed-mix cases without weights** (Lue,
+    2026-12-22). Use the revision's Bear, Base and Bull FY2031 owner EPS from
+    the installed server/building mix illustration, not a claim about future
+    purchases. The old Plateau case and probabilities do not transfer. Keep the
+    common 22× exit, $2.10 annual cash dividend and no separate stakes, with
+    Dec 21 as the price of record. The terminal uses the FY26E–31 endpoints;
+    the research's annual investment and replacement schedules, FY27-based gate
+    and separate capped valuation remain in the report.

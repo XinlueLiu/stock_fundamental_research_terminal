@@ -148,13 +148,15 @@ Key columns:
 
 ## The site (`terminal site` → `data/site/`)
 
-No company in the address (bare URL or `#home`): the Home page (decisions 275–276). Research groups
-as sections in group order; tiles sorted by the probability-weighted expected return at the
-latest close (numeric first, negative returns before a null), a Clear 15% line over numeric
-weighted returns only; a null weighted return shows an em dash with the research's
-`probability_note` in the tile tooltip, never a case fallback or a saved research-date
-price. Bear/base/bull latest-close returns stay as tooltip scenario context; status is
-always today's. Reads only `data/summary.js`.
+No company in the address (bare URL or `#home`): Home reads only `data/summary.js`
+(decision 277, superseding 275–276 for grouping and returns). `site/export.py` assigns
+six display groups in `HOME_GROUPS` order, independent of the eight `research_group`
+folders. New tickers appear under Ungrouped until assigned; tests check exact coverage.
+`expected` is the annual return from `scenarios.today.scenarios` for `id: base`, field
+`total`, the same as the Base breakdown. It drives tile order, colour and Clear 15%
+(inclusive). Zero counts; missing returns sort after negatives and show — with a reason
+on hover. No research-date or weighted fallback. The bar and hover use latest-close
+Bear/Base/Bull; extra cases, probabilities and weighted returns stay on Scenarios.
 
 **Layout for v0.7 (decision 238).** Keep horizontal navigation and all charts. Remember
 the density locally (`terminal.density`): Compact (default, up to three columns) or

@@ -466,21 +466,41 @@ def _phase6(ctx: pipeline.Context, series: dict) -> dict:
     }
 
 
+# Display order only: research_group still identifies the original report folder.
+HOME_GROUPS = (
+    ("Hyperscalers & Ads", ("AMZN", "GOOGL", "META", "MSFT", "TCEHY")),
+    ("Payments & Benchmarks", ("MA", "SPGI", "V")),
+    (
+        "Infrastructure & Capital Allocators",
+        ("GFL", "MLM", "ROAD", "WM", "BN", "BAM", "CEG", "BRK-B"),
+    ),
+    ("Aerospace & Aftermarket", ("SAFRY",)),
+    ("Semiconductors & EDA", ("ASML", "AVGO", "CDNS", "INTC", "QCOM", "SNPS", "TSM")),
+    ("Software, Subscriptions & Devices", ("CNSWF", "NFLX", "AAPL", "ISRG", "AXON")),
+)
 SUMMARY_CASES = ("bear", "base", "bull")  # the Scenarios tab's top tiles; other cases left out
 
 
+def _home_group(ticker: str) -> dict | None:
+    for n, (name, tickers) in enumerate(HOME_GROUPS, 1):
+        if ticker in tickers:
+            return {"n": n, "name": name}
+    return None  # keep new companies visible under Ungrouped until assigned
+
+
 def _summary_cases(s: dict) -> dict:
-    """Bear / base / bull by id: label, probability, and the return at the latest close
-    (`today.scenarios[].total`). A missing case is None. Scenario context only; the home
-    page ranks on the probability-weighted return, never a case fallback."""
+    """Only the latest-close breakdown supplies returns; research can still name a
+    case when that breakdown is missing."""
     today = {c["id"]: c for c in (s.get("today") or {}).get("scenarios") or []}
+    research = {c["id"]: c for c in s.get("scenarios") or []}
     out = {}
     for cid in SUMMARY_CASES:
-        c = next((c for c in s.get("scenarios") or [] if c["id"] == cid), None)
+        row = today.get(cid, {})
+        c = research.get(cid) or row or None
         out[cid] = c and {
-            "label": c["label"],
-            "probability": c.get("probability"),
-            "today": (today.get(cid) or {}).get("total"),
+            "label": c.get("label", cid.title()),
+            "today": row.get("total"),
+            **({"no_exit": True} if row.get("no_exit") else {}),
         }
     return out
 
@@ -502,25 +522,22 @@ def _summary_zone(tech: dict | None) -> dict | None:
 def summary_row(payload: dict, next_print: dict | None) -> dict:
     """One company's line for the home page, read from its exported payload (after any
     --no-prices / --no-private drops) so the two files can never disagree. `expected` is the
-    probability-weighted return at the latest close, or None (never a case fallback) with
-    the research's own note when it gives one. `as_of` and `research_age_days` keep the
+    Base annual return at the latest close, or None. `as_of` and `research_age_days` keep the
     research date in view. `next_print` is passed apart: it sits in the private position
     block but is public (a filing date)."""
     s = payload["scenarios"] or {}
     today = s.get("today") or {}
-    cases = _summary_cases(s) if s else dict.fromkeys(SUMMARY_CASES)
+    cases = _summary_cases(s)
     px = payload["prices"]
     close, prev = (px[-1] if px else None), (px[-2] if len(px) > 1 else None)
-    expected = today.get("weighted_irr")
     return {
         "ticker": payload["ticker"],
         "name": payload["name"],
         "tier": payload["tier"],
-        "group": payload["research_group"],
+        "group": _home_group(payload["ticker"]),
         "close": close and {"date": close[0], "close": close[1], "prev": prev and prev[1]},
         "change_1d": _r(close[1] / prev[1] - 1) if close and prev and prev[1] else None,
-        "expected": expected,
-        "probability_note": s.get("probability_note") if expected is None else None,
+        "expected": cases["base"] and cases["base"]["today"],
         "cases": cases,
         "status": today.get("status"),
         "gate": (today.get("gate") or {}).get("status"),

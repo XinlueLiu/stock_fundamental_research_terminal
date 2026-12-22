@@ -1137,11 +1137,10 @@ Left open:
 - **CEG archived 10-Q**: companyfacts lacks Q3 2026 figures though the XBRL is archived;
   reading core metrics from the archived instance when companyfacts lags is a code change
   (question 19).
-- **Home page follow-ups** (decision 275): the hurdle is one 15% constant, while each
+- **Home page follow-ups** (decision 277): the hurdle is one 15% constant, while each
   scenarios.yaml has its own `target_return` (all 0.15 today); read it per company if one
-  changes. GOOGL, ISRG, MSFT and WM have no probabilities in their research, so their Home
-  tiles show — (the tooltip carries "No probabilities in research") until probabilities
-  exist; the Company Scenarios tab keeps the case returns. A GOOGL Form 4 line is dated
+  changes. New companies need a display group in `site/export.py` (`HOME_GROUPS`),
+  separate from the research folder. A GOOGL Form 4 line is dated
   2027-01-25, after today (not yet looked into). AMZN
   has no tier and an EDGAR-capitals name; CNSWF, SAFRY and TCEHY have no next print. A
   search box (type a ticker or name) was discussed, not built. Not tried on a real phone.

@@ -3,6 +3,26 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-22: META adopts the r2 Stock cases (`v0.10`, decision 278)
+
+- Replaced the old scenarios with unweighted Bear/Base/Bull at 22×, $2.10 annual
+  dividends and no separate stakes. Dec 21 is the price-of-record date; the local
+  build has closes only through Dec 18 ($712.46), not the $722.49 comparison.
+  Only FY26E–31 owner EPS endpoints carry over. The terminal gate uses FY26E and
+  Base growth, not the report’s case-specific FY27 EPS and FY27–31 growth.
+  Updated Operations explanations and scenario tests. At $722.49 the three annual
+  returns are −13.76%, −0.20% and +8.43%; Base at the local $712.46 is +0.08%.
+
+## 2026-12-22: Home compares Base returns (`v0.10`, decision 277)
+
+- Switched Home tiles, sorting and Clear 15% to the latest-close Base breakdown.
+  Missing Base stays blank with a hover reason. Kept weights and extra cases on
+  Scenarios, not in the Home summary. Added six display groups for 29 companies
+  without changing the eight research folders. Added coverage and return tests.
+  Verified all 29 tiles against their company exports. 1,041 Python and 117 Node
+  tests passed; Ruff clean. Home checked in both themes at 500 and 1400px; console
+  clean across all NFLX and META tabs. Remaining Home follow-ups are in 05.
+
 ## 2026-12-22: META investment-response scenarios (`v0.10`)
 
 - Added the [r2 research note](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026-r2.md),

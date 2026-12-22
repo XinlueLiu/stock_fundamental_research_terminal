@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from terminal.company import CompanyConfig, load_company
-from terminal.site.export import export_site, summary, summary_row
+from terminal.site.export import HOME_GROUPS, export_site, summary, summary_row
 from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 from tests.test_site import _load
 
@@ -80,19 +80,37 @@ def _payload(**kw):
     } | kw
 
 
+def test_home_groups_cover_every_current_company_once_without_stale_tickers():
+    expected = {
+        "Hyperscalers & Ads": "AMZN GOOGL META MSFT TCEHY",
+        "Payments & Benchmarks": "MA SPGI V",
+        "Infrastructure & Capital Allocators": "GFL MLM ROAD WM BN BAM CEG BRK-B",
+        "Aerospace & Aftermarket": "SAFRY",
+        "Semiconductors & EDA": "ASML AVGO CDNS INTC QCOM SNPS TSM",
+        "Software, Subscriptions & Devices": "CNSWF NFLX AAPL ISRG AXON",
+    }
+    assigned = [t for _, tickers in HOME_GROUPS for t in tickers]
+    assert len(assigned) == len(set(assigned)) == 29
+    assert sorted(assigned) == sorted(load_company(p).config.ticker for p in _companies())
+    for n, (name, tickers) in enumerate(expected.items(), 1):
+        for ticker in tickers.split():
+            r = summary_row(_payload(ticker=ticker), None)
+            assert r["group"] == {"n": n, "name": name}
+    assert summary_row(_payload(ticker="NEW"), None)["group"] is None
+
+
 def test_summary_row_keeps_bear_base_bull_and_a_missing_case_is_null():
     r = summary_row(_payload(), {"date": "2027-02-23", "status": "est", "basis": "52 weeks"})
-    assert r["expected"] == 0.06  # today's probability-weighted return, never a case fallback
+    assert r["expected"] == 0.09  # neither weighted (0.06) nor research-date Base (0.13)
     assert set(r["cases"]) == {"bear", "base", "bull"}  # haircut is left out
     assert r["cases"]["bull"] is None
     assert r["cases"]["bear"] == {
         "label": "Political bear",
-        "probability": 0.3,
         "today": 0.04,
     }
     assert r["close"] == {"date": "2026-12-18", "close": 273.0, "prev": 268.0}
     assert r["change_1d"] == pytest.approx(273 / 268 - 1, abs=1e-6)  # rounded like the export
-    assert (r["status"], r["gate"], r["probability_note"]) == ("hold", "pass", None)
+    assert (r["status"], r["gate"]) == ("hold", "pass")
     assert r["zone"] == {
         "top": 240.0,
         "expired": None,
@@ -102,33 +120,33 @@ def test_summary_row_keeps_bear_base_bull_and_a_missing_case_is_null():
     assert r["next_print"] == {"date": "2027-02-23", "status": "est"}
 
 
-def test_no_weighted_return_is_null_with_the_research_note_never_the_base_case():
-    """Probabilities absent: the weighted return is null (not the base case), the note says
-    why, and a base case that clears the hurdle stays scenario context only."""
+@pytest.mark.parametrize("base,weighted", [(0.2, 0.1), (0.1, 0.2), (0.15, None), (0, None)])
+def test_only_today_base_matters_even_without_probabilities(base, weighted):
     p = _payload()
-    p["scenarios"]["weighted_irr"] = p["scenarios"]["today"]["weighted_irr"] = None
-    p["scenarios"]["probability_note"] = "No probabilities in research"
-    p["scenarios"]["today"]["scenarios"][1]["total"] = 0.20  # base clears 15% on its own
+    s = p["scenarios"]
+    s["today"]["weighted_irr"] = weighted
+    s["today"]["scenarios"][1]["total"] = base
+    if weighted is None:
+        s["probability_note"] = "No probabilities in research"
+        s["scenarios"] = [{"id": "base", "label": "Base"}]
+        s["today"]["scenarios"] = [s["today"]["scenarios"][1]]
     r = summary_row(p, None)
-    assert r["expected"] is None
-    assert r["probability_note"] == "No probabilities in research"
-    assert r["cases"]["base"]["today"] == 0.20
-    # Missing probabilities keep the reason when the engine says something else.
-    p["scenarios"]["probability_note"] = "scenario probabilities sum to 0.800, not 1"
-    assert summary_row(p, None)["probability_note"] == "scenario probabilities sum to 0.800, not 1"
-    # A weighted case with no return has no probability note; no reason is invented.
-    p["scenarios"]["probability_note"] = None
-    r = summary_row(p, None)
-    assert r["expected"] is None and r["probability_note"] is None
-    # Weighted present keeps the weighted return even when a case is missing.
+    assert r["expected"] == r["cases"]["base"]["today"] == base
+    assert "probability_note" not in r
+
+
+def test_missing_base_never_falls_back():
     p = _payload()
-    p["scenarios"]["today"]["scenarios"] = [
-        c for c in p["scenarios"]["today"]["scenarios"] if c["id"] != "base"
-    ]
-    assert summary_row(p, None)["expected"] == 0.06
-    # Without scenarios at all there is no expected return and no cases.
+    today = p["scenarios"]["today"]
+    today["scenarios"][1].update(total=None, no_exit=True)
+    r = summary_row(p, None)
+    assert r["expected"] is None and r["cases"]["base"]["no_exit"]
+    today["scenarios"].pop(1)
+    assert summary_row(p, None)["expected"] is None
+    p["scenarios"]["today"] = None
+    assert summary_row(p, None)["expected"] is None
     r = summary_row(_payload(scenarios=None), None)
-    assert r["expected"] is None and r["probability_note"] is None
+    assert r["expected"] is None
     assert r["cases"] == {"bear": None, "base": None, "bull": None}
 
 
@@ -148,7 +166,7 @@ def test_no_prices_and_no_scenarios():
     r = summary_row(_payload(prices=[], scenarios=None, technicals=None), None)
     assert r["close"] is None and r["change_1d"] is None
     assert r["cases"] == {"bear": None, "base": None, "bull": None}
-    assert r["expected"] is None and r["probability_note"] is None
+    assert r["expected"] is None
     assert r["status"] is None and r["as_of"] is None
 
 
@@ -169,20 +187,19 @@ def test_summary_file_matches_the_company_file(market_home, tmp_path):
     (r,) = s["companies"]
     S, today = d["scenarios"], d["scenarios"]["today"]
     assert (r["ticker"], r["name"], r["tier"]) == ("NFLX", d["name"], d["tier"])
-    assert r["group"] == d["research_group"] == {"n": 7, "name": "China and Attention"}
+    assert d["research_group"] == {"n": 7, "name": "China and Attention"}
+    assert r["group"] == {"n": 6, "name": "Software, Subscriptions & Devices"}
     assert r["close"] == {
         "date": d["prices"][-1][0],
         "close": d["prices"][-1][1],
         "prev": d["prices"][-2][1],
     }
     assert s["latest_close"] == d["prices"][-1][0]
-    assert r["expected"] == today["weighted_irr"]
-    assert r["probability_note"] is None
+    assert r["expected"] == r["cases"]["base"]["today"]
     for cid in ("bear", "base", "bull"):
         case = next(c for c in S["scenarios"] if c["id"] == cid)
-        assert set(r["cases"][cid]) == {"label", "probability", "today"}  # no research-date price
+        assert set(r["cases"][cid]) == {"label", "today"}
         assert r["cases"][cid]["label"] == case["label"]
-        assert r["cases"][cid]["probability"] == case.get("probability")
         assert r["cases"][cid]["today"] == next(
             c["total"] for c in today["scenarios"] if c["id"] == cid
         )
@@ -233,7 +250,6 @@ SUMMARY_KEYS = {
     "close",
     "change_1d",
     "expected",
-    "probability_note",
     "cases",
     "status",
     "gate",

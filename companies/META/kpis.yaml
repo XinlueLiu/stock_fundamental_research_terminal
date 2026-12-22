@@ -209,17 +209,17 @@ charts:
       - {series: kpi:depreciation_amortization, name: Depreciation and amortization, kind: line, color: grey}
       - {ratio: [core:capex, core:revenue], scale: 100, name: Cash capex / revenue, kind: line, color: red, axis: y2}
     explain:
-      text: "The A/B switch in Lue's report: capex plateauing near $185-200B (A) or compounding to $240B (B). Depreciation follows capex with a lag, so today's build-out is next years' cost (D&A +44% in Q3 2026)."
+      text: "Depreciation follows spending with a lag. In the Dec 22 r2 illustration, weak ads lead to sharper cuts after FY28, but server replacements push spending back up in FY31. Strong ads support expansion. Servers and network equipment account for 66.2% of the combined gross value of that equipment and buildings at September 2026. This is a proxy, not a verified mix of future orders."
       how: ["Capex as Meta defines it: purchases of property and equipment plus principal payments on finance leases (cash flow statement, XBRL).", "Depreciation and amortization from the cash flow statement.", "Capex / revenue uses purchases of property and equipment only."]
   - id: cash_costs
     title: Cash costs as a share of revenue
-    sub: "Total costs and expenses less depreciation and amortization, ÷ revenue; red: the 50% line between the report's two scenarios."
+    sub: "Total costs and expenses less depreciation and amortization, ÷ revenue; red: the Nov 2 research's 50% reference, not a boundary between the Dec 22 cases."
     y: {suffix: "%", decimals: 0}
     refs: [{y: 50, color: red}]
     traces:
       - {ratio: [kpi:cash_costs, core:revenue], scale: 100, name: Cash costs / revenue, kind: line, color: accent}
     explain:
-      text: "Scenario A needs cash costs to fall from 52.5% toward 48.5% of revenue as new revenue lines arrive; B has them stuck near 54%. One-off charges are in (the Q3 2026 attorneys general charge adds about 15 points to that quarter)."
+      text: "This ratio includes stock pay and one-off charges. The Q3 2026 attorneys general charge adds about 15 points to that quarter. The Dec 22 r2 model treats Reality Labs losses separately, so its cost assumptions are not directly comparable."
       how: "(Revenue − operating income − depreciation and amortization) ÷ revenue, all as filed (XBRL)."
   - id: fcf
     title: Free cash flow, SBC and dividends
@@ -232,7 +232,7 @@ charts:
       - {series: core:sbc, name: Stock-based compensation, kind: line, color: red}
       - {series: core:dividends, name: Dividends paid, kind: line, color: grey}
     explain:
-      text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) while SBC rose 45%. The report's spread rule waits for real free cash flow (after SBC) to turn positive: 2030 in Scenario A, never in B."
+      text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) while SBC rose 45%. In the Dec 22 r2 installed-mix illustration for FY27–31, FCF less SBC first turns positive in FY30 for Base (+$2.15B) and FY31 for Bull (+$38.21B). Bear stays negative throughout, ending at −$25.22B."
       how: ["Free cash flow = operating cash flow − purchases of property and equipment − principal payments on finance leases (Meta's definition; Qualtrim leaves the lease payments in).", "SBC and dividends paid from the cash flow statement (XBRL)."]
   - id: capital_return
     title: Diluted shares and buybacks
@@ -243,7 +243,7 @@ charts:
       - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
       - {series: core:diluted_shares, name: Diluted shares, kind: line, color: orange, axis: y2}
     explain:
-      text: "Buybacks stopped after Q3 2025 ($0 in 2026). The $25B forward sale (settling by Nov 2027) and the mandatory convertible preferred (converting about Aug 2029) add shares: the report has 2.573B rising to about 2.67B in 2027."
+      text: "Buybacks stopped after Q3 2025. Meta received no upfront cash from the forward. The Dec 22 r2 model assumes Meta issues 46M shares (including the exercised option) if the forward settles physically in FY27, followed by preferred conversion in FY29. With no repurchases, it projects 2.61B diluted shares in FY27 and 2.81B in FY31."
       how: "Repurchases of common stock and diluted weighted-average shares as filed (XBRL)."
   - id: sbc_headcount
     title: Stock-based compensation vs headcount

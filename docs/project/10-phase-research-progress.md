@@ -20,7 +20,7 @@ complete. A dash means pending; N/A means no terminal company.
 | [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | [FY27 Q1, TTM bridge and cloud comparison](research-audit/MSFT.md) | Six tabs; business review on Company and Framework | Pilot approved for further development |
 | [1 · Hyperscalers](research-audit/01-03.md) | GOOGL | Read | [Business audit](research-audit/GOOGL.md); [Q3 2026 and TTM earnings](research-audit/GOOGL-earnings.md) | Six tabs; Search, cloud peers, cash and EPS bridges, scenario basis | Nine tabs in both themes, screenshots, console and privacy checked; 703 tests passed, Ruff clean |
 | [1 · Hyperscalers](research-audit/01-03.md) | AMZN | Read | — | — | — |
-| [1 · Hyperscalers](research-audit/01-03.md) | META | Read | [Dec 22 FY26E–31 rebuild, Phases 1–3](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026.md): FY25 K, through Q3 2026 plus October–December funding and releases | Research only; terminal unchanged | Offline model and report tie-outs, see 04 |
+| [1 · Hyperscalers](research-audit/01-03.md) | META | Read | [Dec 22 FY26E–31 rebuild, Phases 1–3](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026.md): FY25 K, through Q3 2026 plus October–December funding and releases | Terminal adopts r2 Stock endpoints (decision 278) | Offline model and report tie-outs, see 04 |
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, MLM, ROAD, WM | Read | — | — | — |
@@ -38,7 +38,9 @@ and SNPS's excluded guide-miss case). Recheck suspected duplicate stock-pay dedu
 both reports and model inputs before changing either.
 
 META [Dec 22 r2](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026-r2.md)
-refines Phases 1–3 scenarios only. All three Base mixes miss 15% and fail the
+refines Phases 1–3 scenarios only. The terminal takes the unweighted Stock FY26E–31
+endpoints, 22× and $2.10 annual cash dividend, not the full spending path or the
+FY27-based research gate. All three Base mixes miss 15% and fail the
 growth gate. Check whether useful work per dollar, idle capacity and actual asset
 retirements support the modeled refresh budgets; company-wide returns do not
 identify AI returns. Verify FY27 guidance and consensus after Q4, commissioning and
