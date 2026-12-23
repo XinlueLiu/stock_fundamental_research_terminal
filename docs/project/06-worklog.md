@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: SPGI exits at 25× (`v0.10`, decision 281)
+
+- SPGI's three cases moved from 22× to 25×; EPS and probabilities unchanged. At the Dec 11
+  close they match the report's own 25× column (7.4%, 11.2%, 15.0%).
+- 1,065 Python and 117 Node tests passed; Ruff clean. Home and eight SPGI tabs checked in
+  the browser (tabs in both themes), console clean.
+- Withdrew the proposed 10% growth test for 25×. MSFT, GOOGL and META exits are in 05.
+
 ## 2026-12-23: GOOGL adopts the Dec 22 cases; exit-multiple rule reviewed (`v0.10`, decision 280)
 
 - Replaced the Nov 22 GOOGL scenarios with the Dec 22 Bear/Base/Bull at 22×, flat $0.88

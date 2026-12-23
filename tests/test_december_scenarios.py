@@ -26,8 +26,8 @@ CASES = {
         date(2026, 12, 11),
         459.89,
         17.37,
-        {"bear": 0.047, "base": 0.085, "bull": 0.122},
-        0.084,
+        {"bear": 0.074, "base": 0.112, "bull": 0.150},  # the report's 25x column (decision 281)
+        0.112,  # those three at 25/50/25; the report weights only 20x and 22x
     ),
     "MSFT": (
         date(2026, 12, 21),
@@ -69,7 +69,9 @@ def test_returns_at_the_close_on_as_of(tmp_path, ticker):
     assert list(cases) == ["bear", "base", "bull"]
     for k, case in cases.items():
         assert _present_value(case, case["irr"]) == pytest.approx(close), k
-        assert case["irr"] == pytest.approx(research[k], abs=0.0006), k
+        # Rounding (0.0005) plus the payout convention: SPGI's report starts Bear's dividend
+        # at $4.15, the engine at its payout on Bear's own EPS ($4.00), 0.0003 a year.
+        assert case["irr"] == pytest.approx(research[k], abs=0.0007), k
     if research_weighted is None:
         assert v["weighted_irr"] is None and v["probability_note"] == "No probabilities in research"
     else:

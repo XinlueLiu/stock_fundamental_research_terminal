@@ -2581,3 +2581,10 @@ Each entry: the decision, why, and what would change it.
     operating margin near 32% while spending rose; the new one lets depreciation follow
     spending. The Nov 22 consensus-path and video-risk cases do not transfer, because they
     were solved on the old spending; they remain in that report.
+
+281. **SPGI exits at 25×** (Lue, 2026-12-23). A higher
+    exit for a lasting moat is not double counting, because the five-year EPS path ends in
+    2031 and the moat does not. 25× stays the ceiling for every company, and a historical
+    median or today's multiple can only lower it. SPGI's 22× was the short-history default,
+    not a view on its moat, and MA and V already use 25×. EPS, dividends and probabilities
+    are unchanged. The 20× cap still applies if the trend tripwire is met.

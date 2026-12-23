@@ -14,6 +14,10 @@
 # deceleration. The 20x cap fires at the Feb 9, 2027 print if Q4 organic is below 7.1%
 # (two in a row); then base 6.5%, entry $315 (§3.3). Here the cap applies only while the
 # terminal's trend tripwire is met (not met on Dec 21); recheck at the print.
+#
+# Exit 25x (Lue, Dec 23, decision 281): strong moat, so the 25x ceiling as for MA and V. The
+# report's 22x was the short-history default, not a view on the moat. Today's multiple on
+# as_of is 26.5x, so 25x assumes no expansion.
 as_of: 2026-12-11
 entry_price: null             # Tiingo Dec 11 close $459.89 (decision 259); matches the report
 treasury_10y: null            # FRED DGS10 on as_of (4.88%, as the report)
@@ -29,32 +33,32 @@ rules:
   exit_multiples: [20, 22, 25]  # §3.2 short/distorted-history grid
   own_history_cap: null       # §3.2: history distorted (IHS 2022, Mobility 2026); not used
   dead_anchor_cap: 20         # §3.2: fires on Q4 organic < 7.1% (above)
-  re_rating_test: 20          # §3.5: 22x -> 20x
+  re_rating_test: 22          # one step below the 25x exit (framework 7.4)
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 22]
+  line_multiples: [22, 25]
 scenarios:
   - id: bear
     label: Bear
     probability: 0.25
-    exit_multiple: 22
+    exit_multiple: 25          # decision 281; the report used 22x
     fy_end_owner_eps: 25.14
     source: "[L, est] Dec 13 SPGI rerun §§2.3, 3.3: Bear (5% organic, flat margin, 92% conversion); 25/50/25 read in Bear/Base/Bull order (decision 259)."
   - id: base
     label: Base
     probability: 0.50
-    exit_multiple: 22
+    exit_multiple: 25          # decision 281; the report used 22x
     fy_end_owner_eps: 29.98
     source: "[L, est] Dec 13 SPGI rerun §§2.3, 3.3: Base (7% organic, +50bp a year, 95% conversion); 25/50/25 read in Bear/Base/Bull order (decision 259)."
   - id: bull
     label: Bull
     probability: 0.25
-    exit_multiple: 22
+    exit_multiple: 25          # decision 281; the report used 22x
     fy_end_owner_eps: 35.52
     source: "[L, est] Dec 13 SPGI rerun §§2.3, 3.3: Bull (9% organic, +100bp a year, 98% conversion); 25/50/25 read in Bear/Base/Bull order (decision 259)."
 # Terminal sensitivities on the FY26E base; distinct from the research's §3.5 stresses.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [20, 22]
+stress_multiples: [22, 25]

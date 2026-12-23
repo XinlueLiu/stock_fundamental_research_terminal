@@ -205,13 +205,15 @@ Lue reopens them:
   management scores and the historical report's unresolved $17.06 bridge.
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
   everywhere, so be cautious once and equally). To decide:
-  (1) Exit multiples: Lue (Dec 23) rejected 22× for everyone and keeps 25× as the ceiling
-  for strong moats or fast growth; no multiple expansion. Proposed, not approved: 25×
-  only when the moat should outlast 2031 and Base owner EPS grows 10% a year or more;
-  otherwise 22×, or 20× if slowing; always capped by today's multiple, and by the
-  company's own median where the history is usable. That would move AAPL (−0.3% to −2.7%)
-  and WM (8.9% to 6.5%) to 22×, and SPGI (8.3% to about 11%) to 25× (Dec 18 closes).
-  Open with it: ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
+  (1) Exit multiples: Lue (Dec 23) keeps 25× as the ceiling for strong moats, with no
+  multiple expansion. SPGI moved to 25× (decision 281); AAPL and WM stay there. The
+  proposed 10% growth test is withdrawn: it was arbitrary. Lue also sees MSFT, GOOGL and
+  META at 25×. To decide: MSFT at 24.8× (its Dec 21 multiple) takes Base from 7.1% to
+  9.7%. GOOGL and META at 25× take Base from 2.6% to 5.2% and from −0.2% to 2.4%, but
+  their 2031 Base free cash flow after stock pay is only 35% and 18% of owner earnings
+  (MSFT 79%), with EPS growth of 1.7% and 0.1% that year.
+  Also open: apply the 20× slowing cap only when growth falls below the Base rate? ISRG's
+  report applies 20× for slowing procedures but the terminal uses 25×.
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
   the META, MSFT and GOOGL Bases hold spending roughly flat after 2027. Check TSM and ASML too.
   (3) Stakes: credit them at book for every company or none.
