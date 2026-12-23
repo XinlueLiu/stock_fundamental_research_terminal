@@ -80,7 +80,7 @@ test("the Clear 15% line and tile use Base even if weighted would reverse eligib
     [row("X", 1, 0), "0.0%", "below"], [row("Y", 1, null), "—", "muted"]]) {
     const tile = run("homeTile(r)", { r });
     assert.equal(tile.className, color === "clear" ? "ctile clear" : "ctile");
-    const er = tile.children.find((c) => c.className === "r3").children[0];
+    const er = tile.children.find((c) => c.className === "r3").children[0].children[0];
     assert.equal(er.className, `er ${color}`);
     assert.equal(er.text, text);
     const bar = tile.children.find((c) => c.className === "cbar");
@@ -88,21 +88,20 @@ test("the Clear 15% line and tile use Base even if weighted would reverse eligib
   }
 });
 
-test("the case bar changes colour at 0% and 15%, and prints Bear and Bull", () => {
+test("the case bar runs from Bear to Bull on one scale, coloured at 0% and 15%", () => {
   const bar = (bear, base, bull) => {
     const c = (today) => (today === null ? null : { label: "", today });
-    const el = run("caseBar(r)", { r: { cases: { bear: c(bear), base: c(base), bull: c(bull) } } });
-    const marks = el.children[0].children.filter((n) => !n.className.startsWith("zone"));
-    return [marks.map((n) => `${n.className} ${n.attrs.style}`), el.children[1].children.map((n) => n.text)];
+    const [scale, ends] = run("caseBar(r)", { r: { cases: { bear: c(bear), base: c(base), bull: c(bull) } } }).children;
+    assert.equal(scale.attrs.style, "--zero:50%;--hurdle:75%");
+    const style = (name) => scale.children.find((n) => n.className === name)?.attrs.style ?? null;
+    return [style("range"), style("base"), ...ends.children.map((n) => n.text)];
   };
   const same = (got, want) => assert.deepEqual(JSON.parse(JSON.stringify(got)), want);
-  same(bar(-0.03, 0.12, 0.24), [["range loss left:45.00%;width:5.00%", "range mid left:50.00%;width:25.00%",
-    "range clear left:75.00%;width:15.00%", "base left:70.00%"], ["Bear -3.0%", "Bull 24.0%"]]);
-  // Off the scale: drawn to the edge, printed in full.
-  same(bar(-0.45, -0.4, -0.1), [["range loss left:0.00%;width:33.33%", "base left:0.00%"], ["Bear -45.0%", "Bull -10.0%"]]);
-  same(bar(0, 0.05, 0.15), [["range mid left:50.00%;width:25.00%", "base left:58.33%"], ["Bear 0.0%", "Bull 15.0%"]]);
-  same(bar(0.03, 0.09, null), [["range mid left:55.00%;width:10.00%", "base left:65.00%"], ["Bear 3.0%", "Bull —"]]);
-  same(bar(null, null, null), [[], ["Bear —", "Bull —"]]);
+  const clip = (right, left) => `clip-path:inset(0 ${right}% 0 ${left}% round 4px)`;
+  same(bar(-0.03, 0.12, 0.24), [clip(10, 45), "left:70%", "-3.0%", "24.0%"]);
+  same(bar(-0.45, -0.4, -0.1), [clip(66.67, 0), "left:0%", "-45.0%", "-10.0%"]); // off the scale: at its edge
+  same(bar(0.03, 0.09, null), [clip(35, 55), "left:65%", "3.0%", "—"]);
+  same(bar(null, null, null), [null, null, "—", "—"]);
 });
 
 test("hover shows today’s cases without probabilities and explains missing Base", () => {
@@ -181,7 +180,7 @@ test("a stale terminal.homeBasis preference cannot bring back research-date retu
   assert.equal(storage["terminal.homeBasis"], "research", "left in place, not migrated");
   const view = query("#home-view");
   const text = view.text;
-  assert.equal(text.split("Base-case annual return at the latest close · hurdle 15%").length, 2);
+  assert.equal(text.split("Annual return at the latest close · bars run from Bear to Bull · red below 0%, green above 15%").length, 2);
   assert.ok(text.startsWith("Companies"), text);
   assert.doesNotMatch(text, /probab|weighted/i);
   assert.ok(text.includes("Clear 15%:GOOGL 20.0%NFLX 17.8%"), text);

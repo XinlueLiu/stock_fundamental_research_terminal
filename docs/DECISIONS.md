@@ -2642,7 +2642,8 @@ Each entry: the decision, why, and what would change it.
     a brief panic is not a five-year exit.
 
 288. **Home's case bar uses colour, not marks, for 0% and 15%** (Lue, 2026-12-23). The bar runs
-    from Bear to Bull with one line for Base; it is red below 0%, gray to 15% and green above.
-    The full −30% to +30% scale shows faintly behind it, and Bear and Bull are printed below.
-    The two dots and the 0% and 15% lines are gone. If a case is missing, the bar covers the
-    others (CEG has no Bull).
+    from Bear to Bull with one line for Base; it is red below 0%, gray to 15% and green above,
+    over a faint −30% to +30% scale. The Bear and Bull returns sit under its ends without
+    names (the page's top line says which is which), and the big number carries one small
+    word, Base. The two dots and the 0% and 15% lines are gone. If a case is missing, the bar
+    covers the others (CEG has no Bull).

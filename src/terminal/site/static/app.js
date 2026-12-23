@@ -2474,11 +2474,10 @@ function renderPosition() {
 // payload as data/<T>.js; never the full company files. Returns are at the latest close only.
 const HURDLE = 0.15; // Lue's required return: target_return in every scenarios.yaml
 const STALE_DAYS = 60; // research older than this, against the latest close, gets a badge
-const ER_TITLE = "Base-case annual return at the latest close";
+const HOME_KEY = `Annual return at the latest close · bars run from Bear to Bull · red below 0%, green above ${HURDLE * 100}%`;
 // One theme colour per group, by group number (the dot before each heading).
 const GROUP_COLORS = ["accent", "orange", "green", "violet", "teal", "red"];
 const HOME_CASES = ["bear", "base", "bull"];
-const BAR_KEY = `Bars run from Bear to Bull; the line is Base. Red is below 0%, green above ${HURDLE * 100}%.`;
 
 const atHome = (hash = location.hash) => !new URLSearchParams(hash.replace(/^#/, "")).get("t");
 // `expected` is the latest-close Base total, or null.
@@ -2541,20 +2540,18 @@ function tileTitle(r) {
 // the distance to both shows without extra marks: the full scale is drawn faint, the company's
 // own range solid. A value off the scale sits at its edge; the number under the bar is exact.
 const BAR_LO = -0.3, BAR_HI = 0.3;
-const BAR_ZONES = [["loss", BAR_LO, 0], ["mid", 0, HURDLE], ["clear", HURDLE, BAR_HI]];
-const barPct = (v) => ((Math.max(BAR_LO, Math.min(BAR_HI, v)) - BAR_LO) / (BAR_HI - BAR_LO)) * 100;
+const barPct = (v) => +(((Math.max(BAR_LO, Math.min(BAR_HI, v)) - BAR_LO) / (BAR_HI - BAR_LO)) * 100).toFixed(2);
 function caseBar(r) {
   const [bear, base, bull] = HOME_CASES.map((id) => r.cases[id]?.today);
-  const part = (c, lo, hi) => h("span", { class: c, style: `left:${barPct(lo).toFixed(2)}%;width:${(barPct(hi) - barPct(lo)).toFixed(2)}%` });
   // With Bear or Bull missing (CEG has no Bull), the range covers the cases there are.
-  const known = [bear, base, bull].filter(isNum), low = Math.min(...known), high = Math.max(...known);
-  const range = BAR_ZONES.map(([c, lo, hi]) => [c, Math.max(lo, low), Math.min(hi, high)]).filter(([, lo, hi]) => hi > lo);
+  const known = [bear, base, bull].filter(isNum).map(barPct);
+  const clip = `clip-path:inset(0 ${+(100 - Math.max(...known)).toFixed(2)}% 0 ${Math.min(...known)}% round 4px)`;
   return h("div", { class: "cbar" },
-    h("div", { class: "scale", "aria-hidden": "true" },
-      BAR_ZONES.map(([c, lo, hi]) => part(`zone ${c}`, lo, hi)),
-      range.map(([c, lo, hi]) => part(`range ${c}`, lo, hi)),
-      isNum(base) ? h("span", { class: "base", style: `left:${barPct(base).toFixed(2)}%` }) : null),
-    h("div", { class: "ends num" }, h("span", {}, `Bear ${fmtEr(bear)}`), h("span", {}, `Bull ${fmtEr(bull)}`)));
+    h("div", { class: "scale", "aria-hidden": "true", style: `--zero:${barPct(0)}%;--hurdle:${barPct(HURDLE)}%` },
+      h("span", { class: "track" }),
+      known.length ? h("span", { class: "range", style: clip }) : null,
+      isNum(base) ? h("span", { class: "base", style: `left:${barPct(base)}%` }) : null),
+    h("div", { class: "ends num" }, h("span", {}, fmtEr(bear)), h("span", {}, fmtEr(bull))));
 }
 const STATUS_CLASS = { hold: "hold", trim: "trim", "sell most": "sell", buy: "buy" };
 const statusChip = (s) => (s ? h("span", { class: `pill st-${STATUS_CLASS[s] || "other"}`, title: "Status at today's close" }, s) : h("span", { class: "muted" }, "—"));
@@ -2565,7 +2562,7 @@ function homeTile(r) {
     h("div", { class: "r1" }, h("span", { class: "tk" }, r.ticker), h("span", { class: "nm" }, r.name)),
     h("div", { class: "px num" }, r.close ? h("b", {}, `$${fmtN(r.close.close)}`) : "no prices", " ", h("span", { class: cls(r.change_1d) }, fmtPct(r.change_1d))),
     h("div", { class: "r3" },
-      h("span", { class: `er ${erClass(er)}` }, fmtEr(er)),
+      h("span", {}, h("span", { class: `er ${erClass(er)}` }, fmtEr(er)), h("span", { class: "case" }, "Base")),
       statusChip(r.status)),
     caseBar(r),
     badges.length ? h("div", { class: "badges" }, badges.map(([c, text]) => h("span", { class: `badge ${c}` }, text))) : null);
@@ -2584,9 +2581,8 @@ function renderHome() {
     builtLine(window.TERMINAL_MANIFEST)].filter(Boolean));
   $("#footer").textContent = "Returns and status from each company's scenarios.yaml (Phase 4); hover a tile for its details.";
   if (!S) { $("#home-view").replaceChildren(h("div", { class: "empty" }, "No home summary (data/summary.js). Run: uv run terminal site")); return; }
-  const sub = `${ER_TITLE} · hurdle ${fmtPct(HURDLE, 0, false)}`;
   $("#home-view").replaceChildren(
-    h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, "Companies"), h("p", { class: "sub" }, sub), h("p", { class: "sub" }, BAR_KEY))),
+    h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, "Companies"), h("p", { class: "sub" }, HOME_KEY))),
     homeBanner(S.companies),
     ...homeGroups(S.companies).map((g) => h("section", { class: "group" },
       h("h2", {}, h("span", { class: "gdot", style: `background:var(--${GROUP_COLORS[g.n - 1] || "grey"})` }), g.name, h("span", { class: "n" }, g.rows.length)),

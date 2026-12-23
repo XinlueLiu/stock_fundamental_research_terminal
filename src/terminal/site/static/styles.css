@@ -396,6 +396,7 @@ body.at-home .tabs, body.at-home .tab, body.at-home #research-panel, body.at-hom
 /* Base return against the hurdle: green at or above it, red below zero. */
 #home-view .er { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
 #home-view .ctile .er { font-size: 32px; letter-spacing: -.02em; line-height: 1.1; }
+#home-view .ctile .case { margin-left: 6px; color: var(--muted); font-size: 13px; }
 #home-view .er.clear { color: var(--green); }
 #home-view .er.below { color: var(--ink); }
 #home-view .er.neg { color: var(--red); }
@@ -410,13 +411,12 @@ body.at-home .tabs, body.at-home .tab, body.at-home #research-panel, body.at-hom
 #home-view .pill.st-trim { color: var(--orange); }
 #home-view .pill.st-sell { color: var(--red); }
 #home-view .pill.st-buy { color: var(--green); }
-/* Bear-to-Bull bar: faint zones for the full scale, solid where the company's range is. */
-#home-view .cbar .scale { position: relative; height: 8px; margin: 4px 0 6px; }
-#home-view .cbar .scale span { position: absolute; top: 0; height: 100%; }
-#home-view .cbar .loss { background: var(--red); }
-#home-view .cbar .mid { background: var(--grey); }
-#home-view .cbar .clear { background: var(--green); }
-#home-view .cbar .zone { opacity: .16; }
-/* The panel-coloured edge keeps the Base line readable on every zone, in both themes. */
-#home-view .cbar .scale .base { top: -4px; width: 3px; height: 16px; margin-left: -1.5px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--panel); }
+/* Bear-to-Bull bar: the full scale faint, the company's own range solid (clipped in caseBar). */
+#home-view .cbar .scale { position: relative; height: 8px; margin: 4px 0 7px; }
+#home-view .cbar .scale span { position: absolute; inset: 0; }
+#home-view .cbar .track, #home-view .cbar .range { border-radius: 4px; background: linear-gradient(to right,
+  var(--red) var(--zero), var(--grey) var(--zero) var(--hurdle), var(--green) var(--hurdle)); }
+#home-view .cbar .track { opacity: .16; }
+/* The panel-coloured edge keeps the Base mark readable on every colour, in both themes. */
+#home-view .cbar .scale .base { inset: -4px auto -4px 0; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
 #home-view .cbar .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; white-space: nowrap; }

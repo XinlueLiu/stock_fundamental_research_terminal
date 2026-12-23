@@ -7,6 +7,8 @@ lives, what is left.
 
 - Lue found five marks per bar too many but wants to see Bear, Base, Bull and the distance to
   0% and 15%. `caseBar` in `app.js` now draws a coloured bar with one Base line.
+- Then asked for a plainer, Apple-like tile: small "Base" beside the big number, rounded bar,
+  unnamed Bear and Bull returns under it, one key line at the top.
 - 1,083 Python and 118 Node tests passed; Ruff clean. Home looked at in both themes; eight
   TCEHY tabs opened, no console errors.
 - Left: bars of companies outside the hyperscalers and TCEHY rest on older, milder Bears (05).
