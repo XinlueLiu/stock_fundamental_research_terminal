@@ -209,9 +209,8 @@ Lue reopens them:
   SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×; AAPL and WM
   stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
   ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
-  TCEHY exits at 10.5×, its multiple today, because the rule lets a low price lower the
-  exit (285); META exits at 22×. Should a cheap price still set the exit? At 15× TCEHY's
-  Base returns 12.5%, not 6.1%.
+  Cases can now exit at different multiples (286, TCEHY). Open for the hyperscalers:
+  proposed Bear 20× (the framework's cap for slowing companies), Base as now, Bull 25×.
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
   Base spending for MSFT, GOOGL, AMZN and META together goes from $1,052B in 2027 to $1,080B
   in 2031 (decision 284). AVGO would go from 12% to 26% of it. OpenAI and Anthropic's own
@@ -222,7 +221,7 @@ Lue reopens them:
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
   ads at 50%, TPU sales, and META's $50B of AI sales in Bull.
-- **TCEHY scenarios** (decision 285): after full-year results (mid to late March 2027),
+- **TCEHY scenarios** (decisions 285, 286): after full-year results (mid to late March 2027),
   score the signals in the Dec 23 report and add a log row. Check the 2027 spending guide,
   the AI loss, contracted computing at Dec 31 and any split of AI depreciation.
 - **GOOGL scenarios**: terminal uses the Dec 23 shared cases (decision 284: $10.82

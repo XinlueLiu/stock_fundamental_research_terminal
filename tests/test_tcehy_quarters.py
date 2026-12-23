@@ -164,7 +164,7 @@ def test_scenario_uses_exact_report_date_and_separate_latest_market_rows(tmp_pat
     for case, change in (("eps_flat", 1), ("eps_minus_15", 0.85)):
         row = stress[case]
         assert row["fy_end_owner_eps"] == pytest.approx(sf.base.owner_eps * change)
-        assert list(row["irr"]) == ["9.5", "10.5"]
+        assert list(row["irr"]) == ["10.5", "15"]
         for multiple, irr in row["irr"].items():
             exit_price = row["fy_end_owner_eps"] * float(multiple) + 64.1052 / 6.7088
             cash_dividend = 5.30 / 7.84  # HK$ dividend at the report's rate

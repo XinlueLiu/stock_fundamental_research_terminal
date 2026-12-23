@@ -8,15 +8,15 @@ call; `[cf]` carried from the December 14 report; `[est]` assumption; `[calc]` a
 
 ## Bottom line
 
-| At the December 21 close, $44.58 [calc] | 2031 EPS | Return a year | Price for 15% |
-|---|---:|---:|---:|
-| Bear | $2.47 | −2.8% | $20 |
-| **Base** | **$4.43** | **6.1%** | **$30** |
-| Bull | $7.96 | 17.0% | $49 |
+| At the December 21 close, $44.58 [calc] | Exit | 2031 EPS | Return a year | Price for 15% | Return at today's 10.5× |
+|---|---:|---:|---:|---:|---:|
+| Bear | 10.5× | $2.47 | −2.8% | $20 | −2.8% |
+| **Base** | **15×** | **$4.31** | **12.0%** | **$39** | **6.1%** |
+| Bull | 15× | $7.69 | 23.9% | $64 | 17.0% |
 
-EPS is $3.30 in 2026, before investment income. The exit is 10.5×, today's multiple on the
-business without its stakes. Tencent's own business is strong. The question is how much of
-it the AI spending consumes.
+EPS is $3.30 in 2026, before investment income. **About half of Base's return is a higher
+multiple, not earnings.** Tencent's own business is strong. The question is how much of it
+the AI spending consumes.
 
 ## The stories
 
@@ -79,7 +79,7 @@ In Q3 alone, new sales earned 64% in the core but only 2% once the AI loss is in
 | Core margin before depreciation | 5% lower on all sales | New sales earn 55% | New sales earn 67% |
 | Spending | 260, 230, then cut 20% a year | 260, then 230 a year | 260 rising to 315 |
 | AI loss before depreciation | 60 a year | 60 a year | 55 falling to zero in 2031 |
-| Only this company | AI agents slow ads: −2.5 pts | Nothing | AI loss ends: +3.1 pts |
+| Only this company | AI agents slow ads: −2.4 pts | Nothing | AI loss ends: +3.3 pts |
 
 **Same in every case.** 60 a year is about the Q4 2026 pace, held flat as Reality Labs is for
 Meta. Equipment is 90% of spending and lasts six years. Tax is 18%. The dividend stays at
@@ -93,36 +93,52 @@ in the Microsoft model. Stakes add $9.55 a share: listed at 75% of value, unlist
 | AI loss before depreciation | 45 | 60 | 60 | 0 |
 | Depreciation | 44 | 173 | 201 | 233 |
 | Operating profit after stock pay | 256 | 173 | 297 | 504 |
-| Shares, billions | 9.20 | 8.07 | 7.94 | 7.58 |
-| EPS, RMB | 22.2 | 16.6 | 29.7 | 53.4 |
+| Shares, billions | 9.20 | 8.07 | 8.15 | 7.85 |
+| EPS, RMB | 22.2 | 16.6 | 28.9 | 51.6 |
 
 * **2027 EPS falls 5% in Base**, to RMB21.1. Two brokers expect falls of 5% and 9% [cf].
 * **Base earns 7% after tax on new investment**, against 8% for Alphabet, 12% for Amazon,
   15% for Microsoft and 3% for Meta.
 * **Depreciation is the story.** Core profit rises 214 by 2031. Depreciation takes 157 of it.
 
+## The exit multiple
+
+| Price less stakes ÷ core EPS after stock pay, trailing year [calc, filed] | |
+|---|---:|
+| Median since May 2023, 902 trading days | 20.4× |
+| Median in 2026 | 14.8× |
+| December 18, 2026 | 9.9× |
+
+* **Base and Bull exit at 15×.** That is below the median and about this year's level, when
+  the AI spending and the China risk were already known. Tencent was below 15× on 14% of days.
+* **Bear stays at 10.5×**, today's multiple on 2026 earnings, rounded. If AI agents take
+  business from WeChat, investors have no reason to pay more.
+* **This allows a higher multiple**, which the framework does not. Slower spending or better
+  sentiment could bring it. The China discount may also never close, so the 10.5× return is
+  shown beside each case.
+* A higher multiple also makes buybacks dearer, so 2031 EPS falls slightly as the exit rises.
+* The history covers 3.6 years, not ten. It counts the stakes at the same haircuts.
+
 ## What moves the answer [calc]
 
-| Base return at $44.58 | 10.5× | 15× |
+| Base return at $44.58 | At 15× | At 10.5× |
 |---|---:|---:|
-| **Base** | **6.1%** | **12.5%** |
-| New sales earn today's average, 42% | 2.3% | 8.3% |
-| New sales earn the recent margin, 67% | 9.5% | 16.3% |
-| AI loss 20 a year higher | 4.5% | 10.7% |
-| AI loss falls to zero by 2031 | 10.0% | 16.9% |
-| Spending stays at 260 | 4.4% | 10.6% |
-| Spending cut 20% a year from 2029 | 9.2% | 16.0% |
-| Equipment lasts five years | 4.6% | 10.8% |
+| **Base** | **12.0%** | **6.1%** |
+| New sales earn today's average, 42% | 7.9% | 2.3% |
+| New sales earn the recent margin, 67% | 15.7% | 9.5% |
+| AI loss 20 a year higher | 10.3% | 4.5% |
+| AI loss falls to zero by 2031 | 16.2% | 10.0% |
+| Spending stays at 260 | 10.3% | 4.4% |
+| Spending cut 20% a year from 2029 | 15.1% | 9.2% |
+| Equipment lasts five years | 10.2% | 4.6% |
 
-Bear and Bull at 15× return 2.4% and 24.7%. Counting the stakes in full lifts Base to 8.0%.
-
-**The exit is the biggest input.** The rule allows no multiple expansion, so a low price sets
-a low exit. That is why Tencent exits at 10.5× and Meta at 22×.
+Bear at 15× would return 2.0%. Counting the stakes in full lifts Base to 13.5%.
 
 ## What changed from December 14
 
-* Base fell from 8.2% to 6.1% and Bull rose from 10.7% to 17.0%. Bear fell from 1.5% to
-  −2.8% and absorbs the Erosion case. The old 15/50/20/15 weights are dropped with them.
+* At today's multiple, Base fell from 8.2% to 6.1%, Bull rose from 10.7% to 17.0% and Bear
+  fell from 1.5% to −2.8%. Bear absorbs the Erosion case. The 15× exit then lifts Base to
+  12.0% and Bull to 23.9%. The old 15/50/20/15 weights are dropped.
 * The old Base let the AI loss shrink from 80 to 52 with depreciation inside it. A schedule
   shows depreciation alone rising by about 157, so that path was too kind.
 * It also left surplus cash out of the share count, which was too harsh.
@@ -172,4 +188,5 @@ Next reading: full-year 2026 results, mid to late March 2027 [cf].
   [Q3 2024](https://www1.hkexnews.hk/listedco/listconews/sehk/2024/1113/2024111300327.pdf).
 * Calls, third-party transcripts: [Q3 2026](https://stockanalysis.com/quote/hkg/0700/transcripts/731168-q3-2026/),
   [Q4 2025](https://stockanalysis.com/quote/hkg/0700/transcripts/419871-q4-2025/).
-* Run `uv run python scripts/tcehy_dec2026.py` from the repository root.
+* Run `uv run python scripts/tcehy_dec2026.py` from the repository root. The multiple history
+  is `scripts/tcehy_multiple_dec2026.py`; it needs the local price database.

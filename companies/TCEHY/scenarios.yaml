@@ -1,5 +1,5 @@
 # companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md
-# Decision 285. scripts/tcehy_dec2026.py: simulate(CASES[name])[2031]["owner"] / FX. US$ per
+# Decisions 285 and 286. scripts/tcehy_dec2026.py: simulate(CASES[name])[2031]["owner"] / FX. US$ per
 # ADR, 1 ADR = 1 ordinary share, RMB divided by 6.7088 throughout; no exchange-rate path. Core
 # owner EPS leaves out associates: the stakes are added once to every exit, after haircuts
 # (decision 125). Keep full precision so rounding does not shift the 15% lines.
@@ -23,11 +23,11 @@ rules:
   exit_multiples: [8, 10.5, 12, 15, 20]  # sensitivity grid only
   own_history_cap: null
   dead_anchor_cap: null
-  re_rating_test: 9.5
+  re_rating_test: 10.5         # today's multiple: Base without a higher one
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [10.5]
+  line_multiples: [15, 10.5]
 scenarios:
   - id: bear
     label: "AI agents bypass WeChat, bills stay"
@@ -37,27 +37,28 @@ scenarios:
     source: >-
       [L, est] Dec 23 report, Bear: 2031 core owner EPS RMB16.6. Ad growth fades from 14% to
       3%. The core margin before depreciation is 5% lower and the AI loss stays at RMB60B a
-      year. Spending falls 20% a year after 2028.
+      year. Spending falls 20% a year after 2028. The multiple stays where it is today.
   - id: base
     label: "Strong core, AI takes the gain"
     probability: null
-    exit_multiple: 10.5
-    fy_end_owner_eps: 4.428858495296862
+    exit_multiple: 15
+    fy_end_owner_eps: 4.3138069448610885
     source: >-
-      [L, est] Dec 23 report, Base: 2031 core owner EPS RMB29.7. Ad growth slows from 16% to
+      [L, est] Dec 23 report, Base: 2031 core owner EPS RMB28.9. Ad growth slows from 16% to
       10%. New sales earn 55% before depreciation, halfway between the 42% average and the
       recent 67%. The AI loss stays at RMB60B a year and spending at RMB230B after 2027.
+      At today's 10.5x Base returns 6.1% a year from $44.58, not 12.0%.
   - id: bull
     label: "WeChat becomes China's AI agent"
     probability: null
-    exit_multiple: 10.5
-    fy_end_owner_eps: 7.96172780399798
+    exit_multiple: 15
+    fy_end_owner_eps: 7.69228156965231
     source: >-
-      [L, est] Dec 23 report, Bull: 2031 core owner EPS RMB53.4. Ad growth slows from 20% to
+      [L, est] Dec 23 report, Bull: 2031 core owner EPS RMB51.6. Ad growth slows from 20% to
       13%, cloud from 45% to 20%, and new sales earn 67% before depreciation. The AI loss
       ends by 2031. Spending rises to RMB315B.
 # Terminal shocks to starting core owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "Mechanical: core EPS flat vs FY26E", eps_change: 0.0}
   - {id: eps_minus_15, label: "Mechanical: core EPS −15% vs FY26E", eps_change: -0.15}
-stress_multiples: [9.5, 10.5]
+stress_multiples: [10.5, 15]

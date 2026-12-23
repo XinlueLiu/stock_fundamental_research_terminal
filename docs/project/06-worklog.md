@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: TCEHY Base and Bull exit at 15× (`v0.10`, decision 286)
+
+- At $44.58: Bear −2.8% (10.5×), Base 12.0% and Bull 23.9% (15×). At today's 10.5× Base is
+  6.1%. Buybacks now cost more as the multiple rises, so the 12.5% quoted earlier was high.
+- New script rebuilds the core multiple for 902 days from the quarterly results: median
+  20.4×, 2026 median 14.8×, 9.9× on Dec 18.
+- 1,083 Python and 117 Node tests passed; Ruff clean. Home and eight TCEHY tabs checked in
+  the browser in both themes, no console errors.
+- Left: case multiples for MSFT, AMZN, GOOGL and META (05).
+
 ## 2026-12-23: TCEHY rebuilt on the shared rules (`v0.10`, decision 285)
 
 - New report, model and test file (`tcehy_dec2026`), with stories, signals and a first

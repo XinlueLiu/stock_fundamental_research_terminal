@@ -1,5 +1,5 @@
 """TCEHY's cases: the site matches the model, the model follows the shared rules and the
-report's tables match both (decision 285)."""
+report's tables match both (decisions 285 and 286)."""
 
 import re
 from pathlib import Path
@@ -17,10 +17,6 @@ ROOT = Path(__file__).resolve().parents[1] / "companies"
 REPORT = (
     ROOT / "phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md"
 ).read_text(encoding="utf-8")
-
-
-def _eps(name):
-    return model.simulate(model.CASES[name])[2031]["owner"]
 
 
 def _cells(start):
@@ -41,10 +37,11 @@ def test_site_cases_match_the_model(tmp_path):
     assert v["weighted_irr"] is None and v["missing_cases"] == []
     assert [c["id"] for c in v["scenarios"]] == ["bear", "base", "bull"]
     for case in v["scenarios"]:
-        eps = _eps(case["id"].title())
+        source = model.CASES[case["id"].title()]
+        eps, rate, _ = model.outcome(source)
         assert case["fy_end_owner_eps"] == pytest.approx(eps / model.FX, rel=1e-12)
-        assert case["applied_multiple"] == model.MULTIPLE
-        assert case["irr"] == pytest.approx(model.irr(eps), abs=1e-6)
+        assert case["applied_multiple"] == source.exit
+        assert case["irr"] == pytest.approx(rate, abs=1e-6)
 
 
 def test_cases_follow_the_shared_rules():
@@ -71,14 +68,24 @@ def test_surplus_cash_buys_shares_only_after_debt_is_repaid():
             assert row["bought"] == 0 or row["debt"] == pytest.approx(model.NET_DEBT), name
 
 
+def test_only_base_and_bull_get_a_higher_multiple_and_buybacks_pay_it():
+    exits = {name: case.exit for name, case in model.CASES.items()}
+    assert exits == {"Bear": 10.5, "Base": 15, "Bull": 15}
+    base = model.CASES["Base"]
+    assert model.outcome(base, 15)[0] < model.outcome(base, 10.5)[0]
+
+
 def test_report_tables_match_the_model():
-    rows = {"Bear": "| Bear | $", "Base": "| **Base** | **$", "Bull": "| Bull | $"}
+    rows = {"Bear": "| Bear | 10.5×", "Base": "| **Base** | **15×", "Bull": "| Bull | 15×"}
     for name, start in rows.items():
-        eps = _eps(name)
+        case = model.CASES[name]
+        eps, rate, price = model.outcome(case)
         assert _cells(start) == [
+            case.exit,
             pytest.approx(eps / model.FX, abs=0.005),
-            pytest.approx(100 * model.irr(eps), abs=0.051),
-            pytest.approx(model.pv(eps), abs=0.5),
+            pytest.approx(100 * rate, abs=0.051),
+            pytest.approx(price, abs=0.5),
+            pytest.approx(100 * model.outcome(case, model.TODAY)[1], abs=0.051),
         ], name
 
     ends = [model.simulate(model.CASES[n])[2031] for n in ("Bear", "Base", "Bull")]
@@ -105,6 +112,5 @@ def test_report_tables_match_the_model():
     }
     cases = dict(model.sensitivities())
     for label, start in labels.items():
-        eps = model.simulate(cases[label])[2031]["owner"]
-        expected = [100 * model.irr(eps, m) for m in (10.5, 15)]
+        expected = [100 * model.outcome(cases[label], m)[1] for m in (15, 10.5)]
         assert _cells(start) == pytest.approx(expected, abs=0.051), label

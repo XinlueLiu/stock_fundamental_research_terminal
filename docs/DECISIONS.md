@@ -2624,3 +2624,12 @@ Each entry: the decision, why, and what would change it.
     follows spending, and surplus cash buys shares, as in the MSFT model. A US ban is in no
     case: Lue treats it as position sizing. Exit 10.5×, today's core multiple rounded.
     Stakes stay credited after haircuts (125), because that multiple excludes them.
+
+286. **A low price cannot push a strong moat's exit below 15×, and cases can exit at
+    different multiples** (Lue, 2026-12-23; replaces 285's single 10.5× exit and relaxes the
+    framework's §7.4 for strong moats). The stock's own median can still set a lower exit
+    and 25× stays the ceiling. Bear gets no lift: it exits at today's multiple if that is
+    below 15×, because investors do not pay more when the bad story is happening. TCEHY Base
+    and Bull exit at 15× (median since May 2023 20.4×, 2026 median 14.8×), Bear at 10.5×.
+    About half of TCEHY's Base return is that higher multiple, so the report shows the 10.5×
+    result beside it. INTC's 13× comes from its own history and does not change.

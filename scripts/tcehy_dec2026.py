@@ -13,7 +13,8 @@ YEARS = tuple(range(2027, 2032))
 PRICE, FX = 44.58, 6.7088  # Dec 21, 2026 close, US$; CNY per US$, Dec 11 midpoint
 STAKES = (505.4 * 0.75 + 397.2 * 0.50) / 9.011  # per share, decision 125
 DPS = 5.30 * FX / 7.84  # FY25 dividend, HK$5.30
-MULTIPLE = 10.5
+TODAY = 10.5  # today's core multiple, rounded; Bear exits here
+STRONG_MOAT = 15  # Base and Bull exit, decision 286; median since May 2023 is 20.4
 BEAR_CUT = 0.95
 
 # Filed, four quarters to September. AI losses are management's, after their depreciation.
@@ -75,11 +76,13 @@ class Case:
     new_margin: float | None  # on core sales above FY26; None keeps the average, cut 5%
     ai: tuple = (60,) * 5  # AI loss before depreciation; Q4 2026 runs at about 61 a year
     life: float = LIFE
+    exit: float = STRONG_MOAT
 
 
 CASES = {
     "Bear": Case((6, 4, 3, 3, 3), (0, 2, 2, 2, 2), (-1,) * 5, (14, 9, 6, 4, 3),
-                 (28, 18, 12, 8, 6), (2, 3, 3, 3, 3), (260, 230, 184, 147.2, 117.8), None),
+                 (28, 18, 12, 8, 6), (2, 3, 3, 3, 3), (260, 230, 184, 147.2, 117.8), None,
+                 exit=TODAY),
     "Base": Case((9, 7, 6, 6, 5), (3, 5, 5, 5, 5), (0,) * 5, (16, 14, 12, 11, 10),
                  (35, 28, 22, 18, 15), (3, 4, 5, 5, 5), (260, 230, 230, 230, 230),
                  (AVERAGE + RECENT) / 2),
@@ -122,11 +125,13 @@ def simulate(case):
         sbc *= 1 + SBC_GROWTH
         fcf = net + da + sbc - case.spend[i]
         # Buybacks first offset stock pay. Cash left once debt is back at its end-2026 level
-        # buys shares at last year's earnings on the exit multiple, plus the stakes.
+        # buys shares at last year's earnings plus the stakes. The multiple paid moves evenly
+        # from today's to the exit, so a higher exit also makes buybacks dearer.
         debt -= fcf - sbc - DPS * (BASIC - SHARES + shares)
         bought = max(0, NET_DEBT - debt)
         debt += bought
-        shares -= bought / (MULTIPLE * owner + STAKES)
+        paid = TODAY + (case.exit - TODAY) * i / 5
+        shares -= bought / (paid * owner + STAKES)
         owner = net / shares
         rows[year] = dict(lines, sales=sales, core=earned, ai=case.ai[i], da=da, oi=oi,
                           interest=interest, net=net, spend=case.spend[i], fcf=fcf,
@@ -135,18 +140,25 @@ def simulate(case):
     return rows
 
 
-def pv(eps, multiple=MULTIPLE, rate=0.15, stakes=STAKES):
+def pv(eps, multiple, rate=0.15, stakes=STAKES):
     """US$ per ADR."""
     dividends = sum(DPS / (1 + rate) ** t for t in range(1, 6))
     return (dividends + (multiple * eps + stakes) / (1 + rate) ** 5) / FX
 
 
-def irr(eps, multiple=MULTIPLE, price=PRICE, stakes=STAKES):
+def irr(eps, multiple, price=PRICE, stakes=STAKES):
     low, high = -0.9, 1.0
     for _ in range(80):
         middle = (low + high) / 2
         low, high = (middle, high) if pv(eps, multiple, middle, stakes) > price else (low, middle)
     return low
+
+
+def outcome(case, multiple=None):
+    """2031 owner EPS, return a year and the price for 15%, at the case's exit or another."""
+    case = case if multiple is None else replace(case, exit=multiple)
+    eps = simulate(case)[2031]["owner"]
+    return eps, irr(eps, case.exit), pv(eps, case.exit)
 
 
 def sensitivities():
@@ -183,11 +195,14 @@ def main():
               f"investment {(end['oi'] - FY26_OI) * (1 - TAX) / invested:.1%}; 2031 EPS growth "
               f"{end['owner'] / rows[2030]['owner'] - 1:.1%}; EPS US${end['owner'] / FX:.2f}; "
               f"FCF after SBC / earnings {end['fcf_sbc'] / end['net']:.0%}")
-        print(" / ".join(f"{m}x {irr(end['owner'], m):.1%} (15% price {pv(end['owner'], m):.0f})"
-                         for m in (10, 10.5, 12, 15, 20)) + "\n")
+        for m in (10.5, 12, 15, 20):
+            eps, rate, price = outcome(case, m)
+            note = " (used)" if m == case.exit else ""
+            print(f"{m}x{note}: EPS US${eps / FX:.2f}, {rate:.1%}, 15% price {price:.0f}")
+        print()
     for label, case in sensitivities():
-        eps = simulate(case)[2031]["owner"]
-        print(f"| {label} | {eps:.2f} | {irr(eps):.1%} | {irr(eps, 15):.1%} |")
+        print(f"| {label} | " + " | ".join(
+            f"{outcome(case, m)[1]:.1%}" for m in (TODAY, STRONG_MOAT)) + " |")
 
 
 if __name__ == "__main__":
