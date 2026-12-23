@@ -2588,3 +2588,10 @@ Each entry: the decision, why, and what would change it.
     median or today's multiple can only lower it. SPGI's 22× was the short-history default,
     not a view on its moat, and MA and V already use 25×. EPS, dividends and probabilities
     are unchanged. The 20× cap still applies if the trend tripwire is met.
+
+282. **MSFT exits at 25×; GOOGL and META stay at 22×** (Lue, 2026-12-23; supersedes the
+    22× exit in 279). MSFT's multiple on Dec 21 was 24.8×; 25× is that rounded, since the
+    forecast is far less precise than the difference. GOOGL and META stay lower because of
+    2031 earnings quality, not moat: in Base, free cash flow after stock pay is 35% and 18%
+    of owner earnings (MSFT 79%) and EPS grows 1.7% and 0.1% that year. Raise them if
+    spending slows or cash flow catches up with earnings.

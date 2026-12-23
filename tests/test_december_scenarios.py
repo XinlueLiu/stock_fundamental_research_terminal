@@ -33,7 +33,7 @@ CASES = {
         date(2026, 12, 21),
         458.76,
         18.513445,
-        {"bear": -0.0320, "base": 0.0714, "bull": 0.1527},
+        {"bear": -0.0081, "base": 0.0989, "bull": 0.1819},
         None,
     ),
     "GOOGL": (
@@ -92,15 +92,15 @@ def test_payouts_are_the_research_dividend_over_fy27_owner_eps():
     assert (msft.dividend_payout, msft.dividend_per_share) == (None, 3.92)  # $0.98 x 4
 
 
-def test_msft_matches_the_dec22_model_at_the_common_exit(tmp_path):
+def test_msft_matches_the_dec22_model_at_25x(tmp_path):
     _, v = _valuation(tmp_path, "MSFT", msft_dec2026.PRIMARY_PRICE)
     assert v["eps0"] == msft_dec2026.TTM_OWNER
     for case in v["scenarios"]:
         eps = msft_dec2026.cy31(msft_dec2026.run_case(case["id"]).rows)
         assert case["fy_end_owner_eps"] == pytest.approx(eps, rel=1e-12)
-        assert case["exit_multiple"] == case["applied_multiple"] == 22
+        assert case["exit_multiple"] == case["applied_multiple"] == 25
         assert case["dividends"] == [msft_dec2026.DPS] * 5
-        assert case["entry_for_target"]["22"] == pytest.approx(msft_dec2026.pv(eps, 22))
+        assert case["entry_for_target"]["25"] == pytest.approx(msft_dec2026.pv(eps, 25))
 
 
 def test_googl_matches_the_dec22_model_at_the_common_exit(tmp_path):

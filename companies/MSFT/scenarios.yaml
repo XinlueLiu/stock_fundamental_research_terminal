@@ -15,19 +15,19 @@ base:
   dividend_per_share: 3.92    # declared $0.98 a quarter, held flat for every case
   source: "[derived] Dec 22 MSFT report, earnings basis: TTM owner EPS FY26 Q2–FY27 Q1 = GAAP $19.156612 − after-tax OpenAI $1.106915 + after-tax acquired amortization $0.463748; GAAP already expenses SBC (decision 100)."
 rules:
-  exit_multiples: [20, 22, 22.8, 25]  # terminal sensitivity grid only
-  own_history_cap: null       # common fixed 22x, the same comparison as META (decision 278)
+  exit_multiples: [20, 22, 25]  # terminal sensitivity grid only
+  own_history_cap: null       # fixed 25x (decision 282); 24.8x on as_of, rounded
   dead_anchor_cap: null
-  re_rating_test: 20
+  re_rating_test: 22
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 22]
+  line_multiples: [22, 25]
 scenarios:
   - id: bear
     label: "Weak AI demand, spending cuts"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 25
     fy_end_owner_eps: 16.88815618889238
     source: >-
       [L, est] Dec 22 MSFT report, Bear: calendar-2031 owner EPS. Spending falls
@@ -36,7 +36,7 @@ scenarios:
   - id: base
     label: "Azure grows, margins stop expanding"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 25
     fy_end_owner_eps: 28.409623010570648
     source: >-
       [L, est] Dec 22 MSFT report, Base: calendar-2031 owner EPS. Margin before
@@ -44,7 +44,7 @@ scenarios:
   - id: bull
     label: "Strong AI demand, margins expand"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 25
     fy_end_owner_eps: 41.224337318146624
     source: >-
       [L, est] Dec 22 MSFT report, Bull: calendar-2031 owner EPS. The only case where a
@@ -53,4 +53,4 @@ scenarios:
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [20, 22]
+stress_multiples: [22, 25]
