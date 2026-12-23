@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: GOOGL adopts the Dec 22 cases; exit-multiple rule reviewed (`v0.10`, decision 280)
+
+- Replaced the Nov 22 GOOGL scenarios with the Dec 22 Bear/Base/Bull at 22×, flat $0.88
+  dividends, no weights, tied to the model by test. The local build has closes only
+  through Dec 18 ($282.49): −10.9%, 3.1% and 13.2%; Base 15% line $164.47; the gate fails.
+  The consensus-path and video-risk cases were dropped; they stay in the Nov 22 report.
+- Lue keeps 25× as the exit ceiling. Checked it against stored GAAP P/E history and the
+  framework's rule; the proposed test for who earns 25× is in 05, not applied.
+- 1,065 Python and 117 Node tests passed; Ruff clean. Home (dark) and eight GOOGL tabs
+  (both themes) checked in the browser, console clean.
+
 ## 2026-12-22: GOOGL rebuilt on the MSFT and META rules; portfolio caution check (`v0.10`)
 
 - New research-only GOOGL report and model: at $290.16 and 22×, Bear −11.4%, Base 2.6%,

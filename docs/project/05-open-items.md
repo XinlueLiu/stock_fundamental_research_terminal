@@ -205,14 +205,19 @@ Lue reopens them:
   management scores and the historical report's unresolved $17.06 bridge.
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
   everywhere, so be cautious once and equally). To decide:
-  (1) Exit multiples: ten Base cases exit at 25× (AAPL, AMZN, ASML, CDNS, ISRG, MA, SAFRY,
-  SNPS, V, WM), others at 22× or less. At the lower of 22× and today's multiple, AMZN
-  falls from 10.4% to 7.6%, MA from 8.1% to 5.6% and V from 7.0% to 4.6% (Dec 18 closes).
+  (1) Exit multiples: Lue (Dec 23) rejected 22× for everyone and keeps 25× as the ceiling
+  for strong moats or fast growth; no multiple expansion. Proposed, not approved: 25×
+  only when the moat should outlast 2031 and Base owner EPS grows 10% a year or more;
+  otherwise 22×, or 20× if slowing; always capped by today's multiple, and by the
+  company's own median where the history is usable. That would move AAPL (−0.3% to −2.7%)
+  and WM (8.9% to 6.5%) to 22×, and SPGI (8.3% to about 11%) to 25× (Dec 18 closes).
+  Open with it: ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
   the META, MSFT and GOOGL Bases hold spending roughly flat after 2027. Check TSM and ASML too.
   (3) Stakes: credit them at book for every company or none.
-- **GOOGL Dec 22 cases**: research only. Adopt, or revise first? See the
-  [report](../../companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec22-2026.md).
+- **GOOGL scenarios**: terminal uses the Dec 22 cases (decision 280: $10.82 trailing
+  owner EPS, $14.77 2031 Base, 22×). Recheck after Q4 results (expected Feb 3, 2027).
+  Open: the Q3 call's 2027 spending comments and TPU sales, which rest on one broker.
 - **META scenarios, revise after Q4 results** (expected Jan 27, 2027; comparison with the
   original Dec 12 report): (1) r2 leaves out the $25B New Mexico penalty (Q3 10-Q, under
   appeal). Paid in FY28 it cuts Base FY31 EPS by about $0.54 and the return by 0.3 pt.
@@ -286,9 +291,7 @@ Lue reopens them:
   - Insider data: Form 4 0001193125-26-025268 has a transactionDate 2027-01-25 (XML);
     Porat Form 4 0001193125-26-499945 (filed 2026-12-16) carries transactions back to
     2026-05-01; insider price flag: Arnold 2025-06-30.
-  - Forecast basis: 20x exit, Lue's choice (decision 107); confirm the consensus path's
-    $18.20 is 2028 ($14.89, $18.20, then +12% to 2031 $25.57). Entry $268.85 matches the
-    Dec 11 close.
+  - Forecast basis: closed by decision 280 (Dec 22 cases at 22×; consensus path dropped).
   - Cash + marketable includes restricted SpaceX per the 10-Q (resolved). Pending:
     the Qualtrim segment lines and Cloud margin / backlog in the crosscheck file are
     still comments, to turn into `filing_kpis.<id>` series for verify.

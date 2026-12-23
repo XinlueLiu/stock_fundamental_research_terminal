@@ -1,4 +1,4 @@
-"""MA, V, SPGI, MSFT and SNPS cases from the December research (Lue, Dec 21): the engine's
+"""MA, V, SPGI, MSFT, GOOGL and SNPS cases from the December research (Lue, Dec 21): the engine's
 returns at the close on as_of are checked by discounting their own cash flows, then against
 the research's published returns."""
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import msft_dec2026
+from scripts import googl_dec2026, msft_dec2026
 from terminal.company import load_company
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices
@@ -34,6 +34,13 @@ CASES = {
         458.76,
         18.513445,
         {"bear": -0.0320, "base": 0.0714, "bull": 0.1527},
+        None,
+    ),
+    "GOOGL": (
+        date(2026, 12, 21),
+        290.16,
+        10.823111,
+        {"bear": -0.1138, "base": 0.0258, "bull": 0.1263},
         None,
     ),
 }
@@ -92,6 +99,17 @@ def test_msft_matches_the_dec22_model_at_the_common_exit(tmp_path):
         assert case["exit_multiple"] == case["applied_multiple"] == 22
         assert case["dividends"] == [msft_dec2026.DPS] * 5
         assert case["entry_for_target"]["22"] == pytest.approx(msft_dec2026.pv(eps, 22))
+
+
+def test_googl_matches_the_dec22_model_at_the_common_exit(tmp_path):
+    _, v = _valuation(tmp_path, "GOOGL", googl_dec2026.PRICE)
+    assert v["eps0"] == googl_dec2026.TTM_OWNER
+    for case in v["scenarios"]:
+        eps = googl_dec2026.simulate(googl_dec2026.CASES[case["id"].title()])[2031]["owner"]
+        assert case["fy_end_owner_eps"] == pytest.approx(eps, rel=1e-12)
+        assert case["exit_multiple"] == case["applied_multiple"] == 22
+        assert case["dividends"] == [googl_dec2026.DPS] * 5
+        assert case["entry_for_target"]["22"] == pytest.approx(googl_dec2026.pv(eps))
 
 
 def test_snps_keeps_the_filed_anchor_and_reproduces_the_refresh(tmp_path):

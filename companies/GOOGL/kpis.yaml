@@ -5,7 +5,7 @@
 research:
   quarter: 2026Q3
   reviewed: 2026-12-16
-  status: Filings reviewed. Scenarios unchanged.
+  status: Filings reviewed. Scenarios updated Dec 22, 2026.
   question: >-
     Can Search keep growing paid clicks and Cloud hold its margin and growth
     while cash capex outruns operating cash flow?
@@ -32,10 +32,10 @@ research:
       - Can Cloud sustain its margin as hardware sales rise?
       - Can operating cash flow cover capex and stock pay?
   scenario_warning: >-
-    The frozen FY2026 base uses clean EPS for the twelve months ended September 30, 2026,
+    The starting point uses clean EPS for the twelve months ended September 30, 2026,
     with a 21% tax assumption on equity marks. Full TTM owner EPS is unavailable because
     Q4 2025 intangible amortization is missing. The exit uses December FY2031 earnings,
-    not the September 2031 trailing year. The forecast has not been updated.
+    not the September 2031 trailing year.
   sources:
     Q3 2026 10-Q: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm
     Q3 2026 release: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm

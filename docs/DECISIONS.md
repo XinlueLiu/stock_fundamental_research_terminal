@@ -2573,3 +2573,11 @@ Each entry: the decision, why, and what would change it.
     not the Dec 15 research-date multiple of 22.8×, so MSFT and META compare on one
     exit multiple and the same Bear/Base/Bull AI backdrop. The history and slowdown
     caps are off, as for META.
+
+280. **GOOGL adopts the Dec 22 cases at 22×** (Lue, 2026-12-23; supersedes 107). Bear,
+    Base and Bull 2031 owner EPS come from the Dec 22 model, unweighted, with a flat $0.88
+    dividend, no stakes and Dec 21 as the price of record, on the same AI backdrop as META
+    (278) and MSFT (279). The $10.82 trailing anchor is unchanged. The old Base held
+    operating margin near 32% while spending rose; the new one lets depreciation follow
+    spending. The Nov 22 consensus-path and video-risk cases do not transfer, because they
+    were solved on the old spending; they remain in that report.

@@ -6,7 +6,7 @@ December 22 [forecast](../../companies/phase_research/Group-1-Hyperscalers/MSFT-
 lease mix, equipment renewal costs, Azure yield and cash conversion at FY27 Q2.
 ASML completed a private light refresh (Phases 1–3) on December 16.
 GOOGL has a December 22 [rebuild](../../companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec22-2026.md)
-on the MSFT and META rules, research only; the terminal keeps the November 22 cases.
+on the MSFT and META rules, and the terminal uses its cases at 22× (decision 280).
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the
 unredacted originals stay in the git-ignored `portfolio/phase_research_originals/`. This register tracks work on the terminal, **not**
