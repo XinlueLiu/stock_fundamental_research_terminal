@@ -200,23 +200,21 @@ Lue reopens them:
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
 - **MSFT scenarios**: terminal uses the Dec 22 cases (decision 279: $18.51 trailing owner
-  EPS, $28.41 calendar-2031 Base, 22×). Recheck after FY27 Q2 results.
+  EPS, $28.41 calendar-2031 Base; 25× by decision 282). Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
   everywhere, so be cautious once and equally). To decide:
-  (1) Exit multiples: Lue (Dec 23) keeps 25× as the ceiling for strong moats, with no
-  multiple expansion. SPGI moved to 25× (decision 281); AAPL and WM stay there. The
-  proposed 10% growth test is withdrawn: it was arbitrary. Lue also sees MSFT, GOOGL and
-  META at 25×. To decide: MSFT at 24.8× (its Dec 21 multiple) takes Base from 7.1% to
-  9.7%. GOOGL and META at 25× take Base from 2.6% to 5.2% and from −0.2% to 2.4%, but
-  their 2031 Base free cash flow after stock pay is only 35% and 18% of owner earnings
-  (MSFT 79%), with EPS growth of 1.7% and 0.1% that year.
-  Also open: apply the 20× slowing cap only when growth falls below the Base rate? ISRG's
-  report applies 20× for slowing procedures but the terminal uses 25×.
+  (1) Exit multiples: 25× is the ceiling for strong moats, with no multiple expansion.
+  SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×; AAPL and WM
+  stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
+  ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
   the META, MSFT and GOOGL Bases hold spending roughly flat after 2027. Check TSM and ASML too.
   (3) Stakes: credit them at book for every company or none.
+- **AMZN Dec 23 cases**: research only; the terminal keeps the Dec 12 cases at 25×. To
+  decide: adopt them, and exit at 22× (recommended; Base 0.6% at $269.62) or 25× (3.2%)?
+  See the [report](../../companies/phase_research/Group-1-Hyperscalers/AMZN-Phases-1-4-Dec23-2026.md).
 - **GOOGL scenarios**: terminal uses the Dec 22 cases (decision 280: $10.82 trailing
   owner EPS, $14.77 2031 Base, 22×). Recheck after Q4 results (expected Feb 3, 2027).
   Open: the Q3 call's 2027 spending comments and TPU sales, which rest on one broker.

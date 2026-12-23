@@ -215,6 +215,7 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Filings first. No price in Phase 1. Stop at Phase 3 unless Lue explicitly authorizes
   private Phase 3.5 or 4 analysis. No trading instructions; decisions stay deferred (05).
 - SNPS and CDNS are numbers-only runs: numbers and tie-outs, no rewritten narrative.
+- AMZN Dec 23 model (research only): `uv run python scripts/amzn_dec2026.py`.
 - GOOGL Dec 22 model (terminal cases, decision 280): `uv run python scripts/googl_dec2026.py`.
 - MSFT Dec 22 model (terminal cases, decision 279): `uv run python scripts/msft_dec2026.py` prints the
   operating, equipment, funding and valuation tables offline. It imports the

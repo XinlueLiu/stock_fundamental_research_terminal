@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: AMZN rebuilt on the shared hyperscaler rules (`v0.10`, research only)
+
+- New report and model from the Q3 10-Q and FY25 10-K: Base 2031 EPS $12.61 against the
+  Dec 12 report's $17.31. At $269.62 Base returns 0.6% at 22× and 3.2% at 25×. With the
+  Dec 12 inputs and depreciation the model gives $17.18, so the change is explained.
+- The terminal keeps the Dec 12 cases until Lue decides the exit multiple (05).
+
+## 2026-12-23: MSFT exits at 25× (`v0.10`, decision 282)
+
+- MSFT's three cases moved from 22× to 25×, EPS unchanged: −0.8%, 9.9% and 18.2% at
+  $458.76, tied to the model by test. GOOGL and META stay at 22×.
+- 1,070 Python and 117 Node tests passed; Ruff clean. Home and eight MSFT tabs checked in
+  the browser, console clean.
+
 ## 2026-12-23: SPGI exits at 25× (`v0.10`, decision 281)
 
 - SPGI's three cases moved from 22× to 25×; EPS and probabilities unchanged. At the Dec 11
