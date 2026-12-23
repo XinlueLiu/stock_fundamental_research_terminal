@@ -19,7 +19,9 @@ import meta_dec2026_r2 as meta_r2
 import msft_dec2026 as msft
 
 NAMES = ("Bear", "Base", "Bull")
-EXIT = {"MSFT": 25, "GOOGL": 22, "AMZN": 25, "META": 22}
+# Bear at the framework's cap for slowing companies, Bull at its ceiling (decision 287).
+EXIT = {ticker: {"Bear": 20, "Base": base, "Bull": 25}
+        for ticker, base in (("MSFT", 25), ("GOOGL", 22), ("AMZN", 25), ("META", 22))}
 BEAR_CUT = 0.95  # every business keeps 5% less of each sale before depreciation
 
 # Margin before depreciation: (today's average, what sales added over two years earned).

@@ -55,16 +55,18 @@ def test_meta_shared_comparison(valuation, monkeypatch):
     model = import_module("hyperscalers_dec2026")
     cases = valuation["scenarios"]
     today = {case["id"]: case["total"] for case in valuation["today"]["scenarios"]}
-    for case, published in zip(cases, [-11.6, -1.1, 14.5], strict=True):
+    for case, published, multiple in zip(cases, [-13.3, -1.1, 17.4], [20, 22, 25], strict=True):
         rows = model.meta_rows(case["id"].title())
         assert valuation["eps0"] == rows[0]["owner"]
         assert case["fy_end_owner_eps"] == rows[-1]["owner"]
         assert case["probability"] is None
         assert not case.get("excluded_from_weighting")
-        assert case["exit_multiple"] == case["applied_multiple"] == 22
+        assert case["exit_multiple"] == case["applied_multiple"] == multiple
         assert case["dividends"] == [2.10] * 5
         assert round(case["irr"] * 100, 1) == published
         assert today[case["id"]] == pytest.approx(case["irr"])
-        exit_value = 22 * rows[-1]["owner"]
+        exit_value = multiple * rows[-1]["owner"]
         assert case["irr"] == pytest.approx(model.meta.irr(exit_value, 722.49))
-        assert case["entry_for_target"]["22"] == pytest.approx(model.meta.pv(exit_value))
+        assert case["entry_for_target"]["22"] == pytest.approx(
+            model.meta.pv(22 * rows[-1]["owner"])
+        )

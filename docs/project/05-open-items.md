@@ -209,8 +209,9 @@ Lue reopens them:
   SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×; AAPL and WM
   stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
   ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
-  Cases can now exit at different multiples (286, TCEHY). Open for the hyperscalers:
-  proposed Bear 20× (the framework's cap for slowing companies), Base as now, Bull 25×.
+  Cases now exit at different multiples for TCEHY (286) and the four hyperscalers (287:
+  Bear 20×, Bull 25×). Every other company still uses one multiple, and its Bear is on older,
+  milder rules, so Bear returns are not yet comparable across the portfolio.
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
   Base spending for MSFT, GOOGL, AMZN and META together goes from $1,052B in 2027 to $1,080B
   in 2031 (decision 284). AVGO would go from 12% to 26% of it. OpenAI and Anthropic's own

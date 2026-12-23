@@ -1,5 +1,5 @@
 # companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decision 284. scripts/hyperscalers_dec2026.py: summary("AMZN", case)["eps"]. Same rules for MSFT,
+# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("AMZN", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 # The Dec 12 test cases (AWS leverage, street capex, ads slower, AI-lab stress) and the
 # 25/50/25 weights do not transfer: they were solved on the old spending. They stay in the
@@ -14,7 +14,7 @@ base:
   source: "[derived] terminal owner_eps, four quarters to 2026Q3: energy-contract gains, the tariff refund and investment marks come out."
 rules:
   exit_multiples: [20, 22, 25]  # terminal sensitivity grid only
-  own_history_cap: null       # fixed 25x (decision 284)
+  own_history_cap: null       # Base 25x (284), Bear 20x, Bull 25x
   dead_anchor_cap: null
   re_rating_test: 22
   target_return: 0.15
@@ -25,7 +25,7 @@ scenarios:
   - id: bear
     label: "Weak AI demand, AI labs fall short"
     probability: null
-    exit_multiple: 25
+    exit_multiple: 20
     fy_end_owner_eps: 4.4903433172621146
     source: >-
       [L, est] Dec 23 shared report, Bear: 2031 owner EPS. AWS growth fades to 6% and half of

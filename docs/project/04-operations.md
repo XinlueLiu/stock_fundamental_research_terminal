@@ -215,9 +215,9 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Filings first. No price in Phase 1. Stop at Phase 3 unless Lue explicitly authorizes
   private Phase 3.5 or 4 analysis. No trading instructions; decisions stay deferred (05).
 - SNPS and CDNS are numbers-only runs: numbers and tie-outs, no rewritten narrative.
-- Shared hyperscaler cases (terminal cases, decision 284): `uv run python
+- Shared hyperscaler cases (terminal cases, decisions 284 and 287): `uv run python
   scripts/hyperscalers_dec2026.py`. It runs the four engines below; their own reports still
-  reproduce from them.
+  reproduce from them. `scripts/owner_multiple_history.py` prints their multiple history (Mac only).
 - TCEHY cases on the same rules (terminal cases, decisions 285 and 286): `uv run python
   scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).

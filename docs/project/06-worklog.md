@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: Hyperscaler Bear at 20×, Bull at 25× (`v0.10`, decision 287)
+
+- At December 21 closes, Bear / Base / Bull: MSFT −4.9 / 11.6 / 18.7%, AMZN −19.7 / 7.1 /
+  16.9%, GOOGL −11.3 / 5.5 / 15.6%, META −13.3 / −1.1 / 17.4%. Forecasts did not change.
+- New script prints each stock's owner-multiple history from the local database; the shared
+  report shows the medians and lows.
+- 1,083 Python and 117 Node tests passed; Ruff clean. Home and eight tabs for each of the
+  four checked in the browser in both themes, no console errors.
+- Left: AVGO on the same backdrop, then the other companies' Bear cases (05).
+
 ## 2026-12-23: TCEHY Base and Bull exit at 15× (`v0.10`, decision 286)
 
 - At $44.58: Bear −2.8% (10.5×), Base 12.0% and Bull 23.9% (15×). At today's 10.5× Base is

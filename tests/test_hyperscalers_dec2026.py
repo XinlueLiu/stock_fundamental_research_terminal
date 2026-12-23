@@ -65,10 +65,11 @@ def test_bear_spending_is_cut_a_fifth_a_year_and_never_limits_azure():
 def test_report_summary_matches_the_model(ticker):
     row = next(x for x in REPORT.splitlines() if x.startswith(f"| {NAMES[ticker]}, $"))
     cells = [c.strip(" *") for c in row.strip("|").split("|")]
-    assert cells[1] == f"{shared.EXIT[ticker]}×"
+    exits = shared.EXIT[ticker]
+    assert cells[1] == " / ".join(f"{exits[name]}×" for name in shared.NAMES)
     for cell, name in zip(cells[2:5], shared.NAMES, strict=True):
         eps = shared.summary(ticker, name)["eps"]
-        rate = shared.annual_return(ticker, eps, shared.EXIT[ticker])
+        rate = shared.annual_return(ticker, eps, exits[name])
         assert float(re.sub("[%]", "", cell.replace("−", "-"))) == pytest.approx(
             100 * rate, abs=0.051
         ), name

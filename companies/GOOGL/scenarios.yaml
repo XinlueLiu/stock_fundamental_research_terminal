@@ -1,5 +1,5 @@
 # companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decision 284. scripts/hyperscalers_dec2026.py: summary("GOOGL", case)["eps"]. Same rules for MSFT,
+# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("GOOGL", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
 entry_price: null             # Tiingo close per decision 259; the report compares at $290.16
@@ -12,7 +12,7 @@ base:
   source: "[derived] TTM owner EPS to 2026Q3: GAAP net income to common less the equity-security gain (loss) at 21%, over diluted shares; preferred dividends come out (decision 113)."
 rules:
   exit_multiples: [18, 20, 22, 25]  # terminal sensitivity grid only
-  own_history_cap: null       # fixed 22x, as for META and MSFT (decisions 278 and 279)
+  own_history_cap: null       # Base 22x, Bear 20x, Bull 25x
   dead_anchor_cap: null
   re_rating_test: 20
   target_return: 0.15
@@ -23,7 +23,7 @@ scenarios:
   - id: bear
     label: "Weak AI demand, Search slows"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 20
     fy_end_owner_eps: 7.783749733683579
     source: >-
       [L, est] Dec 23 shared report, Bear: 2031 owner EPS. Search growth fades to 4% and
@@ -41,7 +41,7 @@ scenarios:
   - id: bull
     label: "AI stays scarce, own chips win"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 25
     fy_end_owner_eps: 23.746153414233333
     source: >-
       [L, est] Dec 23 shared report, Bull: 2031 owner EPS. New sales keep earning the recent

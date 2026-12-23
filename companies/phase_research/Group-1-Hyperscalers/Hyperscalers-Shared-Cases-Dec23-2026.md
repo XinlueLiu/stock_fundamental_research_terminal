@@ -9,16 +9,16 @@ US$ billions except per share. `[filed]` issuer filing; `[cf]` carried from thos
 
 ## Bottom line
 
-| At December 21 closes [calc] | Exit | Bear | **Base** | Bull | Base 2031 EPS | 15% price, Base |
-|---|---:|---:|---:|---:|---:|---:|
-| Microsoft, $458.76 | 25× | −0.7% | **11.6%** | 18.7% | $30.72 | $395 |
-| Amazon, $269.62 | 25× | −16.1% | **7.1%** | 16.9% | $15.21 | $189 |
-| Alphabet, $290.16 | 22× | −9.6% | **5.5%** | 12.7% | $17.02 | $189 |
-| Meta, $722.49 | 22× | −11.6% | **−1.1%** | 14.5% | $30.66 | $342 |
+| At December 21 closes [calc] | Exit, Bear / Base / Bull | Bear | **Base** | Bull | Base 2031 EPS | 15% price, Base |
+|---|---|---:|---:|---:|---:|---:|
+| Microsoft, $458.76 | 20× / 25× / 25× | −4.9% | **11.6%** | 18.7% | $30.72 | $395 |
+| Amazon, $269.62 | 20× / 25× / 25× | −19.7% | **7.1%** | 16.9% | $15.21 | $189 |
+| Alphabet, $290.16 | 20× / 22× / 25× | −11.3% | **5.5%** | 15.6% | $17.02 | $189 |
+| Meta, $722.49 | 20× / 22× / 25× | −13.3% | **−1.1%** | 17.4% | $30.66 | $342 |
 
-No Base reaches 15%. Microsoft and Amazon do in Bull. The old Bases counted all the new
-depreciation but gave new sales little more than today's average margin. Fixing that helps
-three companies and hurts Meta.
+No Base reaches 15%. All four do in Bull, so buying today is a bet on Bull. The old Bases
+counted all the new depreciation but gave new sales little more than today's average margin.
+Fixing that helps three companies and hurts Meta.
 
 ## The rules
 
@@ -30,8 +30,8 @@ three companies and hurts Meta.
 | Only this company | One extra risk | Nothing | One extra gain |
 
 Asset lives, equipment mix and tax are the same in all three cases. Depreciation follows
-spending, shortfalls are borrowed, dividends are flat and stakes are left out. The exit
-multiple is the same in every case, so a bad Bear is not counted twice.
+spending, shortfalls are borrowed, dividends are flat and stakes are left out. Exit
+multiples differ by case: investors pay less for a company in Bear than in Bull.
 
 **Recent margin [calc, filed].** Cash profit is operating profit plus depreciation and
 amortization. "Recent" is its gain over two years divided by the sales gain, trailing
@@ -57,9 +57,9 @@ twelve months to September 2024 against September 2026. One year is too noisy.
 
 | | Bear | Effect | Bull | Effect |
 |---|---|---:|---|---:|
-| Microsoft | Half of OpenAI's $40B a year [filed run rate] leaves | −1.5 pts | Faster growth outside Azure, 10–12% a year | in Bull |
-| Alphabet | Search growth fades to 4% | in Bear | TPU sales reach $150B, not $124B | +0.5 pts |
-| Amazon | Half of the $22.5B a year the AI labs committed [filed, cf] never arrives | −1.7 pts | Robots add 1 point of stores margin by 2031 | +0.6 pts |
+| Microsoft | Half of OpenAI's $40B a year [filed run rate] leaves | −1.4 pts | Faster growth outside Azure, 10–12% a year | in Bull |
+| Alphabet | Search growth fades to 4% | in Bear | TPU sales reach $150B, not $124B | +0.6 pts |
+| Amazon | Half of the $22.5B a year the AI labs committed [filed, cf] never arrives | −1.6 pts | Robots add 1 point of stores margin by 2031 | +0.6 pts |
 | Meta | $25B New Mexico penalty is paid in 2028 | −0.5 pts | AI sales reach $50B; Reality Labs loss falls to $8B | +3.7 and +0.8 pts |
 
 * **Robots:** press reports of internal Amazon documents put savings at $12.6B over
@@ -67,7 +67,7 @@ twelve months to September 2024 against September 2026. One year is too noisy.
   they show one team's view. One point is about $9B in 2031 [est], after sharing some
   savings with customers. Filed costs show no saving yet.
 * **Meta's $50B is a judgment, not a forecast.** It has disclosed no AI product sales.
-  Without it Bull returns 10.8%.
+  Without it Bull returns 13.7%.
 
 ## Demand and spending [est]
 
@@ -94,15 +94,29 @@ position would normally cut further, which would raise cash flow before it raise
 
 ## Exit multiples
 
-* **Microsoft and Amazon 25×.** Both still grow about 10% in 2031 and earn 12% or more on
-  new investment. Amazon also owns a logistics network no rival can copy quickly. Its cash
-  conversion is the weak point.
-* **Alphabet 22×.** Growth is 4% in 2031 and the return on new investment is 8%.
-* **Meta 22×.** This is generous: EPS is falling in 2031. At 20× Base returns −2.9%.
+* **Bear 20× for all four.** That is the framework's cap for slowing companies. Falling
+  earnings already carry most of the bad news, so the multiple does not go much lower.
+* **Base 25× for Microsoft and Amazon.** Both still grow about 10% in 2031 and earn 12% or
+  more on new investment. Amazon also owns a logistics network no rival can copy quickly. Its
+  cash conversion is the weak point.
+* **Base 22× for Alphabet and Meta.** Alphabet grows 4% in 2031 and earns 8% on new
+  investment. For Meta 22× is generous: EPS is falling in 2031. At 20× its Base returns −2.9%.
+* **Bull 25× for all four**, the ceiling. In Bull, Alphabet grows 10% in 2031 and Meta 13%, so
+  the reason for 22× no longer applies.
+
+| Price ÷ trailing owner EPS, to December 18, 2026 [calc] | From | Median | Lowest |
+|---|---|---:|---:|
+| Microsoft | Aug 2017 | 33.8× | 21.8× (Jun 2026) |
+| Alphabet | Nov 2016 | 30.7× | 16.1× (Nov 2022) |
+| Amazon | Feb 2016 | 81.1× | 29.4× (Apr 2025) |
+| Meta | Feb 2016 | 26.4× | 7.4× (Nov 2022) |
+
+**20× may be too kind to Alphabet and Meta.** When investors feared overspending in 2022,
+both traded well below it. That was a brief panic, so the exit does not assume a repeat.
 
 ## What moves Base [calc]
 
-| Return at the exit above | New sales earn today's average | Base | New sales earn the recent margin |
+| Return at the Base exit | New sales earn today's average | Base | New sales earn the recent margin |
 |---|---:|---:|---:|
 | Microsoft | 9.2% | **11.6%** | 13.7% |
 | Amazon | 3.2% | **7.1%** | 10.5% |
@@ -128,4 +142,5 @@ yet started are not modeled. Server lives could prove shorter for all four.
   [MSFT FY24 10-K](https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm).
 * Robots: [The Verge, October 21, 2025](https://www.theverge.com/news/803257/amazon-robotics-automation-replace-600000-human-jobs),
   citing The New York Times.
-* Run `uv run python scripts/hyperscalers_dec2026.py` from the repository root.
+* Run `uv run python scripts/hyperscalers_dec2026.py` from the repository root. The multiple
+  history is `scripts/owner_multiple_history.py`; it needs the local database.

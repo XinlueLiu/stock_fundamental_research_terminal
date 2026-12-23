@@ -2633,3 +2633,10 @@ Each entry: the decision, why, and what would change it.
     and Bull exit at 15× (median since May 2023 20.4×, 2026 median 14.8×), Bear at 10.5×.
     About half of TCEHY's Base return is that higher multiple, so the report shows the 10.5×
     result beside it. INTC's 13× comes from its own history and does not change.
+
+287. **MSFT, GOOGL, AMZN and META exit at 20× in Bear and 25× in Bull** (Lue, 2026-12-23;
+    extends 286 and replaces 284's one multiple per company). 20× is the framework's cap for
+    slowing companies and 25× its ceiling. Base stays: MSFT and AMZN 25×, GOOGL and META 22×.
+    Forecasts do not change. Bear falls 2 to 4 points a year; GOOGL and META Bull rise about
+    3. The 2022 lows (GOOGL 16.1×, META 7.4×) are in the shared report as a warning, not used:
+    a brief panic is not a five-year exit.

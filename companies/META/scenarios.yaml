@@ -1,5 +1,5 @@
 # companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decision 284. scripts/hyperscalers_dec2026.py: summary("META", case)["eps"]. Same rules for MSFT,
+# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("META", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
 entry_price: null             # Tiingo close per decision 259; the report compares at $722.49
@@ -27,7 +27,7 @@ scenarios:
   - id: bear
     label: "Ad gains fade, bills stay"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 20
     fy_end_owner_eps: 17.33553112461486
     source: >-
       [L, est] Dec 23 shared report, Bear: 2031 owner EPS. Ad growth fades from 16% to 7%.
@@ -45,7 +45,7 @@ scenarios:
   - id: bull
     label: "Ads and a second AI business"
     probability: null
-    exit_multiple: 22
+    exit_multiple: 25
     fy_end_owner_eps: 63.91071357580763
     source: >-
       [L, est] Dec 23 shared report, Bull: 2031 owner EPS. Ad growth slows from 24% to 16%,

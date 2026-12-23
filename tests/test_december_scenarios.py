@@ -32,21 +32,21 @@ CASES = {
         date(2026, 12, 21),
         458.76,
         18.513445,
-        {"bear": -0.007, "base": 0.116, "bull": 0.187},
+        {"bear": -0.049, "base": 0.116, "bull": 0.187},
         None,
     ),
     "GOOGL": (
         date(2026, 12, 21),
         290.16,
         10.823111,
-        {"bear": -0.096, "base": 0.055, "bull": 0.127},
+        {"bear": -0.113, "base": 0.055, "bull": 0.156},
         None,
     ),
     "AMZN": (
         date(2026, 12, 21),
         269.62,
         7.232644,
-        {"bear": -0.161, "base": 0.071, "bull": 0.169},
+        {"bear": -0.197, "base": 0.071, "bull": 0.169},
         None,
     ),
 }
@@ -99,7 +99,7 @@ def test_payouts_are_the_research_dividend_over_fy27_owner_eps():
 
 
 @pytest.mark.parametrize(
-    ("ticker", "close", "eps0", "dividend", "exit_multiple"),
+    ("ticker", "close", "eps0", "dividend", "base_exit"),
     [
         ("MSFT", 458.76, shared.msft.TTM_OWNER, 3.92, 25),
         ("GOOGL", 290.16, shared.googl.TTM_OWNER, 0.88, 22),
@@ -108,14 +108,16 @@ def test_payouts_are_the_research_dividend_over_fy27_owner_eps():
     ],
 )
 def test_hyperscalers_match_the_shared_model(
-    tmp_path, ticker, close, eps0, dividend, exit_multiple
+    tmp_path, ticker, close, eps0, dividend, base_exit
 ):
     _, v = _valuation(tmp_path, ticker, close)
     assert v["eps0"] == eps0
-    assert shared.EXIT[ticker] == exit_multiple
+    exits = {"bear": 20, "base": base_exit, "bull": 25}
+    assert {name.lower(): m for name, m in shared.EXIT[ticker].items()} == exits
     for case in v["scenarios"]:
         eps = shared.summary(ticker, case["id"].title())["eps"]
         assert case["fy_end_owner_eps"] == pytest.approx(eps, rel=1e-12)
+        exit_multiple = exits[case["id"]]
         assert case["exit_multiple"] == case["applied_multiple"] == exit_multiple
         assert sum(case["dividends"]) == pytest.approx(5 * dividend)
         assert case["irr"] == pytest.approx(shared.annual_return(ticker, eps, exit_multiple))

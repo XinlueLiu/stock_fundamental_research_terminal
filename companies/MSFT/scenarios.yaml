@@ -1,5 +1,5 @@
 # companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decision 284. scripts/hyperscalers_dec2026.py: summary("MSFT", case)["eps"]. Same rules for MSFT,
+# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("MSFT", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 #
 # Years: Microsoft's fiscal year ends June 30. The horizon is calendar: Dec 2026 -> Dec 2031.
@@ -16,7 +16,7 @@ base:
   source: "[derived] Dec 22 MSFT report, earnings basis: TTM owner EPS FY26 Q2–FY27 Q1 = GAAP $19.156612 − after-tax OpenAI $1.106915 + after-tax acquired amortization $0.463748; GAAP already expenses SBC (decision 100)."
 rules:
   exit_multiples: [20, 22, 25]  # terminal sensitivity grid only
-  own_history_cap: null       # fixed 25x (decision 282); 24.8x on as_of, rounded
+  own_history_cap: null       # Base 25x (282; 24.8x on as_of, rounded), Bear 20x, Bull 25x
   dead_anchor_cap: null
   re_rating_test: 22
   target_return: 0.15
@@ -27,7 +27,7 @@ scenarios:
   - id: bear
     label: "Weak AI demand, OpenAI cuts back"
     probability: null
-    exit_multiple: 25
+    exit_multiple: 20
     fy_end_owner_eps: 16.940399367167334
     source: >-
       [L, est] Dec 23 shared report, Bear: calendar-2031 owner EPS. Azure growth fades to 6%

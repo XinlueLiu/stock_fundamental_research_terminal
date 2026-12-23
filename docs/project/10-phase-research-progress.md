@@ -2,10 +2,10 @@
 
 Started 2026-12-15 on `v0.6`. MSFT, GOOGL, AMZN and META use the
 December 23 [shared cases](../../companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md)
-(decision 284). Their own reports hold the stories, signals and reading logs (283).
+(decisions 284 and 287). Their own reports hold the stories, signals and reading logs (283).
 TCEHY uses the same rules in its
 [December 23 report](../../companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md)
-(decision 285).
+(decisions 285 and 286).
 ASML completed a private light refresh (Phases 1–3) on December 16.
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the
