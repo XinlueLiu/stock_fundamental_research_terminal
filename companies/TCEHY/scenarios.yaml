@@ -1,64 +1,63 @@
-# Dec 14 rerun of the Tencent Phases 1–4 report (source below). US$ per ADR, 1 ADR =
-# 1 ordinary share (report header); divide its RMB per-share values by 6.7088 CNY/USD
-# throughout. No FX path. Core owner EPS excludes associates: their separately valued
-# stakes are added once to every exit, after the report's haircuts (§2.6, decision 125).
-as_of: 2026-12-11
-entry_price: null              # Tiingo TCEHY Dec 11 close, $44.77
-treasury_10y: null             # FRED DGS10 on as_of
+# companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md
+# Decision 285. scripts/tcehy_dec2026.py: simulate(CASES[name])[2031]["owner"] / FX. US$ per
+# ADR, 1 ADR = 1 ordinary share, RMB divided by 6.7088 throughout; no exchange-rate path. Core
+# owner EPS leaves out associates: the stakes are added once to every exit, after haircuts
+# (decision 125). Keep full precision so rounding does not shift the 15% lines.
+as_of: 2026-12-21
+entry_price: null             # Tiingo close per decision 259; the report compares at $44.58
+treasury_10y: null
 base_year: 2026
 horizon_years: 5
-source: "companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Nov9-2026.md (Dec 14 rerun)"
+source: "companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md"
 presentation_basis:
   per_share: Core owner EPS
   multiple: Core P/E
 base:
-  owner_eps: 3.298652516098259           # [L, est] RMB22.13 / 6.7088, §2.4
-  dividend_per_share: 0.6767231099451466 # [L, est] RMB4.54 / 6.7088 annually, §2.6
-  non_core_per_share: 9.554614834247554  # [L, derived] RMB64.1 / 6.7088, §2.6
-  source: "[L, est] Dec 14 rerun §2.4: FY26 core owner EPS RMB22.13 / 6.7088"
+  owner_eps: 3.304726640674417           # RMB22.17
+  dividend_per_share: 0.6760204081632653 # HK$5.30 at 7.84, held flat
+  non_core_per_share: 9.555357560040763  # RMB64.1: listed stakes at 75%, unlisted at 50%
+  source: >-
+    [L, calc, est] Dec 23 report: nine months filed plus Q4 at Q3's growth, after stock pay
+    and the loss on new AI products.
 rules:
-  exit_multiples: [10.7, 12, 15, 18, 25] # report §3.3 sensitivity; only 10.7x sets the band
-  own_history_cap: null       # report §3.2: ~19x/~25x historical estimates not re-pulled or binding
-  dead_anchor_cap: 20         # report §3.2: non-binding at 10.7x
-  re_rating_test: 9.5         # report §3.5: one step lower
+  exit_multiples: [8, 10.5, 12, 15, 20]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 9.5
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [10.7]      # fixed research-date core multiple, §3.2; no live re-rating
+  line_multiples: [10.5]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.15
-    exit_multiple: 10.7
-    fy_end_owner_eps: 3.2792749821130456
-    source: "[L, est] Dec 14 rerun §2.4: FY31 core owner EPS RMB22.00 / 6.7088"
+    label: "AI agents bypass WeChat, bills stay"
+    probability: null
+    exit_multiple: 10.5
+    fy_end_owner_eps: 2.4721835119023052
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 core owner EPS RMB16.6. Ad growth fades from 14% to
+      3%. The core margin before depreciation is 5% lower and the AI loss stays at RMB60B a
+      year. Spending falls 20% a year after 2028.
   - id: base
-    label: Base
-    probability: 0.50
-    exit_multiple: 10.7
-    fy_end_owner_eps: 4.94127116622943
-    source: "[L, est] Dec 14 rerun §2.4: FY31 core owner EPS RMB33.15 / 6.7088"
+    label: "Strong core, AI takes the gain"
+    probability: null
+    exit_multiple: 10.5
+    fy_end_owner_eps: 4.428858495296862
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 core owner EPS RMB29.7. Ad growth slows from 16% to
+      10%. New sales earn 55% before depreciation, halfway between the 42% average and the
+      recent 67%. The AI loss stays at RMB60B a year and spending at RMB230B after 2027.
   - id: bull
-    label: Bull
-    probability: 0.20
-    exit_multiple: 10.7
-    fy_end_owner_eps: 5.683579775816838
-    source: "[L, est] Dec 14 rerun §2.4: FY31 core owner EPS RMB38.13 / 6.7088"
-  - id: erosion
-    label: Erosion
-    probability: 0.15
-    exit_multiple: 10.7
-    fy_end_owner_eps: 3.8173741950870497
-    source: "[L, est] Dec 14 rerun §2.4: FY31 core owner EPS RMB25.61 / 6.7088"
-  # Reference an unweighted ending EPS because eps_change applies to FY26.
-  - id: fy31_eps_minus_20
-    label: "FY31 base core EPS −20%"
-    fy_end_owner_eps: 3.953016932983544
-    source: "[L, derived] Dec 14 rerun §§2.4, 3.5: 80% of FY31 base core EPS RMB33.15 / 6.7088"
-# §3.5 uses 10x for flat FY26 EPS and 10.7x / 10x for the FY31 haircut.
-# The grid also shows the other flat-EPS multiple and the existing Bear diagnostic.
+    label: "WeChat becomes China's AI agent"
+    probability: null
+    exit_multiple: 10.5
+    fy_end_owner_eps: 7.96172780399798
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 core owner EPS RMB53.4. Ad growth slows from 20% to
+      13%, cloud from 45% to 20%, and new sales earn 67% before depreciation. The AI loss
+      ends by 2031. Spending rises to RMB315B.
+# Terminal shocks to starting core owner EPS, separate from the report's cases.
 stress:
-  - {id: eps_flat, label: "FY26 core EPS flat", eps_change: 0.0}
-  - {id: bear_case, label: "Bear case", scenario: bear}
-  - {id: fy31_eps_minus_20, label: "FY31 base core EPS −20%", scenario: fy31_eps_minus_20}
-stress_multiples: [10, 10.7]
+  - {id: eps_flat, label: "Mechanical: core EPS flat vs FY26E", eps_change: 0.0}
+  - {id: eps_minus_15, label: "Mechanical: core EPS −15% vs FY26E", eps_change: -0.15}
+stress_multiples: [9.5, 10.5]

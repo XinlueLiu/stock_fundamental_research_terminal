@@ -2615,3 +2615,12 @@ Each entry: the decision, why, and what would change it.
     average. Exits: MSFT and AMZN 25×, GOOGL and META 22×; AMZN joins at 25× because it
     still grows 9% in 2031 and earns 12% on new investment. AMZN's Dec 12 test cases and
     25/50/25 weights are dropped, as GOOGL's were in 280: they rest on the old spending.
+
+285. **TCEHY uses the shared hyperscaler rules** (Lue, 2026-12-23: "yes lets do bear base
+    bull case"; replaces the four Dec 14 cases and their weights). Same Bear, Base and Bull
+    rules as 284. Its loss on new AI products is a separate line held flat at RMB60B a year
+    before depreciation, as Reality Labs is for META; it ends by 2031 in Bull. Bear's own
+    risk is AI agents taking ads from WeChat, which absorbs the Erosion case. Depreciation
+    follows spending, and surplus cash buys shares, as in the MSFT model. A US ban is in no
+    case: Lue treats it as position sizing. Exit 10.5×, today's core multiple rounded.
+    Stakes stay credited after haircuts (125), because that multiple excludes them.

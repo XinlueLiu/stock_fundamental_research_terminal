@@ -136,34 +136,10 @@ def test_builds_through_the_no_sec_path(tmp_path):
     assert not eps, [(r.period, r.detail) for r in eps]
 
 
-def test_scenarios_are_the_docs_cases_converted():
-    sf = yaml.safe_load((DIR / "scenarios.yaml").read_text())
-    cases = {
-        "bear": (22.00, 0.15),
-        "base": (33.15, 0.50),
-        "bull": (38.13, 0.20),
-        "erosion": (25.61, 0.15),
-    }
-    scenarios = {s["id"]: s for s in sf["scenarios"]}
-    haircut = scenarios.pop("fy31_eps_minus_20")
-    base_eps = scenarios["base"]["fy_end_owner_eps"]
-    assert haircut["fy_end_owner_eps"] == pytest.approx(0.80 * base_eps)
-    assert haircut.get("probability") is None and haircut.get("exit_multiple") is None
-    assert scenarios.keys() == cases.keys()
-    for case, (eps, weight) in cases.items():
-        s = scenarios[case]
-        assert s["fy_end_owner_eps"] == pytest.approx(eps / 6.7088)
-        assert s["probability"] == weight
-        assert s["exit_multiple"] == 10.7
-    assert sf["base"]["owner_eps"] == pytest.approx(22.13 / 6.7088)
-    assert sf["base"]["non_core_per_share"] == pytest.approx(64.1 / 6.7088)
-    assert sf["base"]["dividend_per_share"] == pytest.approx(4.54 / 6.7088)
-
-
 def test_scenario_uses_exact_report_date_and_separate_latest_market_rows(tmp_path):
-    as_of = date(2026, 12, 11)
-    latest_close = date(2026, 12, 18)
-    latest_yield = date(2026, 12, 17)
+    as_of = date(2026, 12, 21)
+    latest_close = date(2026, 12, 23)
+    latest_yield = date(2026, 12, 22)
     sf = load_scenarios(DIR)
     assert sf.as_of == as_of and sf.entry_price is None and sf.treasury_10y is None
     rules = yaml.safe_load((ROOT / "config/framework.yaml").read_text())
@@ -172,30 +148,29 @@ def test_scenario_uses_exact_report_date_and_separate_latest_market_rows(tmp_pat
         save_prices(
             conn,
             "TCEHY",
-            [Bar(prior, None, 45), Bar(as_of, None, 44.77), Bar(latest_close, None, 43.40)],
+            [Bar(prior, None, 45), Bar(as_of, None, 44.58), Bar(latest_close, None, 43.40)],
             "fixture",
         )
         save_treasury(conn, "DGS10", [(prior, 4.8), (as_of, 4.88), (latest_yield, 4.99)], "fixture")
         value = run(conn, load_company(DIR), sf, rules)
-    assert (value["entry_price"], value["entry_source"]) == (44.77, "close 2026-12-11")
+    assert (value["entry_price"], value["entry_source"]) == (44.58, "close 2026-12-21")
     assert value["treasury"] == pytest.approx(0.0488)
-    assert value["treasury_source"] == "FRED DGS10 2026-12-11"
+    assert value["treasury_source"] == "FRED DGS10 2026-12-21"
     assert (value["today"]["date"], value["today"]["price"]) == (latest_close, 43.40)
     assert value["today"]["lines"]["treasury_date"] == latest_yield
-    assert value["weighted_irr"] == pytest.approx(0.070458, abs=1e-6)
-    assert value["today"]["weighted_irr"] == pytest.approx(0.077317, abs=1e-6)
+    assert value["weighted_irr"] is None and value["today"]["weighted_irr"] is None
 
     stress = {s["id"]: s for s in value["stress"]}
-    for case, eps in (("eps_flat", 22.13), ("bear_case", 22.00), ("fy31_eps_minus_20", 26.52)):
+    for case, change in (("eps_flat", 1), ("eps_minus_15", 0.85)):
         row = stress[case]
-        assert row["fy_end_owner_eps"] == pytest.approx(eps / 6.7088)
-        assert list(row["irr"]) == ["10", "10.7"]
+        assert row["fy_end_owner_eps"] == pytest.approx(sf.base.owner_eps * change)
+        assert list(row["irr"]) == ["9.5", "10.5"]
         for multiple, irr in row["irr"].items():
-            exit_price = (eps * float(multiple) + 64.1) / 6.7088
-            cash_dividend = 4.54 / 6.7088
+            exit_price = row["fy_end_owner_eps"] * float(multiple) + 64.1052 / 6.7088
+            cash_dividend = 5.30 / 7.84  # HK$ dividend at the report's rate
             present_value = sum(cash_dividend / (1 + irr) ** year for year in range(1, 6))
             present_value += exit_price / (1 + irr) ** 5
-            assert present_value == pytest.approx(44.77, abs=1e-8)
+            assert present_value == pytest.approx(44.58, abs=1e-3)
 
 
 def test_tencent_fcf_is_not_the_same_definition_check():

@@ -218,6 +218,8 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Shared hyperscaler cases (terminal cases, decision 284): `uv run python
   scripts/hyperscalers_dec2026.py`. It runs the four engines below; their own reports still
   reproduce from them.
+- TCEHY cases on the same rules (terminal cases, decision 285): `uv run python
+  scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
 - AMZN Dec 23 model: `uv run python scripts/amzn_dec2026.py`.
 - GOOGL Dec 22 model: `uv run python scripts/googl_dec2026.py`.
 - MSFT Dec 22 model: `uv run python scripts/msft_dec2026.py` prints the

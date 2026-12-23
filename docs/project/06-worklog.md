@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: TCEHY rebuilt on the shared rules (`v0.10`, decision 285)
+
+- New report, model and test file (`tcehy_dec2026`), with stories, signals and a first
+  reading. At $44.58: Bear −2.8%, Base 6.1%, Bull 17.0% (Dec 14 at $44.77: 1.5%, 8.2%,
+  10.7%, plus Erosion 3.8%).
+- Read the Q3 2026 and Q3 2024 results, the 2026 interim report, the 2024 and 2025 annual
+  reports and the Q3 2026 and Q4 2025 calls. New: infrastructure running costs more than
+  doubled in a year, and other contracted commitments rose from RMB55B to RMB280B in six
+  months. The Dec 14 AI-loss path was too low for the depreciation its spending implies.
+- 1,082 Python and 117 Node tests passed; Ruff clean. Home and eight TCEHY tabs checked in
+  the browser in both themes, no console errors.
+- Left: the exit multiple and stake questions in 05.
+
 ## 2026-12-23: All four hyperscalers rebuilt on one set of cases (`v0.10`, decision 284)
 
 - New report, model and test file (`hyperscalers_dec2026`). Base at December 21 closes:

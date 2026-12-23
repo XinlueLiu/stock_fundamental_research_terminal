@@ -1,5 +1,8 @@
 # Tencent (TCEHY / 0700.HK) — Phased Research (Phases 1–4 + 3.5), full rerun Dec 14, 2026
 
+> **Cases replaced December 23, 2026:** current Bear, Base and Bull, with stories and signals, are in the
+> [shared-rules report](TCEHY-Phases-1-4-Dec23-2026.md). The business review and tripwires below stand.
+
 **Date:** Dec 14, 2026. 26 days after the Q3 2026 print (Nov 18). Next print: FY/Q4 2026 results, ~mid-to-late March 2027 [est: FY25 results came Mar 18, 2026 [3P MarketScreener calendar]].
 **Supersedes:** the Nov 9 version of this file (its band, ≤ $44 / ≤ $39, expired at the Nov 18 print). Carried context: `TCEHY-Q3-2026-Review.md` (Nov 18), `TCEHY-Management-Score-Nov16-2026.md`, `TCEHY-Morningstar-Review.md`.
 **Labels:** whose number — [mgmt] company · [cons] consensus or sell-side · [mine] · [3P] press or aggregator. What kind — [filed] read from a named release · [derived] calculated, inputs shown · [est] assumption · [cf] carried from an earlier project file, not re-read this run.
