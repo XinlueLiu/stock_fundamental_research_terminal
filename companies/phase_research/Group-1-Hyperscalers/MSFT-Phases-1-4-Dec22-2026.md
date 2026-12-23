@@ -387,6 +387,46 @@ not established. The cash test gives no reason to override the earnings gate.
   equipment is still young in the exit year. A valuation that depends on
   continued high growth after renewals deserves particular scrutiny.
 
+## The three stories, and how to tell which one is happening
+
+Added December 23, 2026. All four hyperscaler reports (Microsoft, Alphabet, Amazon, Meta)
+share one question: **do customers earn enough from AI to keep paying for the computing?**
+
+* **Bear:** AI is useful but gets cheap. Customers keep the savings and the companies are
+  left with data centers they overbuilt.
+* **Base:** AI becomes a normal, good business. Competition takes part of the profit and
+  growth slows with size.
+* **Bull:** AI does real work across the economy. Computing stays scarce, prices hold and
+  data centers stay full.
+
+| Microsoft | Story [est] |
+|---|---|
+| Bear | Few companies pay for Copilot widely, and agents reduce the Office seats they need. OpenAI cuts back or moves work elsewhere. Office and Windows still earn well, so profit stalls rather than collapses. |
+| Base | Azure keeps winning because companies already run on Microsoft. Copilot is a decent add-on, not a second Office. Data center costs absorb much of the profit growth. |
+| Bull | Companies pay for agents the way they pay for staff. Microsoft sells the computing, the software and the security around them. |
+
+**Not in the numbers above yet:** a separate Copilot or agent business in Bull, an OpenAI
+cutback in Bear, and any gain on new sales in Base.
+
+| Signal | Latest | Bear | Base | Bull |
+|---|---|---|---|---|
+| Azure growth, FY28 | 48% in FY27 Q1 [calc, filed] | Below 27% | 27–36% | Above 36% |
+| Margin before depreciation on new sales, last 12 months | 75%, against a 59% average [calc] | Below 59% | 59–75% | 75% or more |
+| Microsoft 365 commercial cloud growth, constant currency, and seats † | 18% and 5% [cf] | Below 14%, or seats below 3% | Between | 19% or more, and seats 5% or more |
+| OpenAI † | $7.2B owed on $10.0B of quarterly sales [filed] | Owes over $10B, or sales fall | Pays as it grows | Raises its money, and the balance stops growing |
+| Copilot | 30 million paid seats in June [stated]; no newer count | No count, and Microsoft 365 slows | Add-on lifts sales per seat | Counts return and agent sales are disclosed |
+
+**How to read it.** Growth lines are the midpoints between the FY28 case paths.
+Margin lines run from today's average to the last year's margin on new sales. Lines marked † are the
+existing tripwires. Score every row at each earnings report and add a line to the log. A
+case becomes more likely when most rows point the same way two quarters running; one
+quarter is noise. High spending alone points to no case. Lines can move only before the
+data they judge arrives.
+
+| Reading | Bear | Base | Bull | Lean |
+|---|---|---|---|---|
+| Dec 23, 2026 (FY27 Q1 data) | None | Microsoft 365, OpenAI, Copilot | Azure, new-sales margin | **Base, tilting to Bull** |
+
 ## Not verified
 
 The mix and age of the actual fleet, unused power, useful work per chip,

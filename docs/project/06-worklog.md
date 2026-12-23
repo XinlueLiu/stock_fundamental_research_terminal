@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: Case stories and signals added to the hyperscaler reports (`v0.10`, decision 283)
+
+- MSFT, GOOGL, AMZN and META's current reports now hold the Bear, Base and Bull story, the
+  signals that separate them and a first reading on September-quarter data. Demand reads
+  Base to Bull at all four; META's new sales earn 35% before depreciation against a 49%
+  average, and AMZN's fulfillment and shipping share shows no robot savings yet.
+- No case numbers changed. Rebuilding the three cases on these stories is next (05).
+
 ## 2026-12-23: AMZN rebuilt on the shared hyperscaler rules (`v0.10`, research only)
 
 - New report and model from the Q3 10-Q and FY25 10-K: Base 2031 EPS $12.61 against the

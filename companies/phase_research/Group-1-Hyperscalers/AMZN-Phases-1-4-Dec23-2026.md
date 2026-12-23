@@ -123,6 +123,50 @@ clearly better than GOOGL or META. This is a judgment, worth 2.6 points a year.
 Amazon holds about $289B of Anthropic and OpenAI securities [filed]: $25 a share before
 tax, or 1.6 points a year at 25×. Left out, as for every hyperscaler.
 
+## The three stories, and how to tell which one is happening
+
+Added December 23, 2026. All four hyperscaler reports (Microsoft, Alphabet, Amazon, Meta)
+share one question: **do customers earn enough from AI to keep paying for the computing?**
+
+* **Bear:** AI is useful but gets cheap. Customers keep the savings and the companies are
+  left with data centers they overbuilt.
+* **Base:** AI becomes a normal, good business. Competition takes part of the profit and
+  growth slows with size.
+* **Bull:** AI does real work across the economy. Computing stays scarce, prices hold and
+  data centers stay full.
+
+| Amazon | Story [est] |
+|---|---|
+| Bear | OpenAI and Anthropic, both customers and investments, cannot pay for what they committed to. AWS is left with empty capacity and a lot of debt. Retail holds up but cannot fill the gap. |
+| Base | AWS grows well without pulling away from Microsoft and Google. Retail improves slowly, mostly through ads. |
+| Bull | AWS's own chips make it the low-cost choice. Robots cut warehouse and delivery costs, so a low-margin store business becomes a good one. |
+
+**Robots:** each extra point of stores margin is worth about $8B of 2031 operating profit
+in Base [calc]. **Not in the numbers above yet:** a sourced robot saving, a failure by the
+AI labs, and any gain on new AWS sales in Base.
+
+| Signal | Latest | Bear | Base | Bull |
+|---|---|---|---|---|
+| AWS growth, 2027 | 39% in Q3 [calc, filed] | Below 33% | 33–39% | Above 39% |
+| AWS margin before depreciation on new sales, year on year | 76% in Q3, flattered by 2025 severance; average 59% [calc, filed] | Below 59% | 59–75% | 75% or more |
+| Fulfillment plus shipping costs, share of North America and International sales | 36.8% in nine months, up from 36.4% [calc, filed] | Rising | Down by up to 0.4 points a year | Down by more than 0.4 points a year |
+| Ads growth, 2027 | About 18% in Q3, adjusted for Prime Day timing [cf] | Below 15% † | 15–18% | Above 18% |
+| AI labs and backlog † | $578B, from $496B; OpenAI's funding round reported stalled [cf] | Backlog falls, or a lab cuts its commitment | Backlog grows, labs pay | Backlog grows on customers other than the labs |
+
+**How to read it.** Growth lines are the midpoints between the 2027 case paths.
+Margin lines run from today's average to what 2026's new AWS sales earned. Lines marked † are the
+existing tripwires. Score every row at each earnings report and add a line to the log. A
+case becomes more likely when most rows point the same way two quarters running; one
+quarter is noise. High spending alone points to no case. Lines can move only before the
+data they judge arrives.
+
+The fulfillment line is the first place robot savings should show. Ads count in those sales
+and lower the share a little on their own.
+
+| Reading | Bear | Base | Bull | Lean |
+|---|---|---|---|---|
+| Dec 23, 2026 (Q3 data) | Fulfillment and shipping costs | AWS growth (on the Bull line), ads, AI labs | AWS new-sales margin | **Base: AWS tilts to Bull, no robot savings visible** |
+
 ## Not verified
 
 The Q3 call was not opened. Ads margin, assets not yet in service and the spending mix are

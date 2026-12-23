@@ -212,6 +212,11 @@ Lue reopens them:
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
   the META, MSFT and GOOGL Bases hold spending roughly flat after 2027. Check TSM and ASML too.
   (3) Stakes: credit them at book for every company or none.
+- **Hyperscaler cases** (decision 283): (1) next, rebuild Bear, Base and Bull for all four
+  on the stories in the reports, with Base's new sales earning halfway between today's
+  average margin and the recent one, then recheck exit multiples. (2) After each earnings
+  report, score the signals and add a log row: META and MSFT about Jan 27, 2027, GOOGL and
+  AMZN about Feb 3. Copy the section, with its log, into any newer report.
 - **AMZN Dec 23 cases**: research only; the terminal keeps the Dec 12 cases at 25×. To
   decide: adopt them, and exit at 22× (recommended; Base 0.6% at $269.62) or 25× (3.2%)?
   See the [report](../../companies/phase_research/Group-1-Hyperscalers/AMZN-Phases-1-4-Dec23-2026.md).

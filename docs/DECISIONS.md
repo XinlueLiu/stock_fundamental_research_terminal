@@ -2595,3 +2595,11 @@ Each entry: the decision, why, and what would change it.
     2031 earnings quality, not moat: in Base, free cash flow after stock pay is 35% and 18%
     of owner earnings (MSFT 79%) and EPS grows 1.7% and 0.1% that year. Raise them if
     spending slows or cash flow catches up with earnings.
+
+283. **Case stories and signals live in the four hyperscaler reports** (Lue, 2026-12-23).
+    Each current report carries the Bear, Base and Bull story, five or six measurable
+    signals and a dated reading log. Growth lines are midpoints between the case paths;
+    margin lines run from today's average to what recent new sales earned; existing
+    tripwires are reused, not duplicated. Every earnings report adds a log row, and a case
+    counts as more likely when most rows agree two quarters running. No probabilities.
+    Lines move only before the data they judge.
