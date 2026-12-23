@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: All four hyperscalers rebuilt on one set of cases (`v0.10`, decision 284)
+
+- New report, model and test file (`hyperscalers_dec2026`). Base at December 21 closes:
+  MSFT 11.6% (was 9.9%), AMZN 7.1% (11.6% in the Dec 12 report, at $249.72), GOOGL 5.5%
+  (2.6%), META −1.1% (−0.2%).
+- Two-year margins on new sales came from the filings: MSFT 76%, GOOGL 58%, AWS 72%, Amazon
+  stores 13%, Meta apps 50%. The Dec 22 and 23 engines gained optional inputs; their own
+  reports still reproduce.
+- 1,079 Python and 117 Node tests passed; Ruff clean. Home and eight tabs for each of the
+  four checked in the browser in both themes, console clean.
+- Left: META's $50B of AI sales in Bull is a judgment. AVGO's Base outgrows these spending
+  paths; TSM and ASML are unchecked (05).
+
 ## 2026-12-23: Case stories and signals added to the hyperscaler reports (`v0.10`, decision 283)
 
 - MSFT, GOOGL, AMZN and META's current reports now hold the Bear, Base and Bull story, the

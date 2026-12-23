@@ -1,6 +1,6 @@
-# companies/phase_research/Group-1-Hyperscalers/MSFT-Phases-1-4-Dec22-2026.md
-# Decision 279, replacing the Dec 15 driver-model cases. scripts/msft_dec2026.py:
-# cy31(run_case(case).rows). Keep full precision so rounding does not shift the 15% lines.
+# companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
+# Decision 284. scripts/hyperscalers_dec2026.py: summary("MSFT", case)["eps"]. Same rules for MSFT,
+# GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 #
 # Years: Microsoft's fiscal year ends June 30. The horizon is calendar: Dec 2026 -> Dec 2031.
 # FY0 is the TTM to FY27 Q1 (Sep 30, 2026); the exit is on calendar-2031 owner EPS
@@ -25,31 +25,32 @@ rules:
   line_multiples: [22, 25]
 scenarios:
   - id: bear
-    label: "Weak AI demand, spending cuts"
+    label: "Weak AI demand, OpenAI cuts back"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 16.88815618889238
+    fy_end_owner_eps: 16.940399367167334
     source: >-
-      [L, est] Dec 22 MSFT report, Bear: calendar-2031 owner EPS. Spending falls
-      from $205B in FY28 to $160B by FY31. Margin before depreciation holds 1 point below
-      FY26 from FY28, with no benefit from a larger Azure share.
+      [L, est] Dec 23 shared report, Bear: calendar-2031 owner EPS. Azure growth fades to 6%
+      and half of OpenAI's $40B a year leaves. Margin before depreciation is 5% lower.
+      Spending falls 20% a year after FY29.
   - id: base
-    label: "Azure grows, margins stop expanding"
+    label: "Azure grows, depreciation catches up"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 28.409623010570648
+    fy_end_owner_eps: 30.715276205228115
     source: >-
-      [L, est] Dec 22 MSFT report, Base: calendar-2031 owner EPS. Margin before
-      depreciation stays at its FY27 level of 61.2% while spending rises to $260B by FY32.
+      [L, est] Dec 23 shared report, Base: calendar-2031 owner EPS. Azure slows from 32% to
+      15%. New sales earn 68% before depreciation, halfway between the 59% average and the
+      recent 76%. Spending holds near $250B a year.
   - id: bull
-    label: "Strong AI demand, margins expand"
+    label: "AI stays scarce, agents sell"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 41.224337318146624
+    fy_end_owner_eps: 42.094066810809935
     source: >-
-      [L, est] Dec 22 MSFT report, Bull: calendar-2031 owner EPS. The only case where a
-      larger Azure share lifts margins; spending reaches $320B by FY32.
-# Terminal shocks to TTM owner EPS, separate from the report's stress tests.
+      [L, est] Dec 23 shared report, Bull: calendar-2031 owner EPS. New sales keep earning
+      the recent 76% before depreciation. Spending reaches $320B by FY32.
+# Terminal shocks to starting owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}

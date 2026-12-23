@@ -1,14 +1,8 @@
-# companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026-r2.md
-# Decision 278. scripts/meta_dec2026_r2.py: simulate(case, old.STOCK_MIX), first and last
-# owner values. Keep full precision so rounding does not shift the 15% lines.
-source: >-
-  [L, est] META Dec 22 2026 r2, Phases 2–3, Stock illustration. September gross
-  servers and network equipment divided by that equipment plus buildings
-  ($133.626B / ($133.626B + $68.223B)) gives 66.2%, not a verified future order mix.
-  Only the endpoints carry over; the terminal interpolates annual EPS.
-  Fixed 22x without stakes, not the capped Dec 18 framework sensitivity.
+# companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
+# Decision 284. scripts/hyperscalers_dec2026.py: summary("META", case)["eps"]. Same rules for MSFT,
+# GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
-entry_price: null             # Tiingo close per decision 259; r2 comparison $722.49 [cf]
+entry_price: null             # Tiingo close per decision 259; the report compares at $722.49
 treasury_10y: null
 base_year: 2026
 horizon_years: 5
@@ -31,33 +25,33 @@ rules:
   line_multiples: [20, 22]
 scenarios:
   - id: bear
-    label: "Weak ads, sharp spending cuts"
+    label: "Ad gains fade, bills stay"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 15.302701117329903
+    fy_end_owner_eps: 17.33553112461486
     source: >-
-      [L, est] r2 Phase 2 Stock Bear: weak targeting prompts 10% annual cuts
-      after $230B in both FY27 and FY28. Server replacements add $44.77B
-      above plan in FY31, taking spending back up to $212.44B.
+      [L, est] Dec 23 shared report, Bear: 2031 owner EPS. Ad growth fades from 16% to 7%.
+      Margin before depreciation is 5% lower and the $25B New Mexico penalty is paid.
+      Spending falls 20% a year after 2028, then server replacements lift it.
   - id: base
-    label: "Maturing ads, gradual cuts"
+    label: "Ads stay strong, computing takes the gain"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 32.038625120127094
+    fy_end_owner_eps: 30.657397710105545
     source: >-
-      [L, est] r2 Phase 2 Stock Base: healthy but slowing ads support $230B
-      in FY27 and FY28, then 5% annual cuts. Server replacements add $25.22B
-      above plan in FY31, lifting spending to $222.42B.
+      [L, est] Dec 23 shared report, Base: 2031 owner EPS. Ad growth slows from 20% to 11%.
+      New sales earn 52% before depreciation, halfway between the 54% average and the recent
+      50%. Spending holds near $220B a year.
   - id: bull
-    label: "Strong ads, sustained expansion"
+    label: "Ads and a second AI business"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 48.66000808904467
+    fy_end_owner_eps: 63.91071357580763
     source: >-
-      [L, est] r2 Phase 2 Stock Bull: effective ads and better utilization
-      support spending rising from $230B in FY27 to $260B in FY30–31.
-      Replacements fit the budget, but incremental cash misses the 15% recovery test.
-# Terminal shocks to FY26E EPS, not r2's Uncut Bear or asset-life tests.
+      [L, est] Dec 23 shared report, Bull: 2031 owner EPS. Ad growth slows from 24% to 16%,
+      new sales earn 60% before depreciation, AI products reach $50B of sales and the Reality
+      Labs loss falls to $8B. Spending reaches $260B.
+# Terminal shocks to starting owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "Mechanical: EPS flat vs FY26E", eps_change: 0.0}
   - {id: eps_minus_15, label: "Mechanical: EPS −15% vs FY26E", eps_change: -0.15}

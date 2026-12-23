@@ -199,8 +199,8 @@ Lue reopens them:
   the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
-- **MSFT scenarios**: terminal uses the Dec 22 cases (decision 279: $18.51 trailing owner
-  EPS, $28.41 calendar-2031 Base; 25× by decision 282). Recheck after FY27 Q2 results.
+- **MSFT scenarios**: terminal uses the Dec 23 shared cases (decision 284: $18.51 trailing
+  owner EPS, $30.72 calendar-2031 Base, 25×). Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
@@ -210,24 +210,21 @@ Lue reopens them:
   stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
   ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
   (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
-  the META, MSFT and GOOGL Bases hold spending roughly flat after 2027. Check TSM and ASML too.
+  Base spending for MSFT, GOOGL, AMZN and META together goes from $1,052B in 2027 to $1,080B
+  in 2031 (decision 284). AVGO would go from 12% to 26% of it. OpenAI and Anthropic's own
+  purchases may explain part. Rework AVGO on the shared backdrop, then check TSM and ASML.
   (3) Stakes: credit them at book for every company or none.
-- **Hyperscaler cases** (decision 283): (1) next, rebuild Bear, Base and Bull for all four
-  on the stories in the reports, with Base's new sales earning halfway between today's
-  average margin and the recent one, then recheck exit multiples. (2) After each earnings
-  report, score the signals and add a log row: META and MSFT about Jan 27, 2027, GOOGL and
-  AMZN about Feb 3. Copy the section, with its log, into any newer report.
-- **AMZN Dec 23 cases**: research only; the terminal keeps the Dec 12 cases at 25×. To
-  decide: adopt them, and exit at 22× (recommended; Base 0.6% at $269.62) or 25× (3.2%)?
-  See the [report](../../companies/phase_research/Group-1-Hyperscalers/AMZN-Phases-1-4-Dec23-2026.md).
-- **GOOGL scenarios**: terminal uses the Dec 22 cases (decision 280: $10.82 trailing
-  owner EPS, $14.77 2031 Base, 22×). Recheck after Q4 results (expected Feb 3, 2027).
+- **Hyperscaler cases** (decisions 283, 284): after each earnings report, score the signals
+  in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
+  about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
+  ads at 50%, TPU sales, and META's $50B of AI sales in Bull.
+- **GOOGL scenarios**: terminal uses the Dec 23 shared cases (decision 284: $10.82
+  trailing owner EPS, $17.02 2031 Base, 22×). Recheck after Q4 results (expected Feb 3, 2027).
   Open: the Q3 call's 2027 spending comments and TPU sales, which rest on one broker.
 - **META scenarios, revise after Q4 results** (expected Jan 27, 2027; comparison with the
-  original Dec 12 report): (1) r2 leaves out the $25B New Mexico penalty (Q3 10-Q, under
-  appeal). Paid in FY28 it cuts Base FY31 EPS by about $0.54 and the return by 0.3 pt.
-  (2) Non-ad revenue is flat even in Bull, unlike MSFT's Bull; give Bull a sourced AI
-  revenue line, and Base only once Meta quantifies one. (3) The server share is
+  original Dec 12 report): (1) the $25B New Mexico penalty (Q3 10-Q, under
+  appeal) is in Bear only. (2) Bull's AI sales, $50B by 2031, are a judgment; replace them
+  once Meta gives a figure, and only then add any to Base. (3) The server share is
   undisclosed: 66.2% needs about 57% of the construction in progress added since
   December 2024 to be servers; 45% needs almost none. (4) An FY27 capex guide above
   $210B with no quantified non-ad revenue trips the original report's T3.

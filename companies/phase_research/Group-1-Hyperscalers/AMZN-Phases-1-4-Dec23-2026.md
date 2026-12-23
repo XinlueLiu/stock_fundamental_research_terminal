@@ -142,19 +142,21 @@ share one question: **do customers earn enough from AI to keep paying for the co
 | Bull | AWS's own chips make it the low-cost choice. Robots cut warehouse and delivery costs, so a low-margin store business becomes a good one. |
 
 **Robots:** each extra point of stores margin is worth about $8B of 2031 operating profit
-in Base [calc]. **Not in the numbers above yet:** a sourced robot saving, a failure by the
-AI labs, and any gain on new AWS sales in Base.
+in Base [calc].
+
+**Current numbers:** [shared cases, December 23](Hyperscalers-Shared-Cases-Dec23-2026.md), which put these stories on one set of
+rules for all four companies. They replace the case results above.
 
 | Signal | Latest | Bear | Base | Bull |
 |---|---|---|---|---|
 | AWS growth, 2027 | 39% in Q3 [calc, filed] | Below 33% | 33–39% | Above 39% |
-| AWS margin before depreciation on new sales, year on year | 76% in Q3, flattered by 2025 severance; average 59% [calc, filed] | Below 59% | 59–75% | 75% or more |
+| AWS margin before depreciation on new sales, year on year | 76% in Q3, flattered by 2025 severance; average 59% [calc, filed] | Below 58% | 58–72% | 72% or more |
 | Fulfillment plus shipping costs, share of North America and International sales | 36.8% in nine months, up from 36.4% [calc, filed] | Rising | Down by up to 0.4 points a year | Down by more than 0.4 points a year |
 | Ads growth, 2027 | About 18% in Q3, adjusted for Prime Day timing [cf] | Below 15% † | 15–18% | Above 18% |
 | AI labs and backlog † | $578B, from $496B; OpenAI's funding round reported stalled [cf] | Backlog falls, or a lab cuts its commitment | Backlog grows, labs pay | Backlog grows on customers other than the labs |
 
 **How to read it.** Growth lines are the midpoints between the 2027 case paths.
-Margin lines run from today's average to what 2026's new AWS sales earned. Lines marked † are the
+Margin lines run from today's average to the two-year margin on new AWS sales. Lines marked † are the
 existing tripwires. Score every row at each earnings report and add a line to the log. A
 case becomes more likely when most rows point the same way two quarters running; one
 quarter is noise. High spending alone points to no case. Lines can move only before the

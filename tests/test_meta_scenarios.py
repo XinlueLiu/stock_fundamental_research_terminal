@@ -1,4 +1,4 @@
-"""META's unweighted Dec 22 r2 Stock illustration at model precision."""
+"""META's unweighted Dec 23 shared cases at model precision."""
 
 from datetime import date
 from importlib import import_module
@@ -43,28 +43,28 @@ def test_meta_unweighted_five_year_basis(valuation):
     assert valuation["probability_note"] == "No probabilities in research"
     cases = valuation["scenarios"]
     assert [case["id"] for case in cases] == ["bear", "base", "bull"]
-    assert [round(case["fy_end_owner_eps"], 2) for case in cases] == [15.30, 32.04, 48.66]
+    assert [round(case["fy_end_owner_eps"], 2) for case in cases] == [17.34, 30.66, 63.91]
     # Unlike the report's FY27 gate, the terminal uses FY26E and five years of Base growth.
     gate = valuation["today"]["gate"]
     assert gate["owner_pe"] == pytest.approx(722.49 / valuation["eps0"])
     assert gate["growth_pct"] == pytest.approx(cases[1]["eps_cagr"] * 100)
 
 
-def test_meta_r2_stock_comparison(valuation, monkeypatch):
+def test_meta_shared_comparison(valuation, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    model = import_module("meta_dec2026_r2")
+    model = import_module("hyperscalers_dec2026")
     cases = valuation["scenarios"]
     today = {case["id"]: case["total"] for case in valuation["today"]["scenarios"]}
-    for case, published in zip(cases, [-13.76, -0.20, 8.43], strict=True):
-        rows = model.simulate(case["id"].title(), model.old.STOCK_MIX)
+    for case, published in zip(cases, [-11.6, -1.1, 14.5], strict=True):
+        rows = model.meta_rows(case["id"].title())
         assert valuation["eps0"] == rows[0]["owner"]
         assert case["fy_end_owner_eps"] == rows[-1]["owner"]
         assert case["probability"] is None
         assert not case.get("excluded_from_weighting")
         assert case["exit_multiple"] == case["applied_multiple"] == 22
         assert case["dividends"] == [2.10] * 5
-        assert round(case["irr"] * 100, 2) == published
+        assert round(case["irr"] * 100, 1) == published
         assert today[case["id"]] == pytest.approx(case["irr"])
         exit_value = 22 * rows[-1]["owner"]
-        assert case["irr"] == pytest.approx(model.old.irr(exit_value, 722.49))
-        assert case["entry_for_target"]["22"] == pytest.approx(model.old.pv(exit_value))
+        assert case["irr"] == pytest.approx(model.meta.irr(exit_value, 722.49))
+        assert case["entry_for_target"]["22"] == pytest.approx(model.meta.pv(exit_value))

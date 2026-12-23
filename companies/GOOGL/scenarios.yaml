@@ -1,8 +1,6 @@
-# companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec22-2026.md
-# Decision 280, replacing the Nov 22 cases. scripts/googl_dec2026.py:
-# simulate(CASES[case])[2031]["owner"]. Keep full precision so rounding does not shift the
-# 15% lines. The Nov 22 consensus-path and video-risk cases do not transfer: they were
-# solved on the old spending and depreciation. They remain in the Nov 22 report.
+# companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
+# Decision 284. scripts/hyperscalers_dec2026.py: summary("GOOGL", case)["eps"]. Same rules for MSFT,
+# GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
 entry_price: null             # Tiingo close per decision 259; the report compares at $290.16
 treasury_10y: null
@@ -23,32 +21,32 @@ rules:
   line_multiples: [20, 22]
 scenarios:
   - id: bear
-    label: "Weak AI demand, spending cuts"
+    label: "Weak AI demand, Search slows"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 7.047787814272528
+    fy_end_owner_eps: 7.783749733683579
     source: >-
-      [L, est] Dec 22 GOOGL report, Bear: 2031 owner EPS. Search growth fades to 4% and Cloud
-      to 6%. Spending falls from $300B to $219B. Margin before depreciation is 2 points
-      below 2026.
+      [L, est] Dec 23 shared report, Bear: 2031 owner EPS. Search growth fades to 4% and
+      Cloud to 6%. Margin before depreciation is 5% lower. Spending falls 20% a year after
+      2028.
   - id: base
     label: "Search and Cloud grow, depreciation catches up"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 14.76725731377982
+    fy_end_owner_eps: 17.016340523659462
     source: >-
-      [L, est] Dec 22 GOOGL report, Base: 2031 owner EPS. Search grows 8-9% a year and
-      Cloud slows from 55% to 14%. Margin before depreciation stays at 2026's 42.8% while
-      spending holds at $300B a year.
+      [L, est] Dec 23 shared report, Base: 2031 owner EPS. Search grows 8-9% a year and Cloud
+      slows from 55% to 14%. New sales earn 50% before depreciation, halfway between the 43%
+      average and the recent 58%. Spending holds at $300B a year.
   - id: bull
-    label: "Strong AI demand, margins expand"
+    label: "AI stays scarce, own chips win"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 23.6444904283098
+    fy_end_owner_eps: 23.746153414233333
     source: >-
-      [L, est] Dec 22 GOOGL report, Bull: 2031 owner EPS. New sales earn a 52% margin
-      before depreciation, close to 2026's first nine months. Spending reaches $360B.
-# Terminal shocks to TTM owner EPS, separate from the report's stress tests.
+      [L, est] Dec 23 shared report, Bull: 2031 owner EPS. New sales keep earning the recent
+      58% before depreciation, and AI chip sales reach $150B. Spending reaches $360B.
+# Terminal shocks to starting owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}

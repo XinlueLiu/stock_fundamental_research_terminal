@@ -60,6 +60,11 @@ class Case:
     life: float = MIX["servers"][1]
     tax: float = TAX
     ads_mix: bool = True
+    # Cash margins on sales above FY26. They replace that line's cost and step inputs.
+    aws_new: float | None = None
+    stores_new: float | None = None
+    robots: float = 0.0  # extra stores margin by 2031, points, phased in evenly
+    aws_loss: float = 0.0  # yearly AWS sales lost from 2028
 
 
 CASES = {
@@ -104,12 +109,18 @@ def simulate(case):
         aws *= 1 + case.aws[i] / 100
         ads *= 1 + case.ads[i] / 100
         stores *= 1 + case.stores[i] / 100
-        sales = aws + ads + stores
+        aws_sales = aws - (case.aws_loss if i else 0)
+        sales = aws_sales + ads + stores
         step = i + 1
-        aws_cash = aws * (AWS_MARGIN * case.cost + case.aws_step * step / 100)
+        aws_cash = aws_sales * (AWS_MARGIN * case.cost + case.aws_step * step / 100)
+        if case.aws_new is not None:
+            aws_cash = AWS_CASH + (aws_sales - AWS) * case.aws_new
         retail = (ads * ADS_MARGIN + stores * STORES_MARGIN) if case.ads_mix else (
             (ads + stores) * (ADS * ADS_MARGIN + STORES * STORES_MARGIN) / (ADS + STORES))
         ebitda = aws_cash + retail * case.cost + stores * case.stores_step * step / 100
+        if case.stores_new is not None:
+            ebitda += (stores - STORES) * (case.stores_new - STORES_MARGIN)
+        ebitda += stores * case.robots * step / 500
         da = depreciation(case, year)
         oi = ebitda - da
         interest = OLD_COST * DEBT + NEW_COST * (debt - DEBT) - CASH_YIELD * cash
@@ -120,7 +131,7 @@ def simulate(case):
         before = cash + fcf - (INVESTMENTS if i == 0 else 0)
         gap = max(0, FLOOR - before)
         debt, cash = debt + gap, before + gap
-        rows[year] = dict(aws=aws, ads=ads, stores=stores, sales=sales, aws_cash=aws_cash,
+        rows[year] = dict(aws=aws_sales, ads=ads, stores=stores, sales=sales, aws_cash=aws_cash,
                           ebitda=ebitda, da=da, oi=oi, interest=interest, net=net,
                           spend=case.spend[i], fcf=fcf, fcf_sbc=fcf - sbc, cash=cash,
                           debt=debt, shares=shares, owner=net / shares,

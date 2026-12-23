@@ -57,6 +57,7 @@ class Case:
     server_share: float = SERVER_SHARE
     life: float = 6
     equity_share: float = 0
+    new_margin: float | None = None  # cash margin on core sales above FY26, replacing margin
 
 
 CASES = {
@@ -110,7 +111,11 @@ def simulate(case):
         cloud *= 1 + case.cloud[i] / 100
         core = sum(lines.values()) + cloud
         sales = core + case.tpu[i] + OTHER_BETS
-        ebitda = (core * (margin + case.margin[i] / 100) + case.tpu[i] * case.tpu_margin
+        core_cash = core * (margin + case.margin[i] / 100)
+        if case.new_margin is not None:
+            core_start = sum(SERVICES.values()) + CLOUD - TPU
+            core_cash = core_start * margin + (core - core_start) * case.new_margin
+        ebitda = (core_cash + case.tpu[i] * case.tpu_margin
                   + OTHER_BETS - OTHER_BETS_LOSS - FINES)
         da = depreciation(case, year)
         oi = ebitda - da - AMORT[year]

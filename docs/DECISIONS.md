@@ -2603,3 +2603,15 @@ Each entry: the decision, why, and what would change it.
     tripwires are reused, not duplicated. Every earnings report adds a log row, and a case
     counts as more likely when most rows agree two quarters running. No probabilities.
     Lines move only before the data they judge.
+
+284. **MSFT, GOOGL, AMZN and META share one set of cases** (Lue, 2026-12-23; replaces the
+    cases in 278, 279 and 280). Bear: margins before depreciation 5% lower everywhere, the
+    planned build through 2028, then spending cut 20% a year. Base: new sales earn halfway
+    between today's average margin and the two-year margin on new sales, spending roughly
+    flat. Bull: new sales earn the full two-year margin, spending rises. Each company adds
+    one risk in Bear and one gain in Bull (OpenAI; Search and TPU; AI labs and robots; the
+    New Mexico penalty, AI products and Reality Labs). Asset lives, mix and tax no longer
+    differ by case. The rule lowers META's Base, because its recent margin is below its
+    average. Exits: MSFT and AMZN 25×, GOOGL and META 22×; AMZN joins at 25× because it
+    still grows 9% in 2031 and earns 12% on new investment. AMZN's Dec 12 test cases and
+    25/50/25 weights are dropped, as GOOGL's were in 280: they rest on the old spending.

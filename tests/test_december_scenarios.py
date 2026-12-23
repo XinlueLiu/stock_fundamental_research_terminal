@@ -1,6 +1,5 @@
-"""MA, V, SPGI, MSFT, GOOGL and SNPS cases from the December research (Lue, Dec 21): the engine's
-returns at the close on as_of are checked by discounting their own cash flows, then against
-the research's published returns."""
+"""Cases from the December research (Lue, Dec 21 to 23): the engine's returns at the close on
+as_of are checked by discounting their own cash flows, then against the published returns."""
 
 from __future__ import annotations
 
@@ -9,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import googl_dec2026, msft_dec2026
+from scripts import hyperscalers_dec2026 as shared
 from terminal.company import load_company
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices
@@ -33,14 +32,21 @@ CASES = {
         date(2026, 12, 21),
         458.76,
         18.513445,
-        {"bear": -0.0081, "base": 0.0989, "bull": 0.1819},
+        {"bear": -0.007, "base": 0.116, "bull": 0.187},
         None,
     ),
     "GOOGL": (
         date(2026, 12, 21),
         290.16,
         10.823111,
-        {"bear": -0.1138, "base": 0.0258, "bull": 0.1263},
+        {"bear": -0.096, "base": 0.055, "bull": 0.127},
+        None,
+    ),
+    "AMZN": (
+        date(2026, 12, 21),
+        269.62,
+        7.232644,
+        {"bear": -0.161, "base": 0.071, "bull": 0.169},
         None,
     ),
 }
@@ -92,26 +98,27 @@ def test_payouts_are_the_research_dividend_over_fy27_owner_eps():
     assert (msft.dividend_payout, msft.dividend_per_share) == (None, 3.92)  # $0.98 x 4
 
 
-def test_msft_matches_the_dec22_model_at_25x(tmp_path):
-    _, v = _valuation(tmp_path, "MSFT", msft_dec2026.PRIMARY_PRICE)
-    assert v["eps0"] == msft_dec2026.TTM_OWNER
+@pytest.mark.parametrize(
+    ("ticker", "close", "eps0", "dividend", "exit_multiple"),
+    [
+        ("MSFT", 458.76, shared.msft.TTM_OWNER, 3.92, 25),
+        ("GOOGL", 290.16, shared.googl.TTM_OWNER, 0.88, 22),
+        ("AMZN", 269.62, shared.amzn.TTM_OWNER, 0, 25),
+        ("META", 722.49, shared.meta_rows("Base")[0]["owner"], 2.1, 22),
+    ],
+)
+def test_hyperscalers_match_the_shared_model(
+    tmp_path, ticker, close, eps0, dividend, exit_multiple
+):
+    _, v = _valuation(tmp_path, ticker, close)
+    assert v["eps0"] == eps0
+    assert shared.EXIT[ticker] == exit_multiple
     for case in v["scenarios"]:
-        eps = msft_dec2026.cy31(msft_dec2026.run_case(case["id"]).rows)
+        eps = shared.summary(ticker, case["id"].title())["eps"]
         assert case["fy_end_owner_eps"] == pytest.approx(eps, rel=1e-12)
-        assert case["exit_multiple"] == case["applied_multiple"] == 25
-        assert case["dividends"] == [msft_dec2026.DPS] * 5
-        assert case["entry_for_target"]["25"] == pytest.approx(msft_dec2026.pv(eps, 25))
-
-
-def test_googl_matches_the_dec22_model_at_the_common_exit(tmp_path):
-    _, v = _valuation(tmp_path, "GOOGL", googl_dec2026.PRICE)
-    assert v["eps0"] == googl_dec2026.TTM_OWNER
-    for case in v["scenarios"]:
-        eps = googl_dec2026.simulate(googl_dec2026.CASES[case["id"].title()])[2031]["owner"]
-        assert case["fy_end_owner_eps"] == pytest.approx(eps, rel=1e-12)
-        assert case["exit_multiple"] == case["applied_multiple"] == 22
-        assert case["dividends"] == [googl_dec2026.DPS] * 5
-        assert case["entry_for_target"]["22"] == pytest.approx(googl_dec2026.pv(eps))
+        assert case["exit_multiple"] == case["applied_multiple"] == exit_multiple
+        assert sum(case["dividends"]) == pytest.approx(5 * dividend)
+        assert case["irr"] == pytest.approx(shared.annual_return(ticker, eps, exit_multiple))
 
 
 def test_snps_keeps_the_filed_anchor_and_reproduces_the_refresh(tmp_path):

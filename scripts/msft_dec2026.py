@@ -118,11 +118,15 @@ def run_case(
     short_life=None,
     azure_loss=0.0,
     q1_actual_dep=True,
+    overrides=None,
+    new_margin=None,
+    bear_margin=None,
 ):
     """One isolated model run. Variants change one input unless explicitly combined."""
     base_module = load_old()
     scenario = base_module.SCEN[case]
     _attach_depreciation(base_module, long_life=long_life, q1_actual_dep=q1_actual_dep)
+    scenario.update(overrides or {})
     if bull_budgets:
         scenario["capex_fy27"] = list(base_module.SCEN["bull"]["capex_fy27"])
         scenario["capex"] = list(base_module.SCEN["bull"]["capex"])
@@ -173,6 +177,11 @@ def run_case(
             raise ValueError(f"unknown case {case}")
     elif margin != "old":
         raise ValueError(f"unknown margin rule {margin}")
+    if new_margin is not None:
+        set_new_margin(base_module, scenario, case, new_margin)
+    elif bear_margin is not None:
+        scenario["mix_k"] = 0.0
+        scenario["price_hit"] = (bear_margin - 1) * base_module.EBITDA_FY26
 
     rows = base_module.run(case)
     return CaseResult(
@@ -182,6 +191,21 @@ def run_case(
         purchases=purchases,
         demand=demand,
         scenario=scenario,
+    )
+
+
+def set_new_margin(module, scenario, case, target):
+    """Scale the Azure-mix slope so sales added from FY27 to FY32 earn the target margin."""
+    module.EBITDA_CAP = 1.0
+    rows = module.run(case)  # sales do not depend on margins
+    first, last = rows[2027], rows[2032]
+    start = (first["oi"] + first["dep"] + first["amort"]) / first["rev"]
+    end = target + (start - target) * first["rev"] / last["rev"]
+    share = first["azure"] / first["rev"]
+    slope = (end - start) / (last["azure"] / last["rev"] - share)
+    scenario["mix_k"] = slope
+    scenario["price_hit"] = (
+        start - module.EBITDA_FY26 - slope * (share - module.AZURE_SHARE_FY26)
     )
 
 

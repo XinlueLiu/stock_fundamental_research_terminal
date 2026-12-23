@@ -405,19 +405,20 @@ share one question: **do customers earn enough from AI to keep paying for the co
 | Base | Azure keeps winning because companies already run on Microsoft. Copilot is a decent add-on, not a second Office. Data center costs absorb much of the profit growth. |
 | Bull | Companies pay for agents the way they pay for staff. Microsoft sells the computing, the software and the security around them. |
 
-**Not in the numbers above yet:** a separate Copilot or agent business in Bull, an OpenAI
-cutback in Bear, and any gain on new sales in Base.
+**Current numbers:** [shared cases, December 23](Hyperscalers-Shared-Cases-Dec23-2026.md), which put these stories on one set of
+rules for all four companies. They replace the case results above. Copilot and agents
+have no separate line; they are part of growth outside Azure.
 
 | Signal | Latest | Bear | Base | Bull |
 |---|---|---|---|---|
 | Azure growth, FY28 | 48% in FY27 Q1 [calc, filed] | Below 27% | 27–36% | Above 36% |
-| Margin before depreciation on new sales, last 12 months | 75%, against a 59% average [calc] | Below 59% | 59–75% | 75% or more |
+| Margin before depreciation on new sales, last 12 months | 75%, against a 59% average [calc] | Below 59% | 59–76% | 76% or more |
 | Microsoft 365 commercial cloud growth, constant currency, and seats † | 18% and 5% [cf] | Below 14%, or seats below 3% | Between | 19% or more, and seats 5% or more |
 | OpenAI † | $7.2B owed on $10.0B of quarterly sales [filed] | Owes over $10B, or sales fall | Pays as it grows | Raises its money, and the balance stops growing |
 | Copilot | 30 million paid seats in June [stated]; no newer count | No count, and Microsoft 365 slows | Add-on lifts sales per seat | Counts return and agent sales are disclosed |
 
 **How to read it.** Growth lines are the midpoints between the FY28 case paths.
-Margin lines run from today's average to the last year's margin on new sales. Lines marked † are the
+Margin lines run from today's average to the two-year margin on new sales. Lines marked † are the
 existing tripwires. Score every row at each earnings report and add a line to the log. A
 case becomes more likely when most rows point the same way two quarters running; one
 quarter is noise. High spending alone points to no case. Lines can move only before the
@@ -425,7 +426,7 @@ data they judge arrives.
 
 | Reading | Bear | Base | Bull | Lean |
 |---|---|---|---|---|
-| Dec 23, 2026 (FY27 Q1 data) | None | Microsoft 365, OpenAI, Copilot | Azure, new-sales margin | **Base, tilting to Bull** |
+| Dec 23, 2026 (FY27 Q1 data) | None | Microsoft 365, OpenAI, Copilot, new-sales margin (1 point below the Bull line) | Azure | **Base, tilting to Bull** |
 
 ## Not verified
 

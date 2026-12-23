@@ -144,19 +144,20 @@ share one question: **do customers earn enough from AI to keep paying for the co
 | Base | Search adapts, and AI answers bring more queries, as they do today. Cloud becomes a second big business, but a less profitable one than Search. |
 | Bull | Its own chips give it the cheapest AI. It wins in Search and Cloud and sells chips to others. Waymo would be extra. |
 
-**Not in the numbers above yet:** any gain on new sales in Base, and Waymo in any case.
+**Current numbers:** [shared cases, December 23](Hyperscalers-Shared-Cases-Dec23-2026.md), which put these stories on one set of
+rules for all four companies. They replace the case results above. Waymo is in no case.
 
 | Signal | Latest | Bear | Base | Bull |
 |---|---|---|---|---|
 | Search growth, 2027 | 12% in Q3 [calc, filed] | Below 7.5% | 7.5–10% | Above 10% |
 | Paid clicks † | +8% in Q3, +11% in nine months [filed] | Falling | 0 to 8% | 8% or more |
 | Cloud operating margin † | 36.2% [calc, filed] | Below 30% | 30–34% | 34% or more |
-| Margin before depreciation on new sales | 51% in nine months, about 39% in Q3 alone; average 42.8% | Below 43% | 43–51% | 51% or more |
+| Margin before depreciation on new sales | 51% in nine months, about 39% in Q3 alone; average 42.8% | Below 43% | 43–58% | 58% or more |
 | Cloud backlog, change in the quarter | +$47B, after +$52B [calc, filed] | Falls | Grows by less than $47B | Grows by $47B or more |
 | TPU systems sales, 2027 | Not disclosed; about $5B in Q3 [one broker, cf] | Below $68B | $68–86B | Above $86B |
 
 **How to read it.** Growth lines are the midpoints between the 2027 case paths.
-Margin lines run from today's average to the 2026 nine-month margin on new sales. Lines marked † are the
+Margin lines run from today's average to the two-year margin on new sales. Lines marked † are the
 existing tripwires. Score every row at each earnings report and add a line to the log. A
 case becomes more likely when most rows point the same way two quarters running; one
 quarter is noise. High spending alone points to no case. Lines can move only before the

@@ -209,17 +209,17 @@ charts:
       - {series: kpi:depreciation_amortization, name: Depreciation and amortization, kind: line, color: grey}
       - {ratio: [core:capex, core:revenue], scale: 100, name: Cash capex / revenue, kind: line, color: red, axis: y2}
     explain:
-      text: "Depreciation follows spending with a lag. In the Dec 22 r2 illustration, weak ads lead to sharper cuts after FY28, but server replacements push spending back up in FY31. Strong ads support expansion. Servers and network equipment account for 66.2% of the combined gross value of that equipment and buildings at September 2026. This is a proxy, not a verified mix of future orders."
+      text: "Depreciation follows spending with a lag. In the Dec 23 cases, weak ads lead to sharper cuts after FY28, but server replacements push spending back up in FY31. Strong ads support expansion. Servers and network equipment account for 66.2% of the combined gross value of that equipment and buildings at September 2026. This is a proxy, not a verified mix of future orders."
       how: ["Capex as Meta defines it: purchases of property and equipment plus principal payments on finance leases (cash flow statement, XBRL).", "Depreciation and amortization from the cash flow statement.", "Capex / revenue uses purchases of property and equipment only."]
   - id: cash_costs
     title: Cash costs as a share of revenue
-    sub: "Total costs and expenses less depreciation and amortization, ÷ revenue; red: the Nov 2 research's 50% reference, not a boundary between the Dec 22 cases."
+    sub: "Total costs and expenses less depreciation and amortization, ÷ revenue; red: the Nov 2 research's 50% reference, not a boundary between the Dec 23 cases."
     y: {suffix: "%", decimals: 0}
     refs: [{y: 50, color: red}]
     traces:
       - {ratio: [kpi:cash_costs, core:revenue], scale: 100, name: Cash costs / revenue, kind: line, color: accent}
     explain:
-      text: "This ratio includes stock pay and one-off charges. The Q3 2026 attorneys general charge adds about 15 points to that quarter. The Dec 22 r2 model treats Reality Labs losses separately, so its cost assumptions are not directly comparable."
+      text: "This ratio includes stock pay and one-off charges. The Q3 2026 attorneys general charge adds about 15 points to that quarter. The Dec 23 model treats Reality Labs losses separately, so its cost assumptions are not directly comparable."
       how: "(Revenue − operating income − depreciation and amortization) ÷ revenue, all as filed (XBRL)."
   - id: fcf
     title: Free cash flow, SBC and dividends
@@ -232,7 +232,7 @@ charts:
       - {series: core:sbc, name: Stock-based compensation, kind: line, color: red}
       - {series: core:dividends, name: Dividends paid, kind: line, color: grey}
     explain:
-      text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) while SBC rose 45%. In the Dec 22 r2 installed-mix illustration for FY27–31, FCF less SBC first turns positive in FY30 for Base (+$2.15B) and FY31 for Bull (+$38.21B). Bear stays negative throughout, ending at −$25.22B."
+      text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) while SBC rose 45%. In the Dec 23 cases for FY27–31, FCF less SBC first turns positive in FY31 for Base (+$12.05B) and FY30 for Bull (+$23.72B). Bear is positive only in FY30 (+$21.35B), because server replacements push spending back up in FY31."
       how: ["Free cash flow = operating cash flow − purchases of property and equipment − principal payments on finance leases (Meta's definition; Qualtrim leaves the lease payments in).", "SBC and dividends paid from the cash flow statement (XBRL)."]
   - id: capital_return
     title: Diluted shares and buybacks
@@ -243,7 +243,7 @@ charts:
       - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
       - {series: core:diluted_shares, name: Diluted shares, kind: line, color: orange, axis: y2}
     explain:
-      text: "Buybacks stopped after Q3 2025. Meta received no upfront cash from the forward. The Dec 22 r2 model assumes Meta issues 46M shares (including the exercised option) if the forward settles physically in FY27, followed by preferred conversion in FY29. With no repurchases, it projects 2.61B diluted shares in FY27 and 2.81B in FY31."
+      text: "Buybacks stopped after Q3 2025. Meta received no upfront cash from the forward. The Dec 23 model assumes Meta issues 46M shares (including the exercised option) if the forward settles physically in FY27, followed by preferred conversion in FY29. With no repurchases, it projects 2.61B diluted shares in FY27 and 2.81B in FY31."
       how: "Repurchases of common stock and diluted weighted-average shares as filed (XBRL)."
   - id: sbc_headcount
     title: Stock-based compensation vs headcount

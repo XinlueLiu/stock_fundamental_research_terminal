@@ -1,14 +1,9 @@
 # Phase research progress
 
-Started 2026-12-15 on `v0.6`. The MSFT terminal scenarios use the
-December 22 [forecast](../../companies/phase_research/Group-1-Hyperscalers/MSFT-Phases-1-4-Dec22-2026.md)
-(decision 279). The rest of that rebuild stays in the report. Recheck the
-lease mix, equipment renewal costs, Azure yield and cash conversion at FY27 Q2.
+Started 2026-12-15 on `v0.6`. MSFT, GOOGL, AMZN and META use the
+December 23 [shared cases](../../companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md)
+(decision 284). Their own reports hold the stories, signals and reading logs (283).
 ASML completed a private light refresh (Phases 1–3) on December 16.
-AMZN has a December 23 [rebuild](../../companies/phase_research/Group-1-Hyperscalers/AMZN-Phases-1-4-Dec23-2026.md)
-on the same rules, research only; the terminal keeps the December 12 cases.
-GOOGL has a December 22 [rebuild](../../companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec22-2026.md)
-on the MSFT and META rules, and the terminal uses its cases at 22× (decision 280).
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the
 unredacted originals stay in the git-ignored `portfolio/phase_research_originals/`. This register tracks work on the terminal, **not**
@@ -26,7 +21,7 @@ complete. A dash means pending; N/A means no terminal company.
 | [1 · Hyperscalers](research-audit/01-03.md) | MSFT (pilot) | Read | [FY27 Q1, TTM bridge and cloud comparison](research-audit/MSFT.md) | Six tabs; business review on Company and Framework | Pilot approved for further development |
 | [1 · Hyperscalers](research-audit/01-03.md) | GOOGL | Read | [Business audit](research-audit/GOOGL.md); [Q3 2026 and TTM earnings](research-audit/GOOGL-earnings.md) | Six tabs; Search, cloud peers, cash and EPS bridges, scenario basis | Nine tabs in both themes, screenshots, console and privacy checked; 703 tests passed, Ruff clean |
 | [1 · Hyperscalers](research-audit/01-03.md) | AMZN | Read | — | — | — |
-| [1 · Hyperscalers](research-audit/01-03.md) | META | Read | [Dec 22 FY26E–31 rebuild, Phases 1–3](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026.md): FY25 K, through Q3 2026 plus October–December funding and releases | Terminal adopts r2 Stock endpoints (decision 278) | Offline model and report tie-outs, see 04 |
+| [1 · Hyperscalers](research-audit/01-03.md) | META | Read | [Dec 22 FY26E–31 rebuild, Phases 1–3](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026.md): FY25 K, through Q3 2026 plus October–December funding and releases | Terminal uses the shared cases (decision 284) | Offline model and report tie-outs, see 04 |
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, MLM, ROAD, WM | Read | — | — | — |
@@ -44,10 +39,8 @@ and SNPS's excluded guide-miss case). Recheck suspected duplicate stock-pay dedu
 both reports and model inputs before changing either.
 
 META [Dec 22 r2](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026-r2.md)
-refines Phases 1–3 scenarios only. The terminal takes the unweighted Stock FY26E–31
-endpoints, 22× and $2.10 annual cash dividend, not the full spending path or the
-FY27-based research gate. All three Base mixes miss 15% and fail the
-growth gate. Check whether useful work per dollar, idle capacity and actual asset
+refines Phases 1–3 scenarios only. The shared cases above replaced its endpoints; its
+engine, 22× and $2.10 dividend stay. Base misses 15% and fails the growth gate. Check whether useful work per dollar, idle capacity and actual asset
 retirements support the modeled refresh budgets; company-wide returns do not
 identify AI returns. Verify FY27 guidance and consensus after Q4, commissioning and
 replacement costs, cloud versus owned capacity, settlement cash, share issuance and

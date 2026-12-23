@@ -370,19 +370,19 @@ share one question: **do customers earn enough from AI to keep paying for the co
 | Base | Ads stay excellent and AI keeps improving them. Most of that gain pays for the computing, so profit barely grows. |
 | Bull | Ads keep improving *and* a second business appears: paid AI assistants, business messaging or tools for companies. Reality Labs losses shrink. |
 
-**Not in the numbers above yet:** any AI revenue line or smaller Reality Labs loss in Bull,
-and the lawsuits in Bear.
+**Current numbers:** [shared cases, December 23](Hyperscalers-Shared-Cases-Dec23-2026.md), which put these stories on one set of
+rules for all four companies. They replace the case results above.
 
 | Signal | Latest | Bear | Base | Bull |
 |---|---|---|---|---|
 | Ad growth, 2027 | 26% in Q3: volume +10%, price +14% [filed] | Below 18% | 18–22% | Above 22% |
-| Margin before depreciation on new sales, last 12 months, before legal and severance charges | 35%, against a 49% average [calc] | Below 49% | 49–55% | Above 55% |
+| Margin before depreciation on new sales, last 12 months, before legal and severance charges | 35%, against a 49% average [calc] | Below 49% | 49–60% | Above 60% |
 | Revenue beyond ads (Family of Apps, other) | $1.1B in Q3, up 59% [calc, filed] | Stays about this small | Grows, no AI figure given | AI product revenue disclosed and material |
 | Reality Labs loss, 2027 | $18–19B guided for 2026, about $15B signaled for 2027 [cf] | $18B or more | $15–18B | Below $15B |
 | 2027 spending guide † | Due January 27 | $250B or more, no new revenue line | $210–250B | $210B or less, or more with a disclosed new line |
 
 **How to read it.** Growth lines are the midpoints between the 2027 case paths.
-Margin lines run from today's average to the 55% Base assumes on new sales. Lines marked † are the
+Margin lines run from today's average to the 60% Bull assumes on new sales. Lines marked † are the
 existing tripwires. Score every row at each earnings report and add a line to the log. A
 case becomes more likely when most rows point the same way two quarters running; one
 quarter is noise. High spending alone points to no case. Lines can move only before the

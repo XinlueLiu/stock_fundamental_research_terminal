@@ -50,18 +50,6 @@ def _cases(t):
         ("MA", {"bear": 30.29, "base": 37.71, "bull": 41.43}),
         ("V", {"bear": 19.26, "base": 23.37, "bull": 24.56}),
         ("SPGI", {"bear": 25.14, "base": 29.98, "bull": 35.52}),
-        (
-            "AMZN",
-            {
-                "bear": 12.98,
-                "base": 17.31,
-                "bull": 19.49,
-                "aws_leverage": 19.26,
-                "street_capex": 17.86,
-                "ads_slower": 16.65,
-                "ai_lab_stress": 11.03,
-            },
-        ),
     ],
 )
 def test_bear_base_bull_weighted_25_50_25(ticker, eps):
