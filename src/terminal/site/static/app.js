@@ -2478,6 +2478,7 @@ const ER_TITLE = "Base-case annual return at the latest close";
 // One theme colour per group, by group number (the dot before each heading).
 const GROUP_COLORS = ["accent", "orange", "green", "violet", "teal", "red"];
 const HOME_CASES = ["bear", "base", "bull"];
+const BAR_KEY = `Bars run from Bear to Bull; the line is Base. Red is below 0%, green above ${HURDLE * 100}%.`;
 
 const atHome = (hash = location.hash) => !new URLSearchParams(hash.replace(/^#/, "")).get("t");
 // `expected` is the latest-close Base total, or null.
@@ -2536,23 +2537,24 @@ function tileTitle(r) {
     `Tier: ${r.tier ?? "—"}`,
   ].join("\n");
 }
-// Bear-to-bull range on a fixed -30%..+30% scale with the base tick and the hurdle, so tiles
-// compare by eye; a value off the scale sits at its edge (the tooltip has the number).
-const BAR_LO = -0.3, BAR_HI = 0.3, BAR_W = 220, BAR_H = 18;
+// Bear-to-Bull bar on a fixed -30%..+30% scale. The colour changes at 0% and at the hurdle, so
+// the distance to both shows without extra marks: the full scale is drawn faint, the company's
+// own range solid. A value off the scale sits at its edge; the number under the bar is exact.
+const BAR_LO = -0.3, BAR_HI = 0.3;
+const BAR_ZONES = [["loss", BAR_LO, 0], ["mid", 0, HURDLE], ["clear", HURDLE, BAR_HI]];
+const barPct = (v) => ((Math.max(BAR_LO, Math.min(BAR_HI, v)) - BAR_LO) / (BAR_HI - BAR_LO)) * 100;
 function caseBar(r) {
-  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
-  const x = (v) => ((Math.max(BAR_LO, Math.min(BAR_HI, v)) - BAR_LO) / (BAR_HI - BAR_LO)) * BAR_W;
-  const add = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); s.append(e); };
-  for (const [k, v] of Object.entries({ viewBox: `0 0 ${BAR_W} ${BAR_H}`, width: BAR_W, height: BAR_H, class: "cbar", "aria-hidden": "true" })) s.setAttribute(k, v);
-  const [bear, base, bull] = HOME_CASES.map((id) => r.cases[id]?.today), mid = BAR_H / 2;
-  add("rect", { x: 0, y: mid - 1, width: BAR_W, height: 2, class: "track" });
-  add("line", { x1: x(0), x2: x(0), y1: 2, y2: BAR_H - 2, class: "zero" });
-  add("line", { x1: x(HURDLE), x2: x(HURDLE), y1: 0, y2: BAR_H, class: "hurdle" });
-  if (isNum(bear) && isNum(bull)) add("rect", { x: x(bear), y: mid - 3, width: Math.max(1, x(bull) - x(bear)), height: 6, rx: 3, class: "range" });
-  if (isNum(bear)) add("circle", { cx: x(bear), cy: mid, r: 3, class: "bear" });
-  if (isNum(bull)) add("circle", { cx: x(bull), cy: mid, r: 3, class: "bull" });
-  if (isNum(base)) add("rect", { x: x(base) - 1.5, y: 1, width: 3, height: BAR_H - 2, class: "base" });
-  return s;
+  const [bear, base, bull] = HOME_CASES.map((id) => r.cases[id]?.today);
+  const part = (c, lo, hi) => h("span", { class: c, style: `left:${barPct(lo).toFixed(2)}%;width:${(barPct(hi) - barPct(lo)).toFixed(2)}%` });
+  // With Bear or Bull missing (CEG has no Bull), the range covers the cases there are.
+  const known = [bear, base, bull].filter(isNum), low = Math.min(...known), high = Math.max(...known);
+  const range = BAR_ZONES.map(([c, lo, hi]) => [c, Math.max(lo, low), Math.min(hi, high)]).filter(([, lo, hi]) => hi > lo);
+  return h("div", { class: "cbar" },
+    h("div", { class: "scale", "aria-hidden": "true" },
+      BAR_ZONES.map(([c, lo, hi]) => part(`zone ${c}`, lo, hi)),
+      range.map(([c, lo, hi]) => part(`range ${c}`, lo, hi)),
+      isNum(base) ? h("span", { class: "base", style: `left:${barPct(base).toFixed(2)}%` }) : null),
+    h("div", { class: "ends num" }, h("span", {}, `Bear ${fmtEr(bear)}`), h("span", {}, `Bull ${fmtEr(bull)}`)));
 }
 const STATUS_CLASS = { hold: "hold", trim: "trim", "sell most": "sell", buy: "buy" };
 const statusChip = (s) => (s ? h("span", { class: `pill st-${STATUS_CLASS[s] || "other"}`, title: "Status at today's close" }, s) : h("span", { class: "muted" }, "—"));
@@ -2584,7 +2586,7 @@ function renderHome() {
   if (!S) { $("#home-view").replaceChildren(h("div", { class: "empty" }, "No home summary (data/summary.js). Run: uv run terminal site")); return; }
   const sub = `${ER_TITLE} · hurdle ${fmtPct(HURDLE, 0, false)}`;
   $("#home-view").replaceChildren(
-    h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, "Companies"), h("p", { class: "sub" }, sub))),
+    h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, "Companies"), h("p", { class: "sub" }, sub), h("p", { class: "sub" }, BAR_KEY))),
     homeBanner(S.companies),
     ...homeGroups(S.companies).map((g) => h("section", { class: "group" },
       h("h2", {}, h("span", { class: "gdot", style: `background:var(--${GROUP_COLORS[g.n - 1] || "grey"})` }), g.name, h("span", { class: "n" }, g.rows.length)),

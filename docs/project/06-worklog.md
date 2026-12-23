@@ -3,6 +3,14 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: Simpler case bar on Home (`v0.10`, decision 288)
+
+- Lue found five marks per bar too many but wants to see Bear, Base, Bull and the distance to
+  0% and 15%. `caseBar` in `app.js` now draws a coloured bar with one Base line.
+- 1,083 Python and 118 Node tests passed; Ruff clean. Home looked at in both themes; eight
+  TCEHY tabs opened, no console errors.
+- Left: bars of companies outside the hyperscalers and TCEHY rest on older, milder Bears (05).
+
 ## 2026-12-23: Hyperscaler Bear at 20×, Bull at 25× (`v0.10`, decision 287)
 
 - At December 21 closes, Bear / Base / Bull: MSFT −4.9 / 11.6 / 18.7%, AMZN −19.7 / 7.1 /

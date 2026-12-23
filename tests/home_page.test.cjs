@@ -83,9 +83,26 @@ test("the Clear 15% line and tile use Base even if weighted would reverse eligib
     const er = tile.children.find((c) => c.className === "r3").children[0];
     assert.equal(er.className, `er ${color}`);
     assert.equal(er.text, text);
-    const bar = tile.children.find((c) => c.tag === "svg");
-    assert.equal(bar.children.some((c) => c.attrs.class === "base"), r.expected !== null);
+    const bar = tile.children.find((c) => c.className === "cbar");
+    assert.equal(bar.children[0].children.some((c) => c.className === "base"), r.expected !== null);
   }
+});
+
+test("the case bar changes colour at 0% and 15%, and prints Bear and Bull", () => {
+  const bar = (bear, base, bull) => {
+    const c = (today) => (today === null ? null : { label: "", today });
+    const el = run("caseBar(r)", { r: { cases: { bear: c(bear), base: c(base), bull: c(bull) } } });
+    const marks = el.children[0].children.filter((n) => !n.className.startsWith("zone"));
+    return [marks.map((n) => `${n.className} ${n.attrs.style}`), el.children[1].children.map((n) => n.text)];
+  };
+  const same = (got, want) => assert.deepEqual(JSON.parse(JSON.stringify(got)), want);
+  same(bar(-0.03, 0.12, 0.24), [["range loss left:45.00%;width:5.00%", "range mid left:50.00%;width:25.00%",
+    "range clear left:75.00%;width:15.00%", "base left:70.00%"], ["Bear -3.0%", "Bull 24.0%"]]);
+  // Off the scale: drawn to the edge, printed in full.
+  same(bar(-0.45, -0.4, -0.1), [["range loss left:0.00%;width:33.33%", "base left:0.00%"], ["Bear -45.0%", "Bull -10.0%"]]);
+  same(bar(0, 0.05, 0.15), [["range mid left:50.00%;width:25.00%", "base left:58.33%"], ["Bear 0.0%", "Bull 15.0%"]]);
+  same(bar(0.03, 0.09, null), [["range mid left:55.00%;width:10.00%", "base left:65.00%"], ["Bear 3.0%", "Bull —"]]);
+  same(bar(null, null, null), [[], ["Bear —", "Bull —"]]);
 });
 
 test("hover shows today’s cases without probabilities and explains missing Base", () => {

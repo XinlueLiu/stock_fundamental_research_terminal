@@ -155,8 +155,8 @@ folders. New tickers appear under Ungrouped until assigned; tests check exact co
 `expected` is the annual return from `scenarios.today.scenarios` for `id: base`, field
 `total`, the same as the Base breakdown. It drives tile order, colour and Clear 15%
 (inclusive). Zero counts; missing returns sort after negatives and show — with a reason
-on hover. No research-date or weighted fallback. The bar and hover use latest-close
-Bear/Base/Bull; extra cases, probabilities and weighted returns stay on Scenarios.
+on hover. No research-date or weighted fallback. The bar (`caseBar`, decision 288:
+colour changes at 0% and 15%) and hover use latest-close Bear/Base/Bull; extra cases, probabilities and weighted returns stay on Scenarios.
 
 **Layout for v0.7 (decision 238).** Keep horizontal navigation and all charts. Remember
 the density locally (`terminal.density`): Compact (default, up to three columns) or

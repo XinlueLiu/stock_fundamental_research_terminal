@@ -2640,3 +2640,9 @@ Each entry: the decision, why, and what would change it.
     Forecasts do not change. Bear falls 2 to 4 points a year; GOOGL and META Bull rise about
     3. The 2022 lows (GOOGL 16.1×, META 7.4×) are in the shared report as a warning, not used:
     a brief panic is not a five-year exit.
+
+288. **Home's case bar uses colour, not marks, for 0% and 15%** (Lue, 2026-12-23). The bar runs
+    from Bear to Bull with one line for Base; it is red below 0%, gray to 15% and green above.
+    The full −30% to +30% scale shows faintly behind it, and Bear and Bull are printed below.
+    The two dots and the 0% and 15% lines are gone. If a case is missing, the bar covers the
+    others (CEG has no Bull).

@@ -410,12 +410,13 @@ body.at-home .tabs, body.at-home .tab, body.at-home #research-panel, body.at-hom
 #home-view .pill.st-trim { color: var(--orange); }
 #home-view .pill.st-sell { color: var(--red); }
 #home-view .pill.st-buy { color: var(--green); }
-/* Bear / base / bull bar: fixed size, left-aligned, shrinks in a narrow tile. */
-#home-view .cbar { display: block; overflow: visible; max-width: 100%; height: auto; }
-#home-view .cbar .track { fill: var(--line); }
-#home-view .cbar .zero { stroke: var(--line-hover); stroke-width: 1; }
-#home-view .cbar .hurdle { stroke: var(--green); stroke-width: 1; stroke-dasharray: 2 2; }
-#home-view .cbar .range { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
-#home-view .cbar .bear { fill: var(--red); }
-#home-view .cbar .bull { fill: var(--green); }
-#home-view .cbar .base { fill: var(--ink); }
+/* Bear-to-Bull bar: faint zones for the full scale, solid where the company's range is. */
+#home-view .cbar .scale { position: relative; height: 8px; margin: 4px 0 6px; }
+#home-view .cbar .scale span { position: absolute; top: 0; height: 100%; }
+#home-view .cbar .loss { background: var(--red); }
+#home-view .cbar .mid { background: var(--grey); }
+#home-view .cbar .clear { background: var(--green); }
+#home-view .cbar .zone { opacity: .16; }
+/* The panel-coloured edge keeps the Base line readable on every zone, in both themes. */
+#home-view .cbar .scale .base { top: -4px; width: 3px; height: 16px; margin-left: -1.5px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--panel); }
+#home-view .cbar .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; white-space: nowrap; }
