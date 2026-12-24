@@ -33,6 +33,7 @@ PERSONAL = [
     r"(?i:\byou (?:sold|bought|owned|logged|chose|agreed)\b)|\bLue\b",
     r"\b[Ww]eakness #?\d|(?i:passed-ideas|admiration (?:flag|check)|grade later|"
     r"your learnings file|cash discomfort|selling winners|decisions needed from you)",
+    r"\b[A-Z]{2,5}\b\**\s?\(held\)",  # a ticker marked held; "27.3x (held)" is a multiple
     # Job, residence and reminders about information the assistant never has.
     r"(?i:\byour employer\b|\bworks at\b|\byou work (?:on|in|at)\b|sell-on-vest|pre-clearance)",
     r"\b[A-Z][a-z]+ resident\b|\bMNPI\b|(?i:material non-public|public[- ]information rules|"
@@ -112,6 +113,7 @@ def test_patterns_catch_personal_lines_and_spare_research():
         "That would be material non-public information.",
         "Notes from friends at a supplier.",
         "Check the policy of your employer first.",
+        "The exposure is shared with ABCD (held) and EFG.",
     ]
     research = [
         "less 21% tax on the disclosed gains only (SpaceX cost basis not disclosed)",
@@ -126,6 +128,7 @@ def test_patterns_catch_personal_lines_and_spare_research():
         "customer vertical integration [filed: Qualcomm 10-K FY2026, 2026-11-04]",
         "| PSR operating discipline | Execution edge | OR worse two quarters |",
         "most leading-edge wafers stay in Taiwan",
+        "| Scenario | 22x | 27.3x (held) |",
         "| T-B | Disclosure cut | — | Monthly operating metrics still given | ✅ |",
         "| D3 | Cross-strait conflict, blockade or quarantine | Taiwan |",
         "**Compliance log, one line per trade:** date · ticker · action",

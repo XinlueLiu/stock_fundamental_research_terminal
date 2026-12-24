@@ -72,7 +72,7 @@ After the California concrete sale, aggregates is ~92–93% of gross profit [der
 
 ### C. Concentration
 - **Customers:** top five ≈7% of 2025 revenue; no single customer above 2% [filed, 10-K].
-- **Geography:** the top ten states are 90% of revenue and the top five 63%, ranked California, Texas, Georgia, Tennessee, Virginia, NC, Florida, Alabama, SC, Arizona [filed]. **Texas is shared exposure with ROAD (held) and MLM.**
+- **Geography:** the top ten states are 90% of revenue and the top five 63%, ranked California, Texas, Georgia, Tennessee, Virginia, NC, Florida, Alabama, SC, Arizona [filed]. **Texas is shared exposure with ROAD and MLM.**
 - **Mexico (Calica):** the quarry was shut by Mexico in 2022. In July 2026 the NAFTA tribunal found that Mexico violated the treaty but awarded negligible damages; Vulcan filed a new ICSID claim in October. There is also a ~$35M SAT tax exposure [filed]. Treat recovery as zero.
 
 ### D. Moat, direction and tier

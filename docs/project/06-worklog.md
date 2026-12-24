@@ -3,6 +3,11 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Privacy fix in an older report (`v0.10`)
+
+- Removed one word about a holding from the Nov 29 VMC report, and `test_research_public.py` now
+  catches that form. The research itself did not change.
+
 ## 2026-12-24: MLM, VMC and ROAD cases, new Bears for WM and GFL (`v0.10`, decision 298)
 
 - Published the approved cases as they were: scripts, five Dec 24 reports, `scenarios.yaml`. VMC is
