@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: Semiconductors second on Home (`v0.10`)
+
+- Lue: the chip companies belong right below the hyperscalers because they are related.
+  `HOME_GROUPS` in `site/export.py` sets the order; the group dots' colors follow position.
+- Tests and Ruff pass; Home checked in both themes.
+
 ## 2026-12-23: AVGO rebuilt on the hyperscalers' spending (`v0.10`, decision 290)
 
 - At $391.05: Bear −12.0% (15×), Base 11.9% (20×), Bull 25.9% (25×). Home before: 2.7 / 17.4 / 23.9%.

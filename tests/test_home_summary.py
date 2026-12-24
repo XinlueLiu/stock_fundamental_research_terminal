@@ -83,10 +83,10 @@ def _payload(**kw):
 def test_home_groups_cover_every_current_company_once_without_stale_tickers():
     expected = {
         "Hyperscalers & Ads": "AMZN GOOGL META MSFT TCEHY",
+        "Semiconductors & EDA": "ASML AVGO CDNS INTC QCOM SNPS TSM",
         "Payments & Benchmarks": "MA SPGI V",
         "Infrastructure & Capital Allocators": "GFL MLM ROAD WM BN BAM CEG BRK-B",
         "Aerospace & Aftermarket": "SAFRY",
-        "Semiconductors & EDA": "ASML AVGO CDNS INTC QCOM SNPS TSM",
         "Software, Subscriptions & Devices": "CNSWF NFLX AAPL ISRG AXON",
     }
     assigned = [t for _, tickers in HOME_GROUPS for t in tickers]

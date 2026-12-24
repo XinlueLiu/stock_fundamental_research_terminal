@@ -469,13 +469,13 @@ def _phase6(ctx: pipeline.Context, series: dict) -> dict:
 # Display order only: research_group still identifies the original report folder.
 HOME_GROUPS = (
     ("Hyperscalers & Ads", ("AMZN", "GOOGL", "META", "MSFT", "TCEHY")),
+    ("Semiconductors & EDA", ("ASML", "AVGO", "CDNS", "INTC", "QCOM", "SNPS", "TSM")),
     ("Payments & Benchmarks", ("MA", "SPGI", "V")),
     (
         "Infrastructure & Capital Allocators",
         ("GFL", "MLM", "ROAD", "WM", "BN", "BAM", "CEG", "BRK-B"),
     ),
     ("Aerospace & Aftermarket", ("SAFRY",)),
-    ("Semiconductors & EDA", ("ASML", "AVGO", "CDNS", "INTC", "QCOM", "SNPS", "TSM")),
     ("Software, Subscriptions & Devices", ("CNSWF", "NFLX", "AAPL", "ISRG", "AXON")),
 )
 SUMMARY_CASES = ("bear", "base", "bull")  # the Scenarios tab's top tiles; other cases left out
