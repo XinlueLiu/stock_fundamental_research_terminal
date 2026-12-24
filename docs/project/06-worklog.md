@@ -3,6 +3,49 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Seven chip Bears published (`v0.10`, decision 299)
+
+- Published the approved chip Bears: new Dec 24 reports for TSM, AVGO, ASML, QCOM, INTC, SNPS and
+  CDNS, updated scripts and `scripts/chips_survival_dec2026.py` for the survival sums (no return).
+  Base and Bull are unchanged, and the four hyperscalers and all other companies are unchanged.
+- Bear, Dec 22 close, before and after: TSM −8.9 to −4.3% a year, ASML −12.8 to −9.2%, AVGO −15.1
+  to −2.7%, QCOM −20.4 to −20.5%, INTC −18.9 to −18.9%, SNPS −15.7 to −9.5%, CDNS −21.1 to −12.9%.
+  Lue had first been shown −2.1 / −9.3 / −12.7% for AVGO / SNPS / CDNS; those still priced
+  buybacks at the old exits. The approved exits now drive both (corrected in decision 299,
+  `e9433d2`). Dec 22 Base / Bull: TSM 11.0 / 19.8%, ASML 9.9 / 23.3%, AVGO 10.1 / 23.3%, QCOM 4.4
+  / 19.1%, INTC −7.4 / 11.8%, SNPS 9.9 / 16.6%, CDNS 2.4 / 7.8%.
+- Shared Bear: the four cloud companies spend as published to 2028, cut 20% in 2029, stay flat in
+  2030 and add 10% in 2031. Bear exits: AVGO 15× (was 12×), SNPS and CDNS 18× (were 15×); TSM
+  18×, ASML 20×, QCOM 12× and INTC $20 a share stay. Separate stress tests keep the lower exits
+  for customers designing their own chips (AVGO 12×) and AI replacing engineers' work or licences
+  (SNPS and CDNS 15×); China falls are their own tests. Approved exceptions: QCOM's Bear falls
+  62% against a worst of 50%, because the lost customer worth 22% of sales leaves before the
+  downturn; INTC falls 32% before depreciation against an ordinary 37%, but its Bear is valued on
+  book.
+- Survival of each worst downturn: yes for TSM, ASML, QCOM and SNPS; probably for AVGO, INTC and
+  CDNS. ASML was tested on 2008-09, not 2000-01 (EUR 542M profit to a EUR 546M loss), which does
+  not scale. In review its starting cash went from an untraceable EUR 8.5B to the filed 12.7B,
+  which moves it from probably to yes. INTC needs factory spending near $14B a
+  year; CDNS breaks its 3.5× debt limit if sales fall 47%; AVGO is short if profit halves and all
+  guarantees are paid.
+- Outstanding evidence: the slump timing, AVGO's 54% chip margin and guarantee-loss assumption,
+  ASML's refund terms and the unsigned China export bill (S. 6088), QCOM's and CDNS's uncharged
+  refinancing, undisclosed loan limits for QCOM and SNPS, INTC's factory spending, SNPS's AI
+  judgment, TSM's AI share of HPC and fitted asset lives; each Dec 24 report lists its weak
+  points and signals.
+- Display fixes: shortened AVGO's acquisition markers and GFL's Base and Bull labels. At 500 px
+  GFL's exit-return plot widened from 107 to 162 px; the existing narrow TSM and QCOM grids
+  were unchanged (64 px).
+- Checks: local site rebuilt for 30 companies; no other company's Home or research-date returns
+  changed. All seven Scenarios tiles matched the Dec 18 approved Bear IRRs. Home still uses
+  trailing yield for TSM and ASML, so those Home figures differ from the cash-flow IRRs.
+  The Dec 22 figures were checked in the models, not against local site prices.
+- Pytest: 1187 passed; Ruff: `All checks passed!`; Node: 120 passed, 0 failed.
+  `terminal check` pass/fail/flag: TSM 303/0/100, ASML 143/0/189, AVGO 637/0/75, QCOM 618/0/95,
+  INTC 548/0/49, SNPS 647/0/151, CDNS 667/0/51. Chrome: 134 page views, 0 console errors.
+  Reset preserved the fixed RSI axis and double-click reset inside the dialog; double-click on
+  the inline chart did not reset it. No clipped valuation axis was found to test.
+
 ## 2026-12-24: Privacy fix in an older report (`v0.10`)
 
 - Removed one word about a holding from the Nov 29 VMC report, and `test_research_public.py` now

@@ -1,4 +1,4 @@
-"""Qualcomm Bear, Base and Bull on the hyperscalers' spending paths, December 23, 2026.
+"""Qualcomm Bear, Base and Bull on the hyperscalers' spending paths, December 24, 2026.
 
 Run uv run python scripts/qcom_dec2026.py. US$ billions and US$ per share, fiscal
 years to late September. Data-centre sales are a share of the four hyperscalers' yearly
@@ -43,8 +43,11 @@ class Case:
 
 
 CASES = {
-    "Bear": Case((16, 15.5, 15, 14.7, 14.5), (7.8, 8.4, 9, 9.5, 10), (7.2, 7.2, 7.3, 7.4, 7.5),
-                 (0.45, 0.7, 0.7, 0.6, 0.5), (0, 5, 8, 8, 8), (27.5, 27, 27, 27, 27),
+    # The chip downturn in tsm_dec2026.py. Phones fall 10% and IoT 15%, then both regain 10%.
+    # Filed falls in FY2023 were 22% and 19%, but phones had jumped 41% the year before; no such
+    # jump comes first here [est]. The margin loses three points and regains two.
+    "Bear": Case((16, 16, 14.4, 14.4, 15.8), (7.8, 8.4, 9, 9.5, 10), (7.2, 7.2, 6.1, 6.1, 6.7),
+                 (0.45, 0.7, 0.7, 0.7, 0.7), (0, 5, 8, 8, 8), (27.5, 27, 24, 24, 26),
                  (5.4, 5.3, 5.2, 5.1, 5.0), 70, 2.6, 12),
     "Base": Case((17, 17.5, 18, 18.5, 19), (8.4, 9.6, 10.5, 11.5, 12.5),
                  (7.7, 8.4, 9.1, 9.8, 10.5), (0.47, 0.85, 1.15, 1.25, 1.3),
@@ -126,6 +129,27 @@ def checks():
     yield "The four spend as in Bull", dict(paths=avgo.big4_spending("Bull"))
 
 
+def stress():
+    """One change to Bear at a time, each with its own exit; none is a case."""
+    bear = CASES["Bear"]
+    yield "Samsung takes back $3B from 2028", replace(
+        bear, android=(16, 13, 11.7, 11.7, 12.9)), None
+    yield "Phones fall 22% and IoT 19%, all of FY2023's fall", replace(
+        bear, android=(16, 16, 12.5, 12.5, 13.7), iot=(7.2, 7.2, 5.8, 5.8, 6.4)), None
+    yield "AI customers buy less of its chips", replace(
+        bear, share=(0.45, 0.7, 0.7, 0.6, 0.5)), None
+    yield "Old Bear: all at once, and the four halve spending", Case(
+        (16, 15.5, 15, 14.7, 14.5), (7.8, 8.4, 9, 9.5, 10), (7.2, 7.2, 7.3, 7.4, 7.5),
+        (0.45, 0.7, 0.7, 0.6, 0.5), (0, 5, 8, 8, 8), (27.5, 27, 27, 27, 27),
+        (5.4, 5.3, 5.2, 5.1, 5.0), 70, 2.6, 12), avgo.published_spending("Bear")
+
+
+def stress_rows():
+    for label, case, paths in stress():
+        eps = forecast("Bear", case, paths)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit)[0]
+
+
 def check_rows():
     for label, change in checks():
         if change.pop("deals", False):
@@ -152,6 +176,9 @@ def main():
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

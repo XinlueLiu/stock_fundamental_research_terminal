@@ -223,12 +223,14 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - TCEHY cases on the same rules (terminal cases, decisions 285 and 286): `uv run python
   scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).
-- TSM cases on the four's spending (terminal cases, decision 289): `uv run python
-  scripts/tsm_dec2026.py`, US$ per ADR.
-- AVGO cases on the four's spending (terminal cases, decision 290): `uv run python
-  scripts/avgo_dec2026.py`, US$ per share.
-- ASML, SNPS, CDNS, QCOM and INTC cases on the same rules (terminal cases, decision 291): `uv run
-  python scripts/<ticker>_dec2026.py`. ASML follows TSM's spending, so change TSM first.
+- TSM, AVGO, ASML, SNPS, CDNS, QCOM and INTC cases (terminal cases, decisions 289–291 and 299;
+  Base and Bull from 289–291, shared ordinary-downturn Bear from 299): `uv run python
+  scripts/<ticker>_dec2026.py`. Each Bear script also prints its separate stress tests (customers
+  designing their own chips, AI replacing work or licences, China; each keeps its approved exit).
+  TSM and AVGO use the four's spending; ASML follows TSM, so change TSM first.
+- Chip survival sums (decision 299): `uv run python scripts/chips_survival_dec2026.py`. No
+  return; simple cash sums beside the seven Bears, ASML in EUR billions and the rest in US$,
+  with Bear's fall in operating profit printed for each company.
 - NFLX, CNSWF, AAPL, ISRG, AXON and MA cases (terminal cases, decision 293): `uv run python
   scripts/<ticker>_dec2026.py`. CNSWF's EPS is free cash flow to shareholders a share; AXON's
   script also prints its growth check.

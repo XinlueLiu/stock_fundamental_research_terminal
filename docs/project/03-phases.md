@@ -415,7 +415,9 @@ The first cases described above are history: NFLX, CNSWF, AAPL, ISRG, AXON and M
 Dec 23 (decision 293). WM and GFL were rebuilt under decision 294, with a shared waste
 slump and exits of 18/25/25×. GFL uses owner cash a share and case-specific stakes. On Dec 24 MLM,
 VMC and ROAD were rebuilt too, and all five got ordinary-recession Bears (decision 298).
-04 lists every model script.
+Also on Dec 24 the seven chip companies got new December 24 reports with ordinary-downturn
+Bears sharing one AI-spending path (decision 299); their Base and Bull are unchanged, and
+`scripts/chips_survival_dec2026.py` holds the survival sums. 04 lists every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are
 committed without personal position data (Dec 20) and stay outside ticker discovery. Foundation only; see 10 for company progress.

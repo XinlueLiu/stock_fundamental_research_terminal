@@ -224,28 +224,29 @@ rounding_tolerances:
     reason: "Q1 and Q2 FY2023 repurchased shares were filed before the July 2024 split in whole millions (2 and 5), so x10 each is good to 5M; the nine months and the year were filed after it (90M, 91M) [filed]"
 
 # Acquisitions large enough to break the history (8-K Item 2.01 filing dates).
+# Short labels leave room for all the markers on long charts.
 bases:
   acquisitions:
     # Broadcom Corporation: Q1 FY2016 (to Jan 31, 2016) is Avago alone; revenue went from
     # $1,771M that quarter to $3,541M the next (10-Qs 0001649338-16-000019, -16-000088).
     - id: broadcom_corp
-      label: "Broadcom Corporation acquired"
+      label: "Broadcom Corp."
       closed: 2016-02-01
       source: "Broadcom Limited 8-K12B 0001193125-16-446865 (CIK 0001649338), Item 2.01, filed Feb 2 2016: the Avago-Broadcom transactions completed with the press release dated February 1, 2016"
     - id: brocade
-      label: "Brocade acquired"
+      label: "Brocade"
       closed: 2017-11-17
       source: "Broadcom Limited 8-K 0001193125-17-347059 (CIK 0001649338), Item 2.01, Nov 17 2017"
     - id: ca
-      label: "CA Technologies acquired"
+      label: "CA"
       closed: 2018-11-05
       source: "8-K 0001193125-18-317917, Item 2.01, Nov 5 2018"
     - id: symantec_enterprise
-      label: "Symantec Enterprise Security acquired"
+      label: "Symantec ES"
       closed: 2019-11-04
       source: "8-K 0001193125-19-282605, Item 2.01, Nov 4 2019"
     - id: vmware
-      label: "VMware acquired"
+      label: "VMware"
       closed: 2023-11-22
       source: "8-K 0001140361-23-054354, Item 2.01, Nov 22 2023"
 

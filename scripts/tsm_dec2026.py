@@ -1,4 +1,4 @@
-"""TSMC Bear, Base and Bull on the hyperscalers' spending paths, December 23, 2026.
+"""TSMC Bear, Base and Bull on the hyperscalers' spending paths, December 24, 2026.
 
 Run uv run python scripts/tsm_dec2026.py. US$ billions and US$ per ADR.
 
@@ -16,9 +16,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # when imported as scr
 import hyperscalers_dec2026 as big4
 
 NAMES = ("Bear", "Base", "Bull")
-PRICE = 355.06  # Dec 18, 2026 close
+PRICE, LATEST = 355.06, 347.09  # Dec 18 and Dec 22, 2026 closes
 ADRS = 5.186
 OWNER_2026 = 16.98  # companies/TSM/scenarios.yaml
+# The ordinary chip downturn, shared by all seven chip and chip-software Bears (decision 299).
+# Orders through 2028 stand; the four then cut 20%, hold for a year and add 10%. The same
+# companies' spending fell 7% in 2023, 1% in 2015 and 27% in 2008-09 (without META). Their own
+# Bears still use the deeper published cut until they are rebuilt.
+SLUMP = (0.80, 1.00, 1.10)
 # 2026: three quarters filed plus the Q4 guide's midpoint (sales 53.3, operating margin 57.5%).
 SALES, OPERATING, DEPRECIATION = 176.1, 103.1, 25.7
 HPC = 0.656 * SALES  # filed platform shares weighted by quarter; Q4 taken at Q3's 67.9%
@@ -45,7 +50,9 @@ class Case:
 
 CASES = {
     # Its margin in the 2023 downturn; no price rises; spending cut once orders fall.
-    "Bear": Case(0.0, (2, 0, 0, 3, 3), (71, 69, 67, 67, 67), (75, 65, 50, 45, 45), 18),
+    # Other sales fall as in 2023 (-9%). Its own spending falls 27% from 2027: it fell 30% in 2008
+    # and 18% in 2022-24. The margin regains two points, as filed in 2024.
+    "Bear": Case(0.0, (2, 0, -9, 3, 6), (71, 69, 67, 67, 69), (75, 65, 55, 55, 60), 18),
     # Overseas fabs cost two points. Reported price rises are 5-10% [news]: Base takes the
     # middle, Bull the high end.
     "Base": Case(0.075, (6, 5, 5, 5, 5), (72, 72, 71, 71, 71), (80, 85, 85, 80, 80), 22),
@@ -54,9 +61,20 @@ CASES = {
 }
 
 
-def big4_spending(name):
+def published_spending(name):
+    """The four's spending in their own cases."""
     return [sum(year) for year in zip(*(big4.summary(t, name)["spend"] for t in big4.EXIT),
                                       strict=True)]
+
+
+def big4_spending(name):
+    """The four's spending as the chip companies see it: only Bear differs, from 2029."""
+    path = published_spending(name)
+    if name == "Bear":
+        path = path[:2]
+        for change in SLUMP:
+            path.append(path[-1] * change)
+    return path
 
 
 def depreciation(spent, year):
@@ -104,6 +122,12 @@ def outcome(rows, multiple, price=PRICE):
     return low, worth(0.15)
 
 
+def result(name, price=PRICE):
+    """The case's rows, its yearly return and its price for 15%."""
+    rows = forecast(name)
+    return rows, *outcome(rows, CASES[name].exit, price)
+
+
 def checks():
     base = CASES["Base"]
     yield "Base", {}
@@ -119,6 +143,19 @@ def checks():
         case=replace(base, before_depreciation=(73,) * 5))
     yield "Spending falls to $60B a year", dict(case=replace(base, spend=(80, 70, 65, 60, 60)))
     yield "Spending $100B a year", dict(case=replace(base, spend=(85, 100, 100, 100, 100)))
+
+
+def stress():
+    """One change to Bear at a time, each with its own exit; none is a case."""
+    yield "Old Bear: the four halve spending by 2031", Case(
+        0.0, (2, 0, 0, 3, 3), (71, 69, 67, 67, 67), (75, 65, 50, 45, 45), 18
+    ), published_spending("Bear")
+
+
+def stress_rows():
+    for label, case, paths in stress():
+        rows = forecast("Bear", case, paths)
+        yield label, case.exit, rows[-1]["eps"], outcome(rows, case.exit)[0]
 
 
 def check_rows():
@@ -147,6 +184,9 @@ def main():
     own = CASES["Base"].exit
     for label, rows in check_rows():
         print(f"{label}: 2031 EPS {rows[-1]['eps']:.2f}, {outcome(rows, own)[0]:.1%}")
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

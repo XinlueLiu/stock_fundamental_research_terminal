@@ -202,12 +202,12 @@ Lue reopens them:
   (1) Exit multiples: 25× is the ceiling for the steady-record exception in 294.
   SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×.
   Exits follow growth, moat and a proven steady record (293–294). Rebuilt so far: TCEHY
-  (286), the four hyperscalers (287), the seven chip companies (291), V and SPGI (292),
-  NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM, VMC and ROAD (298). BRK-B, SAFRY,
-  BN, BAM and CEG still use older, milder Bears, so their returns are not yet comparable. The
-  other Bears that failed the check in 295 are still to be fixed: chips, the large AI spenders,
-  then the rest (296).
-  (2) AI spending: all seven chip companies are done (289 to 291) and compared. AVGO's 2028
+  (286), the four hyperscalers (287), the seven chip companies (289–291; Bears republished
+  Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
+  VMC and ROAD (298). BRK-B, SAFRY, BN, BAM and CEG still use older, milder Bears, so their
+  returns are not yet comparable. The other Bears that failed the check in 295 are still to be
+  fixed: the large AI spenders, then the rest (296).
+  (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
   (3) Stakes count only when their profits are outside the earnings valued (294).
@@ -217,15 +217,32 @@ Lue reopens them:
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
   ads at 50%, TPU sales, and META's $50B of AI sales in Bull.
-- **AVGO scenarios** (decision 290): score the signals after Q1 FY27 results (about Mar 11,
-  2027): AI sales against the $26.0B guide, and whether the $230B for FY28 is repeated.
-  Weakest input: AI sales after 2028. At 15% of the four's spending by 2031, Base returns 4.4%.
-- **ASML, SNPS, CDNS, QCOM and INTC scenarios** (decision 291): score the signals and add a log
+- **AVGO scenarios** (decisions 290, 299): score the signals after Q1 FY27 results (about Mar 11,
+  2027): AI sales against the $26.0B guide, and whether the $230B for FY28 is repeated (it was not
+  repeated in December). Weakest inputs: AI sales after 2028, Bear's 54% chip margin and the
+  assumption that half the lease guarantees are paid. At 15% of the four's spending by 2031, Base
+  returns 4.4%. Bear exit is now 15×; customers designing their own chips is a separate stress
+  test that keeps 12×. Survival: probably, but it is short if profit halves and every guarantee
+  is paid (about $16B after its credit line).
+- **ASML, SNPS, CDNS, QCOM and INTC scenarios** (decisions 291, 299): score the signals and add a log
   row after results: INTC late January 2027, ASML Jan 27, QCOM about Feb 2–3, CDNS about Feb 16,
   SNPS late February. If the China export bill (S. 6088) is signed, decide whether it enters the
-  cases: ASML's Base falls to 5.5% if €7B a year is lost. Weakest inputs: what AI does to design
-  software, ASML's memory sales after 2028, QCOM's data-centre margin, INTC's 2027 spending.
-  SNPS's 2026 EPS of $10.46 still has Q4 one-offs (about $11.17 without); returns do not use it.
+  cases: ASML's Base falls to 5.5% if €7B a year is lost; the bill is unsigned and in no case.
+  Weakest inputs: what AI does to design software, ASML's memory sales after 2028, QCOM's
+  data-centre margin, INTC's 2027 spending. SNPS's 2026 EPS of $10.46 still has Q4 one-offs
+  (about $11.17 without); returns do not use it. Bear exits keep ASML 20×, QCOM 12× and INTC $20
+  a share; SNPS and CDNS move to 18×, with AI taking engineers' work or licences as separate
+  stress tests at 15×. China falls are their own tests. Approved exceptions: QCOM's Bear falls
+  62% against a worst of 50%, because the lost customer worth 22% of sales leaves first; INTC
+  falls 32% before depreciation against an ordinary 37%, but its Bear is valued on book (0.9×
+  book). Survival: ASML, QCOM and SNPS yes; INTC and CDNS probably. ASML was tested on 2008-09,
+  not on 2000-01, its worst, and its short-term customer deposits are not in the sum; INTC needs
+  factory spending near $14B a year; CDNS breaks its 3.5× debt-to-EBITDA limit if sales fall 47%.
+  Outstanding evidence: Bear does not charge more for QCOM's or CDNS's debt that falls due; loan
+  limits are not disclosed for QCOM or SNPS; ASML's prepayment refund terms; INTC's net factory
+  spending, 3.6% old-note rate and fitted depreciation delay; SNPS's AI judgment and 2027 mix;
+  QCOM's lost-customer size and data-centre margin; CDNS's agent effect. The Dec 24 reports list
+  each company's signals and weak points.
 - **NFLX, CNSWF, AAPL, ISRG and AXON scenarios** (decision 293): score the signals in each report
   and add a log row after results.
 - **Narrow screens:** long case names squeeze the "Return / yr by exit P/E" chart at 500 px and some
@@ -238,10 +255,13 @@ Lue reopens them:
   routing law, rebates and AI agents, and AI's 5% part of SPGI's ratings sales. MA's cash was 81%
   of adjusted profit in nine months; if the full year stays below 88%, recheck Base's 95%. If the
   routing law passes either chamber, recheck Bear. If terms for Capital IQ are filed, model them.
-- **TSM scenarios** (decision 289): score the signals after Q4 results (about Jan 14, 2027).
+- **TSM scenarios** (decisions 289, 299): score the signals after Q4 results (about Jan 14, 2027).
   Raise Base if 2027 growth is guided to 30% or more and the long-term target goes up; look
   again at Bear's margin if the 56% gross margin floor is repeated. Weakest inputs: AI as
-  three quarters of high performance computing, and asset lives fitted to history.
+  three quarters of high performance computing, and asset lives fitted to history. Bear exit
+  stays 18×; the old Bear (the four halve spending and never recover) is a separate stress test.
+  Survival is yes on a repeat of 2000-01 (profit down 79%). The 9% fall in other sales copies
+  2023, and cash builds up unused in every case (about two thirds counted through interest).
 - **TCEHY scenarios** (decisions 285, 286): after full-year results (mid to late March 2027),
   score the signals in the Dec 23 report and add a log row. Check the 2027 spending guide,
   the AI loss, contracted computing at Dec 31 and any split of AI depreciation.
@@ -1254,6 +1274,13 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
   the report uses FY27 EPS and FY27–31 growth. Both pass; the two forward gate inputs
   remain open. The FY31 haircut is now shown separately from the FY26 flat stress.
+- **Seven chip cases** (291, 299): score the signals in their Dec 24 reports at the next prints
+  (TSM about Jan 14, 2027, ASML Jan 27, INTC late January, QCOM about Feb 2–3, CDNS about Feb 16,
+  SNPS late February, AVGO about Mar 11) and add a log row. Watch the shared Bear's AI-spending
+  path (the four cut 20% in 2029, flat 2030, +10% 2031) and the separate stress tests: customers
+  designing their own chips (AVGO), AI replacing engineers or licences (SNPS, CDNS), China
+  (ASML, SNPS, CDNS), Samsung or AI orders (QCOM), Intel's next process and factory spending.
+  Survival answers: TSM, ASML, QCOM and SNPS yes; AVGO, INTC and CDNS probably.
 - **MLM, VMC, ROAD, WM and GFL cases** (294, 298): score the signals in their Dec 24 reports at the
   next releases. WM reports Feb 3, 2027; the other dates are unconfirmed. Weak points: VMC's Bear
   exit of 18× is 9.0× EBITDA, under its 2008 low of about 10×; VMC survives a full 2008-11 on MLM's

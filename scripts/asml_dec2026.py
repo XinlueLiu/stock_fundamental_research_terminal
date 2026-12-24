@@ -1,4 +1,4 @@
-"""ASML Bear, Base and Bull on chipmakers' spending, December 23, 2026.
+"""ASML Bear, Base and Bull on chipmakers' spending, December 24, 2026.
 
 Run uv run python scripts/asml_dec2026.py. EUR billions; per share in US$ at a
 flat EUR1 = $1.08. Logic tools follow TSMC's own spending, averaged over this year and last,
@@ -47,9 +47,10 @@ class Case:
 
 
 CASES = {
-    # Memory falls to its 2024-25 level; margin before depreciation to the 2022-24 average.
-    "Bear": Case((75, 65, 50, 45, 45), (1.25, 1.15, 0.75, 0.60, 0.60), (1, 1, 1, 1, 1),
-                 (5, 0, -10, 0, 3), (44, 42, 36, 35, 35), (2.0, 1.8, 1.4, 1.2, 1.2), 20, 5.7),
+    # The chip downturn in tsm_dec2026.py. Memory repeats 2018-20: down 47%, then up 20%. Margin
+    # before depreciation falls to the 2022-24 average and regains a point.
+    "Bear": Case((75, 65, 55, 55, 60), (1.25, 1.15, 0.61, 0.61, 0.73), (1, 1, 1, 1, 1),
+                 (5, 0, -10, 0, 3), (44, 42, 36, 35, 36), (2.0, 1.8, 1.4, 1.2, 1.2), 20, 5.7),
     # Memory's share of tool sales goes halfway back to its ten-year average.
     "Base": Case((80, 85, 85, 80, 80), (1.30, 1.40, 1.30, 1.25, 1.25),
                  (1.03, 1.08, 1.08, 1.08, 1.08), (14, 5, 3, 5, 5), (48, 49, 48, 47, 47),
@@ -137,6 +138,19 @@ def checks():
     yield "Half the spare cash is kept", replace(base, buyback=0.5)
 
 
+def stress():
+    """One change to Bear at a time, each with its own exit; none is a case."""
+    yield "Old Bear: TSMC cuts 40% and nothing recovers", replace(
+        CASES["Bear"], tsmc=(75, 65, 50, 45, 45), memory=(1.25, 1.15, 0.75, 0.60, 0.60),
+        before_depreciation=(44, 42, 36, 35, 35))
+
+
+def stress_rows():
+    for label, case in stress():
+        eps = forecast("Bear", case)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit)[0]
+
+
 def check_rows():
     for label, case in checks():
         eps = forecast("Base", case)[-1]["eps"]
@@ -170,6 +184,9 @@ def main():
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
     for row, equipment in zip(forecast("Base"), (206.9, 239.6), strict=False):  # SEMI
         print(f"{row['year']}: tool sales over world wafer equipment "
               f"{(row['logic'] + row['memory']) * FX / equipment:.1%}")

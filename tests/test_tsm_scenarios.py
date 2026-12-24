@@ -15,7 +15,7 @@ from terminal.valuation.scenarios import load_scenarios, run
 
 ROOT = Path(__file__).resolve().parents[1] / "companies"
 REPORT = (
-    ROOT / "phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md"
+    ROOT / "phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec24-2026.md"
 ).read_text(encoding="utf-8")
 
 
@@ -27,6 +27,7 @@ def _cells(start):
 
 def test_site_cases_match_the_model(tmp_path):
     sf = load_scenarios(ROOT / "TSM")
+    assert sf.source.endswith("TSM-Phases-1-4-Dec24-2026.md")
     assert (sf.base.owner_eps, sf.base.dividend_payout) == (model.OWNER_2026, model.PAYOUT)
     with connect(tmp_path / "terminal.db") as conn:
         save_prices(conn, "TSM", [Bar(sf.as_of, model.PRICE, model.PRICE)], "test")
@@ -52,9 +53,15 @@ def test_ai_sales_follow_the_four_and_every_lever_points_one_way():
     bear, base, bull = (model.CASES[n] for n in model.NAMES)
     assert bear.content < base.content < bull.content
     assert bear.exit < base.exit < bull.exit
-    for field in ("other", "before_depreciation", "spend"):
+    for field in ("before_depreciation", "spend"):
         years = zip(getattr(bear, field), getattr(base, field), getattr(bull, field), strict=True)
         assert all(low < mid < high for low, mid, high in years), field
+    # Non-AI sales stay below Base even when they rebound faster off the Bear trough.
+    rows = zip(*(model.forecast(name) for name in model.NAMES), strict=True)
+    for trio in rows:
+        low, mid, high = (r["sales"] - r["ai"] for r in trio)
+        assert low < mid < high
+    assert bear.other[-1] > base.other[-1]
 
 
 def test_depreciation_fits_the_filed_years():
@@ -67,6 +74,7 @@ def test_depreciation_fits_the_filed_years():
 
 def test_report_tables_match_the_model():
     rows = {n: model.forecast(n) for n in model.NAMES}
+    assert "−4.3% / 11.0% / 19.8%" in REPORT
     for name, start in (("Bear", "| Bear | 18×"), ("Base", "| **Base** | **22×"),
                         ("Bull", "| Bull | 25×")):
         exit_multiple = model.CASES[name].exit

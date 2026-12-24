@@ -6,7 +6,7 @@ entry_price: null             # Tiingo close per decision 259: $480.88
 treasury_10y: null
 base_year: 2026               # fiscal years to October: FY26 -> FY31
 horizon_years: 5
-source: "companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 10.464           # terminal owner EPS, FY2026 (decision 248); still has Q4 one-offs
   source: "[derived] FY2026 10-K 0000883241-26-000027: $2.653 + $2.408 + $2.849 + $2.554. No dividend."
@@ -21,12 +21,13 @@ rules:
   line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: "AI replaces seats and cuts prices"
+    label: "Chip design budgets stall"
     probability: null
-    exit_multiple: 15
-    fy_end_owner_eps: 11.921231669890707
+    exit_multiple: 18
+    fy_end_owner_eps: 14.230302326273742
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $11.92. Sales stall near $10.8B. AI takes 5 to 9 points a year from design software growth after 2027. Exits at 15x because AI breaks part of the moat.
+      [L, est] Dec 24 report, Bear: design software growth slows to 2%, chip IP sales fall
+      and debt costs rise. Customers stay and budgets recover by 2031.
   - id: base
     label: "AI adds runs, cheaper deals take some back"
     probability: null

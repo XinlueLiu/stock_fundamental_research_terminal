@@ -15,7 +15,7 @@ from terminal.valuation.scenarios import load_scenarios, run
 
 ROOT = Path(__file__).resolve().parents[1] / "companies"
 REPORT = (
-    ROOT / "phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md"
+    ROOT / "phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec24-2026.md"
 ).read_text(encoding="utf-8")
 
 
@@ -27,13 +27,14 @@ def _cells(start):
 
 def test_site_cases_match_the_model(tmp_path):
     sf = load_scenarios(ROOT / "AVGO")
+    assert sf.source.endswith("AVGO-Phases-1-4-Dec24-2026.md")
     assert (sf.base.owner_eps, sf.base.dividend_per_share) == (model.OWNER_2026, model.DIVIDEND)
     with connect(tmp_path / "terminal.db") as conn:
         save_prices(conn, "AVGO", [Bar(sf.as_of, model.PRICE, model.PRICE)], "test")
         v = run(conn, load_company(ROOT / "AVGO"), sf, {})
     assert v["weighted_irr"] is None and v["missing_cases"] == []
     assert [c["id"] for c in v["scenarios"]] == ["bear", "base", "bull"]
-    for case, multiple in zip(v["scenarios"], (12, 18, 22), strict=True):
+    for case, multiple in zip(v["scenarios"], (15, 18, 22), strict=True):
         name = case["id"].title()
         rows = model.forecast(name)
         assert case["applied_multiple"] == model.CASES[name].exit == multiple
@@ -63,7 +64,8 @@ def test_kept_cash_and_guarantee_losses_change_shares_not_sales():
 
 
 def test_report_tables_match_the_model():
-    for name, start in (("Bear", "| Bear | 12×"), ("Base", "| **Base** | **18×"),
+    assert "−2.7% / 10.1% / 23.3%" in REPORT
+    for name, start in (("Bear", "| Bear | 15×"), ("Base", "| **Base** | **18×"),
                         ("Bull", "| Bull | 22×")):
         rows, multiple = model.forecast(name), model.CASES[name].exit
         rate, price = model.outcome(rows, multiple)
@@ -87,3 +89,26 @@ def test_report_tables_match_the_model():
             pytest.approx(100 * model.outcome(checked, model.CASES["Base"].exit)[0], abs=0.051),
             pytest.approx(checked[-1]["eps"], abs=0.005),
         ], label
+
+
+def test_stress_exit_also_prices_buybacks():
+    for (_, case, path), (_, multiple, eps, rate) in zip(
+        model.stress(), model.stress_rows(), strict=True
+    ):
+        rows = model.forecast("Bear", case, path)
+        other_exit = 15 if multiple == 12 else 12
+        opposite = model.forecast("Bear", model.replace(case, exit=other_exit), path)
+        assert rows[-1]["eps"] != opposite[-1]["eps"]
+        assert eps == rows[-1]["eps"]
+        assert rate == model.outcome(rows, multiple)[0]
+
+
+def test_acquisition_markers_use_short_labels():
+    acquisitions = load_company(ROOT / "AVGO").config.bases.acquisitions
+    assert {a.id: a.label for a in acquisitions} == {
+        "broadcom_corp": "Broadcom Corp.",
+        "brocade": "Brocade",
+        "ca": "CA",
+        "symantec_enterprise": "Symantec ES",
+        "vmware": "VMware",
+    }

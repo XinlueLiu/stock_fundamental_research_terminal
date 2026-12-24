@@ -10,7 +10,16 @@ TCEHY uses the same rules in its
 (decision 289), and so does AVGO in its
 [December 23 report](../../companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md)
 (decision 290). ASML, SNPS, CDNS, QCOM and INTC have December 23 reports in the same folder, and
-decision 291 sets the exit multiples of all seven. MA, V and SPGI have December 23 reports in
+decision 291 sets the exit multiples of all seven. On December 24 all seven got new reports whose
+Bears share one ordinary chip downturn (decision 299; the December 23 Base and Bull are unchanged):
+[TSM](../../companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec24-2026.md),
+[AVGO](../../companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec24-2026.md),
+[ASML](../../companies/phase_research/Group-6-Semis-and-EDA/ASML-Phases-1-4-Dec24-2026.md),
+[SNPS](../../companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec24-2026.md),
+[CDNS](../../companies/phase_research/Group-6-Semis-and-EDA/CDNS-Phases-1-4-Dec24-2026.md),
+[QCOM](../../companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Dec24-2026.md) and
+[INTC](../../companies/phase_research/Group-6-Semis-and-EDA/INTC-Phases-1-4-Dec24-2026.md).
+The four hyperscalers and the other companies did not change. MA, V and SPGI have December 23 reports in
 Group 2 (decision 292; MA rebuilt line by line in 293). NFLX (Group 7) and CNSWF, AAPL, ISRG and
 AXON (Group 8) have December 23 reports too (decision 293).
 [MLM](../../companies/phase_research/Group-4-Physical-Infrastructure/MLM-Phases-1-4-Dec24-2026.md),
@@ -64,6 +73,8 @@ replacement costs, cloud versus owned capacity, settlement cash, share issuance 
 standalone product contribution. Complete proxy and peer checks. The Dec 21 close
 is for the 22× no-stakes comparison only; framework examples remain
 frozen at Dec 18 (close) and Dec 17 (Treasury). Neither is a live update.
+
+See the [work log](06-worklog.md) for the checks on the December 24 chip publication.
 
 ## Before rollout
 

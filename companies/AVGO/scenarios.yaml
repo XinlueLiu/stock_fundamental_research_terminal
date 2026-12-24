@@ -1,12 +1,12 @@
-# companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md
-# Decisions 290 and 291. scripts/avgo_dec2026.py: forecast(name)[-1]["eps"]. Keep full precision so
+# companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec24-2026.md
+# Decisions 290, 291 and 299. scripts/avgo_dec2026.py: forecast(name)[-1]["eps"]. Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $391.05
 treasury_10y: null
 base_year: 2026               # fiscal years to about Nov 1: FY26 -> FY31
 horizon_years: 5
-source: "companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec24-2026.md"
 base:
   # Terminal owner EPS (decision 100): GAAP plus after-tax amortization, less one-offs.
   owner_eps: 10.75            # ($45,466M + $337M one-offs + $7,948M x 0.84) / 4,883M
@@ -23,12 +23,13 @@ rules:
   line_multiples: [18, 15]
 scenarios:
   - id: bear
-    label: "AI labs run short, customers go in-house"
+    label: "AI orders fall, guarantees come due"
     probability: null
-    exit_multiple: 12
-    fy_end_owner_eps: 13.41286093489234
+    exit_multiple: 15
+    fy_end_owner_eps: 21.687790734861903
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $13.41. AI sales reach $172B in 2028, then fall to $83B. Chip margin falls to 50% and half of the $72B of lease guarantees is paid.
+      [L, est] Dec 24 report, Bear: AI orders pause in 2029, software slows and Broadcom pays
+      half of its $72B in guarantees. It keeps its customers and sales recover by 2031.
   - id: base
     label: "The 2028 jump happens, then AI sales hold"
     probability: null

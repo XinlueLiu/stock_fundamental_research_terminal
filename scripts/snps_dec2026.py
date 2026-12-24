@@ -1,4 +1,4 @@
-"""Synopsys Bear, Base and Bull, December 23, 2026.
+"""Synopsys Bear, Base and Bull, December 24, 2026.
 
 Run uv run python scripts/snps_dec2026.py.
 US$ billions and US$ per share, fiscal years to October 31. Owner profit counts stock pay as a
@@ -29,7 +29,7 @@ SMALL_DEALS = 0.30  # a year; filed average FY2020-24 was 0.27
 
 @dataclass(frozen=True)
 class Case:
-    ai: tuple  # points added to EDA's underlying growth by AI, net of lost seats and price
+    ai: tuple  # points added to EDA's underlying growth: AI, or the downturn in Bear
     ansys: tuple  # growth, %
     ip: tuple  # growth, %
     margin: tuple  # before stock pay and depreciation, %
@@ -38,11 +38,15 @@ class Case:
     exit: float
     china_lost: tuple = (0, 0, 0, 0, 0)  # part of China sales lost, %
     buyback: float = 0.5  # part of free cash flow, the company's stated ceiling
+    new_debt_rate: float | None = None  # notes due from 2028 are borrowed again at this rate
 
 
 CASES = {
-    "Bear": Case((1, -5, -9, -9, -7), (6, 4, 2, 2, 3), (8, 3, -8, 0, 0),
-                 (45, 43, 41, 40, 40), 9.5, 3.5, 15, (10, 20, 30, 30, 30)),
+    # The chip downturn in tsm_dec2026.py. Chip-design software and Ansys slow to 2%, near
+    # Synopsys's slowest filed years (1.7% and 1.5% in FY2009-10). Chip IP falls 8% as in FY2025.
+    # The margin loses about what it lost in 2008-10. Refinancing: 6.60% Baa yield plus a point.
+    "Bear": Case((-1, -3, -7, -7, -4), (6, 4, 2, 2, 5), (8, 3, -8, 0, 5),
+                 (45, 44.5, 43, 42.5, 43.5), 9.5, 3.5, 18, new_debt_rate=0.076),
     "Base": Case((5, 2, 2, 1, 1), (12, 10, 10, 9, 9), (18, 13, 10, 8, 8),
                  (46.3, 47.5, 48.5, 49.5, 50), 8.5, 3.5, 25),
     "Bull": Case((6, 6, 6, 5, 5), (13, 12, 12, 11, 11), (20, 22, 20, 18, 16),
@@ -70,10 +74,12 @@ def forecast(case, price=PRICE):
         sales.append((eda + ansys + ip) * (1 - CHINA * case.china_lost[i] / 100))
         capex.append(0.5 if i == 0 else sales[-1] * case.capex / 100)
     dep, shares, cash, notes, rows = depreciation(capex), SHARES, CASH, 10.0, []
+    renewed = 0.0
     for i, year in enumerate(YEARS):
         stock_pay = STOCK_PAY_2027 if i == 0 else sales[i] * case.stock_pay / 100
         adjusted = sales[i] * case.margin[i] / 100 - dep[i]
-        interest = INTEREST_2027 if i == 0 else notes * NOTE_RATE - cash * CASH_RATE
+        interest = INTEREST_2027 if i == 0 else (
+            (notes - renewed) * NOTE_RATE + renewed * (case.new_debt_rate or 0) - cash * CASH_RATE)
         net = (adjusted - stock_pay - interest) * (1 - TAX)
         extra = OTHER_CASH_2027 if i == 0 else WORKING_CAPITAL * (sales[i] - sales[i - 1])
         free = net + stock_pay + dep[i] - capex[i] - extra  # as the company reports it
@@ -84,8 +90,13 @@ def forecast(case, price=PRICE):
         multiple = start + (case.exit - start) * (i + 1) / 5
         spent = case.buyback * free
         shares *= 1 - (spent - stock_pay) / (multiple * net)
-        notes -= NOTES_DUE[i]
-        cash += free - spent - SMALL_DEALS - NOTES_DUE[i]
+        if case.new_debt_rate and i:
+            renewed += NOTES_DUE[i]
+            repaid = 0
+        else:
+            repaid = NOTES_DUE[i]
+        notes -= repaid
+        cash += free - spent - SMALL_DEALS - repaid
         rows.append(dict(year=year, sales=sales[i], op=adjusted / sales[i],
                          after_pay=(adjusted - stock_pay) / sales[i], dep=dep[i], free=free,
                          net=net, shares=shares, eps=net / shares * 1000, net_cash=cash - notes))
@@ -103,10 +114,13 @@ def result(name, price=PRICE):
     return rows, *outcome(rows[-1]["eps"], CASES[name].exit, price)
 
 
+AI_LOSS = (1, -5, -9, -9, -7)  # AI agents do engineers' work: seats and prices fall [est]
+
+
 def checks():
     b, bear, bull = CASES["Base"], CASES["Bear"], CASES["Bull"]
     yield "Base", b
-    yield "AI takes seats and price: EDA as in Bear", replace(b, ai=bear.ai)
+    yield "AI takes seats and price", replace(b, ai=AI_LOSS)
     yield "AI adds more runs: EDA as in Bull", replace(b, ai=bull.ai)
     yield "Half of China sales lost from 2028", replace(b, china_lost=(0, 50, 50, 50, 50))
     yield "All of China lost from 2028", replace(b, china_lost=(0, 100, 100, 100, 100))
@@ -118,6 +132,23 @@ def checks():
     yield "Margin stays at the 2027 level", replace(b, margin=(46.3,) * 5)
     yield "Stock pay stays at 9.7% of sales", replace(b, stock_pay=9.7)
     yield "All free cash buys shares", replace(b, buyback=1.0)
+
+
+def stress():
+    """One change to Bear at a time, each with its own exit; none is a case."""
+    bear = CASES["Bear"]
+    yield "AI takes seats and price", replace(
+        bear, ai=AI_LOSS, margin=(45, 43, 41, 40, 40), exit=15)
+    yield "30% of China sales lost", replace(bear, china_lost=(10, 20, 30, 30, 30))
+    yield "Old Bear: all at once", Case(
+        AI_LOSS, (6, 4, 2, 2, 3), (8, 3, -8, 0, 0), (45, 43, 41, 40, 40), 9.5, 3.5, 15,
+        (10, 20, 30, 30, 30))
+
+
+def stress_rows():
+    for label, case in stress():
+        eps = forecast(case)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit)[0]
 
 
 def check_rows():
@@ -145,6 +176,9 @@ def main():
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

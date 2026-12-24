@@ -1,12 +1,12 @@
-# companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md
-# Decisions 289 and 291. scripts/tsm_dec2026.py: forecast(name)[-1]["eps"]. US$ per ADR (5 shares). Keep
+# companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec24-2026.md
+# Decisions 289, 291 and 299. scripts/tsm_dec2026.py: forecast(name)[-1]["eps"]. US$ per ADR (5 shares). Keep
 # full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $355.06
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 16.98            # [est] Q1-Q3 2026 as released less the VIS gain, plus Q4 at NT$32.5 a share and NT$33.0 per US$
   dividend_payout: 0.321      # [cf] NT$9.0 a share a quarter (board, Nov 10 2026) = $5.45 a year / $16.98
@@ -25,9 +25,10 @@ scenarios:
     label: "AI spending is cut as new fabs open"
     probability: null
     exit_multiple: 18
-    fy_end_owner_eps: 11.11677823687086
+    fy_end_owner_eps: 14.215454326163892
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $11.12. AI sales follow the four hyperscalers' Bear spending, down 43% from 2027. The margin before depreciation falls to 67%, as in 2023.
+      [L, est] Dec 24 report, Bear: cloud spending falls 20% in 2029, then recovers in 2031.
+      New factories weigh on margins and TSMC cuts its own spending.
   - id: base
     label: "AI spending stays high, depreciation catches up"
     probability: null

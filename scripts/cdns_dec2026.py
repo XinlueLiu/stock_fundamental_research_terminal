@@ -1,4 +1,4 @@
-"""Cadence Bear, Base and Bull, December 23, 2026.
+"""Cadence Bear, Base and Bull, December 24, 2026.
 
 Run uv run python scripts/cdns_dec2026.py. US$ billions and US$ per share, calendar years.
 Sales outside China split into repeating sales (software, services, maintenance) and up-front
@@ -40,8 +40,11 @@ class Case:
 
 
 CASES = {
-    "Bear": Case((8, 7, 4, 3, 5), (0, -2, -3, -3, -3), (12, 5, -25, -10, 0), (-10,) * 5, 15,
-                 margins=(37, 36, 34, 33, 32.7)),
+    # The chip downturn in tsm_dec2026.py. Budgets slow to 2% as at Synopsys in FY2009-10; hardware
+    # and IP repeat the 19% fall of the year to early 2024; China moves with the rest. The margin
+    # loses what Synopsys's lost in 2008-10.
+    "Bear": Case((8, 6, 2, 2, 5), (0,) * 5, (12, 5, -20, 0, 8), (5, 5, -3, 2, 5), 18,
+                 margins=(38, 37.5, 36, 35.5, 36.5)),
     "Base": Case((9, 9, 8, 8, 8), (4, 4, 4, 3, 2), (18, 12, 5, 8, 8), (5,) * 5, 25,
                  new_margin=0.45),
     "Bull": Case((10, 10, 10, 10, 9), (6, 6, 5, 5, 4), (22, 18, 15, 14, 12), (8,) * 5, 25,
@@ -112,6 +115,23 @@ def checks():
         b, budgets=CASES["Bear"].budgets, upfront=CASES["Bear"].upfront)
 
 
+def stress():
+    """One change to Bear at a time, each with its own exit; none is a case."""
+    bear = CASES["Bear"]
+    yield "AI agents replace licences", replace(
+        bear, agents=(0, -2, -3, -3, -3), margins=(37, 36, 34, 33, 32.7), exit=15)
+    yield "China sales fall 10% a year", replace(bear, china=(-10,) * 5)
+    yield "Old Bear: all at once", Case(
+        (8, 7, 4, 3, 5), (0, -2, -3, -3, -3), (12, 5, -25, -10, 0), (-10,) * 5, 15,
+        margins=(37, 36, 34, 33, 32.7))
+
+
+def stress_rows():
+    for label, case in stress():
+        eps = forecast(case)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit)[0]
+
+
 def check_rows():
     for label, case in checks():
         eps = forecast(case)[-1]["eps"]
@@ -133,6 +153,9 @@ def main():
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

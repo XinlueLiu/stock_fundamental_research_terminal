@@ -6,7 +6,7 @@ entry_price: null             # Tiingo close per decision 259: $324.33
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-6-Semis-and-EDA/CDNS-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-6-Semis-and-EDA/CDNS-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 5.96             # terminal owner EPS, four quarters to 2026Q3 (filed tax, decision 103)
   source: "[derived] $1.558 + $1.459 + $1.452 + $1.487; the full-year guide gives about the same. No dividend."
@@ -21,12 +21,13 @@ rules:
   line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: "Agents replace licences, hardware slumps"
+    label: "Budgets stall, hardware slumps"
     probability: null
-    exit_multiple: 15
-    fy_end_owner_eps: 5.635064838964147
+    exit_multiple: 18
+    fy_end_owner_eps: 7.690002810219903
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $5.64. Sales end near $6.5B. Agents cut tool spending 2 to 3% a year, up-front sales fall 25% in 2029 and China shrinks 10% a year. Exits at 15x because AI breaks part of the moat.
+      [L, est] Dec 24 report, Bear: design software growth slows to 2% and up-front sales
+      fall 20% in 2029. Customers stay and sales pick up by 2031.
   - id: base
     label: "Agents add more than they cut"
     probability: null

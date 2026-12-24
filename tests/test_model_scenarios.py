@@ -1,4 +1,4 @@
-"""Approved December cases (decisions 291–298): the site matches each model, selected levers
+"""Approved December cases (decisions 291–299): the site matches each model, selected levers
 point one way, and the reports' tables match the models. TSM and AVGO have their own files."""
 
 import re
@@ -13,6 +13,7 @@ from scripts import asml_dec2026 as asml
 from scripts import avgo_dec2026 as avgo
 from scripts import axon_dec2026 as axon
 from scripts import cdns_dec2026 as cdns
+from scripts import chips_survival_dec2026 as chips
 from scripts import cnswf_dec2026 as cnswf
 from scripts import gfl_dec2026 as gfl
 from scripts import intc_dec2026 as intc
@@ -43,8 +44,8 @@ MODELS = {
         None,
         ("tsmc", "memory", "price", "installed", "before_depreciation", "spend"),
     ),
-    "SNPS": (snps, (15, 25, 25), 0, ("ai", "ansys", "ip", "margin")),
-    "CDNS": (cdns, (15, 25, 25), 0, ("budgets", "agents", "upfront", "china")),
+    "SNPS": (snps, (18, 25, 25), 0, ("ai", "ansys", "ip", "margin")),
+    "CDNS": (cdns, (18, 25, 25), 0, ("budgets", "agents", "upfront", "china")),
     "QCOM": (
         qcom,
         (12, 17, 20),
@@ -110,7 +111,9 @@ FOLDERS = (
     | dict.fromkeys(("WM", "GFL", "MLM", "VMC", "ROAD"), "Group-4-Physical-Infrastructure")
 )
 RECESSION = {t: MODELS[t][0] for t in ("MLM", "VMC", "ROAD", "WM", "GFL")}  # decision 298
-REPORT_DATE = dict.fromkeys(RECESSION, "Dec24")  # the others are Dec23
+CHIPS = {"TSM": tsm, "ASML": asml, "AVGO": avgo, "QCOM": qcom, "INTC": intc,
+         "SNPS": snps, "CDNS": cdns}
+REPORT_DATE = dict.fromkeys((*RECESSION, *CHIPS), "Dec24")  # the others are Dec23
 # These models are in millions, their reports in billions.
 SALES_UNIT = dict.fromkeys(("SPGI", "CNSWF", "ISRG", *RECESSION), 1000)
 
@@ -247,8 +250,94 @@ def test_shared_inputs_agree():
     assert snps.TAX == cdns.TAX and snps.CASES["Bear"].exit == cdns.CASES["Bear"].exit
     for name in asml.NAMES:
         assert asml.CASES[name].tsmc == tsm.CASES[name].spend
-        four = [round(x) for x in avgo.big4_spending(name)]
+        four = [round(x) for x in tsm.published_spending(name)]
         assert list(spgi.CASES[name].four) == four
+
+
+def test_chip_downturn_leaves_the_cloud_cases_unchanged():
+    published = tsm.published_spending("Bear")
+    shared = tsm.big4_spending("Bear")
+    assert shared == pytest.approx((*published[:2], 808, 808, 888.8))
+    for model in (avgo, qcom.avgo, intc.avgo_dec2026):
+        assert model.big4_spending("Bear") == shared
+    for name in ("Base", "Bull"):
+        assert tsm.big4_spending(name) == tsm.published_spending(name)
+
+
+@pytest.mark.parametrize(
+    ("ticker", "fall", "recovery", "eps", "dec18", "dec22"),
+    [
+        ("TSM", 38.9, 14.2, 14.22, -4.8, -4.3),
+        ("ASML", 45.8, 11.8, 39.68, -10.4, -9.2),
+        ("AVGO", 24.3, 8.7, 21.69, -2.8, -2.7),
+        ("QCOM", 61.6, 24.1, 3.25, -21.3, -20.5),
+        ("INTC", 31.7, 10.0, -0.18, -19.4, -18.9),
+        ("SNPS", 6.7, 9.0, 14.23, -11.8, -9.5),
+        ("CDNS", 8.0, 8.8, 7.69, -15.7, -12.9),
+    ],
+)
+def test_chip_bear_size_recovery_and_approved_returns(ticker, fall, recovery, eps, dec18, dec22):
+    model = CHIPS[ticker]
+    drop, low, rebound = mlm.fall(chips.operating(ticker))
+    assert (round(-100 * drop, 1), low, round(100 * rebound, 1)) == (fall, 2030, recovery)
+    rows, rate, _ = model.result("Bear")
+    assert round(rows[-1]["eps"], 2) == eps
+    assert round(100 * rate, 1) == dec18
+    assert round(100 * model.result("Bear", model.LATEST)[1], 1) == dec22
+
+
+@pytest.mark.parametrize(
+    ("ticker", "exits"),
+    [
+        ("TSM", (18,)), ("ASML", (20,)), ("AVGO", (12, 15, 15, 12)),
+        ("QCOM", (12, 12, 12, 12)), ("INTC", (20, 20)),
+        ("SNPS", (15, 18, 15)), ("CDNS", (15, 18, 15)),
+    ],
+)
+def test_stress_tables_show_the_applied_exits(ticker, exits):
+    model = CHIPS[ticker]
+    path = ROOT / f"phase_research/Group-6-Semis-and-EDA/{ticker}-Phases-1-4-Dec24-2026.md"
+    text = path.read_text(encoding="utf-8")
+    assert "—" not in text
+    report = text.split("## Stress tests, not cases", 1)[1].split("\n## ", 1)[0]
+    for (label, multiple, eps, rate), expected in zip(model.stress_rows(), exits, strict=True):
+        assert multiple == expected
+        assert _cells(report, f"| {label} |") == pytest.approx(
+            [multiple, round(eps, 2), round(100 * rate, 1)]
+        )
+
+
+@pytest.mark.parametrize("model", [snps, cdns])
+def test_eda_stress_exit_also_prices_buybacks(model):
+    tests = zip(model.stress(), model.stress_rows(), strict=True)
+    for (_, case), (_, multiple, eps, rate) in tests:
+        rows = model.forecast(case)
+        opposite = model.forecast(replace(case, exit=18 if multiple == 15 else 15))
+        assert rows[-1]["eps"] != opposite[-1]["eps"]
+        assert eps == rows[-1]["eps"]
+        assert rate == model.outcome(eps, multiple)[0]
+
+
+def test_chip_survival_sums_include_the_alternative_cases():
+    assert round(chips.tsm_sum().left, 1) == 28.5
+    assert round(chips.asml_sum().left, 1) == 6.9
+    assert round(chips.asml_sum(refund=9.3).left, 1) == 3.3
+    assert round(chips.avgo_sum(0.85).left, 1) == 31.8
+    assert round(chips.avgo_sum(0.5).with_line, 1) == -16.3
+    assert round(chips.qcom_sum().left, 1) == 10.7
+    assert round(chips.intc_sum().left, 1) == 22.9
+    assert round(chips.intc_sum(25).with_line, 1) == -4.5
+    assert round(chips.snps_sum().left, 1) == 10.8
+    assert round(chips.cdns_sum("profit down 66%").left, 1) == 2.6
+    assert round(chips.cdns_sum("sales down 47%").left, 1) == 0.1
+    assert chips.cdns_leverage("profit down 66%") < chips.CDNS_LIMIT == 3.5
+    assert round(chips.cdns_leverage("sales down 47%"), 1) == 6.3
+
+
+def test_gfl_return_grid_uses_short_base_and_bull_labels():
+    base, bull = load_scenarios(ROOT / "GFL").scenarios[1:]
+    assert (base.id, base.label) == ("base", "Steady prices, C$1B deals/yr")
+    assert (bull.id, bull.label) == ("bull", "Faster pricing, strong SECURE")
 
 
 def test_intel_bear_is_valued_on_book_because_it_loses_money():
@@ -324,6 +413,9 @@ def test_report_tables_match_the_model(ticker):
         latest.append(f"{100 * model.result(name, model.LATEST)[1]:.1f}%".replace("-", "−"))
     assert " / ".join(latest) in report
     assert path.name in load_scenarios(ROOT / ticker).source
+    if ticker in CHIPS:
+        # A single-driver sensitivity can share its label with a stress applied to Bear.
+        report = report.split("## What moves the answer [calc]", 1)[1].split("\n## ", 1)[0]
     base = 0
     for label, eps, rate in model.check_rows():
         start = f"| {label} |"

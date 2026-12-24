@@ -6,7 +6,7 @@ entry_price: null             # Tiingo close per decision 259: $1434.43
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031, US$ at EUR1 = $1.08
 horizon_years: 5
-source: "companies/phase_research/Group-6-Semis-and-EDA/ASML-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-6-Semis-and-EDA/ASML-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 44.6688          # EUR 41.36 x $1.08: 2026 estimate EUR 42.51 less the EUR 1.33 Mistral gain plus EUR 0.18 amortization
   dividend_payout: 0.22       # [est]; 2026 is about 18% (EUR 1.88 a quarter)
@@ -22,12 +22,13 @@ rules:
   line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: "The AI build ends and memory halves"
+    label: "AI build pauses, memory slumps"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 32.383577291335826
+    fy_end_owner_eps: 39.678525023081384
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $32.38. Sales peak at €54B in 2027 and fall to €36B. TSMC spends $45B a year by 2030. Exits at 20x because this is a downturn, not a broken monopoly.
+      [L, est] Dec 24 report, Bear: TSMC orders fewer tools and memory tool sales fall 47%.
+      Both start to recover by 2031. The monopoly holds.
   - id: base
     label: "Tools catch up with new fabs, then hold"
     probability: null

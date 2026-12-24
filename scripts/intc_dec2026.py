@@ -1,4 +1,4 @@
-"""Intel Bear, Base and Bull on the hyperscalers' spending paths, December 23, 2026.
+"""Intel Bear, Base and Bull on the hyperscalers' spending paths, December 24, 2026.
 
 Run uv run python scripts/intc_dec2026.py. US$ billions and US$ per share.
 Owner profit counts stock pay as a cost; acquisition amortization and one-offs are out.
@@ -39,6 +39,8 @@ TAX_CREDITS_OWED = 7.5  # filed at Dec 27, 2025; collected 2027-28 [est]
 OUTLAYS_2027 = 3.3 + 1.9  # substrate supply deals and the Classiq purchase [filed]
 EXTRA_INTEREST = 0.02  # [est] borrowing costs more than cash earns
 SHARES, ESCROW = 5.44, 0.066  # Q4 diluted [mgmt]; contingent escrow shares not in it [filed]
+NOTES_DUE = (3.25, 2.75, 2.85, 2.75, 2.75)  # 2027-31 [filed]
+OLD_NOTE_RATE = 0.036  # [est] average on those notes
 ESCROW_CASH = 0.65  # a year, 2027-30, as the last escrow shares are paid for
 
 
@@ -54,12 +56,16 @@ class Case:
     partners: tuple  # outside owners' share of profit
     exit: float | None  # None: a loss, valued on book
     price_cut: tuple = (0,) * 5  # server sales lost to lower prices, all of it profit, $B
+    new_debt_rate: float = OLD_NOTE_RATE  # paid on notes that fall due and are borrowed again
 
 
 CASES = {
-    "Bear": Case((0, -5, -8, -8, -5), (0, -3, -3, -3, -3), (-12, -3, -2, -2, -2),
-                 (1.5, 2, 2, 2, 2), 0, (31, 29, 26, 25, 25), (25, 18, 12, 10, 10),
-                 (1.1, 1.1, 1.1, 1.1, 1.1), None),
+    # The chip downturn in tsm_dec2026.py, on top of the server share Intel keeps losing (filed).
+    # PCs fall 8% and recover slowly; the margin regains two points (it regained 4 to 16 after past
+    # slumps). The next process goes on, so spending stays near 2025's $17.7B.
+    "Bear": Case((0, -5, -8, -8, -5), (0, -3, -3, -3, -3), (-12, -3, -8, 0, 3),
+                 (1.5, 2, 2, 2, 2), 0, (31, 29, 26, 26, 28), (25, 18, 18, 18, 18),
+                 (1.1, 1.1, 1.1, 1.1, 1.1), None, new_debt_rate=avgo_dec2026.BEAR_DEBT_RATE),
     "Base": Case((10, 10, 5, 3, 3), (6, 4, 3, 3, 3), (-10, 2, 3, 3, 3), (2, 4, 6, 8, 10), 5,
                  (33, 36, 38, 39, 40), (28, 28, 26, 24, 24), (1.1, 1.1, 1.3, 1.4, 1.5), 13),
     "Bull": Case((12, 12, 10, 8, 8), (8, 6, 5, 5, 5), (-5, 5, 5, 4, 4), (3, 6, 10, 15, 20), 8,
@@ -99,6 +105,8 @@ def forecast(name, case=None, paths=None, tool_life=TOOL_LIFE):
         sales -= case.price_cut[i]
         operating = cash_profit - da
         interest = cash * (0.04 + (EXTRA_INTEREST if cash < 0 else 0))
+        renewed = sum(NOTES_DUE[:i]) + NOTES_DUE[i] / 2  # half a year in the year they fall due
+        interest -= renewed * (case.new_debt_rate - OLD_NOTE_RATE)
         pretax = operating + interest
         tax = max(0, pretax * 0.13)
         net = pretax - tax - case.partners[i]
@@ -157,6 +165,23 @@ def checks():
     yield "PC sales fall 5% a year after 2027", dict(case=replace(base, client=(-10,) + (-5,) * 4))
 
 
+def stress():
+    """One change to Bear at a time, each with its own exit; none is a case."""
+    bear = CASES["Bear"]
+    yield "The next process stops: spending falls to $10B, margin stays at 25%", replace(
+        bear, before_depreciation=(31, 29, 26, 25, 25), spend=(25, 18, 12, 10, 10)), None
+    yield "Old Bear: all at once, and the four halve spending", Case(
+        (0, -5, -8, -8, -5), (0, -3, -3, -3, -3), (-12, -3, -2, -2, -2), (1.5, 2, 2, 2, 2), 0,
+        (31, 29, 26, 25, 25), (25, 18, 12, 10, 10), (1.1,) * 5, None
+    ), avgo_dec2026.published_spending("Bear")
+
+
+def stress_rows():
+    for label, case, paths in stress():
+        rows = forecast("Bear", case, paths)
+        yield label, bear_worth(rows), rows[-1]["eps"], outcome(bear_worth(rows), 1)[0]
+
+
 def check_rows():
     for label, change in checks():
         eps = forecast("Base", **change)[-1]["eps"]
@@ -179,6 +204,9 @@ def main():
     print(f"\nBear value a share in 2031: {bear_worth(forecast('Bear')):.2f}")
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+    print("\nStress tests, not cases")
+    for label, worth, eps, rate in stress_rows():
+        print(f"{label}, at ${worth} a share: 2031 EPS {eps:.2f}, {rate:.1%}")
     waiting = 34.5 * (OLD_TOOLS / TOOL_LIFE + (1 - OLD_TOOLS) / BUILDING_LIFE)
     print(f"depreciation waiting {waiting:.1f}, a share {waiting * 0.87 / SHARES:.2f}")
 

@@ -6,7 +6,7 @@ entry_price: null             # Tiingo close per decision 259: $168.85
 treasury_10y: null
 base_year: 2026               # fiscal years to September: FY26 -> FY31
 horizon_years: 5
-source: "companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 7.73             # non-GAAP EPS $10.54 less after-tax stock pay $2.81 (decision 142)
   dividend_per_share: 3.68    # $0.92 a quarter, held flat for every case
@@ -22,12 +22,13 @@ rules:
   line_multiples: [17, 15]
 scenarios:
   - id: bear
-    label: "Phones shrink, AI orders fade"
+    label: "Phone slump after a lost customer"
     probability: null
     exit_multiple: 12
-    fy_end_owner_eps: 3.285594541490792
+    fy_end_owner_eps: 3.2542164749526417
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $3.29. Sales end near $40B. Data-centre sales peak at $7B in 2028 and fall to $3B. 12x is close to its lowest tenth.
+      [L, est] Dec 24 report, Bear: a large phone customer leaves before phones, connected
+      devices and AI orders slump. Sales recover by 2031 without the lost customer.
   - id: base
     label: "New businesses replace a lost customer, slowly"
     probability: null

@@ -2836,6 +2836,8 @@ Each entry: the decision, why, and what would change it.
     4. Two exceptions to the size rule: QCOM falls 62% against a worst of 50%, because losing a
        customer worth 22% of sales [filed] comes before the downturn; INTC falls 32% before
        depreciation against an ordinary 37%, but its Bear is valued on book.
-    5. Survival: TSM, QCOM and SNPS yes; ASML, AVGO, INTC and CDNS probably. ASML was tested on
+    5. Survival: TSM, ASML, QCOM and SNPS yes; AVGO, INTC and CDNS probably. ASML was first shown
+       to Lue as probably, from EUR 8.5B of cash that no filing supports; the filed cash and
+       short-term investments are EUR 12.7B (a proven error, rule 5 of 295). It was tested on
        2008-09, not on 2000-01, its worst (EUR 542M profit to a EUR 546M loss), which does not scale
        to today's company. INTC's answer needs factory spending near $14B a year.
