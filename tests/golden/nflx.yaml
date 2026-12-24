@@ -271,20 +271,17 @@ phase3:
     range: [0.75, 0.79]
     pending: "which period and basis the spec's 0.75 to 0.79x uses"
 
-# Phase 4 gate: Dec 14 rerun, §§3.3–3.7. Five years, no dividends; $61.89 Tiingo and
-# 4.88% DGS10 on Dec 11, $3.06 FY26 and $7.19 base FY31 EPS. Use geometric returns
-# and discount the exit value at 15%, 7.88% or 4.88%, respectively.
+# Phase 4 gate: the approved cases of decision 293. Five years, no dividends; $61.53 Tiingo and
+# 4.98% DGS10 on Dec 18, $3.1324 2026 and $6.6629 base 2031 EPS (scripts/nflx_dec2026.py). Use
+# geometric returns and discount the exit value at 15%, 7.98% or 4.98%, respectively. The cases
+# exit at 15x, 20x and 25x, so the old 18x values are gone; tests/test_phase4.py checks 15x.
 phase4:
-  base_irr_20x: {value: 0.183662, tol: 0.0000005}
-  re_rating_irr_18x: {value: 0.158981, tol: 0.0000005}
-  entry_15pct: {"18": {value: 64.3446, tol: 0.00005}, "20": {value: 71.4940, tol: 0.00005}}
-  trim_line: {"18": {value: 88.5721, tol: 0.00005}, "20": {value: 98.4134, tol: 0.00005}}
-  sell_most_line:
-    "18": {value: 101.9854, tol: 0.00005}
-    "20": {value: 113.3171, tol: 0.00005}
-  reverse_dcf_10pct_20x: {value: 0.102469, tol: 0.0000005}
-  stress_eps_flat_18x: {value: -0.023045, tol: 0.0000005}
-  base_fy31_owner_eps: {value: 7.19, tol: 0.005, pending: "Dec 14 report EPS is direct; need the full driver path and buyback/share timing to verify the projection"}
+  base_irr_20x: {value: 0.167134, tol: 0.0000005}
+  entry_15pct: {"20": {value: 66.2523, tol: 0.00005}}
+  trim_line: {"20": {value: 90.7765, tol: 0.00005}}
+  sell_most_line: {"20": {value: 104.5099, tol: 0.00005}}
+  reverse_dcf_10pct_20x: {value: 0.096044, tol: 0.0000005}
+  base_fy31_owner_eps: {value: 6.66, tol: 0.005, pending: "the 2031 EPS is entered directly from scripts/nflx_dec2026.py; the terminal's own driver projection is not entered"}
 
 # Phase 5 (spec Module B examples, Nov 10 / Nov 22). Dates have a tolerance in days.
 # `pending` rows wait for your private or judgment inputs and report as flags.

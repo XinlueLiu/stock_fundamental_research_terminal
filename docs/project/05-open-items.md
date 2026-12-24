@@ -40,13 +40,8 @@ Phase 3 (judgment):
 - The WBD fee tax rate is [C, est] 0.19: settle from the 10-K income-tax note.
 
 Phase 4 (valuation):
-- Driver verification still needs the full Dec 14 model paths and buyback/share timing.
-  The published rounded assumptions do not give a like-for-like projection in the
-  terminal; the site carries direct FY31 estimates of $5.96 / $7.19 / $8.42.
-- The terminal uses the Dec 4 choices of 18/20/22x by case, capped at 20x while the trend
-  tripwire is met. Its weighted return uses those applied exits; the Dec 14 report's
-  weighted FY31 EPS is valued at common 20x / 18x exits. The report grid also includes
-  Margin-flat and Structural stress; those cases remain report-only.
+- NFLX's cases come from `scripts/nflx_dec2026.py` (decision 293) and are entered as 2031 EPS,
+  so the terminal's own driver projection stays unchecked (one pending golden value).
 
 Phase 5 (breadth, private):
 - `thesis.yaml`: position (doubt mode, 4% cap, deadline Q1 2027 print), tranches,
@@ -142,9 +137,8 @@ Lue reopens them:
 
 - **CNSWF, waiting on Lue and the Mac (Dec 12)**: (1) done Dec 12: six Operations charts
   built in `companies/CNSWF/kpis.yaml` with Lue's OK (tests/test_cnswf_charts.py); no
-  tripwire lines, since the research gives no thresholds for these measures; (2) no scenarios.yaml (Lue, Dec 14: leave blank, research to come): the Constellation research so far is the
-  management score (Nov 15), with no owner EPS, cases or exit multiple; the Phase 4 inputs
-  come from Lue (decision 94, nothing back-solved); (3) owner earnings: whether the
+  tripwire lines, since the research gives no thresholds for these measures; (2) done:
+  cases rebuilt Dec 23 (decision 293); (3) owner earnings: whether the
   membership-liability revaluation and the Q3 2025 US$260M Asseco charge come out (the
   releases state no tax on either; adjustments.yaml); (4) run on the Mac Dec 12 (107 pass,
   4 fail, 10 flag; Tiingo has CNSWF in US$): the four EPS fails were net income rounding,
@@ -206,13 +200,11 @@ Lue reopens them:
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
   everywhere, so be cautious once and equally). To decide:
   (1) Exit multiples: 25× is the ceiling for strong moats, with no multiple expansion.
-  SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×; AAPL and WM
-  stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
-  ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
-  Cases now exit at different multiples for TCEHY (286), the four hyperscalers (287: Bear
-  20×, Bull 25×), the seven chip companies (291), and MA, V and SPGI (292). Every other company
-  still uses one multiple, and its Bear is on older, milder rules, so Bear returns are not yet
-  comparable across the portfolio.
+  SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×; WM stays at 25×.
+  Exits now follow growth and moat (293). Rebuilt so far: TCEHY (286), the four hyperscalers
+  (287), the seven chip companies (291), V and SPGI (292), and NFLX, CNSWF, AAPL, ISRG, AXON and
+  MA (293). BRK-B, SAFRY, GFL, WM, MLM, ROAD, BN, BAM and CEG are not rebuilt: their Bears are
+  older and milder, so their returns are not yet comparable with the rest.
   (2) AI spending: all seven chip companies are done (289 to 291) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
@@ -231,7 +223,14 @@ Lue reopens them:
   cases: ASML's Base falls to 5.5% if €7B a year is lost. Weakest inputs: what AI does to design
   software, ASML's memory sales after 2028, QCOM's data-centre margin, INTC's 2027 spending.
   SNPS's 2026 EPS of $10.46 still has Q4 one-offs (about $11.17 without); returns do not use it.
-- **MA, V and SPGI scenarios** (decision 292): score the signals and add a log row after results:
+- **NFLX, CNSWF, AAPL, ISRG and AXON scenarios** (decision 293): score the signals in each report
+  and add a log row after results.
+- **Narrow screens:** long case names squeeze the "Return / yr by exit P/E" chart at 500 px and some
+  are cut off. It reads fine at 1400 px.
+- **Check Visa's filings** for what turned up at Mastercard: government grants that lower costs,
+  tax deals that expire, and merchants suing separately from the class settlement. Visa's cases
+  (292) do not cover these yet.
+- **MA, V and SPGI scenarios** (decisions 292, 293): score the signals and add a log row after results:
   V about Jan 28, 2027, MA late January, SPGI Feb 9. Weakest inputs: the points Bear loses to the
   routing law, rebates and AI agents, and AI's 5% part of SPGI's ratings sales. MA's cash was 81%
   of adjusted profit in nine months; if the full year stays below 88%, recheck Base's 95%. If the
@@ -332,12 +331,9 @@ Lue reopens them:
     Product` and `--match Segment`, then `terminal run AAPL` and look at the Operations tab.
     Categories and the Products / Services split start at FY2018Q1 (the Q1 FY2019
     reclassification); earlier figures are on the old basis and are not joined.
-  - Dead-anchor exit: Q4 FY2026 decelerated (+16% -> +12%); the Dec-quarter guide (+7-10%)
-    would be a second quarter. Lue to decide after that print (late Jan / early Feb 2027)
-    whether the cases exit at 20x instead of 25x (the grid shows both).
-   - The Dec 14 rerun's scenarios use $8.82 (filed FY2026 EPS less the disclosed tariff-refund
-     EPS effects); historical owner EPS is still $8.81 from the quarterly reconstruction.
-     The scenario IRR uses the filing-derived payout; the report gives only approximate annual cash.
+  - Exits are settled (decision 293). The cases start from $8.82 (filed FY2026 EPS less the
+    disclosed tariff-refund effects); historical owner EPS is still $8.81 from the quarterly
+    reconstruction.
   - correlation_group: the report names none (null).
   - Tariff refunds: amounts derived from the cent-rounded EPS effects (decision 108); replace
     if a filing states dollars.
@@ -346,8 +342,6 @@ Lue reopens them:
     (no quarterly amount stated). Lue to decide whether either is an adjustment.
   - SG&A: Apple files one line (SellingGeneralAndAdministrativeExpense), which no metric
     reads; short_term_debt reads term debt only, without commercial paper ($1,997M).
-   - Tiingo confirms the Dec 11 close of $338.65. The 25.2x own-history cap is an unrechecked
-     estimate and does not bind the 25x decision exit.
 - **BAM** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac: `terminal add BAM`, `run`, `onboard`, then fix company.yaml until
     `terminal check BAM` has 0 fails; `terminal verify BAM` against
@@ -635,9 +629,6 @@ Lue reopens them:
       Suggest keeping them excluded.
     - Litigation (22 of 43 quarters): excluded, as ISRG does. Suggest keeping that, and
       watching the settlement-sized ones in the thesis instead.
-    - The 20x dead-anchor cap: entered as written; the engine applies it only while its own
-      tripwire fires. Suggest leaving it to the engine, and reading the report's 20x line as a
-      stress case.
     - Thesis tripwires (procedure growth, placements, margins): not entered, since ISRG is a
       pass. Suggest adding them only if Lue buys.
     - The passed-ideas entry (pass at $407.06, Nov 20): decisions.yaml is empty; suggest
@@ -646,8 +637,6 @@ Lue reopens them:
     textscan ISRG` on every release (procedure growth, placements, leases, installed base,
     Ion, da Vinci 5); Ion procedure growth is read only from 2025 releases. Q4 releases
     should state the quarter before the year; check that the first match is the quarter.
-  - Entry $395.64 is the Dec 10 close from Intuitive's investor site (LSEG); check against
-    Tiingo after `terminal run ISRG`.
   - Not done: Lue's position and sizing stay out of the public repository.
 - **SAFRY** (added Dec 12, cloud, from Lue's Nov 9 Safran Phases 1-4 report; nothing run
   yet; decisions 120, 121):
@@ -892,15 +881,11 @@ Lue reopens them:
      - Litigation, deal costs and payroll tax on stock pay recur most years but are treated
        as one-offs, as Axon reports them. Suggest keeping that and watching the yearly
        total; payroll tax on stock pay is the one most like a running cost.
-     - The $23 a share investment credit (non_core_per_share): suggest keeping it, marked
-       [est], and revisiting after the 10-K's Skydio carrying value.
      - Tier 3: suggest keeping it, as the write-up says.
      - Tripwires: the write-up's operational tripwires are listed in thesis.yaml as
        comments; suggest entering revenue growth, net revenue retention and RPO after the
        Feb 23 print.
-  4. **Price**: $394.08 is the Dec 11 close from investing.com and finzdata; check against
-     Tiingo after `terminal run AXON`. The write-up used $297.21 (Nov 9).
-  5. **Not done**: ARR, net revenue retention and future contracted bookings before 2024
+  4. **Not done**: ARR, net revenue retention and future contracted bookings before 2024
      (manual_kpis.yaml starts 2024Q1); text patterns. Lue's position and
      sizing stay out of the public repository.
 - **Qualtrim check of all 13 (Dec 12, cloud)**: reading files for 12 companies (V added; MA
@@ -1239,8 +1224,7 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   - CEG Bull: none in the research (placeholder).
   - AMZN's bear and bull mapping comes from decision 248's weight order; the report never
     says "bear" or "bull".
-  - Probabilities still null: ISRG and WM (WM's null is Lue's choice); MSFT (none in the
-    proposal).
+  - WM's null probabilities are Lue's choice.
   - Dividend method: the engine pays a pre-tax payout of each year's EPS. Reports that tax
     dividends and grow them separately read lower: BAM 11.7% vs 10.0% weighted (Bull 16.0%
     vs 13.8%, so it clears 15% only in the engine), QCOM Bull 15.6% vs 14.8%, SAFRY
@@ -1259,19 +1243,16 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
     Return-breakdown dividend reads 0.0% (no filed TTM dividend).
   - CEG: replace FY26 $11.77 with the filed figure after the Feb 23 print. BRK-B: roll after
     the Q4 10-K. SAFRY: recheck at the Feb 9 FY26 results.
-  - AXON's "today" multiple reads 261x (price less $23 stakes over FY0 $1.60); check the
-    FY0 basis.
 - **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at
   $44.77). The report's 7.2% is reproduced by taking one IRR on the mean exit cash flow
   (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
   the report uses FY27 EPS and FY27–31 growth. Both pass; the two forward gate inputs
   remain open. The FY31 haircut is now shown separately from the FY26 flat stress.
 - **Technicals for payout models with non-core stakes**: the legacy buy zone omits stakes
-  even though the scenario entry line includes them (AXON and GFL). Tencent's fixed-cash
+  even though the scenario entry line includes them (GFL). Tencent's fixed-cash
   zone uses the whole-share exit. Align the legacy zones separately if approved.
 - **Price of record differs from the yaml `as_of` close** (report, not changed):
   SAFRY (report's derived ADR $86.28 vs the $84.42 Dec 10 close), SNPS ($435.00 Dec 11;
-  yaml as of Dec 17, decision 248), AXON ($384.98 Dec 10), ISRG ($402.67 Dec 11; yaml
-  Dec 10), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10),
+  yaml as of Dec 17, decision 248), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10),
   CDNS ($300.29 Dec 11; yaml Dec 7). None of the Tiingo closes on the yaml dates is more than
   5% from the old hand quote.

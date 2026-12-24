@@ -1,5 +1,5 @@
-"""Phase 4 valuation engine. Synthetic inputs test the arithmetic; the NFLX Dec 14
-rerun is the basis for the golden values in tests/golden/nflx.yaml."""
+"""Phase 4 valuation engine. Synthetic inputs test the arithmetic; NFLX's cases
+(decision 293) are the basis for the golden values in tests/golden/nflx.yaml."""
 
 from __future__ import annotations
 
@@ -132,40 +132,37 @@ def test_phase4_golden(nflx):
     assert pending == {"base_fy31_owner_eps"}
 
 
-def test_nflx_rerun_basis(nflx):
+def test_nflx_cases_basis(nflx):
     v = pipeline.valuation_view(nflx["ctx"])
-    assert v["as_of"].isoformat() == "2026-12-11"
-    assert (v["entry_price"], v["entry_source"]) == (61.89, "close 2026-12-11")
-    assert v["treasury"] == pytest.approx(0.0488)
-    assert v["treasury_source"] == "FRED DGS10 2026-12-11"
-    assert v["eps0"] == 3.06
+    assert v["as_of"].isoformat() == "2026-12-18"
+    assert (v["entry_price"], v["entry_source"]) == (61.53, "close 2026-12-18")
+    assert v["treasury"] == pytest.approx(0.0498)
+    assert v["treasury_source"] == "FRED DGS10 2026-12-18"
+    assert v["eps0"] == pytest.approx(3.1324, abs=5e-5)
+    assert v["weighted_irr"] is None and v["probability_note"] == "No probabilities in research"
 
-    cases = [s for s in v["scenarios"] if s["probability"] is not None]
+    # The trend tripwire is met, but the approved exits already count slower growth.
+    assert v["trend_status"] == "met"
+    cases = v["scenarios"]
     assert [
-        (
-            s["id"],
-            s["probability"],
-            s["fy_end_owner_eps"],
-            s["exit_multiple"],
-            s["applied_multiple"],
-        )
+        (s["id"], round(s["fy_end_owner_eps"], 2), s["exit_multiple"], s["applied_multiple"])
         for s in cases
-    ] == [("bear", 0.25, 5.96, 18, 18), ("base", 0.50, 7.19, 20, 20), ("bull", 0.25, 8.42, 22, 20)]
-    assert all(s["path"] is None for s in cases)
-    assert v["weighted_irr"] == pytest.approx(
-        0.25 * (18 * 5.96 / 61.89) ** 0.2
-        + 0.50 * (20 * 7.19 / 61.89) ** 0.2
-        + 0.25 * (20 * 8.42 / 61.89) ** 0.2
-        - 1
-    )
+    ] == [("bear", 3.55, 15, 15), ("base", 6.66, 20, 20), ("bull", 8.73, 25, 25)]
+    assert all(s["path"] is None and s["cap"] == "" for s in cases)
 
-    stress = {s["id"]: s for s in v["stress"]}
-    assert stress["eps_minus_15"]["fy_end_owner_eps"] == pytest.approx(3.06 * 0.85)
-    haircut_eps = 7.19 * 0.80
-    assert stress["fy31_eps_minus_20"]["fy_end_owner_eps"] == pytest.approx(haircut_eps)
-    assert stress["fy31_eps_minus_20"]["irr"] == pytest.approx(
-        {m: (int(m) * haircut_eps / 61.89) ** 0.2 - 1 for m in ("18", "20")}
+    exit_15 = 15 * 6.662854
+    base = cases[1]
+    assert base["re_rating_irr"] == pytest.approx((exit_15 / 61.53) ** 0.2 - 1)
+    assert base["entry_for_target"]["15"] == pytest.approx(exit_15 / 1.15**5)
+    assert v["lines"]["15"] == pytest.approx(
+        {"trim": exit_15 / 1.0798**5, "sell_most": exit_15 / 1.0498**5}
     )
+    stress = {s["id"]: s for s in v["stress"]}
+    for name, eps in (("eps_flat", v["eps0"]), ("eps_minus_20", v["eps0"] * 0.8)):
+        assert stress[name]["fy_end_owner_eps"] == pytest.approx(eps)
+        assert stress[name]["irr"] == pytest.approx(
+            {m: (int(m) * eps / 61.53) ** 0.2 - 1 for m in ("15", "20")}
+        )
 
 
 def test_non_core_per_share_is_held_flat_in_every_exit(nflx):

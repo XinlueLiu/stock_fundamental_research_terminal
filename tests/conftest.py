@@ -70,8 +70,8 @@ def nflx(tmp_path_factory):
 
 
 def load_nflx_scenario_market(ctx, price_history: Sequence[Bar] = ()) -> None:
-    """Tiingo close and FRED excerpt for the Dec 14 NFLX rerun."""
-    bar = Bar(date(2026, 12, 11), None, 61.89)
+    """Tiingo close and FRED excerpt for the NFLX cases of decision 293."""
+    bar = Bar(date(2026, 12, 18), None, 61.53)
     save_prices(ctx.conn, "NFLX", [*price_history, bar], "fixture")
     text = (ROOT / "tests" / "fixtures" / "fred" / "DGS10_2026Q4_excerpt.csv").read_text()
     save_treasury(ctx.conn, "DGS10", parse(text), "fixture")

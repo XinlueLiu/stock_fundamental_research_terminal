@@ -1,7 +1,6 @@
-"""Scenario files rebuilt Dec 20 (Lue): CNSWF's first cases (FCFA2S basis),
-bear / base / bull weighted 25/50/25 with the other case at probability 0. CNSWF's returns
-are checked against the report's (3.3) from the engine's own math. TSM's headquarters chart
-bridges its never-typed fourth quarters."""
+"""Scenario file rules: the case set, weights, placeholders and CNSWF's free-cash-flow labels
+(its numbers are in test_model_scenarios.py). TSM's headquarters chart bridges its never-typed
+fourth quarters."""
 
 from __future__ import annotations
 
@@ -24,8 +23,6 @@ from terminal.valuation.scenarios import (
     Scenario,
     ScenarioFile,
     ScenarioPresentationBasis,
-    dividends,
-    eps_path,
     irr,
     load_scenarios,
     missing_cases,
@@ -40,32 +37,6 @@ COMPANIES = Path(__file__).resolve().parent.parent / "companies"
 def _cases(t):
     sf = load_scenarios(COMPANIES / t)
     return sf, {s.id: s for s in sf.scenarios}
-
-
-@pytest.mark.parametrize(
-    ("ticker", "eps"),
-    [
-        ("CNSWF", {"bear": 151, "base": 202, "bull": 259, "ai_erosion": 127}),
-    ],
-)
-def test_bear_base_bull_weighted_25_50_25(ticker, eps):
-    _, by = _cases(ticker)
-    assert {k: s.fy_end_owner_eps for k, s in by.items()} == eps
-    assert [by[k].probability for k in ("bear", "base", "bull")] == [0.25, 0.5, 0.25]
-    assert all(s.probability == 0.0 for k, s in by.items() if k not in ("bear", "base", "bull"))
-
-
-def test_cnswf_returns_match_the_report():
-    # report 3.3 at $2,049.95 and 20.5x: bear 8.7%, base 15.2%, bull 21.1%, AI erosion 5.1%.
-    # The engine grows the dividend with FCFA2S where the report holds $85M flat: <= 0.15 pt.
-    sf, by = _cases("CNSWF")
-    assert sf.base.owner_eps == 100.1 and sf.as_of.isoformat() == "2026-12-15"
-    report = {"bear": 0.087, "base": 0.152, "bull": 0.211, "ai_erosion": 0.051}
-    for k, r in report.items():
-        s = by[k]
-        divs = dividends(sf.base.dividend_payout, eps_path(100.1, s.fy_end_owner_eps, 5))
-        got = irr(2049.95, s.exit_multiple * s.fy_end_owner_eps, 5, divs)
-        assert got == pytest.approx(r, abs=0.0015), k
 
 
 @pytest.mark.parametrize(
@@ -93,7 +64,7 @@ def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
     company = load_company(COMPANIES / "CNSWF")
     rules = yaml.safe_load((COMPANIES.parent / "config/framework.yaml").read_text(encoding="utf-8"))
     with connect(tmp_path / "terminal.db") as conn:
-        save_prices(conn, "CNSWF", [Bar(sf.as_of, 2049.95, 2049.95)], "test")
+        save_prices(conn, "CNSWF", [Bar(sf.as_of, 1992.0, 1992.0)], "test")
         save_treasury(conn, "DGS10", [(sf.as_of, 4.84)], "test")
         labelled = run(conn, company, sf, rules)
         default = run(conn, company, sf.model_copy(update={"presentation_basis": None}), rules)
@@ -120,9 +91,9 @@ def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
         multiple = entry["multiple"]
         assert entry.pop("label") == (
             f"15% entry at {multiple:g}x price-to-FCFA2S "
-            "(base FY2031 normalized FCFA2S/share 202.00)"
+            "(base FY2031 normalized FCFA2S/share 184.11)"
         )
-        assert plain.pop("label") == f"15% entry at {multiple:g}x (base FY2031 owner EPS 202.00)"
+        assert plain.pop("label") == f"15% entry at {multiple:g}x (base FY2031 owner EPS 184.11)"
     assert labelled_zone == default_zone
     assert labelled_zone["top"] > 0
 

@@ -1,5 +1,5 @@
-"""Chip cases (decision 291) and MA, V and SPGI cases (292): the site matches each model, every
-lever points one way, and the reports' tables match the models.
+"""Chip cases (decision 291), V and SPGI (292), and NFLX, CNSWF, AAPL, ISRG, AXON and MA (293):
+the site matches each model, every lever points one way, and the reports' tables match the models.
 TSM and AVGO have their own files."""
 
 import re
@@ -7,11 +7,16 @@ from pathlib import Path
 
 import pytest
 
+from scripts import aapl_dec2026 as aapl
 from scripts import asml_dec2026 as asml
 from scripts import avgo_dec2026 as avgo
+from scripts import axon_dec2026 as axon
 from scripts import cdns_dec2026 as cdns
+from scripts import cnswf_dec2026 as cnswf
 from scripts import intc_dec2026 as intc
+from scripts import isrg_dec2026 as isrg
 from scripts import ma_dec2026 as ma
+from scripts import nflx_dec2026 as nflx
 from scripts import qcom_dec2026 as qcom
 from scripts import snps_dec2026 as snps
 from scripts import spgi_dec2026 as spgi
@@ -50,7 +55,7 @@ MODELS = {
         ma,
         (20, 25, 25),
         None,
-        ("services", "routing", "rebates", "agents", "margin"),
+        ("linked", "alone", "routing", "rebates", "agents"),
     ),
     "V": (v, (20, 25, 25), None, ("services", "rest", "margin")),
     "SPGI": (
@@ -59,10 +64,41 @@ MODELS = {
         None,
         ("four", "recurring", "indices", "energy", "data"),
     ),
+    "NFLX": (nflx, (15, 20, 25), 0, ("members", "price", "ads")),
+    "CNSWF": (cnswf, (12, 20, 25), None, ("organic", "returns")),
+    "AAPL": (
+        aapl,
+        (18, 22, 25),
+        None,
+        (
+            *("iphone", "mac", "ipad", "wearables"),
+            *("google", "app_store", "other", "product_margin", "other_margin"),
+        ),
+    ),
+    "ISRG": (
+        isrg,
+        (18, 25, 25),
+        0,
+        (
+            *("us", "europe", "asia", "other", "ion"),
+            *("per_procedure", "trade_ins", "per_service", "margin"),
+        ),
+    ),
+    "AXON": (
+        axon,
+        (18, 25, 25),
+        0,
+        ("software", "taser", "sensors", "platform", "software_margin", "device_margin"),
+    ),
 }
-CHIPS, PAYMENTS = "Group-6-Semis-and-EDA", "Group-2-Payments-and-Benchmarks"
-FOLDERS = dict.fromkeys(MODELS, CHIPS) | dict.fromkeys(("MA", "V", "SPGI"), PAYMENTS)
-SALES_UNIT = {"SPGI": 1000}  # the model is in millions, its report in billions
+FOLDERS = (
+    dict.fromkeys(("ASML", "SNPS", "CDNS", "QCOM", "INTC"), "Group-6-Semis-and-EDA")
+    | dict.fromkeys(("MA", "V", "SPGI"), "Group-2-Payments-and-Benchmarks")
+    | {"NFLX": "Group-7-China-and-Attention"}
+    | dict.fromkeys(("CNSWF", "AAPL", "ISRG", "AXON"), "Group-8-Standalones")
+)
+# These models are in millions, their reports in billions.
+SALES_UNIT = dict.fromkeys(("SPGI", "CNSWF", "ISRG"), 1000)
 
 
 @pytest.mark.parametrize("ticker", list(MODELS))
@@ -118,9 +154,18 @@ def test_mastercard_and_visa_share_their_bear():
     assert [-x for x in bear.agents] == list(visa.agents)
     assert (bear.conversion, bear.exit) == (100 * visa.cash, visa.exit)
     assert -sum(bear.routing) < sum(visa.law)  # more of Visa's sales are in the US
-    # Both margins fall about four points from 2026.
-    assert 100 * ma.margin_2026() - bear.margin[-1] == pytest.approx(4, abs=0.2)
+    # Visa's margin falls about four points from 2026; Mastercard's comes out of its cost lines.
     assert 100 * (1 - v.ADJUSTED_COSTS / v.SALES) - visa.margin[-1] == pytest.approx(4, abs=0.2)
+
+
+def test_axon_growth_check_is_no_reason_to_buy():
+    """Ten-year returns stay under 15% although no margin assumed for 2036 beats the peers'."""
+    assert all(goal <= max(axon.PEERS.values()) for _, goal in axon.LATER.values())
+    top_exit = max(case.exit for case in axon.CASES.values())
+    for price in (axon.PRICE, axon.LATEST):
+        assert axon.mature_multiple(price) > 2 * top_exit
+        base, bull = (axon.ten_years(name, price)[1] for name in ("Base", "Bull"))
+        assert 0 < base < bull < 0.15
 
 
 def test_sp_global_bear_rebounds_but_stays_below_base():

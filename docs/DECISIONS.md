@@ -2705,3 +2705,29 @@ Each entry: the decision, why, and what would change it.
     - **The old conditional 20× caps become signals:** SPGI's for Q4 organic growth below 7.1%, and
       Visa's for slower growth in both Q1 and Q2 of fiscal 2027. Base already assumes slower
       growth, so a cap would count the same caution twice.
+
+293. **Exits follow growth, and six companies get new cases** (approved by Lue, 2026-12-23;
+    replaces the older cases of NFLX, CNSWF, AAPL, ISRG and AXON with their weights and extra
+    cases, and MA's numbers in 292).
+    - **Growth sets the highest exit; a weaker moat can lower it.** It is read at the end of the
+      forecast: 22× when EPS grows about 10%, 25× from about 13–15%. 30× needs EPS and sales both
+      growing 20% or more, with a long record of it (Lue: "if a company can grow consistently
+      20%, we can give 30x"). Sales must qualify too, because margins catching up can lift profit
+      for only a few years. This replaces the hard 25× cap of 291.
+    - **SPGI's Base stays at 25×** though its EPS grows about 11% (Lue's choice).
+
+    | | Bear | Base | Bull | Why |
+    |---|---:|---:|---:|---|
+    | NFLX | 15× | 20× | 25× | Viewing barely grows |
+    | CNSWF | 12× | 20× | 25× | Growth must be bought, at falling returns; Bear is AI breaking the moat |
+    | AAPL | 18× | 22× | 25× | Base EPS grows just under 10% |
+    | ISRG | 18× | 25× | 25× | Bear is rivals breaking the near-monopoly |
+    | AXON | 18× | 25× | 25× | Bull's sales grow 18% in 2031, short of 20% |
+    | MA | 20× | 25× | 25× | As in 292 |
+
+    - AXON's investment stakes are not credited, as at the hyperscalers. CNSWF's AI case is now
+      its Bear. AAPL's court losses are a stress test, because they are separate from an iPhone
+      slump. MA is built line by line, with no currency move in any case, as at V. Its Bear
+      margin now comes from its cost lines and falls about 2.6 points, not the 4 of 292.
+    - **A growth check, for AXON only for now:** its P/E on mature margins and a ten-year return,
+      shown in the report beside the cases. It never makes a stock a buy by itself.

@@ -1,54 +1,49 @@
-# Dec 14, 2026 full rerun (NFLX-Phases-1-4-Nov10-2026.md), §§2.2–2.3, 3.2–3.7, 4.1.
-# Direct FY31 owner EPS: the report's rounded drivers and buyback/share timing do not
-# reproduce its EPS path in the terminal's driver model.
-# The report grid uses common exits (16/18/20/22/25x) and headlines the base at 20/18x.
-# The terminal retains its finer grid and the Dec 4 per-case choices (18/20/22x),
-# with a 20x cap while the trend tripwire is met. Its weighted row averages the case
-# returns at those applied exits; the report values weighted EPS at common exits.
-as_of: 2026-12-11
-entry_price: null             # stored Tiingo close on as_of: $61.89
-treasury_10y: null            # stored FRED DGS10 on as_of: 4.88%
-base_year: 2026
+# companies/phase_research/Group-7-China-and-Attention/NFLX-Phases-1-4-Dec23-2026.md
+# Decision 293. scripts/nflx_dec2026.py: result(name). Keep full precision so
+# rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $61.53
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-7-China-and-Attention/NFLX-Phases-1-4-Dec23-2026.md"
 base:
-  owner_eps: 3.06             # [L] scenario starting EPS only
-  source: "[L] Dec 14 NFLX rerun, §4.1: FY26 clean owner EPS"
+  owner_eps: 3.1324265897320696  # 3.58 reported with the Q4 guide - 0.51 Warner Bros. fee + 0.03 deal costs + 0.03 layoffs
+  dividend_payout: 0          # Netflix pays no dividend
+  source: "[derived, est] nine months filed plus the Q4 guide; the fee is taxed at 23% [est]. Stock pay is already a cost in reported EPS. Replace after the Q4 results."
 rules:
-  exit_multiples: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
-  own_history_cap: 25
-  dead_anchor_cap: 20         # while trend tripwire A is met
-  re_rating_test: 18          # one tier lower
+  exit_multiples: [15, 20, 22, 25, 30]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 15
   target_return: 0.15
   trim_spread: 0.03
-  required_returns: [0.10, 0.15]
-  line_multiples: [18, 20]
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 15]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 18             # [mine] Lue, 2026-12-04: bear 18x / base 20x / bull 22x
-    fy_end_owner_eps: 5.96
-    source: "[L] Dec 14 NFLX rerun, §3.3: bear FY31 owner EPS"
+    label: "Viewing falls, cancellations rise, content costs climb"
+    probability: null
+    exit_multiple: 15
+    fy_end_owner_eps: 3.550733228558555
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 EPS $3.55. Sales grow 2.5% a year and operating margin falls to 25.3%. Members fall from 2028 to 2030. Exits at 15x because pricing power is broken.
   - id: base
-    label: Base
-    probability: 0.50
-    exit_multiple: 20             # [mine] Lue, 2026-12-04
-    fy_end_owner_eps: 7.19
-    source: "[L] Dec 14 NFLX rerun, §3.3: base FY31 owner EPS"
+    label: "Slower member growth, steady price rises"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 6.662853738883546
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 EPS $6.66. Sales grow 8.9% a year and operating margin reaches 35.5%. Ads reach $9.5B. Exits at 20x because viewing barely grows.
   - id: bull
-    label: Bull
-    probability: 0.25
-    exit_multiple: 22             # [mine] Lue, 2026-12-04; the dead-anchor cap (20x while
-                                  # trend tripwire A is met) still applies on top
-    fy_end_owner_eps: 8.42
-    source: "[L] Dec 14 NFLX rerun, §3.3: bull FY31 owner EPS"
-  # Stress references a separately sourced ending EPS because eps_change works on FY26.
-  - id: fy31_eps_minus_20
-    label: "FY31 -20%"
-    fy_end_owner_eps: 5.752
-    source: "[L] Dec 14 NFLX rerun, §3.5: 80% of the $7.19 base FY31 EPS"
+    label: "Ads become a second big business"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 8.729264047849393
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 EPS $8.73. Sales grow 11.9% a year and operating margin reaches 41.1%. Ads reach $15B.
+# Terminal shocks to 2026 EPS, separate from the report's cases.
 stress:
-  - {id: eps_flat, label: "EPS flat at FY26", eps_change: 0.0}
-  - {id: eps_minus_15, label: "FY26 EPS -15% (legacy)", eps_change: -0.15}
-  - {id: fy31_eps_minus_20, label: "FY31 base EPS -20%", scenario: fy31_eps_minus_20}
-stress_multiples: [18, 20]
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}
+stress_multiples: [15, 20]

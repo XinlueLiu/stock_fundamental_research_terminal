@@ -227,7 +227,10 @@ Use the `phase-research` skill for a full run or light refresh. Check
   scripts/avgo_dec2026.py`, US$ per share.
 - ASML, SNPS, CDNS, QCOM and INTC cases on the same rules (terminal cases, decision 291): `uv run
   python scripts/<ticker>_dec2026.py`. ASML follows TSM's spending, so change TSM first.
-- MA, V and SPGI cases (terminal cases, decision 292): `uv run python scripts/<ticker>_dec2026.py`.
+- NFLX, CNSWF, AAPL, ISRG, AXON and MA cases (terminal cases, decision 293): `uv run python
+  scripts/<ticker>_dec2026.py`. CNSWF's EPS is free cash flow to shareholders a share; AXON's
+  script also prints its growth check.
+- V and SPGI cases (terminal cases, decision 292): `uv run python scripts/<ticker>_dec2026.py`.
   SPGI's AI rating fees copy the four hyperscalers' spending; a test checks they agree.
 - AMZN Dec 23 model: `uv run python scripts/amzn_dec2026.py`.
 - GOOGL Dec 22 model: `uv run python scripts/googl_dec2026.py`.

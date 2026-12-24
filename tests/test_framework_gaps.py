@@ -130,7 +130,7 @@ def test_valuation_view_has_today_gate_and_grid(market_home):
     assert "no dividends" in t["dividend_note"]
     assert len(v["sensitivity"]["irr"]) == len(pipeline.framework(ctx)["sensitivity"]["growth"])
     bull = next(s for s in v["scenarios"] if s["id"] == "bull")
-    assert bull["exit_multiple"] == 22 and bull["applied_multiple"] == 20  # dead-anchor cap
+    assert bull["exit_multiple"] == bull["applied_multiple"] == 25  # approved exits are not capped
 
 
 # ---- liquidity, return on capital ---------------------------------------------------------

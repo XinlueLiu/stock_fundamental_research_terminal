@@ -95,12 +95,13 @@ def test_company_files_load():
     assert cfg.splits == []
     assert len({a.id for a in co.adjustments}) == len(co.adjustments) == 130
     sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == pytest.approx(1.60)
-    assert sum(s.probability for s in sf.scenarios) == pytest.approx(1.0)
-    assert {s.id: s.fy_end_owner_eps for s in sf.scenarios} == {
-        "base": 14.50,
-        "bear": 7.41,
-        "bull": 19.27,
+    assert sf is not None and sf.base.owner_eps == pytest.approx(1.14)
+    # Decision 293: no weights, no credit for investment stakes.
+    assert [s.probability for s in sf.scenarios] == [None] * 3 and not sf.base.non_core_per_share
+    assert {s.id: round(s.fy_end_owner_eps, 2) for s in sf.scenarios} == {
+        "bear": 5.36,
+        "base": 15.45,
+        "bull": 28.70,
     }
 
 

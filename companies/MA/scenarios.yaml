@@ -1,5 +1,5 @@
 # companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec23-2026.md
-# Decision 292. scripts/ma_dec2026.py: result(name). Keep full precision so
+# Decision 293. scripts/ma_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $654.80
@@ -9,7 +9,7 @@ horizon_years: 5
 source: "companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec23-2026.md"
 base:
   owner_eps: 19.85            # adjusted 20.14 + 0.31 acquisition amortization - 0.60 of left-out costs
-  dividend_payout: 0.176      # $4.00 declared for 2027 over 2027 owner EPS
+  dividend_payout: 0.18       # $4.00 declared for 2027 over 2027 owner EPS, rounded
   source: "[derived, est] nine months filed ($14.94) plus Q4 consensus ($5.20). Stock pay is already a cost in adjusted EPS. Replace after the Q4 results."
 rules:
   exit_multiples: [20, 22, 25, 30]  # sensitivity grid only
@@ -25,24 +25,24 @@ scenarios:
     label: "Routing law, bigger rebates, agents bypass cards"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 28.146561987228626
+    fy_end_owner_eps: 28.07015801868581
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $28.15. Sales grow 6.4% a year and operating margin falls to 56.5%. The routing law costs 4 points of growth, rebates 5 and agents 4.5. Exits at 20x because the moat is damaged.
+      [L, est] Dec 23 report, Bear: 2031 EPS $28.07. Sales grow 6.0% a year and operating margin falls to 57.6%. The routing law costs 4 points of growth, rebates 5 and agents 4.5. Exits at 20x because the moat is damaged.
   - id: base
     label: "Cards steady, services slow gradually"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 38.412455632151826
+    fy_end_owner_eps: 38.141567615617326
     source: >-
-      [L, est] Dec 23 report, Base: 2031 EPS $38.41. Sales grow from 12% to 9.5% a year. Operating margin reaches 62.6% and 95% of profit turns into cash.
+      [L, est] Dec 23 report, Base: 2031 EPS $38.14. Sales grow 10.7% a year, built line by line. Payments to banks rise to 59.5% of gross fees and operating margin reaches 62.0%.
   - id: bull
     label: "Services stay fast, agents use cards"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 43.26884488639841
+    fy_end_owner_eps: 42.679719058277726
     source: >-
-      [L, est] Dec 23 report, Bull: 2031 EPS $43.27. Sales grow 12.5% a year. Services add 1.5 points a year and operating margin reaches 64%.
-# Terminal shocks to 2026 owner EPS, separate from the report's cases.
+      [L, est] Dec 23 report, Bull: 2031 EPS $42.68. Sales grow 12.7% a year. Services slow only to 16% growth and operating margin reaches 62.9%.
+# Terminal shocks to 2026 EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}

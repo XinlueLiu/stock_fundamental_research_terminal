@@ -1,81 +1,54 @@
-# Phase 4 valuation inputs (judgment), from Lue's CNSWF Phases 1-4 + 3.5 report (Dec 15, 2026,
-# at US$2,049.95, the Dec 15 OTC close; companies/phase_research/Group-8-Standalones/
-# CNSWF-Phases-1-4-Dec15-2026.md). Fields as in companies/NFLX/scenarios.yaml.
-# US$ per CNSWF share (one for one with TSX: CSU).
-#
-# Owner EPS here is normalized FCFA2S per share (free cash flow available to shareholders),
-# as GFL uses owner FCF and BN distributable earnings: the report values Constellation on
-# FCFA2S, not EPS. Normalized = reported FCFA2S less the part of the IRGA charge that follows
-# the Asseco and Sygnity share prices (report 2.2; the recurring part stays in). The report's
-# owner-EPS cross-check lands 3-5% below FCFA2S, inside its 10% tolerance (2.3). Constellation
-# pays no stock compensation and its share count has not changed since 2021 (2.8), so no SBC
-# or dilution is taken off.
-#
-# FY0: the report's FY2026E normalized FCFA2S, $2,121M = nine months normalized $1,486M +
-# Q4 at $635M (Q4 2025's normalized $567M + 12%) [est], over 21,191,530 shares = $100.1 a
-# share (2.4, 3.1) [L, est] (Lue, Dec 20: start from $100.1). Replace with the filed
-# FY2026 figure after the Q4 2026 release (March 2027).
-#
-# FY2031 FCFA2S per share per case are the report's deal-by-deal engine (2.6), entered as
-# written [L] (decision 94: not re-solved): Bear $151, Base $202, Bull $259; weights 25/50/25
-# (3.3). The AI-erosion case ($127, organic -3%, deals at 8%) is shown beside them with
-# probability 0, as AVGO's guide-miss case, so the weighted return is still computed.
-#
-# Exit: 20.5x for every case, the rule's lowest of the own-history median (~43x for 2021-25,
-# year-end price / reported FCFA2S; under ten years, low-rate era), 25x and today's multiple
-# (3.2). The 20x deceleration cap is not triggered (recurring organic growth 6% -> 4% -> 2%
-# -> 4%); it would be if Q4 2026 and Q1 2027 both slow.
-#
-# Dividends: $85M a year in the report's base (2.6) = $4.01 a share (0.2% at $2,050). The
-# engine pays payout x FCFA2S each year, so the dividend grows with the case where the report
-# holds it flat; that adds about 0.1 point to each case's return against the report (3.3).
-as_of: 2026-12-15
-entry_price: null             # null -> close on as_of: Tiingo CNSWF Dec 15 close $2,049.95 (= the report's price of record)
-treasury_10y: null            # null -> FRED DGS10 on as_of (4.84%, as the report)
-base_year: 2026               # five years, FY26 -> FY31 (calendar years)
+# companies/phase_research/Group-8-Standalones/CNSWF-Phases-1-4-Dec23-2026.md
+# Decision 293. scripts/cnswf_dec2026.py: result(name). Keep full precision so
+# rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $1,992.00
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-8-Standalones/CNSWF-Phases-1-4-Dec23-2026.md"
+# The report values free cash flow to shareholders (FCFA2S), without Asseco and Sygnity
+# share-price moves, not accounting EPS.
 presentation_basis:
   per_share: normalized FCFA2S/share
   multiple: price-to-FCFA2S
 base:
-  owner_eps: 100.1            # [L, est] report 2.4 and 3.1: FY2026E normalized FCFA2S $2,121M / 21,191,530 shares
-  dividend_payout: 0.04       # [L, derived] the report's dividends $85M a year (2.6) / 21,191,530 shares = $4.01 / $100.1
-  source: "[L, est] CNSWF Phases 1-4 + 3.5, Dec 15 2026, 2.4: FY2026E normalized FCFA2S $2,121M (nine months $1,486M [derived from filed] + Q4 $635M [est]), ~$100.1 a share. Replace after the Q4 2026 release (March 2027)."
+  owner_eps: 97.42966425737075  # 100.10 - 1.84 Optimal Blue note interest - 0.83 Asseco dividends above its profit
+  dividend_payout: 0.041025641025641026  # $4.00 a year over about $97.50
+  source: "[derived, est] nine months filed ($1,486M) plus Q4 at $635M [est], over 21,191,530 shares, after the two corrections. Replace after the Q4 results (March 2027)."
 rules:
-  exit_multiples: [18, 20.5, 22, 25]   # the report's grid (3.3)
-  own_history_cap: null       # median ~43x (2021-25), under ten years and distorted by low rates; not binding (3.2)
-  dead_anchor_cap: 20         # the 20x deceleration cap; applies only while trend tripwire A is met (the report: not triggered)
-  re_rating_test: 18          # the report's re-rating test (3.5: base at 18x = 12.3%)
+  exit_multiples: [12, 20, 22, 25, 30]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 12
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [18, 20.5]
+  line_multiples: [20, 12]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25          # [L] report 3.3
-    exit_multiple: 20.5
-    fy_end_owner_eps: 151      # [L] report 2.6: organic -0.5%, 2025-26 deals at 11%, later deals 9%, 85% reinvested
-    source: "[L] CNSWF Phases 1-4 + 3.5, Dec 15 2026, 2.6 (FCFA2S per share 2027 $111, 2031 $151) and 3.3 (8.7% at 20.5x)"
+    label: "AI makes small custom software cheap to copy"
+    probability: null
+    exit_multiple: 12
+    fy_end_owner_eps: 130.73706612241688
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 FCFA2S a share $130.74. Growth without deals falls from 0% to -3% a year and new deals earn 10% falling to 8%. Exits at 12x because AI breaks the moat.
   - id: base
-    label: Base
-    probability: 0.50          # [L] report 3.3
-    exit_multiple: 20.5
-    fy_end_owner_eps: 202      # [L] report 2.6: organic 2%, 2025-26 deals at 14%, later deals 12.5% falling to 10.5%, ~105% reinvested
-    source: "[L] CNSWF Phases 1-4 + 3.5, Dec 15 2026, 2.6 (FCFA2S per share 2027 $118, 2031 $202; FCFA2S $4,273M in 2031) and 3.3 (15.2% at 20.5x, 15% entry $2,070)"
+    label: "Slow growth without deals, dearer deals"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 184.10962258831873
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 FCFA2S a share $184.11. Growth without deals is 1.5% a year and new deals earn 12.5% falling to 11%. Exits at 20x because growth must be bought at falling returns.
   - id: bull
-    label: Bull
-    probability: 0.25          # [L] report 3.3
-    exit_multiple: 20.5
-    fy_end_owner_eps: 259      # [L] report 2.6: organic 3.5%, 2025-26 deals at 16%, later deals 15%, 115% reinvested
-    source: "[L] CNSWF Phases 1-4 + 3.5, Dec 15 2026, 2.6 (FCFA2S per share 2027 $123, 2031 $259) and 3.3 (21.1% at 20.5x)"
-  - id: ai_erosion
-    label: AI erosion
-    probability: 0.0           # a test path, not in the report's 25/50/25 weights
-    exit_multiple: 20.5
-    fy_end_owner_eps: 127      # [L] report 3.3: organic -3%, deals at 8%
-    source: "[L] CNSWF Phases 1-4 + 3.5, Dec 15 2026, 3.3 (5.1% at 20.5x; the report: at 12-14x it loses 3-6% a year)"
+    label: "AI helps its companies sell more, deals earn more"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 239.69034328225752
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 FCFA2S a share $239.69. Growth without deals rises from 3% to 4% a year and new deals earn 15%.
+# Terminal shocks to 2026 FCFA2S a share, separate from the report's cases.
 stress:
-  - {id: eps_flat, label: "FCFA2S flat at FY2026", eps_change: 0.0}
-  - {id: eps_minus_20, label: "FCFA2S -20%", eps_change: -0.20}
-stress_multiples: [18, 20.5]   # the report's stress cases are flat at FY2027 x 18x and 2031 base -20% x 20.5x (3.5); the engine takes changes from FY0
+  - {id: eps_flat, label: "FCFA2S a share flat", eps_change: 0.0}
+  - {id: eps_minus_20, label: "FCFA2S a share −20%", eps_change: -0.20}
+stress_multiples: [12, 20]

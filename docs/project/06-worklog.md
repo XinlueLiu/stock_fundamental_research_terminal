@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: NFLX, CNSWF, AAPL, ISRG, AXON and MA rebuilt (`v0.10`, decision 293)
+
+- Exits now follow growth, and a weaker moat lowers them. Bear / Base / Bull at the December 22
+  closes: NFLX −3.4 / 16.0 / 28.1%, CNSWF −3.5 / 14.3 / 26.0%, AAPL −13.0 / −3.3 / 5.4%, ISRG
+  −16.9 / −0.3 / 5.7%, AXON −25.9 / −2.2 / 10.7%, MA −2.8 / 8.0 / 10.4%. Only NFLX's Base
+  reaches 15%.
+- MA's margin now comes out of its cost lines. AXON's report adds a growth check.
+- NFLX's Phase 4 golden values moved from the December 14 report to these cases.
+- 1,124 Python and 118 Node tests pass, Ruff clean. Home and all nine tabs of the six companies
+  opened, console clean; Home and Scenarios looked at in both themes, wide and narrow.
+- Left: earnings signals; Visa's filings; the companies still on older Bears (05).
+
 ## 2026-12-23: Software fourth on Home (`v0.10`)
 
 - Lue: Software, Subscriptions & Devices goes right under Payments & Benchmarks. `HOME_GROUPS` in
