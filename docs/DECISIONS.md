@@ -2776,3 +2776,23 @@ Each entry: the decision, why, and what would change it.
       joins problems that need not happen together. A lasting loss of moat may go beyond the
       ordinary size if the report says so and gives evidence.
     - WM and GFL (294) are included. The MLM, VMC and ROAD drafts wait for the result.
+
+296. **What a Bear is, and the fix after the check in 295** (approved by Lue, 2026-12-24). Four of 25
+    Bears passed clearly (NFLX, SPGI, AAPL, WM). Thirteen ended at the bottom, eleven joined
+    unrelated problems, eight were too harsh and five too mild. Items 2 and 3 were worded after the
+    results were seen.
+    1. **Bear is normal bad times:** an ordinary recession or a 2022-style rise in rates, or the
+       company losing its edge where evidence supports it. Crashes such as 2000, 2008 or a
+       depression are not modelled as returns; Lue's hedge for them is cash, an emergency fund and
+       no margin.
+    2. **Size:** the profit fall sits between the company's ordinary and worst downturns. With fewer
+       than two useful downturns, growth slows to about its slowest filed years instead.
+    3. **Recovery:** profit is recovering by 2031 at a pace the company or its peers managed before,
+       unless evidence supports lasting damage.
+    4. **One story:** unrelated problems become separate stress tests.
+    5. **Rates count once:** the lower Bear exit is the effect on multiples; debt coming due is also
+       refinanced at higher rates.
+    6. **Survival check:** beside the cases, say whether the company could get through its worst
+       downturn on record without selling shares or breaking loan terms. It has no return.
+    7. MLM, VMC, ROAD, WM and GFL share one recession, about half of 2008-11, from 2028. Then chips,
+       the large AI spenders and the rest. Lue sees old and new figures before each is published.

@@ -42,6 +42,8 @@ is the source of the features. The parts that drive the terminal:
   setback sized on past downturns; the worst on record is a separate stress test; no forecast
   ends at the bottom of a slump; numbers change only for a new fact, a proven error or a rule
   change applied to every company; every change is logged.
+  Bear is an ordinary recession, a 2022-style rate rise or an evidenced loss of moat, with
+  recovery by the exit year; crashes get a survival check, not a return (296).
 - **Gate** (veto only): owner P/E at most 25x, PEG at most 2.0 (growth capped at 20),
   never above 30x.
 - **Spread cross-check**: (FCF minus SBC) / market cap minus the 10-year Treasury,
