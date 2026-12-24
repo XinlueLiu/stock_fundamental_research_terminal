@@ -2829,8 +2829,10 @@ Each entry: the decision, why, and what would change it.
        designing their own chips, or AI replacing engineers' work. Those are now separate stress
        tests and keep the lower exits. TSM 18x, ASML 20x, QCOM 12x and INTC $20 a share stay.
     3. Bear, Dec 22 close, before and after: TSM -8.9 to -4.3% a year, ASML -12.8 to -9.2%, AVGO
-       -15.1 to -2.1%, QCOM -20.4 to -20.5%, INTC -18.9 to -18.9%, SNPS -15.7 to -9.3%, CDNS -21.1
-       to -12.7%.
+       -15.1 to -2.7%, QCOM -20.4 to -20.5%, INTC -18.9 to -18.9%, SNPS -15.7 to -9.5%, CDNS -21.1
+       to -12.9%. Lue was first shown -2.1, -9.3 and -12.7% for AVGO, SNPS and CDNS: those still
+       bought back shares on the way to the old exit. The approved exits now drive both (a proven
+       error, rule 5 of 295).
     4. Two exceptions to the size rule: QCOM falls 62% against a worst of 50%, because losing a
        customer worth 22% of sales [filed] comes before the downturn; INTC falls 32% before
        depreciation against an ordinary 37%, but its Bear is valued on book.
