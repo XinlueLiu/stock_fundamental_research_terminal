@@ -2796,3 +2796,11 @@ Each entry: the decision, why, and what would change it.
        downturn on record without selling shares or breaking loan terms. It has no return.
     7. MLM, VMC, ROAD, WM and GFL share one recession, about half of 2008-11, from 2028. Then chips,
        the large AI spenders and the rest. Lue sees old and new figures before each is published.
+
+297. **Vulcan's settings** (approved by Lue, 2026-12-24).
+    1. None of its amortization ($89.0M in FY2025) is added back: most is purchased mining rights,
+       which are used up like depletion, and no filing splits the yearly expense. `owner_eps_full`
+       stays blank and `owner_eps` is the measure.
+    2. MLM, ROAD and VMC form one correlation group, `us-construction`: one construction slump hits
+       all three, so they count together when sizing.
+    3. VMC is Tier 2.

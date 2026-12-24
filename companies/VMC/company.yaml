@@ -6,8 +6,8 @@ cik: "0001396009"
 fiscal_year_end: "12-31"   # [filed] SEC submissions index
 currency: USD
 taxonomy: us-gaap
-tier: 2                    # [L] Lue, VMC Phases 1-4 + 3.5 write-up (Nov 29, 2026; refresh Dec 12): Tier 2
-correlation_group: null    # the write-up proposes US road and infrastructure with ROAD and MLM; Lue to set (05)
+tier: 2                    # [L] Lue, VMC Phases 1-4 + 3.5 write-up (Nov 29, 2026; refresh Dec 12): Tier 2; confirmed Dec 24, 2026
+correlation_group: us-construction   # [L] Lue, Dec 24 2026: one group, MLM, ROAD and VMC (DECISIONS 297)
 research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2016Q1     # no golden window: the rules check the whole history
 history_start: 2016        # as for MLM: ten full years
@@ -23,8 +23,8 @@ concept_overrides:
   # is. Contractual rights plus permits are $1,686.9M of the $2,002.3M gross at Dec 31, 2025
   # (Note 18); the rest, "Other", mixes quarry development with customer relationships, trade
   # names and noncompetes. No filing splits the yearly expense by class, so owner_eps_full, which
-  # adds the whole tag back, would add back a cost like depletion. Left blank (no candidate
-  # concept, as for MA and QCOM) until Lue settles an amount (05). Depreciation, depletion,
+  # adds the whole tag back, would add back a cost like depletion. Lue, Dec 24 2026: add back
+  # none (DECISIONS 297), so no candidate concept, as for QCOM; owner_eps is the measure. Depreciation, depletion,
   # accretion and amortization still reads the filed total.
   intangible_amortization: []
   # LongTermDebt is the notes with their current part. The default, LongTermDebtNoncurrent plus

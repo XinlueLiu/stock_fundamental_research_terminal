@@ -563,7 +563,7 @@ Lue reopens them:
     scenarios base $2.65 (write-up $2.62); the gap is the tax rate on amortization.
   - Q4 FY2025 financing fee $0.893M is the year less Q1 and Q3: the Q2 FY2025 release gives no
     adjusted net income for the quarter, so any Q2 fee sits in Q4.
-  - Lue's choices: correlation group (the write-up proposes ROAD with VMC; null now);
+  - Lue's choices: correlation group settled (`us-construction`, 297);
     transformative acquisition expenses ($21.8M FY2025, $15.4M FY2026) kept as a cost as in
      the write-up (ROAD's own adjusted figures add them back); Lone Star as a basis break
      (FY2025 growth blank in the filed series; organic growth from the releases stands in).
@@ -603,8 +603,8 @@ Lue reopens them:
     100), which lifts each year by its stock-pay line (about $0.8-1.0 a share; not re-solved
     here, decision 94); (2) base year
     FY2026 (transition, estimate) vs FY2027 (first clean year); suggest keeping FY2026 until
-    the Q4 release and then using owner_eps_full; (3) correlation group (proposed "US
-    road/infrastructure, rate-sensitive" with ROAD and VMC; null now); (4) whether Lehigh
+    the Q4 release and then using owner_eps_full; (3) correlation group settled (`us-construction`,
+    297); (4) whether Lehigh
     West (2021) is also a break; (5) dead-anchor cap 20x stays while organic growth slows.
   - Operations charts (not yet run): `terminal survey MLM --match Group` to confirm the
     segment axis, concepts and the old Magnesia Specialties member; `terminal textscan MLM`
@@ -618,11 +618,8 @@ Lue reopens them:
 - **VMC** (added Dec 24, from Vulcan's filings and Lue's Phases 1-4 write-up; 669 pass, 0 fail,
   63 flag; `verify` 1 pass):
   - **Lue's choices**: (1) Bear / Base / Bull: none entered, so Home and Scenarios show VMC as
-    pending; (2) amortization, mostly purchased mining rights: no filing splits it by class, so
-    `intangible_amortization` and `owner_eps_full` are blank. Options: add back none, all
-    ($89.0M FY2025), or a share Lue states as an estimate; (3) correlation group (null; proposed
-    with ROAD and MLM); (4) tier 2, from the write-up; (5) the three `fact_exclusions` in
-    company.yaml; (6) whether the write-up's tripwires (comments in thesis.yaml) go live.
+    pending; (2) the three `fact_exclusions` in company.yaml; (3) whether the write-up's tripwires (comments in thesis.yaml) go live.
+  - Settled Dec 24 (297): no amortization added back, group `us-construction`, tier 2.
   - No Qualtrim crosscheck file yet (needs Lue's account).
   - Blank because Vulcan did not print it: freight-adjusted price 2016Q1; cash gross profit per
     ton before 2017Q4; mix-adjusted price 2016Q1-Q3, 2017Q1-Q2, 2018Q1, 2023Q2-2024Q1, 2024Q3

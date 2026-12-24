@@ -143,7 +143,7 @@ def test_mix_adjusted_price_reads_the_current_wording():
 def test_debt_counts_the_part_due_within_a_year_and_amortization_stays_blank():
     c = load_company(VMC).config.concept_overrides
     assert c["long_term_debt"] == ["LongTermDebt"]  # LongTermDebtNoncurrent leaves out $400M
-    assert c["intangible_amortization"] == []  # mostly mining rights: Lue to settle
+    assert c["intangible_amortization"] == []  # mostly mining rights: none added back (297)
 
 
 def test_rounding_follows_the_unit_filed():

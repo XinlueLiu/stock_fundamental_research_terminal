@@ -9,7 +9,7 @@ fiscal_year_end: "09-30"   # [filed] fiscal years end September 30 (FY2026 10-K 
 currency: USD
 taxonomy: us-gaap
 tier: 3                    # [L] Lue, ROAD Phases 1-4 + 3.5 write-up (Nov 7, 2026)
-correlation_group: null    # the write-up proposes ROAD with VMC; Lue to set (05)
+correlation_group: us-construction   # [L] Lue, Dec 24 2026: one group, MLM, ROAD and VMC (DECISIONS 297)
 research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2018Q1     # no golden window: the rules check the whole history
 # IPO May 2018: the first 10-Q is for the quarter ended Jun 30, 2018. FY2018's first quarters

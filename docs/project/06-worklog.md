@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Vulcan's settings (`v0.10`, decision 297)
+
+- Lue approved: no amortization added back, one `us-construction` group for MLM, ROAD and VMC,
+  VMC at tier 2. Config and docs only; no site figure changes.
+- Left: the five recession Bears (296), then approval of the MLM, ROAD and VMC cases.
+
 ## 2026-12-24: Vulcan (VMC) added, cases pending (`v0.10`)
 
 - Asked: add VMC like MLM, without Bear / Base / Bull. `companies/VMC/`: 95 one-offs from
