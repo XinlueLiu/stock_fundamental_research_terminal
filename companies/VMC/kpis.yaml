@@ -1,0 +1,168 @@
+# Operating metrics for Vulcan Materials, from its 10-Q / 10-K XBRL and its earnings releases
+# (manual_kpis.yaml). Fields as in docs/examples/kpis.yaml.
+#
+# Segments (read in the archived XBRL, Dec 24, 2026): segment sales carry the operating-segments
+# member; without it the same segment is sales to outside customers only (Q3 2026 aggregates
+# $1,822.5M against $1,711.0M), so that member must stay part of the match and cannot go in
+# ignore_dims. Three taggings of the same figures, each its own metric, merged on the charts:
+#   _old: axis us-gaap:ConsolidationItemsAxis, to the Q2 2018 10-Q (later tag SalesRevenueNet
+#         became Revenues; the member AsphaltMix became Asphalt in the FY2017 10-K)
+#   (no suffix): axis srt:ConsolidationItemsAxis, from the Q3 2018 10-Q
+#   _bare: gross profit without the axis, only in the Q3 2026 10-Q
+# If the FY2026 10-K puts the axis back, 2026Q4 gross profit (year less nine months) will be
+# blank until both are under one tagging: check it when it is filed.
+#
+# Calcium, the fourth segment to 2023 ($2M a quarter), is not drawn; from 2024 it sits in
+# Aggregates and 2023 was recast. 2022Q4 aggregates comes from manual_kpis.yaml, which says why.
+ignore_dims: []
+
+member_aliases:
+  "vmc:AsphaltMixMember": "vmc:AsphaltMember"
+
+metrics:
+  aggregates_sales:
+    concepts: &rev ["us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:SalesRevenueNet"]
+    kind: flow
+    dims: &agg {"us-gaap:StatementBusinessSegmentsAxis": "vmc:AggregatesMember", "srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember"}
+  asphalt_sales:
+    concepts: *rev
+    kind: flow
+    dims: &asp {"us-gaap:StatementBusinessSegmentsAxis": "vmc:AsphaltMember", "srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember"}
+  concrete_sales:
+    concepts: *rev
+    kind: flow
+    dims: &con {"us-gaap:StatementBusinessSegmentsAxis": "vmc:ConcreteMember", "srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember"}
+  aggregates_sales_old:
+    concepts: *rev
+    kind: flow
+    dims: &agg_old {"us-gaap:StatementBusinessSegmentsAxis": "vmc:AggregatesMember", "us-gaap:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember"}
+  asphalt_sales_old:
+    concepts: *rev
+    kind: flow
+    dims: &asp_old {"us-gaap:StatementBusinessSegmentsAxis": "vmc:AsphaltMember", "us-gaap:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember"}
+  concrete_sales_old:
+    concepts: *rev
+    kind: flow
+    dims: &con_old {"us-gaap:StatementBusinessSegmentsAxis": "vmc:ConcreteMember", "us-gaap:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember"}
+  aggregates_gp:
+    concepts: &gp ["us-gaap:GrossProfit"]
+    kind: flow
+    dims: *agg
+  asphalt_gp:
+    concepts: *gp
+    kind: flow
+    dims: *asp
+  concrete_gp:
+    concepts: *gp
+    kind: flow
+    dims: *con
+  aggregates_gp_old:
+    concepts: *gp
+    kind: flow
+    dims: *agg_old
+  asphalt_gp_old:
+    concepts: *gp
+    kind: flow
+    dims: *asp_old
+  concrete_gp_old:
+    concepts: *gp
+    kind: flow
+    dims: *con_old
+  aggregates_gp_bare:
+    concepts: *gp
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "vmc:AggregatesMember"}
+  asphalt_gp_bare:
+    concepts: *gp
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "vmc:AsphaltMember"}
+  concrete_gp_bare:
+    concepts: *gp
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "vmc:ConcreteMember"}
+
+derived: {}
+
+# The wording since Q3 2025; older quarters, worded in many ways, are in manual_kpis.yaml.
+text_metrics:
+  - id: mix_adjusted_price
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2025Q3
+    patterns:
+      - 'Freight-adjusted selling prices (?P<dir>increased|decreased) (?P<mix_adj_price>\d+(?:\.\d+)?) percent on a mix-adjusted basis'
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: shipments
+    title: Aggregates shipments
+    sub: "Aggregates shipped in the quarter, million tons, as printed in each earnings release."
+    y: {suffix: "Mt", decimals: 1}
+    traces:
+      - {series: manual:agg_shipments, name: Shipments, kind: bar, color: accent}
+    explain:
+      text: "Tons of crushed stone, sand and gravel sold, including tons sold to Vulcan's own asphalt and concrete plants. Shipments are seasonal: the March quarter is the smallest. Q3 2026 was 62.7M tons, down from 64.7M a year earlier."
+      how: ["Aggregates tons from the segment table of each release (manual_kpis.yaml).", "2016Q1 and 2017Q1 from the next year's 10-Q."]
+  - id: unit_profit
+    title: Price and profit per ton
+    sub: "Freight-adjusted price, gross profit and cash gross profit per ton of aggregates."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: manual:agg_price, name: Freight-adjusted price, kind: line, color: accent}
+      - {series: manual:agg_cash_gp_per_ton, name: Cash gross profit per ton, kind: line, color: orange}
+      - {series: manual:agg_gp_per_ton, name: Gross profit per ton, kind: line, color: teal}
+    explain:
+      text: "The heart of the business: price rising faster than the cost of a ton. Freight-adjusted price leaves out delivery charges passed on to customers. Cash gross profit is before depreciation, depletion, accretion and amortization. Q3 2026: $22.84 of price and $11.95 of cash gross profit a ton, from $22.01 and $11.84."
+      how: ["All three as printed in the releases (manual_kpis.yaml).", "Gross profit per ton is printed from the Q4 2018 release, which carries 2017Q4.", "2017 is the year as recast for a pension accounting change; 2016 was not recast, a step of 2 to 3 cents a ton."]
+  - id: mix_adjusted_price
+    title: Mix-adjusted price growth
+    sub: "Aggregates price vs a year earlier with the effect of mix taken out, as Vulcan states it."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: [text:mix_adj_price, manual:agg_mix_adj_price], name: Mix-adjusted price, kind: bar, color: accent}
+    explain:
+      text: "The cleanest measure of pricing power, without shifts between products and regions. Vulcan often rounds it to a whole percent. Blank quarters are those whose release gives no figure."
+      how: ["As stated in the text of each release.", "2017Q3, 2021Q3 and 2021Q4 are on a same-store basis (without acquired operations)."]
+  - id: segment_sales
+    title: Sales by segment
+    sub: "Aggregates, asphalt and concrete segment sales as filed (stacked), before sales between segments."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: [manual:aggregates_sales, kpi:aggregates_sales, kpi:aggregates_sales_old], name: Aggregates, kind: bar, color: accent}
+      - {series: [kpi:asphalt_sales, kpi:asphalt_sales_old], name: Asphalt, kind: bar, color: orange}
+      - {series: [kpi:concrete_sales, kpi:concrete_sales_old], name: Concrete, kind: bar, color: teal}
+    explain:
+      text: "The stack is more than total revenue because aggregates sold to Vulcan's own plants count in the aggregates segment too ($111.5M in Q3 2026). Concrete jumped with U.S. Concrete (USCR on the charts, August 2021) and shrank as Texas (late 2023) and California (June 2026) were sold; asphalt lost Houston in October 2025. Earlier quarters were not restated for any of these."
+      how: ["Segment sales from the 10-Q / 10-K segment note; the fourth quarter is the year less nine months.", "The Calcium segment ($2M a quarter, to 2023) is not drawn; from 2023 it is inside Aggregates."]
+  - id: segment_gross_profit
+    title: Gross profit by segment
+    sub: "Aggregates, asphalt and concrete gross profit as filed."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: [manual:aggregates_gross_profit, kpi:aggregates_gp, kpi:aggregates_gp_bare, kpi:aggregates_gp_old], name: Aggregates, kind: bar, color: accent}
+      - {series: [kpi:asphalt_gp, kpi:asphalt_gp_bare, kpi:asphalt_gp_old], name: Asphalt, kind: bar, color: orange}
+      - {series: [kpi:concrete_gp, kpi:concrete_gp_bare, kpi:concrete_gp_old], name: Concrete, kind: bar, color: teal}
+    explain:
+      text: "Gross profit is Vulcan's own measure of a segment. Aggregates made $593.4M of $665.6M in Q3 2026. Asphalt and concrete exist mainly to sell stone, and earn little or lose money in the winter quarter."
+      how: ["Segment gross profit from the 10-Q / 10-K segment note; the fourth quarter is the year less nine months.", "2017 is recast for a pension accounting change (aggregates $1.4M a quarter lower); 2016 is as first filed."]
+  - id: adj_ebitda
+    title: Adjusted EBITDA
+    sub: "Adjusted EBITDA as Vulcan states it."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:adj_ebitda, name: Adjusted EBITDA, kind: bar, color: accent}
+    explain:
+      text: "Earnings before interest, tax, depreciation, depletion, accretion and amortization, without the one-offs in adjustments.yaml. Q3 2026 was $706.7M, from $735.2M a year earlier; stock pay is not added back."
+      how: ["From the Adjusted EBITDA reconciliation in each release (manual_kpis.yaml)."]
+  - id: debt
+    title: Debt and cash
+    sub: "Total debt (bars) and cash (line) at each quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: core:total_debt, name: Total debt, kind: bar, color: red}
+      - {series: core:cash, name: Cash, kind: line, color: accent}
+    explain:
+      text: "Debt rose with the U.S. Concrete purchase in August 2021 and again with the acquisitions of late 2024. At Q3 2026 it was $4.68B, 2.0x trailing Adjusted EBITDA ($2,325.8M), of which $400M is due within a year."
+      how: ["Total debt = long-term debt with its current part, plus short-term debt, as filed.", "Cash and cash equivalents as filed, without restricted cash."]
+glossary: {}

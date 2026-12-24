@@ -1,0 +1,1223 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on net income (charge negative, gain positive); clean = reported - effect.
+#
+# Which items: exactly the ones Vulcan takes out of adjusted diluted EPS from continuing
+# operations, quarter by quarter from 2016Q1, plus discontinued operations, where that table
+# starts. Stock pay stays a cost and is never taken out. Amortization of intangibles is not an
+# item (company.yaml, concept_overrides).
+#
+# One entry per quarter for the "items included in Adjusted EBITDA": Vulcan gives a pre-tax
+# amount for each but a single per-share figure for all. The breakdown is in `item`.
+# Amounts: pre-tax = Adjusted EBITDA less EBITDA, as printed. After tax [derived] = the
+# per-share figure x that quarter's diluted shares (no tax effect per item is given), so it is
+# good to half a cent a share, about $0.7M.
+#
+# Source: each quarter's own release, or the next year's prior-year column where the own one is
+# not in the archive (2016Q2, 2016Q3, 2018Q1). 2016Q1 and 2017Q1 have neither: six months less Q2.
+# FY2016 adjusted EPS was first printed as $2.86, with -$0.25 of discrete tax items, and revised
+# to $3.03 with -$0.08 (8-K 0001193125-18-048755); the quarters here follow the revised table.
+#
+# Discontinued operations (the Chemicals business sold in 2005: legal and clean-up costs) have
+# their own entry to 2023Q2. From the Q3 2023 release Vulcan starts from total EPS and counts
+# them inside the EBITDA items, so from 2023Q3 they are in that entry.
+#
+# Left in, printed at $0.00 a share: EBITDA items of 2016Q3 ($0.9M pre-tax), 2017Q3 ($0.9M) and
+# 2018Q1 ($0.1M). 2019Q2 has none.
+
+- id: vmc-2016q1-ebitda-items
+  period: 2016Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): charges for divested operations 11.9, asset impairment 9.6, restructuring 0.3"
+  label: "Divested operations and impairment"
+  amount_pretax_musd: -21.8
+  amount_after_tax_musd: -15
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001396009-17-000011 (Q1 2017, prior-year column): Adjusted EBITDA 155.4 less EBITDA 133.6 ($M); adjusted diluted EPS table, one figure for all items: $0.11 a share added back; after tax [derived] = that x 136.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "per share [derived] from the six months less Q2 in 8-K 0001144204-17-040004 Ex. 99.1 (Aug 2, 2017): $0.08 - (-$0.03); no release for the quarter is archived, so it can be off by a cent"
+
+- id: vmc-2016q1-discontinued
+  period: 2016Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.8
+  amount_after_tax_musd: -1.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001396009-17-000011 (Q1 2017): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2016q2-ebitda-items
+  period: 2016Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business interruption claims recovery -11.0, charges for divested operations 3.8, asset impairment 0.9"
+  label: "Business interruption claims, net"
+  amount_pretax_musd: 6.255
+  amount_after_tax_musd: 4.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-040004 Ex. 99.1 (Aug 2, 2017, prior-year column): Adjusted EBITDA 279.468 less EBITDA 285.723 ($M); adjusted diluted EPS table, one figure for all items: -$0.03 a share added back; after tax [derived] = that x 136.208M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2016q2-discontinued
+  period: 2016Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -2.532
+  amount_after_tax_musd: -2.532
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-040004 Ex. 99.1 (Aug 2, 2017, prior-year column): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2016q3-foreign-tax-credit
+  period: 2016Q3
+  item: "Foreign tax credit carryforward utilization"
+  label: "Foreign tax credits"
+  amount_pretax_musd: 6.8
+  amount_after_tax_musd: 6.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-055616 Ex. 99.1 (Nov 2, 2017, prior-year column): adjusted diluted EPS table, -$0.05 a share; after tax [derived] = that x 135.823M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2016q3-discontinued
+  period: 2016Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -3.113
+  amount_after_tax_musd: -3.113
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-055616 Ex. 99.1 (Nov 2, 2017, prior-year column): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2016q4-ebitda-items
+  period: 2016Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of real estate and businesses -16.2, claims 0.2, charges for divested operations 0.2"
+  label: "Gain on real estate"
+  amount_pretax_musd: 15.839
+  amount_after_tax_musd: 10.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-006524 Ex. 99.1 (Feb 7, 2017): Adjusted EBITDA 230.157 less EBITDA 245.996 ($M); adjusted diluted EPS table, one figure for all items: -$0.08 a share added back; after tax [derived] = that x 135.362M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2016q4-foreign-tax-credit
+  period: 2016Q4
+  item: "Certain discrete tax items (foreign tax credit carryforward utilization)"
+  label: "Foreign tax credits"
+  amount_pretax_musd: 4.1
+  amount_after_tax_musd: 4.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-006524 Ex. 99.1 (Feb 7, 2017): adjusted diluted EPS table, -$0.03 a share; after tax [derived] = that x 135.362M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2016q4-discontinued
+  period: 2016Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: 4.536
+  amount_after_tax_musd: 4.536
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-006524 Ex. 99.1 (Feb 7, 2017): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2017q1-ebitda-items
+  period: 2017Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): charges for divested operations 1.4, restructuring 1.9"
+  label: "Restructuring and divested operations"
+  amount_pretax_musd: -3.3
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001396009-17-000011 (Q1 2017): Adjusted EBITDA 149.3 less EBITDA 146 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 134.968M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "per share [derived] from the six months less Q2 in 8-K 0001144204-17-040004 Ex. 99.1 (Aug 2, 2017): $0.09 - $0.07; no release for the quarter is archived, so it can be off by a cent"
+
+- id: vmc-2017q1-discontinued
+  period: 2017Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: 1.4
+  amount_after_tax_musd: 1.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001396009-17-000011 (Q1 2017): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2017q2-ebitda-items
+  period: 2017Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): charges for divested operations 15.0"
+  label: "Divested operations"
+  amount_pretax_musd: -15.023
+  amount_after_tax_musd: -9.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-040004 Ex. 99.1 (Aug 2, 2017): Adjusted EBITDA 287.654 less EBITDA 272.631 ($M); adjusted diluted EPS table, one figure for all items: $0.07 a share added back; after tax [derived] = that x 134.735M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2017q2-discontinued
+  period: 2017Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: 8.39
+  amount_after_tax_musd: 8.39
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-040004 Ex. 99.1 (Aug 2, 2017): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2017q3-debt-purchase
+  period: 2017Q3
+  item: "Interest charges associated with debt purchase"
+  label: "Early debt retirement"
+  amount_pretax_musd: -46.077
+  amount_after_tax_musd: -29.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-055616 Ex. 99.1 (Nov 2, 2017): adjusted diluted EPS table, $0.22 a share; after tax [derived] = that x 134.765M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "pre-tax: the \"combined charge of $46,077,000\" in the Q3 2017 10-Q 0001396009-17-000042"
+
+- id: vmc-2017q3-discontinued
+  period: 2017Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.571
+  amount_after_tax_musd: -1.571
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-17-055616 Ex. 99.1 (Nov 2, 2017): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2017q4-ebitda-items
+  period: 2017Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of businesses -10.5, property donation 4.3, one-time employee bonuses 6.7, divested operations 1.5, business development 2.3"
+  label: "Bonuses, donation and gain, net"
+  amount_pretax_musd: -4.325
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-048755 Ex. 99.1 (Feb 16, 2018): Adjusted EBITDA 233.166 less EBITDA 228.841 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 134.815M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2017q4-debt-purchase
+  period: 2017Q4
+  item: "Interest charges associated with debt purchase"
+  label: "Early debt retirement"
+  amount_pretax_musd: -101.953
+  amount_after_tax_musd: -66.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-048755 Ex. 99.1 (Feb 16, 2018): adjusted diluted EPS table, $0.49 a share; after tax [derived] = that x 134.815M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "pre-tax: the 2017 \"combined charge of $148,030,000\" (10-K 0001396009-18-000011) less $46,077,000 in Q3"
+
+- id: vmc-2017q4-tax-reform
+  period: 2017Q4
+  item: "Tax reform income tax savings (Tax Cuts and Jobs Act)"
+  label: "2017 tax reform"
+  amount_pretax_musd: 268.3
+  amount_after_tax_musd: 268.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-048755 Ex. 99.1 (Feb 16, 2018): adjusted diluted EPS table, -$1.99 a share; after tax [derived] = that x 134.815M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "The release text puts it at $268 million. A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2017q4-nol
+  period: 2017Q4
+  item: "Alabama net operating loss carryforward: partial release of the valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: 28.3
+  amount_after_tax_musd: 28.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-048755 Ex. 99.1 (Feb 16, 2018): adjusted diluted EPS table, -$0.21 a share; after tax [derived] = that x 134.815M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "The release text puts it at $29 million. A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2017q4-discontinued
+  period: 2017Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.423
+  amount_after_tax_musd: -0.423
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-048755 Ex. 99.1 (Feb 16, 2018): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2018q1-debt-refinancing
+  period: 2018Q1
+  item: "Debt refinancing costs"
+  label: "Debt refinancing"
+  amount_pretax_musd: -7.388
+  amount_after_tax_musd: -5.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-023149 Ex. 99.1 (May 2, 2019, prior-year column): adjusted diluted EPS table, $0.04 a share; after tax [derived] = that x 134.359M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "pre-tax from the Q1 2018 10-Q 0001396009-18-000020: \"combined charge of $7,388,000\""
+
+- id: vmc-2018q1-discontinued
+  period: 2018Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.416
+  amount_after_tax_musd: -0.416
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-023149 Ex. 99.1 (May 2, 2019, prior-year column): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2018q2-ebitda-items
+  period: 2018Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 4.5, restructuring 1.1"
+  label: "Business development"
+  amount_pretax_musd: -5.612
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-18-041102 Ex. 99.1 (Jul 31, 2018): Adjusted EBITDA 324.837 less EBITDA 319.225 ($M); adjusted diluted EPS table, one figure for all items: $0.03 a share added back; after tax [derived] = that x 134.051M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2018q2-discontinued
+  period: 2018Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.65
+  amount_after_tax_musd: -0.65
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-18-041102 Ex. 99.1 (Jul 31, 2018): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2018q3-ebitda-items
+  period: 2018Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): charges for divested operations 10.0, claims -0.6, business development 0.2, restructuring 0.3"
+  label: "Divested operations"
+  amount_pretax_musd: -10.025
+  amount_after_tax_musd: -8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-18-056194 Ex. 99.1 (Oct 30, 2018): Adjusted EBITDA 353.489 less EBITDA 343.464 ($M); adjusted diluted EPS table, one figure for all items: $0.06 a share added back; after tax [derived] = that x 133.894M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2018q3-discontinued
+  period: 2018Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.713
+  amount_after_tax_musd: -0.713
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-18-056194 Ex. 99.1 (Oct 30, 2018): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2018q4-ebitda-items
+  period: 2018Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): charges for divested operations 8.5, restructuring 0.5"
+  label: "Divested operations"
+  amount_pretax_musd: -9.01
+  amount_after_tax_musd: -8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-007543 Ex. 99.1 (Feb 14, 2019): Adjusted EBITDA 285.574 less EBITDA 276.564 ($M); adjusted diluted EPS table, one figure for all items: $0.06 a share added back; after tax [derived] = that x 133.369M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2018q4-discontinued
+  period: 2018Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.256
+  amount_after_tax_musd: -0.256
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-007543 Ex. 99.1 (Feb 14, 2019): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2019q1-ebitda-items
+  period: 2019Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of businesses -4.1"
+  label: "Gain on sale of businesses"
+  amount_pretax_musd: 4.064
+  amount_after_tax_musd: 2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-023149 Ex. 99.1 (May 2, 2019): Adjusted EBITDA 192.679 less EBITDA 196.743 ($M); adjusted diluted EPS table, one figure for all items: -$0.02 a share added back; after tax [derived] = that x 133.054M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2019q1-discontinued
+  period: 2019Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.636
+  amount_after_tax_musd: -0.636
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-023149 Ex. 99.1 (May 2, 2019): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2019q2-discontinued
+  period: 2019Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.349
+  amount_after_tax_musd: -0.349
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001144204-19-035868 Ex. 99.1 (Jul 25, 2019): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2019q3-ebitda-items
+  period: 2019Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): restructuring 6.5, business development 0.4"
+  label: "Restructuring"
+  amount_pretax_musd: -6.86
+  amount_after_tax_musd: -6.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-19-060271 Ex. 99.1 (Nov 6, 2019): Adjusted EBITDA 406.842 less EBITDA 399.982 ($M); adjusted diluted EPS table, one figure for all items: $0.05 a share added back; after tax [derived] = that x 133.375M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2019q3-discontinued
+  period: 2019Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -2.353
+  amount_after_tax_musd: -2.353
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-19-060271 Ex. 99.1 (Nov 6, 2019): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2019q4-ebitda-items
+  period: 2019Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of businesses -9.3, property donation 10.8, divested operations 3.0, business development 1.3"
+  label: "Donation and gain, net"
+  amount_pretax_musd: -5.936
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-022261 Ex. 99.1 (Feb 18, 2020): Adjusted EBITDA 298.472 less EBITDA 292.536 ($M); adjusted diluted EPS table, one figure for all items: $0.01 a share added back; after tax [derived] = that x 133.467M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2019q4-discontinued
+  period: 2019Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.504
+  amount_after_tax_musd: -1.504
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-022261 Ex. 99.1 (Feb 18, 2020): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2020q1-ebitda-items
+  period: 2020Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 1.1, COVID-19 costs 0.6, restructuring 0.9"
+  label: "Business development and COVID-19"
+  amount_pretax_musd: -2.576
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-057193 Ex. 99.1 (May 6, 2020): Adjusted EBITDA 201.021 less EBITDA 198.445 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 133.259M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2020q1-discontinued
+  period: 2020Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: 0.26
+  amount_after_tax_musd: 0.26
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-057193 Ex. 99.1 (May 6, 2020): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2020q2-ebitda-items
+  period: 2020Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development recovery -3.5, COVID-19 costs 4.4, divested operations 0.8, restructuring 0.5"
+  label: "COVID-19 costs, net"
+  amount_pretax_musd: -2.081
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-089950 Ex. 99.1 (Aug 4, 2020): Adjusted EBITDA 407.814 less EBITDA 405.733 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 133.115M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2020q2-discontinued
+  period: 2020Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.041
+  amount_after_tax_musd: -1.041
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-089950 Ex. 99.1 (Aug 4, 2020): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2020q3-ebitda-items
+  period: 2020Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): charges for divested operations 5.9, COVID-19 costs 2.4, business development 0.3"
+  label: "Divested operations and COVID-19"
+  amount_pretax_musd: -8.618
+  amount_after_tax_musd: -6.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-121585 Ex. 99.1 (Nov 5, 2020): Adjusted EBITDA 403.471 less EBITDA 394.853 ($M); adjusted diluted EPS table, one figure for all items: $0.05 a share added back; after tax [derived] = that x 133.268M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2020q3-discontinued
+  period: 2020Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.337
+  amount_after_tax_musd: -1.337
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-20-121585 Ex. 99.1 (Nov 5, 2020): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2020q4-ebitda-items
+  period: 2020Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): pension settlement charge 22.7, business development 9.4, COVID-19 costs 2.8, divested operations 0.3"
+  label: "Pension settlement and deal costs"
+  amount_pretax_musd: -35.237
+  amount_after_tax_musd: -26.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-022897 Ex. 99.1 (Feb 16, 2021): Adjusted EBITDA 311.203 less EBITDA 275.966 ($M); adjusted diluted EPS table, one figure for all items: $0.20 a share added back; after tax [derived] = that x 133.367M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2020q4-discontinued
+  period: 2020Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.397
+  amount_after_tax_musd: -1.397
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-022897 Ex. 99.1 (Feb 16, 2021): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2021q1-ebitda-items
+  period: 2021Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of real estate and businesses -114.7, COVID-19 costs 2.5, business development 0.4, divested operations 0.3"
+  label: "Gain on real estate"
+  amount_pretax_musd: 111.506
+  amount_after_tax_musd: 82.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-060488 Ex. 99.1 (May 4, 2021): Adjusted EBITDA 244.288 less EBITDA 355.794 ($M); adjusted diluted EPS table, one figure for all items: -$0.62 a share added back; after tax [derived] = that x 133.415M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2021q1-nol
+  period: 2021Q1
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -13.3
+  amount_after_tax_musd: -13.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-060488 Ex. 99.1 (May 4, 2021): adjusted diluted EPS table, $0.10 a share; after tax [derived] = that x 133.415M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2021q1-discontinued
+  period: 2021Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.056
+  amount_after_tax_musd: -1.056
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-060488 Ex. 99.1 (May 4, 2021): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2021q2-ebitda-items
+  period: 2021Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 5.5, COVID-19 costs 1.3, divested operations 0.4"
+  label: "Deal costs"
+  amount_pretax_musd: -7.157
+  amount_after_tax_musd: -6.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-099792 Ex. 99.1 (Aug 4, 2021): Adjusted EBITDA 406.023 less EBITDA 398.866 ($M); adjusted diluted EPS table, one figure for all items: $0.05 a share added back; after tax [derived] = that x 133.507M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2021q2-acquisition-financing
+  period: 2021Q2
+  item: "Acquisition financing interest costs (bridge and delayed-draw loans for U.S. Concrete)"
+  label: "Acquisition financing"
+  amount_pretax_musd: -9.384
+  amount_after_tax_musd: -6.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-099792 Ex. 99.1 (Aug 4, 2021): adjusted diluted EPS table, $0.05 a share; after tax [derived] = that x 133.507M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "pre-tax from the Q2 2021 10-Q 0001396009-21-000044: \"$9,384,000 of which was recognized as interest expense in the current quarter\""
+
+- id: vmc-2021q2-discontinued
+  period: 2021Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.436
+  amount_after_tax_musd: -1.436
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-099792 Ex. 99.1 (Aug 4, 2021): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2021q3-ebitda-items
+  period: 2021Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 24.7, COVID-19 costs 5.9, restructuring 3.5, divested operations 0.4"
+  label: "U.S. Concrete deal costs"
+  amount_pretax_musd: -34.505
+  amount_after_tax_musd: -28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-134041 Ex. 99.1 (Nov 4, 2021): Adjusted EBITDA 417.686 less EBITDA 383.181 ($M); adjusted diluted EPS table, one figure for all items: $0.21 a share added back; after tax [derived] = that x 133.544M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2021q3-discontinued
+  period: 2021Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.212
+  amount_after_tax_musd: -0.212
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-21-134041 Ex. 99.1 (Nov 4, 2021): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2021q4-ebitda-items
+  period: 2021Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): pension settlement charge 12.1, restructuring 11.5, business development 8.4, COVID-19 costs 3.7, divested operations 0.5"
+  label: "Pension settlement and restructuring"
+  amount_pretax_musd: -36.2
+  amount_after_tax_musd: -28.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-22-024089 Ex. 99.1 (Feb 16, 2022): Adjusted EBITDA 383.4 less EBITDA 347.2 ($M); adjusted diluted EPS table, one figure for all items: $0.21 a share added back; after tax [derived] = that x 133.6M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2021q4-discontinued
+  period: 2021Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -0.7
+  amount_after_tax_musd: -0.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-22-024089 Ex. 99.1 (Feb 16, 2022): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2022q1-ebitda-items
+  period: 2022Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 2.5, restructuring 1.8, divested operations 0.3"
+  label: "Deal costs and restructuring"
+  amount_pretax_musd: -4.6
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-22-055545 Ex. 99.1 (May 4, 2022): Adjusted EBITDA 293.9 less EBITDA 289.3 ($M); adjusted diluted EPS table, one figure for all items: $0.03 a share added back; after tax [derived] = that x 133.6M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2022q1-discontinued
+  period: 2022Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.8
+  amount_after_tax_musd: -1.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-22-055545 Ex. 99.1 (May 4, 2022): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2022q2-ebitda-items
+  period: 2022Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 3.1, restructuring 0.9, divested operations 0.4"
+  label: "Deal costs and restructuring"
+  amount_pretax_musd: -4.4
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-22-085870 Ex. 99.1 (Aug 4, 2022): Adjusted EBITDA 450.2 less EBITDA 445.8 ($M); adjusted diluted EPS table, one figure for all items: $0.03 a share added back; after tax [derived] = that x 133.5M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2022q2-discontinued
+  period: 2022Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -13.1
+  amount_after_tax_musd: -13.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001104659-22-085870 Ex. 99.1 (Aug 4, 2022): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2022q3-ebitda-items
+  period: 2022Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): loss on impairments 67.8, gain on sale of real estate and businesses -23.5, business development 2.5, restructuring 2.1, divested operations 0.4"
+  label: "Impairment, net of gains"
+  amount_pretax_musd: -49.3
+  amount_after_tax_musd: -50.8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-22-039456 Ex. 99.1 (Nov 2, 2022): Adjusted EBITDA 507 less EBITDA 457.7 ($M); adjusted diluted EPS table, one figure for all items: $0.38 a share added back; after tax [derived] = that x 133.6M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2022q3-nol
+  period: 2022Q3
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -9.4
+  amount_after_tax_musd: -9.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-22-039456 Ex. 99.1 (Nov 2, 2022): adjusted diluted EPS table, $0.07 a share; after tax [derived] = that x 133.6M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2022q3-discontinued
+  period: 2022Q3
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.2
+  amount_after_tax_musd: -1.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-22-039456 Ex. 99.1 (Nov 2, 2022): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2022q4-ebitda-items
+  period: 2022Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): loss on sale of real estate and businesses 17.4, business development 2.4, restructuring 2.3, divested operations 2.1"
+  label: "Loss on businesses sold"
+  amount_pretax_musd: -24.3
+  amount_after_tax_musd: -17.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-007393 Ex. 99.1 (Feb 16, 2023): Adjusted EBITDA 374.7 less EBITDA 350.4 ($M); adjusted diluted EPS table, one figure for all items: $0.13 a share added back; after tax [derived] = that x 133.7M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2022q4-nol
+  period: 2022Q4
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -5.3
+  amount_after_tax_musd: -5.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-007393 Ex. 99.1 (Feb 16, 2023): adjusted diluted EPS table, $0.04 a share; after tax [derived] = that x 133.7M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2022q4-discontinued
+  period: 2022Q4
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -2.5
+  amount_after_tax_musd: -2.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-007393 Ex. 99.1 (Feb 16, 2023): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2023q1-ebitda-items
+  period: 2023Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): business development 0.6, restructuring 0.3"
+  label: "Deal costs and restructuring"
+  amount_pretax_musd: -0.9
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-022853 Ex. 99.1 (May 4, 2023): Adjusted EBITDA 337.6 less EBITDA 336.7 ($M); adjusted diluted EPS table, one figure for all items: $0.01 a share added back; after tax [derived] = that x 133.7M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2023q1-nol
+  period: 2023Q1
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -2.7
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-022853 Ex. 99.1 (May 4, 2023): adjusted diluted EPS table, $0.02 a share; after tax [derived] = that x 133.7M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2023q1-discontinued
+  period: 2023Q1
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -2.1
+  amount_after_tax_musd: -2.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-022853 Ex. 99.1 (May 4, 2023): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "Filed net of tax: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2023q2-ebitda-items
+  period: 2023Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of real estate and businesses -15.2, divested operations 4.3, acquisition related charges 0.3"
+  label: "Gain on real estate, net"
+  amount_pretax_musd: 10.6
+  amount_after_tax_musd: 8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-037768 Ex. 99.1 (Aug 3, 2023): Adjusted EBITDA 595.3 less EBITDA 605.9 ($M); adjusted diluted EPS table, one figure for all items: -$0.06 a share added back; after tax [derived] = that x 133.8M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "the table starts from EBITDA 601.0 after a 4.9 pre-tax loss from discontinued operations, which is its own entry"
+
+- id: vmc-2023q2-nol
+  period: 2023Q2
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -2.7
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-037768 Ex. 99.1 (Aug 3, 2023): adjusted diluted EPS table, $0.02 a share; after tax [derived] = that x 133.8M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2023q2-discontinued
+  period: 2023Q2
+  item: "Discontinued operations, net of tax (the former Chemicals business)"
+  label: "Discontinued operations"
+  amount_pretax_musd: -4.9
+  amount_after_tax_musd: -3.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001396009-23-000035 (Q2 2023): (earnings) loss on discontinued operations, net of tax; the adjusted EPS table starts from continuing operations"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2023q3-ebitda-items
+  period: 2023Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): loss on impairments 28.3, discontinued operations 3.8, acquisition related charges 1.2"
+  label: "Texas concrete impairment"
+  amount_pretax_musd: -33.2
+  amount_after_tax_musd: -24.1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-049589 Ex. 99.1 (Oct 26, 2023): Adjusted EBITDA 602.2 less EBITDA 569 ($M); adjusted diluted EPS table, one figure for all items: $0.18 a share added back; after tax [derived] = that x 133.7M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2023q3-nol
+  period: 2023Q3
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -5.3
+  amount_after_tax_musd: -5.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-23-049589 Ex. 99.1 (Oct 26, 2023): adjusted diluted EPS table, $0.04 a share; after tax [derived] = that x 133.7M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2023q4-ebitda-items
+  period: 2023Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of real estate and businesses -51.9, divested operations 3.3, discontinued operations 3.0, acquisition related charges 0.1"
+  label: "Gain on businesses sold"
+  amount_pretax_musd: 45.5
+  amount_after_tax_musd: 33.4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-008270 Ex. 99.1 (Feb 16, 2024): Adjusted EBITDA 476.1 less EBITDA 521.6 ($M); adjusted diluted EPS table, one figure for all items: -$0.25 a share added back; after tax [derived] = that x 133.5M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2023q4-nol
+  period: 2023Q4
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-008270 Ex. 99.1 (Feb 16, 2024): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 133.5M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2024q1-ebitda-items
+  period: 2024Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): discontinued operations 2.3, acquisition related charges 0.1"
+  label: "Discontinued operations"
+  amount_pretax_musd: -2.5
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-023839 Ex. 99.1 (May 2, 2024): Adjusted EBITDA 323.5 less EBITDA 321 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 133.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2024q1-nol
+  period: 2024Q1
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-023839 Ex. 99.1 (May 2, 2024): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 133.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2024q2-ebitda-items
+  period: 2024Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): discontinued operations 2.7, divested operations 1.0, acquisition related charges 0.8"
+  label: "Discontinued operations and deal costs"
+  amount_pretax_musd: -4.4
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-035798 Ex. 99.1 (Aug 6, 2024): Adjusted EBITDA 603.1 less EBITDA 598.7 ($M); adjusted diluted EPS table, one figure for all items: $0.03 a share added back; after tax [derived] = that x 133.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2024q2-nol
+  period: 2024Q2
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-035798 Ex. 99.1 (Aug 6, 2024): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 133.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2024q3-ebitda-items
+  period: 2024Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): loss on impairments 86.6, discontinued operations 1.8, acquisition related charges 0.8"
+  label: "Impairment"
+  amount_pretax_musd: -89.3
+  amount_after_tax_musd: -86.5
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-044579 Ex. 99.1 (Oct 30, 2024): Adjusted EBITDA 580.6 less EBITDA 491.3 ($M); adjusted diluted EPS table, one figure for all items: $0.65 a share added back; after tax [derived] = that x 133M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2024q3-nol
+  period: 2024Q3
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-24-044579 Ex. 99.1 (Oct 30, 2024): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 133M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2024q4-ebitda-items
+  period: 2024Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of real estate and businesses -36.7, divested operations 16.7, acquisition related charges 14.5, discontinued operations 3.4"
+  label: "Gain on sale, net of deal costs"
+  amount_pretax_musd: 2.1
+  amount_after_tax_musd: 1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-004970 Ex. 99.1 (Feb 18, 2025): Adjusted EBITDA 550.1 less EBITDA 552.2 ($M); adjusted diluted EPS table, one figure for all items: -$0.01 a share added back; after tax [derived] = that x 133M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2024q4-nol
+  period: 2024Q4
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: 4
+  amount_after_tax_musd: 4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-004970 Ex. 99.1 (Feb 18, 2025): adjusted diluted EPS table, -$0.03 a share; after tax [derived] = that x 133M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2025q1-ebitda-items
+  period: 2025Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): discontinued operations 1.3, acquisition related charges 1.2"
+  label: "Discontinued operations and deal costs"
+  amount_pretax_musd: -2.5
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-016513 Ex. 99.1 (Apr 30, 2025): Adjusted EBITDA 410.9 less EBITDA 408.4 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 133M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2025q1-nol
+  period: 2025Q1
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-016513 Ex. 99.1 (Apr 30, 2025): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 133M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2025q2-ebitda-items
+  period: 2025Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): discontinued operations 2.8, acquisition related charges 0.6"
+  label: "Discontinued operations and deal costs"
+  amount_pretax_musd: -3.4
+  amount_after_tax_musd: -2.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-028104 Ex. 99.1 (Jul 31, 2025): Adjusted EBITDA 659.5 less EBITDA 656.1 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 132.9M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2025q2-nol
+  period: 2025Q2
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-028104 Ex. 99.1 (Jul 31, 2025): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 132.9M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2025q3-ebitda-items
+  period: 2025Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): discontinued operations 1.6, acquisition related charges 0.1"
+  label: "Discontinued operations"
+  amount_pretax_musd: -1.7
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-039792 Ex. 99.1 (Oct 30, 2025): Adjusted EBITDA 735.2 less EBITDA 733.5 ($M); adjusted diluted EPS table, one figure for all items: $0.01 a share added back; after tax [derived] = that x 132.9M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2025q3-nol
+  period: 2025Q3
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-25-039792 Ex. 99.1 (Oct 30, 2025): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 132.9M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2025q4-ebitda-items
+  period: 2025Q4
+  item: "Items included in Adjusted EBITDA ($M, charges positive): gain on sale of real estate and businesses -42.4, divested operations 0.6, discontinued operations 0.4, acquisition related charges 0.1"
+  label: "Gain on Houston asphalt"
+  amount_pretax_musd: 41.4
+  amount_after_tax_musd: 31.7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-005605 Ex. 99.1 (Feb 17, 2026): Adjusted EBITDA 518 less EBITDA 559.4 ($M); adjusted diluted EPS table, one figure for all items: -$0.24 a share added back; after tax [derived] = that x 132.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2025q4-nol
+  period: 2025Q4
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -4
+  amount_after_tax_musd: -4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-005605 Ex. 99.1 (Feb 17, 2026): adjusted diluted EPS table, $0.03 a share; after tax [derived] = that x 132.1M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2026q1-ebitda-items
+  period: 2026Q1
+  item: "Items included in Adjusted EBITDA ($M, charges positive): CEO transition and reorganization 8.6, divested operations 2.0, discontinued operations 1.4"
+  label: "CEO transition and reorganization"
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9.2
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-017638 Ex. 99.1 (Apr 29, 2026): Adjusted EBITDA 447.1 less EBITDA 435.1 ($M); adjusted diluted EPS table, one figure for all items: $0.07 a share added back; after tax [derived] = that x 131.2M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2026q1-nol
+  period: 2026Q1
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -2.6
+  amount_after_tax_musd: -2.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-017638 Ex. 99.1 (Apr 29, 2026): adjusted diluted EPS table, $0.02 a share; after tax [derived] = that x 131.2M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2026q2-ebitda-items
+  period: 2026Q2
+  item: "Items included in Adjusted EBITDA ($M, charges positive): loss on sale of real estate and businesses 13.2, divested operations 4.5, acquisition related charges 0.5, discontinued operations -1.7"
+  label: "Loss on California concrete"
+  amount_pretax_musd: -16.5
+  amount_after_tax_musd: -13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-029958 Ex. 99.1 (Jul 29, 2026): Adjusted EBITDA 654 less EBITDA 637.5 ($M); adjusted diluted EPS table, one figure for all items: $0.10 a share added back; after tax [derived] = that x 130.3M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2026q2-nol
+  period: 2026Q2
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-029958 Ex. 99.1 (Jul 29, 2026): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 130.3M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"
+
+- id: vmc-2026q3-ebitda-items
+  period: 2026Q3
+  item: "Items included in Adjusted EBITDA ($M, charges positive): divested operations 2.3, discontinued operations 1.6, acquisition related charges 0.8, loss on sale of real estate and businesses 0.5"
+  label: "Divested and discontinued operations"
+  amount_pretax_musd: -5.2
+  amount_after_tax_musd: -2.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-041095 Ex. 99.1 (Oct 29, 2026): Adjusted EBITDA 706.7 less EBITDA 701.5 ($M); adjusted diluted EPS table, one figure for all items: $0.02 a share added back; after tax [derived] = that x 129.5M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+
+- id: vmc-2026q3-nol
+  period: 2026Q3
+  item: "State (Alabama) net operating loss carryforward: valuation allowance"
+  label: "State tax loss allowance"
+  amount_pretax_musd: -1.3
+  amount_after_tax_musd: -1.3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001140361-26-041095 Ex. 99.1 (Oct 29, 2026): adjusted diluted EPS table, $0.01 a share; after tax [derived] = that x 129.5M diluted shares"
+  decided: 2026-12-24
+  tags: [filed, derived]
+  notes: "A tax item: the pre-tax field repeats the after-tax amount"

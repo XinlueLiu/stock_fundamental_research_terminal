@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from terminal.sec.client import SecClient
+from terminal.sec.client import SecAccessError, SecClient
 from terminal.sec.filings import archive_key, filing_rows
 from terminal.sec.xbrl import instance_name
 
@@ -200,7 +200,11 @@ def update(
     since: date,
 ) -> dict:
     """Archive every planned filing not archived yet, and refill earnings 8-Ks archived
-    without an Exhibit 99 that letter_docs now finds. Returns counts."""
+    without an Exhibit 99 that letter_docs now finds. Returns counts.
+
+    A filing SEC cannot serve in full (one page answering 502) stays incomplete, is named in
+    `incomplete` and is tried again next run; the later filings are still archived. Two such
+    filings in a row mean SEC itself is down, so the error is raised."""
     planned = plan(rows, since)
     have = archived(conn, ticker)
     todo = [f for f in planned if f["accession"] not in have]
@@ -209,17 +213,26 @@ def update(
         for f in planned
         if f["accession"] in have and _letters_missing(client, conn, ticker, cik, f)
     ]
-    docs = 0
+    docs, incomplete, last_failed = 0, [], False
     for f in todo + refill:
-        docs += archive_filing(client, conn, ticker, cik, f)
+        try:
+            docs += archive_filing(client, conn, ticker, cik, f)
+            last_failed = False
+        except SecAccessError as e:
+            if not e.transient or last_failed:
+                raise
+            incomplete.append({"accession": f["accession"], "error": str(e)})
+            last_failed = True
+    skipped = {i["accession"] for i in incomplete}
     total = conn.execute(
         "SELECT COUNT(DISTINCT accession), COUNT(*), COALESCE(SUM(bytes),0) FROM archive "
         "WHERE ticker=?",
         (ticker,),
     ).fetchone()
     return {
-        "new_filings": len(todo),
-        "refilled": len(refill),
+        "new_filings": sum(f["accession"] not in skipped for f in todo),
+        "refilled": sum(f["accession"] not in skipped for f in refill),
+        "incomplete": incomplete,
         "new_documents": docs,
         "filings": total[0],
         "documents": total[1],

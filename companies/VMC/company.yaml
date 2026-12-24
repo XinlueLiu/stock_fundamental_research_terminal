@@ -1,0 +1,129 @@
+# Identity and per-company configuration. Drafted by `terminal add VMC` on 2026-12-24 from SEC
+# data and completed from Vulcan's filings the same day; edit by hand.
+ticker: VMC
+name: Vulcan Materials Company
+cik: "0001396009"
+fiscal_year_end: "12-31"   # [filed] SEC submissions index
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, VMC Phases 1-4 + 3.5 write-up (Nov 29, 2026; refresh Dec 12): Tier 2
+correlation_group: null    # the write-up proposes US road and infrastructure with ROAD and MLM; Lue to set (05)
+research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
+coverage_start: 2016Q1     # no golden window: the rules check the whole history
+history_start: 2016        # as for MLM: ten full years
+
+# No stock splits in the history.
+splits: []
+
+concept_overrides:
+  # AmortizationOfIntangibleAssets ($89.0M in 2025, 10-K 0001628280-26-009546 Note 1; filed for
+  # years only) is not acquired-customer amortization. "A significant portion of our intangible
+  # assets is contractual rights in place associated with zoning, permitting and other rights to
+  # access and extract aggregates reserves", amortized by the unit-of-sales method, as depletion
+  # is. Contractual rights plus permits are $1,686.9M of the $2,002.3M gross at Dec 31, 2025
+  # (Note 18); the rest, "Other", mixes quarry development with customer relationships, trade
+  # names and noncompetes. No filing splits the yearly expense by class, so owner_eps_full, which
+  # adds the whole tag back, would add back a cost like depletion. Left blank (no candidate
+  # concept, as for MA and QCOM) until Lue settles an amount (05). Depreciation, depletion,
+  # accretion and amortization still reads the filed total.
+  intangible_amortization: []
+  # LongTermDebt is the notes with their current part. The default, LongTermDebtNoncurrent plus
+  # ShortTermBorrowings, dropped the current part of the notes ($400.0M at Q3 2026, $500.0M at
+  # Q2 2020). LongTermDebt = current + noncurrent in all 43 quarters, and with short-term debt it
+  # is the "Total debt" of the releases (Q3 2026: $4,365.6M + $315.0M = $4,680.6M).
+  long_term_debt: ["LongTermDebt"]
+
+# ASU 2017-07 (first quarter 2018) moved part of the pension cost out of operating earnings, with
+# no effect on net earnings. The 2018 filings restate every quarter of 2017 and the years 2016
+# and 2017 (10-K 0001396009-19-000021: gross profit lower by $11.9M in 2016 and $7.0M in 2017),
+# but never the quarters of 2016. FY2016 is kept as first filed so it equals its quarters.
+fact_exclusions:
+  - concept: OperatingIncomeLoss
+    start: 2016-01-01
+    end: 2016-12-31
+    value: 665902000
+    first_filed: true          # keeps $679,582K (10-K 0001396009-17-000005)
+    accessions: ["0001396009-19-000021 (10-K FY2018)"]
+    reason: &pension "Restated for ASU 2017-07 in the FY2018 10-K; the quarters of 2016 were never restated, so the year is kept as first filed."
+    decided: "Claude, 2026-12-24, adding VMC; for Lue's review"
+  - concept: CostOfGoodsAndServicesSold
+    start: 2016-01-01
+    end: 2016-12-31
+    value: 2603782000
+    first_filed: true          # keeps $2,591,850K (10-K 0001396009-17-000005)
+    accessions: ["0001396009-19-000021 (10-K FY2018)"]
+    reason: *pension
+    decided: "Claude, 2026-12-24, adding VMC; for Lue's review"
+  - concept: PaymentsForRepurchaseOfCommonStock
+    start: 2016-04-01
+    end: 2016-06-30
+    value: 3164000
+    accessions: ["0001396009-17-000011 (10-Q Q1 2017)"]
+    reason: >-
+      The 10-Q tags $3,164K as the second quarter of 2016. It is only the part of the first
+      quarter's repurchases that settled in the second ("$23,433,000 cash in the first quarter and
+      $3,164,000 settled in the second quarter"), not that quarter's spending, which is six months
+      less the first quarter: $69,156K - $23,433K = $45,723K.
+    decided: "Claude, 2026-12-24, adding VMC; for Lue's review"
+  - concept: OperatingIncomeLoss
+    start: 2018-01-01
+    end: 2018-06-30
+    value: 311437000
+    accessions: ["0001396009-18-000036 (10-Q Q2 2018)", "0001396009-19-000052 (10-Q Q2 2019)"]
+    reason: >-
+      The 2018 filings moved about $0.6M between other operating expense and other nonoperating
+      income: the nine months ($561,224K) and the second quarter ($230,843K, from $230,253K) were
+      recast, the six months were not. Nine months less this figure would give a third quarter
+      $603K above the one filed four times ($249,184K). The recast quarters add up without it:
+      $81,195K + $230,843K + $249,184K = $561,222K.
+    decided: "Claude, 2026-12-24, adding VMC; for Lue's review"
+
+# Vulcan filed in $ thousands through the Q3 2021 10-Q (0001396009-21-000050) and in $0.1M from
+# the FY2021 10-K (0001396009-22-000010), which also reprinted the years 2019 and 2020 in $0.1M:
+# those two years, last filed that way, no longer match their quarters to the thousand. Half a
+# unit per rounded figure is allowed (decision 168). The $ thousands figures are made to foot, so
+# two can differ by $2K (cost of revenue 2016Q2, operating income 2018Q4): the unit is $2K there.
+rounding_tolerances:
+  default:
+    unit_usd_from:
+      "2015Q1": 2000
+      "2019Q4": 100000
+      "2020Q1": 2000
+      "2020Q4": 100000
+      "2021Q1": 2000
+      "2021Q4": 100000
+    reason: "filed in $ thousands to Q3 2021 (footed, up to $2K apart), in $0.1M from the FY2021 10-K 0001396009-22-000010, which also reprints FY2019 and FY2020 [filed]"
+
+# Changes in what Vulcan owns, marked on the charts (decision 99). Growth across one is shown as
+# reported, not like for like. None was reported as discontinued operations, so earlier periods
+# were not restated. Smaller or individually immaterial deals are not marked: Aggregates USA (Dec
+# 29, 2017, $616M net), New York, New Jersey and Pennsylvania concrete (sold in 2022), and Wake
+# Stone and Superior Ready Mix (2024, $2,310.6M for all of that year's deals; "none of these
+# acquisitions were individually material", 10-K 0001628280-26-009546 Note 19) (05).
+# Vulcan gives only the quarter of the Texas sale and "early June" for California: there `closed`
+# is the last day of that quarter or month. It only places the marker and the partial quarter.
+# Labels are short because four must fit on the ten-year charts. USCR is the 10-K's name for
+# U.S. Concrete.
+bases:
+  acquisitions:
+    - id: us_concrete
+      label: "USCR"
+      closed: 2021-08-26
+      source: "[filed] 8-K 0001193125-21-257687 (Aug 26, 2021), Item 2.01; total consideration $1.63 billion (10-K 0001396009-22-000010)"
+    - id: texas_concrete
+      label: "Texas sale"
+      closed: 2023-12-31
+      source: "[filed] 8-K 0001140361-24-008270 Ex. 99.1 (Feb 16, 2024): 'we completed the disposition of our concrete operations in Texas during the fourth quarter'; the day is not filed, so the quarter end is used"
+    - id: houston_asphalt
+      label: "Houston sale"
+      closed: 2025-10-03
+      source: "[filed] 8-K 0001140361-25-039792 Ex. 99.1 (Oct 30, 2025): 'In early October, the Company completed the disposition of its asphalt and construction services assets in the greater Houston market'; the day from the buyer's FY2026 10-K (Construction Partners, 0001628280-26-075744); gain $42.4M"
+    - id: california_concrete
+      label: "Calif. sale"
+      closed: 2026-06-30
+      source: "[filed] 10-Q 0001628280-26-050486 (Q2 2026): 'In early June, we completed the previously announced divestiture of our ready-mixed concrete operations in California'; with the U.S. Virgin Islands, proceeds $722.1M; the day is not filed, so the month end is used"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

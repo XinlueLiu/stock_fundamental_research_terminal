@@ -199,6 +199,35 @@ def test_archive_refills_an_8k_kept_without_its_exhibit(client, conn):
     assert r2["refilled"] == 0 and len(client.calls) == n_calls
 
 
+def test_one_page_sec_cannot_serve_does_not_block_later_filings(client, conn, monkeypatch):
+    """SEC answered 502 for one statement page of VMC's Q1 2019 10-Q for a while (Dec 24, 2026),
+    and every later filing waited behind it. That filing stays incomplete; the rest go on."""
+    from terminal.sec import filings as fl
+    from terminal.sec.client import SecAccessError
+
+    real, down = fl.fetch_doc, {"R4.htm"}
+
+    def fetch(c, cik, accession, doc):
+        if doc in down:
+            raise SecAccessError(f"GET {doc} failed after 5 tries: 502", transient=True)
+        return real(c, cik, accession, doc)
+
+    monkeypatch.setattr(fl, "fetch_doc", fetch)
+    since = date(2016, 12, 4)
+    first = TENQ | {"filed": "2026-10-01"}  # before the 8-K, so it is tried first
+    r = ar.update(client, conn, "NFLX", CIK, [first, EIGHTK], since)
+    assert [i["accession"] for i in r["incomplete"]] == [TENQ["accession"]]
+    assert r["new_filings"] == 1 and ar.archived(conn, "NFLX") == {EIGHTK["accession"]}
+    down.clear()  # SEC serves it again: the next run completes it
+    r = ar.update(client, conn, "NFLX", CIK, [first, EIGHTK], since)
+    assert r["incomplete"] == [] and r["new_filings"] == 1
+    # two filings in a row: SEC is down, so the run stops as before
+    conn.execute("DELETE FROM archive")
+    down |= {"R4.htm", EIGHTK["primary_doc"]}
+    with pytest.raises(SecAccessError):
+        ar.update(client, conn, "NFLX", CIK, [first, EIGHTK], since)
+
+
 # ---- KPIs ---------------------------------------------------------------------------------
 Q = [
     ("2025Q4", date(2025, 10, 1), date(2025, 12, 31)),

@@ -229,6 +229,13 @@ test("break labels point toward the middle, so the axis is not widened past the 
   assert.equal(restated.annotations[0].xanchor, "left"); // second quarter: runs right, not off the left edge
 });
 
+test("a second deal's label sits one row above the first, so two close ones stay readable", () => {
+  run("D = { bases: b, series: {} }", { b: { acquisitions: [{ id: "a", label: "Houston sale" }, { id: "b", label: "Calif. sale" }] } });
+  const rows = Array.from({ length: 8 }, (_, i) => ({ p: `P${i}`, v: 1, k: `as_first_filed|a:${i >= 4 ? "full" : "none"},b:${i >= 6 ? "full" : "none"}` }));
+  const { annotations } = run("basisMarkers(r)", { r: rows });
+  assert.deepEqual([...annotations].map((a) => [a.text, a.x, a.yshift]), [["Houston sale", "P4", 0], ["Calif. sale", "P6", 12]]);
+});
+
 // Decision 247: GOOGL's EBITDA card names the missing filing part and offers a Build view.
 const GAP = { period: "2025Q4", missing: "intangible amortization" };
 const qrow = (p, v) => ({ p, v, k: "as_first_filed" });

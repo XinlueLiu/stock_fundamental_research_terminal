@@ -933,21 +933,23 @@ function opChipRow(chips, focus, onPick) {
 // is only added when its period/date is inside the visible rows or window. `side` puts the
 // label left or right of the line: a restatement and an acquisition can be close on a 10Y
 // axis, and two centred labels drew over each other (seen on SNPS).
-function marker(x, label, side) {
+// `row` 1 lifts the label over its neighbour: a second deal soon after the first (MLM's two of
+// 2026, VMC's sales) drew over it. Two rows fit the 28-32px top margin charts give markers.
+function marker(x, label, side, row = 0) {
   const xanchor = side === "left" ? "right" : side === "right" ? "left" : "center";
   return {
     shape: { type: "line", xref: "x", x0: x, x1: x, yref: "paper", y0: 0, y1: 1,
       line: { color: css("muted"), width: 1, dash: "dash" } },
-    annotation: { xref: "x", x, yref: "paper", y: 1, yanchor: "bottom", text: label, xanchor,
+    annotation: { xref: "x", x, yref: "paper", y: 1, yanchor: "bottom", yshift: 12 * row, text: label, xanchor,
       showarrow: false, font: { size: 10, color: css("muted") }, bgcolor: css("panel") },
   };
 }
 function basisMarkers(rows, firstPeriod = rows[0]?.p) {
   const B = D.bases, out = { shapes: [], annotations: [] };
   if (!B || !rows.length) return out;
-  const add = (x, label, side) => {
+  const add = (x, label, side, row) => {
     if (x == null || x < firstPeriod) return;
-    const m = marker(x, label, side);
+    const m = marker(x, label, side, row);
     out.shapes.push(m.shape);
     out.annotations.push(m.annotation);
   };
@@ -960,9 +962,9 @@ function basisMarkers(rows, firstPeriod = rows[0]?.p) {
     const i = rows.findIndex((x, k) => k > 0 && keyBasis(x.k) === r.id && keyBasis(rows[k - 1].k) !== r.id);
     if (i > 0) add(rows[i].p, `restated: ${r.id.replace(/_/g, " ")}`, i < half ? "right" : "left");
   }
-  for (const a of B.acquisitions || []) {
+  for (const [n, a] of (B.acquisitions || []).entries()) {
     const i = rows.findIndex((x, k) => k > 0 && keyAcq(x.k, a.id) !== "none" && keyAcq(rows[k - 1].k, a.id) === "none");
-    if (i > 0) add(rows[i].p, a.label, i > half ? "left" : "right");
+    if (i > 0) add(rows[i].p, a.label, i > half ? "left" : "right", n % 2);
   }
   return out;
 }
@@ -972,14 +974,14 @@ function dateBasisMarkers(dates, idx) {
   const lo = dates[idx[0]], hi = dates[idx[idx.length - 1]];
   // Plotly widens a date axis to fit annotation text; pin it to the data instead.
   out.xaxis = { range: [plotDate(lo), plotDate(hi)] };
-  const add = (d, label, side) => {
+  const add = (d, label, side, row) => {
     if (d < lo || d > hi) return;
-    const m = marker(d, label, side);
+    const m = marker(d, label, side, row);
     out.shapes.push(m.shape);
     out.annotations.push(m.annotation);
   };
   for (const r of B.restatements || []) add(parseD(r.first_filing), `restated: ${r.id.replace(/_/g, " ")}`, "left");
-  for (const a of B.acquisitions || []) add(parseD(a.closed), a.label, "right");
+  for (const [n, a] of (B.acquisitions || []).entries()) add(parseD(a.closed), a.label, "right", n % 2);
   return out;
 }
 // Break a level line (margins, multiples) only at a restatement: an acquisition changes

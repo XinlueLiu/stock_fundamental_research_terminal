@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Vulcan (VMC) added, cases pending (`v0.10`)
+
+- Asked: add VMC like MLM, without Bear / Base / Bull. `companies/VMC/`: 95 one-offs from
+  Vulcan's reconciliations, seven Operations charts, four marked breaks. Home lists it beside
+  MLM as pending.
+- Clean EPS is within a cent of the reported adjusted EPS in all 43 quarters. Checks: 669 pass,
+  0 fail, 63 flag, mostly restatements.
+- `long_term_debt` drops the default that left out the current part ($400M at Q3 2026).
+- Shared changes: `archive` no longer stops at one filing SEC cannot serve (04); every second
+  acquisition label on a chart sits one row higher, so close deals (VMC, MLM) stay readable.
+- 1,144 Python and 120 Node tests pass, Ruff clean. Home and all nine VMC tabs opened in both
+  themes at 1400 and 500 px, console clean.
+- Left: Lue's choices and the gaps (05).
+
 ## 2026-12-24: WM and GFL cases (`v0.10`, decision 294)
 
 - Published the Dec 23 model inputs and reports, without changing the approved scripts.

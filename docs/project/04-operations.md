@@ -99,7 +99,9 @@ free plan allows 50 calls an hour; `update` makes one per company plus one for S
 beta benchmark, shared), 31 for 30 companies. Tiingo and SEC retry 5xx and network errors
 (Tiingo 3 tries, SEC 5, waits 1, 2, 4, 8 s); after a Tiingo 429 no more price calls are
 made that run. Such a failure exits 75 and keeps the stored data; `update` goes on to the
-next step and company and ends with `skipped: <ticker> <step>` lines. The job lists those
+next step and company and ends with `skipped: <ticker> <step>` lines. `archive` leaves a
+filing SEC cannot fully serve incomplete, archives the rest, names it and exits 75; the next
+run tries it again. Two such filings in a row stop it: SEC itself is down. The job lists those
 as warnings in the run summary and stays green; any other failure (a failing check, a
 404, a missing key) still fails it. FRED (the Treasury yield and the foreign filers'
 exchange rates) counts as the provider's side: `treasury` and `fetch` both exit 75 when it

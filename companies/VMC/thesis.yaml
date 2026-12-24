@@ -1,0 +1,17 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. Lue's position and
+# sizing are kept out of this public repository.
+# The write-up (Nov 29, 2026, refreshed Dec 12) says pass/watch. Its thesis legs and tripwires,
+# to enter as rules if Lue wants them live (05):
+#   Legs: aggregates cash gross profit per ton grows 5% or more a year through the cycle; volume
+#   is flat to up over 2027-28; after-tax ROIC stays at about 9% or more with no transformational
+#   deal; shareholder returns come from free cash flow with total debt at 2.5x EBITDA or less.
+#   T1 mix-adjusted price below +4% for two quarters (Q3 2026: +5%; Operations chart)
+#   T2 shipments down vs a year earlier four quarters in a row (Q3 2026: first decline)
+#   T3 after-tax ROIC below 8.5% (the write-up uses a StockAnalysis figure, not built here)
+#   T4 a deal above $2B, or total debt above 2.5x EBITDA (Q3 2026: 2.0x)
+#   T5 a Hewitt Landfill or other contingent charge above $200M (an event)
+#   T6 a weaker lead-director role after the chair and CEO jobs are recombined (2027 proxy)
+#   Moat: cash gross profit per ton down vs a year earlier two quarters (Operations chart)
+premises: []
+debates: []
+tripwires: []

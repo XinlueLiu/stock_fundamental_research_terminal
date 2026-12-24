@@ -40,7 +40,8 @@ complete. A dash means pending; N/A means no terminal company.
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, WM | Read | See the Dec 23 reports above for sources and estimates | Dec 23 cases on Home and Scenarios | Model and report table tie-outs |
 | [4 · Infrastructure](research-audit/04-05.md) | MLM, ROAD | Read | — | — | — |
-| [4 · Research only](research-audit/04-05.md) | CPKC, VMC | Read | — | N/A | N/A |
+| [4 · Infrastructure](research-audit/04-05.md) | VMC | Read | Reported history only (05) | Added Dec 24; cases pending | — |
+| [4 · Research only](research-audit/04-05.md) | CPKC | Read | — | N/A | N/A |
 | [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | — | — | — |
 | [5 · Research only](research-audit/04-05.md) | GE | Read | — | N/A | N/A |
 | [6 · Semiconductors and EDA](research-audit/06.md) | ASML | Read | [Q3 2026 business](research-audit/ASML.md); [TTM earnings](research-audit/ASML-earnings.md) checked directly against 6-Ks and 20-F; zero quarterly archive comparisons. Forecasts frozen. | Six tabs; Dec 17 renderer fixes distinguish USD cash and EPS from EUR charts, September TTM from FY2026 | Nine tabs in both themes, screenshots and console checked; favicon 404 only. 706 Python and 6 Node tests passed; Ruff clean. |

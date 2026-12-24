@@ -813,6 +813,10 @@ def archive(
         f"{r['megabytes']} MB. KPI rows: {r['kpis']}. "
         f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
     )
+    for i in r.get("incomplete", []):
+        typer.echo(f"error: {i['accession']} left incomplete: {i['error']}", err=True)
+    if r.get("incomplete"):
+        raise typer.Exit(TRANSIENT_EXIT)
 
 
 @app.command()

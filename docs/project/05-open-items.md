@@ -615,6 +615,27 @@ Lue reopens them:
     rechecked: 71.118M shares at Oct 30, the $3.36 dividend, the ~27x 10-year median P/E.
   - Not done: thesis tripwires (listed in thesis.yaml); Lue's position and
     sizing stay out of the public repository.
+- **VMC** (added Dec 24, from Vulcan's filings and Lue's Phases 1-4 write-up; 669 pass, 0 fail,
+  63 flag; `verify` 1 pass):
+  - **Lue's choices**: (1) Bear / Base / Bull: none entered, so Home and Scenarios show VMC as
+    pending; (2) amortization, mostly purchased mining rights: no filing splits it by class, so
+    `intangible_amortization` and `owner_eps_full` are blank. Options: add back none, all
+    ($89.0M FY2025), or a share Lue states as an estimate; (3) correlation group (null; proposed
+    with ROAD and MLM); (4) tier 2, from the write-up; (5) the three `fact_exclusions` in
+    company.yaml; (6) whether the write-up's tripwires (comments in thesis.yaml) go live.
+  - No Qualtrim crosscheck file yet (needs Lue's account).
+  - Blank because Vulcan did not print it: freight-adjusted price 2016Q1; cash gross profit per
+    ton before 2017Q4; mix-adjusted price 2016Q1-Q3, 2017Q1-Q2, 2018Q1, 2023Q2-2024Q1, 2024Q3
+    and 2024Q4. Quarterly depreciation alone is not tagged, only by year.
+  - `buyback_shares` is blank: the counts under `TreasuryStockSharesRetired` are rounded to 0.1M
+    since late 2020 and three annual ones (2016-2018) are tagged in the wrong unit. The exact
+    counts are in the Item 2 tables, not transcribed.
+  - Derived, not printed: adjusted EPS of 2016Q1 and 2017Q1 (six months less Q2, within a cent).
+    FY2016 follows the later $3.03, not the first $2.86.
+  - The Texas concrete sale date is not filed (marked at Dec 31, 2023); California's is "early
+    June" 2026 (marked at June 30).
+  - Next print: the Q3 2026 10-Q tagged segment gross profit without the operating-segments
+    axis. If the FY2026 10-K puts it back, 2026Q4 gross profit will be blank until handled.
 - **ISRG** (added Dec 12, cloud, from Lue's Nov 20 Phases 1-4 + 3.5 write-up; Mac runs Dec 12:
   596 pass, 15 fail, then after decisions 152-153 550 pass, 2 fail (verify_filing cost of
   revenue 2017Q3 and its summary), fixed by decision 182, not yet rerun):
@@ -1023,7 +1044,7 @@ stop-losses (framework "deliberately not adopted").
 
 ## D. Phase research (v0.6, Dec 15)
 
-Track research questions in `10-phase-research-progress.md`. CPKC, GE and VMC remain
+Track research questions in `10-phase-research-progress.md`. CPKC and GE remain
 research-only unless Lue requests onboarding. The decision layer in A stays deferred.
 
 ## E. Company review, December 2026 (29 companies)
