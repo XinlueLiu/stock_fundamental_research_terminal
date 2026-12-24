@@ -13,7 +13,9 @@ lives, what is left.
 - NFLX's Phase 4 golden values moved from the December 14 report to these cases.
 - 1,124 Python and 118 Node tests pass, Ruff clean. Home and all nine tabs of the six companies
   opened, console clean; Home and Scenarios looked at in both themes, wide and narrow.
-- Left: earnings signals; Visa's filings; the companies still on older Bears (05).
+- Visa's 10-K checked for the same grants, tax deals and merchant suits: risks added to its report,
+  cases unchanged.
+- Left: earnings signals; the companies still on older Bears (05).
 
 ## 2026-12-23: Software fourth on Home (`v0.10`)
 

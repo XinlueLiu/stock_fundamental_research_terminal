@@ -132,6 +132,14 @@ Next reading: Q1 fiscal 2027 results, about January 28, 2027 (unconfirmed).
   [failed in the Senate](https://thecudaily.com/with-senate-failing-to-advance-ndaa-dcuc-outlines-four-paths-forward-in-january/)
   on December 20, and [two main sponsors](https://news.bloomberglaw.com/health-law-and-business/swipe-fee-hardliners-contemplate-life-after-durbin-marshall)
   are leaving.
+* **A Singapore tax deal ends in September 2028** [filed]. It saved $498M in 2026, or $0.26 a share,
+  before a global minimum tax of $293M that is mostly on Singapore. Losing it would cut 2031 EPS by
+  about 0.8%, or 2% at most [calc]. No case has a separate line for it; the tax rate already rises
+  from 19% to 19.5% in 2028. Whether it will be renewed is not disclosed.
+* **Merchants suing on their own, such as Block and Intuit, are covered by class B** [filed]. In Europe,
+  claims for later years, or beyond the $1.2B of cover left, would fall on ordinary shareholders.
+  Their size is not disclosed.
+* No government grants were found in the 10-K.
 * The Justice Department's debit case has no trial date that could be found. A large loss is in no
   case.
 * **The older conditional 20× rule is now only a signal.** It would have cut the exit if growth

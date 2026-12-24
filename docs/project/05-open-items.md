@@ -227,9 +227,9 @@ Lue reopens them:
   and add a log row after results.
 - **Narrow screens:** long case names squeeze the "Return / yr by exit P/E" chart at 500 px and some
   are cut off. It reads fine at 1400 px.
-- **Check Visa's filings** for what turned up at Mastercard: government grants that lower costs,
-  tax deals that expire, and merchants suing separately from the class settlement. Visa's cases
-  (292) do not cover these yet.
+- **Visa's filings checked** (Dec 23) for what turned up at Mastercard: no grants; the Singapore tax
+  deal ends in September 2028 (about 0.8% of 2031 EPS); separate US merchant suits are class B's
+  cost. Cases unchanged; recheck if the deal is renewed or a European claim is sized.
 - **MA, V and SPGI scenarios** (decisions 292, 293): score the signals and add a log row after results:
   V about Jan 28, 2027, MA late January, SPGI Feb 9. Weakest inputs: the points Bear loses to the
   routing law, rebates and AI agents, and AI's 5% part of SPGI's ratings sales. MA's cash was 81%
