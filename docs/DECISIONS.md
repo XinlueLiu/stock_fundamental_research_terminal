@@ -2804,3 +2804,18 @@ Each entry: the decision, why, and what would change it.
     2. MLM, ROAD and VMC form one correlation group, `us-construction`: one construction slump hits
        all three, so they count together when sizing.
     3. VMC is Tier 2.
+
+298. **Recession Bears for MLM, VMC, ROAD, WM and GFL** (approved by Lue, 2026-12-24; replaces item 7
+    of 296 for WM and GFL).
+    1. MLM, VMC and ROAD: about half of 2008-11 from 2028, recovering by 2031. Exits 18x, 18x, 15x.
+       Their Base and Bull are approved too, with MLM's 2026 EPS at $16.05 (permits and quarry
+       rights stay a cost, as for VMC).
+    2. WM and GFL: all of 2008-11. Half of it cuts WM's profit 4.4%, less than its ordinary 7.0%
+       fall; 2008-11 was that ordinary downturn, and 2000-03 its worst. GFL takes half of the oil
+       slump at SECURE; the full one is a stress test. Item 2 of 296 (size) outranks one shared size.
+    3. Debt coming due is refinanced at higher rates in every Bear.
+    4. Bear, Dec 22 close, before and after: MLM -27.6 to -12.0% a year, VMC -34.5 to -13.8%, ROAD
+       -48.1 to -18.0% (drafts, never published); WM -8.9 to -9.2%, GFL -18.8 to -17.4%.
+    5. Survival of a full 2008-11: WM and GFL yes; ROAD doubtful (4.07x debt to EBITDA against a
+       4.00x limit as $699M falls due); MLM no ($1.5B short in 2029); VMC no on its own tons (5.9x
+       against 3.50x), though it holds at 3.2x on MLM's. "No" means selling shares or lender relief.
