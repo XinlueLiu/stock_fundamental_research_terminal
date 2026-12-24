@@ -105,4 +105,4 @@ def test_company_files_load():
     assert len(co.manual_kpis) == len(MIX)
     sf = load_scenarios(DIR)
     assert sf is not None
-    assert sum(s.probability for s in sf.scenarios) == pytest.approx(1.0)
+    assert all(s.probability is None for s in sf.scenarios)  # dropped by decision 289

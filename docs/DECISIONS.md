@@ -2647,3 +2647,13 @@ Each entry: the decision, why, and what would change it.
     names (the page's top line says which is which), and the big number carries one small
     word, Base. The two dots and the 0% and 15% lines are gone. If a case is missing, the bar
     covers the others (CEG has no Bull).
+
+289. **TSM follows the hyperscalers' spending and exits at 15×, 20× and 25×** (Lue,
+    2026-12-23; replaces the Nov 24 cases, their 25/50/25 weights and the single 20× exit).
+    Rules for the other chip companies too: AI sales follow the four's yearly spending in
+    each case (284), other AI buyers grow at the same pace, and margins are set before
+    depreciation, which then follows the company's own spending. TSM's part of each dollar
+    the four spend is flat in Bear, up 7.5% a year in Base and 10% in Bull (reported price
+    rises are 5–10%). Base is the best guess, with no haircut: caution belongs in Bear (Lue:
+    "should that be bear's job?"). Lue chose 25× for Bull, above TSM's own 21.4× median,
+    which 286 would have used as the limit. Taiwan is in no case; it is position sizing.

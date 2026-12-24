@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: TSM rebuilt on the hyperscalers' spending (`v0.10`, decision 289)
+
+- At $355.06, Home goes from 2.5 / 12.7 / 19.8% to −13.0 / 7.8 / 18.6% (exits 15×, 20×, 25×).
+  The report and Scenarios tab show −12.4 / 8.5 / 19.3%: they discount dividends that grow
+  with EPS, while Home adds the trailing dividend yield.
+- What was missed: before depreciation TSM kept 67–69% of sales in 2020–25 and 73% in 2026.
+  Most of the record margin is depreciation arriving late.
+- Broadcom's 10-K read for the next step; its figures are in 05.
+- 1,087 Python and 118 Node tests pass, Ruff clean; Home and eight TSM tabs checked in both
+  themes. `v0.10` was already on `main` and live before this (closes of Dec 22).
+- Left: AVGO, then ASML, SNPS, CDNS, QCOM and INTC on the same rules.
+
 ## 2026-12-23: Simpler case bar on Home (`v0.10`, decision 288)
 
 - Lue found five marks per bar too many but wants to see Bear, Base, Bull and the distance to

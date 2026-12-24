@@ -221,6 +221,8 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - TCEHY cases on the same rules (terminal cases, decisions 285 and 286): `uv run python
   scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).
+- TSM cases on the four's spending (terminal cases, decision 289): `uv run python
+  scripts/tsm_dec2026.py`, US$ per ADR.
 - AMZN Dec 23 model: `uv run python scripts/amzn_dec2026.py`.
 - GOOGL Dec 22 model: `uv run python scripts/googl_dec2026.py`.
 - MSFT Dec 22 model: `uv run python scripts/msft_dec2026.py` prints the

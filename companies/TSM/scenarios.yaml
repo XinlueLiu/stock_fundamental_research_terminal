@@ -1,59 +1,49 @@
-# Phase 4 valuation inputs (judgment), from Lue's TSM Phases 1-4 report (Nov 24, 2026, at
-# $363.60). Fields as in companies/NFLX/scenarios.yaml. All figures are US$ per ADR.
-#
-# The report's cases are FY2031 owner EPS per ADR from its own model (base: revenue +30%, +18%,
-# +12%, +10%, +8% from 2027, operating margin 57% falling to 52%; bear: a 2028 digestion year
-# and margins back to the 56% gross-margin floor; bull: about consensus). Entered as printed.
-# Probabilities 25/50/25 are the report's.
-#
-# Entry re-based to the Dec 11 close (Lue, Dec 11: the research's prices are often stale and
-# are to be checked). Returns count dividends (decision 111) at the declared rate below: at
-# $330.97 and 20x the base returns 15.1% a year and the 15% entry is $332.62 (without
-# dividends 13.3% and $306.96).
-#
-# Exit multiple 20x (Lue, Dec 12: "Actually let's put 20x"). The report's rule is
-# min(10-year median 21.4x, 25x, current multiple); it gave 21x at $363.60 on $17.17, and
-# re-measured at $330.97 on the re-based $16.98 it gives 19.5x. 20x is a deliberate exception
-# chosen by Lue, between today's 19.5x (a sell-off low since October) and the 21.4x median.
-as_of: 2026-12-11
-entry_price: null             # null -> Tiingo close on as_of (decision 259); was 330.97: [cf] Dec 11 close, from market coverage (Dec 10 close $324.26 + $6.71); check against the Tiingo close in terminal.db after `terminal run TSM`
-treasury_10y: null            # null -> FRED DGS10 on as_of
-base_year: 2026               # five years, FY26 -> FY31 (Dec 2026 -> Dec 2031)
+# companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md
+# Decision 289. scripts/tsm_dec2026.py: forecast(name)[-1]["eps"]. US$ per ADR (5 shares). Keep
+# full precision so rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $355.06
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md"
 base:
-  owner_eps: 16.98            # [est] FY2026 owner EPS per ADR: Q1-Q3 diluted EPS per ADR as released ($3.49 + $4.31 + $4.60) less the VIS gain after tax (NT$10.72 per ADR, about $0.34), plus Q4 at the report's NT$32.5 per share at NT$33.0 per US$ ($4.92), less stock pay ($0.005)
-  dividend_payout: 0.321      # [cf] TSMC's latest declared dividend, NT$9.0 a share for Q3 2026 (board, Nov 10 2026; TSMC newsroom), x 4 quarters x 5 shares per ADR = NT$180 at NT$33.0 per US$ = $5.45 / $16.98. The filings' trailing dividends paid (NT$22 a share to 2026Q3) lag the declared rate by about three quarters. The report: 32%.
-  source: "[est] Q1-Q3 2026 releases and reviewed statements; Q4 is the report's estimate (TSMC reports Q4 on Jan 14, 2027) at the Dec 9 rate. The report: $17.17, its Q4 at NT$31.8 per US$."
+  owner_eps: 16.98            # [est] Q1-Q3 2026 as released less the VIS gain, plus Q4 at NT$32.5 a share and NT$33.0 per US$
+  dividend_payout: 0.321      # [cf] NT$9.0 a share a quarter (board, Nov 10 2026) = $5.45 a year / $16.98
+  source: "[est] Q1-Q3 2026 releases and reviewed statements; Q4 is the Nov 24 report's estimate (TSMC reports about Jan 14, 2027)."
 rules:
-  exit_multiples: [18, 19.5, 20, 21, 22, 25]   # the report's grid plus 19.5x (the rule at today's price)
-  own_history_cap: 21.4       # [cf] report: 10-year median year-end trailing P/E (2016-2025), not rechecked
-  dead_anchor_cap: null       # the report's dead-anchor check does not fire (revenue and EPS growth accelerating)
-  re_rating_test: 18          # one tier lower (report: base 10.8% at 18x, with dividends, at $363.60)
+  exit_multiples: [15, 18, 20, 21.4, 25]  # sensitivity grid only
+  own_history_cap: null       # 21.4x ten-year median; Bull goes above it (decision 289)
+  dead_anchor_cap: null
+  re_rating_test: 18          # about the 2017-19 multiple
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [18, 20]
+  line_multiples: [20, 18]
 scenarios:
-  - id: base
-    label: Base
-    probability: 0.5
-    exit_multiple: 20          # [L] Lue's exception to the rule (19.5x); see header
-    fy_end_owner_eps: 30.87    # [L] report, Phase 2 forecast (12.5% a year from FY2026)
-    source: "[L] TSM Phases 1-4 report, Nov 24 2026, Phase 2 base forecast: FY2031 owner EPS $30.87"
   - id: bear
-    label: Bear
-    probability: 0.25
+    label: "AI spending is cut as new fabs open"
+    probability: null
+    exit_multiple: 15
+    fy_end_owner_eps: 11.11677823687086
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 EPS $11.12. AI sales follow the four hyperscalers' Bear spending, down 43% from 2027. The margin before depreciation falls to 67%, as in 2023.
+  - id: base
+    label: "AI spending stays high, depreciation catches up"
+    probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 19.11    # [L] report, correlated scenarios (AI-capex digestion, margin back to the floor; Taiwan normal)
-    source: "[L] TSM Phases 1-4 report, Nov 24 2026, correlated scenarios: bear FY2031 $19.11"
+    fy_end_owner_eps: 24.635256384318716
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 EPS $24.64. The four's spending is flat after 2027 and TSMC's part of it grows 7.5% a year. Operating margin goes from 59% to 50% as depreciation rises from $26B to $62B.
   - id: bull
-    label: Bull
-    probability: 0.25
-    exit_multiple: 20
-    fy_end_owner_eps: 41.98    # [L] report, correlated scenarios (about consensus)
-    source: "[L] TSM Phases 1-4 report, Nov 24 2026, correlated scenarios: bull FY2031 $41.98"
+    label: "AI spending keeps rising, TSMC takes more"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 32.0171655124113
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 EPS $32.02. The four's spending rises 19% from 2027 and TSMC's part of it grows 10% a year. 25x is above its own 21.4x median (decision 289).
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
-  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-  - {id: bear_case, label: "Bear case", scenario: bear}
-stress_multiples: [15, 18, 20]
+  - {id: eps_flat, label: "Mechanical: EPS flat vs FY26E", eps_change: 0.0}
+  - {id: eps_minus_15, label: "Mechanical: EPS −15% vs FY26E", eps_change: -0.15}
+stress_multiples: [15, 20]
