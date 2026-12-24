@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: AVGO rebuilt on the hyperscalers' spending (`v0.10`, decision 290)
+
+- At $391.05: Bear −12.0% (15×), Base 11.9% (20×), Bull 25.9% (25×). Home before: 2.7 / 17.4 / 23.9%.
+- From the Dec 16 10-K: Broadcom guarantees leases on its own AI racks (caps $72B), may lend
+  to customers, and has $96.5B of purchases committed for fiscal 2028.
+- Lue confirmed Base: AI sales hold near $225B after 2028.
+- 1,091 Python and 118 Node tests pass, Ruff clean; Home and eight AVGO tabs checked in both
+  themes, console clean.
+- Left: ASML, SNPS, CDNS, QCOM and INTC, then the comparison of all seven.
+
 ## 2026-12-23: TSM rebuilt on the hyperscalers' spending (`v0.10`, decision 289)
 
 - At $355.06, Home goes from 2.5 / 12.7 / 19.8% to −13.0 / 7.8 / 18.6% (exits 15×, 20×, 25×).

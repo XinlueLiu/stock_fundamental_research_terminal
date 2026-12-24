@@ -210,23 +210,22 @@ Lue reopens them:
   stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
   ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
   Cases now exit at different multiples for TCEHY (286), the four hyperscalers (287: Bear
-  20×, Bull 25×) and TSM (289: 15×, 20×, 25×). Every other company still uses one multiple, and its Bear is on older,
-  milder rules, so Bear returns are not yet comparable across the portfolio.
-  (2) AI spending: AVGO's Base takes AI revenue from $125B in FY27 to $286B in FY31, while
-  Base spending for MSFT, GOOGL, AMZN and META together goes from $1,052B in 2027 to $1,080B
-  in 2031 (decision 284). AVGO would go from 12% to 26% of it. OpenAI and Anthropic's own
-  purchases may explain part. TSM is done (289). Next AVGO, from its Dec 16 10-K
-  (0001730168-26-000094): $130.5B of purchase commitments ($96.5B in FY28), lease guarantees
-  capped at $43B and $29B, a $15.7B customer loan, up to $42B of notes to fund a lessee's
-  payments, top five customers 50% of sales. AVGO shares discussed for 2031, against 12% of
-  the four's spending in 2027: Bear 10%, Base 15%, Bull 20%. Then ASML, SNPS, CDNS, QCOM and
-  INTC in parallel.
+  20×, Bull 25×), TSM and AVGO (289, 290: 15×, 20×, 25×). Every other company still uses one
+  multiple, and its Bear is on older, milder rules, so Bear returns are not yet comparable
+  across the portfolio.
+  (2) AI spending: TSM and AVGO are done (289, 290). Next ASML, SNPS, CDNS, QCOM and INTC in
+  parallel; SNPS and CDNS fell 11% and 14% on Dec 22 on a China chip export bill and new AI
+  models [press]. Then compare all seven: AVGO's 2028 jump ($125B to $226B) is mostly not in
+  TSM's sales, and TSM's spare cash sits unused while AVGO's buys shares.
   (3) Stakes: credit them at book for every company or none. TCEHY credits them after
   haircuts, about 21% of its price; the hyperscalers leave them out.
 - **Hyperscaler cases** (decisions 283, 284): after each earnings report, score the signals
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
   ads at 50%, TPU sales, and META's $50B of AI sales in Bull.
+- **AVGO scenarios** (decision 290): score the signals after Q1 FY27 results (about Mar 11,
+  2027): AI sales against the $26.0B guide, and whether the $230B for FY28 is repeated.
+  Weakest input: AI sales after 2028. At 15% of the four's spending by 2031, Base returns 6.3%.
 - **TSM scenarios** (decision 289): score the signals after Q4 results (about Jan 14, 2027).
   Raise Base if 2027 growth is guided to 30% or more and the long-term target goes up; look
   again at Bear's margin if the 56% gross margin floor is repeated. Weakest inputs: AI as

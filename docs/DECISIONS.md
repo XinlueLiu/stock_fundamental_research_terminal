@@ -2657,3 +2657,12 @@ Each entry: the decision, why, and what would change it.
     rises are 5–10%). Base is the best guess, with no haircut: caution belongs in Bear (Lue:
     "should that be bear's job?"). Lue chose 25× for Bull, above TSM's own 21.4× median,
     which 286 would have used as the limit. Taiwan is in no case; it is position sizing.
+
+290. **AVGO: AI sales jump in 2028, then hold; exits 15×, 20× and 25×** (Lue, 2026-12-23;
+    replaces the Dec 13 cases, their 25/50/25 weights, the guide-miss path and the single 22×
+    exit). AI sales are a share of the four's yearly spending (284, 289): 21% from 2028 in Base,
+    falling to 14% by 2031 in Bear and rising to 25% in Bull. Base's 2028 is close to
+    management's $230B, because binding purchase commitments ($96.5B for fiscal 2028) back it;
+    Lue confirmed holding it flat after that. Bear pays out half of the $72B of lease
+    guarantees. Spare cash buys shares, as for TCEHY (285). 20× is near AVGO's median before the
+    AI boom.

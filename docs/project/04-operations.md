@@ -223,6 +223,8 @@ Use the `phase-research` skill for a full run or light refresh. Check
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).
 - TSM cases on the four's spending (terminal cases, decision 289): `uv run python
   scripts/tsm_dec2026.py`, US$ per ADR.
+- AVGO cases on the four's spending (terminal cases, decision 290): `uv run python
+  scripts/avgo_dec2026.py`, US$ per share.
 - AMZN Dec 23 model: `uv run python scripts/amzn_dec2026.py`.
 - GOOGL Dec 22 model: `uv run python scripts/googl_dec2026.py`.
 - MSFT Dec 22 model: `uv run python scripts/msft_dec2026.py` prints the
