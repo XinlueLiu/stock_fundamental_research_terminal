@@ -13,10 +13,13 @@ TCEHY uses the same rules in its
 decision 291 sets the exit multiples of all seven. MA, V and SPGI have December 23 reports in
 Group 2 (decision 292; MA rebuilt line by line in 293). NFLX (Group 7) and CNSWF, AAPL, ISRG and
 AXON (Group 8) have December 23 reports too (decision 293).
-[WM](../../companies/phase_research/Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec23-2026.md)
-and [GFL](../../companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec23-2026.md)
-use the shared waste slump (decision 294). BRK-B, SAFRY, MLM, ROAD, BN, BAM and CEG still
-use older Bears.
+[MLM](../../companies/phase_research/Group-4-Physical-Infrastructure/MLM-Phases-1-4-Dec24-2026.md),
+[VMC](../../companies/phase_research/Group-4-Physical-Infrastructure/VMC-Phases-1-4-Dec24-2026.md),
+[ROAD](../../companies/phase_research/Group-4-Physical-Infrastructure/ROAD-Phases-1-4-Dec24-2026.md),
+[WM](../../companies/phase_research/Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec24-2026.md)
+and [GFL](../../companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec24-2026.md)
+have December 24 reports with ordinary-recession Bears (decision 298). BRK-B, SAFRY, BN, BAM and
+CEG still use older Bears.
 ASML completed a private light refresh (Phases 1–3) on December 16.
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the
@@ -38,9 +41,7 @@ complete. A dash means pending; N/A means no terminal company.
 | [1 · Hyperscalers](research-audit/01-03.md) | META | Read | [Dec 22 FY26E–31 rebuild, Phases 1–3](../../companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec22-2026.md): FY25 K, through Q3 2026 plus October–December funding and releases | Terminal uses the shared cases (decision 284) | Offline model and report tie-outs, see 04 |
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
-| [4 · Infrastructure](research-audit/04-05.md) | GFL, WM | Read | See the Dec 23 reports above for sources and estimates | Dec 23 cases on Home and Scenarios | Model and report table tie-outs |
-| [4 · Infrastructure](research-audit/04-05.md) | MLM, ROAD | Read | — | — | — |
-| [4 · Infrastructure](research-audit/04-05.md) | VMC | Read | Reported history only (05) | Added Dec 24; cases pending | — |
+| [4 · Infrastructure](research-audit/04-05.md) | GFL, WM, MLM, VMC, ROAD | Read | See the Dec 24 reports above for sources and estimates | Dec 24 cases on Home and Scenarios | Model and report table tie-outs |
 | [4 · Research only](research-audit/04-05.md) | CPKC | Read | — | N/A | N/A |
 | [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | — | — | — |
 | [5 · Research only](research-audit/04-05.md) | GE | Read | — | N/A | N/A |

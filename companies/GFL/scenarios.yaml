@@ -1,10 +1,10 @@
-# Decisions 293–294. scripts/gfl_dec2026.py: result(name).
+# Decisions 293–298. scripts/gfl_dec2026.py: result(name).
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $39.38
 treasury_10y: null
 base_year: 2026
 horizon_years: 5
-source: "companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec24-2026.md"
 presentation_basis:
   per_share: Owner cash a share
   multiple: Price-to-owner-cash
@@ -14,7 +14,7 @@ base:
   owner_eps: 1.1920968227190551
   dividend_payout: 0.06
   non_core_per_share: 4.4346483645046755
-  source: "Dec 23 model: US dollars at C$1.4347 per US dollar; all spending, stock pay, deal costs, CEO cash pay and lease payments count."
+  source: "Dec 24 model: US dollars at C$1.4347 per US dollar; all spending, stock pay, deal costs, CEO cash pay and lease payments count."
 rules:
   exit_multiples: [15, 18, 20, 22, 25]
   own_history_cap: null
@@ -26,26 +26,26 @@ rules:
   line_multiples: [22, 25]
 scenarios:
   - id: bear
-    label: "Waste slump, weak oil, dearer debt"
+    label: "Waste slump, weaker oil"
     probability: null
     exit_multiple: 18
-    fy_end_owner_eps: 0.6430028866603767
+    fy_end_owner_eps: 0.7117526533846744
     non_core_per_share: 1.9238063188750407
-    source: "Dec 23 model: the same slump as WM, with no deals. GES and GIP stakes worth C$1.3B."
+    source: "Dec 24 model: the same slump as WM and half of SECURE's 2020 oil slump, with no deals. GES and GIP stakes worth C$1.3B."
   - id: base
     label: "Steady prices and C$1B of deals a year"
     probability: null
     exit_multiple: 25
     fy_end_owner_eps: 1.8753992706688707
     non_core_per_share: 4.4346483645046755
-    source: "Dec 23 model: prices rise about 5%; the stakes are worth C$2.6B."
+    source: "Dec 24 model: prices rise about 5%; the stakes are worth C$2.6B."
   - id: bull
     label: "Faster price gains and a strong SECURE"
     probability: null
     exit_multiple: 25
     fy_end_owner_eps: 2.864459619194653
     non_core_per_share: 5.897502125528324
-    source: "Dec 23 model: stronger volumes and margins; the stakes are worth C$3.2B."
+    source: "Dec 24 model: stronger volumes and margins; the stakes are worth C$3.2B."
 stress:
   - {id: eps_flat, label: "Owner cash a share flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "Owner cash a share −15%", eps_change: -0.15}

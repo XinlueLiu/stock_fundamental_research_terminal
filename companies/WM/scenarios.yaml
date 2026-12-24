@@ -1,10 +1,10 @@
-# Decisions 293–294. scripts/wm_dec2026.py: result(name).
+# Decisions 293–298. scripts/wm_dec2026.py: result(name).
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $236.37
 treasury_10y: null
 base_year: 2026
 horizon_years: 5
-source: "companies/phase_research/Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 8.45
   dividend_payout: 0.45
@@ -20,23 +20,23 @@ rules:
   line_multiples: [22, 25]
 scenarios:
   - id: bear
-    label: "The 2008–11 waste slump repeats"
+    label: "2008–11 slump, dearer debt"
     probability: null
     exit_multiple: 18
-    fy_end_owner_eps: 7.467583862601275
-    source: "Dec 23 model: 2008–11 volumes and prices repeat from 2028; collection margin stays at 38.5%."
+    fy_end_owner_eps: 7.36112107558562
+    source: "Dec 24 model: 2008–11 volumes and prices repeat from 2028; collection margin stays at 38.5%; debt coming due costs 1 point more."
   - id: base
     label: "Steady pricing, little volume growth"
     probability: null
     exit_multiple: 25
     fy_end_owner_eps: 12.660701864238678
-    source: "Dec 23 model: price gains of 3.2–3.4%; collection margin rises to 40.5%."
+    source: "Dec 24 model: price gains of 3.2–3.4%; collection margin rises to 40.5%."
   - id: bull
     label: "Volumes recover and margins rise faster"
     probability: null
     exit_multiple: 25
     fy_end_owner_eps: 15.449781637717667
-    source: "Dec 23 model: volume growth reaches 1.5%; collection margin rises to 41.5%."
+    source: "Dec 24 model: volume growth reaches 1.5%; collection margin rises to 41.5%."
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}

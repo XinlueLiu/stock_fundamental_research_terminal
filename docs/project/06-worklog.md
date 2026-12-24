@@ -3,6 +3,24 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: MLM, VMC and ROAD cases, new Bears for WM and GFL (`v0.10`, decision 298)
+
+- Published the approved cases as they were: scripts, five Dec 24 reports, `scenarios.yaml`. VMC is
+  no longer pending. WM's and GFL's Base and Bull did not change.
+- Bear, Dec 22 close, before and after: MLM -27.6 to -12.0% a year, VMC -34.5 to -13.8%, ROAD -48.1
+  to -18.0% (drafts, never published); WM -8.9 to -9.2%, GFL -18.8 to -17.4%. Reason: Bear is an
+  ordinary recession with debt refinanced at higher rates (296).
+- Dec 22 Base / Bull: MLM 4.6 / 13.7%, VMC 4.6 / 14.6%, ROAD 12.2 / 22.3%.
+- A full 2008-11 is a stress case with no return, in each script and report, with the survival
+  answer.
+- Tests tie YAML and reports to the scripts, and check the size, recovery, shared slump, dearer debt
+  and survival figures. For MLM and VMC the test compares tons, not yearly growth, because Bear
+  grows faster than Base while it recovers. ROAD's old 6.29 / 2.65 pins now come from its script.
+- 1,166 Python and 120 Node tests pass, Ruff clean; the other 25 companies' Home rows did not change.
+  Home, and all nine tabs of the five, opened; Home, Scenarios, Valuation and Technicals in both
+  themes at 1400 and 500 px, console clean.
+- Left: the signals at the next prints, the weak points in 05, the other Bears (296).
+
 ## 2026-12-24: Vulcan's settings (`v0.10`, decision 297)
 
 - Lue approved: no amortization added back, one `us-construction` group for MLM, ROAD and VMC,

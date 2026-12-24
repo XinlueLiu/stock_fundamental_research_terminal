@@ -1,0 +1,43 @@
+# Decisions 293–298. scripts/vmc_dec2026.py: result(name).
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $276.44
+treasury_10y: null
+base_year: 2026
+horizon_years: 5
+source: "companies/phase_research/Group-4-Physical-Infrastructure/VMC-Phases-1-4-Dec24-2026.md"
+base:
+  owner_eps: 8.54
+  dividend_payout: 0.25
+  source: "Nine months filed plus estimated Q4, less a normal year of charges left out. No mining-rights amortization is added back. The $8.54 includes an estimated $0.06 for bought customer lists, which no filing splits out."
+rules:
+  exit_multiples: [15, 18, 20, 22, 25]
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 18
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [18, 22]
+scenarios:
+  - id: bear
+    label: "Ordinary construction slump"
+    probability: null
+    exit_multiple: 18
+    fy_end_owner_eps: 6.978916359682195
+    source: "Dec 24 model: tons fall about half as much as in 2008–11, from 2028; debt coming due costs more."
+  - id: base
+    label: "Steady price gains"
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 15.139003729644394
+    source: "Dec 24 model: price rises 5–5.5% against cost growth of 4%; tons grow 1%."
+  - id: bull
+    label: "Faster prices, more volume"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 21.0181724227882
+    source: "Dec 24 model: price rises 6–6.5%; tons grow 2.5% a year."
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [18, 22]

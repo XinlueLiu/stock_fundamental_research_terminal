@@ -357,8 +357,8 @@ To start new work: check out the development branch (`v0.10` now) and commit the
   write-up's three cases at 20x from the Dec 11 close $561.00 (base FY2026 owner EPS $15.68
   [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
   segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
-- **VMC (Dec 24, `v0.10`)**: Vulcan Materials, the 30th company, beside MLM on Home; no scenario
-  cases yet. company.yaml (from 2016; U.S. Concrete and three later sales as breaks), 95
+- **VMC (Dec 24, `v0.10`)**: Vulcan Materials, the 30th company, beside MLM on Home; cases
+  published the same day (decision 298). company.yaml (from 2016; U.S. Concrete and three later sales as breaks), 95
   one-offs from every release reconciliation 2016Q1-2026Q3 (clean EPS within a cent of the
   reported adjusted EPS in all 43 quarters), seven Operations charts. Run and checked on the
   Mac: 669 pass, 0 fail, 63 flag (05).
@@ -413,7 +413,8 @@ To start new work: check out the development branch (`v0.10` now) and commit the
 
 The first cases described above are history: NFLX, CNSWF, AAPL, ISRG, AXON and MA were rebuilt on
 Dec 23 (decision 293). WM and GFL were rebuilt under decision 294, with a shared waste
-slump and exits of 18/25/25×. GFL uses owner cash a share and case-specific stakes.
+slump and exits of 18/25/25×. GFL uses owner cash a share and case-specific stakes. On Dec 24 MLM,
+VMC and ROAD were rebuilt too, and all five got ordinary-recession Bears (decision 298).
 04 lists every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts import road_dec2026 as road
 from terminal.company import load_company
 from terminal.metrics.framework import load_framework
 from terminal.metrics.technicals import buy_zone
@@ -158,9 +159,10 @@ def test_road_without_stakes_keeps_the_framework_total(tmp_path):
     """A real no-stakes, no-dividend company: ROAD at $80 reads growth x multiple effect on
     the whole price, with no cash-flow basis, as before."""
     sf = load_scenarios(ROOT / "companies" / "ROAD")
-    td = _run(tmp_path, "ROAD", sf, 76.14, 80.0)["today"]
+    td = _run(tmp_path, "ROAD", sf, road.PRICE, 80.0)["today"]
     assert "return_basis" not in td
     base = next(r for r in td["scenarios"] if r["id"] == "base")
-    g, m = (6.29 / 2.65) ** (1 / 5) - 1, (20 / (80.0 / 2.65)) ** (1 / 5) - 1
+    end, now = road.result("Base")[0][-1]["eps"], road.OWNER_2026
+    g, m = (end / now) ** (1 / 5) - 1, (20 / (80.0 / now)) ** (1 / 5) - 1
     assert base["total"] == pytest.approx((1 + g) * (1 + m) - 1)
-    assert td["gate"]["owner_pe"] == pytest.approx(80.0 / 2.65)
+    assert td["gate"]["owner_pe"] == pytest.approx(80.0 / now)

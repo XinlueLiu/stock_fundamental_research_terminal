@@ -1,8 +1,14 @@
-"""GFL Environmental Bear, Base and Bull, December 23, 2026.
+"""GFL Environmental Bear, Base and Bull, December 23, 2026; Bear, December 24, 2026.
 
 C$ millions, calendar years; per-share results in US$ at one flat rate. Owner cash is what is
 left after ALL capital spending, stock pay, the CEO's cash pay, deal costs, lease principal,
 interest, cash tax and landfill closure. [filed], [mgmt] = Oct 28 call or guide, [est], [calc].
+Reasoning: companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec24-2026.md.
+
+Bear (decision 298): WM's filed 2008-11 volumes and prices repeat from 2028, as in WM's Bear, with
+no deals and debt replaced at 7.5%. Oil belongs to the same recession: US crude fell 14% in 2001,
+38% in 2009 and 31% in 2020 (EIA yearly averages), and SECURE's sales without oil resale fell 25%
+in 2020 [filed]. Bear takes half of that slump; the full one is the stress case.
 """
 
 from dataclasses import dataclass, replace
@@ -48,7 +54,8 @@ class Case:
     deal_costs: bool = True
 
 
-WM_VOLUME = (-0.5, -4.2, -8.1, -2.6, -1.5)
+WM_VOLUME = (-0.5, -4.2, -8.1, -2.6, -1.5)  # WM's filed 2008-11 from 2028
+LIMIT, MIN_COVER = 4.50, 3.00  # net debt / EBITDA; EBITDA / interest [filed, 2025 40-F]
 REGION_MARGIN, HEAD_OFFICE = 33.7, 250.0  # 2026 filed nine months: 33.6 US, 33.9 Canada; C$187M
 # Owed at the end of 2026 [filed Sep 30]: (C$M, rate %, year due, year its swap ends, rate after).
 # The 2033 loan floats once its swap ends; it does not have to be refinanced. 5.5% is [est].
@@ -61,7 +68,7 @@ LOANS = (
 )
 SLUMP_RATE = 7.5  # [est] between GFL's 6.75% notes of 2023 and its 8.5% notes of 2019 [filed]
 REVOLVER = NET_DEBT - sum(loan[0] for loan in LOANS)
-BEAR_DEBT = (10300, 9700, 9250, 8850, 8450)  # rounded from the forecast
+BEAR_DEBT = (10300, 9700, 9250, 8850, 8450)  # rounded from the stress case's forecast
 
 
 def bear_margin(price, volume):
@@ -98,12 +105,15 @@ def bear_rate():
     return tuple(average_rate(SLUMP_RATE, BEAR_DEBT))
 
 
+# Stress case, no return: Bear with SECURE's 2020 oil slump in full (Bear until Dec 24, 2026).
+# 2027 volume is WM's too; 2027 price is 5, not 3.2, because GFL's is running at 6.3 [filed].
+SLUMP_PRICE = (5, 3.2, 2.9, 2.3, 1.8)
+FULL_REPEAT = Case(SLUMP_PRICE, WM_VOLUME, WM_VOLUME,
+                   (0, -12, -10, 0, 3), bear_margin(SLUMP_PRICE, WM_VOLUME),
+                   (35.5, 33, 32, 32.5, 33), bear_rate(), None, 0, 11, 18, 1300, pay=2.3)
 CASES = {
-    # 2028-31 is the slump of 2008-11 exactly as in WM's Bear (WM's filed volumes and prices).
-    # 2027 volume is WM's too; 2027 price is 5, not 3.2, because GFL's is running at 6.3 [filed].
-    "Bear": Case((5, 3.2, 2.9, 2.3, 1.8), WM_VOLUME, WM_VOLUME,
-                 (0, -12, -10, 0, 3), bear_margin((5, 3.2, 2.9, 2.3, 1.8), WM_VOLUME),
-                 (35.5, 33, 32, 32.5, 33), bear_rate(), None, 0, 11, 18, 1300, pay=2.3),
+    "Bear": replace(FULL_REPEAT, secure=(0, -6, -5, 2, 3.5),
+                    secure_margin=(35.5, 34.25, 33.75, 34, 34.25)),
     "Base": Case((5.5, 5, 5, 4.5, 4.5), (0.5,) * 5, (0,) * 5,
                  (5, 5, 4, 4, 4), (31.3, 31.8, 32.3, 32.7, 33), (36.5, 37.5, 37.5, 37.5, 37.5),
                  (5.15, 5.2, 5.4, 5.5, 5.5), (3.5, 3.4, 3.3, 3.3, 3.3), 1000, 9, 25, 2600),
@@ -188,23 +198,53 @@ def result(name, price=PRICE):
     return rows, *outcome(rows, case.exit, case.stakes, price)
 
 
+def fall(profits):
+    """Largest fall from an earlier peak, the year of the low, and the last year against it."""
+    peaks = [max(profits[: i + 1]) for i in range(len(profits))]
+    drops = [p / q - 1 for p, q in zip(profits, peaks, strict=True)]
+    low = drops.index(min(drops))
+    return drops[low], 2027 + low, profits[-1] / profits[low] - 1
+
+
+def operating(rows):
+    """EBITDA from 2027, SECURE's first full year. GFL's model has no depreciation line."""
+    return [r["ebitda"] for r in rows]
+
+
+def due_in(year):
+    return sum(amount for amount, _, due, _, _ in LOANS if year <= due < year + 1)
+
+
+def survival():
+    """The full slump, with all of the oil slump, against the loan limits. No return."""
+    rows = forecast(FULL_REPEAT)
+    print("\nStress case, no return: full 2008-11 repeat and full oil slump")
+    for r in rows:
+        print(f"  {r['year']} debt / EBITDA {r['leverage']:.2f}x against {LIMIT:.2f}x; EBITDA / "
+              f"interest {r['ebitda'] / r['interest']:.1f}x against {MIN_COVER}x; due "
+              f"C${due_in(r['year']):,.0f}M; owner cash {r['owner']:.0f}; US${r['eps']:.2f}")
+    print("  EBITDA fall {:.1%}, low {}, 2031 against it {:+.1%}".format(*fall(operating(rows))))
+
+
 def checks():
-    b, bear = CASES["Base"], CASES["Bear"]
+    b, bear, full = CASES["Base"], CASES["Bear"], FULL_REPEAT
     yield "Base", b, FX
     yield "Price rises 1 point less each year, same margins", replace(
         b, price=tuple(p - 1 for p in b.price)), FX
-    yield "Volume as in Bear", replace(b, us_volume=bear.us_volume,
-                                       canada_volume=bear.canada_volume), FX
+    yield "Volume as in Bear", replace(
+        b, us_volume=WM_VOLUME, canada_volume=WM_VOLUME), FX
     yield "Margins stay at 2027 levels", replace(b, margin=(31.3,) * 5,
                                                  secure_margin=(36.5,) * 5), FX
-    yield "Oil weak: SECURE as in Bear", replace(b, secure=bear.secure,
-                                                 secure_margin=bear.secure_margin), FX
+    yield "SECURE as in the full oil slump", replace(
+        b, secure=full.secure, secure_margin=full.secure_margin), FX
     yield "Bear", bear, FX
     yield "Bear, 2027 price 3.2 as WM", replace(bear, price=(3.2, *bear.price[1:])), FX
     yield "Bear, margin 1 point lower", replace(bear, margin=tuple(m - 1 for m in bear.margin)), FX
     yield "Bear, SECURE as Base", replace(bear, secure=b.secure, secure_margin=b.secure_margin), FX
     yield "Bear, interest as Base", replace(bear, rate=b.rate), FX
     yield "Bear, exit 20x", replace(bear, exit=20), FX
+    yield "Bear, full oil slump at SECURE", replace(
+        bear, secure=full.secure, secure_margin=full.secure_margin), FX
     yield "Growth spending really ends", replace(b, growth_capex=0), FX
     yield "Interest as in Bear", replace(b, rate=bear.rate), FX
     yield "Whole Bear slump: volume, price and margins", replace(
@@ -227,7 +267,7 @@ def check_rows():
 
 # WM's model of the same day: 2031 owner profit, cash share of it, interest, debt, EBITDA, tax.
 WM_2031 = {
-    "Bear": (2898, 0.85, 993, 21514, 7823, 0.248), "Base": (4471, 0.92, 1284, 29853, 10856, 0.248),
+    "Bear": (2858, 0.85, 1049, 21514, 7823, 0.248), "Base": (4471, 0.92, 1284, 29853, 10856, 0.248),
     "Bull": (5291, 0.96, 1408, 33400, 12145, 0.248),
 }
 
@@ -289,6 +329,12 @@ def main():
         print(f"  growth 2027-31 {(last['eps'] / rows[0]['eps']) ** 0.25 - 1:.1%}; "
               f"GFL-style conversion {rows[0]['adjusted'] / rows[0]['ebitda']:.1%} to "
               f"{last['adjusted'] / last['ebitda']:.1%}")
+        print("  EBITDA from 2027: fall {:.1%}, low {}, 2031 against it {:+.1%}".format(
+            *fall(operating(rows))))
+        waste = [(r["sales"] - r["secure"]) * m / 100
+                 for r, m in zip(rows, case.margin, strict=True)]
+        print("  US and Canada alone: fall {:.1%}, low {}, 2031 against it {:+.1%}".format(
+            *fall(waste)))
         for m in (15, 18, 20, 22, 25):
             firm = (m * last["owner"] + last["debt"]) / last["ebitda"]
             out = [outcome(forecast(case, p), m, s, p) for p in (PRICE, LATEST)
@@ -299,6 +345,7 @@ def main():
         flat = forecast(case, no_new_debt=True)[-1]
         print(f"  no new debt: 2031 {flat['eps']:.2f}, shares {flat['shares']:.0f}; stakes a "
               f"share US${case.stakes / last['shares'] / FX:.2f}")
+    survival()
     like_for_like()
     print("Bear margin", [round(m, 1) for m in CASES["Bear"].margin])
     print("Rates: Bear", [round(x, 2) for x in bear_rate()], "at 5.6%, Base debt",

@@ -1,17 +1,21 @@
-"""WM Bear, Base and Bull, rebuilt line by line, December 23, 2026.
+"""WM Bear, Base and Bull, rebuilt line by line, December 23, 2026; Bear, December 24, 2026.
 
-Run uv run python WM_dec2026.py.
+Run uv run python scripts/wm_dec2026.py. Reasoning: companies/phase_research/
+Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec24-2026.md.
 US$ millions and US$ per share, calendar years. [filed] = 10-K, 10-Q or results release;
 [mgmt] = said by management; [cf] = carried from the old report; [est] = assumption.
 Owner profit is adjusted profit without acquisition amortization, less a normal year of the
 landfill, plant and investment write-downs it leaves out.
+
+Bear (decision 298): WM's own filed 2008-11 volumes and prices repeat in full from 2028, and debt
+that falls due costs more. That was WM's ordinary downturn; 2000-03 was its worst. The same slump
+without dearer refinancing (Bear until Dec 24, 2026) stays as the stress case.
 """
 
 from dataclasses import dataclass, replace
 
 NAMES = ("Bear", "Base", "Bull")
 PRICE, LATEST = 236.37, 237.75  # Dec 18 and Dec 22, 2026 closes
-OLD_PRICE = 240.53
 YEARS = range(2027, 2032)
 
 # 2026: nine months filed, by quarter, then Q4 [est]. Collection's Q4 profit is what brings the
@@ -46,6 +50,10 @@ TAX = (0.235, 0.237, 0.237, 0.248, 0.248)
 PAYOUT = 0.45  # $4.13 planned for 2027 over 2027 owner EPS
 DEALS = 400  # a year [est]: 395 in 2025 [filed]; $250 signed for early 2027 [mgmt]
 DEAL_SALES, DEAL_MARGIN = 0.5, 0.30  # bought at 2x sales, 6.7x EBITDA [est]
+# Debt due [filed, 2025 10-K; 2031 as 2030, est], and extra points when it is replaced: 1.0, the
+# rise in average Baa yields from 2007 to 2008 (6.5 to 7.5%, Moody's through FRED).
+DUE = {2028: (2000, 1), 2029: (2100, 1), 2030: (1700, 1), 2031: (1700, 1)}
+COVENANT = 3.75  # total debt / EBITDA, revolving credit [filed, 2025 10-K]
 LEVERAGE = 2.75  # middle of the 2.5-3.0x target [mgmt]; 2.4-3.2x held in most years since 2016
 
 # Filed record: sales, operating profit before unusual items, depreciation and amortization,
@@ -112,28 +120,30 @@ class Case:
     exit: float
     leverage: float = LEVERAGE
     new_debt: bool = True
+    dearer: bool = False  # loans falling due cost more
 
 
+# Stress case, no return: WM's own 2008-11 volumes and prices from 2028 (Bear until Dec 24, 2026)
+FULL_REPEAT = Case(
+    price=(3.2, 3.2, 2.9, 2.3, 1.8),
+    volume=(-0.5, -4.2, -8.1, -2.6, -1.5),
+    fuel=(-0.5, 0, -2.5, 0.5, 0.5),
+    margin=(38.5,) * 5,  # no gain; the regions' margin did not fall in 2007-13
+    # Base less $27M for each $10 a ton [mgmt], price down 36% as in 2009, less volume
+    recycling=(345, 340, 305, 340, 365),
+    recycling_sales=(0, -5, -25, 10, 5),
+    # Base less 30%: Wheelabrator lost 27% in 2008-10, renewables 32% in 2023
+    renewable=(350, 350, 300, 305, 330),
+    healthcare=(2, 1, 1, 1, 1),
+    healthcare_margin=(22, 22, 22, 22, 22),
+    corporate=4,  # as Base
+    depreciation=(10.3, 10.4, 10.9, 10.7, 10.6),
+    left_out=5,
+    conversion=85,
+    exit=18,
+)
 CASES = {
-    # 2028-31 repeats WM's own 2008-11 volumes and, from 2028, its 2008-11 prices
-    "Bear": Case(
-        price=(3.2, 3.2, 2.9, 2.3, 1.8),
-        volume=(-0.5, -4.2, -8.1, -2.6, -1.5),
-        fuel=(-0.5, 0, -2.5, 0.5, 0.5),
-        margin=(38.5,) * 5,  # no gain; the regions' margin did not fall in 2007-13
-        # Base less $27M for each $10 a ton [mgmt], price down 36% as in 2009, less volume
-        recycling=(345, 340, 305, 340, 365),
-        recycling_sales=(0, -5, -25, 10, 5),
-        # Base less 30%: Wheelabrator lost 27% in 2008-10, renewables 32% in 2023
-        renewable=(350, 350, 300, 305, 330),
-        healthcare=(2, 1, 1, 1, 1),
-        healthcare_margin=(22, 22, 22, 22, 22),
-        corporate=4,  # as Base
-        depreciation=(10.3, 10.4, 10.9, 10.7, 10.6),
-        left_out=5,
-        conversion=85,
-        exit=18,
-    ),
+    "Bear": replace(FULL_REPEAT, dearer=True),
     "Base": Case(
         price=(3.4, 3.3, 3.2, 3.2, 3.2),
         volume=(0, 0.3, 0.5, 0.5, 0.5),
@@ -187,6 +197,17 @@ def year_2026():
 OWNER_2026 = round(year_2026()["owner"], 2)
 
 
+def dearer(year, debt):
+    """Extra interest, as a share of debt, on loans that fell due and were not repaid from cash."""
+    due = cost = 0
+    for when, (amount, points) in DUE.items():
+        part = 1 if when < year else 0.5 if when == year else 0
+        due += amount * part
+        cost += amount * part * points / 100
+    unpaid = max(0, 1 - max(0, DEBT - debt) / due) if due else 0
+    return cost * unpaid / debt
+
+
 def forecast(case, price=PRICE):
     now = {k: sum(v) for k, v in SALES.items()}
     corporate, debt, shares = sum(EBITDA["corporate"]), DEBT, START_SHARES
@@ -212,7 +233,7 @@ def forecast(case, price=PRICE):
         profit = ebitda - sales * case.depreciation[i] / 100
         target = leverage_2026 + (case.leverage - leverage_2026) * (i + 1) / 5
         target = target * ebitda if case.new_debt else DEBT
-        interest = RATE[i] * debt
+        interest = (RATE[i] + (dearer(year, debt) if case.dearer else 0)) * debt
         adjusted = (profit - interest) * (1 - TAX[i])
         net = adjusted * (1 - case.left_out / 100)
         cash = net * (case.conversion / 100 - PAYOUT) - DEALS
@@ -258,12 +279,37 @@ def result(name, price=PRICE):
     return rows, *outcome(rows[-1]["eps"], CASES[name].exit, price)
 
 
+def fall(profits):
+    """Largest fall from an earlier peak, the year of the low, and the last year against it."""
+    peaks = [max(profits[: i + 1]) for i in range(len(profits))]
+    drops = [p / q - 1 for p, q in zip(profits, peaks, strict=True)]
+    low = drops.index(min(drops))
+    return drops[low], 2026 + low, profits[-1] / profits[low] - 1
+
+
+def operating(rows):
+    """Operating profit before customer lists, starting with 2026."""
+    return [year_2026()["ebitda"] - DEPRECIATION, *(r["sales"] * r["op"] / 100 for r in rows)]
+
+
+def survival(title, case):
+    """A slump against the loan limit. No return."""
+    rows = forecast(case)
+    print(f"\n{title}")
+    for r in rows:
+        print(f"  {r['year']} debt / EBITDA {r['leverage']:.2f}x against {COVENANT}x; EBITDA / "
+              f"interest {r['ebitda'] / r['interest']:.1f}x; due {DUE.get(r['year'], (2000,))[0]}; "
+              f"EPS {r['eps']:.2f}")
+    print("  operating profit fall {:.1%}, low {}, 2031 against it {:+.1%}".format(
+        *fall(operating(rows))))
+
+
 def checks():
     b, bear, bull = CASES["Base"], CASES["Bear"], CASES["Bull"]
     yield "Base", b
     yield (
         "Volume repeats 2008-11 from 2028, prices as Base",
-        replace(b, volume=bear.volume),
+        replace(b, volume=FULL_REPEAT.volume),
     )
     yield "Volume falls 1% every year", replace(b, volume=(-1,) * 5)
     yield "Price 0.5 point lower every year", replace(b, price=tuple(p - 0.5 for p in b.price))
@@ -280,6 +326,7 @@ def checks():
     yield "Exit at 22x", replace(b, exit=22)
     yield "Bear", bear
     yield "Bear, collection margin 1 point lower", replace(bear, margin=(37.5,) * 5)
+    yield "Bear, no dearer refinancing", replace(bear, dearer=False)
 
 
 def check_rows():
@@ -337,6 +384,13 @@ def main():
             f"  sales {yearly(year_2026()['sales'], rows[-1]['sales'], 5):.1f}% a year, EPS "
             f"{yearly(OWNER_2026, rows[-1]['eps'], 5):.1f}%"
         )
+        profits = operating(rows)
+        print("  operating profit, 2026 first", [round(p) for p in profits],
+              "fall {:.1%}, low {}, 2031 against it {:+.1%}".format(*fall(profits)))  # fmt: skip
+        last = rows[-1]
+        print("  whole company / EBITDA at exit", {
+            m: round((m * last["net"] + last["debt"]) / last["ebitda"], 1)
+            for m in (15, 18, 20, 22, 25)})  # fmt: skip
         for price in (PRICE, LATEST):
             end = forecast(CASES[name], price)[-1]["eps"]
             print(
@@ -354,6 +408,8 @@ def main():
             f"lists as a cost: 2026 {base:.2f}, 2031 {with_lists:.2f}, "
             f"{outcome(with_lists, CASES[name].exit, base=base)[0]:.1%}"
         )
+    survival("Bear against the loan limit", CASES["Bear"])
+    survival("Stress case, no return: Bear without dearer refinancing", FULL_REPEAT)
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")

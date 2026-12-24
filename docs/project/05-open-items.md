@@ -203,9 +203,10 @@ Lue reopens them:
   SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×.
   Exits follow growth, moat and a proven steady record (293–294). Rebuilt so far: TCEHY
   (286), the four hyperscalers (287), the seven chip companies (291), V and SPGI (292),
-  NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM and GFL (294). BRK-B, SAFRY, MLM,
-  ROAD, BN, BAM and CEG still use older, milder Bears, so their returns are not yet
-  comparable with the rest.
+  NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM, VMC and ROAD (298). BRK-B, SAFRY,
+  BN, BAM and CEG still use older, milder Bears, so their returns are not yet comparable. The
+  other Bears that failed the check in 295 are still to be fixed: chips, the large AI spenders,
+  then the rest (296).
   (2) AI spending: all seven chip companies are done (289 to 291) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
@@ -560,26 +561,19 @@ Lue reopens them:
   - Owner EPS: the terminal's owner_eps_full is the write-up's measure (GAAP + after-tax
     amortization + after-tax Lone Star financing fees). Amortization is tagged for fiscal
     years only, so quarters carry no add-back. Compare 2026FY owner_eps_full with the
-    scenarios base $2.65 (write-up $2.62); the gap is the tax rate on amortization.
+    scenarios base $2.64, which leaves the financing fees in as a cost (298).
   - Q4 FY2025 financing fee $0.893M is the year less Q1 and Q3: the Q2 FY2025 release gives no
     adjusted net income for the quarter, so any Q2 fee sits in Q4.
   - Lue's choices: correlation group settled (`us-construction`, 297);
     transformative acquisition expenses ($21.8M FY2025, $15.4M FY2026) kept as a cost as in
      the write-up (ROAD's own adjusted figures add them back); Lone Star as a basis break
      (FY2025 growth blank in the filed series; organic growth from the releases stands in).
-   - Four extra cases in the Dec 12 rerun are outside the Bear/Central/Bull blend. Their YAML
-     still uses the legacy zero-weight representation; use explicit exclusion if migrated.
-   - The report measures operating growth from FY28 and uses FY27 for its sensitivity,
-     reverse DCF and gate price multiple. The terminal uses the FY26 scenario base.
-     The report's FY31 haircut remains report-only; the terminal's 15% stress is on
-     FY26 EPS. The weighted exit discounted at 15% gives $63.59, not the report's $62.60.
   - Operations charts (built Dec 12 with the company, not yet run): after `terminal archive
     ROAD` and `run ROAD`, test each text pattern with `terminal textscan ROAD` on every
     release (backlog, growth mix, acquired revenue, existing markets, adjusted EBITDA); the
     wording was read only in FY2025-FY2026 releases, and the adjusted EBITDA sentence not at
     all. `terminal survey ROAD --match Revenue` for revenue by customer type or product line
     (not charted yet). RPO has no fact for Mar and Jun 2023.
-   - Tiingo confirms the Dec 11 close of $76.14.
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
     Lue's position and sizing stay out of the public repository.
 - **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up):
@@ -598,28 +592,24 @@ Lue reopens them:
     per-share figure left in (decision 135). The Q3 2026 inventory step-up: the release's
     footnotes give $43M ($116M nine months) against $38M ($105M) in the reconciliation; the
     10-Q note settles it.
-  - Lue's choices: (1) owner EPS: the write-up deducts after-tax stock pay from adjusted EPS
-    that already carries it ($0.81 FY2026, $0.78 FY2027); suggest dropping that line (decision
-    100), which lifts each year by its stock-pay line (about $0.8-1.0 a share; not re-solved
-    here, decision 94); (2) base year
-    FY2026 (transition, estimate) vs FY2027 (first clean year); suggest keeping FY2026 until
-    the Q4 release and then using owner_eps_full; (3) correlation group settled (`us-construction`,
-    297); (4) whether Lehigh
-    West (2021) is also a break; (5) dead-anchor cap 20x stays while organic growth slows.
+  - Settled Dec 24: cases and 2026 owner EPS $16.05 (298), group `us-construction` (297). The
+    terminal's owner_eps_full adds back all amortization; the cases keep permits and quarry
+    rights as a cost, so the two will differ once FY2026 is filed.
+  - Lue's choice: whether Lehigh West (2021) is also a break.
   - Operations charts (not yet run): `terminal survey MLM --match Group` to confirm the
     segment axis, concepts and the old Magnesia Specialties member; `terminal textscan MLM`
     for the shipments, price and mix-adjusted price patterns on every release (wording read
     only for Q4 2025-Q3 2026). Release tables before 2023 are not transcribed
     (manual_kpis.yaml). Cash gross profit per ton is printed only from Q3 2026.
-  - Entry $561.00 is the Dec 11 close from a delayed quote page; check against Tiingo. Not
-    rechecked: 71.118M shares at Oct 30, the $3.36 dividend, the ~27x 10-year median P/E.
   - Not done: thesis tripwires (listed in thesis.yaml); Lue's position and
     sizing stay out of the public repository.
 - **VMC** (added Dec 24, from Vulcan's filings and Lue's Phases 1-4 write-up; 669 pass, 0 fail,
   63 flag; `verify` 1 pass):
-  - **Lue's choices**: (1) Bear / Base / Bull: none entered, so Home and Scenarios show VMC as
-    pending; (2) the three `fact_exclusions` in company.yaml; (3) whether the write-up's tripwires (comments in thesis.yaml) go live.
-  - Settled Dec 24 (297): no amortization added back, group `us-construction`, tier 2.
+  - **Lue's choices**: (1) the three `fact_exclusions` in company.yaml; (2) whether the write-up's
+    tripwires (comments in thesis.yaml) go live.
+  - Settled Dec 24: no amortization added back, group `us-construction`, tier 2 (297); cases
+    (298). Their $8.54 includes an estimated $0.06 for customer lists; 297 adds back none in the
+    terminal's own figures.
   - No Qualtrim crosscheck file yet (needs Lue's account).
   - Blank because Vulcan did not print it: freight-adjusted price 2016Q1; cash gross profit per
     ton before 2017Q4; mix-adjusted price 2016Q1-Q3, 2017Q1-Q2, 2018Q1, 2023Q2-2024Q1, 2024Q3
@@ -1264,8 +1254,11 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
   the report uses FY27 EPS and FY27–31 growth. Both pass; the two forward gate inputs
   remain open. The FY31 haircut is now shown separately from the FY26 flat stress.
-- **WM and GFL cases** (294): score signals at the next releases. WM reports Feb 3, 2027;
-  GFL's date is unconfirmed. Watch WM cash conversion and collection volumes, and GFL
+- **MLM, VMC, ROAD, WM and GFL cases** (294, 298): score the signals in their Dec 24 reports at the
+  next releases. WM reports Feb 3, 2027; the other dates are unconfirmed. Weak points: VMC's Bear
+  exit of 18× is 9.0× EBITDA, under its 2008 low of about 10×; VMC survives a full 2008-11 on MLM's
+  tons but not on its own; GFL's Bear recovers only 0.6% from its low; ROAD's Bear size is borrowed
+  from MLM's record. Watch WM cash conversion and collection volumes, and GFL
   cash tax, SECURE's margin and deal prices. GFL's stakes are now per case, and the
   Technicals buy zone uses the same Base stakes as the Scenarios entry line.
 - **Price of record differs from the yaml `as_of` close** (report, not changed):

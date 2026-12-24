@@ -232,7 +232,10 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - NFLX, CNSWF, AAPL, ISRG, AXON and MA cases (terminal cases, decision 293): `uv run python
   scripts/<ticker>_dec2026.py`. CNSWF's EPS is free cash flow to shareholders a share; AXON's
   script also prints its growth check.
-- WM and GFL cases (terminal cases, decisions 293–294): `uv run python scripts/wm_dec2026.py`
+- MLM, VMC and ROAD cases (terminal cases, decision 298): `uv run python
+  scripts/<ticker>_dec2026.py`. Each also prints the full 2008-11 repeat against its loan limit;
+  that is a stress test with no return. The construction slump is shared, so change all three.
+- WM and GFL cases (terminal cases, decisions 293–298): `uv run python scripts/wm_dec2026.py`
   and `uv run python scripts/gfl_dec2026.py`. WM uses US$ owner EPS; GFL uses US$ owner cash
   a share and prints the C$ cash bridge and comparisons with WM. The site takes the Dec 18
   forecast endpoints as fixed and uses GFL's 2027 Base cash a share as its starting figure;

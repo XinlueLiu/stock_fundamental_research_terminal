@@ -1,24 +1,18 @@
-# Phase 4 inputs from the Dec 12, 2026 ROAD rerun, §§2.2–2.7 and 3.2–3.5:
-# companies/phase_research/Group-4-Physical-Infrastructure/ROAD-Phases-1-4-Nov-2026.md
-# The terminal measures growth from FY26 over five years. The report's cleaner
-# operating-growth anchor is FY28 ($3.95 base, 16.7% through FY31); its sensitivity
-# and reverse DCF use FY27 ($3.19) and its gate uses FY27 P/E and FY28–31 growth.
-as_of: 2026-12-11
-entry_price: null             # exact Dec 11 Tiingo close $76.14 (decision 259)
-treasury_10y: null            # FRED DGS10 on as_of
-base_year: 2026               # FY26 -> FY31 (fiscal years end Sep 30)
+# Decisions 293–298. scripts/road_dec2026.py: result(name).
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $73.58
+treasury_10y: null
+base_year: 2026               # fiscal years end Sep 30
 horizon_years: 5
+source: "companies/phase_research/Group-4-Physical-Infrastructure/ROAD-Phases-1-4-Dec24-2026.md"
 base:
-  owner_eps: 2.65
-  dividend_payout: 0.0        # rerun §3.3; no dividend
-  # §2.2 treats $8.4M amortization and $0.9M financing fees as after tax and
-  # uses estimated year-end shares. The filing-based bridge instead tax-effects
-  # amortization and fees and uses the 10-K's 56.254M weighted diluted shares.
-  source: "[derived] Dec 12 ROAD rerun §2.2: $151.4M owner earnings / estimated 57.2M diluted shares. GAAP net income from FY26 10-K 0001628280-26-075744, plus the report's after-tax amortization and financing fees; SBC and deal costs remain expenses. The earlier filing-based bridge arrives at the same rounded EPS on different inputs."
+  owner_eps: 2.64
+  dividend_payout: 0.0
+  source: "$142.1M net income plus $6.3M of deal amortization after tax, on 56.254M diluted shares, all filed. Stock pay and deal costs stay a cost."
 rules:
-  exit_multiples: [18, 20, 22, 25]
-  own_history_cap: null       # §3.2: short, distorted history
-  dead_anchor_cap: null       # §3.2 already sets 20x as the decision exit; do not gate it on the terminal's separate trend test
+  exit_multiples: [15, 18, 20, 22, 25]
+  own_history_cap: null
+  dead_anchor_cap: null
   re_rating_test: 18
   target_return: 0.15
   trim_spread: 0.03
@@ -26,52 +20,24 @@ rules:
   line_multiples: [18, 20]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 20
-    fy_end_owner_eps: 4.77
-    source: "[L] Dec 12 ROAD rerun §§2.7, 3.2–3.3: Bear; 25% of the named Bear/Central/Bull blend."
+    label: "Ordinary slump, no new deals"
+    probability: null
+    exit_multiple: 15
+    fy_end_owner_eps: 1.790939505967241
+    source: "Dec 24 model: private work falls about half as much as in 2008–11, from fiscal 2028; the margin falls 2 points."
   - id: base
-    label: Base               # the report calls its Base case Central
-    probability: 0.50
+    label: "6% growth, steady deals"
+    probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 6.29
-    source: "[L] Dec 12 ROAD rerun §§2.7, 3.2–3.3: Central; 50% of the named Bear/Central/Bull blend."
+    fy_end_owner_eps: 6.458431395894786
+    source: "Dec 24 model: sales grow 6% without deals, plus $300M of deals a year; the margin before depreciation rises from 14.3% to 15.5%."
   - id: bull
-    label: Bull
-    probability: 0.25
-    exit_multiple: 20
-    fy_end_owner_eps: 8.23
-    source: "[L] Dec 12 ROAD rerun §§2.7, 3.2–3.3: Bull; 25% of the named Bear/Central/Bull blend."
-  # The reported blend excludes these paths; use the same decision exit for comparison.
-  - id: diesel_high
-    label: Diesel stays high
-    probability: 0.0
-    exit_multiple: 20
-    fy_end_owner_eps: 6.00
-    source: "[L] Dec 12 ROAD rerun §§2.7, 3.3: Diesel stays high."
-  - id: shares_plus_15
-    label: Central, shares +1.5%/yr
-    probability: 0.0
-    exit_multiple: 20
-    fy_end_owner_eps: 6.05
-    source: "[L] Dec 12 ROAD rerun §§2.7, 3.3: Central, shares +1.5%/yr."
-  - id: deleverage
-    label: Central, deleverage (no deals)
-    probability: 0.0
-    exit_multiple: 20
-    fy_end_owner_eps: 6.02
-    source: "[L] Dec 12 ROAD rerun §2.7: Central, deleverage (no deals). Not in the §3.3 IRR table."
-  - id: diesel_normalizes
-    label: Diesel normalizes fast (FY23-style)
-    probability: 0.0
-    exit_multiple: 20
-    fy_end_owner_eps: 7.09
-    source: "[L] Dec 12 ROAD rerun §§2.7, 3.3: Diesel normalizes fast."
+    label: "8% growth and a 17% margin"
+    probability: null
+    exit_multiple: 22
+    fy_end_owner_eps: 9.004777823362208
+    source: "Dec 24 model: 8% growth, cheaper deals and a 17% margin by fiscal 2031."
 stress:
-  - {id: eps_flat, label: "EPS flat at FY2026", eps_change: 0.0}
-  - {id: eps_minus_15, label: "FY2026 EPS −15% (terminal sensitivity)", eps_change: -0.15}
-  # eps_change is measured from FY26: $3.19 / $2.65 - 1. The report's
-  # separate 15% haircut is on FY31 Central EPS, not the FY26-based row above.
-  - {id: fy27_flat, label: "EPS flat at FY2027 guide midpoint ($3.19)", eps_change: 0.20377358490566033}
-stress_multiples: [18, 20]
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [15, 20]

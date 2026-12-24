@@ -256,7 +256,9 @@ def test_entry_price_is_the_close_on_as_of_everywhere():
 
 
 def test_standard_labels_replace_central():
-    assert _cases("ROAD")[1]["base"].label == "Base"
+    labels = [c.label for p in COMPANIES.glob("*/scenarios.yaml") for c in
+              load_scenarios(p.parent).scenarios]
+    assert labels and not [x for x in labels if x and "Central" in x]
 
 
 def test_a_loss_case_can_state_its_exit_value(tmp_path):
