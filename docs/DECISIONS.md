@@ -2751,3 +2751,28 @@ Each entry: the decision, why, and what would change it.
       one for all cases.
     - **GFL's starting figure on the site is 2027,** SECURE's first full year, as in 145. 2026 owner
       cash is about US$0.53 a share and would make growth look far too high.
+
+295. **Six rules that anchor every case** (approved by Lue, 2026-12-24). Vulcan's draft Bear moved
+    from −34% to −24% to −15% a year in one day with no new fact, because nothing fixed how bad a
+    Bear should be. The rules bind all companies, old and new:
+    1. **Base sets the buy price.** Bear only informs how much to own, or whether to own it.
+    2. **Every Bear has the same severity:** a serious but ordinary setback, sized on the company's
+       own past downturns, or on close peers when its record is too short.
+    3. **The worst period on record is a separate stress test,** such as a full repeat of 2008-11.
+    4. **No forecast ends at the bottom of a slump.** It shows some recovery by the exit year or
+       explains why the damage is permanent.
+    5. **Numbers change for three reasons only:** a new fact, a proven error, or a rule change
+       applied to every company. A question makes us check the evidence, not move the number.
+    6. **Every change is logged** with its reason and the figures before and after.
+
+    The check, fixed before any result was seen (no case changes during it):
+    - **Measure:** peak-to-trough fall in yearly operating profit before unusual items, the same
+      measure in the filed record and the model. A model's peak includes 2026.
+    - **A downturn** is a fall of 5% or more. The worst one is the stress test; the ordinary size is
+      the median of the others. With fewer than two downturns, use the closest peers and say so.
+    - **Growth companies** that never had one are compared on their slowest filed growth instead.
+    - **A Bear is flagged** when its fall is as large as the worst on record or smaller than the
+      ordinary size, when 2031 is its lowest year without a reason for lasting damage, or when it
+      joins problems that need not happen together. A lasting loss of moat may go beyond the
+      ordinary size if the report says so and gives evidence.
+    - WM and GFL (294) are included. The MLM, VMC and ROAD drafts wait for the result.

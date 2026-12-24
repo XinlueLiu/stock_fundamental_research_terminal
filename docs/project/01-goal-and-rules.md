@@ -38,6 +38,10 @@ is the source of the features. The parts that drive the terminal:
   moat, normally up to 25x; 30x needs EPS and sales both growing 20%+ (DECISIONS 293).
   A record of steady profits can lift it to the company's own long-run normal, never above 25x
   (294).
+- **Case rules** (DECISIONS 295): Base sets the buy price; every Bear is a serious but ordinary
+  setback sized on past downturns; the worst on record is a separate stress test; no forecast
+  ends at the bottom of a slump; numbers change only for a new fact, a proven error or a rule
+  change applied to every company; every change is logged.
 - **Gate** (veto only): owner P/E at most 25x, PEG at most 2.0 (growth capped at 20),
   never above 30x.
 - **Spread cross-check**: (FCF minus SBC) / market cap minus the 10-year Treasury,
