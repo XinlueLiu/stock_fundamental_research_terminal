@@ -1,5 +1,5 @@
-"""Scenario files rebuilt Dec 20 (Lue): CNSWF's first cases (FCFA2S basis); it, MA, V and SPGI
-have bear / base / bull weighted 25/50/25 with the other cases at probability 0. CNSWF's returns
+"""Scenario files rebuilt Dec 20 (Lue): CNSWF's first cases (FCFA2S basis),
+bear / base / bull weighted 25/50/25 with the other case at probability 0. CNSWF's returns
 are checked against the report's (3.3) from the engine's own math. TSM's headquarters chart
 bridges its never-typed fourth quarters."""
 
@@ -46,9 +46,6 @@ def _cases(t):
     ("ticker", "eps"),
     [
         ("CNSWF", {"bear": 151, "base": 202, "bull": 259, "ai_erosion": 127}),
-        ("MA", {"bear": 30.29, "base": 37.71, "bull": 41.43}),
-        ("V", {"bear": 19.26, "base": 23.37, "bull": 24.56}),
-        ("SPGI", {"bear": 25.14, "base": 29.98, "bull": 35.52}),
     ],
 )
 def test_bear_base_bull_weighted_25_50_25(ticker, eps):

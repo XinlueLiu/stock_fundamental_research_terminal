@@ -2687,3 +2687,21 @@ Each entry: the decision, why, and what would change it.
     and CDNS both pay 21% tax. ASML's 2026 EPS is $44.67, not $44.15: GAAP already counts stock
     pay. Cash and debt count only through interest. The China export bill is in no case until it
     is signed.
+
+292. **MA, V and SPGI get a real Bear and count the costs they leave out** (approved by Lue,
+    2026-12-23; replaces the Dec 13 cases, their 25/50/25 weights and, for Bear, the 25× exit of
+    281). Exits are 20×, 25× and 25×.
+    - **2026 EPS:** stock pay is no longer deducted twice. Legal, layoff and similar costs come
+      back every year, so a normal year of them counts: 3% of adjusted profit at MA, 1% of
+      sales at V (before tax) and 1.2% of sales at SPGI (before tax). Visa's US merchant case
+      stays out, because class B holders pay for it. This gives $19.85, $13.09 and $17.36. The
+      terminal's own owner EPS is unchanged.
+    - **MA and V share one Bear:** the same rebate and AI-agent hits, a margin about 4 points
+      lower and cash at 90% of profit. A US card-routing law costs MA 4 points of growth and V 5.
+      It is unsigned and still in Bear, unlike the China chip bill (291), because it keeps
+      coming back and hits the core US business directly.
+    - **SPGI's Bear follows the hyperscalers' Bear** (284): borrowing and markets fall together in
+      2029.
+    - **The old conditional 20× caps become signals:** SPGI's for Q4 organic growth below 7.1%, and
+      Visa's for slower growth in both Q1 and Q2 of fiscal 2027. Base already assumes slower
+      growth, so a cap would count the same caution twice.

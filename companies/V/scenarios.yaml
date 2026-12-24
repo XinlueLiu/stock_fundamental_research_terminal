@@ -1,55 +1,49 @@
-# Phase 4 inputs from the Dec 13, 2026 Visa full rerun, §§2.2–2.3 and 3.2–3.3:
-# companies/phase_research/Group-2-Payments-and-Benchmarks/V-Phases-1-4-Nov-2026.md
-# Adopted by Lue on Dec 21, 2026, superseding the Nov 2 cases.
-#
-# Basis: the report's owner EPS, not decision 100's. FY0 $12.87 = non-GAAP EPS $13.27
-# [filed] − after-tax SBC $0.40 ($928M x 0.82 / 1,907M) (§2.2). Visa's non-GAAP EPS already
-# expenses stock pay, so decision 100 would not deduct it again; the terminal's own FY26
-# owner EPS ($13.19, GAAP less one-offs) differs on purpose. The FY31 cases grow from the
-# report's base (owner = consensus adjusted x 0.970 through FY28), so they share one basis.
-#
-# Dead-anchor: the report's 20x applies only if Q1 and Q2 FY27 both decelerate in
-# constant-currency revenue (§3.2, ~late Apr 2027). Not triggered, so no cap here.
-as_of: 2026-12-11
-entry_price: null             # Tiingo Dec 11 close $429.40 (decision 259); matches the report
-treasury_10y: null            # FRED DGS10 on as_of (4.88%, as the report)
-base_year: 2026               # FY26 -> FY31 (Sep 2026 -> Sep 2031)
+# companies/phase_research/Group-2-Payments-and-Benchmarks/V-Phases-1-4-Dec23-2026.md
+# Decision 292. scripts/v_dec2026.py: result(name). Keep full precision so
+# rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $428.21
+treasury_10y: null
+base_year: 2026               # fiscal years to September: FY26 -> FY31
 horizon_years: 5
+source: "companies/phase_research/Group-2-Payments-and-Benchmarks/V-Phases-1-4-Dec23-2026.md"
 base:
-  owner_eps: 12.87
-  # §2.3: "$3.12 in FY27 ($0.78 x 4) growing with EPS" = $3.12 / FY27 owner EPS $14.60.
-  dividend_payout: 0.214
-  source: "[derived] Dec 13 Visa rerun §2.2: FY26 owner EPS = non-GAAP $13.27 − after-tax SBC $0.40 (report basis; differs from decision 100)."
+  owner_eps: 13.09            # adjusted 13.27 - 0.09 of legal and 0.09 of other left-out costs
+  dividend_payout: 0.21       # $3.12 for 2027 over 2027 owner EPS
+  source: "[derived] FY2026 10-K 0001403161-26-000134; the two normal yearly costs are 0.5% of sales each. Stock pay is already a cost in adjusted EPS."
 rules:
-  exit_multiples: [20, 22, 25]  # §3.3 grid
-  own_history_cap: 31         # [cf] §3.2: 10-year median trailing P/E ~31–32x; does not bind
-  dead_anchor_cap: null       # §3.2: conditional on Q1 and Q2 FY27 (above)
-  re_rating_test: 22          # §3.5: 25x -> 22x
+  exit_multiples: [20, 22, 25, 30]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 22
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [22, 25]
+  line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 25
-    fy_end_owner_eps: 19.26
-    source: "[L, est] Dec 13 Visa rerun §§2.3, 3.3: Bear (owner EPS +10, 9, 8, 8, 7%); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    label: "Routing law, bigger incentives, agents bypass cards"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 17.891110316280475
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 EPS $17.89. Sales grow 5.4% a year and operating margin falls to 63.5%. The routing law costs 5 points of growth, incentives 5 and agents 4.5. Exits at 20x because the moat is damaged.
   - id: base
-    label: Base
-    probability: 0.50
+    label: "Cards steady, services slow gradually"
+    probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 23.37
-    source: "[L, est] Dec 13 Visa rerun §§2.3, 3.3: Base (consensus $15.05 / $17.15 x 0.970, then 13, 12, 11%); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    fy_end_owner_eps: 24.63284060974491
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 EPS $24.63. Sales grow 10.6% a year. Newer services slow from 22% to 14% and operating margin reaches 68.3%.
   - id: bull
-    label: Bull
-    probability: 0.25
+    label: "Services stay fast, agents use cards"
+    probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 24.56
-    source: "[L, est] Dec 13 Visa rerun §§2.3, 3.3: Bull (owner EPS +14, 15, 14, 13, 13%); 25/50/25 read in Bear/Base/Bull order (decision 259)."
-# Terminal sensitivities on the FY26 base; distinct from the research's §3.5 stresses.
+    fy_end_owner_eps: 28.636609191261154
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 EPS $28.64. Sales grow 13.3% a year. Newer services slow from 25% to 18% and operating margin reaches 70%.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [22, 25]
+  - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}
+stress_multiples: [20, 25]

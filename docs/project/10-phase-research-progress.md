@@ -10,7 +10,8 @@ TCEHY uses the same rules in its
 (decision 289), and so does AVGO in its
 [December 23 report](../../companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md)
 (decision 290). ASML, SNPS, CDNS, QCOM and INTC have December 23 reports in the same folder, and
-decision 291 sets the exit multiples of all seven.
+decision 291 sets the exit multiples of all seven. MA, V and SPGI have December 23 reports in
+Group 2 (decision 292).
 ASML completed a private light refresh (Phases 1–3) on December 16.
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the

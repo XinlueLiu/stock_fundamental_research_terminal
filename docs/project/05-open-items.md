@@ -210,9 +210,9 @@ Lue reopens them:
   stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
   ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
   Cases now exit at different multiples for TCEHY (286), the four hyperscalers (287: Bear
-  20×, Bull 25×) and the seven chip companies (291). Every other company still uses one
-  multiple, and its Bear is on older, milder rules, so Bear returns are not yet comparable
-  across the portfolio.
+  20×, Bull 25×), the seven chip companies (291), and MA, V and SPGI (292). Every other company
+  still uses one multiple, and its Bear is on older, milder rules, so Bear returns are not yet
+  comparable across the portfolio.
   (2) AI spending: all seven chip companies are done (289 to 291) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
@@ -231,6 +231,11 @@ Lue reopens them:
   cases: ASML's Base falls to 5.5% if €7B a year is lost. Weakest inputs: what AI does to design
   software, ASML's memory sales after 2028, QCOM's data-centre margin, INTC's 2027 spending.
   SNPS's 2026 EPS of $10.46 still has Q4 one-offs (about $11.17 without); returns do not use it.
+- **MA, V and SPGI scenarios** (decision 292): score the signals and add a log row after results:
+  V about Jan 28, 2027, MA late January, SPGI Feb 9. Weakest inputs: the points Bear loses to the
+  routing law, rebates and AI agents, and AI's 5% part of SPGI's ratings sales. MA's cash was 81%
+  of adjusted profit in nine months; if the full year stays below 88%, recheck Base's 95%. If the
+  routing law passes either chamber, recheck Bear. If terms for Capital IQ are filed, model them.
 - **TSM scenarios** (decision 289): score the signals after Q4 results (about Jan 14, 2027).
   Raise Base if 2027 growth is guided to 30% or more and the long-term target goes up; look
   again at Bear's margin if the 56% gross margin floor is repeated. Weakest inputs: AI as
@@ -431,13 +436,8 @@ Lue reopens them:
     181, 163, 155, 198, 169, 181, 178, 181, 187, 106), so MA's FCF may be about $0.7B a year
     higher than a capex-including-software FCF. Qualtrim takes software out in 2018-2022 and
     2026Q3 only. If Lue wants it out, it is a company.yaml change (a capex sum), then rerun.
-  - Owner EPS bridge: the report takes after-tax stock pay ($0.59) off MA's adjusted EPS,
-    which already expenses it (a double count, decision 100). Its FY2031 cases ($29.42 /
-    $36.90 / $41.97) grow from that $19.80, so each is likely about $1 low [est]. Entered
-    as written; Lue to re-run the cases from the FY2026 owner EPS (now $20.06 [est]).
-  - Litigation provisions are out of owner EPS in 28 quarters (MA excludes them every year;
-    $6M to $757M a quarter). Lue to confirm they stay out, or to treat them as a running
-    cost (decision 115).
+  - The report's double stock-pay charge and the yearly legal costs are settled for the cases
+    (decision 292). The terminal's own owner EPS still leaves legal costs out (decision 115).
   - intangible_amortization is blank (MA's tag includes capitalized software: $760M in
     2025), so owner_eps_full is blank. The report's ~$300M acquired part is unverified;
     Lue to give an amount or keep it blank.
@@ -495,15 +495,8 @@ Lue reopens them:
     company.yaml until `terminal check V` has 0 fails. First check that the class A EPS and
     diluted shares load from the archive (decision 117): FY2026 EPS $12.32, 1,907M shares,
     and that owner EPS is $13.19 for FY2026 ($23,504M + $1,647M items / 1,907M).
-  - Owner EPS bridge: the report takes after-tax stock pay ($0.40) off Visa's non-GAAP EPS,
-    which already expenses it (a double count, decision 100). Its FY2031 cases ($20.07 /
-    $23.69 / $25.69) grow from $12.87, so each is likely about 3% low. Entered as written;
-    Lue to re-run the cases from $13.19 (or $13.27 with amortization added back).
-  - Litigation provisions are out of owner EPS in 17 of 44 quarters ($10M to $992M a
-    quarter; most are U.S. covered litigation borne by class B holders through lower
-    conversion rates). Severance appears in FY2025 ($168M after tax) and FY2026 ($438M): the
-    report asks whether it recurs (owner EPS about $12.64 if it does). Lue to confirm both
-    stay out.
+  - The report's double stock-pay charge, uncovered legal costs and severance are settled for the
+    cases (decision 292). The terminal's own owner EPS still leaves them out.
   - Amortization (checked Dec 12): the AmortizationOfIntangibleAssets tag is the
     intangible note's finite-lived amortization ($105M FY2026); Visa's non-GAAP adds back
     $229M, which also counts acquired technology (in property, equipment and technology).
@@ -732,11 +725,8 @@ Lue reopens them:
      The release's $4.58 is adjusted EPS from continuing operations, not a target.
    - Consider using the Q3 2026 10-Q's $2.6B cash-paid ASR disclosure where the
      quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
-  - Lue's choices: (1) the write-up's owner EPS takes stock pay off an adjusted EPS that
-    already expenses it (~$0.45 in FY2026; FY2031 likely ~$0.8 low), suggest re-running the
-    base on adjusted EPS ($17.83 FY2026); (2) bear and bull FY2031 owner EPS (the write-up
-    gives only growth rates); (3) the 20x dead-anchor cap if Q4 2026 organic growth prints
-    near the guided ~3% on Feb 9, 2027 (the write-up's default: apply it); (4) correlation
+  - Lue's choices ((1) to (3), the EPS base, the cases and the 20x cap, are settled by decision
+    292): (4) correlation
     group (null); (5) whether to split each quarter's net one-off figure into its itemized
     lines (restructuring, legal, merger costs, disposal gains), as for MA.
   - Entry $459.89 is the Dec 11 close from Yahoo Finance's price history; check against Tiingo
@@ -1138,12 +1128,9 @@ Chart reading and shared definitions:
 24. **QCOM**: the write-up's scenarios and choices are in the QCOM section; the review
     adds that the end-market chart cannot be extended back across the year-only recast
     (above), and extreme effective tax rates distort after-tax stock pay in some quarters.
-25. **SPGI**: the write-up's owner EPS takes stock pay off an adjusted EPS that already
-    expenses it (~$0.45 in FY2026, FY2031 likely ~$0.8 low); consider re-running the base on
-    adjusted EPS ($17.83 FY2026). The Q3 2026 10-Q discloses $2.6B cash paid for ASR shares
+25. **SPGI**: the Q3 2026 10-Q discloses $2.6B cash paid for ASR shares
     where the quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
-    The remaining choices (bear/bull cases, 20x dead-anchor cap, correlation group, itemized
-    one-offs) are in the SPGI section.
+    The remaining choices (correlation group, itemized one-offs) are in the SPGI section.
 26. **SNPS**: disposition-specific basis markers; whether the FY2026 Q4 owner-EPS
     adjustments follow the existing policy; whether the buybacks chart reflects cash paid
     for the ASR or the delivered-share amount; whether the gate uses a forward base
@@ -1263,8 +1250,8 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI, SNPS and BRK-B
     reports use FY27 or consolidated figures (BRK-B engine 19.0x vs report 23.6x; both veto
     on PEG).
-  - Conditional caps to check by hand at the next print: SPGI 20x (Feb 9: Q4 organic below
-    7.1%), BAM 20x (Feb 2: fee-related earnings growth below 14.6%), V 20x after Q2 FY27.
+  - Conditional caps to check by hand at the next print: BAM 20x (Feb 2: fee-related earnings
+    growth below 14.6%).
     The engine's dead-anchor test reads the terminal tripwire, not these triggers.
   - MSFT: the calculator and buy zone label calendar years "FY"; the Anthropic gain in the
     base and the PEG growth basis are still open.

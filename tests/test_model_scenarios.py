@@ -1,5 +1,6 @@
-"""ASML, SNPS, CDNS, QCOM and INTC cases: the site matches each model, every lever points one
-way, and the reports' tables match the models (decision 291). TSM and AVGO have their own files."""
+"""Chip cases (decision 291) and MA, V and SPGI cases (292): the site matches each model, every
+lever points one way, and the reports' tables match the models.
+TSM and AVGO have their own files."""
 
 import re
 from pathlib import Path
@@ -7,11 +8,15 @@ from pathlib import Path
 import pytest
 
 from scripts import asml_dec2026 as asml
+from scripts import avgo_dec2026 as avgo
 from scripts import cdns_dec2026 as cdns
 from scripts import intc_dec2026 as intc
+from scripts import ma_dec2026 as ma
 from scripts import qcom_dec2026 as qcom
 from scripts import snps_dec2026 as snps
+from scripts import spgi_dec2026 as spgi
 from scripts import tsm_dec2026 as tsm
+from scripts import v_dec2026 as v
 from terminal.company import load_company
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices
@@ -20,7 +25,7 @@ from terminal.valuation.scenarios import load_scenarios, run
 
 ROOT = Path(__file__).resolve().parents[1] / "companies"
 # ticker: model, exits, dividends a share in 2027, levers that are better when higher
-CHIPS = {
+MODELS = {
     "ASML": (
         asml,
         (20, 25, 25),
@@ -41,12 +46,28 @@ CHIPS = {
         0,
         ("content", "enterprise", "client", "new", "before_depreciation", "spend"),
     ),
+    "MA": (
+        ma,
+        (20, 25, 25),
+        None,
+        ("services", "routing", "rebates", "agents", "margin"),
+    ),
+    "V": (v, (20, 25, 25), None, ("services", "rest", "margin")),
+    "SPGI": (
+        spgi,
+        (20, 25, 25),
+        None,
+        ("four", "recurring", "indices", "energy", "data"),
+    ),
 }
+CHIPS, PAYMENTS = "Group-6-Semis-and-EDA", "Group-2-Payments-and-Benchmarks"
+FOLDERS = dict.fromkeys(MODELS, CHIPS) | dict.fromkeys(("MA", "V", "SPGI"), PAYMENTS)
+SALES_UNIT = {"SPGI": 1000}  # the model is in millions, its report in billions
 
 
-@pytest.mark.parametrize("ticker", list(CHIPS))
+@pytest.mark.parametrize("ticker", list(MODELS))
 def test_site_cases_match_the_model(tmp_path, ticker):
-    model, exits, dividend, _ = CHIPS[ticker]
+    model, exits, dividend, _ = MODELS[ticker]
     sf = load_scenarios(ROOT / ticker)
     fx = getattr(model, "FX", 1)
     assert sf.base.owner_eps == pytest.approx(model.OWNER_2026 * fx)
@@ -65,9 +86,9 @@ def test_site_cases_match_the_model(tmp_path, ticker):
             assert sum(case["dividends"]) == pytest.approx(5 * dividend)
 
 
-@pytest.mark.parametrize("ticker", list(CHIPS))
+@pytest.mark.parametrize("ticker", list(MODELS))
 def test_every_lever_points_one_way(ticker):
-    model, _, _, levers = CHIPS[ticker]
+    model, _, _, levers = MODELS[ticker]
     bear, base, bull = (model.CASES[n] for n in model.NAMES)
     for field in levers:
         years = zip(getattr(bear, field), getattr(base, field), getattr(bull, field), strict=True)
@@ -80,6 +101,8 @@ def test_shared_inputs_agree():
     assert snps.TAX == cdns.TAX and snps.CASES["Bear"].exit == cdns.CASES["Bear"].exit
     for name in asml.NAMES:
         assert asml.CASES[name].tsmc == tsm.CASES[name].spend
+        four = [round(x) for x in avgo.big4_spending(name)]
+        assert list(spgi.CASES[name].four) == four
 
 
 def test_intel_bear_is_valued_on_book_because_it_loses_money():
@@ -89,16 +112,34 @@ def test_intel_bear_is_valued_on_book_because_it_loses_money():
     assert rate == pytest.approx((20 / intc.PRICE) ** 0.2 - 1)
 
 
+def test_mastercard_and_visa_share_their_bear():
+    bear, visa = ma.CASES["Bear"], v.CASES["Bear"]
+    assert [-x for x in bear.rebates] == list(visa.banks)
+    assert [-x for x in bear.agents] == list(visa.agents)
+    assert (bear.conversion, bear.exit) == (100 * visa.cash, visa.exit)
+    assert -sum(bear.routing) < sum(visa.law)  # more of Visa's sales are in the US
+    # Both margins fall about four points from 2026.
+    assert 100 * ma.margin_2026() - bear.margin[-1] == pytest.approx(4, abs=0.2)
+    assert 100 * (1 - v.ADJUSTED_COSTS / v.SALES) - visa.margin[-1] == pytest.approx(4, abs=0.2)
+
+
+def test_sp_global_bear_rebounds_but_stays_below_base():
+    bear, base, bull = (spgi.result(n)[0] for n in spgi.NAMES)
+    assert bear[2]["transaction"] < 0.7 * bear[1]["transaction"]
+    for low, mid, high in zip(bear, base, bull, strict=True):
+        assert low["transaction"] < mid["transaction"] < high["transaction"]
+
+
 def _cells(report, start):
     (row,) = [x for x in report.splitlines() if x.startswith(start)]
     cells = [re.sub(r"[^\d.\-]", "", c.replace("−", "-")) for c in row.strip("|").split("|")[1:]]
     return [float(c) if c else None for c in cells]
 
 
-@pytest.mark.parametrize("ticker", list(CHIPS))
+@pytest.mark.parametrize("ticker", list(MODELS))
 def test_report_tables_match_the_model(ticker):
-    model = CHIPS[ticker][0]
-    path = ROOT / f"phase_research/Group-6-Semis-and-EDA/{ticker}-Phases-1-4-Dec23-2026.md"
+    model = MODELS[ticker][0]
+    path = ROOT / f"phase_research/{FOLDERS[ticker]}/{ticker}-Phases-1-4-Dec23-2026.md"
     report = path.read_text(encoding="utf-8")
     latest = []
     for name in model.NAMES:
@@ -115,7 +156,7 @@ def test_report_tables_match_the_model(ticker):
             at_20 if at_20 is None else pytest.approx(at_20, abs=0.051),
         ], name
         assert _cells(report, f"| Sales, {name} |") == pytest.approx(
-            [r["sales"] for r in rows], abs=0.051
+            [r["sales"] / SALES_UNIT.get(ticker, 1) for r in rows], abs=0.051
         )
         assert _cells(report, f"| EPS, {name} |") == pytest.approx(
             [r["eps"] for r in rows], abs=0.0051

@@ -19,15 +19,6 @@ COMPANIES = Path(__file__).resolve().parent.parent / "companies"
 
 # ticker: (as_of, Tiingo close on as_of, FY0, research returns by case, research weighted)
 CASES = {
-    "MA": (date(2026, 12, 11), 661.33, 19.74, {"bear": 0.034, "base": 0.080, "bull": 0.101}, 0.074),
-    "V": (date(2026, 12, 11), 429.40, 12.87, {"bear": 0.031, "base": 0.072, "bull": 0.082}, 0.064),
-    "SPGI": (
-        date(2026, 12, 11),
-        459.89,
-        17.37,
-        {"bear": 0.074, "base": 0.112, "bull": 0.150},  # the report's 25x column (decision 281)
-        0.112,  # those three at 25/50/25; the report weights only 20x and 22x
-    ),
     "MSFT": (
         date(2026, 12, 21),
         458.76,
@@ -75,8 +66,6 @@ def test_returns_at_the_close_on_as_of(tmp_path, ticker):
     assert list(cases) == ["bear", "base", "bull"]
     for k, case in cases.items():
         assert _present_value(case, case["irr"]) == pytest.approx(close), k
-        # Rounding (0.0005) plus the payout convention: SPGI's report starts Bear's dividend
-        # at $4.15, the engine at its payout on Bear's own EPS ($4.00), 0.0003 a year.
         assert case["irr"] == pytest.approx(research[k], abs=0.0007), k
     if research_weighted is None:
         assert v["weighted_irr"] is None and v["probability_note"] == "No probabilities in research"
@@ -87,13 +76,7 @@ def test_returns_at_the_close_on_as_of(tmp_path, ticker):
         assert v["weighted_irr"] == pytest.approx(research_weighted, abs=0.0006)
 
 
-def test_payouts_are_the_research_dividend_over_fy27_owner_eps():
-    payout = {t: load_scenarios(COMPANIES / t).base.dividend_payout for t in ("MA", "V", "SPGI")}
-    assert payout == {
-        "MA": pytest.approx(4.00 / 22.75, abs=0.0005),
-        "V": pytest.approx(3.12 / 14.60, abs=0.0005),
-        "SPGI": pytest.approx(4.15 / 19.38, abs=0.0005),
-    }
+def test_msft_dividend_is_the_declared_rate():
     msft = load_scenarios(COMPANIES / "MSFT").base
     assert (msft.dividend_payout, msft.dividend_per_share) == (None, 3.92)  # $0.98 x 4
 

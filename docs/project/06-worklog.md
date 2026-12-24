@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: MA, V and SPGI get a real Bear (`v0.10`, decision 292)
+
+- Lue asked whether they needed revisiting. Base barely moves; Bear now loses money. Bear / Base /
+  Bull at the December 22 closes: SPGI −2.2 / 10.4 / 13.9%, MA −2.7 / 8.1 / 10.7%, V −3.2 / 7.8 /
+  11.1%. None reaches 15%, even in Bull.
+- Filings checked: payments to banks hide no cost; legal, layoff and deal costs come back every
+  year and now count; the older reports deducted stock pay twice.
+- New models, reports and signals; `test_chip_scenarios.py` is now `test_model_scenarios.py` and
+  covers both groups.
+- 1,110 Python and 118 Node tests pass, Ruff clean. Home and all nine tabs of the three companies
+  opened in both themes, console clean.
+- Left: earnings signals from late January; older, milder Bears in the other groups (05).
+
 ## 2026-12-23: All seven chip companies on one set of rules (`v0.10`, decision 291)
 
 - New models, reports, signals and tests for ASML, SNPS, CDNS, QCOM and INTC; TSM and AVGO get new

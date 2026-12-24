@@ -1,54 +1,49 @@
-# Phase 4 inputs from the Dec 13, 2026 MA full rerun, §§2.2–2.6 and 3.2–3.3:
-# companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Nov-2026.md
-# Adopted by Lue on Dec 21, 2026, superseding the Nov 2 cases.
-#
-# Basis: the report's owner EPS, not decision 100's. FY0 $19.74 = adjusted EPS $20.14
-# (9M $14.94 [filed] + Q4 consensus ~$5.20 [cons]) − after-tax SBC $0.63 + after-tax
-# acquired-intangible amortization $0.23 [est, ~$250M] (§2.2). MA's adjusted EPS already
-# expenses stock pay, so decision 100 would not deduct it again; the terminal's own owner
-# EPS (adjusted EPS, decision 115; TTM ~$19.71) differs on purpose. The FY31 cases grow
-# from the report's base, so base and cases share one basis.
-as_of: 2026-12-11
-entry_price: null             # Tiingo Dec 11 close $661.33 (decision 259); matches the report
-treasury_10y: null            # FRED DGS10 on as_of (4.88%, as the report)
-base_year: 2026               # FY26 -> FY31 (Dec 2026 -> Dec 2031)
+# companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec23-2026.md
+# Decision 292. scripts/ma_dec2026.py: result(name). Keep full precision so
+# rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $654.80
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec23-2026.md"
 base:
-  owner_eps: 19.74
-  # §2.3: "$4.00 in 2027, growing with EPS" = $4.00 / FY27 owner EPS $22.75. A payout
-  # follows that rule; the report's later years (4.61 / 25.99 ...) hold ~0.177.
-  dividend_payout: 0.176
-  source: "[derived, est] Dec 13 MA rerun §2.2: FY26E owner EPS = adjusted $20.14 − after-tax SBC $0.63 + after-tax acquired amortization $0.23 (report basis; differs from decision 100)."
+  owner_eps: 19.85            # adjusted 20.14 + 0.31 acquisition amortization - 0.60 of left-out costs
+  dividend_payout: 0.176      # $4.00 declared for 2027 over 2027 owner EPS
+  source: "[derived, est] nine months filed ($14.94) plus Q4 consensus ($5.20). Stock pay is already a cost in adjusted EPS. Replace after the Q4 results."
 rules:
-  exit_multiples: [20, 22, 25]  # §3.3 grid
-  own_history_cap: 37.8       # [cf] §3.2: 10-year median P/E ~37.8x (GuruFocus); does not bind
-  dead_anchor_cap: null       # §3.2: not triggered on constant-currency growth; 20x reading is framework question F1
-  re_rating_test: 22          # §3.5: 25x -> 22x
+  exit_multiples: [20, 22, 25, 30]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 22
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [22, 25]
+  line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 25
-    fy_end_owner_eps: 30.29
-    source: "[L, est] Dec 13 MA rerun §§2.6, 3.3: Bear (CCCA-type pressure; revenue 8% -> 6%, margin flat, 85% conversion); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    label: "Routing law, bigger rebates, agents bypass cards"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 28.146561987228626
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 EPS $28.15. Sales grow 6.4% a year and operating margin falls to 56.5%. The routing law costs 4 points of growth, rebates 5 and agents 4.5. Exits at 20x because the moat is damaged.
   - id: base
-    label: Base
-    probability: 0.50
+    label: "Cards steady, services slow gradually"
+    probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 37.71
-    source: "[L, est] Dec 13 MA rerun §§2.3, 2.6, 3.3: Base (revenue 12% -> 9.5%, +30bp a year, 95% conversion); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    fy_end_owner_eps: 38.412455632151826
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 EPS $38.41. Sales grow from 12% to 9.5% a year. Operating margin reaches 62.6% and 95% of profit turns into cash.
   - id: bull
-    label: Bull
-    probability: 0.25
+    label: "Services stay fast, agents use cards"
+    probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 41.43
-    source: "[L, est] Dec 13 MA rerun §§2.6, 3.3: Bull (services 18%+; revenue 13% -> 11%, +50bp a year, 100% conversion); 25/50/25 read in Bear/Base/Bull order (decision 259)."
-# Terminal sensitivities on the FY26E base; distinct from the research's §3.5 stresses.
+    fy_end_owner_eps: 43.26884488639841
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 EPS $43.27. Sales grow 12.5% a year. Services add 1.5 points a year and operating margin reaches 64%.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [22, 25]
+  - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}
+stress_multiples: [20, 25]
