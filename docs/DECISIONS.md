@@ -2841,3 +2841,38 @@ Each entry: the decision, why, and what would change it.
        short-term investments are EUR 12.7B (a proven error, rule 5 of 295). It was tested on
        2008-09, not on 2000-01, its worst (EUR 542M profit to a EUR 546M loss), which does not scale
        to today's company. INTC's answer needs factory spending near $14B a year.
+
+300. **Ordinary-downturn Bears for MSFT, GOOGL, AMZN, META and TCEHY** (approved by Lue, 2026-12-24;
+    replaces the Bears of 284 to 287). Base and Bull do not change.
+    1. The four spend as in 299: $1,035B, $1,010B, $808B, $808B and $888.8B in 2027-31. Ads, cloud,
+       shopping and games slow and recover at each company's own filed pace, for or against the
+       return. TCEHY cuts on its own record (RMB 260/185.8/100.2/132.9/185.8B). GOOGL keeps its
+       $3.1B a year of fines and META its $18.5B Reality Labs loss.
+    2. Exits stay 20x, and 10.5x for TCEHY.
+    3. Bear, Dec 22 close, before and after: MSFT -4.9 to -3.2% a year, GOOGL -11.3 to -3.9%, AMZN
+       -19.9 to -15.2%, META -13.5 to -19.7%, TCEHY -2.7 to +2.2%.
+    4. Size exceptions: MSFT, GOOGL, META and TCEHY fall more than their worst year on record
+       because depreciation on what is already built keeps rising. At a constant depreciation share
+       the falls are 8 to 19%. META's profit is 55% above its low in 2031 but slips 5% that year.
+    5. Search and AI agents, the TPU, OpenAI and AI-lab orders, and META's $25B New Mexico penalty
+       are separate stress tests.
+    6. Survival: MSFT and AMZN yes; GOOGL and TCEHY probably; META unverified until its FY2026
+       10-K gives yearly dates for $287B of commitments.
+    7. SPGI's Bear uses the same spending path: 2031 EPS $19.88 to $20.06, -2.2 to -2.0%.
+
+301. **Ordinary-recession Bears for MA, V, CNSWF, ISRG and AXON** (approved by Lue, 2026-12-24;
+    replaces the Bears of 292 and 293). Base and Bull do not change.
+    1. 2027 and 2028 are as in Base, the recession is 2029, then growth returns to Base's pace.
+       MA and V share it. Routing law, rebates, AI agents, AI replacing software, rivals abroad
+       and lost products are separate stress tests, at the old exits where they break the moat.
+    2. Bear exits: MA and V 20x; ISRG and AXON 18x to 20x, the level of the other strong companies
+       in an ordinary downturn; CNSWF 12x to 15x, below its own low of 18.2x (set in 2026 without a
+       recession) and above two similar companies at 10 to 11x. Lue saw the draft's higher exits
+       (22x, 22x, 18x); the lead lowered them after seeing the draft returns. One exit drives both
+       the value and the buyback prices.
+    3. Bear, Dec 22 close, before and after: MA -2.8 to +0.9% a year, V -3.2 to +1.1%, CNSWF -3.5
+       to +6.1%, ISRG -16.9 to -8.0%, AXON -25.9 to -17.4%.
+    4. Size: MA, V and CNSWF never shrink in Bear but grow more slowly than in almost any filed year.
+       ISRG falls 17.3% against an ordinary 17.7%.
+    5. Survival: MA, V, SPGI, CNSWF, ISRG and AAPL yes; NFLX probably; AXON doubtful, about $0.5B
+       short when its 2031 convertible falls due unless it borrows again.
