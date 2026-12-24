@@ -39,6 +39,11 @@ Market data (Phase 2):
 | verify_identity | Region revenue sums to total revenue (fail); content obligations = current + non-current content liabilities + off-balance-sheet obligations (flag, $0.15B for rounding) | fail / flag |
 | verify_crosscheck | Values in `companies/<T>/crosscheck/*.yaml` (dated third-party readings) match ours within the source's display rounding or 0.5%. A mismatch shows both numbers and any known definition difference | flag only |
 
+The WM and GFL case tests compare the terminal's inputs, return cash flows and report
+tables with the approved Dec 23 models (decision 294); they do not replace any filed or
+golden values. GFL's site uses the common starting figure for dividends, so model and
+site case IRRs are compared within 0.1 percentage point.
+
 De-cumulation across filing vintages: when the YTD difference disagrees with the tagged
 3-month value, the check looks at the as-originally-filed values. If the identity holds
 there, the latest values just mix vintages after a reclassification (pass, with a note). If

@@ -145,12 +145,9 @@ def test_company_files_load():
     assert co.adjustments == [] and co.thesis.position is None and co.thesis.tranches == []
     sf = load_scenarios(DIR)
     assert sf is not None
-    assert [s.id for s in sf.scenarios] == ["bear", "base", "bull", "fy31_minus_15"]
-    assert sum(s.probability or 0 for s in sf.scenarios) == pytest.approx(1.0)
-    assert [s.fy_end_owner_eps for s in sf.scenarios[:3]] == [1.45, 2.42, 3.30]
-    assert {s.exit_multiple for s in sf.scenarios[:3]} == {22}
-    # Dec 12 rerun §2.6: the Central stakes at the report's 1.4386 C$/US$
-    assert sf.base.non_core_per_share == pytest.approx(3500 / 1.4386 / 468.5)
+    assert [s.id for s in sf.scenarios] == ["bear", "base", "bull"]
+    assert all(s.probability is None for s in sf.scenarios)
+    assert sf.presentation_basis.per_share == "Owner cash a share"
 
 
 def test_eps_rebuild_takes_preferred_dividends_off_profit_to_the_parent(tmp_path):

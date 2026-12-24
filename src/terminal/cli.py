@@ -635,35 +635,39 @@ def value(ticker: str):
         echo(f"No companies/{ctx.ticker}/scenarios.yaml yet.")
         raise typer.Exit(1)
     n = v["horizon"]
+    measure = (v.get("presentation_basis") or {}).get("per_share", "owner EPS")
     echo(
         f"{ctx.ticker} valuation as of {v['as_of']}: entry ${v['entry_price']:,.2f} "
-        f"({v['entry_source']}); FY{v['base_year']} owner EPS {v['eps0']} ({v['eps0_source']});"
+        f"({v['entry_source']}); FY{v['base_year']} {measure} {v['eps0']} ({v['eps0_source']});"
         f" 10Y {v['treasury'] * 100:.2f}% ({v['treasury_source']})"
     )
     flat = v.get("dividend_per_share")
     dividend = (
         f"${flat:.4f} cash per share each year"
         if flat is not None
-        else f"{v['dividend_payout']:.1%} of each year's owner EPS"
+        else f"{v['dividend_payout']:.1%} of each year's {measure}"
     )
     echo(f"Dividends: {dividend}, counted in return and entry price ({v['dividend_source']})")
     mults = list(v["scenarios"][0]["irr_grid"]) if v["scenarios"] else []
-    echo(f"\n{n}-year IRR by exit multiple (FY{v['end_year']} owner EPS x multiple)")
-    echo("  " + "scenario".ljust(10) + "EPS".rjust(7) + "".join(f"{m + 'x':>7}" for m in mults))
+    echo(f"\n{n}-year IRR by exit multiple (FY{v['end_year']} {measure})")
+    width = max([10, *(len(s["label"]) for s in v["scenarios"])])
+    echo(f"  {'scenario':<{width}}{'$/share':>8}" + "".join(f"{m + 'x':>7}" for m in mults))
     for s in v["scenarios"]:
         eps = f"{s['fy_end_owner_eps']:.2f}" if s["fy_end_owner_eps"] else "—"
         echo(
             "  "
-            + s["label"].ljust(10)
-            + eps.rjust(7)
+            + s["label"].ljust(width)
+            + eps.rjust(8)
             + "".join(f"{_pct(s['irr_grid'][m]).lstrip('+'):>7}" for m in mults)
         )
     for s in v["scenarios"]:
         if s["irr"] is not None:
             stated = s.get("exit_price")
+            stakes = s["non_core_per_share"]
             echo(
                 f"  {s['label']}: "
                 + (f"${stated:g} a share" if stated else f"{s['applied_multiple']:g}x")
+                + (f" + ${stakes:.2f} a share in stakes" if stakes and not stated else "")
                 + (f" ({s['cap']})" if s["cap"] else "")
                 + f" -> IRR {_pct(s['irr'])}; one tier lower {_pct(s['re_rating_irr'])}"
                 + (f"; p={s['probability']:g}" if s["probability"] is not None else "")
@@ -689,7 +693,7 @@ def value(ticker: str):
             f"Lines at {m}x: trim ${ln['trim']:,.2f} (Treasury + 3), sell most "
             f"${ln['sell_most']:,.2f} (Treasury)"
         )
-    echo("\nReverse DCF: owner EPS growth implied by the entry price")
+    echo(f"\nReverse DCF: {measure} growth implied by the entry price")
     for x in v["reverse_dcf"]:
         echo(
             f"  {x['required_return']:.0%} required, {x['multiple']:g}x exit: "
@@ -702,14 +706,18 @@ def value(ticker: str):
     if td:
         cash_irr = td.get("return_basis") == "cash_flow_irr"
         label = "cash-flow IRR" if cash_irr else f"expected {n}-year return"
-        effect = "multiple + stakes effect" if cash_irr and v["non_core_per_share"] else "effect"
+        case_nc = {s["id"]: s["non_core_per_share"] for s in v["scenarios"]}
         echo(f"\nAt today's price ${td['price']:,.2f} ({td['date']}): {label}")
         for r in td["scenarios"]:
             if r["total"] is None:
                 continue
             current = "—" if r["current_multiple"] is None else f"{r['current_multiple']:.1f}x"
+            if r.get("exit_price") is not None:
+                echo(f"  {r['label']}: {_pct(r['total'])}; value then ${r['exit_price']:g} a share")
+                continue
+            effect = "multiple + stakes effect" if cash_irr and case_nc[r["id"]] else "effect"
             echo(
-                f"  {r['label']:5} {_pct(r['total'])} = EPS growth {_pct(r['eps_growth'])}, "
+                f"  {r['label']:5} {_pct(r['total'])} = {measure} growth {_pct(r['eps_growth'])}, "
                 f"multiple {current} -> {r['exit_multiple']:g}x "
                 f"{effect} {_pct(r['multiple_effect'])}, "
                 f"dividend {_pct(r.get('dividend_effect', r.get('dividend_yield')))}"

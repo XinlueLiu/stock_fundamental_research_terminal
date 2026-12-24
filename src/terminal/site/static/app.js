@@ -1794,6 +1794,12 @@ function weightedNote(V) {
   const parts = splitCases(V.scenarios).flat().filter((s) => s.probability > 0).map((s) => `${s.case ?? s.label} ${fmtPct(s.probability, 0, false)}`);
   return `Probability-weighted return: ${fmtPct(W)} / yr (${parts.join(" · ")}, from the research).`;
 }
+// A case's value a share outside owner EPS, held flat (decision 125). The engine exports the
+// resolved per-case value once on each scenario row; this only reads it (decision 294).
+function scenarioNC(V, s) {
+  if (isNum(s?.non_core_per_share)) return s.non_core_per_share;
+  return isNum(V.non_core_per_share) ? V.non_core_per_share : 0;
+}
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
   if (!V) { root.append(h("div", { class: "empty" }, `No companies/${D.ticker}/scenarios.yaml yet.`)); return; }
@@ -1804,8 +1810,11 @@ function renderScenarios() {
   const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
   const pay = isNum(V.dividend_payout) ? V.dividend_payout : 0;
   const flat = V.dividend_per_share;
-  // value a share outside owner EPS, held flat and added to every exit price (decision 125)
-  const NC = isNum(V.non_core_per_share) ? V.non_core_per_share : 0;
+  // The base case's value a share outside owner EPS drives the calculator and price lines;
+  // each case tile uses its own exported value.
+  const base = V.scenarios.find((s) => s.id === "base");
+  const baseNc = scenarioNC(V, base);
+  const hasStakes = V.scenarios.some((s) => scenarioNC(V, s));
   // Dividends a share for years 1..yrs: payout x owner EPS on a constant-growth path from e0 to eN
   // (a straight line when either is not positive), as the engine's eps_path and dividends.
   const divPath = (e0, eN, yrs) => {
@@ -1826,28 +1835,29 @@ function renderScenarios() {
     for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; if (pvAt(x, mid, divs, yrs) > p) lo = mid; else hi = mid; }
     return (lo + hi) / 2;
   };
-  const annual = (p, m, eps, yrs = n, e0 = V.eps0, divs = null) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0
-    ? irrAt(p, m * eps + NC, divs || divPath(e0, eps, yrs), yrs) : null);
+  const annual = (p, m, eps, yrs = n, e0 = V.eps0, divs = null, nc = baseNc) => (isNum(p) && isNum(m) && isNum(eps) && p > 0 && eps > 0
+    ? irrAt(p, m * eps + nc, divs || divPath(e0, eps, yrs), yrs) : null);
   const tone = (r) => (!isNum(r) ? "" : r >= tr ? "up" : r < 0 ? "down" : "");
   const cases = V.scenarios.filter((s) => isNum(s.fy_end_owner_eps) && (isNum(s.applied_multiple) || isNum(s.exit_price))).map((s) => {
     const g = isNum(V.eps0) && V.eps0 > 0 && s.fy_end_owner_eps > 0 ? Math.pow(s.fy_end_owner_eps / V.eps0, 1 / n) - 1 : null;
+    const nc = scenarioNC(V, s);
     return { id: s.id, label: s.label, case: s.case, eps: s.fy_end_owner_eps, m: s.applied_multiple, g, exitPrice: s.exit_price,
-      excluded: s.excluded_from_weighting, r: isNum(s.exit_price) ? irrAt(price, s.exit_price, s.dividends, n)
-        : annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends) };
+      nc, excluded: s.excluded_from_weighting, r: isNum(s.exit_price) ? irrAt(price, s.exit_price, s.dividends, n)
+        : annual(price, s.applied_multiple, s.fy_end_owner_eps, n, V.eps0, s.dividends, nc) };
   });
   // By id, as the valuation gate and price lines.
-  const base = cases.find((c) => c.id === "base") || cases[0];
+  const startingCase = cases.find((c) => c.id === "base") || cases[0];
   // A standard case the research lacks keeps its slot as a placeholder (decision 259).
   const [top, others] = splitCases([...cases, ...(V.missing_cases || []).map((m) => ({ ...m, missing: true }))]);
 
   // Your scenario: starts from the base case until edited.
   const mine = {
     price: myCase.price ?? price, years: myCase.years ?? n, eps0: myCase.eps0 ?? V.eps0,
-    growth: myCase.growth ?? base?.g ?? 0.1, pe: myCase.pe ?? base?.m ?? 20, target: myCase.target ?? tr,
+    growth: myCase.growth ?? startingCase?.g ?? 0.1, pe: myCase.pe ?? startingCase?.m ?? 20, target: myCase.target ?? tr,
   };
   const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
   const myDivs = divPath(mine.eps0, myEps, mine.years);
-  const myP5 = isNum(myEps) ? myEps * mine.pe + NC : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs);
+  const myP5 = isNum(myEps) ? myEps * mine.pe + baseNc : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs);
   const maxPrice = isNum(myP5) ? pvAt(myP5, mine.target, myDivs, mine.years) : null;
 
   const tile = (label, r, g, m, extra, cls = "tile", exitPrice = null) => h("div", { class: cls },
@@ -1858,7 +1868,10 @@ function renderScenarios() {
     h("div", { class: "tsub" }, isNum(exitPrice) ? `Value then $${fmtN(exitPrice)}, no ${basis?.multiple ?? "P/E"}` : `${exit} ${m}x`), extra);
   const caseTile = (c) => c.missing
     ? h("div", { class: "tile placeholder" }, h("div", { class: "tlab" }, c.label), h("div", { class: "tval" }, c.note))
-    : tile(caseName(c), c.r, c.g, c.m, c.excluded ? h("div", { class: "tsub" }, "Excluded from weighting in research") : null, "tile", c.exitPrice);
+    : tile(caseName(c), c.r, c.g, c.m, [
+      hasStakes && !isNum(c.exitPrice) ? h("div", { class: "tsub" }, `Stakes $${fmtN(c.nc)} a share`) : null,
+      c.excluded ? h("div", { class: "tsub" }, "Excluded from weighting in research") : null,
+    ], "tile", c.exitPrice);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
   const dividendText = isNum(flat) ? `$${fmtN(flat)} in cash per share each year`
@@ -1888,11 +1901,11 @@ function renderScenarios() {
       out("Price then", isNum(myP5) ? `$${fmtN(myP5)}` : "—"),
       out(`Max price for ${fmtPct(mine.target, 0, false)}`, isNum(maxPrice) ? `$${fmtN(maxPrice)}` : "—", isNum(maxPrice) && maxPrice >= mine.price ? "up" : "down"))));
 
-  root.append(scenarioDetails(V, price, annual, pvAt, NC, growth, exit));
+  root.append(scenarioDetails(V, price, annual, pvAt, base, baseNc, hasStakes, growth, exit));
 }
 // 4. Everything else, open by default (Lue, Dec 8): the framework's breakdowns and screens,
 // at today's price.
-function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
+function scenarioDetails(V, price, annual, pvAt, base, baseNc, hasStakes, growth, exit) {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return, tsy = V.treasury, mults = V.rules.exit_multiples;
   const basis = V.presentation_basis, multiple = basis?.multiple ?? "P/E";
   const exitInline = `exit ${multiple}`;
@@ -1910,7 +1923,7 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
   if (TD) {
     // Full row: its six numeric columns do not wrap, and in a third of the page they ran into the next card.
     const cashIrr = TD.return_basis === "cash_flow_irr";
-    const priceEffect = cashIrr && NC ? "Multiple + stakes effect / yr" : `${multiple} effect / yr`;
+    const priceEffect = cashIrr && hasStakes ? "Multiple + stakes effect / yr" : `${multiple} effect / yr`;
     grid.append(wideTableCard(cashIrr ? "Cash-flow IRR breakdown" : "Return breakdown",
       table(["Case", `${growth} / yr`, `${multiple} today → exit`, priceEffect, cashIrr ? "Dividend effect" : "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => r.no_exit ? [h("b", {}, caseName(r)), "", h("span", { class: "note" }, "No exit (stress reference)"), "", "", ""]
         : isNum(r.exit_price) ? [h("b", {}, caseName(r)), "—", h("span", { class: "note" }, `Value then $${fmtN(r.exit_price)}`), "—", "—", h("b", {}, fmtPct(r.total))] : [h("b", {}, caseName(r)), fmtPct(r.eps_growth),
@@ -1919,13 +1932,12 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
     grid.append(h("div", { class: "card" }, h("h3", {}, "Valuation gate"), h("p", { class: "sub" }, pill(G.status), ` ${G.detail}`),
       G.rows ? table(["", "Test", "Value", "Rule"], G.rows.map((r) => [pill(r.ok ? "pass" : "fail"), r.label, isNum(r.value) ? (r.id === "peg" ? fmtN(r.value, 2) : fmtX(r.value)) : "—", r.detail]), [2]) : ""));
   }
-  const base = V.scenarios.find((s) => s.id === "base");
   if (base && isNum(base.fy_end_owner_eps)) {
     const e5 = base.fy_end_owner_eps, pv = (x, r) => pvAt(x, r, base.dividends || [], n);
     grid.append(h("div", { class: "card" }, h("h3", {}, "Price lines (base case)"),
       table([exit, `${(tr * 100).toFixed(0)}% entry`, "Trim (Treasury + 3)", "Sell most (Treasury)"],
-        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5 + NC, tr))}`,
-          isNum(tsy) ? `$${fmtN(pv(m * e5 + NC, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5 + NC, tsy))}` : "—"]), [1, 2, 3])));
+        V.rules.line_multiples.map((m) => [`${m}x`, `$${fmtN(pv(m * e5 + baseNc, tr))}`,
+          isNum(tsy) ? `$${fmtN(pv(m * e5 + baseNc, tsy + V.rules.trim_spread))}` : "—", isNum(tsy) ? `$${fmtN(pv(m * e5 + baseNc, tsy))}` : "—"]), [1, 2, 3])));
   }
   grid.append(chartCard({
     id: "sc:irr", title: `Return / yr by ${exitInline}, from $${fmtN(price)}`, ranges: [], style: "grid-column:1/-1",
@@ -1933,7 +1945,7 @@ function scenarioDetails(V, price, annual, pvAt, NC, growth, exit) {
       // A category axis draws its first row at the bottom (and plot() sets autorange), so the
       // rows go in reversed to read bear, base, bull from the top.
       const rows = [...V.scenarios].reverse();
-      const z = rows.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends); return isNum(r) ? r * 100 : null; }));
+      const z = rows.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends, scenarioNC(V, s)); return isNum(r) ? r * 100 : null; }));
       plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: rows.map((s) => `${caseName(s)} (${fmtMoney(s.fy_end_owner_eps)})`), z,
         colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: tr * 100,
         text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",

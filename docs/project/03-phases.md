@@ -407,7 +407,9 @@ To start new work: check out the development branch (`v0.10` now) and commit the
 ## Phase research foundation (v0.6, Dec 15, 2026)
 
 The first cases described above are history: NFLX, CNSWF, AAPL, ISRG, AXON and MA were rebuilt on
-Dec 23 (decision 293). 04 lists every model script.
+Dec 23 (decision 293). WM and GFL were rebuilt under decision 294, with a shared waste
+slump and exits of 18/25/25×. GFL uses owner cash a share and case-specific stakes.
+04 lists every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are
 committed without personal position data (Dec 20) and stay outside ticker discovery. Foundation only; see 10 for company progress.

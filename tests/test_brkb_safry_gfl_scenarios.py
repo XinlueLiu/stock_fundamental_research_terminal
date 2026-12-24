@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts import gfl_dec2026 as gfl
 from terminal.company import load_company
 from terminal.metrics.framework import load_framework
 from terminal.prices.provider import Bar
@@ -20,7 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 COMPANIES = ROOT / "companies"
 FRAMEWORK = load_framework(ROOT / "config" / "framework.yaml")
 SAFRY_FX = 1.0884 / 4  # report header: € per share ÷ 4 × EUR/USD = US$ per ADR
-GFL_FX = 1.4386  # report header: C$ per US$
 
 
 def _pv(rate: float, exit_value: float, divs: list[float]) -> float:
@@ -116,22 +116,20 @@ def test_safry_report_returns_pay_the_prior_years_dividend():
     assert round(irr(317.10, 25 * 18.40, 5, paid), 3) == 0.092
 
 
-def test_gfl_cases_with_central_stakes(monkeypatch, tmp_path):
-    sf, v, cases = _value("GFL", 41.13, monkeypatch, tmp_path)
-    stakes = 3500 / GFL_FX / 468.5
-    assert sf.as_of == date(2026, 12, 11)
-    assert (v["eps0"], v["dividend_payout"]) == (1.35, 0.045)
-    assert v["non_core_per_share"] == pytest.approx(stakes)
+def test_gfl_cases_with_their_own_stakes(monkeypatch, tmp_path):
+    sf, v, cases = _value("GFL", gfl.PRICE, monkeypatch, tmp_path)
+    assert sf.as_of == date(2026, 12, 18) and sf.entry_price is None
+    assert v["dividend_payout"] == gfl.DIVIDEND
+    assert v["non_core_per_share"] == cases["base"]["non_core_per_share"]
     assert (sf.rules.own_history_cap, sf.rules.dead_anchor_cap) == (None, None)
-    assert {k: (c["fy_end_owner_eps"], c["probability"]) for k, c in cases.items()} == {
-        "bear": (1.45, 0.25),
-        "base": (2.42, 0.50),
-        "bull": (3.30, 0.25),
-        "fy31_minus_15": (2.057, None),
-    }
-    _check_irrs(v, cases, 22, stakes)
-    assert round(cases["base"]["irr"], 3) == 0.075  # report §3.3: 7.4%
-    # one stakes value: Bear reads high and Bull low against the report's per-case stakes
-    assert round(cases["bear"]["irr"], 3) == -0.019  # report −3.2% with C$1.85B
-    assert round(cases["bull"]["irr"], 3) == 0.138  # report 15.0% with C$6.5B
-    assert round(v["weighted_irr"], 3) == 0.067  # report 6.6%
+    assert v["weighted_irr"] is None
+    for name, total_stakes in zip(gfl.NAMES, (1300, 2600, 3200), strict=True):
+        rows, _, price_15 = gfl.result(name)
+        stakes = total_stakes / rows[-1]["shares"] / gfl.FX
+        case = cases[name.lower()]
+        multiple = case["applied_multiple"]
+        assert case["cap"] == "" and case["probability"] is None
+        assert case["non_core_per_share"] == pytest.approx(stakes)
+        exit_value = multiple * rows[-1]["eps"] + stakes
+        assert _pv(case["irr"], exit_value, case["dividends"]) == pytest.approx(gfl.PRICE)
+        assert case["entry_for_target"][str(int(multiple))] == pytest.approx(price_15, abs=0.02)

@@ -419,12 +419,8 @@ def buy_zone(valuation: dict | None, tranches: list, releases: list[date], today
             presentation = valuation.get("presentation_basis")
             measure = presentation["per_share"] if presentation else "owner EPS"
             multiple_suffix = f" {presentation['multiple']}" if presentation else ""
-            # The fixed-cash band uses the whole-share exit; keep legacy payout bands unchanged.
-            stakes = (
-                valuation.get("non_core_per_share", 0)
-                if valuation.get("dividend_per_share") is not None
-                else 0
-            )
+            # The zone and Scenarios price lines both use the Base case's whole-share exit.
+            stakes = base.get("non_core_per_share", 0)
             for m in valuation["rules"]["line_multiples"]:
                 out["entries"].append(
                     {

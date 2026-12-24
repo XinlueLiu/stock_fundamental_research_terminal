@@ -74,6 +74,9 @@ class Scenario(BaseModel):
     exit_price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     drivers: Drivers | None = None
     fy_end_owner_eps: float | None = None  # direct [L] input when drivers are not entered
+    # Value a share outside owner EPS for this case; None -> base.non_core_per_share.
+    # Zero is a real override (decision 125; per-case stakes, decision 294).
+    non_core_per_share: float | None = None
     source: str | None = None
 
     @model_validator(mode="after")
@@ -395,18 +398,24 @@ def gate(
     }
 
 
-def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | None:
+def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, base_nc, w=None) -> dict | None:
     px = adjusted(conn, ticker)
     if not px:
         return None
     d, price = px[-1]
-    # the multiple-based views read the price less value outside owner EPS (decision 125)
-    nc = sf.base.non_core_per_share or 0.0
-    core_price = price - nc
+    # The gate uses Base's core price, but returns use the whole price (decisions 125, 265).
+    base = next((s for s in scen if s["id"] == "base"), None)
+    core_price = price - base_nc
     n = sf.horizon_years
     # each case's IRR bought at today's close, as the Scenarios tiles show it
     now = {
-        s["id"]: irr(price, exit_value(s, nc), n, s["dividends"]) for s in scen
+        s["id"]: irr(
+            price,
+            exit_value(s, s["non_core_per_share"]),
+            n,
+            s["dividends"],
+        )
+        for s in scen
     }
     tre = load_treasury(conn)
     tsy = tre[-1] if tre else None
@@ -422,16 +431,16 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
         dy_note = f"TTM dividends to {divs[-1].fiscal_period} / (price x diluted shares)"
     else:
         dy, dy_note = 0.0, "no dividends paid in the filings (TTM): yield 0"
-    base = next((s for s in scen if s["id"] == "base"), None)
     # One basis for the breakdown, the status and the tiles: with stakes or fixed cash, the
     # whole-share cash-flow IRR (stakes once in the exit, price not reduced; decisions 125,
     # 265). Only a payout model without stakes keeps the framework's growth x multiple +
     # trailing-yield total, where the two agree closely and the legacy figures are kept.
-    cash_basis = flat is not None or bool(nc)
+    cash_basis = flat is not None or any(s["non_core_per_share"] for s in scen)
     rows = []
     for s in scen:
+        case_nc = s["non_core_per_share"]
         if cash_basis:
-            er = cash_return(price, eps0, s, n, nc, now[s["id"]])
+            er = cash_return(price, eps0, s, n, case_nc, now[s["id"]])
         else:
             er = expected_return(
                 core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy
@@ -603,9 +612,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         if flat is not None
         else payout_ratio(store, eps0, sf.base.dividend_payout)
     )
-    nc = sf.base.non_core_per_share or 0.0  # added to every exit price (decision 125)
-    if nc:
-        notes.append(f"exit price = multiple x owner EPS + {nc:.2f} a share held flat (stakes)")
+    default_nc = sf.base.non_core_per_share or 0.0
     uses_drivers = any(x.drivers is not None for x in sf.scenarios)
     rev0 = sf.base.revenue_musd * 1e6 if sf.base.revenue_musd else None
     if rev0 is None:
@@ -653,14 +660,20 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             divs = dividends(payout, [y["owner_eps"] for y in path], flat=flat)
         else:
             divs = dividends(payout, eps_path(eps0, eps_n, n), flat=flat) if eps_n else []
+        # Resolve once for every consumer; zero deliberately does not inherit (decision 294).
+        case_nc = default_nc if s.non_core_per_share is None else s.non_core_per_share
         grid = {
-            str(int(x) if float(x).is_integer() else x): irr(entry, x * eps_n + nc, n, divs)
+            str(int(x) if float(x).is_integer() else x): irr(
+                entry, x * eps_n + case_nc, n, divs
+            )
             if eps_n and entry
             else None
             for x in sf.rules.exit_multiples
         }
         stated = {"exit_price": s.exit_price} if s.exit_price is not None else {}
-        value = exit_value({"applied_multiple": m, "fy_end_owner_eps": eps_n, **stated}, nc)
+        value = exit_value(
+            {"applied_multiple": m, "fy_end_owner_eps": eps_n, **stated}, case_nc
+        )
         scen.append(
             {
                 "id": s.id,
@@ -669,6 +682,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "probability": s.probability,
                 **({"excluded_from_weighting": True} if s.excluded_from_weighting else {}),
                 "fy_end_owner_eps": eps_n,
+                "non_core_per_share": case_nc,
                 "eps_source": src,
                 "eps_cagr": irr(eps0, eps_n, n) if eps0 and eps_n else None,
                 "exit_multiple": s.exit_multiple,
@@ -679,12 +693,16 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "irr": irr(entry, value, n, divs),
                 "irr_grid": grid,
                 "entry_for_target": {
-                    k: price_for_return(float(k) * eps_n + nc, sf.rules.target_return, n, divs)
+                    k: price_for_return(
+                        float(k) * eps_n + case_nc, sf.rules.target_return, n, divs
+                    )
                     for k in grid
                 }
                 if eps_n
                 else {},
-                "re_rating_irr": irr(entry, sf.rules.re_rating_test * eps_n + nc, n, divs)
+                "re_rating_irr": irr(
+                    entry, sf.rules.re_rating_test * eps_n + case_nc, n, divs
+                )
                 if sf.rules.re_rating_test and eps_n and entry
                 else None,
                 "path": path,
@@ -696,10 +714,13 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
     weighted = weighted_return(w, {s["id"]: s["irr"] for s in scen})
 
     base = next((s for s in scen if s["id"] == "base"), None)
+    base_case_nc = base["non_core_per_share"] if base else default_nc
+    if any(s["non_core_per_share"] for s in scen):
+        notes.append("exit price = multiple x owner EPS + each case's stakes per share held flat")
     lines = {}
     if base and base["fy_end_owner_eps"] and tsy is not None:
         for m in sf.rules.line_multiples:
-            ex = m * base["fy_end_owner_eps"] + nc
+            ex = m * base["fy_end_owner_eps"] + base_case_nc
             lines[str(int(m) if float(m).is_integer() else m)] = {
                 "trim": price_for_return(ex, tsy + sf.rules.trim_spread, n, base["dividends"]),
                 "sell_most": price_for_return(ex, tsy, n, base["dividends"]),
@@ -713,7 +734,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                         "required_return": r,
                         "multiple": m,
                         "implied_eps_cagr": implied_growth(
-                            entry, r, m, eps0, n, payout, nc, flat=flat
+                            entry, r, m, eps0, n, payout, base_case_nc, flat=flat
                         ),
                     }
                 )
@@ -732,7 +753,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "fy_end_owner_eps": eps_n,
                 "irr": {
                     str(int(m) if float(m).is_integer() else m): irr(
-                        entry, m * eps_n + nc, n, sdivs
+                        entry, m * eps_n + base_case_nc, n, sdivs
                     )
                     if eps_n and entry
                     else None
@@ -740,7 +761,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 },
             }
         )
-    today = today_view(conn, t, store, eps0, scen, sf, rules_fw, w)
+    today = today_view(conn, t, store, eps0, scen, sf, rules_fw, base_case_nc, w)
     sens = sensitivity(
         eps0,
         entry,
@@ -748,7 +769,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         sf.rules.target_return,
         rules_fw.get("sensitivity") or {},
         payout,
-        nc,
+        base_case_nc,
         flat=flat,
     )
     return {
@@ -772,7 +793,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         "dividend_payout": payout,
         **({"dividend_per_share": flat} if flat is not None else {}),
         "dividend_source": payout_src,
-        "non_core_per_share": nc,
+        "non_core_per_share": base_case_nc,
         "trend_status": trend.get("status"),
         "rules": sf.rules.model_dump(),
         "scenarios": scen,

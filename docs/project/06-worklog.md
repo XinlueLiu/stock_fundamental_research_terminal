@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: WM and GFL cases (`v0.10`, decision 294)
+
+- Published the Dec 23 model inputs and reports, without changing the approved scripts.
+  Dec 22 model Bear / Base / Bull: WM −8.9 / 7.7 / 12.1%; GFL −18.8 / 6.0 / 15.2%.
+- Case stakes inherit the existing default unless explicitly set. GFL's three values
+  flow through Scenarios, the latest-close breakdown and Home; the buy zone uses Base.
+  No filed or golden values changed. The old GFL pins were replaced with checks against
+  the approved model.
+- The Technicals buy zone had left out stakes for payout companies. BRK-B's 15% price at 19x
+  there goes from $277 to $349, the figure Scenarios already showed. Its returns and TCEHY's
+  are unchanged.
+- The site labels GFL's starting cash FY2026, but $1.19 is 2027's (294).
+- Left: recheck the reports' signals at the next prints. BRK-B, SAFRY, MLM, ROAD, BN, BAM
+  and CEG still use older Bears.
+
 ## 2026-12-23: NFLX, CNSWF, AAPL, ISRG, AXON and MA rebuilt (`v0.10`, decision 293)
 
 - Exits now follow growth, and a weaker moat lowers them. Bear / Base / Bull at the December 22

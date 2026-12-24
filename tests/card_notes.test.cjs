@@ -57,6 +57,28 @@ test("a card title's box adds the card's notes after the definition", () => {
   assert.deepEqual(popLines(), ["As filed.", "YoY is blank here."]);
 });
 
+test("each scenario tile prices its exported stakes, including zero and legacy fallback", () => {
+  const cases = [["bear", 0], ["base", 9], ["bull", undefined]].map(([id, non_core_per_share]) => ({
+    id, label: id, fy_end_owner_eps: 4, applied_multiple: 20, dividends: [], non_core_per_share,
+  }));
+  const d = { scenarios: { scenarios: cases, horizon: 5, eps0: 2, entry_price: 50,
+    non_core_per_share: 12, rules: { target_return: 0.15 } } };
+  const original = run("scenarioDetails");
+  try {
+    run("D = d; scenarioDetails = () => null; renderScenarios()", { d });
+    const tiles = scenarios.children[0].children[2].children.slice(0, 3);
+    for (const [i, nc] of [0, 9, 12].entries()) {
+      // Same cash flows as the Python engine: terminal value only, no dividends.
+      const pct = (100 * (((80 + nc) / 50) ** (1 / 5) - 1)).toFixed(1);
+      assert.equal(tiles[i].children[1].text, `+${pct}% / yr`);
+      assert.match(tiles[i].text, new RegExp(`Stakes \\$${nc}\\.00 a share`));
+    }
+    assert.match(scenarios.children[1].text, /Price then \$89\.00/);
+  } finally {
+    run("scenarioDetails = original", { original });
+  }
+});
+
 test("a term outside a card head shows the definition only", () => {
   const chart = {};
   run("setNotes(chart, 'yoy', ['YoY is blank here.'])", { chart });

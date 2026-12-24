@@ -38,7 +38,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
 | `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
-| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout` or `base.dividend_per_share`, and `base.non_core_per_share` held flat in every exit, decision 125) |
+| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout` or `base.dividend_per_share`; non-core value held flat at exit, with optional case overrides, decisions 125 and 294) |
 | `companies/<T>/estimates.yaml` | dated consensus snapshots (NFLX: waiting on Lue) |
 | `companies/<T>/news.yaml` | optional manual news |
 | `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |
@@ -116,10 +116,13 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 and share unit as EPS and price, paid at each year-end. It is mutually exclusive with
 `base.dividend_payout`; omitting both retains the filing-derived payout. Cash-flow IRR
 discounts dividends and the exit (`EPS × multiple + non-core value`) at the whole-share
-entry price. Fixed-cash scenarios also use this IRR for the current-price breakdown and
-sell-side status, and the whole-share exit for the Technicals buy zone. The core multiple
-and valuation gate subtract non-core value from the quote. Payout models retain their
-existing current-price breakdown and Technicals basis.
+entry price. The engine resolves `non_core_per_share` once per case: a missing or null
+override inherits `base.non_core_per_share`; zero does not. Scenarios reads the resolved
+figure; Home reads the engine's latest-close breakdown. Fixed cash or stakes use the
+whole-share IRR for that breakdown and sell-side status. A payout without stakes retains
+the growth, multiple and trailing-yield breakdown. The current multiple subtracts the
+case's stakes. The gate, growth sensitivity, stress and Technicals buy zone use Base's
+stakes, as do the Base entry, trim and sell-most lines.
 
 ## Database tables (`data/terminal.db`)
 

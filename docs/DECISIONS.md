@@ -2731,3 +2731,23 @@ Each entry: the decision, why, and what would change it.
       margin now comes from its cost lines and falls about 2.6 points, not the 4 of 292.
     - **A growth check, for AXON only for now:** its P/E on mature margins and a ten-year return,
       shown in the report beside the cases. It never makes a stock a buy by itself.
+
+294. **A steady record can lift an exit; WM and GFL get new cases** (approved by Lue, 2026-12-23;
+    replaces the older cases of WM and GFL, with GFL's weights).
+    - **Growth still sets the starting exit (293). A proven steady record can lift it** to the
+      company's own long-run normal multiple, never above 25×. Lue: the market pays high multiples
+      for predictable earnings. Profit must have held up in 2008-09, 2020 and 2022. Bear always
+      exits below Base.
+    - **WM exits at 18/25/25×.** Its Base EPS grows only about 8% a year, but operating profit
+      before unusual items fell just 8.5% in 2009 and 6% in 2020. Bear repeats WM's own 2008-11
+      volumes and prices; its multiple averaged about 14-19× in 2007-12, so 18×, not the brief
+      19.9× low of 2020.
+    - **GFL exits at 18/25/25× owner cash,** after all capital spending, stock pay, the CEO's cash
+      pay, deal costs and lease payments. WM's 25× EPS is about 27× its cash, so GFL still gets a
+      discount for debt and less predictable results. Bear is WM's slump, plus weak oil, dearer
+      refinancing and no deals.
+    - **Side stakes count only when their profits are not in the earnings valued,** at a lower value
+      in Bear. GFL: C$1.3B / C$2.6B / C$3.2B. A case may carry its own stake value; 125 allowed
+      one for all cases.
+    - **GFL's starting figure on the site is 2027,** SECURE's first full year, as in 145. 2026 owner
+      cash is about US$0.53 a share and would make growth look far too high.

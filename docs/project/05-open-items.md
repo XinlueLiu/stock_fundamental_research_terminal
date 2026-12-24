@@ -198,18 +198,20 @@ Lue reopens them:
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
-  everywhere, so be cautious once and equally). To decide:
-  (1) Exit multiples: 25× is the ceiling for strong moats, with no multiple expansion.
-  SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×; WM stays at 25×.
-  Exits now follow growth and moat (293). Rebuilt so far: TCEHY (286), the four hyperscalers
-  (287), the seven chip companies (291), V and SPGI (292), and NFLX, CNSWF, AAPL, ISRG, AXON and
-  MA (293). BRK-B, SAFRY, GFL, WM, MLM, ROAD, BN, BAM and CEG are not rebuilt: their Bears are
-  older and milder, so their returns are not yet comparable with the rest.
+  everywhere, so be cautious once and equally). Progress:
+  (1) Exit multiples: 25× is the ceiling for the steady-record exception in 294.
+  SPGI and MSFT moved to 25× (decisions 281, 282); GOOGL and META stay at 22×.
+  Exits follow growth, moat and a proven steady record (293–294). Rebuilt so far: TCEHY
+  (286), the four hyperscalers (287), the seven chip companies (291), V and SPGI (292),
+  NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM and GFL (294). BRK-B, SAFRY, MLM,
+  ROAD, BN, BAM and CEG still use older, milder Bears, so their returns are not yet
+  comparable with the rest.
   (2) AI spending: all seven chip companies are done (289 to 291) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
-  (3) Stakes: credit them at book for every company or none. TCEHY credits them after
-  haircuts, about 21% of its price; the hyperscalers leave them out.
+  (3) Stakes count only when their profits are outside the earnings valued (294).
+  TCEHY credits them after haircuts; GFL has a separate value for each case.
+  The four US hyperscalers leave them out.
 - **Hyperscaler cases** (decisions 283, 284): after each earnings report, score the signals
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
@@ -680,11 +682,10 @@ Lue reopens them:
     Collection and Disposal lines and the East and West tiers, which hold none of it;
     `unaffected_by` currently clears only the growth-line marker, not the band. Decide
     whether to extend it (it would also clear the SNPS EDA band).
-  - FY2026 base owner EPS $8.82 is an estimate: nine months filed ($5.98) + Q4 consensus $2.05
-    and amortization $0.77, both from the report and not rechecked. Replace with the filed
-    FY2026 figure after the 10-K (Q4 release early Feb 2027).
+  - FY2026 base owner EPS is the Dec 23 model's $8.45 (decision 294), including estimated Q4
+    and a normal write-down charge. Recheck after the Feb 3 release and the 10-K.
   - Lue's choices: Advanced Disposal (Oct 2020) not declared as a basis break (Stericycle is);
-    scenario probabilities null (the report has 25/50/25); `non_gaap_tax_rates` empty (WM
+    scenario probabilities null; `non_gaap_tax_rates` empty (WM
     states none, so the build default applies to amortization; the report uses 21.4%);
     Stericycle integration costs excluded every quarter, as WM does; `correlation_group`
     `physical-moat-waste` should match GFL's spelling.
@@ -928,8 +929,7 @@ Lue reopens them:
      C$7,862.0M less restated C$6,138.8M = C$1,723.2M if nothing else moved) was not read.
   3. **Tier**: the write-up says "Tier 2 assets, Tier 3 sizing"; entered as 2. Suggestion:
      keep 2 and let sizing sit outside the repo.
-  4. **Stakes value per case**: one value (C$3.5B) for all cases. Suggestion: keep it, since
-     the write-up's own grid uses it; a per-case field is a small engine change if wanted.
+  4. **Stakes value per case**: settled by 294; the C$3.5B common value is retired.
   5. **Margin premise**: as reported, the USA margin fell in Q3 2026 (33.8% vs 36.1%); the
      "+115 bp underlying" is management's. Lue to set the status.
   6. **Tripwires T1-T7** and a typed quarterly ledger (decision 144) are open.
@@ -1229,8 +1229,6 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
     dividends and grow them separately read lower: BAM 11.7% vs 10.0% weighted (Bull 16.0%
     vs 13.8%, so it clears 15% only in the engine), QCOM Bull 15.6% vs 14.8%, SAFRY
     (prior-year dividend paid in May) ~0.2 pt. An after-tax or scheduled dividend model would be an engine-wide decision.
-  - GFL per-case stakes ($2.74 / $5.19 / $9.64) vs one value: Bear reads 1.3 pt high, Bull
-    1.3 pt low. Per-case `non_core_per_share` is a code change if wanted.
   - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI, SNPS and BRK-B
     reports use FY27 or consolidated figures (BRK-B engine 19.0x vs report 23.6x; both veto
     on PEG).
@@ -1248,9 +1246,10 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   (weighted FY31 EPS RMB31.3425). The engine's gate uses FY26 EPS and FY26–31 growth;
   the report uses FY27 EPS and FY27–31 growth. Both pass; the two forward gate inputs
   remain open. The FY31 haircut is now shown separately from the FY26 flat stress.
-- **Technicals for payout models with non-core stakes**: the legacy buy zone omits stakes
-  even though the scenario entry line includes them (GFL). Tencent's fixed-cash
-  zone uses the whole-share exit. Align the legacy zones separately if approved.
+- **WM and GFL cases** (294): score signals at the next releases. WM reports Feb 3, 2027;
+  GFL's date is unconfirmed. Watch WM cash conversion and collection volumes, and GFL
+  cash tax, SECURE's margin and deal prices. GFL's stakes are now per case, and the
+  Technicals buy zone uses the same Base stakes as the Scenarios entry line.
 - **Price of record differs from the yaml `as_of` close** (report, not changed):
   SAFRY (report's derived ADR $86.28 vs the $84.42 Dec 10 close), SNPS ($435.00 Dec 11;
   yaml as of Dec 17, decision 248), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10),

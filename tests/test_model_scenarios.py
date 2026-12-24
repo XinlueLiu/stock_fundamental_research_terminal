@@ -1,8 +1,8 @@
-"""Chip cases (decision 291), V and SPGI (292), and NFLX, CNSWF, AAPL, ISRG, AXON and MA (293):
-the site matches each model, every lever points one way, and the reports' tables match the models.
-TSM and AVGO have their own files."""
+"""Approved December cases (decisions 291–294): the site matches each model, selected levers
+point one way, and the reports' tables match the models. TSM and AVGO have their own files."""
 
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -13,6 +13,7 @@ from scripts import avgo_dec2026 as avgo
 from scripts import axon_dec2026 as axon
 from scripts import cdns_dec2026 as cdns
 from scripts import cnswf_dec2026 as cnswf
+from scripts import gfl_dec2026 as gfl
 from scripts import intc_dec2026 as intc
 from scripts import isrg_dec2026 as isrg
 from scripts import ma_dec2026 as ma
@@ -22,11 +23,12 @@ from scripts import snps_dec2026 as snps
 from scripts import spgi_dec2026 as spgi
 from scripts import tsm_dec2026 as tsm
 from scripts import v_dec2026 as v
+from scripts import wm_dec2026 as wm
 from terminal.company import load_company
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices
 from terminal.store import connect
-from terminal.valuation.scenarios import load_scenarios, run
+from terminal.valuation.scenarios import irr, load_scenarios, run
 
 ROOT = Path(__file__).resolve().parents[1] / "companies"
 # ticker: model, exits, dividends a share in 2027, levers that are better when higher
@@ -90,15 +92,18 @@ MODELS = {
         0,
         ("software", "taser", "sensors", "platform", "software_margin", "device_margin"),
     ),
+    "WM": (wm, (18, 25, 25), None, ("price", "volume", "margin", "recycling", "renewable")),
+    "GFL": (gfl, (18, 25, 25), None, ("price", "us_volume", "canada_volume", "secure", "margin")),
 }
 FOLDERS = (
     dict.fromkeys(("ASML", "SNPS", "CDNS", "QCOM", "INTC"), "Group-6-Semis-and-EDA")
     | dict.fromkeys(("MA", "V", "SPGI"), "Group-2-Payments-and-Benchmarks")
     | {"NFLX": "Group-7-China-and-Attention"}
     | dict.fromkeys(("CNSWF", "AAPL", "ISRG", "AXON"), "Group-8-Standalones")
+    | dict.fromkeys(("WM", "GFL"), "Group-4-Physical-Infrastructure")
 )
 # These models are in millions, their reports in billions.
-SALES_UNIT = dict.fromkeys(("SPGI", "CNSWF", "ISRG"), 1000)
+SALES_UNIT = dict.fromkeys(("SPGI", "CNSWF", "ISRG", "WM", "GFL"), 1000)
 
 
 @pytest.mark.parametrize("ticker", list(MODELS))
@@ -106,7 +111,8 @@ def test_site_cases_match_the_model(tmp_path, ticker):
     model, exits, dividend, _ = MODELS[ticker]
     sf = load_scenarios(ROOT / ticker)
     fx = getattr(model, "FX", 1)
-    assert sf.base.owner_eps == pytest.approx(model.OWNER_2026 * fx)
+    starting = gfl.result("Base")[0][0]["eps"] if ticker == "GFL" else model.OWNER_2026 * fx
+    assert sf.base.owner_eps == pytest.approx(starting)
     with connect(tmp_path / "terminal.db") as conn:
         save_prices(conn, ticker, [Bar(sf.as_of, model.PRICE, model.PRICE)], "test")
         v = run(conn, load_company(ROOT / ticker), sf, {})
@@ -117,9 +123,35 @@ def test_site_cases_match_the_model(tmp_path, ticker):
         rows, rate, _ = model.result(name)
         assert case["applied_multiple"] == model.CASES[name].exit == multiple
         assert case["fy_end_owner_eps"] == pytest.approx(rows[-1]["eps"], rel=1e-12)
-        assert case["irr"] == pytest.approx(rate, abs=1e-6)
+        # GFL's model starts dividends at each case's 2027 cash; the site uses one FY0.
+        assert case["irr"] == pytest.approx(rate, abs=0.001 if ticker == "GFL" else 1e-6)
         if dividend is not None:
             assert sum(case["dividends"]) == pytest.approx(5 * dividend)
+
+
+@pytest.mark.parametrize(("ticker", "model"), [("WM", wm), ("GFL", gfl)])
+def test_waste_cases_at_december_22(tmp_path, ticker, model):
+    sf = load_scenarios(ROOT / ticker)
+    with connect(tmp_path / "terminal.db") as conn:
+        save_prices(conn, ticker, [
+            Bar(sf.as_of, model.PRICE, model.PRICE),
+            Bar(date(2026, 12, 22), model.LATEST, model.LATEST),
+        ], "test")
+        value = run(conn, load_company(ROOT / ticker), sf, {})
+    for case in value["scenarios"]:
+        name = case["id"].title()
+        exit_price = (
+            case["applied_multiple"] * case["fy_end_owner_eps"] + case["non_core_per_share"]
+        )
+        # The site changes the entry price without refitting forecast buybacks.
+        site_rate = irr(model.LATEST, exit_price, 5, case["dividends"])
+        assert site_rate == pytest.approx(model.result(name, model.LATEST)[1], abs=0.001), name
+
+
+def test_waste_bears_share_the_slump():
+    g, w = gfl.CASES["Bear"], wm.CASES["Bear"]
+    assert g.us_volume == g.canada_volume == w.volume
+    assert g.price[1:] == w.price[1:]
 
 
 @pytest.mark.parametrize("ticker", list(MODELS))
@@ -192,7 +224,10 @@ def test_report_tables_match_the_model(ticker):
         eps, multiple = rows[-1]["eps"], model.CASES[name].exit
         shown = "**Base** | **" if name == "Base" else f"{name} | "
         first = f"{multiple}×" if multiple else "$20 a share"
-        at_20 = 100 * model.outcome(eps, 20)[0] if eps > 0 else None
+        if ticker == "GFL":
+            at_20 = 100 * gfl.outcome(rows, 20, gfl.CASES[name].stakes)[0]
+        else:
+            at_20 = 100 * model.outcome(eps, 20)[0] if eps > 0 else None
         assert _cells(report, f"| {shown}{first}") == [
             multiple or 20,
             pytest.approx(eps, abs=0.0051),
@@ -214,6 +249,8 @@ def test_report_tables_match_the_model(ticker):
         if label == "Base":
             start = "| **Base** | " + f"{100 * rate:.1f}%".replace("-", "−")
             base += 1
+        elif label == "Bear":
+            start = "| **Bear** | " + f"{100 * rate:.1f}%".replace("-", "−")
         assert _cells(report, start) == [
             pytest.approx(100 * rate, abs=0.051),
             pytest.approx(eps, abs=0.0051),

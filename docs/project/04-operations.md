@@ -230,6 +230,11 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - NFLX, CNSWF, AAPL, ISRG, AXON and MA cases (terminal cases, decision 293): `uv run python
   scripts/<ticker>_dec2026.py`. CNSWF's EPS is free cash flow to shareholders a share; AXON's
   script also prints its growth check.
+- WM and GFL cases (terminal cases, decisions 293–294): `uv run python scripts/wm_dec2026.py`
+  and `uv run python scripts/gfl_dec2026.py`. WM uses US$ owner EPS; GFL uses US$ owner cash
+  a share and prints the C$ cash bridge and comparisons with WM. The site takes the Dec 18
+  forecast endpoints as fixed and uses GFL's 2027 Base cash a share as its starting figure;
+  the model starts dividends from each case's 2027 cash and reprices buybacks at Dec 22.
 - V and SPGI cases (terminal cases, decision 292): `uv run python scripts/<ticker>_dec2026.py`.
   SPGI's AI rating fees copy the four hyperscalers' spending; a test checks they agree.
 - AMZN Dec 23 model: `uv run python scripts/amzn_dec2026.py`.

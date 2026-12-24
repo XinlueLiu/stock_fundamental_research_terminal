@@ -1,70 +1,52 @@
-# Phase 4 inputs from the Dec 12, 2026 GFL rerun, §§2.2–2.6 and 3.1–3.5:
-# companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Nov11-2026.md
-# US$ per diluted share at the report's FX, 1.4386 C$/US$ (TSX C$59.17 ÷ NYSE US$41.13,
-# Dec 11). Owner EPS here is owner FCF per diluted share (Adjusted FCF less SBC, lease
-# principal, recurring deal costs and the CEO cash pay GFL adds back, §2.2); GAAP EPS is
-# not usable for GFL because of purchase-accounting D&A.
-#
-# FY0: the report's 2027 owner FCF (first full year with SECURE) stands in for 2026, as
-# in decision 145. Exit values and IRRs are the report's five years to 2031; implied
-# growth reads one year short.
-#
-# Stakes (decision 125): GES and GIP are added at exit at the report's Central C$3.5B =
-# US$5.19 a share for every case, because the engine holds one value. The report's
-# per-case stakes are US$2.74 (Bear, C$1.85B book) / US$5.19 / US$9.64 (Bull, C$6.5B
-# management claim) (§2.6), so Bear reads high and Bull low against the report.
-source: "[L] GFL Phased Research, full rerun Dec 12 2026, §§2.2–2.6 and 3.1–3.5."
-as_of: 2026-12-11
-entry_price: null             # exact Dec 11 Tiingo close $41.13 (decision 259); matches the report's price of record
-treasury_10y: null            # FRED DGS10 on as_of; the report cites 4.88%
-base_year: 2026               # five years, FY26 -> FY31; FY0 is the 2027 figure (header)
+# Decisions 293–294. scripts/gfl_dec2026.py: result(name).
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $39.38
+treasury_10y: null
+base_year: 2026
 horizon_years: 5
+source: "companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec23-2026.md"
+presentation_basis:
+  per_share: Owner cash a share
+  multiple: Price-to-owner-cash
 base:
-  owner_eps: 1.35
-  # Kept from the Dec 12 file: Q3 2026 dividends paid C$8.6M ≈ US$0.064 a share a year.
-  # 4.5% of the FCF path gives ~US$0.06 in year one, rising with FCF; the report's
-  # "~US$0.06/yr" is approximate and flat.
-  dividend_payout: 0.045
-  non_core_per_share: 5.19300084378845  # [L, derived] §2.6: Central stakes C$3.5B ÷ 1.4386 ÷ 468.5M diluted shares, held flat
-  source: "[L, est] Dec 12 GFL rerun §2.2: 2027 owner FCF C$913M = Adjusted FCF C$1,300M floor [mgmt] − SBC 146 (1.5% of revenue) − lease principal 137 − recurring deal costs 60 − CEO cash pay 45 [est]; ÷ 468.5M diluted shares [filed, Q3] = C$1.95 = US$1.35 at 1.4386."
+  # Base 2027 (first full year of SECURE) stands in for 2026, per decisions 145 and 294.
+  # True 2026 owner cash is estimated at US$0.53 a share.
+  owner_eps: 1.1920968227190551
+  dividend_payout: 0.06
+  non_core_per_share: 4.4346483645046755
+  source: "Dec 23 model: US dollars at C$1.4347 per US dollar; all spending, stock pay, deal costs, CEO cash pay and lease payments count."
 rules:
-  exit_multiples: [18, 20, 22, 25]  # §§3.3–3.4
-  own_history_cap: null       # §3.2: short, distorted history (2020 IPO), no median
-  dead_anchor_cap: null       # §3.2: none applied
-  re_rating_test: 20          # §3.5: 22x → 20x
+  exit_multiples: [15, 18, 20, 22, 25]
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 22
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 22]
-# §3.3 weights 25/50/25 on the named Bear / Central / Bull cases.
+  line_multiples: [22, 25]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 22
-    fy_end_owner_eps: 1.45
-    source: "[L, est] Dec 12 GFL rerun §§2.6, 3.3: Bear (organic 4%, flat margins, deals at 11x, leverage forced to 3.0x); 2031 owner FCF/sh C$2.09 / US$1.45. Report stakes US$2.74; here US$5.19 (header)."
+    label: "Waste slump, weak oil, dearer debt"
+    probability: null
+    exit_multiple: 18
+    fy_end_owner_eps: 0.6430028866603767
+    non_core_per_share: 1.9238063188750407
+    source: "Dec 23 model: the same slump as WM, with no deals. GES and GIP stakes worth C$1.3B."
   - id: base
-    label: Base               # the report calls its Base case Central
-    probability: 0.50
-    exit_multiple: 22
-    fy_end_owner_eps: 2.42
-    source: "[L, est] Dec 12 GFL rerun §§2.3, 2.6, 3.3: Central (organic 5.5%, margin +30 bp a year, deals at 9.5x, leverage 3.3x); 2031 owner FCF/sh C$3.48 / US$2.42; stakes US$5.19."
+    label: "Steady prices and C$1B of deals a year"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 1.8753992706688707
+    non_core_per_share: 4.4346483645046755
+    source: "Dec 23 model: prices rise about 5%; the stakes are worth C$2.6B."
   - id: bull
-    label: Bull
-    probability: 0.25
-    exit_multiple: 22
-    fy_end_owner_eps: 3.30
-    source: "[L, est] Dec 12 GFL rerun §§2.6, 3.3: Bull (organic 6.5%, margin +50 bp a year, deals at 8x, leverage 3.4x); 2031 owner FCF/sh C$4.75 / US$3.30. Report stakes US$9.64; here US$5.19 (header)."
-  # Reference an unweighted ending figure because eps_change applies to FY0.
-  - id: fy31_minus_15
-    label: "2031 Central owner FCF −15%"
-    fy_end_owner_eps: 2.057
-    source: "[L, derived] Dec 12 GFL rerun §3.5: 85% of 2031 Central owner FCF/sh US$2.42."
-# §3.5 stresses: owner FCF flat at 2027 at 20x; 2031 owner FCF −15% at today's 30.4x
-# (§3.1); both, which the report values as 2027 owner FCF −15% at 20x ($28.2).
+    label: "Faster price gains and a strong SECURE"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 2.864459619194653
+    non_core_per_share: 5.897502125528324
+    source: "Dec 23 model: stronger volumes and margins; the stakes are worth C$3.2B."
 stress:
-  - {id: eps_flat, label: "Owner FCF flat at 2027", eps_change: 0.0}
-  - {id: eps_minus_15, label: "Owner FCF at 2027 −15%", eps_change: -0.15}
-  - {id: fy31_minus_15, label: "2031 Central owner FCF −15%", scenario: fy31_minus_15}
-stress_multiples: [20, 30.4]
+  - {id: eps_flat, label: "Owner cash a share flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "Owner cash a share −15%", eps_change: -0.15}
+stress_multiples: [18, 25]

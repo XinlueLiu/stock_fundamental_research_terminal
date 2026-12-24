@@ -12,10 +12,19 @@ import pytest
 
 from terminal.company import load_company
 from terminal.metrics.framework import load_framework
+from terminal.metrics.technicals import buy_zone
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices, save_treasury
+from terminal.site.export import summary_row
 from terminal.store import connect
-from terminal.valuation.scenarios import ScenarioFile, irr, load_scenarios, run
+from terminal.valuation.scenarios import (
+    ScenarioFile,
+    Stress,
+    irr,
+    load_scenarios,
+    price_for_return,
+    run,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAMEWORK = load_framework(ROOT / "config" / "framework.yaml")
@@ -94,6 +103,41 @@ def test_payout_without_stakes_keeps_the_framework_total(tmp_path):
     g, m = 2.0 ** (1 / 5) - 1, (20 / 30) ** (1 / 5) - 1
     assert base["total"] == pytest.approx((1 + g) * (1 + m) - 1 + td["dividend_yield"])
     assert base["current_multiple"] == pytest.approx(30.0)
+
+
+def test_override_inheritance_and_zero_reach_all_views(tmp_path):
+    sf = _file({"owner_eps": 2.0, "non_core_per_share": 6.0, "dividend_payout": 0.1})
+    sf.scenarios[1].non_core_per_share = 9.0
+    sf.scenarios[2].non_core_per_share = 0.0
+    sf.treasury_10y = 4.99  # the fixture's stored yield is after the research date
+    sf.rules.re_rating_test = 20
+    sf.rules.line_multiples = [20]
+    sf.stress_multiples = [20]
+    sf.stress = [Stress(id="flat", label="Flat", eps_change=0)]
+    v = _run(tmp_path, "GFL", sf, 50, 60)
+    home = summary_row({
+        "ticker": "GFL", "name": "GFL", "tier": 1, "prices": [], "scenarios": v, "technicals": None,
+    }, None)
+    assert v["non_core_per_share"] == 9
+    for case, today, stakes in zip(v["scenarios"], v["today"]["scenarios"], (6, 9, 0), strict=True):
+        assert case["non_core_per_share"] == stakes
+        exit_price = 20 * case["fy_end_owner_eps"] + stakes
+        cash = case["dividends"]
+        assert case["irr"] == case["irr_grid"]["20"] == case["re_rating_irr"]
+        assert case["irr"] == pytest.approx(irr(50, exit_price, 5, cash))
+        assert case["entry_for_target"]["20"] == pytest.approx(
+            price_for_return(exit_price, 0.15, 5, cash)
+        )
+        assert home["cases"][case["id"]]["today"] == today["total"]
+        assert today["total"] == pytest.approx(irr(60, exit_price, 5, cash))
+        assert today["current_multiple"] == pytest.approx((60 - stakes) / 2)
+    base = v["scenarios"][1]
+    assert buy_zone(v, [], [], LATER)["top"] == base["entry_for_target"]["20"]
+    assert v["lines"]["20"]["sell_most"] == pytest.approx(
+        price_for_return(89, 0.0499, 5, base["dividends"])
+    )
+    assert v["stress"][0]["irr"]["20"] == irr(50, 49, 5, [0.2] * 5)
+    assert v["today"]["gate"]["owner_pe"] == pytest.approx(25.5)
 
 
 def test_a_case_without_an_exit_is_marked(tmp_path):

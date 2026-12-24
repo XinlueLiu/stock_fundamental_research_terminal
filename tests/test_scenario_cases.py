@@ -58,7 +58,7 @@ def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
         p.parent.name
         for p in COMPANIES.glob("*/scenarios.yaml")
         if load_scenarios(p.parent).presentation_basis is not None
-    } == {"CNSWF", "TCEHY"}
+    } == {"CNSWF", "GFL", "TCEHY"}
 
     sf = load_scenarios(COMPANIES / "CNSWF")
     company = load_company(COMPANIES / "CNSWF")
@@ -256,8 +256,7 @@ def test_entry_price_is_the_close_on_as_of_everywhere():
 
 
 def test_standard_labels_replace_central():
-    for t in ("GFL", "ROAD"):
-        assert _cases(t)[1]["base"].label == "Base"
+    assert _cases("ROAD")[1]["base"].label == "Base"
 
 
 def test_a_loss_case_can_state_its_exit_value(tmp_path):
