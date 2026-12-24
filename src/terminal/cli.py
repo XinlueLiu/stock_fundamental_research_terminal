@@ -660,8 +660,10 @@ def value(ticker: str):
         )
     for s in v["scenarios"]:
         if s["irr"] is not None:
+            stated = s.get("exit_price")
             echo(
-                f"  {s['label']}: {s['applied_multiple']:g}x"
+                f"  {s['label']}: "
+                + (f"${stated:g} a share" if stated else f"{s['applied_multiple']:g}x")
                 + (f" ({s['cap']})" if s["cap"] else "")
                 + f" -> IRR {_pct(s['irr'])}; one tier lower {_pct(s['re_rating_irr'])}"
                 + (f"; p={s['probability']:g}" if s["probability"] is not None else "")

@@ -10,8 +10,8 @@ November 24 report; `[est]` assumption; `[calc]` arithmetic.
 
 | At the December 18 close, $355.06 [calc] | Exit | 2031 EPS | Return a year | Price for 15% | Return at 20× |
 |---|---:|---:|---:|---:|---:|
-| Bear | 15× | $11.12 | −12.4% | $98 | −7.5% |
-| **Base** | **20×** | **$24.64** | **8.5%** | **$267** | **8.5%** |
+| Bear | 18× | $11.12 | −9.3% | $114 | −7.5% |
+| **Base** | **22×** | **$24.64** | **10.4%** | **$292** | **8.5%** |
 | Bull | 25× | $32.02 | 19.3% | $424 | 14.3% |
 
 EPS is $16.98 in 2026. **The business is excellent, but 2026 profit is flattered:
@@ -100,27 +100,26 @@ The four spent about 769 in 2026 [mgmt, est].
 | Year-ends 2016–2025 [news] | 21.4× | 20.7× | 11.2× | 28.8× |
 | Daily, February 2022 to December 18, 2026 [calc] | 26.2× | 24.9× | 10.7× | 39.7× |
 
-* **Bear 15×:** above the 2022 low, because a five-year exit should not assume a panic.
-* **Base 20×:** between about 18× in the slower years 2017–19 and the 21.4× median. At 18×
-  Base returns 6.3%, at 22× 10.4%.
-* **Bull 25×:** the framework's ceiling, as for the hyperscalers. It is above TSMC's own
-  median, so the return at 20× is shown beside it.
+* **Base 22×:** close to the 21.4× median, TSMC's normal multiple. At 18× Base returns 6.3%.
+* **Bear 18×:** about the multiple of the slower years 2017–19. Nobody else can make these chips at
+  scale, so a downturn does not break the moat. The 2022 low was a brief panic.
+* **Bull 25×:** the ceiling, above TSMC's own median, so the return at 20× is shown beside it.
 
 ## What moves the answer [calc]
 
-| Base, at 20× | Return a year | 2031 EPS |
+| Base, at 22× | Return a year | 2031 EPS |
 |---|---:|---:|
-| **Base** | 8.5% | $24.64 |
-| AI is 60% of HPC | 7.1% | $23.09 |
-| AI is 90% of HPC | 9.8% | $26.18 |
-| TSMC's part of spending does not grow | 2.2% | $18.34 |
-| TSMC's part grows 5% a year | 6.4% | $22.34 |
-| The four spend as in Bull | 11.9% | $28.84 |
-| The four spend as in Bear | −1.3% | $15.38 |
-| Margin before depreciation 68% | 7.1% | $23.18 |
-| Margin before depreciation stays 73% | 9.3% | $25.62 |
-| Spending falls to $60B a year | 9.7% | $26.13 |
-| Spending $100B a year | 7.1% | $23.14 |
+| **Base** | 10.4% | $24.64 |
+| AI is 60% of HPC | 9.0% | $23.09 |
+| AI is 90% of HPC | 11.8% | $26.18 |
+| TSMC's part of spending does not grow | 4.1% | $18.34 |
+| TSMC's part grows 5% a year | 8.3% | $22.34 |
+| The four spend as in Bull | 14.0% | $28.84 |
+| The four spend as in Bear | 0.5% | $15.38 |
+| Margin before depreciation 68% | 9.1% | $23.18 |
+| Margin before depreciation stays 73% | 11.3% | $25.62 |
+| Spending falls to $60B a year | 11.8% | $26.13 |
+| Spending $100B a year | 9.1% | $23.14 |
 
 **What the four spend matters most**, then how much of it reaches TSMC.
 

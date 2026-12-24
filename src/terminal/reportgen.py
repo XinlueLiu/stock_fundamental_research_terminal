@@ -115,9 +115,11 @@ def render(
     a("## Phase 4. Valuation\n")
     if val:
         for s in val.get("scenarios") or []:
+            stated = s.get("exit_price")
+            exit_text = f"{_usd(stated)} a share" if stated else f"{s.get('applied_multiple')}x"
             a(
                 f"- {s['label']}: FY{val['end_year']} owner EPS {_usd(s.get('fy_end_owner_eps'))}, "
-                f"{s.get('applied_multiple')}x, IRR {_pct(s.get('irr'))}"
+                f"{exit_text}, IRR {_pct(s.get('irr'))}"
                 + ("; excluded from weighting" if s.get("excluded_from_weighting") else "")
             )
         w = val.get("weighted_irr")

@@ -1,5 +1,5 @@
 # companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md
-# Decision 290. scripts/avgo_dec2026.py: forecast(name)[-1]["eps"]. Keep full precision so
+# Decisions 290 and 291. scripts/avgo_dec2026.py: forecast(name)[-1]["eps"]. Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $391.05
@@ -13,38 +13,38 @@ base:
   dividend_per_share: 2.88    # declared $0.72 a quarter, held flat for every case
   source: "[derived] FY2026 10-K 0001730168-26-000094, 8-K Ex. 99.1 0001730168-26-000089 and adjustments.yaml"
 rules:
-  exit_multiples: [15, 18, 20, 22, 25]  # sensitivity grid only
+  exit_multiples: [12, 15, 18, 20, 22]  # sensitivity grid only
   own_history_cap: null
   dead_anchor_cap: null
-  re_rating_test: 18
+  re_rating_test: 15
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 18]
+  line_multiples: [18, 15]
 scenarios:
   - id: bear
     label: "AI labs run short, customers go in-house"
     probability: null
-    exit_multiple: 15
-    fy_end_owner_eps: 13.014784256362942
+    exit_multiple: 12
+    fy_end_owner_eps: 13.41286093489234
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $13.01. AI sales reach $172B in 2028, then fall to $83B. Chip margin falls to 50% and half of the $72B of lease guarantees is paid.
+      [L, est] Dec 23 report, Bear: 2031 EPS $13.41. AI sales reach $172B in 2028, then fall to $83B. Chip margin falls to 50% and half of the $72B of lease guarantees is paid.
   - id: base
     label: "The 2028 jump happens, then AI sales hold"
     probability: null
-    exit_multiple: 20
-    fy_end_owner_eps: 33.4260548790651
+    exit_multiple: 18
+    fy_end_owner_eps: 33.90360724183931
     source: >-
-      [L, est] Dec 23 report, Base: 2031 EPS $33.43. AI sales go from $125B in 2027 to $226B in 2028 and stay there, 21% of the four hyperscalers' spending. Chip margin goes from 61% to 57%.
+      [L, est] Dec 23 report, Base: 2031 EPS $33.90. AI sales go from $125B in 2027 to $226B in 2028 and stay there, 21% of the four hyperscalers' spending. Chip margin goes from 61% to 57%.
   - id: bull
     label: "Custom chips keep taking share"
     probability: null
-    exit_multiple: 25
-    fy_end_owner_eps: 48.49871518875224
+    exit_multiple: 22
+    fy_end_owner_eps: 49.26547762086291
     source: >-
-      [L, est] Dec 23 report, Bull: 2031 EPS $48.50. AI sales reach $325B, 25% of the four's higher spending. Chip margin holds at 61%.
+      [L, est] Dec 23 report, Bull: 2031 EPS $49.27. AI sales reach $325B, 25% of the four's higher spending. Chip margin holds at 61%.
 # Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
   - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}
-stress_multiples: [15, 20]
+stress_multiples: [12, 18]

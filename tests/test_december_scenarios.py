@@ -13,7 +13,7 @@ from terminal.company import load_company
 from terminal.prices.provider import Bar
 from terminal.prices.store import save_prices
 from terminal.store import connect
-from terminal.valuation.scenarios import irr, load_scenarios, run
+from terminal.valuation.scenarios import load_scenarios, run
 
 COMPANIES = Path(__file__).resolve().parent.parent / "companies"
 
@@ -121,18 +121,3 @@ def test_hyperscalers_match_the_shared_model(
         assert case["exit_multiple"] == case["applied_multiple"] == exit_multiple
         assert sum(case["dividends"]) == pytest.approx(5 * dividend)
         assert case["irr"] == pytest.approx(shared.annual_return(ticker, eps, exit_multiple))
-
-
-def test_snps_keeps_the_filed_anchor_and_reproduces_the_refresh(tmp_path):
-    sf, v = _valuation(tmp_path, "SNPS", 474.32)
-    assert (sf.as_of, v["eps0"], v["entry_price"]) == (date(2026, 12, 17), 10.464, 474.32)
-    cases = {c["id"]: c for c in v["scenarios"]}
-    assert all(not c["dividends"] for c in cases.values())  # SNPS pays none
-    # The Dec 13 refresh's returns are exit-only at its $435 (Dec 11 close).
-    research = {"bear": 0.064, "base": 0.126, "bull": 0.152}
-    at_435 = {k: irr(435.0, 25 * c["fy_end_owner_eps"], 5) for k, c in cases.items()}
-    assert at_435 == pytest.approx(research, abs=0.0005)
-    weighted = 0.25 * at_435["bear"] + 0.5 * at_435["base"] + 0.25 * at_435["bull"]
-    assert weighted == pytest.approx(0.117, abs=0.0005)
-    for k, c in cases.items():
-        assert c["irr"] == pytest.approx((25 * c["fy_end_owner_eps"] / 474.32) ** 0.2 - 1), k

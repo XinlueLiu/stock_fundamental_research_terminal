@@ -1,5 +1,5 @@
 """TSMC's cases: the site matches the model, the model follows the four hyperscalers' spending
-and the report's tables match both (decision 289)."""
+and the report's tables match both (decisions 289, 291)."""
 
 import re
 from pathlib import Path
@@ -33,7 +33,7 @@ def test_site_cases_match_the_model(tmp_path):
         v = run(conn, load_company(ROOT / "TSM"), sf, {})
     assert v["weighted_irr"] is None and v["missing_cases"] == []
     assert [c["id"] for c in v["scenarios"]] == ["bear", "base", "bull"]
-    for case, multiple in zip(v["scenarios"], (15, 20, 25), strict=True):
+    for case, multiple in zip(v["scenarios"], (18, 22, 25), strict=True):
         name = case["id"].title()
         rows = model.forecast(name)
         assert case["applied_multiple"] == model.CASES[name].exit == multiple
@@ -67,7 +67,7 @@ def test_depreciation_fits_the_filed_years():
 
 def test_report_tables_match_the_model():
     rows = {n: model.forecast(n) for n in model.NAMES}
-    for name, start in (("Bear", "| Bear | 15×"), ("Base", "| **Base** | **20×"),
+    for name, start in (("Bear", "| Bear | 18×"), ("Base", "| **Base** | **22×"),
                         ("Bull", "| Bull | 25×")):
         exit_multiple = model.CASES[name].exit
         rate, price = model.outcome(rows[name], exit_multiple)
@@ -93,8 +93,8 @@ def test_report_tables_match_the_model():
         expected = [scale * first, *(scale * e[key] for e in ends)]
         assert _cells(start) == pytest.approx(expected, abs=rounding), start
     for label, checked in model.check_rows():
-        start = "| **Base** | 8" if label == "Base" else f"| {label} |"
+        start = "| **Base** | 1" if label == "Base" else f"| {label} |"
         assert _cells(start) == [
-            pytest.approx(100 * model.outcome(checked, 20)[0], abs=0.051),
+            pytest.approx(100 * model.outcome(checked, model.CASES["Base"].exit)[0], abs=0.051),
             pytest.approx(checked[-1]["eps"], abs=0.005),
         ], label

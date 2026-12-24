@@ -44,9 +44,8 @@ def test_public_review_scope_and_provenance(review):
     assert "September 27, 2026" in review.scenario_warning
     assert "FY2026" in review.scenario_warning and "estimated Q4" in review.scenario_warning
     assert "FY2026E bridge" in review.scenario_warning
-    assert "after-tax SBC" in review.scenario_warning
-    assert "SBC treatment is unknown" in review.scenario_warning
-    assert "FY2031 targets are direct inputs" in review.scenario_warning
+    assert "does not deduct after-tax SBC again" in review.scenario_warning
+    assert "FY2031 cases come from" in review.scenario_warning
     public = json.dumps(_research(review, {})["research"], ensure_ascii=False)
     private = r"phase_research|framework-dec|write-up|/Users/|\.md\b|portfolio"
     assert not re.search(private, public, re.I)

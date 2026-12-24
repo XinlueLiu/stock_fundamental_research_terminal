@@ -10,9 +10,9 @@ share; fiscal years end about November 1. `[filed]` company filing; `[mgmt]` sai
 
 | At the December 18 close, $391.05 [calc] | Exit | 2031 EPS | Return a year | Price for 15% | Return at 20× |
 |---|---:|---:|---:|---:|---:|
-| Bear | 15× | $13.01 | −12.0% | $107 | −6.9% |
-| **Base** | **20×** | **$33.43** | **11.9%** | **$342** | **11.9%** |
-| Bull | 25× | $48.50 | 25.9% | $612 | 20.5% |
+| Bear | 12× | $13.41 | −15.2% | $90 | −6.4% |
+| **Base** | **18×** | **$33.90** | **9.9%** | **$313** | **12.2%** |
+| Bull | 22× | $49.27 | 23.1% | $549 | 20.8% |
 
 EPS is $10.75 in 2026, after stock pay and before acquisition amortization. **The jump to 2028
 is backed by orders. Whether sales hold afterward decides the return.**
@@ -53,9 +53,9 @@ is backed by orders. Whether sales hold afterward decides the return.**
 | Broadcom's AI sales, Bear | 119 | 172 | 129 | 97 | 83 |
 | Broadcom's AI sales, Base | 125 | 226 | 224 | 223 | 227 |
 | Broadcom's AI sales, Bull | 131 | 250 | 282 | 310 | 325 |
-| EPS, Bear | 17.45 | 23.13 | 17.98 | 13.99 | 13.01 |
-| EPS, Base | 18.47 | 30.15 | 30.97 | 31.85 | 33.43 |
-| EPS, Bull | 19.32 | 33.62 | 39.13 | 44.38 | 48.50 |
+| EPS, Bear | 17.47 | 23.22 | 18.13 | 14.20 | 13.41 |
+| EPS, Base | 18.48 | 30.21 | 31.12 | 32.14 | 33.90 |
+| EPS, Bull | 19.34 | 33.72 | 39.37 | 44.84 | 49.27 |
 
 | | Bear | Base | Bull |
 |---|---|---|---|
@@ -82,25 +82,27 @@ is backed by orders. Whether sales hold afterward decides the return.**
 |---|---:|---:|
 | Years after fiscal 2017–2022, range of yearly figures | 17–23× | 10–19× |
 
-* **15×, 20× and 25×,** as for TSMC. 20× is near the middle of the years before the AI boom.
-  The low near 10× was the March 2020 panic.
+* **Base 18×:** inside its normal range before the AI boom, and below TSMC's 22×, because customers
+  can take custom chip work in-house or to a rival.
+* **Bear 12×:** in Bear they do. The low near 10× was the March 2020 panic. **Bull 22×:** near
+  the top of the range.
 * Multiples since 2023 are far higher, but they were paid for profit that was about to jump.
 
 ## What moves the answer [calc]
 
-| Base, at 20× | Return a year | 2031 EPS |
+| Base, at 18× | Return a year | 2031 EPS |
 |---|---:|---:|
-| **Base** | 11.9% | $33.43 |
-| AI share of 15% from 2028 | 6.2% | $25.56 |
-| Peak in 2028, share back to 15% by 2031 | 6.3% | $25.69 |
-| AI share of 25% by 2031 | 15.1% | $38.58 |
-| Chip margin falls to 50% | 9.4% | $29.77 |
-| Half the guarantees are paid | 11.7% | $33.04 |
-| Half the spare cash is kept, not used for buybacks | 10.8% | $31.71 |
-| 2028 sales a quarter below plan, then flat | 7.2% | $26.87 |
-| Software flat after 2027 | 11.3% | $32.43 |
-| The four spend as in Bull | 15.4% | $38.99 |
-| The four spend as in Bear | 2.3% | $21.14 |
+| **Base** | 9.9% | $33.90 |
+| AI share of 15% from 2028 | 4.3% | $25.91 |
+| Peak in 2028, share back to 15% by 2031 | 4.4% | $26.07 |
+| AI share of 25% by 2031 | 13.1% | $39.12 |
+| Chip margin falls to 50% | 7.4% | $30.19 |
+| Half the guarantees are paid | 9.7% | $33.48 |
+| Half the spare cash is kept, not used for buybacks | 8.6% | $31.93 |
+| 2028 sales a quarter below plan, then flat | 5.3% | $27.24 |
+| Software flat after 2027 | 9.3% | $32.89 |
+| The four spend as in Bull | 13.3% | $39.56 |
+| The four spend as in Bear | 0.5% | $21.44 |
 
 ## Signals
 

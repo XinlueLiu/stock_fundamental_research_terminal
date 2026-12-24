@@ -1,64 +1,49 @@
-# Phase 4 inputs from the Dec 12, 2026 QCOM rerun, §§2.2, 2.5 and 3.2–3.3:
-# companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Nov-2026.md
-# Owner EPS is non-GAAP EPS with stock pay kept as a cost (adjustments.yaml, decision 142).
-# Supersedes the Nov 4 cases ($6.54 / $11.35 / $16.13).
-#
-# The report's FY2025 owner EPS of $9.83 [carried] taxes SBC at about 13%; QCOM's releases
-# print FY2025 SBC after tax as $2,168M (pre-tax $2,783M), about $10.07. The terminal uses
-# the printed figures (05).
-#
-# Dividends: the engine pays 47.6% of each year's owner EPS (decision 111). §3.3 grows the
-# $3.68 by 5% a year; the engine's dividends grow with owner EPS instead (7.3% a year in
-# the base), so its returns read slightly higher.
-source: "[L] QCOM Phased Research, full rerun Dec 12 2026, §§2.2, 2.5, 3.2–3.3."
-as_of: 2026-12-11
-entry_price: null             # Tiingo Dec 11 close $155.65 (decision 259); matches the report's [3P] quote
-treasury_10y: null            # FRED DGS10 on as_of (4.88%, as the report)
-base_year: 2026               # FY26 -> FY31 (fiscal years ending late September)
+# companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Dec23-2026.md
+# Decisions 289 and 291. scripts/qcom_dec2026.py: result(name). Keep full precision so
+# rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $168.85
+treasury_10y: null
+base_year: 2026               # fiscal years to September: FY26 -> FY31
 horizon_years: 5
+source: "companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Dec23-2026.md"
 base:
-  owner_eps: 7.73             # §2.2: non-GAAP EPS $10.54 [mgmt] less after-tax SBC (3,452 − 441) / 1,073M = $2.81 [filed inputs]
-  dividend_payout: 0.476      # [derived] $0.92 a quarter x 4 = $3.68 (§2.8) / $7.73
-  source: "[derived] Dec 12 QCOM rerun §2.2: FY26 owner EPS $7.73 = non-GAAP EPS $10.54 − after-tax SBC $2.81; checked against the Q4 FY26 release and 10-K."
+  owner_eps: 7.73             # non-GAAP EPS $10.54 less after-tax stock pay $2.81 (decision 142)
+  dividend_per_share: 3.68    # $0.92 a quarter, held flat for every case
+  source: "[derived] Q4 FY26 release and 10-K: (3,452 - 441) / 1,073M shares = $2.81 of stock pay after tax."
 rules:
-  exit_multiples: [15, 18, 20, 21]   # §3.3 grid
-  # §3.2: min(10-year median ~18x [cf, carried], 25x, 20.1x current) = 18x. If the median
-  # cannot be re-confirmed the verified cap is the 20.1x current multiple.
-  own_history_cap: 18
-  dead_anchor_cap: null       # §3.2: a 20x cap would not bind below 18x
-  re_rating_test: 15          # §3.5
+  exit_multiples: [12, 15, 17, 20]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 15
   target_return: 0.15
   trim_spread: 0.03
-  required_returns: [0.10, 0.12, 0.15]
-  line_multiples: [15, 18]    # §3.7 lines at the 18x base; 15x the re-rating test
-# §3.3 weights bear / base / bull 25 / 50 / 25. The standard haircut is unweighted.
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [17, 15]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 18
-    fy_end_owner_eps: 6.03
-    source: "[L, est] Dec 12 QCOM rerun §3.3: Bear (DC $6B, handsets shrinking, margin 24%); −3.9% at 18x."
-  - id: base
-    label: Base
-    probability: 0.50
-    exit_multiple: 18
-    fy_end_owner_eps: 10.99
-    source: "[L, est] Dec 12 QCOM rerun §§2.5, 3.3: Base (DC $12.5B, net margin 26.1%, after-tax SBC $4.74, 1.014B shares); path FY27–31 $5.50 / $7.27 / $8.80 / $10.11 / $10.99; 7.3% at 18x."
-  - id: bull
-    label: Bull
-    probability: 0.25
-    exit_multiple: 18
-    fy_end_owner_eps: 15.76
-    source: "[L, est] Dec 12 QCOM rerun §3.3: Bull (DC $20.5B, margin 27.6%); 14.8% at 18x."
-  - id: standard_haircut
-    label: Standard haircut
+    label: "Phones shrink, AI orders fade"
     probability: null
-    exit_multiple: 18
-    fy_end_owner_eps: 12.14
-    source: "[L, est] Dec 12 QCOM rerun §§2.7, 3.3: DC at guide with 90% of the FY27→29 CAGR; 9.3% at 18x. Not weighted."
-# Terminal sensitivities on the FY26 base; the report's §3.5 stresses are on FY27 $5.50.
+    exit_multiple: 12
+    fy_end_owner_eps: 3.285594541490792
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 EPS $3.29. Sales end near $40B. Data-centre sales peak at $7B in 2028 and fall to $3B. 12x is close to its lowest tenth.
+  - id: base
+    label: "New businesses replace a lost customer, slowly"
+    probability: null
+    exit_multiple: 17
+    fy_end_owner_eps: 10.587254933976574
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 EPS $10.59. Sales reach $62B. Data-centre sales go from $5B in 2027 to $14B, 1.3% of the four hyperscalers' spending. 17x is its normal multiple.
+  - id: bull
+    label: "AI chips and cars both land"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 18.014402882525186
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 EPS $18.01. Sales reach $83B. Data-centre sales reach $25B, 1.9% of the four's higher spending.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [15, 18]
+  - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}
+stress_multiples: [12, 17]

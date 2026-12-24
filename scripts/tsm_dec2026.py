@@ -45,10 +45,10 @@ class Case:
 
 CASES = {
     # Its margin in the 2023 downturn; no price rises; spending cut once orders fall.
-    "Bear": Case(0.0, (2, 0, 0, 3, 3), (71, 69, 67, 67, 67), (75, 65, 50, 45, 45), 15),
+    "Bear": Case(0.0, (2, 0, 0, 3, 3), (71, 69, 67, 67, 67), (75, 65, 50, 45, 45), 18),
     # Overseas fabs cost two points. Reported price rises are 5-10% [news]: Base takes the
     # middle, Bull the high end.
-    "Base": Case(0.075, (6, 5, 5, 5, 5), (72, 72, 71, 71, 71), (80, 85, 85, 80, 80), 20),
+    "Base": Case(0.075, (6, 5, 5, 5, 5), (72, 72, 71, 71, 71), (80, 85, 85, 80, 80), 22),
     # It also keeps 2026's margin before depreciation and builds at about 37% of sales.
     "Bull": Case(0.10, (8, 8, 8, 8, 8), (73, 73, 73, 73, 73), (85, 105, 120, 130, 135), 25),
 }
@@ -141,11 +141,12 @@ def main():
         for r in rows:
             print("  " + "  ".join(f"{k} {v:.1%}" if k == "margin" else f"{k} {v:.1f}"
                                    for k, v in r.items()))
-        print("  returns", {m: f"{outcome(rows, m)[0]:.1%}" for m in (11, 15, 18, 20, 21, 25)},
+        print("  returns", {m: f"{outcome(rows, m)[0]:.1%}" for m in (11, 15, 18, 20, 22, 25)},
               "own exit", CASES[name].exit)
     print()
+    own = CASES["Base"].exit
     for label, rows in check_rows():
-        print(f"{label}: 2031 EPS {rows[-1]['eps']:.2f}, {outcome(rows, 20)[0]:.1%}")
+        print(f"{label}: 2031 EPS {rows[-1]['eps']:.2f}, {outcome(rows, own)[0]:.1%}")
 
 
 if __name__ == "__main__":

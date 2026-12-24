@@ -1,5 +1,5 @@
 """Broadcom's cases: the site matches the model, every lever points one way, cash adds up and
-the report's tables match the model (decision 290)."""
+the report's tables match the model (decisions 290, 291)."""
 
 import re
 from pathlib import Path
@@ -33,7 +33,7 @@ def test_site_cases_match_the_model(tmp_path):
         v = run(conn, load_company(ROOT / "AVGO"), sf, {})
     assert v["weighted_irr"] is None and v["missing_cases"] == []
     assert [c["id"] for c in v["scenarios"]] == ["bear", "base", "bull"]
-    for case, multiple in zip(v["scenarios"], (15, 20, 25), strict=True):
+    for case, multiple in zip(v["scenarios"], (12, 18, 22), strict=True):
         name = case["id"].title()
         rows = model.forecast(name)
         assert case["applied_multiple"] == model.CASES[name].exit == multiple
@@ -63,8 +63,8 @@ def test_kept_cash_and_guarantee_losses_change_shares_not_sales():
 
 
 def test_report_tables_match_the_model():
-    for name, start in (("Bear", "| Bear | 15×"), ("Base", "| **Base** | **20×"),
-                        ("Bull", "| Bull | 25×")):
+    for name, start in (("Bear", "| Bear | 12×"), ("Base", "| **Base** | **18×"),
+                        ("Bull", "| Bull | 22×")):
         rows, multiple = model.forecast(name), model.CASES[name].exit
         rate, price = model.outcome(rows, multiple)
         assert _cells(start) == [
@@ -82,8 +82,8 @@ def test_report_tables_match_the_model():
             assert _cells(start) == pytest.approx(values, abs=rounding), start
     for label, change in model.checks():
         checked = model.forecast("Base", **change)
-        start = "| **Base** | 1" if label == "Base" else f"| {label} |"
+        start = "| **Base** | 9" if label == "Base" else f"| {label} |"
         assert _cells(start) == [
-            pytest.approx(100 * model.outcome(checked, 20)[0], abs=0.051),
+            pytest.approx(100 * model.outcome(checked, model.CASES["Base"].exit)[0], abs=0.051),
             pytest.approx(checked[-1]["eps"], abs=0.005),
         ], label

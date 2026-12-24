@@ -210,13 +210,12 @@ Lue reopens them:
   stay at 25×. Open: apply the 20× slowing cap only when growth falls below the Base rate?
   ISRG's report applies 20× for slowing procedures but the terminal uses 25×.
   Cases now exit at different multiples for TCEHY (286), the four hyperscalers (287: Bear
-  20×, Bull 25×), TSM and AVGO (289, 290: 15×, 20×, 25×). Every other company still uses one
+  20×, Bull 25×) and the seven chip companies (291). Every other company still uses one
   multiple, and its Bear is on older, milder rules, so Bear returns are not yet comparable
   across the portfolio.
-  (2) AI spending: TSM and AVGO are done (289, 290). Next ASML, SNPS, CDNS, QCOM and INTC in
-  parallel; SNPS and CDNS fell 11% and 14% on Dec 22 on a China chip export bill and new AI
-  models [press]. Then compare all seven: AVGO's 2028 jump ($125B to $226B) is mostly not in
-  TSM's sales, and TSM's spare cash sits unused while AVGO's buys shares.
+  (2) AI spending: all seven chip companies are done (289 to 291) and compared. AVGO's 2028
+  jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
+  chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
   (3) Stakes: credit them at book for every company or none. TCEHY credits them after
   haircuts, about 21% of its price; the hyperscalers leave them out.
 - **Hyperscaler cases** (decisions 283, 284): after each earnings report, score the signals
@@ -225,7 +224,13 @@ Lue reopens them:
   ads at 50%, TPU sales, and META's $50B of AI sales in Bull.
 - **AVGO scenarios** (decision 290): score the signals after Q1 FY27 results (about Mar 11,
   2027): AI sales against the $26.0B guide, and whether the $230B for FY28 is repeated.
-  Weakest input: AI sales after 2028. At 15% of the four's spending by 2031, Base returns 6.3%.
+  Weakest input: AI sales after 2028. At 15% of the four's spending by 2031, Base returns 4.4%.
+- **ASML, SNPS, CDNS, QCOM and INTC scenarios** (decision 291): score the signals and add a log
+  row after results: INTC late January 2027, ASML Jan 27, QCOM about Feb 2–3, CDNS about Feb 16,
+  SNPS late February. If the China export bill (S. 6088) is signed, decide whether it enters the
+  cases: ASML's Base falls to 5.5% if €7B a year is lost. Weakest inputs: what AI does to design
+  software, ASML's memory sales after 2028, QCOM's data-centre margin, INTC's 2027 spending.
+  SNPS's 2026 EPS of $10.46 still has Q4 one-offs (about $11.17 without); returns do not use it.
 - **TSM scenarios** (decision 289): score the signals after Q4 results (about Jan 14, 2027).
   Raise Base if 2027 growth is guided to 30% or more and the long-term target goes up; look
   again at Bear's margin if the 56% gross margin floor is repeated. Weakest inputs: AI as

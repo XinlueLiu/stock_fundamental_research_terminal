@@ -2666,3 +2666,24 @@ Each entry: the decision, why, and what would change it.
     Lue confirmed holding it flat after that. Bear pays out half of the $72B of lease
     guarantees. Spare cash buys shares, as for TCEHY (285). 20× is near AVGO's median before the
     AI boom.
+
+291. **Each chip company's exit follows its own normal multiple and its moat** (Lue, 2026-12-23:
+    "i agree with this dynamic kind of moat"; replaces the 15×, 20× and 25× in 289 and 290).
+    Start from the multiple the company normally trades at, cap it at 25×, then adjust for the
+    moat. Bear falls most where its own story breaks the moat.
+
+    | | Bear | Base | Bull | Why |
+    |---|---:|---:|---:|---|
+    | ASML | 20× | 25× | 25× | Monopoly; Bear is a downturn. Not below 22× since 2017 |
+    | TSM | 18× | 22× | 25× | Own median 21.4× |
+    | SNPS, CDNS | 15× | 25× | 25× | Bear is AI breaking the moat |
+    | AVGO | 12× | 18× | 22× | Customers can take chip work in-house |
+    | QCOM | 12× | 17× | 20× | Own median 17–19× |
+    | INTC | $20 a share | 13× | 17× | Own median 12.2× in good years; Bear loses money |
+
+    ASML, SNPS, CDNS, QCOM and INTC move to the shared rules of 289, which drops their older
+    cases, their weights and QCOM's fourth case. A case that ends in a loss has no P/E, so
+    `exit_price` in `scenarios.yaml` states its value a share instead; Intel's is 0.9× book. SNPS
+    and CDNS both pay 21% tax. ASML's 2026 EPS is $44.67, not $44.15: GAAP already counts stock
+    pay. Cash and debt count only through interest. The China export bill is in no case until it
+    is signed.

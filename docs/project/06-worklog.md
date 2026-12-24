@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: All seven chip companies on one set of rules (`v0.10`, decision 291)
+
+- New models, reports, signals and tests for ASML, SNPS, CDNS, QCOM and INTC; TSM and AVGO get new
+  exits. Bear / Base / Bull at the December 22 closes: TSM −8.9 / 11.0 / 19.8%, AVGO −15.1 / 10.1 /
+  23.3%, ASML −12.8 / 9.9 / 23.3%, SNPS −15.7 / 9.9 / 16.6%, QCOM −20.4 / 4.4 / 19.1%, CDNS
+  −21.1 / 2.4 / 7.8%, INTC −18.9 / −7.4 / 11.8%. No Base reaches 15%.
+- A case can now state a value a share (`exit_price`) when it ends in a loss, as Intel's Bear does.
+- ASML's 2026 EPS counted stock pay twice; fixed to $44.67. QCOM's dividend is now held flat, as
+  for the others.
+- 1,105 Python and 118 Node tests pass, Ruff clean. Home and all nine tabs of the seven companies
+  opened in both themes, console clean.
+- Left: earnings signals from mid January; older, milder Bears outside chips and hyperscalers (05).
+
 ## 2026-12-23: Semiconductors second on Home (`v0.10`)
 
 - Lue: the chip companies belong right below the hyperscalers because they are related.

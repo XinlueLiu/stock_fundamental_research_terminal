@@ -1,56 +1,48 @@
-# Phase 4 inputs from the Dec 13, 2026 SNPS light refresh (body: the Dec 8 post-print
-# rerun), §§2.4 and 3.1 and the refresh IRR band:
-# companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec8-2026.md
-# FY31 cases adopted by Lue on Dec 21, 2026, superseding the Dec 7 report's $23.83 /
-# $31.78 / $35.68. The guide-miss case ($25.49) stays out (Lue, Dec 7: "lets not count
-# guide miss case"). Exit 25x for every case: the lowest of the 10-year median (~38–40x,
-# second carry, not used), 25x and the current multiple (§Phase 3).
-#
-# Owner EPS here is the report's definition (non-GAAP EPS − after-tax SBC), which the
-# terminal's owner EPS (Nov 14) matches within the tax convention (decision 100).
-#
-# FY0 stays decision 248's filed anchor: FY2026 owner EPS $10.464 from the 10-K
-# (0000883241-26-000027, filed Dec 17, 2026), as of the 10-K date. The report's FY26 actual
-# is $11.39 and its gate and growth use FY27 $14.92 (guide-derived); the engine's FY26
-# base does not, so its owner P/E and FY0 -> FY31 CAGR differ on purpose (05). The report's
-# IRRs are exit-only, so FY0 does not move them: at its $435 the engine gives its figures.
-as_of: 2026-12-17
-entry_price: null             # Tiingo SNPS Dec 17 close $474.32 (decision 259); the refresh used Dec 11 $435.00
-treasury_10y: null            # FRED DGS10 on as_of (the refresh: 4.88% on Dec 11)
-base_year: 2026               # five fiscal years, FY2026 (Oct 2026) -> FY2031
+# companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec23-2026.md
+# Decisions 289 and 291. scripts/snps_dec2026.py: result(name). Keep full precision so
+# rounding does not shift the 15% lines.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $480.88
+treasury_10y: null
+base_year: 2026               # fiscal years to October: FY26 -> FY31
 horizon_years: 5
+source: "companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec23-2026.md"
 base:
-  owner_eps: 10.464           # [derived] FY2026 owner EPS from the filings (decision 248)
-  source: "[derived] terminal owner_eps_full FY2026, four quarters to 2026Q4 ($2.653 + $2.408 + $2.849 + $2.554 = $10.464); 2026Q4 from the FY2026 10-K (0000883241-26-000027). The report's FY26 actual is $11.39 (non-GAAP at 18% tax); its gate and growth use FY2027 owner EPS $14.92 (guide-derived)."
+  owner_eps: 10.464           # terminal owner EPS, FY2026 (decision 248); still has Q4 one-offs
+  source: "[derived] FY2026 10-K 0000883241-26-000027: $2.653 + $2.408 + $2.849 + $2.554. No dividend."
 rules:
-  exit_multiples: [20, 22, 25]   # §3.1 grid
-  own_history_cap: null       # [cf] ~38-40x, second carry, not used (the report)
-  dead_anchor_cap: 20         # applies only while trend tripwire A is met (the report: Q4 accelerated)
-  re_rating_test: 22          # §3.1: base at 22x below 10% -> multiple-compression sensitive
+  exit_multiples: [15, 20, 25]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 20
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [22, 25]
+  line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 25
-    fy_end_owner_eps: 23.72
-    source: "[L, est] Dec 13 SNPS refresh §§2.4, 3.1: Bear (FY27 = guide, then 9% / 8% growth, 45% margin FY30); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    label: "AI replaces seats and cuts prices"
+    probability: null
+    exit_multiple: 15
+    fy_end_owner_eps: 11.921231669890707
+    source: >-
+      [L, est] Dec 23 report, Bear: 2031 EPS $11.92. Sales stall near $10.8B. AI takes 5 to 9 points a year from design software growth after 2027. Exits at 15x because AI breaks part of the moat.
   - id: base
-    label: Base
-    probability: 0.50
+    label: "AI adds runs, cheaper deals take some back"
+    probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 31.52
-    source: "[L, est] Dec 13 SNPS refresh §§2.4, 3.1: Base (FY27 = guide, 13.5% / 12% growth, 48% margin FY30; 15% entry ~$392); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    fy_end_owner_eps: 26.952962507611847
+    source: >-
+      [L, est] Dec 23 report, Base: 2031 EPS $26.95. Sales reach $16.4B. AI adds 1 to 2 points a year to 9% growth after 2027. Tax is 21%, as for Cadence.
   - id: bull
-    label: Bull
-    probability: 0.25
+    label: "Agents need many more licences"
+    probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 35.36
-    source: "[L, est] Dec 13 SNPS refresh §§2.4, 3.1: Bull (FY27 = guide, 15% / 13% growth, 50% margin FY30); 25/50/25 read in Bear/Base/Bull order (decision 259)."
+    fy_end_owner_eps: 36.34379636612618
+    source: >-
+      [L, est] Dec 23 report, Bull: 2031 EPS $36.34. Sales reach $19.4B. AI adds 5 to 6 points a year.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [22, 25]
+  - {id: eps_minus_20, label: "EPS −20%", eps_change: -0.20}
+stress_multiples: [15, 25]

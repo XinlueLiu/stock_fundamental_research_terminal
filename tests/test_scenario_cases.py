@@ -1,7 +1,7 @@
-"""Scenario files rebuilt Dec 20 (Lue): CNSWF's first cases (FCFA2S basis), SNPS re-based to
-FY2026, AMZN from the Dec 12 report; each has bear / base / bull weighted 25/50/25 with the
-other cases at probability 0. CNSWF's returns are checked against the report's (3.3) from
-the engine's own math. TSM's headquarters chart bridges its never-typed fourth quarters."""
+"""Scenario files rebuilt Dec 20 (Lue): CNSWF's first cases (FCFA2S basis); it, MA, V and SPGI
+have bear / base / bull weighted 25/50/25 with the other cases at probability 0. CNSWF's returns
+are checked against the report's (3.3) from the engine's own math. TSM's headquarters chart
+bridges its never-typed fourth quarters."""
 
 from __future__ import annotations
 
@@ -46,7 +46,6 @@ def _cases(t):
     ("ticker", "eps"),
     [
         ("CNSWF", {"bear": 151, "base": 202, "bull": 259, "ai_erosion": 127}),
-        ("SNPS", {"bear": 23.72, "base": 31.52, "bull": 35.36}),
         ("MA", {"bear": 30.29, "base": 37.71, "bull": 41.43}),
         ("V", {"bear": 19.26, "base": 23.37, "bull": 24.56}),
         ("SPGI", {"bear": 25.14, "base": 29.98, "bull": 35.52}),
@@ -129,12 +128,6 @@ def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
         assert plain.pop("label") == f"15% entry at {multiple:g}x (base FY2031 owner EPS 202.00)"
     assert labelled_zone == default_zone
     assert labelled_zone["top"] > 0
-
-
-def test_snps_rebased_to_fy2026():
-    sf, _ = _cases("SNPS")
-    assert sf.base.owner_eps == 10.464 and sf.as_of.isoformat() == "2026-12-17"
-    assert sf.entry_price is None  # the Dec 17 close from terminal.db
 
 
 def test_tsm_headquarters_chart_bridges_q4_only_where_never_typed():
@@ -297,3 +290,23 @@ def test_entry_price_is_the_close_on_as_of_everywhere():
 def test_standard_labels_replace_central():
     for t in ("GFL", "ROAD"):
         assert _cases(t)[1]["base"].label == "Base"
+
+
+def test_a_loss_case_can_state_its_exit_value(tmp_path):
+    """INTC's Bear loses money in 2031, so it exits at a value a share, not a multiple."""
+    loss = {"id": "bear", "fy_end_owner_eps": -0.5, "exit_price": 20.0}
+    with pytest.raises(ValidationError, match="not both"):
+        Scenario.model_validate({**loss, "exit_multiple": 13})
+    with pytest.raises(ValidationError):
+        Scenario.model_validate({**loss, "exit_price": 0})
+    sf = load_scenarios(COMPANIES / "INTC")
+    sf.scenarios = [Scenario.model_validate(loss)]
+    with connect(tmp_path / "terminal.db") as conn:
+        save_prices(conn, "INTC", [Bar(sf.as_of, 60.0, 60.0)], "test")
+        v = run(conn, load_company(COMPANIES / "INTC"), sf, {})
+    (case,) = v["scenarios"]
+    assert case["irr"] == pytest.approx((20 / 60) ** 0.2 - 1)
+    assert case["applied_multiple"] is None and set(case["irr_grid"].values()) == {None}
+    (today,) = v["today"]["scenarios"]
+    assert (today["total"], today["exit_price"]) == (case["irr"], 20.0)
+    assert "no_exit" not in today

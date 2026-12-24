@@ -1,5 +1,5 @@
 # companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md
-# Decision 289. scripts/tsm_dec2026.py: forecast(name)[-1]["eps"]. US$ per ADR (5 shares). Keep
+# Decisions 289 and 291. scripts/tsm_dec2026.py: forecast(name)[-1]["eps"]. US$ per ADR (5 shares). Keep
 # full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $355.06
@@ -12,26 +12,26 @@ base:
   dividend_payout: 0.321      # [cf] NT$9.0 a share a quarter (board, Nov 10 2026) = $5.45 a year / $16.98
   source: "[est] Q1-Q3 2026 releases and reviewed statements; Q4 is the Nov 24 report's estimate (TSMC reports about Jan 14, 2027)."
 rules:
-  exit_multiples: [15, 18, 20, 21.4, 25]  # sensitivity grid only
+  exit_multiples: [15, 18, 20, 22, 25]  # sensitivity grid only
   own_history_cap: null       # 21.4x ten-year median; Bull goes above it (decision 289)
   dead_anchor_cap: null
   re_rating_test: 18          # about the 2017-19 multiple
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 18]
+  line_multiples: [22, 18]
 scenarios:
   - id: bear
     label: "AI spending is cut as new fabs open"
     probability: null
-    exit_multiple: 15
+    exit_multiple: 18
     fy_end_owner_eps: 11.11677823687086
     source: >-
       [L, est] Dec 23 report, Bear: 2031 EPS $11.12. AI sales follow the four hyperscalers' Bear spending, down 43% from 2027. The margin before depreciation falls to 67%, as in 2023.
   - id: base
     label: "AI spending stays high, depreciation catches up"
     probability: null
-    exit_multiple: 20
+    exit_multiple: 22
     fy_end_owner_eps: 24.635256384318716
     source: >-
       [L, est] Dec 23 report, Base: 2031 EPS $24.64. The four's spending is flat after 2027 and TSMC's part of it grows 7.5% a year. Operating margin goes from 59% to 50% as depreciation rises from $26B to $62B.
@@ -46,4 +46,4 @@ scenarios:
 stress:
   - {id: eps_flat, label: "Mechanical: EPS flat vs FY26E", eps_change: 0.0}
   - {id: eps_minus_15, label: "Mechanical: EPS −15% vs FY26E", eps_change: -0.15}
-stress_multiples: [15, 20]
+stress_multiples: [18, 22]

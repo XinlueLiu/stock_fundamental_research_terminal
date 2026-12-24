@@ -370,7 +370,8 @@ def scenarios(d: dict) -> list[Gap]:
     if not (v.get("today") or v.get("entry_price")):
         out.append(Gap("scenarios", "price", "blank", "no close and no entry_price"))
     for s in v.get("scenarios") or []:
-        if not (_num(s.get("fy_end_owner_eps")) and _num(s.get("applied_multiple"))):
+        exit_known = _num(s.get("applied_multiple")) or _num(s.get("exit_price"))
+        if not (_num(s.get("fy_end_owner_eps")) and exit_known):
             out.append(
                 Gap(
                     "scenarios",

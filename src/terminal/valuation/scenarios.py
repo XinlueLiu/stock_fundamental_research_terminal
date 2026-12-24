@@ -70,6 +70,8 @@ class Scenario(BaseModel):
     probability: float | None = None
     excluded_from_weighting: bool = Field(default=False, strict=True)
     exit_multiple: float | None = None  # before the exit-multiple rules
+    # Value a share at the exit when a multiple means nothing (a loss; decision 291).
+    exit_price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     drivers: Drivers | None = None
     fy_end_owner_eps: float | None = None  # direct [L] input when drivers are not entered
     source: str | None = None
@@ -78,6 +80,8 @@ class Scenario(BaseModel):
     def _validate_inputs(self):
         if self.drivers is None and self.fy_end_owner_eps is None:
             raise ValueError(f"scenario {self.id}: give drivers or fy_end_owner_eps")
+        if self.exit_price is not None and self.exit_multiple is not None:
+            raise ValueError(f"scenario {self.id}: give exit_multiple or exit_price, not both")
         if self.excluded_from_weighting and self.probability is not None:
             raise ValueError(f"scenario {self.id}: cannot specify probability when excluded")
         return self
@@ -153,6 +157,15 @@ def load_scenarios(company_dir: Path) -> ScenarioFile | None:
 
 
 # ---- math --------------------------------------------------------------------------------
+def exit_value(scenario: dict, non_core: float = 0.0) -> float | None:
+    """The case's price at the exit: its stated value, else multiple x owner EPS + stakes."""
+    if scenario.get("exit_price") is not None:
+        return scenario["exit_price"]
+    if scenario["applied_multiple"] and scenario["fy_end_owner_eps"]:
+        return scenario["applied_multiple"] * scenario["fy_end_owner_eps"] + non_core
+    return None
+
+
 def eps_path(eps0: float | None, eps_n: float, years: int) -> list[float]:
     """Owner EPS for years 1..N ending at eps_n: constant growth from FY0 when both are
     positive, else a straight line (a loss year has no growth rate)."""
@@ -393,10 +406,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
     n = sf.horizon_years
     # each case's IRR bought at today's close, as the Scenarios tiles show it
     now = {
-        s["id"]: irr(price, s["applied_multiple"] * s["fy_end_owner_eps"] + nc, n, s["dividends"])
-        if s["applied_multiple"] and s["fy_end_owner_eps"]
-        else None
-        for s in scen
+        s["id"]: irr(price, exit_value(s, nc), n, s["dividends"]) for s in scen
     }
     tre = load_treasury(conn)
     tsy = tre[-1] if tre else None
@@ -426,8 +436,12 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, w=None) -> dict | 
             er = expected_return(
                 core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy
             )
-        # A case without an exit only feeds a stress row; say so rather than show blanks.
-        blank = {"total": None, **({"no_exit": True} if s["applied_multiple"] is None else {})}
+        # A stated exit value has a return but no multiple. A case with neither only feeds a
+        # stress row; say so rather than show blanks.
+        if s.get("exit_price") is not None:
+            blank = {"total": now[s["id"]], "exit_price": s["exit_price"]}
+        else:
+            blank = {"total": None, **({"no_exit": True} if s["applied_multiple"] is None else {})}
         rows.append({"id": s["id"], "label": s["label"], "case": s["case"], **(er or blank)})
     cfg = rules_fw.get("expected_return") or {}
     spread = cfg.get("trim_spread", sf.rules.trim_spread)
@@ -645,6 +659,8 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
             else None
             for x in sf.rules.exit_multiples
         }
+        stated = {"exit_price": s.exit_price} if s.exit_price is not None else {}
+        value = exit_value({"applied_multiple": m, "fy_end_owner_eps": eps_n, **stated}, nc)
         scen.append(
             {
                 "id": s.id,
@@ -657,9 +673,10 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
                 "eps_cagr": irr(eps0, eps_n, n) if eps0 and eps_n else None,
                 "exit_multiple": s.exit_multiple,
                 "applied_multiple": m,
+                **stated,
                 "cap": why,
                 "dividends": divs,
-                "irr": irr(entry, m * eps_n + nc, n, divs) if m and eps_n and entry else None,
+                "irr": irr(entry, value, n, divs),
                 "irr_grid": grid,
                 "entry_for_target": {
                     k: price_for_return(float(k) * eps_n + nc, sf.rules.target_return, n, divs)

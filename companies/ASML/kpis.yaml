@@ -55,9 +55,9 @@ research:
     The filing neither attributes the entire gain to Mistral nor states its tax.
     Equity method profit stays in.
     Full TTM owner EPS lacks a separate acquired-intangible amortization figure.
-    The FY2026E bridge estimates that add-back and deducts after-tax SBC again
-    even though GAAP already expenses it. FY2031 targets are direct inputs
-    without verified earnings bridges, so their SBC treatment is unknown.
+    The FY2026E bridge estimates that add-back. GAAP already expenses stock pay,
+    so the bridge does not deduct after-tax SBC again. The FY2031 cases come from
+    a model of ASML's sales, margins, depreciation and buybacks on the same basis.
   sources:
     Q3 2026 release (99.1): https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/pressreleasefinancialresul.htm
     Q3 2026 US GAAP (99.3): https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm

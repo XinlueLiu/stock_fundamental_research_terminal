@@ -36,9 +36,9 @@ class Case:
 
 
 CASES = {
-    "Bear": Case((11.5, 17, 16, 15, 14), (60, 58, 54, 50, 50), -2, (6, 0, -2, -2, -2), 15, 0.5),
-    "Base": Case((11.7, 21, 21, 21, 21), (61, 60, 59, 58, 57), 0, (9, 4, 4, 4, 4), 20),
-    "Bull": Case((12, 21, 22.5, 24, 25), (61, 61, 61, 61, 61), 4, (10, 8, 8, 8, 8), 25),
+    "Bear": Case((11.5, 17, 16, 15, 14), (60, 58, 54, 50, 50), -2, (6, 0, -2, -2, -2), 12, 0.5),
+    "Base": Case((11.7, 21, 21, 21, 21), (61, 60, 59, 58, 57), 0, (9, 4, 4, 4, 4), 18),
+    "Bull": Case((12, 21, 22.5, 24, 25), (61, 61, 61, 61, 61), 4, (10, 8, 8, 8, 8), 22),
 }
 
 
@@ -120,9 +120,10 @@ def main():
         print("  returns", {m: "{:.1%}, ${:.0f}".format(*outcome(rows, m))
                             for m in (12, 15, 18, 20, 22, 25)}, "own exit", CASES[name].exit)
     print()
+    own = CASES["Base"].exit
     for label, change in checks():
         rows = forecast("Base", **change)
-        print(f"{label}: 2031 EPS {rows[-1]['eps']:.2f}, {outcome(rows, 20)[0]:.1%}")
+        print(f"{label}: 2031 EPS {rows[-1]['eps']:.2f}, {outcome(rows, own)[0]:.1%}")
 
 
 if __name__ == "__main__":

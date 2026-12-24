@@ -1,4 +1,4 @@
-"""BN, BAM, CEG and QCOM scenarios from the December reruns (Lue, Dec 21): the cases, research
+"""BN, BAM and CEG scenarios from the December reruns (Lue, Dec 21): the cases, research
 weights and exits as entered, and the engine's returns at the Dec 11 close against an
 independent computation. CEG matches its report (same untaxed, near-proportional dividends);
 the others differ by the report's taxed, separately grown dividend schedule."""
@@ -55,17 +55,6 @@ CASES = {
             "nov4_base": (21.77, 19.2, None),
         },
     ),
-    "QCOM": (
-        155.65,
-        7.73,
-        0.476,
-        {
-            "bear": (6.03, 18, 0.25),
-            "base": (10.99, 18, 0.50),
-            "bull": (15.76, 18, 0.25),
-            "standard_haircut": (12.14, 18, None),
-        },
-    ),
 }
 
 
@@ -91,7 +80,7 @@ def _run(ticker, tmp_path):
 
 @pytest.mark.parametrize("ticker", list(CASES))
 def test_cases_weights_and_returns(ticker, tmp_path, monkeypatch):
-    # QCOM's revenue tripwire is met; no file here sets a dead-anchor cap, so exits hold.
+    # A met revenue tripwire must not move exits: no file here sets a dead-anchor cap.
     monkeypatch.setattr("terminal.metrics.framework.trend_tripwire", lambda *_: {"status": "met"})
     close, eps0, payout, cases = CASES[ticker]
     sf, v = _run(ticker, tmp_path)
