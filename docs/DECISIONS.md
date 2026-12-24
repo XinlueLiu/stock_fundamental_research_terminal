@@ -2819,3 +2819,21 @@ Each entry: the decision, why, and what would change it.
     5. Survival of a full 2008-11: WM and GFL yes; ROAD doubtful (4.07x debt to EBITDA against a
        4.00x limit as $699M falls due); MLM no ($1.5B short in 2029); VMC no on its own tons (5.9x
        against 3.50x), though it holds at 3.2x on MLM's. "No" means selling shares or lender relief.
+
+299. **The seven chip companies share one ordinary downturn in Bear** (approved by Lue, 2026-12-24;
+    replaces the Bears of 289 to 291). Base and Bull do not change.
+    1. The four large cloud companies spend as published to 2028, cut 20% in 2029, stay flat in 2030
+       and add 10% in 2031. Their filed cuts were 1% (2015), 7% (2023) and 27% (2008-09, without
+       META).
+    2. Bear exits: AVGO 12x to 15x, SNPS and CDNS 15x to 18x. The old ones assumed customers
+       designing their own chips, or AI replacing engineers' work. Those are now separate stress
+       tests and keep the lower exits. TSM 18x, ASML 20x, QCOM 12x and INTC $20 a share stay.
+    3. Bear, Dec 22 close, before and after: TSM -8.9 to -4.3% a year, ASML -12.8 to -9.2%, AVGO
+       -15.1 to -2.1%, QCOM -20.4 to -20.5%, INTC -18.9 to -18.9%, SNPS -15.7 to -9.3%, CDNS -21.1
+       to -12.7%.
+    4. Two exceptions to the size rule: QCOM falls 62% against a worst of 50%, because losing a
+       customer worth 22% of sales [filed] comes before the downturn; INTC falls 32% before
+       depreciation against an ordinary 37%, but its Bear is valued on book.
+    5. Survival: TSM, QCOM and SNPS yes; ASML, AVGO, INTC and CDNS probably. ASML was tested on
+       2008-09, not on 2000-01, its worst (EUR 542M profit to a EUR 546M loss), which does not scale
+       to today's company. INTC's answer needs factory spending near $14B a year.
