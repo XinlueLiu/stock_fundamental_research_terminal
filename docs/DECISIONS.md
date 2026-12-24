@@ -2898,7 +2898,7 @@ Each entry: the decision, why, and what would change it.
     5. Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a third; CEG
        probably, but only by using its whole credit line, and short by $3.2B if its debt is cut to
        junk; SAFRY probably. SAFRY's Bear is sized on GE's engine business and its 56% profit fall
-       in 2020 is not checked against a filing.
+       in 2020 comes from a copy of its 2020 report.
 
 303. **Period charts no longer label deals** (Lue, 2026-12-24: "can we get rid of them?"; narrows the
     labels of 99 and 243). Names such as "Houston sale" and "Calif. sale" and their dashed lines are

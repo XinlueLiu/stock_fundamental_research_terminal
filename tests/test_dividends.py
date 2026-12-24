@@ -7,6 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from terminal import pipeline
+from terminal.cli import _cash_path
 from terminal.metrics.technicals import buy_zone
 from terminal.valuation.scenarios import (
     ScenarioFile,
@@ -59,7 +60,7 @@ def test_flat_cash_takes_precedence_in_implied_growth(flat):
     expected = 0.10
     exit_price = 20 * 10 * (1 + expected) ** 5 + 8
     price = price_for_return(exit_price, 0.15, 5, [flat] * 5)
-    assert implied_growth(price, 0.15, 20, 10, 5, payout=0.3, non_core=8, flat=flat) == (
+    assert implied_growth(price, 0.15, 20, 10, 5, payout=0.3, non_core=8, cash=[flat] * 5) == (
         pytest.approx(expected)
     )
 
@@ -128,7 +129,7 @@ def test_engine_counts_dividends_everywhere(nflx):
 def test_flat_cash_and_payout_are_mutually_exclusive():
     with pytest.raises(ValidationError, match="give dividend_payout or dividend_per_share"):
         _sf(dividend_payout=0, dividend_per_share=0)
-    assert dividends(None, [1.0, -1.0, None], flat=0.5) == [0.5] * 3
+    assert dividends(None, [1.0, -1.0, None], cash=[0.5] * 3) == [0.5] * 3
 
 
 def test_flat_cash_uses_the_whole_share_on_each_surface(nflx):
@@ -167,3 +168,112 @@ def test_flat_cash_uses_the_whole_share_on_each_surface(nflx):
     zero = run(ctx.conn, ctx.company, _sf(dividend_per_share=0), fw)
     assert zero["scenarios"][0]["dividends"] == [0.0] * 5
     assert zero["today"]["return_basis"] == "cash_flow_irr"
+
+
+PATH = [1.0, 1.5, 0.0, 2.0, 2.5]
+
+
+def test_yearly_path_reaches_every_surface(nflx):
+    ctx = nflx["ctx"]
+    fw = pipeline.framework(ctx)
+    v = run(ctx.conn, ctx.company, _sf(dividend_path=PATH, non_core_per_share=10), fw)
+    b = v["scenarios"][0]
+    assert v["dividend_path"] == b["dividends"] == PATH
+    assert v["dividend_payout"] is None and "dividend_per_share" not in v
+    assert v["dividend_source"].endswith("base.dividend_path") and "own_dividends" not in b
+    assert b["irr"] == b["irr_grid"]["20"] == pytest.approx(irr(50, 90, 5, PATH))
+    entry = 90 / 1.15**5 + sum(d / 1.15**year for year, d in enumerate(PATH, 1))
+    assert b["entry_for_target"]["20"] == pytest.approx(entry)
+    assert v["lines"]["20"]["trim"] == pytest.approx(price_for_return(90, 0.07, 5, PATH))
+    assert v["stress"][0]["irr"]["20"] == pytest.approx(irr(50, 50, 5, PATH))
+
+    reverse = v["reverse_dcf"][0]
+    r, g = reverse["required_return"], reverse["implied_eps_cagr"]
+    assert price_for_return(40 * (1 + g) ** 5 + 10, r, 5, PATH) == pytest.approx(50)
+    grid = v["sensitivity"]
+    exit_price = grid["multiples"][0] * 2 * (1 + grid["growth"][0]) ** 5 + 10
+    assert price_for_return(exit_price, grid["irr"][0][0], 5, PATH) == pytest.approx(50)
+
+    today = v["today"]
+    row = today["scenarios"][0]
+    assert today["return_basis"] == "cash_flow_irr"
+    assert today["dividend_yield"] == pytest.approx(PATH[0] / today["price"])
+    assert "first year's" in today["dividend_note"]
+    assert row["total"] == pytest.approx(irr(today["price"], 90, 5, PATH))
+
+
+def test_a_case_can_state_its_own_path_and_nothing_else_moves(nflx):
+    ctx = nflx["ctx"]
+    fw = pipeline.framework(ctx)
+    cut = [0.5] * 5
+    sf = _sf(dividend_path=PATH)
+    bear = {"id": "bear", "exit_multiple": 15, "fy_end_owner_eps": 3.0, "dividend_path": cut}
+    both = ScenarioFile.model_validate(
+        {**sf.model_dump(), "scenarios": [bear, *(s.model_dump() for s in sf.scenarios)]}
+    )
+    alone, v = (run(ctx.conn, ctx.company, f, fw) for f in (sf, both))
+    b, base = v["scenarios"]
+    assert b["dividends"] == cut and b["own_dividends"]
+    assert b["irr"] == pytest.approx(irr(50, 45, 5, cut))
+    assert b["irr_grid"]["20"] == pytest.approx(irr(50, 60, 5, cut))
+    assert b["entry_for_target"]["20"] == pytest.approx(price_for_return(60, 0.15, 5, cut))
+    today = v["today"]["scenarios"][0]
+    assert today["total"] == pytest.approx(irr(v["today"]["price"], 45, 5, cut))
+    assert base == alone["scenarios"][0]
+    for key in ("lines", "reverse_dcf", "stress", "sensitivity", "dividend_path"):
+        assert v[key] == alone[key], key
+
+
+def test_equal_years_match_fixed_cash(nflx):
+    ctx = nflx["ctx"]
+    fw = pipeline.framework(ctx)
+    flat = run(ctx.conn, ctx.company, _sf(dividend_per_share=0.5), fw)
+    path = run(ctx.conn, ctx.company, _sf(dividend_path=[0.5] * 5), fw)
+    for key in ("scenarios", "lines", "reverse_dcf", "stress", "sensitivity"):
+        assert path[key] == flat[key], key
+
+
+def test_a_file_without_a_path_carries_no_trace_of_one(nflx):
+    ctx = nflx["ctx"]
+    for base in ({}, {"dividend_payout": 0.25}, {"dividend_per_share": 0.5}):
+        v = run(ctx.conn, ctx.company, _sf(**base), pipeline.framework(ctx))
+        assert "dividend_path" not in v
+        assert all("own_dividends" not in s for s in v["scenarios"])
+
+
+@pytest.mark.parametrize("other", [{"dividend_payout": 0.0}, {"dividend_per_share": 0.0}])
+def test_a_path_is_the_only_dividend_model(other):
+    with pytest.raises(ValidationError, match="dividend_path, not two"):
+        _sf(dividend_path=PATH, **other)
+
+
+@pytest.mark.parametrize("path", [[], PATH[:4], [*PATH, 1.0]])
+def test_path_has_one_value_for_each_year(path):
+    with pytest.raises(ValidationError, match=f"base: dividend_path has {len(path)} values for 5"):
+        _sf(dividend_path=path)
+
+
+@pytest.mark.parametrize("bad", [-0.1, float("nan"), float("inf")])
+def test_path_rejects_values_that_are_not_dividends(bad):
+    with pytest.raises(ValidationError):
+        _sf(dividend_path=[*PATH[:4], bad])
+
+
+@pytest.mark.parametrize(
+    ("base", "own", "message"),
+    [
+        ({"dividend_path": PATH}, PATH[:3], "scenario bear: dividend_path has 3 values for 5"),
+        ({"dividend_payout": 0.3}, PATH, "scenario bear: dividend_path needs a base"),
+        ({"dividend_per_share": 0.3}, PATH, "scenario bear: dividend_path needs a base"),
+        ({}, PATH, "scenario bear: dividend_path needs a base"),
+    ],
+)
+def test_a_case_path_is_validated(base, own, message):
+    data = _sf(**base).model_dump()
+    data["scenarios"].append({"id": "bear", "fy_end_owner_eps": 1.0, "dividend_path": own})
+    with pytest.raises(ValidationError, match=message):
+        ScenarioFile.model_validate(data)
+
+
+def test_the_command_line_lists_each_year():
+    assert _cash_path([2.19, 3.0]) == "$2.19 / $3.00"

@@ -79,6 +79,37 @@ test("each scenario tile prices its exported stakes, including zero and legacy f
   }
 });
 
+test("a yearly dividend path drives the calculator, and the page says who uses which", () => {
+  const row = (id, eps, m, dividends, own) => ({ id, label: id, fy_end_owner_eps: eps, applied_multiple: m, dividends, ...(own ? { own_dividends: true } : {}) });
+  const path = [1, 2, 3, 4, 5];
+  const d = { scenarios: { scenarios: [row("bear", 3, 15, [1, 1, 1, 1, 1], true), row("base", 4, 20, path)], horizon: 5,
+    base_year: 2026, end_year: 2031, eps0: 2, entry_price: 50, dividend_payout: null, dividend_path: path,
+    dividend_source: "test", rules: { target_return: 0.15 } } };
+  const original = run("scenarioDetails");
+  const pv = (exit, divs, r) => exit / (1 + r) ** divs.length + divs.reduce((a, x, i) => a + x / (1 + r) ** (i + 1), 0);
+  const max = (exit, divs) => new RegExp(`Max price for 15% \\$${pv(exit, divs, 0.15).toFixed(2)}`);
+  const shown = (i) => Number(scenarios.children[0].children[2].children[i].children[1].text.match(/[\d.]+/)[0]) / 100;
+  try {
+    run("D = d; scenarioDetails = () => null; renderScenarios()", { d });
+    const note = scenarios.children[0].children[1].text;
+    assert.match(note, /\$1\.00 \/ \$2\.00 \/ \$3\.00 \/ \$4\.00 \/ \$5\.00 in cash per share, FY2027 to FY2031 \(test\)\./);
+    assert.match(note, /bear pays its own: \$1\.00 \/ .*Every other case, the stress cases and Your scenario use the first list\.$/);
+    // Bear's tile discounts its own dividends; base and Your scenario the path.
+    assert.ok(Math.abs(pv(45, [1, 1, 1, 1, 1], shown(0)) - 50) < 0.15);
+    for (const i of [1, 2]) assert.ok(Math.abs(pv(80, path, shown(i)) - 50) < 0.2);
+    assert.match(scenarios.children[1].text, max(80, path));
+
+    // A longer holding period repeats the last dividend, and the note says so; a shorter one stops.
+    run("myCase.years = 7; myCase.growth = 0; renderScenarios()");
+    assert.match(scenarios.children[0].children[1].text, /first list, and its last dividend repeats after FY2031\.$/);
+    assert.match(scenarios.children[1].text, max(40, [...path, 5, 5]));
+    run("myCase.years = 2; renderScenarios()");
+    assert.match(scenarios.children[1].text, max(40, [1, 2]));
+  } finally {
+    run("scenarioDetails = original; delete myCase.years; delete myCase.growth", { original });
+  }
+});
+
 test("a term outside a card head shows the definition only", () => {
   const chart = {};
   run("setNotes(chart, 'yoy', ['YoY is blank here.'])", { chart });

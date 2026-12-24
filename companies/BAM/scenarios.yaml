@@ -1,13 +1,17 @@
+# companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md
+# Decision 302: Bear is new (December 24, 2026) and so are the dividends. scripts/bam_dec2026.py: result(name).
+# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
+# the older rerun below, not revisited under decisions 283 to 294.
+#
 # Phase 4 inputs from the Dec 13, 2026 BAM rerun, §§2.2, 2.4, 2.7 and 3.2–3.3:
 # companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Nov9-2026.md
 # Owner EPS is the report's basis: distributable earnings (DE) per share less after-tax stock
 # pay ($0.035), not the terminal's GAAP-based owner EPS (adjustments.yaml), which moves with
 # unrealized carry and Oaktree's consolidation. Supersedes the Nov 9 cases and $1.79 base.
 #
-# Dividends: the engine pays 113.6% of each year's owner EPS before tax (decision 111), so
-# they grow with owner EPS. §2.4 grows the $2.01 by 9% a year to $3.09 (payout 113% -> 91%)
-# and §3.3 taxes dividends at 28%, so the report's returns run below the engine's.
-source: "[L] BAM Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
+# Dividends: §2.4 grows the $2.01 by 9% a year, stated below year by year (decision 302). Bear
+# states its own. §3.3 taxes dividends at 28%; the engine does not.
+source: "companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md (Bear). [L] BAM Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
 as_of: 2026-12-11
 entry_price: null             # Tiingo Dec 11 close $51.21 (decision 259); matches the report's [3P] quote
 treasury_10y: null            # FRED DGS10 on as_of (4.88%); the report uses 5.01% (Dec 8)
@@ -15,7 +19,7 @@ base_year: 2026               # FY26 -> FY31 (Dec 2026 -> Dec 2031)
 horizon_years: 5
 base:
   owner_eps: 1.77             # §2.2: FY26E DE $2,912M (9M $2,172M filed + Q4E $740M) / 1,612.7M, less $0.035 stock pay
-  dividend_payout: 1.136      # [derived] $0.5025 a quarter x 4 = $2.01 (§2.1) / $1.77
+  dividend_path: [2.19, 2.39, 2.60, 2.84, 3.09]  # [L] §2.4, US$ a share, 2027-31; $2.01 in 2026
   source: "[derived, est] Dec 13 BAM rerun §2.2: FY26E owner EPS $1.77 (9M filed plus Q4E); consensus DE $1.84. Growth in the report is quoted FY27→31 after the FY27 step-up."
 rules:
   exit_multiples: [16, 20, 22, 25]   # §3.3 short-history grid plus 16x (§3.5 KKR-like stress)
@@ -29,24 +33,26 @@ rules:
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
   line_multiples: [20, 22]    # §3.7 lines at 22x and at the 20x cap
-# §3.3 weights bear / base / management-like 25 / 50 / 25 (decision 248 reads the
-# management-like path as Bull, as AMZN's MS path). Other cases are unweighted.
+# Bull is the report's management-like path (decision 248).
+# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 22
-    fy_end_owner_eps: 2.40
-    source: "[L, est] Dec 13 BAM rerun §2.7: Bear (FY27 FRE $3.75B, +7%, 80% conversion, no carry); §3.3 4.3% at 22x."
+    label: "Rates rise again, fundraising slows"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 3.044202263758335
+    dividend_path: [1.9780098592422646, 2.2458860916475474, 2.416280400269828, 2.6938266489802527, 3.044202263758335]  # what it earns
+    source: >-
+      [L, est] Dec 24 report, Bear (decision 302): rates rise as in 2022, so fee earnings grow 6.3% in 2029 and 9.6% in 2030, as in 2023 and 2024, and carried interest falls 44%. It pays out only what it earns. 20x is the re-rating test multiple below.
   - id: base
     label: Base
-    probability: 0.50
+    probability: null
     exit_multiple: 22
     fy_end_owner_eps: 3.39
     source: "[L, est] Dec 13 BAM rerun §§2.4, 2.7: Base (FY27 FRE $3.90B, +12.5%, 82%, carry 1/3 of guide); §3.3 11.0% at 22x."
   - id: bull
     label: "Management-like"
-    probability: 0.25
+    probability: null
     exit_multiple: 22
     fy_end_owner_eps: 3.90
     source: "[L, est] Dec 13 BAM rerun §2.7: Management-like (+14%, 84%, carry 2/3 of guide); §3.3 13.8% at 22x."

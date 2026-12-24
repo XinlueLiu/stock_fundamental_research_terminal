@@ -205,14 +205,29 @@ Lue reopens them:
   (286), the four hyperscalers (287), the seven chip companies (289–291; Bears republished
   Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
   VMC and ROAD (298). The Bears of the four, TCEHY, MA, V, CNSWF, ISRG and AXON were republished
-  on Dec 24 (300, 301). BRK-B, SAFRY, BN, BAM and CEG still use older, milder Bears, so their
-  returns are not yet comparable; they are the last to rebuild (296).
+  on Dec 24 (300, 301), and BAM, BN, CEG, BRK-B and SAFRY got theirs last (302). All 30 companies
+  now have a Bear built under 295 and 296. Base and Bull of those last five still follow older rules,
+  so only their Bears are comparable with the others.
   (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
   (3) Stakes count only when their profits are outside the earnings valued (294).
   TCEHY credits them after haircuts; GFL has a separate value for each case.
   The four US hyperscalers leave them out.
+- **BAM, BN, CEG, BRK-B and SAFRY** (decision 302), still to do:
+  - Revisit Base and Bull of all five under 283 to 294. CEG needs a Bull; the research has none.
+  - SAFRY: its own 2001-03 and 2008-10 figures are unread (its site and the press-release hosts
+    refuse the reader), so Bear is sized on GE's engines. The 56% fall in 2020 used for survival
+    comes from a copy of its 2020 report. A joint revisit with GE is under way.
+  - Lue wants GE and CPKC added as companies, as VMC was.
+  - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
+    the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
+  - Survival: BRK-B yes; BN and SAFRY probably; BAM probably, if it cuts its dividend by about a
+    third, with $8.8B of bridge and fund commitments outside the sum; CEG probably, but only with its
+    whole credit line, and $3.2B short if cut to junk.
+  - Home shows a payout company's framework total (growth, multiple and trailing yield), Scenarios the
+    cash-flow return. At Dec 18 Bear reads 4.1 against 4.8% for BN, 1.1 against 1.2% for CEG and 0.4
+    against 1.0% for SAFRY. This is older than 302 and applies to every payout company.
 - **Hyperscaler cases** (decisions 283, 284): after each earnings report, score the signals
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
@@ -1262,14 +1277,13 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
 
 - **December refresh done** (decision 274): BRK-B, SAFRY, GFL, BN, BAM, CEG, QCOM, MA, V,
   SPGI and SNPS now use the Dec 12-15 research; MSFT moved to Dec 22 (279). Left from it:
-  - CEG Bull: none in the research (placeholder).
   - AMZN's bear and bull mapping comes from decision 248's weight order; the report never
     says "bear" or "bull".
   - WM's null probabilities are Lue's choice.
   - Dividend method: the engine pays a pre-tax payout of each year's EPS. Reports that tax
-    dividends and grow them separately read lower: BAM 11.7% vs 10.0% weighted (Bull 16.0%
-    vs 13.8%, so it clears 15% only in the engine), QCOM Bull 15.6% vs 14.8%, SAFRY
-    (prior-year dividend paid in May) ~0.2 pt. An after-tax or scheduled dividend model would be an engine-wide decision.
+    dividends and grow them separately read lower: QCOM Bull 15.6% vs 14.8%, SAFRY
+    (prior-year dividend paid in May) ~0.2 pt. BAM now states its yearly dividends (302), before tax.
+    An after-tax dividend model would be an engine-wide decision.
   - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI, SNPS and BRK-B
     reports use FY27 or consolidated figures (BRK-B engine 19.0x vs report 23.6x; both veto
     on PEG).

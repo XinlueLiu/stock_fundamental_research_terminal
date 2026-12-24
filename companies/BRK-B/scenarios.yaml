@@ -1,3 +1,8 @@
+# companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md
+# Decision 302: Bear is new (December 24, 2026). scripts/brkb_dec2026.py: result(name).
+# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
+# the older rerun below, not revisited under decisions 283 to 294.
+#
 # Phase 4 inputs from the Dec 14, 2026 BRK.B rerun, §§2.2–2.3 and 3.1–3.7:
 # companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4.md
 # US$ per class B share, on the report's ex-stakes basis (the framework's special case,
@@ -15,7 +20,7 @@
 #
 # The filings-based TTM base ($21.81 to 2026Q3, decisions 186, 189 and 219) is kept in
 # tests/test_brkb.py; the report's FY26E below includes an estimated Q4 and replaces it.
-source: "[L] BRK.B Phased Research, full rerun Dec 14 2026, §§2.2–2.3 and 3.1–3.7."
+source: "companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md (Bear). [L] BRK.B Phased Research, full rerun Dec 14 2026, §§2.2–2.3 and 3.1–3.7."
 as_of: 2026-12-11
 entry_price: null             # exact Dec 11 Tiingo close $560.72 (decision 259); matches the report's price of record
 treasury_10y: null            # FRED DGS10 on as_of; the report cites 4.88% [3P]
@@ -35,23 +40,24 @@ rules:
   trim_spread: 0.03
   required_returns: [0.08, 0.10, 0.12, 0.15]
   line_multiples: [17, 19]    # §3.7 lines are at 19x
-# §3.3 "Weighted 25/50/25" is unnamed; read in Bear/Base/Bull order (decision 259).
+# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
 scenarios:
   - id: bear
-    label: Bear
-    probability: 0.25
-    exit_multiple: 19
-    fy_end_owner_eps: 25.38
-    source: "[L, est] Dec 14 BRK.B rerun §2.3: Bear, ops growth 2.5%, buybacks 0.5% a year; FY31 owner EPS ex-stakes $25.38."
+    label: "Recession with lower bill rates"
+    probability: null
+    exit_multiple: 17
+    fy_end_owner_eps: 24.436009495168204
+    source: >-
+      [L, est] Dec 24 report, Bear (decision 302): insuring, the railroad and the makers and shops fall in 2029 as in its own ordinary bad years, and bills pay 2 points less for two years. 17x, plus $145 of stakes, is the re-rating test multiple below.
   - id: base
     label: Base
-    probability: 0.50
+    probability: null
     exit_multiple: 19
     fy_end_owner_eps: 29.35
     source: "[L, est] Dec 14 BRK.B rerun §2.3: Base, ops growth 5%, buybacks 1.0% a year; FY31 owner EPS ex-stakes $29.35."
   - id: bull
     label: Bull
-    probability: 0.25
+    probability: null
     exit_multiple: 19
     fy_end_owner_eps: 33.84
     source: "[L, est] Dec 14 BRK.B rerun §2.3: Bull, ops growth 7.5%, buybacks 1.5% a year; FY31 owner EPS ex-stakes $33.84."

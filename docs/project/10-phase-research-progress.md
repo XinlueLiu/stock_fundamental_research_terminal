@@ -27,8 +27,15 @@ path (300), and a survival answer for all eight. Base and Bull are from decision
 [ROAD](../../companies/phase_research/Group-4-Physical-Infrastructure/ROAD-Phases-1-4-Dec24-2026.md),
 [WM](../../companies/phase_research/Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec24-2026.md)
 and [GFL](../../companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec24-2026.md)
-have December 24 reports with ordinary-recession Bears (decision 298). BRK-B, SAFRY, BN, BAM and
-CEG still use older Bears.
+have December 24 reports with ordinary-recession Bears (decision 298).
+[BAM](../../companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md),
+[BN](../../companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md),
+[CEG](../../companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md),
+[BRK-B](../../companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md) and
+[SAFRY](../../companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026.md)
+have December 24 reports with new Bears and survival answers (decision 302). Their Base and Bull are
+still the December 13 and 14 research; CEG has no Bull. All 30 companies now have a Bear built under
+decisions 295 and 296.
 ASML completed a private light refresh (Phases 1–3) on December 16.
 The local `phase-research` skill reads the December 15
 framework. Reports are committed without personal position data (2026-12-20); the

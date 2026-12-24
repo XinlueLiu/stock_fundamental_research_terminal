@@ -420,7 +420,10 @@ Bears sharing one AI-spending path (decision 299); their Base and Bull are uncha
 `scripts/chips_survival_dec2026.py` holds the survival sums. The same day MSFT, GOOGL, AMZN, META
 and TCEHY (decision 300) and MA, V, CNSWF, ISRG and AXON (decision 301) got ordinary-downturn Bears
 and December 24 reports; SPGI's Bear follows the new spending path, and AAPL's and NFLX's reports
-gained a survival answer. 04 lists every model script.
+gained a survival answer. Last, BAM, BN, CEG, BRK-B and SAFRY got ordinary-downturn Bears with lower
+exits, and BAM a yearly dividend path (decision 302). **All 30 companies now have a Bear built under
+295 and 296.** Base and Bull of those five are still the December 13 and 14 research (05). 04 lists
+every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are
 committed without personal position data (Dec 20) and stay outside ticker discovery. Foundation only; see 10 for company progress.

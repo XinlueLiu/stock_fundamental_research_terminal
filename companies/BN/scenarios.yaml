@@ -1,3 +1,8 @@
+# companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md
+# Decision 302: Bear is new (December 24, 2026). scripts/bn_dec2026.py: result(name).
+# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
+# the older rerun below, not revisited under decisions 283 to 294.
+#
 # Phase 4 inputs from the Dec 13, 2026 BN rerun, §§2.2, 2.4, 2.7 and 3.2–3.3:
 # companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Nov9-2026.md
 # US$ per BN share. Owner EPS is distributable earnings (DE) less after-tax stock pay
@@ -7,7 +12,7 @@
 # Dividends: the engine pays 10.3% of each year's owner EPS before tax (decision 111). §2.4
 # grows the $0.28 by 10% a year to $0.45 and §3.3 taxes dividends at 28%, so the report's
 # returns run slightly below the engine's on the same endpoints.
-source: "[L] BN Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
+source: "companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md (Bear). [L] BN Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
 as_of: 2026-12-11
 entry_price: null             # Tiingo Dec 11 close $41.62 (decision 259); matches the report's [3P] quote
 treasury_10y: null            # FRED DGS10 on as_of (4.88%); the report uses 5.01% (Dec 8)
@@ -28,24 +33,25 @@ rules:
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
   line_multiples: [15.3, 17]  # §3.8 lines at 15.3x, 17x shown as the sensitivity
-# §3.3 weights bear / base / management-like 25 / 50 / 25 (decision 248 reads the
-# management-like path as Bull, as AMZN's MS path). Other cases are unweighted.
+# Bull is the report's management-like path (decision 248).
+# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
 scenarios:
   - id: bear
-    label: "Credit and rates bite"
-    probability: 0.25
-    exit_multiple: 15.3
-    fy_end_owner_eps: 3.00
-    source: "[L, est] Dec 13 BN rerun §2.7: Bear (BAM 7%, WS 5%, operating −3%/yr, carry $0.4B); §3.3 2.6% at 15.3x."
+    label: "Rates rise again, asset sales dry up"
+    probability: null
+    exit_multiple: 14
+    fy_end_owner_eps: 3.6066007416510777
+    source: >-
+      [L, est] Dec 24 report, Bear (decision 302): the same rate rise as BAM's Bear, which feeds this one. Carried interest falls 44%, the operating businesses pay out 4.7% less in 2029 and insurance grows 5%. 14x is the re-rating test multiple below.
   - id: base
     label: Base
-    probability: 0.50
+    probability: null
     exit_multiple: 15.3
     fy_end_owner_eps: 4.00
     source: "[L, est] Dec 13 BN rerun §§2.4, 2.7: Base incl. carry (BAM 12.5%, WS 12%, carry $0.80–1.00B); §3.3 8.6% at 15.3x."
   - id: bull
     label: "Management-like"
-    probability: 0.25
+    probability: null
     exit_multiple: 15.3
     fy_end_owner_eps: 4.74
     source: "[L, est] Dec 13 BN rerun §2.7: Management-like (BAM 14%, WS 18%, carry $1.2–1.7B); §3.3 12.2% at 15.3x."

@@ -624,6 +624,10 @@ def framework(ticker: str):
             )
 
 
+def _cash_path(path: list[float]) -> str:
+    return " / ".join(f"${d:.2f}" for d in path)
+
+
 @app.command()
 def value(ticker: str):
     """Phase 4: scenarios, IRR grid, entry prices, trim / sell-most lines, stress cases."""
@@ -642,12 +646,17 @@ def value(ticker: str):
         f" 10Y {v['treasury'] * 100:.2f}% ({v['treasury_source']})"
     )
     flat = v.get("dividend_per_share")
-    dividend = (
-        f"${flat:.4f} cash per share each year"
-        if flat is not None
-        else f"{v['dividend_payout']:.1%} of each year's {measure}"
-    )
+    path = v.get("dividend_path")
+    if flat is not None:
+        dividend = f"${flat:.4f} cash per share each year"
+    elif path is not None:
+        dividend = f"{_cash_path(path)} cash per share, FY{v['base_year'] + 1}-{v['end_year']}"
+    else:
+        dividend = f"{v['dividend_payout']:.1%} of each year's {measure}"
     echo(f"Dividends: {dividend}, counted in return and entry price ({v['dividend_source']})")
+    for s in v["scenarios"]:
+        if s.get("own_dividends"):
+            echo(f"  {s['label']} pays its own: {_cash_path(s['dividends'])}")
     mults = list(v["scenarios"][0]["irr_grid"]) if v["scenarios"] else []
     echo(f"\n{n}-year IRR by exit multiple (FY{v['end_year']} {measure})")
     width = max([10, *(len(s["label"]) for s in v["scenarios"])])

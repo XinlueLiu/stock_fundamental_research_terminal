@@ -1,3 +1,8 @@
+# companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md
+# Decision 302: Bear is new (December 24, 2026). scripts/ceg_dec2026.py: result(name).
+# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
+# the older rerun below, not revisited under decisions 283 to 294.
+#
 # Phase 4 inputs from the Dec 14, 2026 CEG rerun, §§2.2–2.3 and 3.2–3.3:
 # companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Nov-2026.md
 # Owner EPS is the report's: adjusted operating EPS less after-tax stock pay ($0.88 [carried]).
@@ -7,7 +12,7 @@
 # Dividends: the engine pays 14.5% of each year's owner EPS (decision 111). §3.3 grows the
 # $1.71 by 10% a year ($1.88 -> $2.75), a little below the base path's 12.5%, so the
 # engine's base dividends read slightly higher.
-source: "[L] CEG Phased Research, full rerun Dec 14 2026, §§2.2–2.3, 3.2–3.3."
+source: "companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md (Bear). [L] CEG Phased Research, full rerun Dec 14 2026, §§2.2–2.3, 3.2–3.3."
 as_of: 2026-12-11
 entry_price: null             # Tiingo Dec 11 close $225.93 (decision 259); matches the report's [3P] quote
 treasury_10y: null            # FRED DGS10 on as_of (4.88%, as the report)
@@ -28,24 +33,25 @@ rules:
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15]
   line_multiples: [19.2, 22]  # §3.7 lines at 19.2x; 22x is the uncapped short-history base
-# §3.3 weights base / haircut / political bear 40 / 30 / 30; the political bear is the
-# report's lowest weighted path, read as Bear. The research gives no Bull (decision 259).
+# The research gives no Bull (decision 259).
+# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
 scenarios:
   - id: bear
-    label: "Political bear"
-    probability: 0.30
-    exit_multiple: 19.2
-    fy_end_owner_eps: 16.71
-    source: "[L, est] Dec 14 CEG rerun §2.3: consensus to FY27, then 7% a year; §3.3 8.1% at 19.2x."
+    label: "Weak power prices, slower contracts"
+    probability: null
+    exit_multiple: 18
+    fy_end_owner_eps: 15.592486522205537
+    source: >-
+      [L, est] Dec 24 report, Bear (decision 302): profit falls 11.4% in 2029, as at Exelon Generation in 2010, stays flat in 2030 and grows 9% in 2031. Renewed debt costs more. 18x is the re-rating test multiple below.
   - id: base
     label: Base
-    probability: 0.40
+    probability: null
     exit_multiple: 19.2
     fy_end_owner_eps: 21.19
     source: "[L, est] Dec 14 CEG rerun §2.3: consensus to FY28 ($12.75 / $16.36), then 9% (90% of management's 10%); §3.3 13.3% at 19.2x."
   - id: haircut
     label: "Haircut base"
-    probability: 0.30
+    probability: null
     exit_multiple: 19.2
     fy_end_owner_eps: 17.32
     source: "[L, carried] Dec 14 CEG rerun §2.3: haircut base, carried from Nov 4; §3.3 8.9% at 19.2x, weighted 30%."

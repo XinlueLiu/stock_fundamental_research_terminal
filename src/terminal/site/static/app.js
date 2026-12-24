@@ -1772,7 +1772,7 @@ function renderFramework() {
 // One question: buy at today's close, sell in N years at an exit P/E on that year's owner EPS.
 // Return per year = the rate at which each year's dividend and the exit price (exit P/E x
 // year-N EPS) are worth the price, the engine's IRR (decision 111), used by the case tiles and
-// the calculator alike. Dividends are a payout or fixed annual cash. Bear / base / bull come from scenarios.yaml; "Your
+// the calculator alike. Dividends are a payout, fixed annual cash or a stated yearly path. Bear / base / bull come from scenarios.yaml; "Your
 // scenario" is the visitor's own inputs (kept for the session only), shown as a fourth tile.
 const myCase = {};
 // Bear, base and bull (by id, whichever exist) lead in that order; every other case follows
@@ -1806,16 +1806,18 @@ function renderScenarios() {
   const n = V.horizon, TD = V.today, tr = V.rules.target_return;
   const price = TD ? TD.price : V.entry_price, asOf = TD ? TD.date : V.as_of;
   const pay = isNum(V.dividend_payout) ? V.dividend_payout : 0;
-  const flat = V.dividend_per_share;
+  const flat = V.dividend_per_share, cashPath = V.dividend_path;
   // The base case's value a share outside owner EPS drives the calculator and price lines;
   // each case tile uses its own exported value.
   const base = V.scenarios.find((s) => s.id === "base");
   const baseNc = scenarioNC(V, base);
   const hasStakes = V.scenarios.some((s) => scenarioNC(V, s));
   // Dividends a share for years 1..yrs: payout x owner EPS on a constant-growth path from e0 to eN
-  // (a straight line when either is not positive), as the engine's eps_path and dividends.
+  // (a straight line when either is not positive), as the engine's eps_path and dividends. A
+  // stated path has no figure beyond the horizon, so a longer holding period repeats its last one.
   const divPath = (e0, eN, yrs) => {
     if (isNum(flat)) return Array.from({ length: yrs }, () => flat);
+    if (cashPath) return Array.from({ length: yrs }, (_, i) => cashPath[Math.min(i, cashPath.length - 1)]);
     if (!pay || !isNum(eN)) return [];
     const geo = isNum(e0) && e0 > 0 && eN > 0, s0 = isNum(e0) ? e0 : 0;
     return Array.from({ length: yrs }, (_, i) => {
@@ -1871,10 +1873,18 @@ function renderScenarios() {
     ], "tile", c.exitPrice);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
   const myOwn = mine.price !== price || mine.years !== n ? h("div", { class: "tsub" }, `Bought at $${fmtN(mine.price)}, ${mine.years} years`) : null;
+  const cashList = (ds) => ds.map((d) => `$${fmtN(d)}`).join(" / ");
   const dividendText = isNum(flat) ? `$${fmtN(flat)} in cash per share each year`
+    : cashPath ? `${cashList(cashPath)} in cash per share, FY${V.base_year + 1} to FY${V.end_year}`
     : pay ? `${fmtPct(pay, 1, false)} of each year's ${basis?.per_share ?? "owner EPS"}` : "";
+  // Which dividends each number uses, when the research states them year by year.
+  const pathNote = !cashPath ? "" : [
+    ...V.scenarios.filter((s) => s.own_dividends).map((s) => ` ${caseName(s)} pays its own: ${cashList(s.dividends)}.`),
+    " Every other case, the stress cases and Your scenario use the first list",
+    mine.years > cashPath.length ? `, and its last dividend repeats after FY${V.end_year}.` : ".",
+  ].join("");
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
-    h("p", { class: "sub" }, dividendText ? `Returns include dividends: ${dividendText} (${V.dividend_source}).` : "No dividends: the return is the price change alone."),
+    h("p", { class: "sub" }, dividendText ? `Returns include dividends: ${dividendText} (${V.dividend_source}).${pathNote}` : "No dividends: the return is the price change alone."),
     h("div", { class: "tiles" }, ...top.map(caseTile), tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
     h("p", { class: "sub", style: "margin-top:10px" }, weightedNote(V)),
     others.length ? h("details", { class: "details others" }, h("summary", {}, `Other cases (${others.length})`),

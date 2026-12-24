@@ -3,6 +3,29 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Bears for BAM, BN, CEG, BRK-B and SAFRY, and BAM's dividend (`v0.10`, decision 302)
+
+- New ordinary-downturn Bears, lower Bear exits and December 24 reports for the five. All 30 companies
+  now have a Bear built under 295 and 296. Base and Bull are unchanged except through BAM's dividend;
+  they are still the December 13 and 14 research. CEG has no Bull.
+- Bear, Dec 22 close, before and after: BAM 5.2 to 7.9% a year, BN 2.6 to 4.6%, CEG 3.5 to 0.8%, BRK-B
+  1.4 to -0.8%, SAFRY 6.8 to 0.2%. BAM's Base 12.7 to 12.1%, Bull 16.0 to 15.0%.
+- Dividends: `base.dividend_path` states one amount a year, and a case may state its own. It reaches the
+  cases, exit grid, price lines, reverse DCF, stress rows, Home, `terminal value` and "Your scenario"
+  (02). In the engine the fixed dividend and the path are now the same yearly list.
+- The five files lost their probabilities, as in every rebuilt company, so their weighted returns are gone.
+- New scripts: `ordinary_bears_dec2026.py` (shared sums), one for each company, and
+  `capital_survival_dec2026.py`. The old Bears are stress tests at the new, lower exits; none of the tests
+  breaks a moat.
+- Survival: BRK-B yes; BN and SAFRY probably; BAM probably, with a dividend cut of about a third; CEG
+  probably, using its whole credit line, and $3.2B short if cut to junk.
+- Found on the way: BAM's Bull was approved as 14.9% from a wrong price ($51.40, not $51.29); it is 15.0%.
+- Checks: pytest 1263 passed, Ruff clean, Node 121 passed. Site rebuilt: 25 company files are
+  byte-identical, and only these five moved. 84 page views (Home, and four tabs of the five, at 500 and
+  1400 px, light and dark) without errors or cut-off labels.
+- Safran's 55.9% fall in 2020, first marked unverified, is now sourced from a copy of its 2020 report.
+- Left (05): Base and Bull of the five, a CEG Bull, Safran's record before 2020 and the loan limits.
+
 ## 2026-12-24: Financials charts back to full size, deal labels removed (`v0.10`, decision 303)
 
 - Asked: what are "Calif. sale" and "Houston sale" on VMC's Financials, and can they go. They marked

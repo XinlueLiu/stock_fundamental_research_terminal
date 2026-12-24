@@ -225,6 +225,11 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Survival sums, no return: `uv run python scripts/cloud_survival_dec2026.py` for the four and TCEHY
   (decision 300; also prints how far each Bear's profit falls) and `uv run python
   scripts/steady_survival_dec2026.py` for MA, V, SPGI, CNSWF, ISRG, AXON, AAPL and NFLX (301).
+- BAM, BN, CEG, BRK-B and SAFRY cases (terminal cases, decision 302): `uv run python
+  scripts/<bam|bn|ceg|brkb|safry>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
+  older report's formulas, and Bull has only its 2031 figure. `ordinary_bears_dec2026.py` holds the
+  shared return sums, and BN reads BAM's Bear, so change BAM first. Survival sums: `uv run python
+  scripts/capital_survival_dec2026.py` (also prints how far each Bear's profit falls).
 - TCEHY cases on the same rules (terminal cases, decisions 285, 286 and 300): `uv run python
   scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).

@@ -38,7 +38,7 @@ the filing archive are reused; `--refresh` re-downloads (keeping the old copy un
 | `companies/<T>/manual_kpis.yaml` | values not in XBRL (company-reported FCF, consensus EPS), each with source and date |
 | `companies/<T>/thesis.yaml` | tripwires, premises, debates, position (mode/caps), tranches, checkpoints (NFLX: empty, waiting on Lue) |
 | `companies/<T>/decisions.yaml` | decision log (`terminal decide` appends) |
-| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout` or `base.dividend_per_share`; non-core value held flat at exit, with optional case overrides, decisions 125 and 294) |
+| `companies/<T>/scenarios.yaml` | Phase 4 bear/base/bull/stress inputs (drivers or direct FY+5 owner EPS; optional `base.dividend_payout`, `base.dividend_per_share` or `base.dividend_path`; non-core value held flat at exit, with optional case overrides, decisions 125 and 294) |
 | `companies/<T>/estimates.yaml` | dated consensus snapshots (NFLX: waiting on Lue) |
 | `companies/<T>/news.yaml` | optional manual news |
 | `companies/<T>/crosscheck/*.yaml` | dated third-party readings (NFLX: `qualtrim-2026-12-04.yaml`) |
@@ -114,11 +114,16 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 
 **Scenario dividends.** `base.dividend_per_share` is fixed annual cash in the same currency
 and share unit as EPS and price, paid at each year-end. It is mutually exclusive with
-`base.dividend_payout`; omitting both retains the filing-derived payout. Cash-flow IRR
+`base.dividend_payout`; omitting both retains the filing-derived payout. A third choice,
+`base.dividend_path`, states one cash amount for each year (decision 302: BAM, whose dividend
+and EPS grow apart). Only one of the three may be given, and a path needs exactly
+`horizon_years` values. With a base path, a case may state its own `dividend_path` (BAM's Bear
+pays what it earns); every other case, the stress rows, the price lines, the reverse DCF, the
+growth grid and "Your scenario" use the base one, and the page says so. Cash-flow IRR
 discounts dividends and the exit (`EPS × multiple + non-core value`) at the whole-share
 entry price. The engine resolves `non_core_per_share` once per case: a missing or null
 override inherits `base.non_core_per_share`; zero does not. Scenarios reads the resolved
-figure; Home reads the engine's latest-close breakdown. Fixed cash or stakes use the
+figure; Home reads the engine's latest-close breakdown. Stated cash or stakes use the
 whole-share IRR for that breakdown and sell-side status. A payout without stakes retains
 the growth, multiple and trailing-yield breakdown. The current multiple subtracts the
 case's stakes. The gate, growth sensitivity, stress and Technicals buy zone use Base's

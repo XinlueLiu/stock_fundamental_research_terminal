@@ -62,7 +62,10 @@ def test_brkb_status_reads_the_tile_return(tmp_path):
     tile = ((19 * 29.35 + 145) / 576.17) ** (1 / 5) - 1
     assert rows["base"]["total"] == pytest.approx(tile)
     for r in rows.values():
-        exit_value = 19 * {"bear": 25.38, "base": 29.35, "bull": 33.84}[r["id"]] + 145
+        multiple, eps = {
+            "bear": (17, 24.436009495168204), "base": (19, 29.35), "bull": (19, 33.84)
+        }[r["id"]]
+        exit_value = multiple * eps + 145
         assert r["total"] == pytest.approx(irr(576.17, exit_value, 5))
         # growth and the multiple-plus-stakes effect add to the price return (no dividend)
         assert r["eps_growth"] + r["multiple_effect"] + r["dividend_effect"] == pytest.approx(
