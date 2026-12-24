@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Financials charts back to full size, deal labels removed (`v0.10`, decision 303)
+
+- Asked: what are "Calif. sale" and "Houston sale" on VMC's Financials, and can they go. They marked
+  Vulcan's business sales. Removed for every company; the card notes name them instead.
+- Cause of the small charts: a chart with a label set only its top margin, which replaced the site's
+  other three with Plotly's 80 px. `layout()` now merges margins. VMC's plots go from 84 to 128 px
+  tall and 412 to 476 px wide; charts with a restatement label go from 84 to 104 px.
+- Checks: 120 Node tests; seven companies' Financials and Valuation in the browser, no errors.
+
 ## 2026-12-24: Cloud, Tencent and steady-company Bears published (`v0.10`, decisions 300, 301)
 
 - New ordinary-downturn Bears and December 24 reports for MSFT, GOOGL, AMZN, META, TCEHY, MA, V,

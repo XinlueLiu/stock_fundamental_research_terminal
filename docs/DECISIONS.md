@@ -2891,10 +2891,17 @@ Each entry: the decision, why, and what would change it.
        re-rating test multiple already in each scenarios.yaml. SAFRY keeps 25x in Base.
     3. Proven error (rule 5 of 295): the site paid 113.6% of BAM's owner EPS every year, while its
        research has $2.19, $2.39, $2.60, $2.84 and $3.09. Base goes from 12.7 to 12.1% and Bull from
-       16.0 to 14.9%, Dec 22 close. Bear pays out no more than it earns.
+       16.0 to 15.0%, Dec 22 close. Bear pays out no more than it earns. (Lue was shown 14.9%: the
+       lead's check used $51.40 instead of the $51.29 close. No assumption changed.)
     4. Bear, Dec 22 close, before and after: BAM 5.2 to 7.9% a year, BN 2.6 to 4.6%, CEG 3.5 to 0.8%,
        BRK-B 1.4 to -0.8%, SAFRY 6.8 to 0.2%.
     5. Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a third; CEG
        probably, but only by using its whole credit line, and short by $3.2B if its debt is cut to
        junk; SAFRY probably. SAFRY's Bear is sized on GE's engine business and its 56% profit fall
        in 2020 is not checked against a filing.
+
+303. **Period charts no longer label deals** (Lue, 2026-12-24: "can we get rid of them?"; narrows the
+    labels of 99 and 243). Names such as "Houston sale" and "Calif. sale" and their dashed lines are
+    gone from the Financials charts of every company. Growth across a deal stays marked by the open
+    YoY points and the starred CAGRs, and the card's notes name the deals and dates. Restatement
+    labels stay, because there the figures themselves change; so do the date charts on Valuation.

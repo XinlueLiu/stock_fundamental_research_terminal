@@ -176,11 +176,6 @@ const fundYears = (rng) => (rng === "All" ? null : RANGE_YEARS[rng] || 1);
 // Comparability keys (docs/DECISIONS.md 99): a growth rate needs the same basis and
 // acquisition footprint at both ends. Exported per point as `k` ("basis|acq:partial").
 const keyBasis = (k) => (k || "as_first_filed").split("|")[0];
-const keyAcq = (k, id) => {
-  const part = (k || "").split("|")[1];
-  const hit = part ? part.split(",").find((x) => x.startsWith(`${id}:`)) : null;
-  return hit ? hit.split(":")[1] : "none";
-};
 const sameKey = (a, b) => (a ?? null) === (b ?? null);
 
 // ---- adjustments: Exclude switches (adjustments.yaml; all off = as reported) ---------
@@ -339,10 +334,13 @@ const trimLeadingEmpty = (items, hasData) => {
 
 // ---- plotting ----------------------------------------------------------------------
 function layout(extra = {}) {
+  // Merged side by side: a chart that asks only for a taller top would otherwise get Plotly's
+  // 80px default on the other three sides and lose a third of its plot.
+  const margin = { l: 48, r: 48, t: 8, b: 32, ...extra.margin };
   return Object.assign({
     // The plot area is the card's colour, not transparent: Plotly outlines the crosshair in
     // the plot background colour, which on a transparent plot showed as a white edge.
-    margin: { l: 48, r: 48, t: 8, b: 32 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: css("panel"),
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: css("panel"),
     font: { color: css("ink"), family: "system-ui, sans-serif", size: 12 },
     xaxis: { gridcolor: css("line"), linecolor: css("line") },
     yaxis: { gridcolor: css("line"), zerolinecolor: css("line") },
@@ -351,7 +349,7 @@ function layout(extra = {}) {
     hoverlabel: { namelength: -1, bgcolor: css("panel"), bordercolor: css("muted"), font: { color: css("ink"), size: 12 } },
     // "x": one label per trace by its point, and the x value in its own label on the axis.
     showlegend: false, hovermode: "x",
-  }, extra);
+  }, extra, { margin });
 }
 // Date x axes get a crosshair: a thin solid line snapped to the hovered point, and the exact
 // day in the axis label (the tick format, e.g. "Mar 2024", is too coarse to read a day).
@@ -625,8 +623,9 @@ function barWithGrowth(el, periodRows, metric, color, name) {
   // Gaps in the line are periods with no year-earlier value above zero: growth from a loss
   // (or from nothing) has no meaning, so none is drawn. Across a restatement or acquisition
   // the rate is drawn as reported with an open marker (decision 243).
+  const breaks = crossedBreaks(periodRows.map((r) => r.k), periodRows.at(-1)?.k).join("; ");
   setNotes(el, "yoy", [rows.some((r) => isNum(r.v) && !isNum(r.yoy)) && "YoY is blank where there is no year-earlier value above zero.",
-    rows.some((r) => r.yx) && "Open markers: YoY across a restatement or acquisition, as reported, not like-for-like."]);
+    rows.some((r) => r.yx) && `Open markers: YoY across a restatement or deal${breaks && ` (${breaks})`}, as reported, not like-for-like.`]);
 }
 // Annualized growth from the same quarter (or year) N years back, on the full series so the
 // card's current range does not change it. CAGR needs a positive start and end; otherwise "—".
@@ -934,7 +933,7 @@ function opChipRow(chips, focus, onPick) {
 // label left or right of the line: a restatement and an acquisition can be close on a 10Y
 // axis, and two centred labels drew over each other (seen on SNPS).
 // `row` 1 lifts the label over its neighbour: a second deal soon after the first (MLM's two of
-// 2026, VMC's sales) drew over it. Two rows fit the 28-32px top margin charts give markers.
+// 2026) drew over it. Two rows fit the 28-32px top margin charts give markers.
 function marker(x, label, side, row = 0) {
   const xanchor = side === "left" ? "right" : side === "right" ? "left" : "center";
   return {
@@ -944,27 +943,23 @@ function marker(x, label, side, row = 0) {
       showarrow: false, font: { size: 10, color: css("muted") }, bgcolor: css("panel") },
   };
 }
+// Period charts mark restatements only: there the figures themselves change. Deals are named in the
+// card's notes and by the open YoY markers; their labels crowded small cards (Lue, Dec 24).
 function basisMarkers(rows, firstPeriod = rows[0]?.p) {
   const B = D.bases, out = { shapes: [], annotations: [] };
   if (!B || !rows.length) return out;
-  const add = (x, label, side, row) => {
+  const add = (x, label, side) => {
     if (x == null || x < firstPeriod) return;
-    const m = marker(x, label, side, row);
+    const m = marker(x, label, side);
     out.shapes.push(m.shape);
     out.annotations.push(m.annotation);
   };
-  // Restatement labels sit left of their line, acquisition labels right, unless that runs
-  // toward the near edge: Plotly widens a category axis to fit the text (GFL's SECURE label
-  // at the last quarter pushed every bar into the left half of the chart).
+  // The label runs toward the middle: Plotly widens a category axis to fit text past its edge.
   const start = rows.findIndex((r) => r.p >= firstPeriod);
   const half = (start + rows.length - 1) / 2;
   for (const r of B.restatements || []) {
     const i = rows.findIndex((x, k) => k > 0 && keyBasis(x.k) === r.id && keyBasis(rows[k - 1].k) !== r.id);
     if (i > 0) add(rows[i].p, `restated: ${r.id.replace(/_/g, " ")}`, i < half ? "right" : "left");
-  }
-  for (const [n, a] of (B.acquisitions || []).entries()) {
-    const i = rows.findIndex((x, k) => k > 0 && keyAcq(x.k, a.id) !== "none" && keyAcq(rows[k - 1].k, a.id) === "none");
-    if (i > 0) add(rows[i].p, a.label, i > half ? "left" : "right", n % 2);
   }
   return out;
 }

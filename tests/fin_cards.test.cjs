@@ -217,23 +217,20 @@ test("a margin line breaks at a restatement without dropping the first new-basis
   assert.equal(el.layout.yaxis.tickprefix, undefined);
 });
 
-test("break labels point toward the middle, so the axis is not widened past the data", () => {
-  const acq = { restatements: [{ id: "continuing_ops", label: "x" }], acquisitions: [{ id: "acq", label: "Acme acquired" }] };
-  run("D = { bases: b, series: {} }", { b: acq });
-  const pts = (k, n) => Array.from({ length: n }, (_, i) => ({ p: `P${i}`, v: 1, k: k(i) }));
-  const late = run("basisMarkers(r)", { r: pts((i) => `as_first_filed|acq:${i >= 7 ? "full" : "none"}`, 8) });
-  assert.equal(late.annotations[0].xanchor, "right"); // last quarter: label runs left
-  const early = run("basisMarkers(r)", { r: pts((i) => `as_first_filed|acq:${i >= 1 ? "full" : "none"}`, 8) });
-  assert.equal(early.annotations[0].xanchor, "left");
-  const restated = run("basisMarkers(r)", { r: pts((i) => `${i >= 1 ? "continuing_ops" : "as_first_filed"}|acq:none`, 8) });
-  assert.equal(restated.annotations[0].xanchor, "left"); // second quarter: runs right, not off the left edge
+test("period charts label restatements, pointing to the middle, and leave deals to the notes", () => {
+  run("D = { bases: b, series: {} }", { b: { restatements: [{ id: "continuing_ops", label: "x" }],
+    acquisitions: [{ id: "a", label: "Houston sale" }, { id: "b", label: "Calif. sale" }] } });
+  const pts = (k) => Array.from({ length: 8 }, (_, i) => ({ p: `P${i}`, v: 1, k: k(i) }));
+  const deals = run("basisMarkers(r)", { r: pts((i) => `as_first_filed|a:${i >= 4 ? "full" : "none"},b:${i >= 6 ? "full" : "none"}`) });
+  assert.equal(deals.annotations.length + deals.shapes.length, 0);
+  const restated = (from) => run("basisMarkers(r)", { r: pts((i) => `${i >= from ? "continuing_ops" : "as_first_filed"}|a:none`) }).annotations[0].xanchor;
+  assert.equal(restated(1), "left"); // second quarter: runs right, not off the left edge
+  assert.equal(restated(7), "right"); // last quarter: runs left
 });
 
-test("a second deal's label sits one row above the first, so two close ones stay readable", () => {
-  run("D = { bases: b, series: {} }", { b: { acquisitions: [{ id: "a", label: "Houston sale" }, { id: "b", label: "Calif. sale" }] } });
-  const rows = Array.from({ length: 8 }, (_, i) => ({ p: `P${i}`, v: 1, k: `as_first_filed|a:${i >= 4 ? "full" : "none"},b:${i >= 6 ? "full" : "none"}` }));
-  const { annotations } = run("basisMarkers(r)", { r: rows });
-  assert.deepEqual([...annotations].map((a) => [a.text, a.x, a.yshift]), [["Houston sale", "P4", 0], ["Calif. sale", "P6", 12]]);
+test("a chart that sets one margin keeps the site's other three", () => {
+  assert.deepEqual({ ...run("layout({ margin: { t: 32 } }).margin") }, { l: 48, r: 48, t: 32, b: 32 });
+  assert.deepEqual({ ...run("layout().margin") }, { l: 48, r: 48, t: 8, b: 32 });
 });
 
 // Decision 247: GOOGL's EBITDA card names the missing filing part and offers a Build view.
