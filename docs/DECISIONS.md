@@ -2876,3 +2876,25 @@ Each entry: the decision, why, and what would change it.
        ISRG falls 17.3% against an ordinary 17.7%.
     5. Survival: MA, V, SPGI, CNSWF, ISRG and AAPL yes; NFLX probably; AXON doubtful, about $0.5B
        short when its 2031 convertible falls due unless it borrows again.
+
+302. **Ordinary-downturn Bears for BAM, BN, CEG, BRK-B and SAFRY, and BAM's dividend** (approved by
+    Lue, 2026-12-24). Only the Bears were rebuilt. Base and Bull still come from the December 13 and
+    14 research, which predates the shared rules of 283 to 294, and have not been revisited; CEG has
+    no Bull.
+    1. 2027 and 2028 are as in Base, the bad year is 2029, then growth returns to Base's pace. BAM
+       and BN share one 2022-style rate rise, and BAM's Bear flows into BN's. CEG has weak power
+       prices and a year without growth, BRK-B a recession with lower bill rates, SAFRY fewer
+       flights. Political caps, credit losses, the succession and slower parts growth are separate
+       stress tests.
+    2. Bear exits: BAM 22x to 20x, BN 15.3x to 14x, CEG 19.2x to 18x, BRK-B 19x to 17x (plus $145 of
+       stakes), SAFRY 25x to 20x. The draft kept Base's exits, against 296 item 5. The lead used the
+       re-rating test multiple already in each scenarios.yaml. SAFRY keeps 25x in Base.
+    3. Proven error (rule 5 of 295): the site paid 113.6% of BAM's owner EPS every year, while its
+       research has $2.19, $2.39, $2.60, $2.84 and $3.09. Base goes from 12.7 to 12.1% and Bull from
+       16.0 to 14.9%, Dec 22 close. Bear pays out no more than it earns.
+    4. Bear, Dec 22 close, before and after: BAM 5.2 to 7.9% a year, BN 2.6 to 4.6%, CEG 3.5 to 0.8%,
+       BRK-B 1.4 to -0.8%, SAFRY 6.8 to 0.2%.
+    5. Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a third; CEG
+       probably, but only by using its whole credit line, and short by $3.2B if its debt is cut to
+       junk; SAFRY probably. SAFRY's Bear is sized on GE's engine business and its 56% profit fall
+       in 2020 is not checked against a filing.
