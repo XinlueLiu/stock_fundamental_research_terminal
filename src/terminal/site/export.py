@@ -471,12 +471,12 @@ HOME_GROUPS = (
     ("Hyperscalers & Ads", ("AMZN", "GOOGL", "META", "MSFT", "TCEHY")),
     ("Semiconductors & EDA", ("ASML", "AVGO", "CDNS", "INTC", "QCOM", "SNPS", "TSM")),
     ("Payments & Benchmarks", ("MA", "SPGI", "V")),
+    ("Software, Subscriptions & Devices", ("CNSWF", "NFLX", "AAPL", "ISRG", "AXON")),
     (
         "Infrastructure & Capital Allocators",
         ("GFL", "MLM", "ROAD", "WM", "BN", "BAM", "CEG", "BRK-B"),
     ),
     ("Aerospace & Aftermarket", ("SAFRY",)),
-    ("Software, Subscriptions & Devices", ("CNSWF", "NFLX", "AAPL", "ISRG", "AXON")),
 )
 SUMMARY_CASES = ("bear", "base", "bull")  # the Scenarios tab's top tiles; other cases left out
 

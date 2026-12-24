@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-23: Software fourth on Home (`v0.10`)
+
+- Lue: Software, Subscriptions & Devices goes right under Payments & Benchmarks. `HOME_GROUPS` in
+  `site/export.py` sets the order.
+- Tests and Ruff pass; Home checked in both themes.
+
 ## 2026-12-23: MA, V and SPGI get a real Bear (`v0.10`, decision 292)
 
 - Lue asked whether they needed revisiting. Base barely moves; Bear now loses money. Bear / Base /

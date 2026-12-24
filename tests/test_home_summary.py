@@ -85,9 +85,9 @@ def test_home_groups_cover_every_current_company_once_without_stale_tickers():
         "Hyperscalers & Ads": "AMZN GOOGL META MSFT TCEHY",
         "Semiconductors & EDA": "ASML AVGO CDNS INTC QCOM SNPS TSM",
         "Payments & Benchmarks": "MA SPGI V",
+        "Software, Subscriptions & Devices": "CNSWF NFLX AAPL ISRG AXON",
         "Infrastructure & Capital Allocators": "GFL MLM ROAD WM BN BAM CEG BRK-B",
         "Aerospace & Aftermarket": "SAFRY",
-        "Software, Subscriptions & Devices": "CNSWF NFLX AAPL ISRG AXON",
     }
     assigned = [t for _, tickers in HOME_GROUPS for t in tickers]
     assert len(assigned) == len(set(assigned)) == 29
@@ -188,7 +188,7 @@ def test_summary_file_matches_the_company_file(market_home, tmp_path):
     S, today = d["scenarios"], d["scenarios"]["today"]
     assert (r["ticker"], r["name"], r["tier"]) == ("NFLX", d["name"], d["tier"])
     assert d["research_group"] == {"n": 7, "name": "China and Attention"}
-    assert r["group"] == {"n": 6, "name": "Software, Subscriptions & Devices"}
+    assert r["group"] == {"n": 4, "name": "Software, Subscriptions & Devices"}
     assert r["close"] == {
         "date": d["prices"][-1][0],
         "close": d["prices"][-1][1],
