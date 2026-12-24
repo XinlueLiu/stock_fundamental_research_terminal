@@ -2905,3 +2905,23 @@ Each entry: the decision, why, and what would change it.
     gone from the Financials charts of every company. Growth across a deal stays marked by the open
     YoY points and the starred CAGRs, and the card's notes name the deals and dates. Restatement
     labels stay, because there the figures themselves change; so do the date charts on Valuation.
+
+304. **GE and Safran share one set of cases** (approved by Lue, 2026-12-24; replaces Safran's Bear of
+    302 and its December 13 Base and Bull; GE is new and is published once its page exists).
+    1. They own CFM half each, so CFM56 visits, retirements and prices and LEAP growth are the same
+       in both. Bear is an ordinary airline downturn in 2029: segment profit falls 9.9%, the average
+       of GE's engine business in 2002 and 2010. Base has LEAP taking over as CFM56 fades. Bull has
+       CFM56 visits holding until 2030.
+    2. Exits 20/25/25x for both. Base at 25x is Lue's choice and an exception to 293, whose growth
+       rule gives 22x (2031 EPS grows about 12% at GE and 10% at Safran). Reason: beside the
+       technology, certification and safety rules mean that changing an engine can take decades.
+    3. Safran's cash: the December 13 model left EUR 19.7B idle in 2031 and the first draft spent it
+       all on shares. Its record is 30% of free cash flow on buybacks in 2015-25, so that is used
+       after 2028. The rest stays as cash and counts only through interest, as at the chip companies.
+       Counting it in full would add 0.6 points; not done, because part of it is needed (hedge
+       deposits reached EUR 4.2B in 2022, customers have prepaid EUR 21B) and deals often take it.
+    4. Return a year, Bear / Base / Bull, Dec 22 close: SAFRY 1.6 / 12.1 / 15.5%; GE -7.2 / 3.4 /
+       7.6%. The $570M Triumph gear deal of December 22 is to be added to Safran's model.
+    5. Survival of another 2020: both probably, by pausing the dividend.
+    6. Price rules on parts, a fleet-wide LEAP fault, losing the next narrowbody engine, GE's
+       insurance and Polish bank calls and Safran's hedge reset and surtax are separate stress tests.
