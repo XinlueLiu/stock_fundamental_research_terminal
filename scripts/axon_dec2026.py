@@ -1,9 +1,11 @@
-"""Axon Bear, Base and Bull, December 23, 2026.
+"""Axon Bear, Base and Bull, December 24, 2026.
 
 Run uv run python scripts/axon_dec2026.py.
 US$ billions and US$ per share, calendar years. Owner profit counts stock pay as a cost, once:
 no cash is credited for it and no extra shares are added for it. Acquisition amortization and
 investment gains are left out. [filed] = Q3 2026 10-Q or release unless stated; the rest [est].
+Bear is one ordinary squeeze on police budgets in 2029 (decision 301). Base and Bull are those of
+decision 293.
 """
 
 from dataclasses import dataclass, replace
@@ -25,6 +27,8 @@ SHARES_2026, SHARES = 83.1, 84.0  # millions: 2026 average; Q3 filed 83.7 plus S
 CASH, DEBT = 1.00, 2.90  # end 2026: 1.65 filed + 0.45 Q4 free cash - 1.10 Skydio; filed
 COUPONS = 0.113  # filed Q3 run rate; the 2031 convertible pays none
 CASH_RATE, NEW_DEBT_RATE = 0.035, 0.0625
+# BB yield on Dec 22, 2026 (6.96%) plus a point [FRED, est]
+BEAR_DEBT_RATE = 0.08
 NOTES_DUE = (0.0, 0.0, 0.0, 1.0, 1.15)  # filed; the first at 6.125%
 OWNER_2026 = 1.14  # see base_year()
 US_SHARE, OFFICERS = 0.82, 824_200  # filed nine months; BLS police jobs, 2025
@@ -39,27 +43,34 @@ class Case:
     software_margin: tuple  # gross margin before stock pay, %
     device_margin: tuple
     running: tuple  # operating costs before stock pay and depreciation, % of sales
-    stock_pay: tuple  # % of sales; $ billions when stock_dollars is true
+    stock_pay: tuple  # % of sales (Base's with a cost share); $ billions with stock_dollars
     exit: float
     left_out: float = 0.7  # deal, legal and payroll tax costs Axon leaves out, % of sales
     working: float = 0.20  # of each extra dollar of sales
     capex: float = 3.5  # % of sales
     stock_dollars: bool = False
     buyback: float = 0.5  # part of spare cash; the rest repays notes
+    cost_share: float | None = None  # running costs saved per dollar of sales below Base
+    debt_rate: float = NEW_DEBT_RATE
 
 
 CASES = {
+    # Base until 2028. Axon has no budget recession on record, so 2029-30 follow two sellers to
+    # local government in 2009-10 [filed]: devices as Motorola's government sales (-10%, +5%),
+    # software as Tyler's repeat sales (16%, 12%). 17 cents of running cost go with each lost
+    # dollar, as at Tyler in 2010. Stock pay keeps Base's dollars.
     "Bear": Case(
-        (28, 19, 14, 11, 10),
-        (4, -3, 0, 3, 4),
-        (4, -3, 0, 3, 4),
-        (25, 12, 10, 10, 8),
-        (74, 73, 73, 73, 73),
-        (43, 41, 41, 42, 42),
-        (34.9, 35.5, 35.5, 35, 34.5),
-        (14.5, 13.5, 12.5, 12, 11.5),
-        18,
-        working=0.30,
+        (34, 29, 16, 12, 17),
+        (10, 9, -10, 5, 7),
+        (10, 9, -10, 5, 7),
+        (45, 32, -10, 5, 16),
+        (75, 75.5, 75.5, 75.5, 76),
+        (45, 46, 46, 46, 47),
+        (34, 33.8, 33.3, 32.8, 32.3),
+        (14, 12.5, 11.5, 10.7, 10),
+        20,
+        cost_share=0.17,
+        debt_rate=BEAR_DEBT_RATE,
     ),
     "Base": Case(
         (34, 29, 24, 20, 17),
@@ -100,6 +111,8 @@ def base_year():
 
 
 def forecast(case, price=PRICE):
+    # With a cost share, running costs and stock pay start from Base's dollars.
+    base = forecast(CASES["Base"], price) if case.cost_share is not None else None
     lines, last, shares, cash, coupons, rows = list(LINES), SALES, SHARES, CASH, COUPONS, []
     borrowed = 0.0
     for i, year in enumerate(YEARS):
@@ -107,11 +120,17 @@ def forecast(case, price=PRICE):
         lines = [x * (1 + g / 100) for x, g in zip(lines, growth, strict=True)]
         sales, devices = sum(lines), sum(lines[1:])
         gross = lines[0] * case.software_margin[i] / 100 + devices * case.device_margin[i] / 100
-        ebitda = gross - sales * case.running[i] / 100
+        running = sales * case.running[i] / 100
+        if base:
+            full = base[i]["sales"]
+            running = full * case.running[i] / 100 - case.cost_share * (full - sales)
+        ebitda = gross - running
         dep = sales * (2.2 + 0.1 * (i + 1)) / 100
         left_out = sales * case.left_out / 100
         stock_pay = case.stock_pay[i] * (1 if case.stock_dollars else sales / 100)
-        interest = coupons + borrowed * NEW_DEBT_RATE - cash * CASH_RATE
+        if base and not case.stock_dollars:
+            stock_pay = case.stock_pay[i] * full / 100
+        interest = coupons + borrowed * case.debt_rate - cash * CASH_RATE
         op = ebitda - dep - left_out - stock_pay
         net = (op - interest) * (1 - TAX)
         # Stock pay is treated as cash spent buying back the shares it creates.
@@ -172,6 +191,38 @@ def checks():
     yield "Half of each extra sales dollar tied up", replace(b, working=0.5)
     yield "All spare cash buys shares", replace(b, buyback=1.0)
     yield "Bull sales, margins and stock pay", replace(bull, working=b.working)
+
+
+# The Bear of decision 293: pricing power breaks, so it keeps its 18x
+OLD_BEAR = Case(
+    (28, 19, 14, 11, 10),
+    (4, -3, 0, 3, 4),
+    (4, -3, 0, 3, 4),
+    (25, 12, 10, 10, 8),
+    (74, 73, 73, 73, 73),
+    (43, 41, 41, 42, 42),
+    (34.9, 35.5, 35.5, 35, 34.5),
+    (14.5, 13.5, 12.5, 12, 11.5),
+    18,
+    working=0.30,
+)
+
+
+def stress():
+    bear = CASES["Bear"]
+    yield "Stock pay stays at 14% of Base's sales", replace(bear, stock_pay=(14,) * 5)
+    yield (
+        "Drones stop growing after 2027",
+        replace(bear, platform=(45, 0, -10, 0, 0), exit=OLD_BEAR.exit),
+    )
+    yield "Old Bear: privacy votes, price cuts, slower software", OLD_BEAR
+
+
+def stress_rows(price=PRICE):
+    """Each test has its own exit, which prices the buybacks too. None is a case."""
+    for label, case in stress():
+        eps = forecast(case, price)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit, price)[0]
 
 
 def check_rows():
@@ -254,6 +305,10 @@ def main():
     print(f"\n2031 EPS needed for 15% at 25x: {PRICE * 1.15**5 / 25:.2f}")
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

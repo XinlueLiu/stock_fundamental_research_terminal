@@ -1,5 +1,5 @@
-# companies/phase_research/Group-6-Semis-and-EDA/ASML-Phases-1-4-Dec23-2026.md
-# Decisions 289 and 291. scripts/asml_dec2026.py: result(name). Keep full precision so
+# companies/phase_research/Group-6-Semis-and-EDA/ASML-Phases-1-4-Dec24-2026.md
+# Decisions 289, 291 and 299. scripts/asml_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $1434.43

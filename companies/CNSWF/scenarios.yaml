@@ -1,12 +1,12 @@
-# companies/phase_research/Group-8-Standalones/CNSWF-Phases-1-4-Dec23-2026.md
-# Decision 293. scripts/cnswf_dec2026.py: result(name). Keep full precision so
+# companies/phase_research/Group-8-Standalones/CNSWF-Phases-1-4-Dec24-2026.md
+# Decisions 293 and 301. scripts/cnswf_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $1,992.00
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-8-Standalones/CNSWF-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-8-Standalones/CNSWF-Phases-1-4-Dec24-2026.md"
 # The report values free cash flow to shareholders (FCFA2S), without Asseco and Sygnity
 # share-price moves, not accounting EPS.
 presentation_basis:
@@ -17,22 +17,22 @@ base:
   dividend_payout: 0.041025641025641026  # $4.00 a year over about $97.50
   source: "[derived, est] nine months filed ($1,486M) plus Q4 at $635M [est], over 21,191,530 shares, after the two corrections. Replace after the Q4 results (March 2027)."
 rules:
-  exit_multiples: [12, 20, 22, 25, 30]  # sensitivity grid only
+  exit_multiples: [12, 15, 20, 22, 25, 30]  # sensitivity grid only
   own_history_cap: null
   dead_anchor_cap: null
-  re_rating_test: 12
+  re_rating_test: 15
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 12]
+  line_multiples: [20, 15]
 scenarios:
   - id: bear
-    label: "AI makes small custom software cheap to copy"
+    label: "Recession shrinks sales, fewer deals"
     probability: null
-    exit_multiple: 12
-    fy_end_owner_eps: 130.73706612241688
+    exit_multiple: 15
+    fy_end_owner_eps: 168.66641465659188
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 FCFA2S a share $130.74. Growth without deals falls from 0% to -3% a year and new deals earn 10% falling to 8%. Exits at 12x because AI breaks the moat.
+      [L, est] Dec 24 report, Bear: sales without deals shrink in 2029 and 2030, and some cash finds no business to buy. Growth returns in 2031; 15x is a judgment between its own 18.2x low and similar companies at 10x to 11x.
   - id: base
     label: "Slow growth without deals, dearer deals"
     probability: null

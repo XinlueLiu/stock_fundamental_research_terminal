@@ -1,12 +1,12 @@
-# companies/phase_research/Group-8-Standalones/ISRG-Phases-1-4-Dec23-2026.md
-# Decision 293. scripts/isrg_dec2026.py: result(name). Keep full precision so
+# companies/phase_research/Group-8-Standalones/ISRG-Phases-1-4-Dec24-2026.md
+# Decisions 293 and 301. scripts/isrg_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $417.49
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-8-Standalones/ISRG-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-8-Standalones/ISRG-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 9.31             # nine months filed plus Q4 from guidance; stock pay is a cost
   dividend_payout: 0.0        # [filed] Intuitive pays no dividend
@@ -22,12 +22,12 @@ rules:
   line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: "US growth fades, rivals win abroad, prices fall"
+    label: "Hospitals cut budgets, then recover"
     probability: null
-    exit_multiple: 18
-    fy_end_owner_eps: 9.544437229102028
+    exit_multiple: 20
+    fy_end_owner_eps: 14.24781697169344
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $9.54. Sales grow 2.7% a year. US procedure growth falls to 3% and instrument sales per procedure drop 11%. 18x because rivals break the near-monopoly.
+      [L, est] Dec 24 report, Bear: hospitals buy fewer robots and instruments in 2029 and the margin drops. Growth returns in 2030, but only part of the margin.
   - id: base
     label: "Growth slows gently, prices hold"
     probability: null

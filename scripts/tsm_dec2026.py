@@ -22,7 +22,7 @@ OWNER_2026 = 16.98  # companies/TSM/scenarios.yaml
 # The ordinary chip downturn, shared by all seven chip and chip-software Bears (decision 299).
 # Orders through 2028 stand; the four then cut 20%, hold for a year and add 10%. The same
 # companies' spending fell 7% in 2023, 1% in 2015 and 27% in 2008-09 (without META). Their own
-# Bears still use the deeper published cut until they are rebuilt.
+# Bears now spend the same (decision 300).
 SLUMP = (0.80, 1.00, 1.10)
 # 2026: three quarters filed plus the Q4 guide's midpoint (sales 53.3, operating margin 57.5%).
 SALES, OPERATING, DEPRECIATION = 176.1, 103.1, 25.7
@@ -149,7 +149,7 @@ def stress():
     """One change to Bear at a time, each with its own exit; none is a case."""
     yield "Old Bear: the four halve spending by 2031", Case(
         0.0, (2, 0, 0, 3, 3), (71, 69, 67, 67, 67), (75, 65, 50, 45, 45), 18
-    ), published_spending("Bear")
+    ), big4.OLD_BEAR_SPENDING
 
 
 def stress_rows():

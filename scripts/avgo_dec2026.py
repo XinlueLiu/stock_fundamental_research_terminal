@@ -12,7 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # when imported as scripts.*
 
-from tsm_dec2026 import big4_spending, published_spending
+from hyperscalers_dec2026 import OLD_BEAR_SPENDING
+from tsm_dec2026 import big4_spending
 
 NAMES = ("Bear", "Base", "Bull")
 PRICE, LATEST = 391.05, 388.94  # Dec 18 and Dec 22, 2026 closes
@@ -131,7 +132,7 @@ def stress():
     yield "All the guarantees are paid", replace(bear, loss=1.0), None
     yield "Old Bear: all at once, and the four halve spending", Case(
         (11.5, 17, 16, 15, 14), (60, 58, 54, 50, 50), -2, (6, 0, -2, -2, -2), 12, 0.5
-    ), published_spending("Bear")
+    ), OLD_BEAR_SPENDING
 
 
 def stress_rows():

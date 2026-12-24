@@ -9,7 +9,7 @@ from scripts import hyperscalers_dec2026 as shared
 
 REPORT = (
     Path(__file__).resolve().parents[1]
-    / "companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md"
+    / "companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec24-2026.md"
 ).read_text(encoding="utf-8")
 NAMES = {"MSFT": "Microsoft", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta"}
 
@@ -47,18 +47,17 @@ def test_cases_differ_only_in_demand_margin_and_spending():
     assert len({(s["short_life"], s["short_share"], s["tax"]) for s in runs}) == 1
 
 
-def test_bear_spending_is_cut_a_fifth_a_year_and_never_limits_azure():
-    for path in (
-        shared.GOOGL_CASES["Bear"].spend,
-        shared.AMZN_CASES["Bear"].spend,
-        shared.META_SPEND["Bear"],
-    ):
-        assert path[0] == path[1]
-        assert [b / a for a, b in zip(path[1:], path[2:], strict=False)] == pytest.approx(
-            [0.8] * 3, abs=0.001
-        )
+def test_bear_spending_is_the_shared_downturn_and_never_limits_azure():
+    four = [sum(year) for year in zip(*shared.BEAR_SPEND.values(), strict=True)]
+    assert four == pytest.approx([1035, 1010, 808, 808, 888.8])
+    for ticker, spend in shared.BEAR_SPEND.items():
+        assert shared.summary(ticker, "Bear")["spend"] == pytest.approx(spend), ticker
     fleet = shared.msft_case("Bear").fleet
     assert all(year.realized < year.ceiling for y, year in fleet.items() if y > 27)
+
+
+def test_old_bear_spending_is_kept_for_the_chip_stress_tests():
+    assert [round(x) for x in shared.OLD_BEAR_SPENDING] == [1035, 1010, 808, 646, 595]
 
 
 @pytest.mark.parametrize("ticker", list(NAMES))

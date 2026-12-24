@@ -193,7 +193,7 @@ Lue reopens them:
   the earnings releases in the archive start mid-2023 (release-based
   series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
   "increased 1 point" with no level).
-- **MSFT scenarios**: terminal uses the Dec 23 shared cases (decision 284: $18.51 trailing
+- **MSFT scenarios**: terminal uses the Dec 24 shared cases (decisions 284, 300: $18.51 trailing
   owner EPS, $30.72 calendar-2031 Base, 25×). Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
@@ -204,9 +204,9 @@ Lue reopens them:
   Exits follow growth, moat and a proven steady record (293–294). Rebuilt so far: TCEHY
   (286), the four hyperscalers (287), the seven chip companies (289–291; Bears republished
   Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
-  VMC and ROAD (298). BRK-B, SAFRY, BN, BAM and CEG still use older, milder Bears, so their
-  returns are not yet comparable. The other Bears that failed the check in 295 are still to be
-  fixed: the large AI spenders, then the rest (296).
+  VMC and ROAD (298). The Bears of the four, TCEHY, MA, V, CNSWF, ISRG and AXON were republished
+  on Dec 24 (300, 301). BRK-B, SAFRY, BN, BAM and CEG still use older, milder Bears, so their
+  returns are not yet comparable; they are the last to rebuild (296).
   (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
@@ -217,6 +217,14 @@ Lue reopens them:
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
   ads at 50%, TPU sales, and META's $50B of AI sales in Bull.
+- **Hyperscaler and TCEHY Bears** (decision 300). Survival: MSFT and AMZN yes; GOOGL probably, if no
+  more than about $278B of its $711B of later purchases falls due by 2028; TCEHY probably, if its
+  bank loans stay in place; META unverified. META's FY2026 10-K (about late January 2027) should date
+  $287B of commitments: above about $100B in 2028 its cash runs out. META's Bear rests on the ad
+  rebound (-19.7% a year, or -8.0% at the filed 2023-24 pace) and its profit slips 5% in 2031. Its
+  Base assumes Reality Labs' loss falls to $15B; at $18.5B Base returns -2.2% instead of -1.3%.
+  TCEHY's spending guide comes from a third-party transcript, and about 30 of the 37 points of its
+  fall are an assumed equipment build.
 - **AVGO scenarios** (decisions 290, 299): score the signals after Q1 FY27 results (about Mar 11,
   2027): AI sales against the $26.0B guide, and whether the $230B for FY28 is repeated (it was not
   repeated in December). Weakest inputs: AI sales after 2028, Bear's 54% chip margin and the
@@ -243,18 +251,23 @@ Lue reopens them:
   spending, 3.6% old-note rate and fitted depreciation delay; SNPS's AI judgment and 2027 mix;
   QCOM's lost-customer size and data-centre margin; CDNS's agent effect. The Dec 24 reports list
   each company's signals and weak points.
-- **NFLX, CNSWF, AAPL, ISRG and AXON scenarios** (decision 293): score the signals in each report
-  and add a log row after results.
+- **NFLX, CNSWF, AAPL, ISRG and AXON scenarios** (decisions 293, 301): score the signals in each
+  Dec 24 report and add a log row after results. Next dates are carried from the Dec 23 reports, not
+  rechecked. Survival: CNSWF, ISRG and AAPL yes; NFLX probably (short if profit fell 87%, as in
+  2011-12); AXON doubtful, about $0.5B short in March 2031 unless it borrows again. CNSWF's 15× Bear
+  exit is a judgment (12× gives 1.6% a year, 18× gives 10.0%, Dec 22 close), and why its free cash
+  flow fell 14% in 2020-22 was not traced. AXON's Bear is sized on Motorola and Tyler.
 - **Narrow screens:** long case names squeeze the "Return / yr by exit P/E" chart at 500 px and some
-  are cut off. It reads fine at 1400 px.
+  are cut off (GOOGL Base, CNSWF Bull, NFLX Bear). It reads fine at 1400 px.
 - **Visa's filings checked** (Dec 23) for what turned up at Mastercard: no grants; the Singapore tax
   deal ends in September 2028 (about 0.8% of 2031 EPS); separate US merchant suits are class B's
   cost. Cases unchanged; recheck if the deal is renewed or a European claim is sized.
-- **MA, V and SPGI scenarios** (decisions 292, 293): score the signals and add a log row after results:
-  V about Jan 28, 2027, MA late January, SPGI Feb 9. Weakest inputs: the points Bear loses to the
-  routing law, rebates and AI agents, and AI's 5% part of SPGI's ratings sales. MA's cash was 81%
+- **MA, V and SPGI scenarios** (decisions 292, 293, 300, 301): score the signals and add a log row after results:
+  V about Jan 28, 2027, MA late January, SPGI Feb 9. Weakest input: AI's 5% part of
+  SPGI's ratings sales. The routing law, rebates and AI agents are stress tests now, not Bear.
+  Survival: all three yes, but SPGI is $0.3B short before its credit line if CME sells its 27%. MA's cash was 81%
   of adjusted profit in nine months; if the full year stays below 88%, recheck Base's 95%. If the
-  routing law passes either chamber, recheck Bear. If terms for Capital IQ are filed, model them.
+  routing law passes either chamber, decide whether it enters the cases. If terms for Capital IQ are filed, model them.
 - **TSM scenarios** (decisions 289, 299): score the signals after Q4 results (about Jan 14, 2027).
   Raise Base if 2027 growth is guided to 30% or more and the long-term target goes up; look
   again at Bear's margin if the 56% gross margin floor is repeated. Weakest inputs: AI as
@@ -262,15 +275,15 @@ Lue reopens them:
   stays 18×; the old Bear (the four halve spending and never recover) is a separate stress test.
   Survival is yes on a repeat of 2000-01 (profit down 79%). The 9% fall in other sales copies
   2023, and cash builds up unused in every case (about two thirds counted through interest).
-- **TCEHY scenarios** (decisions 285, 286): after full-year results (mid to late March 2027),
-  score the signals in the Dec 23 report and add a log row. Check the 2027 spending guide,
+- **TCEHY scenarios** (decisions 285, 286, 300): after full-year results (mid to late March 2027),
+  score the signals in the Dec 24 report and add a log row. Check the 2027 spending guide,
   the AI loss, contracted computing at Dec 31 and any split of AI depreciation.
-- **GOOGL scenarios**: terminal uses the Dec 23 shared cases (decision 284: $10.82
+- **GOOGL scenarios**: terminal uses the Dec 24 shared cases (decisions 284, 300: $10.82
   trailing owner EPS, $17.02 2031 Base, 22×). Recheck after Q4 results (expected Feb 3, 2027).
   Open: the Q3 call's 2027 spending comments and TPU sales, which rest on one broker.
 - **META scenarios, revise after Q4 results** (expected Jan 27, 2027; comparison with the
   original Dec 12 report): (1) the $25B New Mexico penalty (Q3 10-Q, under
-  appeal) is in Bear only. (2) Bull's AI sales, $50B by 2031, are a judgment; replace them
+  appeal) is a separate stress test, in no case (300). (2) Bull's AI sales, $50B by 2031, are a judgment; replace them
   once Meta gives a figure, and only then add any to Base. (3) The server share is
   undisclosed: 66.2% needs about 57% of the construction in progress added since
   December 2024 to be servers; 45% needs almost none. (4) An FY27 capex guide above

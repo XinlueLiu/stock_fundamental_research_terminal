@@ -1,6 +1,6 @@
 """Offline MSFT December 2026 research model (FY27-FY32, fiscal years end June 30).
 
-Reuses the immutable December 15 driver model through a fresh isolated module import for
+Reuses the December 15 driver model (msft_engine_dec2026.py) through a fresh import for
 each run, adds the short-equipment fleet/capacity module, the revised margin cases, the
 FY27+ long-lived useful-life sensitivity and the Phase 3 return tables. Standard library
 only. Run from the repo root: uv run python scripts/msft_dec2026.py
@@ -18,14 +18,7 @@ if __package__:
 else:  # direct script execution puts scripts/ on sys.path
     from msft_fleet import FleetYear, fleet, retiring
 
-ROOT = Path(__file__).resolve().parents[1]
-OLD_PATH = (
-    ROOT
-    / "companies"
-    / "phase_research"
-    / "Group-1-Hyperscalers"
-    / "MSFT_forecast_Dec15_2026.py"
-)
+ENGINE = Path(__file__).with_name("msft_engine_dec2026.py")
 
 YEARS = tuple(range(2027, 2033))
 FLEET_YEARS = tuple(range(27, 33))
@@ -59,9 +52,9 @@ class CaseResult:
 
 def load_old():
     """A fresh isolated module instance: no state crosses runs."""
-    spec = importlib.util.spec_from_file_location("msft_forecast_dec15_2026", OLD_PATH)
+    spec = importlib.util.spec_from_file_location("msft_engine_dec2026", ENGINE)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load {OLD_PATH}")
+        raise RuntimeError(f"cannot load {ENGINE}")
     module = importlib.util.module_from_spec(spec)
     # The public research tree is scanned as text; never leave bytecode there.
     previous = sys.dont_write_bytecode
@@ -122,7 +115,10 @@ def run_case(
     new_margin=None,
     bear_margin=None,
 ):
-    """One isolated model run. Variants change one input unless explicitly combined."""
+    """One isolated model run. Variants change one input unless explicitly combined.
+
+    bear_margin: share of FY26's margin before depreciation kept in each year, FY28-FY32.
+    """
     base_module = load_old()
     scenario = base_module.SCEN[case]
     _attach_depreciation(base_module, long_life=long_life, q1_actual_dep=q1_actual_dep)
@@ -181,7 +177,9 @@ def run_case(
         set_new_margin(base_module, scenario, case, new_margin)
     elif bear_margin is not None:
         scenario["mix_k"] = 0.0
-        scenario["price_hit"] = (bear_margin - 1) * base_module.EBITDA_FY26
+        scenario["annual_price_hit"] = [
+            (share - 1) * base_module.EBITDA_FY26 for share in bear_margin
+        ]
 
     rows = base_module.run(case)
     return CaseResult(

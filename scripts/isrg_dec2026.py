@@ -1,9 +1,11 @@
-"""Intuitive Surgical Bear, Base and Bull, December 23, 2026.
+"""Intuitive Surgical Bear, Base and Bull, December 24, 2026.
 
 Run uv run python scripts/isrg_dec2026.py.
 US$ millions, procedures in thousands, US$ per share, calendar years. Owner profit counts stock pay
 as a cost and leaves out acquisition amortization, tariff refunds and the $450M settlement.
 [filed] = Q3 2026 10-Q and release or 2025 10-K unless stated; [mgmt] = Q3 call; the rest [est].
+Bear is one ordinary cut in hospital budgets in 2029 (decision 301). Base and Bull are those of
+decision 293.
 """
 
 from dataclasses import dataclass, replace
@@ -67,22 +69,25 @@ class Case:
 
 
 CASES = {
+    # Base until 2028. 2029 takes the middle of three filed slumps (2012-14, 2019-20, 2021-22):
+    # margin before stock pay and depreciation -5.4 points, stock pay +0.9 points, placements -16%
+    # (trade-ins are set to give that) and instrument sales per procedure -3.8%. US procedures grow
+    # 6%, as in 2014. 15% of the lost margin is back after one year and 42% after two.
     "Bear": Case(
-        (7.5, 5, 3.5, 3, 3),
-        (15, 11, 8, 6, 6),
-        (12, 8, 5, 4, 4),
-        (16, 12, 9, 8, 8),
-        (15, 10, 7, 5, 5),
-        (-3, -3, -2, -2, -2),
-        (500, 450, 450, 450, 450),
-        -2.0,
-        (57, 59, 61, 63, 65),
-        (1, 0, 0, 0, 0),
-        (45, 43.5, 42.5, 42, 42),
-        (7.4, 7.5, 7.5, 7.5, 7.5),
-        1.0,
-        18,
-        busier=1.0,
+        (9.5, 9, 6, 7.5, 7),
+        (18, 16, 13, 14, 13),
+        (18, 17, 14, 15, 14),
+        (20, 18, 15, 16, 15),
+        (22, 17, 12, 12, 10),
+        (-0.5, -0.5, -3.8, 0.5, 0.5),
+        (650, 700, 625, 575, 600),
+        0.0,
+        (56, 57, 58, 59, 60),
+        (3, 2.5, 2, 2, 2),
+        (46.2, 46.5, 41.1, 41.9, 43.4),
+        (7.1, 7.0, 7.9, 7.8, 7.5),
+        0.25,
+        20,
     ),
     "Base": Case(
         (9.5, 9, 8.5, 7.5, 7),
@@ -237,15 +242,22 @@ def checks():
     yield "Base", b
     yield "US procedures as in Bear", replace(b, us=bear.us)
     yield (
-        "Europe, Asia and other as in Bear",
-        replace(b, europe=bear.europe, asia=bear.asia, other=bear.other),
+        "Europe, Asia and other as in the rivals test",
+        replace(b, europe=OLD_BEAR.europe, asia=OLD_BEAR.asia, other=OLD_BEAR.other),
     )
     yield (
         "All procedures as in Bull",
         replace(b, us=bull.us, europe=bull.europe, asia=bull.asia, other=bull.other),
     )
     yield "Asia stops growing", replace(b, asia=(0, 0, 0, 0, 0))
-    yield "Instrument prices as in Bear", replace(b, per_procedure=bear.per_procedure)
+    yield (
+        "Instrument prices as in the rivals test",
+        replace(b, per_procedure=OLD_BEAR.per_procedure),
+    )
+    yield (
+        "Margin and stock pay as in Bear",
+        replace(b, margin=bear.margin, stock_pay=bear.stock_pay),
+    )
     yield (
         "Company margin about 37% from 2028 (mid of its range)",
         replace(b, margin=(46.2, 43.5, 43.8, 44, 44.2)),
@@ -254,6 +266,41 @@ def checks():
     yield "70% of systems leased", replace(b, lease_share=(60, 65, 70, 70, 70))
     yield "Legal cost 0.9% of sales, as in 2016-26", replace(b, legal=0.9)
     yield "Half of free cash buys shares", replace(b, buyback=0.5)
+
+
+# The Bear of decision 293: rivals break the near-monopoly, so it keeps its 18x
+OLD_BEAR = Case(
+    (7.5, 5, 3.5, 3, 3),
+    (15, 11, 8, 6, 6),
+    (12, 8, 5, 4, 4),
+    (16, 12, 9, 8, 8),
+    (15, 10, 7, 5, 5),
+    (-3, -3, -2, -2, -2),
+    (500, 450, 450, 450, 450),
+    -2.0,
+    (57, 59, 61, 63, 65),
+    (1, 0, 0, 0, 0),
+    (45, 43.5, 42.5, 42, 42),
+    (7.4, 7.5, 7.5, 7.5, 7.5),
+    1.0,
+    18,
+    busier=1.0,
+)
+
+
+def stress():
+    bear, old = CASES["Bear"], OLD_BEAR
+    yield "Rivals win abroad and instrument prices fall", replace(
+        bear, europe=old.europe, asia=old.asia, other=old.other,
+        per_procedure=old.per_procedure, system_price=old.system_price, exit=OLD_BEAR.exit)
+    yield "Old Bear: rivals, price cuts and fading US growth", old
+
+
+def stress_rows(price=PRICE):
+    """Each test has its own exit, which prices the buybacks too. None is a case."""
+    for label, case in stress():
+        eps = forecast(case, price)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit, price)[0]
 
 
 def check_rows():
@@ -311,6 +358,10 @@ def main():
     print()
     for label, end, rate in check_rows():
         print(f"{label}: 2031 EPS {end:.2f}, {rate:.1%}")
+
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-# companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("AMZN", case)["eps"]. Same rules for MSFT,
+# companies/phase_research/Group-1-Hyperscalers/AMZN-Phases-1-4-Dec24-2026.md
+# Decisions 284, 287 and 300. scripts/hyperscalers_dec2026.py: summary("AMZN", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 # The Dec 12 test cases (AWS leverage, street capex, ads slower, AI-lab stress) and the
 # 25/50/25 weights do not transfer: they were solved on the old spending. They stay in the
@@ -23,14 +23,13 @@ rules:
   line_multiples: [22, 25]
 scenarios:
   - id: bear
-    label: "Weak AI demand, AI labs fall short"
+    label: "Cloud and shoppers slow, then recover"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 4.4903433172621146
+    fy_end_owner_eps: 5.983845249552724
     source: >-
-      [L, est] Dec 23 shared report, Bear: 2031 owner EPS. AWS growth fades to 6% and half of
-      what OpenAI and Anthropic committed never arrives. Margins before depreciation are 5%
-      lower. Spending falls 20% a year after 2028.
+      [L, est] Dec 24 report, Bear: an ordinary downturn in 2029: AWS, ads and stores slow
+      and the AWS margin takes two years to heal. Data center costs eat much of the profit.
   - id: base
     label: "AWS grows, stores improve slowly"
     probability: null

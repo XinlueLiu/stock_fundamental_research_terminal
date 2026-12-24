@@ -417,7 +417,10 @@ slump and exits of 18/25/25×. GFL uses owner cash a share and case-specific sta
 VMC and ROAD were rebuilt too, and all five got ordinary-recession Bears (decision 298).
 Also on Dec 24 the seven chip companies got new December 24 reports with ordinary-downturn
 Bears sharing one AI-spending path (decision 299); their Base and Bull are unchanged, and
-`scripts/chips_survival_dec2026.py` holds the survival sums. 04 lists every model script.
+`scripts/chips_survival_dec2026.py` holds the survival sums. The same day MSFT, GOOGL, AMZN, META
+and TCEHY (decision 300) and MA, V, CNSWF, ISRG and AXON (decision 301) got ordinary-downturn Bears
+and December 24 reports; SPGI's Bear follows the new spending path, and AAPL's and NFLX's reports
+gained a survival answer. 04 lists every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are
 committed without personal position data (Dec 20) and stay outside ticker discovery. Foundation only; see 10 for company progress.

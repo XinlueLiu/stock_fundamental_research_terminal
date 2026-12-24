@@ -99,7 +99,7 @@ def test_company_files_load():
     # Decision 293: no weights, no credit for investment stakes.
     assert [s.probability for s in sf.scenarios] == [None] * 3 and not sf.base.non_core_per_share
     assert {s.id: round(s.fy_end_owner_eps, 2) for s in sf.scenarios} == {
-        "bear": 5.36,
+        "bear": 8.31,
         "base": 15.45,
         "bull": 28.70,
     }

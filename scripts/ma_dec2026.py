@@ -1,13 +1,14 @@
-"""Mastercard Bear, Base and Bull with sales and costs rebuilt line by line, December 23, 2026.
+"""Mastercard Bear, Base and Bull with sales and costs rebuilt line by line, December 24, 2026.
 
 Run uv run python scripts/ma_dec2026.py.
 US$ billions and US$ per share, calendar years. [filed] = 10-K, 10-Q or results release;
 [mgmt] = said by management; [cf] = settled in decision 292; [est] = assumption.
 Owner profit is adjusted profit without acquisition amortization, less a normal year of the
-legal, layoff and similar costs it leaves out.
+legal, layoff and similar costs it leaves out. Bear is one ordinary recession in 2029, shared with
+Visa (decision 301). Base and Bull are those of decision 293.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 NAMES = ("Bear", "Base", "Bull")
 PRICE, LATEST = 654.80, 669.88  # Dec 18 and Dec 22, 2026 closes
@@ -94,6 +95,10 @@ COST_PATHS = {
 }
 OTHER_EXPENSE = 0.50  # net interest 0.66 at the Q3 rate, less 0.16 of government grants
 TAX = (0.20, 0.20, 0.20, 0.205, 0.205)  # the Singapore tax deal ends in December 2029 [filed]
+# Notes due 2027-31: principal and average coupon, %; $0.8B floats at about 4.3 [filed, est]
+NOTES = ((1.909, 2.73), (4.5, 4.31), (3.002, 2.96), (1.67, 3.26), (2.7, 3.28))
+# Baa yield on Dec 22, 2026 (6.60%) plus the point it rose in 2007-08 [FRED], %
+BEAR_DEBT_RATE = 7.6
 PAYOUT = 0.18  # $4.00 declared for 2027 over 2027 owner EPS; then grows with EPS
 
 
@@ -112,18 +117,25 @@ class Case:
     gap: tuple = REBATE_GAP
     volume: float = 0  # points on every network line
     flat_margin: bool = False
+    slump: dict = field(default_factory=dict)  # growth of each network line in 2029, %
+    debt_rate: float = 0  # on notes renewed 2027-31, %; 0 keeps the interest in OTHER_EXPENSE
 
 
 CASES = {
+    # Growth is Base's outside the recession. 2029 repeats 2009 [filed]: card volume +1.7%,
+    # cross-border +0.3% and transactions +6.9%, plus Base's price rises. Services grow 10%, the
+    # middle of 2009 (5.4%) and 2020 (15%). Rebates outgrow gross fees by 5.8 points for two years,
+    # the 2009-10 average at both companies. 23 cents of cost go with each lost dollar, as in 2020.
     "Bear": Case(
-        (14, 12, 10.5, 9.5, 9),
-        (13, 9, 8, 8, 7),
-        4.5,
-        90,
+        (17, 15.5, 10, 14, 13),
+        (17, 15.5, 10, 12.5, 12),
+        3.0,
+        92.5,
         20,
-        routing=(0, 0, -2, -1, -1),
-        rebates=(-1,) * 5,
-        agents=(0, -0.5, -1, -1.5, -1.5),
+        cost_share=0.23,
+        gap=(3, 2.75, 5.8, 5.8, 2),
+        slump={"domestic": 2.2, "cross_border": 2.8, "processing": 9.9, "other": 5.4},
+        debt_rate=BEAR_DEBT_RATE,
     ),
     "Base": Case((17, 15.5, 15, 14, 13), (17, 15.5, 13.5, 12.5, 12), 3.0, 95, 25),
     "Bull": Case(
@@ -163,7 +175,8 @@ def sales_path(case):
     gross, rebates = {k: now[k] for k in LINES}, now["rebates"]
     for i, year in enumerate(YEARS):
         network, services, before = sum(gross.values()) - rebates, linked + alone, gross
-        gross = {k: v * (1 + (PATHS[k][i] + case.volume) / 100) for k, v in gross.items()}
+        path = case.slump if year == 2029 and case.slump else {k: PATHS[k][i] for k in LINES}
+        gross = {k: v * (1 + (path[k] + case.volume) / 100) for k, v in gross.items()}
         gross_growth = (sum(gross.values()) / sum(before.values()) - 1) * 100
         rebates *= 1 + (gross_growth + case.gap[i]) / 100
         linked *= 1 + case.linked[i] / 100
@@ -199,6 +212,13 @@ def base_costs(currency=0):
     return rows
 
 
+def renewed(i, rate):
+    """Extra yearly interest on notes renewed so far, $B; half a year in the year they fall due."""
+    parts = (*(1,) * i, 0.5)
+    return sum(p * due * (rate - coupon) / 100
+               for p, (due, coupon) in zip(parts, NOTES, strict=False)) if rate else 0
+
+
 def forecast(case, price=PRICE):
     base = sales_path(replace(CASES["Base"], currency=case.currency))
     shares, rows, start = SHARES, [], price / OWNER_2026
@@ -208,7 +228,8 @@ def forecast(case, price=PRICE):
         profit = sales - cost - case.cost_share * (sales - base[i]["sales"])
         if case.flat_margin:
             profit = sales * margin_2026
-        adjusted = (profit - OTHER_EXPENSE) * (1 - TAX[i])
+        extra = renewed(i, case.debt_rate)
+        adjusted = (profit - OTHER_EXPENSE - extra) * (1 - TAX[i])
         net = adjusted * (1 - case.left_out / 100) + AMORTIZATION * (1 - TAX[i])
         # Cash earned, less dividends and deals, buys shares at a multiple moving evenly to the
         # exit; the first part only cancels the shares given to staff.
@@ -255,6 +276,34 @@ def checks():
     yield "Strong dollar takes 2 points off 2027 sales", replace(b, currency=CURRENCY)
     yield "Margin stays at the 2026 level", replace(b, flat_margin=True)
     yield "Exit at 20x", replace(b, exit=20)
+
+
+# The Bear of decision 293, kept for the stress tests
+OLD_BEAR = Case(
+    (14, 12, 10.5, 9.5, 9),
+    (13, 9, 8, 8, 7),
+    4.5,
+    90,
+    20,
+    routing=(0, 0, -2, -1, -1),
+    rebates=(-1,) * 5,
+    agents=(0, -0.5, -1, -1.5, -1.5),
+)
+
+
+def stress():
+    bear = CASES["Bear"]
+    yield "US routing law", replace(bear, routing=OLD_BEAR.routing)
+    yield "Rebates cost 1 more point every year", replace(bear, rebates=OLD_BEAR.rebates)
+    yield "AI agents bypass cards", replace(bear, agents=OLD_BEAR.agents)
+    yield "Old Bear: all of these at once, and services fade", OLD_BEAR
+
+
+def stress_rows(price=PRICE):
+    """Each test has its own exit, which prices the buybacks too. None is a case."""
+    for label, case in stress():
+        eps = forecast(case, price)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit, price)[0]
 
 
 def check_rows():
@@ -380,12 +429,16 @@ def main():
                 f"  at ${price}: EPS {end:.2f}",
                 {
                     m: "{:.1%}, ${:.0f}".format(*outcome(end, m, price))
-                    for m in (15, 18, 20, 22, 25)
+                    for m in (18, 20, 22, 25)
                 },
             )
     print("\nBase costs", [f"{c:.2f}" for c in base_costs()])
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

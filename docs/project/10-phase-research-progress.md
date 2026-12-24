@@ -1,11 +1,11 @@
 # Phase research progress
 
 Started 2026-12-15 on `v0.6`. MSFT, GOOGL, AMZN and META use the
-December 23 [shared cases](../../companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md)
-(decisions 284 and 287). Their own reports hold the stories, signals and reading logs (283).
+December 24 [shared cases](../../companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec24-2026.md)
+(decisions 284, 287 and 300). Their own reports hold the stories, signals and reading logs (283).
 TCEHY uses the same rules in its
-[December 23 report](../../companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md)
-(decisions 285 and 286). TSM follows the four's spending in its
+[December 24 report](../../companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec24-2026.md)
+(decisions 285, 286 and 300). TSM follows the four's spending in its
 [December 23 report](../../companies/phase_research/Group-6-Semis-and-EDA/TSM-Phases-1-4-Dec23-2026.md)
 (decision 289), and so does AVGO in its
 [December 23 report](../../companies/phase_research/Group-6-Semis-and-EDA/AVGO-Phases-1-4-Dec23-2026.md)
@@ -19,9 +19,9 @@ Bears share one ordinary chip downturn (decision 299; the December 23 Base and B
 [CDNS](../../companies/phase_research/Group-6-Semis-and-EDA/CDNS-Phases-1-4-Dec24-2026.md),
 [QCOM](../../companies/phase_research/Group-6-Semis-and-EDA/QCOM-Phases-1-4-Dec24-2026.md) and
 [INTC](../../companies/phase_research/Group-6-Semis-and-EDA/INTC-Phases-1-4-Dec24-2026.md).
-The four hyperscalers and the other companies did not change. MA, V and SPGI have December 23 reports in
-Group 2 (decision 292; MA rebuilt line by line in 293). NFLX (Group 7) and CNSWF, AAPL, ISRG and
-AXON (Group 8) have December 23 reports too (decision 293).
+MA, V and SPGI (Group 2), NFLX (Group 7) and CNSWF, AAPL, ISRG and AXON (Group 8) have December 24
+reports too: new Bears for MA, V, CNSWF, ISRG and AXON (decision 301), SPGI's on the new spending
+path (300), and a survival answer for all eight. Base and Bull are from decisions 292 and 293.
 [MLM](../../companies/phase_research/Group-4-Physical-Infrastructure/MLM-Phases-1-4-Dec24-2026.md),
 [VMC](../../companies/phase_research/Group-4-Physical-Infrastructure/VMC-Phases-1-4-Dec24-2026.md),
 [ROAD](../../companies/phase_research/Group-4-Physical-Infrastructure/ROAD-Phases-1-4-Dec24-2026.md),

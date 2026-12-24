@@ -1,12 +1,12 @@
-# companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec23-2026.md
-# Decision 293. scripts/ma_dec2026.py: result(name). Keep full precision so
+# companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec24-2026.md
+# Decisions 293 and 301. scripts/ma_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $654.80
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-2-Payments-and-Benchmarks/MA-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 19.85            # adjusted 20.14 + 0.31 acquisition amortization - 0.60 of left-out costs
   dividend_payout: 0.18       # $4.00 declared for 2027 over 2027 owner EPS, rounded
@@ -22,12 +22,12 @@ rules:
   line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: "Routing law, bigger rebates, agents bypass cards"
+    label: "An ordinary recession, as in 2009"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 28.07015801868581
+    fy_end_owner_eps: 33.879041629594994
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $28.07. Sales grow 6.0% a year and operating margin falls to 57.6%. The routing law costs 4 points of growth, rebates 5 and agents 4.5. Exits at 20x because the moat is damaged.
+      [L, est] Dec 24 report, Bear: card spending almost stops growing in 2029, banks get bigger rebates and services slow. Growth returns from 2030.
   - id: base
     label: "Cards steady, services slow gradually"
     probability: null

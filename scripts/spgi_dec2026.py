@@ -1,13 +1,21 @@
-"""S&P Global Bear, Base and Bull by division, December 23, 2026.
+"""S&P Global Bear, Base and Bull by division, December 24, 2026.
 
 Run uv run python scripts/spgi_dec2026.py.
 US$ millions and US$ per share, calendar years. Owner profit is the company's adjusted profit
 (stock pay already a cost, acquisition amortization and CME's 27% of the index business left out)
 less a normal year of the restructuring and legal costs it leaves out. [filed] = Q3 2026 10-Q and
 release, FY2025 recast of July 6, 2026; [mgmt] = company guide; the rest [est].
+Bear takes the four hyperscalers' spending from their own Bear (decisions 299 to 301). Nothing else
+changed since decision 292.
 """
 
+import sys
 from dataclasses import dataclass, replace
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # when imported as scripts.*
+
+from hyperscalers_dec2026 import BEAR_SPEND
 
 NAMES = ("Bear", "Base", "Bull")
 PRICE, LATEST = 461.33, 466.73  # Dec 18 and Dec 22, 2026 closes
@@ -28,8 +36,8 @@ AVERAGE_SHARES_2026, SHARES = 292.3, 282.0  # [calc] from the guide; end of 2026
 PAYOUT = 0.22  # dividends, part of owner EPS; $3.88 in 2026 [filed]
 OWNER_2026 = 17.36  # guide 17.83 less 0.47 of left-out costs [calc]
 FOUR_2026 = 769
-FOUR = {"Bear": (1035, 1010, 808, 646, 595), "Base": (1065, 1075, 1068, 1063, 1082),
-        "Bull": (1095, 1190, 1255, 1290, 1300)}
+FOUR = {"Bear": tuple(round(sum(year)) for year in zip(*BEAR_SPEND.values(), strict=True)),
+        "Base": (1065, 1075, 1068, 1063, 1082), "Bull": (1095, 1190, 1255, 1290, 1300)}
 
 
 @dataclass(frozen=True)

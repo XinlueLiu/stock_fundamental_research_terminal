@@ -14,6 +14,7 @@ from scripts import avgo_dec2026 as avgo
 from scripts import axon_dec2026 as axon
 from scripts import cdns_dec2026 as cdns
 from scripts import chips_survival_dec2026 as chips
+from scripts import cloud_survival_dec2026 as cloud
 from scripts import cnswf_dec2026 as cnswf
 from scripts import gfl_dec2026 as gfl
 from scripts import intc_dec2026 as intc
@@ -25,6 +26,7 @@ from scripts import qcom_dec2026 as qcom
 from scripts import road_dec2026 as road
 from scripts import snps_dec2026 as snps
 from scripts import spgi_dec2026 as spgi
+from scripts import steady_survival_dec2026 as steady
 from scripts import tsm_dec2026 as tsm
 from scripts import v_dec2026 as v
 from scripts import vmc_dec2026 as vmc
@@ -72,7 +74,7 @@ MODELS = {
         ("four", "recurring", "indices", "energy", "data"),
     ),
     "NFLX": (nflx, (15, 20, 25), 0, ("members", "price", "ads")),
-    "CNSWF": (cnswf, (12, 20, 25), None, ("organic", "returns")),
+    "CNSWF": (cnswf, (15, 20, 25), None, ("organic", "returns")),
     "AAPL": (
         aapl,
         (18, 22, 25),
@@ -84,7 +86,7 @@ MODELS = {
     ),
     "ISRG": (
         isrg,
-        (18, 25, 25),
+        (20, 25, 25),
         0,
         (
             *("us", "europe", "asia", "other", "ion"),
@@ -93,7 +95,7 @@ MODELS = {
     ),
     "AXON": (
         axon,
-        (18, 25, 25),
+        (20, 25, 25),
         0,
         ("software", "taser", "sensors", "platform", "software_margin", "device_margin"),
     ),
@@ -113,7 +115,8 @@ FOLDERS = (
 RECESSION = {t: MODELS[t][0] for t in ("MLM", "VMC", "ROAD", "WM", "GFL")}  # decision 298
 CHIPS = {"TSM": tsm, "ASML": asml, "AVGO": avgo, "QCOM": qcom, "INTC": intc,
          "SNPS": snps, "CDNS": cdns}
-REPORT_DATE = dict.fromkeys((*RECESSION, *CHIPS), "Dec24")  # the others are Dec23
+STEADY = {"MA": ma, "V": v, "SPGI": spgi, "CNSWF": cnswf, "ISRG": isrg, "AXON": axon}
+REPORT_DATE = dict.fromkeys((*RECESSION, *CHIPS, *STEADY, "AAPL", "NFLX"), "Dec24")
 # These models are in millions, their reports in billions.
 SALES_UNIT = dict.fromkeys(("SPGI", "CNSWF", "ISRG", *RECESSION), 1000)
 
@@ -348,13 +351,108 @@ def test_intel_bear_is_valued_on_book_because_it_loses_money():
 
 
 def test_mastercard_and_visa_share_their_bear():
-    bear, visa = ma.CASES["Bear"], v.CASES["Bear"]
-    assert [-x for x in bear.rebates] == list(visa.banks)
-    assert [-x for x in bear.agents] == list(visa.agents)
+    """One recession in 2029; the old problems are stress tests with the same points (301)."""
+    bear, visa, base = ma.CASES["Bear"], v.CASES["Bear"], v.CASES["Base"]
+    assert bear.linked[2] == bear.alone[2] == visa.services[2] == 10
     assert (bear.conversion, bear.exit) == (100 * visa.cash, visa.exit)
-    assert -sum(bear.routing) < sum(visa.law)  # more of Visa's sales are in the US
-    # Visa's margin falls about four points from 2026; Mastercard's comes out of its cost lines.
-    assert 100 * (1 - v.ADJUSTED_COSTS / v.SALES) - visa.margin[-1] == pytest.approx(4, abs=0.2)
+    assert ma.BEAR_DEBT_RATE == v.BEAR_DEBT_RATE == 100 * avgo.BEAR_DEBT_RATE
+    assert not any((*bear.routing, *bear.rebates, *bear.agents, *visa.law, *visa.agents))
+    assert visa.services[:2] + visa.services[3:] == base.services[:2] + base.services[3:]
+    old, old_visa = ma.OLD_BEAR, v.OLD_BEAR
+    assert [-x for x in old.rebates] == list(old_visa.banks)
+    assert [-x for x in old.agents] == list(old_visa.agents)
+    assert -sum(old.routing) < sum(old_visa.law)  # more of Visa's sales are in the US
+
+
+@pytest.mark.parametrize(
+    ("ticker", "fall", "slowest", "eps", "dec18", "dec22"),
+    [
+        ("MA", 0, 2.4, 33.88, 1.4, 0.9),
+        ("V", 0, 1.9, 22.24, 1.6, 1.1),
+        ("SPGI", 14.7, -14.7, 20.06, -1.8, -2.0),
+        ("CNSWF", 0, 7.4, 168.67, 5.2, 6.1),
+        ("ISRG", 17.3, -17.3, 14.25, -7.4, -8.0),
+        ("AXON", 6.2, -6.2, 8.31, -17.7, -17.4),
+    ],
+)
+def test_steady_bear_size_and_approved_returns(ticker, fall, slowest, eps, dec18, dec22):
+    model, path = STEADY[ticker], steady.operating(ticker)
+    assert round(-100 * mlm.fall(path)[0], 1) == fall
+    growth, year = steady.slowest(path)
+    assert (round(100 * growth, 1), year) == (slowest, 2029)
+    rows, rate, _ = model.result("Bear")
+    assert round(rows[-1]["eps"], 2) == eps
+    assert round(100 * rate, 1) == dec18
+    assert round(100 * model.result("Bear", model.LATEST)[1], 1) == dec22
+
+
+@pytest.mark.parametrize(
+    ("ticker", "exits"),
+    [
+        ("MA", (20,) * 4), ("V", (20,) * 4), ("CNSWF", (12,)), ("ISRG", (18, 18)),
+        ("AXON", (20, 18, 18)),
+    ],
+)
+def test_steady_stress_tables_match_the_models(ticker, exits):
+    """Tests that break the moat keep the old exit, and each exit prices its buybacks too."""
+    model = STEADY[ticker]
+    path = ROOT / f"phase_research/{FOLDERS[ticker]}/{ticker}-Phases-1-4-Dec24-2026.md"
+    text = path.read_text(encoding="utf-8")
+    report = text.split("## Stress tests, not cases", 1)[1].split("\n## ", 1)[0]
+    for (label, multiple, eps, rate), expected in zip(model.stress_rows(), exits, strict=True):
+        assert multiple == expected
+        assert _cells(report, f"| {label} |") == pytest.approx(
+            [multiple, round(eps, 2), round(100 * rate, 1)]
+        )
+
+
+def test_steady_survival_sums():
+    left = {name: round(s.left, 1) for name, s in steady.SUMS.items()}
+    assert left == {
+        "MA, 2019-20 for three years": 35.7,
+        "MA, and lawsuits on the scale of 2008": 17.2,
+        "V, 2019-20 for three years": 57.9,
+        "V, and lawsuits on the scale of 2012": 39.8,
+        "SPGI, 2007-09 for three years": 5.0,
+        "SPGI, and CME sells its 27%": -0.3,
+        "CNSWF, first year": 0.9,
+        "CNSWF, five years": 5.7,
+        "CNSWF, five years, cash flow down as in 2020-22": 4.3,
+        "ISRG, 2012-14 for three years": 9.5,
+        "AXON, 2015-17, to the 2030 notes": 0.5,
+        "AXON, 2015-17, to March 2031": -0.5,
+        "AXON, profit gone, to the 2030 notes": -1.8,
+        "AAPL, 2015-16 for three years": 362.4,
+        "NFLX, 2011-12's lost margin for three years": 15.8,
+        "NFLX, 2011-12's 87% fall for three years": -6.4,
+    }
+    assert round(steady.SUMS["SPGI, and CME sells its 27%"].with_line, 1) == 1.0
+    assert steady.spgi_leverage() < steady.SPGI_LIMIT
+
+
+def test_cloud_bear_falls_and_recoveries():
+    """Decision 300: the approved falls, and the falls without the extra depreciation."""
+    expected = {
+        "MSFT": (21.9, 8.4),
+        "GOOGL": (24.6, 7.7),
+        "AMZN": (42.9, 14.1),
+        "META": (63.4, 19.2),
+        "TCEHY": (37.5, 12.6),
+    }
+    for ticker, falls in expected.items():
+        _, (drop, _, rebound), (steady_drop, _, _) = cloud.falls(ticker)
+        assert (round(-100 * drop, 1), round(-100 * steady_drop, 1)) == falls, ticker
+        assert rebound > 0.2, ticker
+
+
+def test_cloud_survival_sums():
+    ends = {name: [round(x, 1) for x in s.balances] for name, s in cloud.SUMS.items()}
+    assert ends["MSFT, FY2008-09 again"][-1] == 144.5
+    assert ends["GOOGL, 2021-22 again"][-1] == 69.1
+    assert ends["GOOGL, Meta's 28%"][-1] == -3.2
+    assert min(ends["AMZN, 2010-14 again"]) == 128.7
+    assert ends["META, 2021-22 again"] == [95.0, 41.3, -21.7]
+    assert min(ends["TCEHY, 2021-22 again"]) == 488.5
 
 
 def test_axon_growth_check_is_no_reason_to_buy():

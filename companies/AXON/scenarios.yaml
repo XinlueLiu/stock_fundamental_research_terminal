@@ -1,12 +1,12 @@
-# companies/phase_research/Group-8-Standalones/AXON-Phases-1-4-Dec23-2026.md
-# Decision 293. scripts/axon_dec2026.py: result(name). Keep full precision so
+# companies/phase_research/Group-8-Standalones/AXON-Phases-1-4-Dec24-2026.md
+# Decisions 293 and 301. scripts/axon_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $440.81
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-8-Standalones/AXON-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-8-Standalones/AXON-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 1.14             # Axon's own basis 7.11 - 5.42 stock pay - 0.17 refund - 0.39 left-out costs
   dividend_payout: 0.0        # [filed] Axon pays no dividend
@@ -22,12 +22,12 @@ rules:
   line_multiples: [25, 20]
 scenarios:
   - id: bear
-    label: "Budgets tighten, privacy votes slow AI and drones"
+    label: "Police budgets shrink, then recover"
     probability: null
-    exit_multiple: 18
-    fy_end_owner_eps: 5.360482936948982
+    exit_multiple: 20
+    fy_end_owner_eps: 8.305333267664809
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $5.36. Sales grow 10.8% a year. Software growth falls from 28% to 10% and stock pay to 11.5% of sales. 18x because pricing power breaks.
+      [L, est] Dec 24 report, Bear: cities buy fewer devices in 2029 and software grows more slowly, while stock pay stays high. Growth returns by 2031.
   - id: base
     label: "Software spreads, growth fades slowly"
     probability: null

@@ -173,7 +173,7 @@ def stress():
     yield "Old Bear: all at once, and the four halve spending", Case(
         (0, -5, -8, -8, -5), (0, -3, -3, -3, -3), (-12, -3, -2, -2, -2), (1.5, 2, 2, 2, 2), 0,
         (31, 29, 26, 25, 25), (25, 18, 12, 10, 10), (1.1,) * 5, None
-    ), avgo_dec2026.published_spending("Bear")
+    ), avgo_dec2026.OLD_BEAR_SPENDING
 
 
 def stress_rows():

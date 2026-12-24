@@ -46,6 +46,10 @@ SHARES, DILUTION, GLOBALSTAR = 10.95, 0.008, 0.003
 SBC, SBC_GROWTH = 20.5, 0.06
 INVESTMENTS = 15.0 + 4.4  # undrawn Anthropic facility; Globalstar's 40% cash limit
 
+# Old debt repaid by the start of each year, 2027 to 2031: the filed September schedule of
+# principal and interest less about $7.5B a year of interest [est].
+MATURED = (0, 9.0, 21.0, 53.0, 58.0)
+
 
 @dataclass(frozen=True)
 class Case:
@@ -65,6 +69,9 @@ class Case:
     stores_new: float | None = None
     robots: float = 0.0  # extra stores margin by 2031, points, phased in evenly
     aws_loss: float = 0.0  # yearly AWS sales lost from 2028
+    aws_squeeze: tuple = (0,) * 5  # share of the AWS cash margin lost in a slump
+    retail_squeeze: tuple = (0,) * 5  # points of store and ad sales lost in a slump
+    new_cost: float = NEW_COST  # above NEW_COST it also applies to old debt as it falls due
 
 
 CASES = {
@@ -121,9 +128,14 @@ def simulate(case):
         if case.stores_new is not None:
             ebitda += (stores - STORES) * (case.stores_new - STORES_MARGIN)
         ebitda += stores * case.robots * step / 500
+        lost = aws_cash * case.aws_squeeze[i]
+        aws_cash -= lost
+        ebitda -= lost + (ads + stores) * case.retail_squeeze[i] / 100
         da = depreciation(case, year)
         oi = ebitda - da
-        interest = OLD_COST * DEBT + NEW_COST * (debt - DEBT) - CASH_YIELD * cash
+        interest = OLD_COST * DEBT + case.new_cost * (debt - DEBT) - CASH_YIELD * cash
+        if case.new_cost != NEW_COST:
+            interest += (case.new_cost - OLD_COST) * MATURED[i]
         net = (oi - interest) * (1 - case.tax)
         shares *= 1 + DILUTION + (GLOBALSTAR if i == 0 else 0)
         sbc *= 1 + SBC_GROWTH

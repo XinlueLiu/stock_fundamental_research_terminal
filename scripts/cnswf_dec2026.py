@@ -1,9 +1,10 @@
-"""Constellation Software (CNSWF) Bear, Base and Bull, December 23, 2026.
+"""Constellation Software (CNSWF) Bear, Base and Bull, December 24, 2026.
 
 Run uv run python scripts/cnswf_dec2026.py.
 US$ millions and US$ per share, calendar years. The measure is FCFA2S, free cash flow available
 to shareholders after minorities, without the part that follows the share prices of Asseco and
 Sygnity. [filed] = annual reports 2016-25 and the Q3 2026 report on csisoftware.com; [est] mine.
+Bear is one ordinary recession in 2029 (decision 301). Base and Bull are those of decision 293.
 """
 
 import sqlite3
@@ -50,11 +51,14 @@ class Case:
     returns: tuple  # full return on each later year's deals, %
     price_to_sales: float  # paid for later deals
     exit: float
-    spend: float = 1.0  # part of cash left after dividends that buys businesses
+    spend: float | tuple = 1.0  # part of cash left after dividends that buys businesses
 
 
 CASES = {
-    "Bear": Case((0, -1, -2, -3, -3), 1.5, 10, (10, 9, 8, 8, 8), 1.6, 12),
+    # Base until 2028. Sales without deals shrink 3% and 2% in 2029-30, as in 2009-10 [filed].
+    # Only 70% of cash finds deals in 2029: in 2020 it was $628M of $904M [filed, calc].
+    "Bear": Case((1.5, 1.5, -3, -2, 1.5), 1.0, 13, (12.5, 12, 12, 11.5, 11), 1.6, 15,
+                 spend=(1, 1, 0.7, 1, 1)),
     "Base": Case((1.5,) * 5, 1.0, 13, (12.5, 12, 12, 11.5, 11), 1.6, 20),
     "Bull": Case((3, 3.5, 4, 4, 4), 1.25, 15, (15,) * 5, 1.4, 25),
 }
@@ -76,7 +80,8 @@ def forecast(case, price=PRICE, first=None):
         if i == 0:
             old -= extra_2026
         # This year's deals are paid from this year's cash and add to it: solve both together.
-        share = case.spend * (1 - PAYOUT)
+        spend = case.spend[i] if isinstance(case.spend, tuple) else case.spend
+        share = spend * (1 - PAYOUT)
         cash = old / (1 - share * case.returns[i] / 100 * RAMP[0])
         amount = share * cash
         deals.append((year, amount, case.returns[i]))
@@ -127,10 +132,19 @@ def result(name, price=PRICE):
 def checks():
     b, bear, bull = CASES["Base"], CASES["Bear"], CASES["Bull"]
     yield "Base", b, None
-    yield "Customers leave as in Bear", replace(b, organic=bear.organic, pull=bear.pull), None
+    yield "Sales without deals shrink, as in Bear", replace(b, organic=bear.organic), None
+    yield (
+        "Customers leave, as in the AI stress test",
+        replace(b, organic=OLD_BEAR.organic, pull=OLD_BEAR.pull),
+        None,
+    )
     yield "No growth without deals", replace(b, organic=(0,) * 5), None
     yield "Organic growth 3% (the 2021-25 average is 3.6%)", replace(b, organic=(3,) * 5), None
-    yield "New deals earn 8% to 10%, as in Bear", replace(b, recent=10, returns=bear.returns), None
+    yield (
+        "New deals earn 8% to 10%, as in the AI stress test",
+        replace(b, recent=OLD_BEAR.recent, returns=OLD_BEAR.returns),
+        None,
+    )
     yield "New deals earn 15%, as in Bull", replace(b, recent=15, returns=bull.returns), None
     yield "Only 70% of cash finds deals, rest buys shares", replace(b, spend=0.7), None
     yield "Spends 15% more than it earns, borrowed", replace(b, spend=1.15), None
@@ -138,6 +152,21 @@ def checks():
     yield "Start from the old $100.1", b, OLD_2026
     yield "Exit at 15x", replace(b, exit=15), None
     yield "Exit at 25x", replace(b, exit=25), None
+
+
+# The Bear of decision 293: AI breaks the moat, so it keeps its 12x
+OLD_BEAR = Case((0, -1, -2, -3, -3), 1.5, 10, (10, 9, 8, 8, 8), 1.6, 12)
+
+
+def stress():
+    yield "AI replaces custom software (the old Bear)", OLD_BEAR
+
+
+def stress_rows(price=PRICE):
+    """Each test has its own exit, which prices the buybacks too. None is a case."""
+    for label, case in stress():
+        eps = forecast(case, price)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit, price)[0]
 
 
 def check_rows(price=PRICE):
@@ -360,6 +389,10 @@ def main():
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: {eps:.1f}, {rate:.1%}")
+
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

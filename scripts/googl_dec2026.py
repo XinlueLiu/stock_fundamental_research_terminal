@@ -45,6 +45,9 @@ CASH_YIELD, OLD_COST, NEW_COST = 0.0405, 0.0435, 0.0555
 SHARES, NET_ISSUE, PREFERRED_SHARES, PREFERRED = 12.368, 0.042, 0.05375, 1.203
 INVESTMENTS = 21.9  # funding commitments, all assumed paid in 2027
 
+# Old notes repaid by the start of each year, 2027 to 2031 [filed, FY25 10-K, note 6].
+MATURED = (0, 1.0, 3.7, 5.5, 11.0)
+
 
 @dataclass(frozen=True)
 class Case:
@@ -58,6 +61,7 @@ class Case:
     life: float = 6
     equity_share: float = 0
     new_margin: float | None = None  # cash margin on core sales above FY26, replacing margin
+    new_cost: float = NEW_COST  # above NEW_COST it also applies to old notes as they fall due
 
 
 CASES = {
@@ -119,7 +123,9 @@ def simulate(case):
                   + OTHER_BETS - OTHER_BETS_LOSS - FINES)
         da = depreciation(case, year)
         oi = ebitda - da - AMORT[year]
-        interest = OLD_COST * DEBT + NEW_COST * (debt - DEBT) - CASH_YIELD * cash
+        interest = OLD_COST * DEBT + case.new_cost * (debt - DEBT) - CASH_YIELD * cash
+        if case.new_cost != NEW_COST:
+            interest += (case.new_cost - OLD_COST) * MATURED[i]
         net = (oi - interest) * (1 - TAX)
         preferred = PREFERRED * (4.5 / 12 if year == 2029 else year < 2029)
         shares += NET_ISSUE

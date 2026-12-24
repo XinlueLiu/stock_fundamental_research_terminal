@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Cloud, Tencent and steady-company Bears published (`v0.10`, decisions 300, 301)
+
+- New ordinary-downturn Bears and December 24 reports for MSFT, GOOGL, AMZN, META, TCEHY, MA, V,
+  CNSWF, ISRG and AXON. SPGI's Bear follows the new spending path. AAPL's and NFLX's cases did not
+  change; their reports gained a survival answer. Base and Bull are unchanged everywhere.
+- Bear, Dec 22 close, before and after: MSFT -4.9 to -3.2% a year, GOOGL -11.3 to -3.9%, AMZN -19.9
+  to -15.2%, META -13.5 to -19.7%, TCEHY -2.7 to +2.2%, MA -2.8 to +0.9%, V -3.2 to +1.1%, CNSWF
+  -3.5 to +6.1%, ISRG -16.9 to -8.0%, AXON -25.9 to -17.4%, SPGI -2.2 to -2.0%.
+- Survival: yes for MSFT, AMZN, MA, V, SPGI, CNSWF, ISRG and AAPL; probably for GOOGL, TCEHY and
+  NFLX; doubtful for AXON; unverified for META. New `scripts/cloud_survival_dec2026.py` and
+  `scripts/steady_survival_dec2026.py` hold the sums.
+- The chips' "old Bear" stress tests keep the old spending path as `OLD_BEAR_SPENDING`; the output of
+  the TSM, AVGO, INTC and QCOM scripts is identical to before.
+- Found while writing the reports: CNSWF's free cash flow to shareholders fell 14% in 2020-22, so
+  "never fell" was wrong; with that fall it still has $4.3B left. AXON's credit line can end before
+  its 2031 notes, so it is not counted.
+- Checks: pytest 1202 passed, Ruff clean, Node 120 passed. Site rebuilt: only those eleven Bears
+  moved among 30 companies. 80 page views (Home, and Overview, Valuation and Scenarios of 13
+  companies, at 500 and 1400 px, light and dark) without errors. Three older case names are cut
+  off by 10 to 25 px at 500 px: GOOGL Base, CNSWF Bull and NFLX Bear (05).
+- Left: BRK-B, SAFRY, BN, BAM and CEG still have older Bears; the open points are in 05.
+
 ## 2026-12-24: Seven chip Bears published (`v0.10`, decision 299)
 
 - Published the approved chip Bears: new Dec 24 reports for TSM, AVGO, ASML, QCOM, INTC, SNPS and

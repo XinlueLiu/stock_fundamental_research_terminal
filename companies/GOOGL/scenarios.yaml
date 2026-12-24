@@ -1,5 +1,5 @@
-# companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("GOOGL", case)["eps"]. Same rules for MSFT,
+# companies/phase_research/Group-1-Hyperscalers/GOOGL-Phases-1-4-Dec24-2026.md
+# Decisions 284, 287 and 300. scripts/hyperscalers_dec2026.py: summary("GOOGL", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
 entry_price: null             # Tiingo close per decision 259; the report compares at $290.16
@@ -21,14 +21,14 @@ rules:
   line_multiples: [20, 22]
 scenarios:
   - id: bear
-    label: "Weak AI demand, Search slows"
+    label: "Advertisers cut back, computing costs stay"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 7.783749733683579
+    fy_end_owner_eps: 11.6769551158933
     source: >-
-      [L, est] Dec 23 shared report, Bear: 2031 owner EPS. Search growth fades to 4% and
-      Cloud to 6%. Margin before depreciation is 5% lower. Spending falls 20% a year after
-      2028.
+      [L, est] Dec 24 report, Bear: an ordinary downturn in 2029: Search and Cloud slow as
+      in Google's own past slumps, and the margin takes two years to heal. Data center costs
+      keep rising.
   - id: base
     label: "Search and Cloud grow, depreciation catches up"
     probability: null

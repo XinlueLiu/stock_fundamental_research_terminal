@@ -1,5 +1,5 @@
 """TCEHY's cases: the site matches the model, the model follows the shared rules and the
-report's tables match both (decisions 285 and 286)."""
+report's tables match both (decisions 285, 286 and 300)."""
 
 import re
 from pathlib import Path
@@ -15,7 +15,7 @@ from terminal.valuation.scenarios import load_scenarios, run
 
 ROOT = Path(__file__).resolve().parents[1] / "companies"
 REPORT = (
-    ROOT / "phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md"
+    ROOT / "phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec24-2026.md"
 ).read_text(encoding="utf-8")
 
 
@@ -54,10 +54,12 @@ def test_cases_follow_the_shared_rules():
         assert gain == pytest.approx(margin), name
     bear, base = model.CASES["Bear"], model.CASES["Base"]
     end = model.simulate(bear)[2031]
-    assert end["core"] / end["sales"] == pytest.approx(0.95 * model.FY26_CORE / model.SALES)
-    assert bear.spend[:2] == base.spend[:2] and bear.ai == base.ai
-    cuts = [b / a for a, b in zip(bear.spend[1:], bear.spend[2:], strict=False)]
-    assert cuts == pytest.approx([0.8] * 3, abs=0.001)
+    assert end["core"] / end["sales"] == pytest.approx(model.FY26_CORE / model.SALES)
+    assert bear.spend[0] == base.spend[0] and bear.ai == base.ai
+    # Its own 2022 cut and 2023 rise [filed], then back to 2028's level.
+    changes = [b / a - 1 for a, b in zip(bear.spend[1:], bear.spend[2:], strict=False)]
+    assert changes[:2] == pytest.approx([-0.461, 0.326], abs=0.001)
+    assert bear.spend[-1] == bear.spend[1]
     assert len({c.life for c in model.CASES.values()}) == 1
 
 

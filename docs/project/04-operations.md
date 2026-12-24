@@ -217,10 +217,15 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Filings first. No price in Phase 1. Stop at Phase 3 unless Lue explicitly authorizes
   private Phase 3.5 or 4 analysis. No trading instructions; decisions stay deferred (05).
 - SNPS and CDNS are numbers-only runs: numbers and tie-outs, no rewritten narrative.
-- Shared hyperscaler cases (terminal cases, decisions 284 and 287): `uv run python
+- Shared hyperscaler cases (terminal cases, decisions 284, 287 and 300): `uv run python
   scripts/hyperscalers_dec2026.py`. It runs the four engines below; their own reports still
   reproduce from them. `scripts/owner_multiple_history.py` prints their multiple history (Mac only).
-- TCEHY cases on the same rules (terminal cases, decisions 285 and 286): `uv run python
+  `BEAR_SPEND` is the Bear path that SPGI reads; `OLD_BEAR_SPENDING` keeps the December 23 path for
+  the chip companies' "old Bear" stress tests.
+- Survival sums, no return: `uv run python scripts/cloud_survival_dec2026.py` for the four and TCEHY
+  (decision 300; also prints how far each Bear's profit falls) and `uv run python
+  scripts/steady_survival_dec2026.py` for MA, V, SPGI, CNSWF, ISRG, AXON, AAPL and NFLX (301).
+- TCEHY cases on the same rules (terminal cases, decisions 285, 286 and 300): `uv run python
   scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).
 - TSM, AVGO, ASML, SNPS, CDNS, QCOM and INTC cases (terminal cases, decisions 289–291 and 299;
@@ -231,7 +236,7 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Chip survival sums (decision 299): `uv run python scripts/chips_survival_dec2026.py`. No
   return; simple cash sums beside the seven Bears, ASML in EUR billions and the rest in US$,
   with Bear's fall in operating profit printed for each company.
-- NFLX, CNSWF, AAPL, ISRG, AXON and MA cases (terminal cases, decision 293): `uv run python
+- NFLX, CNSWF, AAPL, ISRG, AXON and MA cases (terminal cases, decisions 293 and 301): `uv run python
   scripts/<ticker>_dec2026.py`. CNSWF's EPS is free cash flow to shareholders a share; AXON's
   script also prints its growth check.
 - MLM, VMC and ROAD cases (terminal cases, decision 298): `uv run python
@@ -242,8 +247,8 @@ Use the `phase-research` skill for a full run or light refresh. Check
   a share and prints the C$ cash bridge and comparisons with WM. The site takes the Dec 18
   forecast endpoints as fixed and uses GFL's 2027 Base cash a share as its starting figure;
   the model starts dividends from each case's 2027 cash and reprices buybacks at Dec 22.
-- V and SPGI cases (terminal cases, decision 292): `uv run python scripts/<ticker>_dec2026.py`.
-  SPGI's AI rating fees copy the four hyperscalers' spending; a test checks they agree.
+- V and SPGI cases (terminal cases, decisions 292, 300 and 301): `uv run python scripts/<ticker>_dec2026.py`.
+  SPGI's AI rating fees follow the four hyperscalers' spending; its Bear reads `BEAR_SPEND`.
 - AMZN Dec 23 model: `uv run python scripts/amzn_dec2026.py`.
 - GOOGL Dec 22 model: `uv run python scripts/googl_dec2026.py`.
 - MSFT Dec 22 model: `uv run python scripts/msft_dec2026.py` prints the

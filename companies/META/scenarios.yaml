@@ -1,5 +1,5 @@
-# companies/phase_research/Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec23-2026.md
-# Decisions 284 and 287. scripts/hyperscalers_dec2026.py: summary("META", case)["eps"]. Same rules for MSFT,
+# companies/phase_research/Group-1-Hyperscalers/META-Phases-1-4-Dec24-2026.md
+# Decisions 284, 287 and 300. scripts/hyperscalers_dec2026.py: summary("META", case)["eps"]. Same rules for MSFT,
 # GOOGL, AMZN and META. Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
 entry_price: null             # Tiingo close per decision 259; the report compares at $722.49
@@ -25,14 +25,14 @@ rules:
   line_multiples: [20, 22]
 scenarios:
   - id: bear
-    label: "Ad gains fade, bills stay"
+    label: "Ads fall as in 2022, computing bill stays"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 17.33553112461486
+    fy_end_owner_eps: 11.835814007917923
     source: >-
-      [L, est] Dec 23 shared report, Bear: 2031 owner EPS. Ad growth fades from 16% to 7%.
-      Margin before depreciation is 5% lower and the $25B New Mexico penalty is paid.
-      Spending falls 20% a year after 2028, then server replacements lift it.
+      [L, est] Dec 24 report, Bear: an ordinary downturn in 2029: ads fall 1.1% as in 2022,
+      then recover more slowly than they did then. Computing costs keep rising and Reality
+      Labs still loses $18.5B a year.
   - id: base
     label: "Ads stay strong, computing takes the gain"
     probability: null

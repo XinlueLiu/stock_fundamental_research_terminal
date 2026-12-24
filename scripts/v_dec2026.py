@@ -1,9 +1,11 @@
-"""Visa Bear, Base and Bull, December 23, 2026.
+"""Visa Bear, Base and Bull, December 24, 2026.
 
 Run uv run python scripts/v_dec2026.py.
 US$ billions and US$ per share, fiscal years to September 30. Owner profit is Visa's adjusted
 profit (stock pay already a cost, acquisition amortization left out) less a normal yearly charge
 for costs Visa leaves out but keeps having. [filed] = FY2026 10-K unless stated; the rest [est].
+Bear is one ordinary recession in 2029, shared with Mastercard (decision 301). Base and Bull are
+those of decision 292.
 """
 
 from dataclasses import dataclass, replace
@@ -19,8 +21,12 @@ SHARES = 1867  # filed, September 30, all classes as converted to class A
 RELIEF = 0.386 / 1.724  # filed tax relief on the 2026 litigation charge
 OTHER = (-0.275, -0.30, -0.30, -0.30, -0.30)  # net interest; 2027 is the guide's midpoint [mgmt]
 TAX = (0.19, 0.195, 0.195, 0.195, 0.195)  # 2027 guide; long-term range 19-20% [mgmt]
+# Notes due in fiscal 2027-31: principal and average coupon, % [filed]
+NOTES = ((2.75, 1.92), (1.416, 2.25), (2.033, 2.80), (1.5, 2.05), (1.75, 2.39))
 PAYOUT = 0.21  # $3.12 for 2027 [filed] over 2027 owner EPS; then grows with EPS
 OWNER_2026 = 13.09  # adjusted 13.27, less 0.09 of legal and 0.09 of repeat costs [calc]
+# Baa yield on Dec 22, 2026 (6.60%) plus the point it rose in 2007-08 [FRED], %
+BEAR_DEBT_RATE = 7.6
 DEALS = (2.4, 0.9, 0.9, 0.9, 0.9)  # BioCatch [mgmt]; then about the FY2024-26 average of 0.84
 
 # Filed by year, FY2016-26, $ millions, before tax
@@ -49,7 +55,7 @@ CASH = ((19.950, 1.257, 0.224, -2.175 + 1.841, 0.850, 20.389),
 class Case:
     services: tuple  # newer services growth, %
     rest: tuple  # everything else, %, before the three hits below
-    margin: tuple  # adjusted operating margin, %
+    margin: tuple  # adjusted operating margin, %; not used when cost_share is set
     exit: float
     law: tuple = (0, 0, 0, 0, 0)  # points of sales growth lost to the card-routing law
     banks: tuple = (0, 0, 0, 0, 0)  # points lost to bigger bank incentives than in Base
@@ -57,12 +63,18 @@ class Case:
     legal: float = 0.5  # uncovered legal costs, % of sales
     repeat: float = 0.5  # severance, deal and similar costs, % of sales
     cash: float = 0.95  # of owner profit, after replacing shares issued to staff
+    cost_share: float | None = None  # costs saved per dollar of sales below Base; sets the margin
+    debt_rate: float = 0  # on notes renewed 2027-31, %; 0 keeps the interest in OTHER
 
 
 CASES = {
-    "Bear": Case((18, 13, 10, 8, 8), (7, 7, 7, 7, 6.5), (67, 66, 65, 64, 63.5), 20,
-                 law=(0, 0, 2.5, 1.5, 1), banks=(1, 1, 1, 1, 1), agents=(0, 0.5, 1, 1.5, 1.5),
-                 legal=1.0, cash=0.90),
+    # 2029 repeats 2009, as at Mastercard [filed]: the same falls in volume, weighted by Visa's
+    # sales lines, take 5.4 points off the rest. Incentives take 1.3 and 1.4 points in 2029-30.
+    # 16 cents of cost go with each lost dollar, as in 2020. Cash falls because Visa paid banks
+    # $1.42B more than it charged in FY2020 [filed].
+    "Bear": Case((22, 19, 10, 15, 14), (7, 7, 1.6, 7, 6.5), (67.5, 67.7, 67.9, 68.1, 68.3), 20,
+                 banks=(0, 0, 1.3, 1.4, 0), cash=0.925, cost_share=0.16,
+                 debt_rate=BEAR_DEBT_RATE),
     "Base": Case((22, 19, 17, 15, 14), (7, 7, 7, 7, 6.5), (67.5, 67.7, 67.9, 68.1, 68.3), 25),
     "Bull": Case((25, 23, 22, 20, 18), (8, 8, 8, 8, 7.5), (68.0, 68.5, 69.0, 69.5, 70.0), 25,
                  agents=(0, -0.5, -0.5, -0.5, -0.5), legal=0.3),
@@ -75,7 +87,15 @@ def owner_2026(legal=0.5, repeat=0.5):
     return profit, profit / DILUTED * 1000
 
 
+def renewed(i, rate):
+    """Extra yearly interest on notes renewed so far, $B; half a year in the year they fall due."""
+    parts = (*(1,) * i, 0.5)
+    return sum(p * due * (rate - coupon) / 100
+               for p, (due, coupon) in zip(parts, NOTES, strict=False)) if rate else 0
+
+
 def forecast(case, price=PRICE):
+    base = forecast(CASES["Base"], price) if case.cost_share is not None else None
     services, rest, sales = SERVICES, SALES - SERVICES, SALES
     shares, rows = SHARES, []
     for i, year in enumerate(YEARS):
@@ -86,7 +106,12 @@ def forecast(case, price=PRICE):
         growth -= (case.law[i] + case.banks[i] + case.agents[i]) / 100
         sales *= 1 + growth
         # Tax relief on the left-out costs is at the filed rate, the rest at the case rate.
-        adjusted = (sales * case.margin[i] / 100 + OTHER[i]) * (1 - TAX[i])
+        margin = case.margin[i] / 100
+        if base:
+            full = base[i]["sales"]
+            costs = full * (1 - base[i]["op"]) - case.cost_share * (full - sales)
+            margin = 1 - costs / sales
+        adjusted = (sales * margin + OTHER[i] - renewed(i, case.debt_rate)) * (1 - TAX[i])
         net = adjusted - sales * (case.legal + case.repeat) / 100 * (1 - RELIEF)
         if i == 0:
             start_multiple = price * shares / net / 1000
@@ -99,7 +124,7 @@ def forecast(case, price=PRICE):
             now = net / average * 1000
             spare = case.cash * net - DEALS[i] - PAYOUT * net
             end = shares - spare / (multiple * now) * 1000
-        rows.append(dict(year=year, growth=growth, sales=sales, op=case.margin[i] / 100,
+        rows.append(dict(year=year, growth=growth, sales=sales, op=margin,
                          net=net, eps=now, adjusted_eps=adjusted / average * 1000,
                          average=average, end=end, spare=spare, multiple=multiple,
                          services=services))
@@ -130,15 +155,37 @@ def result(name, price=PRICE):
 def checks():
     b, bear, bull = CASES["Base"], CASES["Bear"], CASES["Bull"]
     yield "Base", b
-    yield "Routing law passes", replace(b, law=bear.law)
-    yield "Bigger incentives, as in Bear", replace(b, banks=bear.banks)
-    yield "AI agents and stablecoins take payments", replace(b, agents=bear.agents)
+    yield "Routing law passes", replace(b, law=OLD_BEAR.law)
+    yield "Bigger incentives: 1 more point every year", replace(b, banks=OLD_BEAR.banks)
+    yield "AI agents and stablecoins take payments", replace(b, agents=OLD_BEAR.agents)
     yield "Services slow, as in Bear", replace(b, services=bear.services)
     yield "Services stay fast, as in Bull", replace(b, services=bull.services)
     yield "Margin stays at 67.5%", replace(b, margin=(67.5,) * 5)
     yield "Left-out costs not counted", replace(b, legal=0, repeat=0)
     yield "Cash is 85% of profit", replace(b, cash=0.85)
     yield "Exit at 20×", replace(b, exit=20)
+
+
+# The Bear of decision 292, kept for the stress tests
+OLD_BEAR = Case((18, 13, 10, 8, 8), (7, 7, 7, 7, 6.5), (67, 66, 65, 64, 63.5), 20,
+                law=(0, 0, 2.5, 1.5, 1), banks=(1, 1, 1, 1, 1), agents=(0, 0.5, 1, 1.5, 1.5),
+                legal=1.0, cash=0.90)
+
+
+def stress():
+    bear = CASES["Bear"]
+    yield "US routing law", replace(bear, law=OLD_BEAR.law)
+    yield "Incentives cost 1 more point every year", replace(
+        bear, banks=tuple(b + 1 for b in bear.banks))
+    yield "AI agents bypass cards", replace(bear, agents=OLD_BEAR.agents)
+    yield "Old Bear: all of these at once, and services fade", OLD_BEAR
+
+
+def stress_rows(price=PRICE):
+    """Each test has its own exit, which prices the buybacks too. None is a case."""
+    for label, case in stress():
+        eps = forecast(case, price)[-1]["eps"]
+        yield label, case.exit, eps, outcome(eps, case.exit, price)[0]
 
 
 def check_rows():
@@ -208,10 +255,14 @@ def main():
         for price in (PRICE, LATEST):
             end = forecast(CASES[name], price)[-1]["eps"]
             print(f"  at ${price}: EPS {end:.2f}", {m: "{:.1%}, ${:.0f}".format(
-                *outcome(end, m, price)) for m in (20, 22, 25, 30)})
+                *outcome(end, m, price)) for m in (18, 20, 22, 25)})
     print()
     for label, eps, rate in check_rows():
         print(f"{label}: 2031 EPS {eps:.2f}, {rate:.1%}")
+
+    print("\nStress tests, not cases")
+    for label, multiple, eps, rate in stress_rows():
+        print(f"{label}, at {multiple}x: 2031 EPS {eps:.2f}, {rate:.1%}")
 
 
 if __name__ == "__main__":

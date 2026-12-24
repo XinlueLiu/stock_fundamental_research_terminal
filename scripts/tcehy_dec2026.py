@@ -1,7 +1,7 @@
 """Offline TCEHY December 2026 research model. Run uv run python scripts/tcehy_dec2026.py.
 
 RMB billions, RMB per share and billion diluted shares, calendar years. Sources, labels and
-reasoning: companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md.
+reasoning: companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec24-2026.md.
 Same rules as hyperscalers_dec2026.py. Tencent reports operating profit with and without its
 new AI products, so their loss is a separate line, as Reality Labs is for Meta.
 No live company, price or portfolio reads.
@@ -10,7 +10,8 @@ No live company, price or portfolio reads.
 from dataclasses import dataclass, replace
 
 YEARS = tuple(range(2027, 2032))
-PRICE, FX = 44.58, 6.7088  # Dec 21, 2026 close, US$; CNY per US$, Dec 11 midpoint
+PRICE, LATEST = 44.58, 44.30  # Dec 21 and Dec 22, 2026 closes, US$
+FX = 6.7088  # CNY per US$, Dec 11 midpoint
 STAKES = (505.4 * 0.75 + 397.2 * 0.50) / 9.011  # per share, decision 125
 DPS = 5.30 * FX / 7.84  # FY25 dividend, HK$5.30
 TODAY = 10.5  # today's core multiple, rounded; Bear exits here
@@ -77,12 +78,32 @@ class Case:
     ai: tuple = (60,) * 5  # AI loss before depreciation; Q4 2026 runs at about 61 a year
     life: float = LIFE
     exit: float = STRONG_MOAT
+    cut: float = BEAR_CUT  # used only when new_margin is None
+    squeeze: tuple = (0,) * 5  # share of the core margin lost in a slump
+    rate: float = RATE
+    refinanced: tuple = (0,) * 5  # loans and notes refinanced before each year, running total
 
+
+# The Bear of December 23: AI agents take ads from WeChat for good. Now a stress test.
+OLD_BEAR = Case((6, 4, 3, 3, 3), (0, 2, 2, 2, 2), (-1,) * 5, (14, 9, 6, 4, 3),
+                 (28, 18, 12, 8, 6), (2, 3, 3, 3, 3), (260, 230, 184, 147.2, 117.8), None,
+                 exit=TODAY)
 
 CASES = {
-    "Bear": Case((6, 4, 3, 3, 3), (0, 2, 2, 2, 2), (-1,) * 5, (14, 9, 6, 4, 3),
-                 (28, 18, 12, 8, 6), (2, 3, 3, 3, 3), (260, 230, 184, 147.2, 117.8), None,
-                 exit=TODAY),
+    # Tencent's own 2022 in 2029, then its own rebound (decision 300). Ads fall 6.7% and domestic
+    # games 3.8% [filed]; the core margin loses 7.8% (27.1% to 25.0% [calc]) and is whole a year
+    # later. Later growth is the filed share of growth before the slump, times 2028 growth.
+    # Cloud is not disclosed and follows AWS [est]. Spending: guidance for 2027 [mgmt], the last
+    # four filed quarters for 2028 [est], then the filed 2022 cut (46.1%) and 2023 rise (32.6%).
+    # 2031 returns to 2028's level [est].
+    "Bear": Case((6, 4, -3.8, 4 * 0.38, 4 * 1.71), (0, 2, 2 * 0.09, 2 * 0.44, 2 * 0.29),
+                 (-1, -1, -0.3, 0, 0), (16, 14, -6.7, 14 * 1.50, 14 * 1.29),
+                 (28, 18, 8.3, 11.5, 12.2), (2, 3, 3 * 0.08, 3 * 0.44, 3 * 0.12),
+                 (260, 185.8, 100.2, 132.9, 185.8),
+                 None, exit=TODAY, cut=1.0, squeeze=(0, 0, 0.078, 0, 0), rate=RATE + 0.01,
+                 # September short-term loans, June notes due 2026-27, and June's two-to-five-year
+                 # loans and notes spread evenly [filed, timing est].
+                 refinanced=(0, 88.7, 124.9, 200.7, 276.4)),
     "Base": Case((9, 7, 6, 6, 5), (3, 5, 5, 5, 5), (0,) * 5, (16, 14, 12, 11, 10),
                  (35, 28, 22, 18, 15), (3, 4, 5, 5, 5), (260, 230, 230, 230, 230),
                  (AVERAGE + RECENT) / 2),
@@ -115,11 +136,13 @@ def simulate(case):
         for name in lines:
             lines[name] *= 1 + (0 if name == "other" else getattr(case, name)[i]) / 100
         sales = sum(lines.values())
-        earned = (sales * FY26_CORE / SALES * BEAR_CUT if case.new_margin is None
+        earned = (sales * FY26_CORE / SALES * case.cut if case.new_margin is None
                   else FY26_CORE + (sales - SALES) * case.new_margin)
+        earned *= 1 - case.squeeze[i]
         da = depreciation(case, year)
         oi = earned - case.ai[i] - da
-        interest = NET_INTEREST - RATE * (debt - 13.7)
+        interest = NET_INTEREST - case.rate * (debt - 13.7)
+        interest -= (case.rate - RATE) * case.refinanced[i]
         minority *= 1 + MINORITY_GROWTH
         net = (oi + interest) * (1 - TAX) - minority
         sbc *= 1 + SBC_GROWTH
@@ -162,19 +185,27 @@ def outcome(case, multiple=None):
 
 
 def sensitivities():
-    base, bull, bear = CASES["Base"], CASES["Bull"], CASES["Bear"]
+    base, bull = CASES["Base"], CASES["Bull"]
     yield "Base", base
     yield "New sales earn today's average", replace(base, new_margin=AVERAGE)
     yield "New sales earn the recent margin", replace(base, new_margin=RECENT)
     yield "AI losses 20 higher from 2027", replace(base, ai=(80,) * 5)
     yield "AI losses fall to zero by 2031", replace(base, ai=bull.ai)
     yield "Spending stays at 260", replace(base, spend=(260,) * 5)
-    yield "Spending cut 20% a year from 2029", replace(base, spend=bear.spend)
+    yield "Spending cut 20% a year from 2029", replace(base, spend=OLD_BEAR.spend)
     yield "Equipment life 5 years", replace(base, life=5)
-    yield "Bear with Base ads growth", replace(bear, ads=base.ads)
-    yield "Bear with Base spending", replace(bear, spend=base.spend)
     yield "Bull with AI losses flat at 60", replace(bull, ai=base.ai)
     yield "Bull with halfway margins", replace(bull, new_margin=base.new_margin)
+
+
+def stresses():
+    """One more problem on top of Bear, at Bear's exit; none of these is a case."""
+    bear = CASES["Bear"]
+    yield "Old Bear (December 23)", OLD_BEAR
+    yield "AI agents take ads on top of the downturn", replace(
+        bear, ads=(14, 9, -6.7, 9 * 1.50, 9 * 1.29))
+    yield "Spending cut 20%, as at the US four", replace(bear, spend=(260, 230, 184, 184, 202.4))
+    yield "Margins stay 5% lower for good", replace(bear, cut=BEAR_CUT)
 
 
 def main():
@@ -203,6 +234,11 @@ def main():
     for label, case in sensitivities():
         print(f"| {label} | " + " | ".join(
             f"{outcome(case, m)[1]:.1%}" for m in (TODAY, STRONG_MOAT)) + " |")
+    print("\nAt the December 21 and 22 closes, own exits; stress tests on top of Bear\n")
+    for label, case in (*CASES.items(), *stresses()):
+        eps = outcome(case)[0]
+        rates = " / ".join(f"{irr(eps, case.exit, p):.1%}" for p in (PRICE, LATEST))
+        print(f"| {label} | {case.exit}x | {eps / FX:.2f} | {rates} |")
 
 
 if __name__ == "__main__":

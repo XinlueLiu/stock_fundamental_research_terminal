@@ -1,12 +1,12 @@
-# companies/phase_research/Group-2-Payments-and-Benchmarks/SPGI-Phases-1-4-Dec23-2026.md
-# Decision 292. scripts/spgi_dec2026.py: result(name). Keep full precision so
+# companies/phase_research/Group-2-Payments-and-Benchmarks/SPGI-Phases-1-4-Dec24-2026.md
+# Decisions 292 and 301. scripts/spgi_dec2026.py: result(name). Keep full precision so
 # rounding does not shift the 15% lines.
 as_of: 2026-12-18
 entry_price: null             # Tiingo close per decision 259: $461.33
 treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
-source: "companies/phase_research/Group-2-Payments-and-Benchmarks/SPGI-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-2-Payments-and-Benchmarks/SPGI-Phases-1-4-Dec24-2026.md"
 base:
   owner_eps: 17.36            # guide midpoint 17.83 - 0.47 of restructuring, legal and deal costs
   dividend_payout: 0.22       # $3.88 in 2026
@@ -25,9 +25,9 @@ scenarios:
     label: "AI spending is cut, borrowing and markets fall"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 19.883102137220995
+    fy_end_owner_eps: 20.062518654302803
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 EPS $19.88. Sales fall 6% in 2029 and grow 1.5% a year overall. Fees on new debt fall by a third in 2029 and indices by 8%. 20x is close to its yearly lows.
+      [L, est] Dec 24 report, Bear: borrowing and markets fall together in 2029, when the four large cloud companies cut spending. Both recover by 2031, but profit only gets back to its 2026 level.
   - id: base
     label: "Borrowing holds, data and indices grow"
     probability: null

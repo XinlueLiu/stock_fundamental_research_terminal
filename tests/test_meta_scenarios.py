@@ -43,7 +43,7 @@ def test_meta_unweighted_five_year_basis(valuation):
     assert valuation["probability_note"] == "No probabilities in research"
     cases = valuation["scenarios"]
     assert [case["id"] for case in cases] == ["bear", "base", "bull"]
-    assert [round(case["fy_end_owner_eps"], 2) for case in cases] == [17.34, 30.66, 63.91]
+    assert [round(case["fy_end_owner_eps"], 2) for case in cases] == [11.84, 30.66, 63.91]
     # Unlike the report's FY27 gate, the terminal uses FY26E and five years of Base growth.
     gate = valuation["today"]["gate"]
     assert gate["owner_pe"] == pytest.approx(722.49 / valuation["eps0"])
@@ -55,7 +55,7 @@ def test_meta_shared_comparison(valuation, monkeypatch):
     model = import_module("hyperscalers_dec2026")
     cases = valuation["scenarios"]
     today = {case["id"]: case["total"] for case in valuation["today"]["scenarios"]}
-    for case, published, multiple in zip(cases, [-13.3, -1.1, 17.4], [20, 22, 25], strict=True):
+    for case, published, multiple in zip(cases, [-19.5, -1.1, 17.4], [20, 22, 25], strict=True):
         rows = model.meta_rows(case["id"].title())
         assert valuation["eps0"] == rows[0]["owner"]
         assert case["fy_end_owner_eps"] == rows[-1]["owner"]

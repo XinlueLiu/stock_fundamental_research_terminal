@@ -37,7 +37,7 @@ def allocate(assets, year, budget, mix, econ):
                 spend=budget + top - swap)
 
 
-def schedule(path, mix, econ):
+def schedule(path, mix, econ, *, fixed_budget=False):
     # Extend flat budgets for two refresh tests only, not earnings extrapolation.
     assets = list(old.vintages([*path, path[-1], path[-1]], econ.life, mix, 0))
     orders = []
@@ -46,6 +46,14 @@ def schedule(path, mix, econ):
             continue
         year = cohort.start - 1
         order = allocate(assets, year, path[min(year - 2027, 4)], mix, econ)
+        if fixed_budget and order["top"]:
+            # Pay for replacement servers out of the same year's long-lived build.
+            long_build = order["long_build"] - order["top"]
+            if long_build < 0:
+                raise ValueError(f"{year}: spending cannot cover server replacements")
+            order["long_build"] = long_build
+            order["spend"] -= order["top"]
+            assets[i + 1] = replace(assets[i + 1], cost=long_build)
         assets[i] = replace(cohort, cost=order["refresh"] + order["expansion"])
         order["commissioned"] = sum(v.cost for v in assets if v.kind in ("server", "long")
                                     and v.start == year)

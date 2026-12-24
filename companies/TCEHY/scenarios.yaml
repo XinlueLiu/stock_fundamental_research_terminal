@@ -1,5 +1,5 @@
-# companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md
-# Decisions 285 and 286. scripts/tcehy_dec2026.py: simulate(CASES[name])[2031]["owner"] / FX. US$ per
+# companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec24-2026.md
+# Decisions 285, 286 and 300. scripts/tcehy_dec2026.py: simulate(CASES[name])[2031]["owner"] / FX. US$ per
 # ADR, 1 ADR = 1 ordinary share, RMB divided by 6.7088 throughout; no exchange-rate path. Core
 # owner EPS leaves out associates: the stakes are added once to every exit, after haircuts
 # (decision 125). Keep full precision so rounding does not shift the 15% lines.
@@ -8,7 +8,7 @@ entry_price: null             # Tiingo close per decision 259; the report compar
 treasury_10y: null
 base_year: 2026
 horizon_years: 5
-source: "companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec23-2026.md"
+source: "companies/phase_research/Group-7-China-and-Attention/TCEHY-Phases-1-4-Dec24-2026.md"
 presentation_basis:
   per_share: Core owner EPS
   multiple: Core P/E
@@ -30,14 +30,14 @@ rules:
   line_multiples: [15, 10.5]
 scenarios:
   - id: bear
-    label: "AI agents bypass WeChat, bills stay"
+    label: "2022 repeats, multiple stays low"
     probability: null
     exit_multiple: 10.5
-    fy_end_owner_eps: 2.4721835119023052
+    fy_end_owner_eps: 3.461725903914305
     source: >-
-      [L, est] Dec 23 report, Bear: 2031 core owner EPS RMB16.6. Ad growth fades from 14% to
-      3%. The core margin before depreciation is 5% lower and the AI loss stays at RMB60B a
-      year. Spending falls 20% a year after 2028. The multiple stays where it is today.
+      [L, est] Dec 24 report, Bear: an ordinary downturn in 2029 that repeats Tencent's own
+      2022, then its own rebound. The return is positive because the multiple is assumed to
+      stay at today's low 10.5x.
   - id: base
     label: "Strong core, AI takes the gain"
     probability: null
