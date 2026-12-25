@@ -281,6 +281,50 @@ def test_a_negative_part_and_a_sum_off_the_whole_are_found():
     ]
 
 
+def test_a_stack_drawn_without_one_of_its_parts_is_found():
+    """META: US & Canada carried another tag before 2021, so the bars showed Europe alone."""
+    revenue = {f"2021Q{q}": 200.0 for q in range(1, 5)} | {"2020Q4": 200.0, "2020Q3": 200.0}
+    parts = {
+        "US": {f"2021Q{q}": 120.0 for q in range(1, 5)},
+        "Europe": {f"2021Q{q}": 80.0 for q in range(1, 5)} | {"2020Q4": 80.0},
+    }
+    (got,) = rules.stack_findings({"id": "regions"}, parts, revenue)
+    assert (got.periods, got.ours, got.other) == (("2020Q4",), 80.0, 200.0)
+    assert "without US" in got.detail
+    parts["Europe"]["2020Q4"] = 200.0  # a part that did not exist yet: nothing is missing
+    assert not rules.stack_findings({"id": "regions"}, parts, revenue)
+
+
+@pytest.mark.parametrize(("nine_months_restated", "found"), [(False, True), (True, False)])
+def test_a_quarter_from_two_versions_of_a_line_is_found(make, nine_months_restated, found):
+    """META: capex of 2022 was re-filed net for the year, its nine months stayed gross."""
+    facts = [
+        ("Capex", "2025-01-01", "2025-12-31", 100, "10-K", None),
+        ("Capex", "2025-01-01", "2025-09-30", 70, "10-Q", None),
+    ]
+    d = make({"2025Q4": {"capex": 29 if nine_months_restated else 28}}, facts=facts)
+    spans = [("2025-12-31", 98)] + ([("2025-09-30", 69)] if nine_months_restated else [])
+    for end, value in spans:
+        d.conn.execute(
+            """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+               accession, filed, is_original, is_latest)
+               VALUES ('TST', 'us-gaap', 'Capex', 'USD', '2025-01-01', ?, ?, '10-K', 'b-1',
+               '2027-01-30', 0, 1)""",
+            (end, value * M),
+        )
+        d.conn.execute(
+            """UPDATE facts SET is_latest=0 WHERE "end"=? AND accession<>'b-1'""", (end,)
+        )
+    d.conn.execute(
+        """UPDATE quarters SET concept='Capex', unit='USD',
+           formula='YTD(2025-01-01..2025-12-31) - YTD(2025-01-01..2025-09-30)'"""
+    )
+    got = rules._quarters_mixing_bases(d)
+    assert [(f.item, f.periods, f.ours, f.other) for f in got] == (
+        [("capex", ("2025Q4",), 28 * M, 30 * M)] if found else []
+    )
+
+
 def test_a_steady_line_that_steps_is_found_and_a_lumpy_one_is_not():
     """BAM: fee-bearing capital under a new definition, joined to the old."""
     quarters = [f"202{y}Q{q}" for y in range(3) for q in range(1, 5)]

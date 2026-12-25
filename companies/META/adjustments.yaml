@@ -3,8 +3,8 @@
 # Meta's GAAP EPS is close to owner EPS: SBC is kept as a real cost and amortization of
 # acquired intangibles is negligible (Lue's META Phases 1-4 report, Nov 2 2026, Phase 2). The
 # items below are the ones Meta itself names in its earnings releases as one-time, each read in
-# the 8-K Ex. 99.1 on Dec 12, 2026. TTM owner EPS to 2026Q3 with them: $8.88 + ($10.44 - $3.13)
-# + ($6.18 + $1.18) + ($3.83 + $3.57) = $30.95 [derived] (GAAP $29.33).
+# the 8-K Ex. 99.1 on Dec 12, 2026. TTM owner EPS to 2026Q3: $31.75, or $30.95
+# with gains and losses on equity stakes left in [derived] (GAAP $29.33).
 #
 # 1. Q3 2025 income tax charge, $15.93B, non-cash: a valuation allowance against U.S. federal
 #    deferred tax assets after the One Big Beautiful Bill Act (the corporate alternative minimum
@@ -34,6 +34,27 @@
 # 8. Q2 2019 Altera tax charge, $1.11B, tax only: the cumulative income tax expense recorded
 #    after the Ninth Circuit panel reversed the Tax Court in Altera Corp. v. Commissioner (Q2 2019
 #    10-Q). Entered Dec 14 at Lue's word ("Take it out"; decision 222).
+#
+# Entered Dec 25 2026 (data review):
+# 9. Q3 2020 tax benefit, $913M, which Meta calls one-time (Q3 2020 release).
+# 10. 2024, the end of item 7's program: facilities consolidation, $389M (Q1 $246M, Q2 $41M, Q3 $8M,
+#    Q4 $94M), Meta's "2022 Restructuring" tables. After tax at the quarter's effective rate [est].
+# The impairments of office leases tagged from 2022Q3 to 2024Q4 are inside items 7 and 10 ("as a part
+# of our facilities consolidation restructuring efforts"), so they have no row of their own.
+#
+# Left in, for Lue: legal charges of $1.87B in Q2 2023 (mostly the Irish data fine) and the $1.55B
+# legal accrual released in Q4 2024; neither release gives an after-tax amount. The $1.4B Texas
+# settlement of 2024 (accrued by June 30, 2024; the amount per quarter is not given).
+#
+# 11. Gains, losses and impairments on equity stakes, each quarter Meta states an amount (Lue, Dec 25
+#    2026: an investment gain is a one-time item; as at AMZN, decision 105, and GOOGL, 106). Listed
+#    stakes: net unrealized gains and losses, from 2025Q1 (2024 "not material"). Unlisted stakes: the
+#    quarter's change in the filed running totals of price adjustments and impairments. Tax: 21% [est],
+#    Meta gives none. Left in: interest, currency, and Meta's share of the earnings of companies it
+#    partly owns, for which no amount is given; it sits in one line with these items ("Gain (loss) on
+#    equity investments and other, net": 2026 Q1 -$1,076M, Q2 $28M, Q3 $170M). Not entered: 2021's
+#    second half (only the year's $232M net gain is given), changes of $1M, and 2024Q3, when a sale
+#    lowered both running totals.
 #
 # Item 4 stays out of owner EPS: Lue, Dec 14 ("Keep it out"), on the report's open question of
 # how to treat youth litigation cost (item 5 of its open questions).
@@ -136,7 +157,7 @@
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
   cost_lines: {cost_of_revenue: -33, tech_dev: -231, marketing: -74, g_and_a: -75}
   cost_lines_source: "10-Q 0001326801-22-000108: '$33 million is included in cost of revenue, $231 million in research and development, $74 million in marketing and sales, and $75 million in general and administrative'"
-  provenance: "[filed] Q3 2022 10-Q (0001326801-22-000108): 'impairment loss of $413 million'; part of 2022 restructuring $4,611M (FY2022 10-K)"
+  provenance: "[filed] Q3 2022 10-Q (0001326801-22-000108): 'impairment loss of $413 million'; part of 2022 restructuring $4,611M (FY2022 10-K, 0001326801-23-000013)"
   notes: "After tax at the year's ratio from Meta's EPS effect: $1.34 x 2,702M diluted shares = $3,621M on $4,611M (78.5%)."
   decided: 2026-12-14
   tags: [filed, derived, est]
@@ -145,15 +166,15 @@
   item: Restructuring (facilities consolidation, November 2022 layoff of about 11,000, data center assets)
   label: Restructuring
   amount_pretax_musd: -4198
-  amount_after_tax_musd: -3297
+  amount_after_tax_musd: -3274
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
   cost_lines: {cost_of_revenue: -1462, tech_dev: -1488, marketing: -564, g_and_a: -684}
   cost_lines_source: "10-K 0001326801-23-000013, restructuring table by cost line (1,495, 1,719, 638, 759), less the third quarter's"
   provenance: "[filed] FY2022 10-K (0001326801-23-000013): restructuring charges $4,611M for 2022, 'lowered ... diluted earnings per share (EPS) by $1.34'; less Q3's $413M"
-  notes: "After tax: the year's $3,621M ($1.34 x 2,702M) less Q3's $324M."
+  notes: "After tax: $1.24 x 2,640M diluted shares. The Feb 1, 2023 release (8-K 0001326801-23-000008): without these charges 'our diluted EPS would have been $1.24 higher for the fourth quarter of 2022'. Until Dec 25 it was the year's $3,621M less Q3's $324M, $3,297M."
   decided: 2026-12-14
-  tags: [filed, derived, est]
+  tags: [filed, derived]
 - id: meta-2023q1-restructuring
   period: 2023Q1
   item: Restructuring (facilities consolidation, 2023 layoffs, data center assets)
@@ -220,4 +241,246 @@
   provenance: "[filed] Q2 2019 10-Q (0001326801-19-000055): 'we recorded a cumulative income tax expense of $1.11 billion in the second quarter of 2019'"
   decided: 2026-12-14
   tags: [filed]
-
+- id: meta-2020q3-tax-benefit
+  period: 2020Q3
+  item: One-time income tax benefit (election to capitalize and amortize research and development for U.S. tax)
+  label: R&D tax election
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 913
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] Q3 2020 8-K Ex. 99.1 (0001326801-20-000081): 'a one-time income tax benefit of $913 million'; without it diluted EPS 'would have been $0.31 lower'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: meta-2024q1-restructuring
+  period: 2024Q1
+  item: Restructuring (the end of the 2022 facilities consolidation)
+  label: Restructuring
+  amount_pretax_musd: -246
+  amount_after_tax_musd: -215
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -20, tech_dev: -159, marketing: -35, g_and_a: -32}
+  cost_lines_source: "10-Q 0001326801-24-000049, 2022 Restructuring table"
+  provenance: "[filed] 10-Q 0001326801-24-000049: 2022 Restructuring pre-tax charges $246M; after tax [est] at the quarter's 12.8% effective rate"
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2024q2-restructuring
+  period: 2024Q2
+  item: Restructuring (the end of the 2022 facilities consolidation)
+  label: Restructuring
+  amount_pretax_musd: -41
+  amount_after_tax_musd: -37
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -3, tech_dev: -27, marketing: -6, g_and_a: -5}
+  cost_lines_source: "10-Q 0001326801-24-000069, 2022 Restructuring table"
+  provenance: "[filed] 10-Q 0001326801-24-000069: 2022 Restructuring pre-tax charges $41M; after tax [est] at the quarter's 10.9% effective rate"
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2024q3-restructuring
+  period: 2024Q3
+  item: Restructuring (the end of the 2022 facilities consolidation)
+  label: Restructuring
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -7
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -1, tech_dev: -5, marketing: -1, g_and_a: -1}
+  cost_lines_source: "10-Q 0001326801-24-000081, 2022 Restructuring table"
+  provenance: "[filed] 10-Q 0001326801-24-000081: 2022 Restructuring pre-tax charges $8M; after tax [est] at the quarter's 12.0% effective rate"
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2024q4-restructuring
+  period: 2024Q4
+  item: Restructuring (the end of the 2022 facilities consolidation)
+  label: Restructuring
+  amount_pretax_musd: -94
+  amount_after_tax_musd: -83
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -7, tech_dev: -63, marketing: -12, g_and_a: -12}
+  cost_lines_source: "10-K 0001326801-25-000017, 2022 Restructuring table by cost line (31, 254, 54, 50), less the three 10-Qs"
+  provenance: "[filed] 10-K 0001326801-25-000017: 2022 Restructuring pre-tax charges $94M; after tax [est] at the quarter's 11.5% effective rate"
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2021q1-equity-stakes
+  period: 2021Q1
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: 108
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-21-000033: tagged upward price adjustments $118M less impairment $10M (three months)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2021q2-equity-stakes
+  period: 2021Q2
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: 31
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-21-000049: tagged upward price adjustments $149M for six months less $118M in the first quarter"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2022q2-equity-stakes
+  period: 2022Q2
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -126
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-22-000082: cumulative impairment and downward adjustments $176M, $50M at March 31 (Giphy among them)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2022q3-equity-stakes
+  period: 2022Q3
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -10
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-22-000108: cumulative impairment and downward adjustments $186M, $176M at June 30"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2022q4-equity-stakes
+  period: 2022Q4
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -311
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001326801-23-000013: cumulative impairment and downward adjustments $497M, $186M at September 30 (10-Q 0001326801-22-000108); the year's $447M is stated ('includes the impairment of our equity investment in Giphy')"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2023q1-equity-stakes
+  period: 2023Q1
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -35
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-23-000067: cumulative impairment and downward adjustments $532M, $497M at December 31"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2023q3-equity-stakes
+  period: 2023Q3
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -66
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-23-000103: cumulative impairment and downward adjustments $599M, $533M at June 30; the year's $101M is stated in the 10-K"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2024q1-equity-stakes
+  period: 2024Q1
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: 77
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-24-000049: cumulative upward adjustments $394M (was $293M), impairment and downward adjustments $623M (was $599M)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2024q2-equity-stakes
+  period: 2024Q2
+  item: "Price adjustments and impairments of unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -17
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001326801-24-000069: cumulative impairment and downward adjustments $640M, $623M at March 31 (10-Q 0001326801-24-000049)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2025q1-equity-stakes
+  period: 2025Q1
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: 137
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-26-028526: 'the net unrealized gains were $137 million' on marketable equity securities (year-ago figure, Q1 2026 10-Q)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2025q2-equity-stakes
+  period: 2025Q2
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -452
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-25-036791: unrealized losses on marketable equity securities $511M; cumulative upward adjustments on unlisted stakes $359M, $300M at March 31"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2025q3-equity-stakes
+  period: 2025Q3
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: 942
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-25-047240: unrealized gains on marketable equity securities $922M; cumulative upward adjustments on unlisted stakes $379M, $359M at June 30"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2025q4-equity-stakes
+  period: 2025Q4
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -85
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001628280-26-003942: net unrealized gains on marketable equity securities $413M for the year less $548M for nine months (10-Q 0001628280-25-047240); cumulative upward adjustments on unlisted stakes $429M, $379M at September 30 (same 10-Q)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2026q1-equity-stakes
+  period: 2026Q1
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -1441
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-26-028526: net unrealized losses on marketable equity securities $1.57B; cumulative upward adjustments on unlisted stakes $558M, $429M at December 31"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2026q2-equity-stakes
+  period: 2026Q2
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -732
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-26-050705: net unrealized losses on marketable equity securities $733M; cumulative upward adjustments on unlisted stakes $559M, $558M at March 31 (10-Q 0001628280-26-028526)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: meta-2026q3-equity-stakes
+  period: 2026Q3
+  item: "Unrealized gains and losses on listed and unlisted equity stakes"
+  label: Equity stakes gain (loss)
+  amount_pretax_musd: -361
+  tax_rate: 0.21           # [est] as AMZN and GOOGL; Meta gives no after-tax amount
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-26-066773: net unrealized losses on marketable equity securities $384M; cumulative upward adjustments on unlisted stakes $582M, $559M at June 30 (10-Q 0001628280-26-050705)"
+  decided: 2026-12-25
+  tags: [filed, est]

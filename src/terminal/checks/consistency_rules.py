@@ -191,6 +191,36 @@ def _has_10q(d: Data, period: str) -> bool:
     return d.conn.execute(sql, (d.ticker, d.span(period)[1])).fetchone() is not None
 
 
+_YTD_DIFF = re.compile(r"YTD\((\S+)\.\.(\S+)\) - YTD\((\S+)\.\.(\S+)\)")
+
+
+def _quarters_mixing_bases(d: Data) -> list[Finding]:
+    """A quarter worked out as one year-to-date figure less an earlier one, where a later filing
+    changed the longer only: the whole change lands in that quarter (META's 2022 capex, re-filed net
+    of equipment sold for the year alone). A fact held at its first value was read by a person. The
+    reverse is not reported: a nine-month figure restated alone usually joins the year's basis."""
+    settled = {(f.concept, f.start, f.end) for _, f in d.index.excluded}
+    out = []
+    for (p, m), r in d.rows.items():
+        hit = _YTD_DIFF.fullmatch(r["formula"] or "")
+        if not hit or not r["value"]:
+            continue
+        a, b, c, e = map(date.fromisoformat, hit.groups())
+        whole, part = (d.index.get(r["concept"], r["unit"], *span) for span in ((a, b), (c, e)))
+        if whole is None or part is None or not _near(whole.value - part.value, r["value"], 0):
+            continue  # built from other figures than the latest filed
+        if {(f.concept, f.start, f.end) for f in (whole, part)} & settled:
+            continue
+        if part.original_filed > whole.original_filed:
+            continue  # first filed after the year, so already on its new basis (BAM's 2024)
+        change = whole.value - whole.original_value
+        if part.value == part.original_value and abs(change) > 0.01 * abs(r["value"]):
+            why = "a restated year to date less an earlier one as first filed: two bases"
+            source = f"both as first filed; {a} to {b} restated in {whole.accession}"
+            out.append(Finding("R2", m, (p,), why, r["value"], r["value"] - change, source))
+    return out
+
+
 def release_and_basis(d: Data) -> Outcome:
     periods = [p for p in d.quarters if p.endswith(("Q4", "H2"))]
     # A latest quarter read from its own 10-Q needs no release; a typed one, or a 6-K's, does.
@@ -217,6 +247,7 @@ def release_and_basis(d: Data) -> Outcome:
                 "release on disk confirms the fourth quarter"
             )
             hits.append(Finding("R2", f"{m} basis", (y,), why))
+    hits += _quarters_mixing_bases(d)
     scope = f"{seen} fourth-quarter or latest figures against {len(rows_by_day)} releases"
     return Outcome(scope if seen else "not checked: no release on disk", grouped(hits))
 
@@ -757,7 +788,7 @@ def stack_findings(
     chart: dict, points: dict[str, dict[str, float]], revenue: dict
 ) -> list[Finding]:
     """One stacked chart: parts that are negative, and a sum that usually is the whole (100%, or
-    revenue) but not in some periods."""
+    revenue) but not in some periods, or is drawn without one of its parts."""
     out = []
     for name, pts in points.items():
         below = [p for p, v in pts.items() if v < 0]
@@ -773,13 +804,24 @@ def stack_findings(
             )
     shared = sorted(set.intersection(*(set(p) for p in points.values())))
     sums = {p: sum(pts[p] for pts in points.values()) for p in shared}
-    for whole, label in ((dict.fromkeys(shared, 100.0), "100%"), (revenue, "revenue")):
+    hundred = dict.fromkeys(set().union(*points.values()), 100.0)
+    for whole, label in ((hundred, "100%"), (revenue, "revenue")):
         have = [p for p in shared if whole.get(p)]
         off = [p for p in have if abs(sums[p] / whole[p] - 1) > 0.02]
         if have and off and len(off) <= 0.3 * len(have):
             fits = f"{len(have) - len(off)} of {len(have)} periods"
             why = f"the parts add to {label} in {fits}, not here"
             out.append(Finding("R10", chart["id"], tuple(off), why, sums[off[-1]], whole[off[-1]]))
+        if have and len(off) <= 0.3 * len(have):
+            # META: two of four regions had another tag before 2021, and the bars showed the rest
+            every = sorted(set().union(*points.values()) - set(shared))
+            drawn = {p: sum(pts.get(p, 0.0) for pts in points.values()) for p in every}
+            short = [p for p in every if whole.get(p) and drawn[p] < 0.98 * whole[p]]
+            if short:
+                last = short[-1]
+                gone = ", ".join(n for n, pts in points.items() if last not in pts)
+                why = f"drawn without {gone}, so the bars stop short of {label}"
+                out.append(Finding("R10", chart["id"], tuple(short), why, drawn[last], whole[last]))
     return out
 
 

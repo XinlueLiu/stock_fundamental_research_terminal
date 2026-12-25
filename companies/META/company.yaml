@@ -47,12 +47,123 @@ rounding_tolerances:
     unit_usd: 10000000
     reason: "us-gaap:Depreciation filed in tens of millions: 2019 Q1-Q3 $3,810M vs nine months $3,820M [filed]"
 
-fact_exclusions: []
+# Capital spending is one line throughout: purchases of property and equipment, net of what Meta
+# got for equipment it sold, the line its free cash flow uses. The 10-Qs and 10-Ks of 2022 and 2023
+# tagged the purchases alone and re-filed 2020 and 2021 that way; from 2024 the net line is back.
+# For 2022 the fact first filed is the release's net figure (filed_quarters.yaml).
+fact_exclusions:
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2020-01-01
+    end: 2020-12-31
+    value: 15163000000
+    first_filed: true              # keeps $15,115M, net
+    accessions: ["0001326801-23-000013 (10-K FY2022)"]
+    reason: "purchases before $48M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2021-01-01
+    end: 2021-03-31
+    value: 4303000000
+    first_filed: true              # keeps $4,272M, net
+    accessions: ["0001326801-22-000057 (10-Q Q1 2022)"]
+    reason: "purchases before $31M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2021-01-01
+    end: 2021-06-30
+    value: 8944000000
+    first_filed: true              # keeps $8,884M, net
+    accessions: ["0001326801-22-000082 (10-Q Q2 2022)"]
+    reason: "purchases before $60M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2021-01-01
+    end: 2021-09-30
+    value: 13290000000
+    first_filed: true              # keeps $13,198M, net
+    accessions: ["0001326801-22-000108 (10-Q Q3 2022)"]
+    reason: "purchases before $92M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2021-01-01
+    end: 2021-12-31
+    value: 18690000000
+    first_filed: true              # keeps $18,567M, net
+    accessions: ["0001326801-23-000013 (10-K FY2022)", "0001326801-24-000012 (10-K FY2023)"]
+    reason: "purchases before $123M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2022-01-01
+    end: 2022-03-31
+    value: 5441000000
+    first_filed: true              # keeps $5,315M, net
+    accessions: ["0001326801-22-000057 (10-Q Q1 2022)", "0001326801-23-000067 (10-Q Q1 2023)"]
+    reason: "purchases before $126M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2022-01-01
+    end: 2022-06-30
+    value: 13013000000
+    first_filed: true              # keeps $12,843M, net
+    accessions: ["0001326801-22-000082 (10-Q Q2 2022)", "0001326801-23-000093 (10-Q Q2 2023)"]
+    reason: "purchases before $170M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: PaymentsToAcquirePropertyPlantAndEquipment
+    start: 2022-01-01
+    end: 2022-09-30
+    value: 22388000000
+    first_filed: true              # keeps $22,198M, net
+    accessions: ["0001326801-22-000108 (10-Q Q3 2022)", "0001326801-23-000103 (10-Q Q3 2023)"]
+    reason: "purchases before $190M of 'Proceeds relating to property and equipment', which the same statement prints apart"
+    decided: "Claude, 2026-12-25 (data review)"
+
+  # 2015, the base year of the ten-year charts: a new rule on stock pay (ASU 2016-09) restated the year,
+  # not its nine months, so the year less those put the whole $1,721M into the fourth quarter.
+  - concept: NetCashProvidedByUsedInOperatingActivities
+    start: 2015-01-01
+    end: 2015-12-31
+    value: 10320000000
+    first_filed: true              # keeps $8,599M (10-K FY2015, 0001326801-16-000043); 2015Q4 $2,827M
+    accessions: ["0001326801-17-000007 (10-K FY2016)", "0001326801-18-000009 (10-K FY2017)"]
+    reason: "restated for ASU 2016-09; the first nine months of 2015 ($5,772M) were never re-filed on that basis"
+    decided: "Claude, 2026-12-25 (data review)"
+
+# One plain line on a Financials card where it leaves something out or a line changes.
+card_notes:
+  cash_debt: "Cash leaves out $71.2B of marketable securities and $13.1B of restricted cash, most of it ($10.8B) held in escrow for equipment orders until 2028 to 2030. Debt is all of Meta's notes. It leaves out operating leases of $31.2B, finance leases of $1.2B (December 31, 2025, the last figure given) and up to $68.4B Meta could lose on two data center ventures it does not consolidate. Other amounts: September 30, 2026."
+  capex: "Cash paid, net of equipment sold. Meta's own figure adds principal paid on finance leases: $1.0B in 2026Q3."
+  fcf: "Meta's own figure also takes off principal paid on finance leases: -$2.1B in 2026Q3, not -$1.2B."
 
 # One basis: Meta has made no disposal and no acquisition large enough to break the history.
 # The Q4 2021 segment split (Family of Apps, Reality Labs) is a disclosure change, handled in
 # kpis.yaml (segment series start where the filings tag them).
 bases: {}
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+accepted_findings:
+  - rule: R5
+    item: "operating_cash_flow"
+    periods: [2015FY]
+    reason: "held at the first-filed $8,599M (10-K 0001326801-16-000043) so its four quarters share one basis; the 10-K for 2016 restates the year to $10,320M and never its nine months"
+  - rule: R4
+    item: "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
+    periods: [2026Q3]
+    reason: "cash $11,222M plus restricted cash $13,132M, Meta's own; $10.8B is in escrow for infrastructure purchases until 2028 to 2030, and the 10-Q (0001628280-26-066773) names no debt against it; the card says so"
+  - rule: R4
+    item: "RestrictedCashAndCashEquivalentsNoncurrent"
+    periods: [2026Q3]
+    reason: "part of the same $13,132M (10-Q 0001628280-26-066773); left out of cash, and the card says so"
+  - rule: R5
+    item: "capex"
+    periods: [2022Q1, 2022Q2, 2022Q3]
+    reason: "the 10-Qs print purchases and proceeds apart; ours is their net, as the releases print it ($22,198M for nine months, 8-K 0001326801-22-000105) and as every other year is filed"
+  - rule: R9
+    item: "impairment"
+    periods: [2023Q2, 2023Q4]
+    reason: "impairments of office leases 'as a part of our facilities consolidation restructuring efforts' (10-K 0001326801-24-000012): inside the restructuring rows of those quarters, so a row would count them twice"
+
+# Read against Meta's filings under every rule (docs/project/12).
+reviewed: 2026-12-25
 
 kpis: []
 

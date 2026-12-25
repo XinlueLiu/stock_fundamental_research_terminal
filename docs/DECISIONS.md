@@ -3119,3 +3119,11 @@ Each entry: the decision, why, and what would change it.
     - A debt line printed only when there is an amount counts as none when it is absent, if another line of the same sum is filed
       (`if_printed` on `concept_sums`, given per company).
     - `own_line_source` names the filing that prints a one-off as a cost line of its own. Excluding it takes it out of "Other costs".
+
+320. **No quarter mixes two bases, no stack hides a part** (2026-12-25; for every company; for Lue's review). Extends 319 from charted KPIs to
+    the statement lines, after META's data review.
+    - R2 reports a quarter worked out from a restated year to date less an earlier one as first filed, over 1%. Quiet when the shorter
+      figure was first filed after the longer (already on the new basis) or a person settled it (`fact_exclusions`, `filed_quarters.yaml`).
+    - R10 reports a stacked chart drawn without one of its parts in a period, when the parts usually add up to revenue or 100%.
+    - A `ttm` trace is an amount, so its card shows growth rates, not points.
+    - A finding at a finished company is fixed at that company, never accepted to make the gate pass.

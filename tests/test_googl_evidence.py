@@ -298,6 +298,14 @@ def test_operations_export_carries_measure_and_keys_for_googl_chart(tmp_path):
     assert pts["2026Q3"]["k"] == "restated_v2|deal:partial"
 
 
+META_CAPEX_GUIDE = (
+    "Last four quarters",
+    "January guide low",
+    "January guide high",
+    "October guide",
+)
+
+
 def test_operations_measure_per_trace_on_googl_segments_and_x_axis_charts():
     """GOOGL Segments: the three segment bars are amounts, the two margin lines are pct.
     A chart with an `x` axis (GFL leverage, NFLX content ratio) exports `multiple` for its
@@ -315,6 +323,8 @@ def test_operations_measure_per_trace_on_googl_segments_and_x_axis_charts():
     for ticker, chart_id, expected in [
         ("GFL", "leverage", {"Net leverage (management basis)": "multiple", "Net debt": "amount"}),
         ("NFLX", "content_ratio", {"ratio": "multiple"}),
+        # a running sum of four quarters is still dollars
+        ("META", "spending_guide", dict.fromkeys(META_CAPEX_GUIDE, "amount")),
     ]:
         company = kpis.load_config(ROOT / "companies" / ticker)
         chart = next(c for c in company.charts if c["id"] == chart_id)

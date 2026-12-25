@@ -11,7 +11,7 @@
 # - revenue type (srt:ProductOrServiceAxis): us-gaap:AdvertisingMember and
 #   us-gaap:ServiceOtherMember, alone in the 2020-2021 filings and combined with the Family of
 #   Apps segment from 2022: two metrics each, the first that has the quarter wins.
-# - revenue by user geography (srt:StatementGeographicalAxis): meta:USCanadaMember,
+# - revenue by the customer's (advertiser's) address (srt:StatementGeographicalAxis): meta:USCanadaMember,
 #   srt:EuropeMember, srt:AsiaPacificMember, meta:RestOfWorldMember.
 # Still to confirm locally: `uv run terminal survey META --match Segment` (and `--match
 # Member`), then `uv run terminal run META`. A chart whose series find no facts is left off
@@ -31,7 +31,11 @@
 ignore_dims:
   - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
 
-member_aliases: {}
+# Before the name change of 2021 the same two regions carry the prefix `fb:`. Without these lines US &
+# Canada and the rest of the world were missing before 2021, and the chart showed under half of sales.
+member_aliases:
+  "fb:USCanadaMember": "meta:USCanadaMember"
+  "fb:RestOfWorldMember": "meta:RestOfWorldMember"
 
 metrics:
   # ---- segments: Family of Apps, Reality Labs ----
@@ -64,7 +68,7 @@ metrics:
     concepts: *rev
     kind: flow
     dims: {"srt:ProductOrServiceAxis": "us-gaap:ServiceOtherMember", "us-gaap:StatementBusinessSegmentsAxis": "meta:FamilyOfAppsMember"}
-  # ---- revenue by user geography (where the user is, not the advertiser) ----
+  # ---- revenue by the address of the customer (the advertiser, not the user; revenue note) ----
   revenue_us_canada:
     concepts: *rev
     kind: flow
@@ -94,6 +98,16 @@ metrics:
   finance_lease_principal:      # Meta counts it in capex ("including principal payments on finance leases")
     concepts: ["us-gaap:FinanceLeasePrincipalPayments"]
     kind: flow
+  taxes_on_stock_awards:        # cash Meta pays the tax office for staff, keeping back part of their shares
+    concepts: ["us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation"]
+    kind: flow
+  # ---- promised spending, not on the balance sheet (commitments note) ----
+  commitments:                  # non-cancelable contractual commitments
+    concepts: ["us-gaap:ContractualObligation"]
+    kind: instant
+  leases_not_started:           # operating and finance leases not yet commenced; one total from 2024Q4
+    concepts: ["us-gaap:UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount"]
+    kind: instant
 
 # Sums of metrics above: [[sign, metric], ...]
 derived:
@@ -116,12 +130,12 @@ text_metrics:
   - id: ad_impressions                # earnings releases from Q1 2022 ("ad impressions delivered across our Family of Apps increased by 23%"; capitalized from 2024)
     docs: exhibit99
     forms: ["8-K"]
-    first: 2022Q1
+    first: 2021Q4
     patterns: ['(?i)ad impressions delivered across our Family of Apps (?P<dir>increased|decreased) by (?P<impressions_yoy>\d+)%']
   - id: price_per_ad
     docs: exhibit99
     forms: ["8-K"]
-    first: 2022Q1
+    first: 2021Q4
     patterns: ['(?i)average price per ad (?P<dir>increased|decreased) by (?P<price_per_ad_yoy>\d+)%']
   - id: ads_delivered_10q             # the 10-Q text, quarter first: "the number of ads delivered increased by 25% and 18%, respectively" (to 2021), "Ad impressions delivered across our Family of Apps in the third quarter of 2026 increased by 10%" (from 2022); no fourth quarters (a 10-K gives the year)
     docs: primary
@@ -139,6 +153,22 @@ text_metrics:
     instant: true
     first: 2016Q4
     patterns: ['Headcount was (?P<headcount>[\d,]+) as of \w+ \d+, \d{4}']
+  - id: ad_growth_cc                  # releases, reconciliation table; the first figure is the quarter's
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q4
+    patterns: ['Advertising revenue excluding foreign exchange effect year-over-year change %[\s|]*(?P<ad_growth_cc>\(?\d+\)?)']
+  - id: arpp                          # Family of Apps revenue over daily people; before 2024 the 10-Qs divide all revenue by monthly people
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true
+    first: 2024Q1
+    patterns: ['ARPP:[\s|]*(?:\$\s*[\d.]+[\s|]*){8}\$\s*(?P<arpp>[\d.]+)']
+  - id: server_depreciation           # "our servers and network assets depreciation expense was $5.34 billion and $3.60 billion for the three months ended"; the 10-K gives the year only
+    docs: primary
+    forms: ["10-Q"]
+    first: 2023Q1
+    patterns: ['servers and network assets depreciation (?:expenses? (?:was|were)|of) \$\s*(?P<server_depreciation>[\d.]+) (?P<server_depreciation_unit>billion)']
 
 # ---- the Operations tab ---------------------------------------------------------------
 charts:
@@ -149,35 +179,36 @@ charts:
     y2: {suffix: "%", decimals: 0}
     stack: true
     traces:
-      - {series: kpi:foa_revenue, name: Family of Apps, kind: bar, color: accent}
-      - {series: kpi:rl_revenue, name: Reality Labs, kind: bar, color: grey}
-      - {ratio: [kpi:foa_operating_income, kpi:foa_revenue], scale: 100, name: Family of Apps margin, kind: line, color: teal, axis: y2}
+      - {series: [kpi:foa_revenue, manual:foa_revenue_2020q4], name: Family of Apps, kind: bar, color: accent}
+      - {series: [kpi:rl_revenue, manual:rl_revenue_2020q4], name: Reality Labs, kind: bar, color: grey}
+      - {ratio: [[kpi:foa_operating_income, manual:foa_operating_income_2020q4], [kpi:foa_revenue, manual:foa_revenue_2020q4]], scale: 100, name: Family of Apps margin, kind: line, color: teal, axis: y2}
     explain:
       text: "Family of Apps (Facebook, Instagram, Messenger, WhatsApp, Threads) is nearly all the revenue and all the profit. The Q3 2026 attorneys general charge ($9.89B) sits in it: a 27% margin with the charge and 42% without it, against 49% in Q3 2025."
-      how: ["Revenue and operating income by segment as filed (10-Q / 10-K XBRL), from Q4 2020; fourth quarters = year − nine months.", "Margin = Family of Apps operating income ÷ its revenue, as reported (one-off charges in)."]
+      how: ["Revenue and operating income by segment as filed (10-Q / 10-K XBRL), from Q1 2021, and Q4 2020 from the February 2022 release; Meta gave no segments before that. Fourth quarters = year − nine months.", "Margin = Family of Apps operating income ÷ its revenue, as reported (one-off charges in)."]
   - id: reality_labs
     title: Reality Labs
     sub: "Reality Labs operating loss (bars) and revenue (line)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     traces:
-      - {series: kpi:rl_operating_income, name: Operating income (loss), kind: bar, color: red}
-      - {series: kpi:rl_revenue, name: Revenue, kind: line, color: grey}
+      - {series: [kpi:rl_operating_income, manual:rl_operating_income_2020q4], name: Operating income (loss), kind: bar, color: red}
+      - {series: [kpi:rl_revenue, manual:rl_revenue_2020q4], name: Revenue, kind: line, color: grey}
     refs: [{y: 0, color: grey}]
     explain:
       text: "Glasses, headsets and the metaverse: about $4-6B lost a quarter against well under $1B of revenue. The loss is a choice Meta can cut; the May 2026 cuts and capex now lean toward AI instead."
       how: "Reality Labs revenue and operating income as filed in the segment note (10-Q / 10-K XBRL)."
   - id: advertising
     title: Advertising revenue and growth
-    sub: "Advertising revenue (bars) and growth vs the same quarter a year earlier (line, right); red: Lue's 15% thesis-breaker line."
+    sub: "Advertising revenue (bars) and growth vs the same quarter a year earlier (line, right); in dollars and at constant exchange rates; red: Lue's 15% line, which is at constant rates."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 0}
     refs: [{y: 15, axis: y2, color: red}]
     traces:
-      - {series: [kpi:advertising_revenue, kpi:advertising_revenue_total], name: Advertising, kind: bar, color: accent}
-      - {series: [kpi:advertising_revenue, kpi:advertising_revenue_total], transform: yoy, name: Advertising growth, kind: line, color: orange, axis: y2}
+      - {series: [kpi:advertising_revenue, kpi:advertising_revenue_total, manual:advertising_revenue_2016], name: Advertising, kind: bar, color: accent}
+      - {series: [kpi:advertising_revenue, kpi:advertising_revenue_total, manual:advertising_revenue_2016], transform: yoy, name: Growth in dollars, kind: line, color: grey, axis: y2}
+      - {series: text:ad_growth_cc, name: Growth at constant rates, kind: line, color: orange, axis: y2}
     explain:
       text: "Ads are about 98% of revenue. Lue's thesis-breaker: advertising growth under 15% in constant currency for two quarters running while capex still rises (agents taking attention would show here first)."
-      how: ["Advertising revenue as filed in the revenue note (10-Q / 10-K XBRL): advertising alone in 2020-2021, advertising within Family of Apps from 2022.", "Growth = this quarter ÷ the same quarter a year earlier − 1, as reported. Meta's constant-currency growth is in the release text, not here: near the line, check it there."]
+      how: ["Advertising revenue as filed in the revenue note (10-Q / 10-K XBRL): advertising alone to 2021, advertising within Family of Apps from 2021 on. 2016 and Q1 2017 from the 2017 releases.", "Growth = this quarter ÷ the same quarter a year earlier − 1, as reported. Growth at constant rates is Meta's own whole number, from the reconciliation table of each earnings release."]
   - id: impressions_price
     title: "Ad impressions vs price per ad"
     sub: "Growth vs a year earlier: ad impressions delivered (accent) and average price per ad (orange)."
@@ -188,7 +219,7 @@ charts:
       - {series: [text:price_per_ad_yoy, text:price_per_ad_yoy_10q], name: Price per ad, kind: line, color: orange}
     explain:
       text: "Ad revenue is volume × price. Price rising with volume means ads convert better (the report's price-gouging screen passes); price carrying growth while impressions fade would be the warning."
-      how: ["The growth rates Meta states for the quarter in each 10-Q ('Ad impressions delivered across our Family of Apps in the third quarter of 2026 increased by N%'; before 2022 'the number of ads delivered increased by N%') or earnings release (8-K Ex. 99.1, the same figures).", "Fourth quarters: only the earnings release states them (the 10-K gives the year), from Q4 2022; fourth quarters 2016-2021 are blank."]
+      how: ["The growth rates Meta states for the quarter in each 10-Q ('Ad impressions delivered across our Family of Apps in the third quarter of 2026 increased by N%'; before 2022 'the number of ads delivered increased by N%') or earnings release (8-K Ex. 99.1, the same figures).", "Fourth quarters: only the earnings release states them (the 10-K gives the year), from Q4 2021; the fourth quarters of 2017 to 2020 were given only on the calls and stay blank."]
   - id: dap
     title: Family daily active people
     sub: "Daily active people across Facebook, Instagram, Messenger and WhatsApp, average for the quarter's last month."
@@ -196,11 +227,33 @@ charts:
     traces:
       - {series: text:dap, name: DAP, kind: bar, color: accent}
     explain:
-      text: "The attention the ad system sells: 3.64 billion people a day in September 2026, growing about 3% a year. Growth now comes from price and time spent more than from new people."
-      how: "As stated in each 10-Q and 10-K ('Family daily active people (DAP) was N billion on average for …', the same figure as the earnings release), from Q4 2019, when Meta began reporting it."
+      text: "The attention the ad system sells: 3.64 billion people a day in September 2026, up 3% in a year. Growth now comes from price and time spent more than from new people."
+      how: "As stated in each 10-Q and 10-K ('Family daily active people (DAP) was N billion on average for …', the same figure as the earnings release), from Q4 2019, when Meta began reporting it. The older counts (daily and monthly users of Facebook alone) are another measure and are not joined to it."
+  - id: arpp
+    title: Revenue per daily person
+    sub: "Family of Apps revenue per daily active person in the quarter (bars) and growth on a year earlier (line, right)."
+    y: {prefix: "$", decimals: 2}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: [text:arpp, manual:arpp_2022], name: Revenue per person, kind: bar, color: accent}
+      - {series: [text:arpp, manual:arpp_2022], transform: yoy, name: Growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "People grow about 3% a year, so nearly all growth is money per person: $17.72 in Q3 2026, up 23%."
+      how: "Family of Apps revenue ÷ the average of daily people at the start and end of the quarter, as Meta prints it, from Q1 2022. Before 2024 Meta divided all revenue by monthly people ($8.71 in Q3 2023); those figures are not joined."
+  - id: other_revenue
+    title: Family of Apps revenue beyond ads
+    sub: "Other revenue of the Family of Apps: business messaging, Meta Verified (bars); growth on a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: [kpi:foa_other_revenue, manual:foa_other_revenue_2020q4], name: Other revenue, kind: bar, color: accent}
+      - {series: [kpi:foa_other_revenue, manual:foa_other_revenue_2020q4], transform: yoy, name: Growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Where new AI products would show first. Meta gives no AI sales figure; the Bull case needs one, rising to $50B in 2031."
+      how: "Other revenue within the Family of Apps, revenue note (10-Q / 10-K XBRL), from Q1 2021; Q4 2020 from the February 2022 release."
   - id: capex_vs_da
     title: Capex vs depreciation
-    sub: "Capex including finance-lease principal (bars) and depreciation and amortization (line); capex as a share of revenue (line, right)."
+    sub: "Capex including finance-lease principal (bars) and depreciation and amortization (line); each as a share of revenue (lines, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     focus: Capex incl. finance leases   # the chart's subject; D&A has a longer history, so the default took it
@@ -208,18 +261,67 @@ charts:
       - {sum: [core:capex, kpi:finance_lease_principal], name: Capex incl. finance leases, kind: bar, color: orange}
       - {series: kpi:depreciation_amortization, name: Depreciation and amortization, kind: line, color: grey}
       - {ratio: [core:capex, core:revenue], scale: 100, name: Cash capex / revenue, kind: line, color: red, axis: y2}
+      - {ratio: [kpi:depreciation_amortization, core:revenue], scale: 100, name: Depreciation / revenue, kind: line, color: teal, axis: y2}
     explain:
-      text: "Depreciation follows spending with a lag. In the Dec 23 cases, weak ads lead to sharper cuts after FY28, but server replacements push spending back up in FY31. Strong ads support expansion. Servers and network equipment account for 66.2% of the combined gross value of that equipment and buildings at September 2026. This is a proxy, not a verified mix of future orders."
-      how: ["Capex as Meta defines it: purchases of property and equipment plus principal payments on finance leases (cash flow statement, XBRL).", "Depreciation and amortization from the cash flow statement.", "Capex / revenue uses purchases of property and equipment only."]
+      text: "Depreciation follows spending with a lag. The Dec 24 Bear rests on it: depreciation goes from $26.7B in 2026 to $102.2B in 2029 while ads slow."
+      how: ["Capex as Meta defines it: purchases of property and equipment, net of equipment sold, plus principal payments on finance leases (cash flow statement; 2022 from the releases, which print the net line).", "Depreciation and amortization from the cash flow statement.", "Capex / revenue uses purchases of property and equipment only."]
+  - id: server_depreciation
+    title: Depreciation of servers and network equipment
+    sub: "Depreciation of servers and network equipment (bars) and its share of all depreciation and amortization (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: [text:server_depreciation, manual:server_depreciation_old], name: Servers and network, kind: bar, color: orange}
+      - {ratio: [[text:server_depreciation, manual:server_depreciation_old], kpi:depreciation_amortization], scale: 100, name: Share of all depreciation, kind: line, color: grey, axis: y2}
+    explain:
+      text: "Servers wear out in 5.5 years, buildings in decades. The more of the spending goes to servers, the faster depreciation catches up. Q1 2025 fell because Meta lengthened their life to 5.5 years."
+      how: "Property and equipment note of each 10-Q, rounded by Meta to $10M. Fourth quarters: the 10-K's year less nine months. Before 2022 no quarter is given."
+  - id: promised_spending
+    title: Promised spending
+    sub: "Contracts Meta cannot cancel and leases that have not started, at the quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: kpi:commitments, name: Contracts, kind: bar, color: accent}
+      - {series: kpi:leases_not_started, name: Leases not started, kind: bar, color: orange}
+    explain:
+      text: "None of this is debt on the balance sheet. The survival sum turns on when it falls due: $45.9B of the contracts in the rest of 2026 and $121.4B in 2027 are filed; later years come with the FY2026 10-K."
+      how: ["Commitments note of each 10-Q and 10-K (XBRL): cloud capacity, servers and network, energy.", "Leases not started: one total from Q4 2024. The three quarters before give operating leases only, so older quarters show contracts alone.", "Not in it: up to $14.7B of cloud capacity Meta may have to buy, and up to $68.4B it could lose on two data center ventures (September 30, 2026)."]
+  - id: spending_guide
+    title: "Capex: guided vs actual"
+    sub: "Capex over the last four quarters (bars). At each year end: the range Meta gave that January (dotted) and the middle of its last range, from October (dots)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    focus: Last four quarters   # the guide runs ahead of the results
+    traces:
+      - {sum: [core:capex, kpi:finance_lease_principal], transform: ttm, name: Last four quarters, kind: bar, color: orange}
+      - {series: manual:capex_guide_low, name: January guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:capex_guide_high, name: January guide high, kind: line, color: grey, dash: dot}
+      - {series: manual:capex_guide_last, name: October guide, kind: dots, color: red}
+    explain:
+      text: "Does Meta spend what it said? It came in under the January range in 2021 and 2023, and above it in 2024 and 2025. The 2026 range rose from $115-135B to $135-145B."
+      how: ["Capex: purchases of property and equipment, net, plus principal payments on finance leases, Meta's own measure.", "Guides: outlook section of each earnings release [mgmt], 2021 on; earlier January guides were given only on the calls."]
+  - id: expense_guide
+    title: "Total expenses: guided vs actual"
+    sub: "Costs and expenses over the last four quarters (bars). At each year end: the range Meta gave that January (dotted) and the middle of its last range, from October (dots)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    focus: Last four quarters
+    traces:
+      - {diff: [kpi:revenue_total, kpi:operating_income_total], transform: ttm, name: Last four quarters, kind: bar, color: accent}
+      - {series: manual:expense_guide_low, name: January guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:expense_guide_high, name: January guide high, kind: line, color: grey, dash: dot}
+      - {series: manual:expense_guide_last, name: October guide, kind: dots, color: red}
+    explain:
+      text: "From 2021 to 2025 costs ended inside the January range or below it. In 2026 the range rose from $162-169B to $175-179B, mostly legal charges of $12.3B."
+      how: ["Total costs and expenses as reported, one-offs in.", "Guides: outlook section of each earnings release [mgmt], 2021 on."]
   - id: cash_costs
     title: Cash costs as a share of revenue
-    sub: "Total costs and expenses less depreciation and amortization, ÷ revenue; red: the Nov 2 research's 50% reference, not a boundary between the Dec 23 cases."
+    sub: "Total costs and expenses less depreciation and amortization, ÷ revenue; red: the 50% reference of the Nov 2 research, not a line between the cases."
     y: {suffix: "%", decimals: 0}
     refs: [{y: 50, color: red}]
     traces:
       - {ratio: [kpi:cash_costs, core:revenue], scale: 100, name: Cash costs / revenue, kind: line, color: accent}
     explain:
-      text: "This ratio includes stock pay and one-off charges. The Q3 2026 attorneys general charge adds about 15 points to that quarter. The Dec 23 model treats Reality Labs losses separately, so its cost assumptions are not directly comparable."
+      text: "This ratio includes stock pay and one-off charges. The Q3 2026 attorneys general charge adds about 15 points to that quarter. The cases treat Reality Labs apart, so their margins are not comparable with it."
       how: "(Revenue − operating income − depreciation and amortization) ÷ revenue, all as filed (XBRL)."
   - id: fcf
     title: Free cash flow, SBC and dividends
@@ -232,19 +334,22 @@ charts:
       - {series: core:sbc, name: Stock-based compensation, kind: line, color: red}
       - {series: core:dividends, name: Dividends paid, kind: line, color: grey}
     explain:
-      text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) while SBC rose 45%. In the Dec 23 cases for FY27–31, FCF less SBC first turns positive in FY31 for Base (+$12.05B) and FY30 for Bull (+$23.72B). Bear is positive only in FY30 (+$21.35B), because server replacements push spending back up in FY31."
-      how: ["Free cash flow = operating cash flow − purchases of property and equipment − principal payments on finance leases (Meta's definition; Qualtrim leaves the lease payments in).", "SBC and dividends paid from the cash flow statement (XBRL)."]
+      text: "Free cash flow went negative in Q3 2026 (−$2.12B on Meta's own definition) as capex passed operating cash flow. Stock pay costs no cash here, but the tax Meta pays on it does: $4.1B in Q3 2026, on the next chart and not in free cash flow."
+      how: ["Free cash flow = operating cash flow − purchases of property and equipment − principal payments on finance leases (Meta's definition; the Financials tab does not take the lease payments off).", "SBC and dividends paid from the cash flow statement (XBRL)."]
   - id: capital_return
-    title: Diluted shares and buybacks
-    sub: "Diluted weighted-average shares (line, right) and buybacks (bars)."
+    title: Cash paid to and for shareholders
+    sub: "Buybacks, dividends and taxes paid on staff share awards (bars, stacked); diluted shares (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {div: 1.0e+6, suffix: "M", decimals: 0}
+    stack: true
     traces:
       - {series: core:buybacks, name: Buybacks, kind: bar, color: accent}
+      - {series: core:dividends, name: Dividends, kind: bar, color: green}
+      - {series: kpi:taxes_on_stock_awards, name: Taxes on stock awards, kind: bar, color: red}
       - {series: core:diluted_shares, name: Diluted shares, kind: line, color: orange, axis: y2}
     explain:
-      text: "Buybacks stopped after Q3 2025. Meta received no upfront cash from the forward. The Dec 23 model assumes Meta issues 46M shares (including the exercised option) if the forward settles physically in FY27, followed by preferred conversion in FY29. With no repurchases, it projects 2.61B diluted shares in FY27 and 2.81B in FY31."
-      how: "Repurchases of common stock and diluted weighted-average shares as filed (XBRL)."
+      text: "Buybacks stopped after Q3 2025. Dividends began in 2024. When staff shares vest, Meta keeps some back and pays the tax in cash, which holds the share count down like a buyback: $18.4B in 2025."
+      how: "Cash flow statement (XBRL): repurchases of Class A common stock, dividends, and taxes paid related to net share settlement of equity awards. Diluted weighted-average shares as printed."
   - id: sbc_headcount
     title: Stock-based compensation vs headcount
     sub: "Stock-based compensation (bars) and headcount at the quarter end (line, right)."
@@ -254,23 +359,23 @@ charts:
       - {series: core:sbc, name: Stock-based compensation, kind: bar, color: red}
       - {series: text:headcount, name: Headcount, kind: line, color: grey, axis: y2}
     explain:
-      text: "Lue's report: SBC up 45% in the first nine months of 2026 while headcount fell 15%. Pay is concentrating on AI researchers, and SBC is a real cost that owner EPS keeps."
+      text: "Lue's report: SBC up 45% in the first nine months of 2026, headcount down 15% in a year. Pay is concentrating on AI researchers, and SBC is a real cost that owner EPS keeps."
       how: ["SBC from the cash flow statement (XBRL).", "Headcount as stated in each 10-Q and 10-K ('Headcount was N as of …', the same figure as the earnings release), from Q4 2016."]
   - id: geography
-    title: Revenue by user geography
+    title: Revenue by customer address
     sub: "US & Canada, Europe, Asia-Pacific and rest of world (bars, stacked); US & Canada share (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     stack: true
     traces:
-      - {series: kpi:revenue_us_canada, name: US & Canada, kind: bar, color: accent}
-      - {series: kpi:revenue_europe, name: Europe, kind: bar, color: teal}
-      - {series: kpi:revenue_asia_pacific, name: Asia-Pacific, kind: bar, color: green}
-      - {series: kpi:revenue_rest_of_world, name: Rest of world, kind: bar, color: grey}
-      - {ratio: [kpi:revenue_us_canada, core:revenue], scale: 100, name: US & Canada share, kind: line, color: orange, axis: y2}
+      - {series: [kpi:revenue_us_canada, manual:revenue_us_canada_2017q1], name: US & Canada, kind: bar, color: accent}
+      - {series: [kpi:revenue_europe, manual:revenue_europe_2017q1], name: Europe, kind: bar, color: teal}
+      - {series: [kpi:revenue_asia_pacific, manual:revenue_asia_pacific_2017q1], name: Asia-Pacific, kind: bar, color: green}
+      - {series: [kpi:revenue_rest_of_world, manual:revenue_rest_of_world_2017q1], name: Rest of world, kind: bar, color: grey}
+      - {ratio: [[kpi:revenue_us_canada, manual:revenue_us_canada_2017q1], core:revenue], scale: 100, name: US & Canada share, kind: line, color: orange, axis: y2}
     explain:
-      text: "Where the users who see the ads are. Asia-Pacific and the rest of the world add most users but earn far less per person, so the mix shift weighs on average revenue per person."
-      how: ["Revenue by user geography as filed in the revenue note (10-Q / 10-K XBRL; Meta assigns revenue by the user's location, not the advertiser's).", "US & Canada share = its revenue ÷ total revenue."]
+      text: "Where the advertisers are, not the people who see the ads. Asia-Pacific holds sellers who advertise abroad: 26% of revenue in Q3 2026."
+      how: ["Revenue 'based on the addresses of our customers', revenue note (10-Q / 10-K XBRL), from Q1 2017; 2016 was split only into the United States and the rest.", "Meta also splits revenue by where its users are, but only as pictures in the 10-Q, so it is not drawn.", "US & Canada share = its revenue ÷ total revenue."]
   - id: owner_vs_gaap
     title: "Net income: reported vs owner net income"
     sub: "Net income as filed (grey) and owner net income without the one-offs in adjustments.yaml (accent)."
@@ -280,7 +385,7 @@ charts:
       - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
       - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
     explain:
-      text: "Four one-offs since Q3 2025 swing GAAP net income: a $15.93B tax charge (Q3 2025), an $8.03B tax benefit (Q1 2026), $3.58B of legal and severance charges (Q2 2026) and the $9.89B attorneys general charge (Q3 2026)."
-      how: "Owner net income = net income − the after-tax one-offs in adjustments.yaml (each from Meta's earnings release; two after-tax amounts derived)."
+      text: "Four one-offs since Q3 2025 swing GAAP net income: a $15.93B tax charge (Q3 2025), an $8.03B tax benefit (Q1 2026), $3.58B of legal and severance charges (Q2 2026) and the $9.89B attorneys general charge (Q3 2026). Losses on listed stakes took another $2.7B before tax out of the first nine months of 2026."
+      how: "Owner net income = net income − the after-tax one-offs in adjustments.yaml (from Meta's releases, 10-Qs and 10-Ks; where Meta gives no after-tax amount it is estimated)."
 
 glossary: {}

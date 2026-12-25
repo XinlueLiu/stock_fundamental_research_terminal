@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: META data check (`v0.10`, decision 320)
+
+- Asked: the full data review of META under rules R1 to R15; gains and losses on equity stakes out of owner EPS.
+- Wrong: capital spending and free cash flow 2020Q4 to 2022Q4, fourth-quarter EPS and share counts, operating cash flow 2015Q4, and the region
+  chart, which missed two regions until 2020 and had the wrong title. Old and new figures, causes and what stays blank: 12.
+- Entered: 21 one-offs, 16 of them on equity stakes. No case was changed; the effect on the starting owner EPS is for Lue (05).
+- Operations: 18 charts (were 12). New file `filed_quarters.yaml`; `manual_kpis.yaml` has 65 values.
+- Code: R2 finds a quarter on two bases, R10 a stack without a part (`checks/consistency_rules.py`); a `ttm` trace reads as an amount (`metrics/operations.py`).
+- Left: the gate test fails on SNPS capex 2024Q4, a real finding of the new R2 check, to be fixed at SNPS (05).
+
 ## 2026-12-25: MSFT data check (`v0.10`, decision 319)
 
 - Asked: the full data review of MSFT under rules R1 to R15.

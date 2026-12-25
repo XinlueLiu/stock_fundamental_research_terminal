@@ -492,8 +492,8 @@ keeps a company's first-filed numbers in most places but not all; the difference
   terminal has the recast; for META it shows 2016 as recast in 2017 (ASU 2016-09) while the
   terminal keeps 2016 as first filed.
 - Capex. MA: Qualtrim also takes out capitalized software in 2018-2022 and 2026Q3; the terminal
-  never does (05). META: Meta restated FY2020, FY2022 and H1 2023 capex later; the terminal's
-  2022Q4 mixes the restated year with the first-filed nine months (05).
+  never does (05). META: Meta restated FY2020, FY2022 and H1 2023 capex later; since
+  December 25, 2026 every quarter is net of equipment sold (12).
 - EBITDA. Qualtrim's EBITDA is not operating income plus D&A for MA or V (MA differs in both
   directions nearly every quarter; V's 2016Q3 is $673M); stored as a definition for MA, not
   stored for V.

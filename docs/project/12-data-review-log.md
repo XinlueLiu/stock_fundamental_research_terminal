@@ -75,7 +75,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | Rule | In plain words | Causes, decisions | Seen at | Who checks |
 |---|---|---|---|---|
 | R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown. The share count is the printed one, not net income over EPS | F, P; 316 | BAM, BN, GE, TCEHY | Automatic |
-| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L; 309.4, 312 | TSM, SNPS, BN | Part: Q4 revenue, net income, EPS and share count where the release is on disk |
+| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L, Q; 309.4, 312, 320 | TSM, SNPS, BN, META | Part: Q4 revenue, net income, EPS and share count where the release is on disk; a quarter that mixes a restated and a first-filed figure |
 | R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan | F, G | BAM, TSM | Part: printed lines; for foreign filers, tags only |
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
 | R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
@@ -83,7 +83,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
 | R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in | | BAM, SNPS | Part: tagged items over 2% of pre-tax income |
-| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one | I, J, O, Q, R; 319 | BAM, BN, ROAD, MSFT | Part: sums, restated tags, steps in steady lines, and fourth quarters on two bases |
+| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one. A stacked chart shows every part, and its title says what the filing measures | I, J, O, Q, R, S; 319, 320 | BAM, BN, ROAD, MSFT, META | Part: sums, restated tags, steps in steady lines, fourth quarters on two bases, and parts missing from a stack. The title is read |
 | R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
 | R12 | Every filing used describes the same business | H | BAM, ROAD | Part: 6-K figures among 10-Q ones |
 | R13 | Every page cited was opened in that review; the report lists what was not | M | TSM | Read |
@@ -95,24 +95,24 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
-**Status of the nine reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+**Status of the ten reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
 n = nothing to check.
 
-| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT |
-|---|---|---|---|---|---|---|---|---|---|
-| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 |
-| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period |
-| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ |
-| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period |
-| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n |
-| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 |
-| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ |
-| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened |
-| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE |
-| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT | META |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 | ✓ every quarter from 2016Q4 |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period | ✓ every note, latest quarter |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ | ✓ |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period | ✓ from 2016Q4 |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n | n |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened | ✓ by script, every typed figure |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE | as GE |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
@@ -457,3 +457,52 @@ quarter. **R:** a release repeats the year-ago quarter in the same words, and th
 - **Not read directly:** 28 figures from the FY24 Q4 and FY25 Q4 to FY26 Q4 earnings calls (Microsoft's site refuses scripts). The six of
   FY25 Q3 and FY27 Q1 were read on the page.
 - **Readings:** `companies/MSFT/crosscheck/qualtrim-2026-12-25.yaml` (December 6 stays).
+
+## META (December 25, 2026): done
+
+Read: every release, 10-Q and 10-K from February 2017 on, by script and where a figure differed by eye. Calendar quarters.
+
+**Root causes.** One new one. **S:** a stacked chart drew some of its parts only, because a filer changed the prefix of its own tags.
+
+| What | Old and new | Kind | Where it went wrong | Why no check caught it | Others at risk | What catches it now |
+|---|---|---|---|---|---|---|
+| Capital spending, 2020Q4 to 2022Q4; free cash flow moves by the same amounts | $M: 2020Q4 4,661 → 4,613. 2021: 4,303, 4,641, 4,346, 5,400 → 4,272, 4,612, 4,314, 5,369. 2022: 5,441, 7,572, 9,375, 8,798 → 5,315, 7,528, 9,355, 8,988 | **Wrong number** (Q) in 2020Q4 and 2022Q4; the rest is one definition | Meta later filed the year net of equipment sold, and not its nine months. The year less those mixed the two | Decision 319 looked at charted KPIs only | R2 finds 26 lines at 14 companies (05) | R2, new |
+| Fourth-quarter EPS, 2015 to 2025 | $: 2022 1.753 → 1.76, 2023 5.295 → 5.33, 2024 7.981 → 8.02, 2025 8.887 → 8.88; the others by 0.02 or less | **Wrong number** (L) | Worked out as the year less nine months; now typed from each January release | R2 allowed 1% | Every company without typed fourth quarters | R2, over 1% |
+| Fourth-quarter diluted shares | M: 2023 2,647 → 2,630, 2024 2,611 → 2,599, 2025 2,562 → 2,565; the others by 14 or less | **Wrong number** (L) | Four times the year less three times nine months | The same | The same | The same |
+| Revenue by region, 2017Q2 to 2020Q4 | US & Canada and Rest of World missing: the bars showed under half of sales → all four | **Wrong chart** (S) | Meta's tags began with `fb:` before the change of name | R10 compared only periods with every part | AMZN, CDNS, GOOGL, ISRG, MLM (05) | R10, new |
+| The same chart's title | "by user geography" → "by customer address" | **Wrong label** | The note goes by the advertiser's address | No script reads a title | Any region chart | Read, R10 |
+| Operating cash flow, 2015Q4 | $4,548M → $2,827M; the year $10,320M → $8,599M, both as first filed | **Wrong number** (Q) | The 10-K for 2016 restated the year for a new rule on stock pay, never its nine months | As capital spending | AAPL, AMZN, AXON, V | R2, new |
+| Restructuring after tax, 2022Q4 | −$3,297M → −$3,274M | Estimate replaced | Meta gives $1.24 a share | | | R13 |
+| 21 one-offs | Owner EPS: FY2020 $10.08 → $9.78, FY2021 13.79 → 13.76, FY2022 9.94 → 10.07, FY2023 16.04 → 16.10, FY2024 23.88 → 24.03, FY2025 29.70 → 29.53; four quarters to 2026Q3 30.95 → 31.75 | **Missing entries**; filed EPS was right | Only the large ones were entered | R9 reads tagged items over 2% of pre-tax income | Any company with stakes | Step 4 |
+
+- **What a fourth quarter feeds:** the quarterly and trailing EPS cards, owner EPS per share, the trailing price-to-earnings lines and free cash flow per share.
+- **From 2023 on:** 407 figures were compared with the releases by script (1,054 from 2016Q4). Beyond $1M of rounding only fourth-quarter EPS and
+  shares differed. Not compared one by one: margins, trailing sums, other worked-out values. Dividends of 2024Q1 and Q2 were matched to Qualtrim only.
+- **Restricted cash, $13.1B at September 30, 2026:** Meta's own; $10.8B is in escrow for equipment orders, released 2028 to 2030. The 10-Q names no
+  debt against it. The card says so, and that $71.2B of marketable securities is outside cash.
+- **Debt, $83.7B, is all of Meta's notes.** There is no commercial paper or bank loan. Outside it: operating leases $31.2B, finance leases $1.2B
+  (December 2025, the last figure given), and a maximum loss of $68.4B on two data center ventures. The card says so.
+- **Impairments of 2022Q4 to 2023Q4** are office leases inside the "facilities consolidation" restructuring rows. A row of their own would count them twice.
+- **Free cash flow:** Meta also takes off finance lease principal: −$2.1B in 2026Q3 against our −$1.2B. The card says so, and Operations draws Meta's.
+- **One-offs entered:** the $913M tax benefit of 2020Q3, the end of the 2022 restructuring in 2024 ($389M), and gains, losses and impairments on
+  equity stakes in 16 quarters, taxed at 21% [est] as at AMZN and GOOGL (Lue, December 25: an investment gain is a one-time item).
+- **Equity stakes, what Meta states:** listed stakes from 2025Q1, and running totals of write-ups and write-downs on unlisted ones, from which each
+  quarter is the change. "Gain (loss) on equity investments and other, net" also holds Meta's share of other companies' earnings and "other",
+  without amounts, so that rest stays in owner EPS: 2026 so far −$879M in the line, −$2,534M taken out. Not entered: the second half of 2021 and 2024Q3.
+- **For Lue, not entered:** legal charges of $1.87B (2023Q2, mostly the Irish data fine) and the $1.55B release of 2024Q4. Recommended: take both out, as the FTC
+  and attorneys general items are (about +$0.60 and −$0.52 a share). The Texas settlement of $1.4B (2024): leave in, no amount per quarter is given.
+- **Case input, for Lue.** The start of $28.74 (FY2026E) keeps the losses on equity stakes in. Without the $2,534M of the first nine months it is about **$29.52**
+  (+2.7%) [est]. With 2031 EPS as it is, growth a year would read: Bear −16.7% (−16.3%), Base 0.8% (1.3%), Bull 16.7% (17.3%). 2031 EPS and exit values
+  do not start from it line by line; nothing was changed. The median multiple since February 2016 is 26.2x (26.3x before this review, 26.4x in the report).
+- **No survival input moves.** It uses 2026 cash flow, cash and commitments, all unchanged.
+- **Warning signs, on the report's own basis:** none past its line. Ads grew 26% at constant rates, against 15%. The 2027 spending guide comes about January 27.
+  In the signals table the margin on new sales reads as Bear (35% against 49%). thesis.yaml has no tripwires; proposals are in 05.
+- **KPIs:** 18 charts (were 12). New: revenue per daily person, revenue beyond ads, depreciation of servers, promised spending, and spending and cost
+  guides against results; ad growth has a line at constant rates. Not added from Qualtrim: ad revenue, impressions and price by user region, which the
+  10-Q gives as pictures only and no case uses.
+- **Stays blank:** impressions and price in the fourth quarters of 2016 to 2020 (said on calls only), regions in 2016, segments before 2020Q4, leases not started
+  before 2024Q4, and AI sales, for which Meta gives no figure.
+- **Differences that are Qualtrim's:** cash adds securities; debt leaves out $2.7B due within a year; EBITDA adds other income; free cash flow uses gross
+  spending for 2020Q4 to 2023; EPS of 2021Q4 ($3.68) and 2025Q4 ($8.87) against $3.67 and $8.88 released; buybacks of $3,857M in 2024Q4, where the filing has none.
+- **Not read directly:** the releases and 10-Qs of 2016Q1 to Q3 (only as year-ago columns), and earnings calls.
+- **Readings:** `companies/META/crosscheck/qualtrim-2026-12-25.yaml` (December 11 stays).

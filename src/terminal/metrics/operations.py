@@ -392,7 +392,7 @@ def _as_tiles(pool: Pool, c: dict) -> bool:
 
 def _measure(c: dict, t: dict) -> str:
     """How a trace's values read in its focus band (decision 241): `amount` levels get a
-    CAGR row, a `%` axis or growth transform gets latest + points change (`pct`), an `x`
+    CAGR row, a `%` axis or growth transform (not `ttm`) gets latest + points change (`pct`), an `x`
     axis gets latest + multiple change (`multiple`), and any other ratio on an amount axis
     stays in the axis's own unit (`ratio`)."""
     ax = (c.get("y2") if t.get("axis") == "y2" else c.get("y")) or {}
@@ -401,7 +401,7 @@ def _measure(c: dict, t: dict) -> str:
         return "pct"
     if suffix == "x":
         return "multiple"
-    if "transform" in t:
+    if t.get("transform", "ttm") != "ttm":  # a sum of four quarters is still an amount
         return "pct"
     if "ratio" in t:
         return "ratio"

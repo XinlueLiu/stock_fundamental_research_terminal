@@ -2,10 +2,19 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
-**Consistency check (decision 315).** The nine reviewed companies are clean and gated (12). Open:
+**Consistency check (decision 315).** Nine of the ten reviewed companies are clean (12). Open:
+- **The gate fails on one figure, SNPS capex 2024Q4** (decision 320): $20.7M, of which $16.3M is not that quarter's. The 10-K for fiscal 2025 shows
+  $16.3M of property sales apart, so the year is before them ($139.5M) and the nine months after ($118.8M). As first filed: $123.2M and $4.4M.
+  Fix: a `fact_exclusions` row with `first_filed: true` for the year, or fiscal 2025 on the same basis. Free cash flow moves by $16.3M; no case uses it.
+- **A restated year to date less an older one** (R2, decision 320), for each company's review: AAPL dividends 2016Q3, operating cash flow 2016Q4 and
+  2017Q2; AMZN operating cash flow 2015Q4, D&A 2021Q4; AXON operating cash flow 2016Q4, SG&A 2022Q4, D&A 2023Q3; BRK-B D&A 2017, 2022, 2023; CDNS G&A 2024Q4;
+  CEG amortization 2023Q4, 2024Q4; GOOGL G&A 2017Q4, buybacks 2025Q2; INTC operating income and R&D 2016Q4, SG&A 2018Q4, operating cash flow 2020Q4; ISRG capex
+  2021Q4; MA G&A 2016Q4, 2017Q4, buybacks 2024Q4; MLM dividends and stock pay 2022Q4; V operating cash flow 2017Q4; VMC SG&A 2016Q4, buybacks 2019Q4, 2020Q4.
+- **A stack drawn without a part** (R10): AMZN business lines (advertising), CDNS regions 2017, GOOGL segments 2016 to 2019 and revenue lines
+  2017Q2 to 2019Q4, ISRG revenue mix (services, four fourth quarters), MLM segments 2025Q4.
 - **A restated year less nine old months** (decision 319), a wrong fourth quarter on a chart: AAPL products 2018, AVGO 2018, 2019, 2023, 2024,
   AXON 2024, GOOGL 2016 and 2021, INTC 2016 to 2024, QCOM and SPGI. Fix each at its review.
-- The findings of the other 23 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
+- The findings of the other 22 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
   counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
   ISRG 2018, MLM 2016, WM 2016 (script only).
 - The gate test reads the stored figures, so a new filing with an unexplained finding fails it until somebody reads it.
@@ -214,8 +223,8 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT.** Order from Lue (Dec 25):
-    META, AMZN, SPGI, MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT, META.** Order from Lue (Dec 25):
+    AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
@@ -412,51 +421,13 @@ Lue reopens them:
   - Annuity sales were $3.8B in 2026Q3 (2025Q3: $5.0B). Base needs $4B or more a quarter; the warning sign
     is two quarters below $3B. No line is drawn on the chart yet.
   - The exclusion of direct costs before 2020 (company.yaml) is for Lue's review.
-- **META** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 report; first run on Lue's Mac
-  Dec 12: check 534 pass / 70 fail / 103 flag, verify 6 pass / 25 flag / 0 fail):
-  - Rerun on Lue's Mac after the rounding fix and the charts: `terminal run META`, `check`
-    (the 70 rounding fails should pass under decision 119; any fail left is not rounding and
-    needs a look), `verify` against `crosscheck/qualtrim-2026-12-11.yaml` (now 15 series:
-    the 10 from 2016Q1 plus the four segment lines from 2020Q4 and FoA other revenue from
-    2022Q1), `survey META --match Segment` and `textscan META 'DAP was'` to confirm the
-    members and the text patterns, then the dashboard. Qualtrim's FCF leaves
-    finance-lease principal in (Meta's own FCF takes it out); 2025Q4 dividends read $1,338M
-    on Qualtrim and $1,328M in companyfacts.
-  - Capex vintage (Qualtrim check Dec 12, from Lue's run output): the terminal's 2022Q4 capex
-    $8,798M is the FY2022 total as restated in the FY2024 10-K ($31,186M) less the nine months
-    as first filed ($22,388M), mixing two vintages (first-filed throughout would be $9,043M);
-    2023Q2 is the restated half less the restated Q1. Check after the rerun whether the
-    decumulation should take the year and the nine months from the same filing; 2020Q4 and
-    2023Q4 look the same.
-  - Operations charts (built Dec 12 after Lue's OK; loaded and tested on an empty store):
-    segments with the Family of Apps margin; Reality Labs loss; advertising revenue and
-    growth with Lue's 15% line; ad impressions vs price per ad (release text from Q1 2022,
-    10-Q text before, no fourth quarters 2016-2021); daily active people; capex incl.
-    finance leases vs D&A; cash costs / revenue with the 50% A/B line; FCF (Meta's
-    definition), SBC and dividends; diluted shares and buybacks; SBC vs headcount; revenue by
-    user geography; GAAP vs owner net income. Members read in the FY2021 / FY2023 10-K and
-    Q3 2022 / Q3 2026 10-Q XBRL; text patterns tried on ten releases and two 10-Qs. A chart
-    whose series find no facts is left off the tab: check on the Mac that all twelve show.
-   - The Dec 12 rerun replaces the old A/B cases. The terminal applies Lue's approved 22x;
-     the report's 20x dead-anchor exit stays in the comparison grid. The $30.34 FY26E base
-     includes Q4 consensus; the report's separate $29.77 adjusted TTM is not the scenario base.
-   - The report's gate and sensitivity use FY27. The terminal uses the FY26E base for
-     both. Its FY26 EPS shocks are distinct from the report's FY27-flat and FY31 haircut stresses.
-  - One-offs: Q2 2026 after-tax at the quarter's 15.5% rate [est]; Q3 2026 after-tax from the
-    rounded $3.57 EPS effect. Older one-offs entered Dec 14 at Lue's word: 2017Q4 Tax Act
-    $2.27B, 2019 FTC accruals ($3.0B Q1, $2.0B Q2, not deductible), 2022-2023 restructuring
-    ($4,611M and $3,452M; after tax from Meta's EPS effects, Q3/Q4 2023 at the quarter's rate
-    [est]; Q1 2023's stated $0.44 implies almost no tax benefit). The Q2 2019 Altera tax
-    charge ($1.11B) entered Dec 14 at Lue's word (decision 222). The Q3 2026 youth-litigation
-    charge stays a one-off (Lue, Dec 14, "Keep it out"). The report's 24.5x own-history median was on owner
-    EPS without these; with them the older P/Es are lower: recheck on the Mac.
-   - Tiingo confirms the research-date Dec 9 close of $651.17. The 24.5x own-history cap is
-     the report's approximate ten-year median, not rechecked.
-  - Not done: thesis and the report's three thesis-breakers (ad growth under 15% constant
-    currency two quarters running while capex rises; equity issuance over $25B in 12 months
-    beyond what is announced; a 2027 capex guide over $210B with no new revenue line
-    quantified); the capital-structure items (Class C from Jan 19, 2027, the $25B forward
-    sale, the 6.50% mandatory convertible preferred) are not modelled in the share count.
+- **META** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
+  - **Starting owner EPS of the cases:** $28.74 keeps 2026's losses on equity stakes in; without them about $29.52 [est]. Change it, or keep it?
+  - **Two legal items not entered:** $1.87B in 2023Q2 (mostly the Irish data fine) and the $1.55B release in 2024Q4. Recommended: take both out.
+  - **Tripwires**, proposed for thesis.yaml, now empty: ad growth under 15% at constant rates two quarters running while capital spending rises;
+    a 2027 spending guide over $210B with no new revenue line; share sales over $25B in 12 months beyond those announced.
+  - **Not modelled in the share count:** Class C shares from January 19, 2027, the $25B forward sale and the 6.50% convertible preferred.
+  - At each results, type the equity-stake amounts from the 10-Q's notes (`adjustments.yaml`), the guides and the promised spending (`manual_kpis.yaml`).
 - **MA** (added Dec 12, cloud, from Lue's Nov 2026 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac (Dec 12): run 398 pass / 0 fail / 106 flags, verify against Qualtrim
     2 pass / 79 flags / 0 fail; the Qualtrim file now has 8 series (revenue and net
@@ -1150,9 +1121,7 @@ Chart reading and shared definitions:
    Ratings and Indices operating profit; MSFT 2017Q4 is now typed from the July 2018 release). Keep blank, or show with
    a marker? The reverse case also exists at QCOM (only the year was recast, not the
    quarters): the end-market chart starts at FY2022 Q1.
-9. **META cash**: the Cash bar is cash and equivalents only ($11.2B at 2026Q3) beside total
-   debt $83.7B; Meta's own liquidity including marketable securities is $82.45B. Include
-   securities, per company or in the shared definition?
+9. ~~META cash~~: the card now says that $71.2B of marketable securities and $13.1B of restricted cash are left out.
 10. **META Reality Labs**: the band focuses revenue; the segment's loss would show only
     "—" CAGRs. Leave as is?
 11. ~~BN as a half-year filer~~: not needed; BN's quarters are typed (decision 249).
