@@ -2,14 +2,31 @@
 
 **Scope:** the three cases on the [rules shared with the four large US cloud
 companies](../Group-1-Hyperscalers/Hyperscalers-Shared-Cases-Dec24-2026.md). **Base and Bull are the
-same as in the [December 23 report](TCEHY-Phases-1-4-Dec23-2026.md); only Bear is new.** The
+same as in the [December 23 report](TCEHY-Phases-1-4-Dec23-2026.md), except for the share count
+corrected below; only Bear is new.** The
 business review, management score and tripwires of the [December 14
 report](TCEHY-Phases-1-4-Nov9-2026.md) stand. Price was visible. RMB billions except per share; US$1
 = RMB6.7088, 1 ADR = 1 share. `[filed]` company filing; `[mgmt]` said on a call; `[cf]` carried from
 an older report; `[est]` assumption; `[calc]` arithmetic.
 
-**What changed on December 24, 2026.** Only Bear. Its 2031 EPS goes from $2.47 to $3.46, and its
-return at the December 22 close from −2.7% to +2.2% a year. The old one had AI agents take ads from
+**Corrected December 25, 2026: the share count.** The first version started from 9.20B diluted
+shares. Tencent's [Q3 2026
+announcement](https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf) prints
+9,125M for the quarter and 9,156M for nine months, so the cases now start from 9.15B. Nothing else
+changed. EPS rises about 0.6% and returns about 0.1 points. All figures below are the corrected
+ones; the December 23 report keeps its old ones.
+
+| First version → corrected, at $44.58 [calc] | 2031 EPS | Return a year | Price for 15% |
+|---|---:|---:|---:|
+| Bear, first version | $3.46 | 2.1% | $25.09 |
+| Bear, corrected | $3.48 | 2.2% | $25.19 |
+| Base, first version | $4.31 | 12.0% | $39.19 |
+| Base, corrected | $4.34 | 12.1% | $39.37 |
+| Bull, first version | $7.69 | 23.9% | $64.38 |
+| Bull, corrected | $7.74 | 24.1% | $64.70 |
+
+**What changed on December 24, 2026.** Only Bear. Its 2031 EPS goes from $2.49 to $3.48, and its
+return at the December 22 close from −2.6% to +2.3% a year. The old one had AI agents take ads from
 WeChat for good, 5% off the margin for good, and spending cut every year with no recovery. The new
 one is an ordinary downturn in 2029 that copies Tencent's own 2022 and its own rebound (decision
 300). AI agents are now a separate stress test. Loans that fall due cost more. The exit stays at
@@ -18,7 +35,7 @@ one is an ordinary downturn in 2029 that copies Tencent's own 2022 and its own r
 **Why Bear is positive.** Not because the business does well: profit ends 10% below today's. Tencent
 already trades at a low multiple, about 10.5 times earnings, and Bear assumes it stays there. At
 that price, spare cash also buys back about a sixth of the shares. If the multiple fell to 7.5×,
-Bear would return −2.4%.
+Bear would return −2.3%.
 
 ## The stories, in plain words [est]
 
@@ -40,13 +57,13 @@ A US investment ban or forced delisting is in no case, because it cannot be fore
 
 | At the December 21 close, $44.58 [calc] | Exit | 2031 EPS | Return a year | Price for 15% | Return at today's 10.5× |
 |---|---:|---:|---:|---:|---:|
-| Bear | 10.5× | $3.46 | 2.1% | $25 | 2.1% |
-| **Base** | **15×** | **$4.31** | **12.0%** | **$39** | **6.1%** |
-| Bull | 15× | $7.69 | 23.9% | $64 | 17.0% |
+| Bear | 10.5× | $3.48 | 2.2% | $25 | 2.2% |
+| **Base** | **15×** | **$4.34** | **12.1%** | **$39** | **6.2%** |
+| Bull | 15× | $7.74 | 24.1% | $65 | 17.2% |
 
-At the December 22 close, $44.30, the returns are 2.2% / 12.1% / 24.1%.
+At the December 22 close, $44.30, the returns are 2.3% / 12.2% / 24.2%.
 
-EPS is $3.30 in 2026, before investment income. **About half of Base's return is a higher multiple,
+EPS is $3.32 in 2026, before investment income. **About half of Base's return is a higher multiple,
 not earnings.** Tencent's own business is strong. The question is how much of it the AI spending
 consumes.
 
@@ -131,10 +148,10 @@ unlisted at 50%.
 | AI loss before depreciation | 45 | 60 | 60 | 0 |
 | Depreciation | 44 | 156 | 201 | 233 |
 | Operating profit after stock pay | 256 | 230 | 297 | 504 |
-| Shares, billions | 9.20 | 7.65 | 8.15 | 7.85 |
-| EPS, RMB | 22.2 | 23.2 | 28.9 | 51.6 |
+| Shares, billions | 9.15 | 7.61 | 8.10 | 7.80 |
+| EPS, RMB | 22.3 | 23.4 | 29.1 | 51.9 |
 
-* **2027 EPS falls 5% in Base,** to RMB21.1. Two brokers expect falls of 5% and 9% [cf].
+* **2027 EPS falls 5% in Base,** to RMB21.2. Two brokers expect falls of 5% and 9% [cf].
 * **Base earns 7% after tax on new investment,** against 8% for Alphabet, 12% for Amazon, 15% for
   Microsoft and 3% for Meta.
 * **Depreciation is Base's story.** Core profit rises 214 by 2031. Depreciation takes 157 of it.
@@ -147,9 +164,9 @@ unlisted at 50%.
 | Profit before depreciation | 300.2 | 309.8 | 333.7 | 297.2 | 354.1 | 386.0 |
 | Depreciation and amortization | 43.9 | 80.7 | 114.8 | 137.0 | 134.8 | 156.5 |
 | **Operating profit** | **256.3** | **229.1** | **218.8** | **160.2** | **219.3** | **229.5** |
-| EPS, Bear, RMB | 22.2 | 19.6 | 18.6 | 14.1 | 21.2 | 23.2 |
-| EPS, Base, RMB | 22.2 | 21.0 | 21.5 | 22.9 | 26.6 | 28.9 |
-| EPS, Bull, RMB | 22.2 | 23.9 | 28.5 | 34.6 | 43.4 | 51.6 |
+| EPS, Bear, RMB | 22.3 | 19.7 | 18.7 | 14.2 | 21.3 | 23.4 |
+| EPS, Base, RMB | 22.3 | 21.2 | 21.7 | 23.0 | 26.8 | 29.1 |
+| EPS, Bull, RMB | 22.3 | 24.0 | 28.6 | 34.7 | 43.6 | 51.9 |
 
 Profit before depreciation here is after the AI loss.
 
@@ -174,18 +191,18 @@ Profit before depreciation here is after the AI loss.
 
 * **So about 30 of the 37 points are an assumed equipment build, not signed contracts.** If Tencent
   spends less, Bear is too harsh. With the US four's 20% cut instead of its own deeper one, Bear
-  returns −1.1%.
+  returns −1.0%.
 * **It recovers.** 2031 profit is 43% above the low and 10% below 2026.
 
 ## Stress tests, not cases
 
 | Change to Bear [calc] | Exit | 2031 EPS | Return, December 21 | Return, December 22 |
 |---|---:|---:|---:|---:|
-| **Bear** | 10.5× | $3.46 | 2.1% | 2.2% |
-| Old Bear of December 23 | 10.5× | $2.47 | −2.8% | −2.7% |
-| AI agents take ads on top of the downturn | 10.5× | $3.07 | 0.3% | 0.4% |
-| Spending cut 20%, as at the US four | 10.5× | $2.76 | −1.2% | −1.1% |
-| Margins stay 5% lower for good | 10.5× | $3.02 | 0.0% | 0.2% |
+| **Bear** | 10.5× | $3.48 | 2.2% | 2.3% |
+| Old Bear of December 23 | 10.5× | $2.49 | −2.7% | −2.6% |
+| AI agents take ads on top of the downturn | 10.5× | $3.09 | 0.4% | 0.5% |
+| Spending cut 20%, as at the US four | 10.5× | $2.78 | −1.2% | −1.0% |
+| Margins stay 5% lower for good | 10.5× | $3.04 | 0.1% | 0.3% |
 
 * **AI agents:** Doubao, Qwen and others do the searching and shopping people now do inside WeChat.
   Ads grow 14% and 9%, not 16% and 14%, before the slump. This would weaken the moat, and 10.5× may
@@ -233,24 +250,24 @@ There is no new borrowing, share sale or buyback, and spending that is not signe
 
 | Return at | 7.5× | 10.5× | 13.5× | 15× | 20× |
 |---|---:|---:|---:|---:|---:|
-| Bear | −2.4% | 2.1% | 5.8% | 7.5% | 12.3% |
-| Base | 1.1% | 6.1% | 10.2% | 12.0% | 17.3% |
-| Bull | 11.1% | 17.0% | 21.8% | 23.9% | 30.0% |
+| Bear | −2.3% | 2.2% | 5.9% | 7.6% | 12.4% |
+| Base | 1.2% | 6.2% | 10.3% | 12.1% | 17.4% |
+| Bull | 11.3% | 17.2% | 22.0% | 24.1% | 30.2% |
 
 ## What moves the answer [calc]
 
 | Base return at $44.58 | At 15× | At 10.5× |
 |---|---:|---:|
-| **Base** | **12.0%** | **6.1%** |
-| New sales earn today's average, 42% | 7.9% | 2.3% |
-| New sales earn the recent margin, 67% | 15.7% | 9.5% |
-| AI loss 20 a year higher | 10.3% | 4.5% |
-| AI loss falls to zero by 2031 | 16.2% | 10.0% |
-| Spending stays at 260 | 10.3% | 4.4% |
-| Spending cut 20% a year from 2029 | 15.1% | 9.2% |
-| Equipment lasts five years | 10.2% | 4.6% |
+| **Base** | **12.1%** | **6.2%** |
+| New sales earn today's average, 42% | 8.0% | 2.4% |
+| New sales earn the recent margin, 67% | 15.8% | 9.6% |
+| AI loss 20 a year higher | 10.4% | 4.6% |
+| AI loss falls to zero by 2031 | 16.3% | 10.1% |
+| Spending stays at 260 | 10.4% | 4.5% |
+| Spending cut 20% a year from 2029 | 15.3% | 9.3% |
+| Equipment lasts five years | 10.3% | 4.7% |
 
-Counting the stakes in full lifts Base to 13.5%.
+Counting the stakes in full lifts Base to 13.6%.
 
 ## Signals
 

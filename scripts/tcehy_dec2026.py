@@ -52,7 +52,7 @@ FY26_CORE = FY26_OI + FY26_DA + FY26_AI
 
 TAX = 0.18  # nine months, on operating profit after stock pay
 MINORITY, MINORITY_GROWTH = 7.3, 0.03
-SHARES, BASIC = 9.20, 9.011
+SHARES, BASIC = 9.15, 9.011  # diluted: 9.125 for Q3 2026, 9.156 for nine months, filed
 SBC, SBC_GROWTH = 27.6, 0.05
 NET_DEBT = 40.0  # Dec 31 estimate; 13.7 filed at Sep 30
 NET_INTEREST, RATE = 1.3, 0.03  # Q3 income less expense, annualized; recent loans 2.4-3.1%

@@ -2,7 +2,8 @@
 # Decisions 285, 286 and 300. scripts/tcehy_dec2026.py: simulate(CASES[name])[2031]["owner"] / FX. US$ per
 # ADR, 1 ADR = 1 ordinary share, RMB divided by 6.7088 throughout; no exchange-rate path. Core
 # owner EPS leaves out associates: the stakes are added once to every exit, after haircuts
-# (decision 125). Keep full precision so rounding does not shift the 15% lines.
+# (decision 125). December 25: diluted shares start from 9.15B, not 9.20B (dated note in the report).
+# Keep full precision so rounding does not shift the 15% lines.
 as_of: 2026-12-21
 entry_price: null             # Tiingo close per decision 259; the report compares at $44.58
 treasury_10y: null
@@ -13,7 +14,7 @@ presentation_basis:
   per_share: Core owner EPS
   multiple: Core P/E
 base:
-  owner_eps: 3.304726640674417           # RMB22.17
+  owner_eps: 3.3227852561972275          # RMB22.29
   dividend_per_share: 0.6760204081632653 # HK$5.30 at 7.84, held flat
   non_core_per_share: 9.555357560040763  # RMB64.1: listed stakes at 75%, unlisted at 50%
   source: >-
@@ -33,7 +34,7 @@ scenarios:
     label: "2022 repeats, multiple stays low"
     probability: null
     exit_multiple: 10.5
-    fy_end_owner_eps: 3.461725903914305
+    fy_end_owner_eps: 3.4815482209902004
     source: >-
       [L, est] Dec 24 report, Bear: an ordinary downturn in 2029 that repeats Tencent's own
       2022, then its own rebound. The return is positive because the multiple is assumed to
@@ -42,19 +43,19 @@ scenarios:
     label: "Strong core, AI takes the gain"
     probability: null
     exit_multiple: 15
-    fy_end_owner_eps: 4.3138069448610885
+    fy_end_owner_eps: 4.337853050668895
     source: >-
-      [L, est] Dec 23 report, Base: 2031 core owner EPS RMB28.9. Ad growth slows from 16% to
+      [L, est] Dec 23 report, Base: 2031 core owner EPS RMB29.1. Ad growth slows from 16% to
       10%. New sales earn 55% before depreciation, halfway between the 42% average and the
       recent 67%. The AI loss stays at RMB60B a year and spending at RMB230B after 2027.
-      At today's 10.5x Base returns 6.1% a year from $44.58, not 12.0%.
+      At today's 10.5x Base returns 6.2% a year from $44.58, not 12.1%.
   - id: bull
     label: "WeChat becomes China's AI agent"
     probability: null
     exit_multiple: 15
-    fy_end_owner_eps: 7.69228156965231
+    fy_end_owner_eps: 7.73515793146694
     source: >-
-      [L, est] Dec 23 report, Bull: 2031 core owner EPS RMB51.6. Ad growth slows from 20% to
+      [L, est] Dec 23 report, Bull: 2031 core owner EPS RMB51.9. Ad growth slows from 20% to
       13%, cloud from 45% to 20%, and new sales earn 67% before depreciation. The AI loss
       ends by 2031. Spending rises to RMB315B.
 # Terminal shocks to starting core owner EPS, separate from the report's cases.

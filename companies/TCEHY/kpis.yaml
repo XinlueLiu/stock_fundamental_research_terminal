@@ -88,8 +88,19 @@ charts:
       - {series: manual:nonifrs_operating_income, scale: 0.001, name: After them, kind: bar, color: orange}
       - {series: manual:nonifrs_operating_income_ex_ai_yoy, name: Growth before new AI products, kind: line, color: teal, axis: y2}
     explain:
-      text: "The core business against the AI bet. The gap between the bars is the loss on new AI products: RMB8.8B, RMB10.5B and RMB15.2B in the first three quarters of 2026, past tripwire T2's RMB13B. Growth before AI slowed to 8% in Q3 2026, below tripwire T1's 10%."
+      text: "The core business against the AI bet. The gap between the bars is the loss on new AI products: RMB8.8B, RMB10.5B and RMB15.2B in the first three quarters of 2026, past tripwire T2's RMB13B. Growth before AI slowed to 8% in Q3 2026, the first quarter below tripwire T1's 10%."
       how: ["Non-IFRS operating profit, with and without new AI products (Hy, Yuanbao, CodeBuddy, WorkBuddy and others), as Tencent states them. It gives the second from Q1 2026 only.", "T1 needs two quarters in a row; T2 also needs no way of earning from AI by the 2026 results."]
+
+  - id: ai_products_loss
+    title: Loss on new AI products
+    sub: "RMB billions a quarter (bars); the red line is tripwire T2 (13)."
+    y: {prefix: "RMB ", suffix: "B", decimals: 0}
+    refs: [{y: 13, color: red}]
+    traces:
+      - {diff: [manual:nonifrs_operating_income_ex_ai, {series: manual:nonifrs_operating_income, scale: 0.001}], name: Loss on new AI products, kind: bar, color: orange}
+    explain:
+      text: "What the AI products cost before they earn. The loss was RMB15.2B in Q3 2026, above the RMB13B line for the first time. Tripwire T2 also needs Tencent to report no AI revenue measure by its 2026 results in March 2027, so it has not triggered."
+      how: ["Non-IFRS operating profit before new AI products less the same profit after them, both as Tencent states them, from Q1 2026."]
 
   - id: users
     title: Users and subscriptions
