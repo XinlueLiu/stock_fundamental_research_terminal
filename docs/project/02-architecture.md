@@ -84,7 +84,7 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `sec/filings.py` | submissions index, archive keys, document fetch |
 | `sec/typed.py` | a company's `filed_quarters.yaml` (quarters typed from its filed statements) → facts, `frame = 'typed'` (decision 110) |
 | `sec/form4.py` | Form 4 XML → insider trades; ESPP lines apart, ADR equivalents (decision 268), display names first-last with `insider_names` overrides (decision 271); `form4_ciks` adds issuer CIKs |
-| `sec/sixk.py` | 6-K earnings releases classified from their own words → earnings_releases (decision 272) |
+| `sec/sixk.py` | 6-K earnings releases classified from their own words → earnings_releases (decision 272); one 6-K SEC cannot serve is named, skipped and retried next run, two in a row stop the run |
 | `sec/archive.py` | Phase 6 local filing archive (download once, SHA-256, verify) |
 | `sec/xbrl.py` | XBRL instance parser (dimensions, typed members, precision) |
 | `normalize/periods.py`, `shares.py`, `concepts.py`, `build.py` | fiscal calendar, de-cumulation, split basis, Q4 share derivation, metric→concept map (us-gaap and IFRS), build quarters |

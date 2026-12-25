@@ -91,6 +91,7 @@ charts:
     y2: {suffix: "%", decimals: 0}
     refs: [{y: 30, axis: y2, color: red}]   # a tripwire line, only one the owner set
     stack: true                             # stacked bars
+    # On an axis, lower_is_better: true colors a rise red (an operating ratio, leverage).
     traces:
       - {series: [kpi:segment_a_revenue, manual:segment_a_revenue], name: Segment A, kind: bar, color: accent}
       - {ratio: [kpi:segment_a_operating_income, kpi:segment_a_revenue], scale: 100, name: Segment A margin, kind: line, color: orange, axis: y2}

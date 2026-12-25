@@ -41,7 +41,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import NamedTuple
 
-from terminal.sec.client import SecClient
+from terminal.sec.client import SecAccessError, SecClient
 from terminal.sec.filings import archive_key, fetch_doc, html_text
 
 FORMS = ("6-K", "6-K/A")
@@ -336,17 +336,36 @@ def _released(text: str, filed: date, q_end: date) -> date:
 
 
 # ---- the pass over a company's 6-Ks ----------------------------------------------------------
-def releases(client: SecClient, cik: str, rows: list[dict], since: date, fye: str) -> list[Release]:
-    """Every 6-K earnings release filed on or after `since`, the first per fiscal quarter."""
+def releases(
+    client: SecClient,
+    cik: str,
+    rows: list[dict],
+    since: date,
+    fye: str,
+    unread: list[str] | None = None,
+) -> list[Release]:
+    """Every 6-K earnings release filed on or after `since`, the first per fiscal quarter.
+
+    With `unread`, a 6-K SEC cannot serve (CP's of Oct 20, 2015 answers 504) is named there and
+    tried again next run. Two in a row mean SEC itself is down, so the error is raised."""
     out: dict[str, Release] = {}
+    last_failed = False
     for f in sorted(rows, key=lambda r: (r["filed"], r["accession"])):
         if f["form"] not in FORMS or date.fromisoformat(f["filed"]) < since:
             continue
-        head = header(client, cik, f["accession"])
-        doc = main_doc(documents(head))
+        try:
+            head = header(client, cik, f["accession"])
+            doc = main_doc(documents(head))
+            body = fetch_doc(client, cik, f["accession"], doc[0]) if doc else b""
+        except SecAccessError as e:
+            if unread is None or not e.transient or last_failed:
+                raise
+            unread.append(f["accession"])
+            last_failed = True
+            continue
+        last_failed = False
         if not doc:
             continue
-        body = fetch_doc(client, cik, f["accession"], doc[0])
         filed = date.fromisoformat(f["filed"])
         hit = classify(opening(body, doc[1]), filed, fye, filer_name(head, cik))
         if hit:

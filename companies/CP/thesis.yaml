@@ -1,0 +1,14 @@
+# Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. Lue's position and
+# sizing are kept out of this public repository.
+# The Dec 12, 2026 report's tripwires, to enter as rules if Lue wants them live (05):
+#   W1 core operating ratio worse than a year earlier while RTMs grow under 3%, for two quarters
+#      (Q3 2026: 61.9% against 60.7%, with RTMs up 6%; Operations charts)
+#   W2 UP-NS approved without meaningful gateway or trackage conditions (an event)
+#   W3 a USMCA withdrawal notice (an event)
+#   W4 net debt above 3x EBITDA to fund buybacks (CP states 3.2x adjusted at Q3 2026; the report
+#      estimates about 2.9x on another definition)
+#   W5 core operating ratio more than 0.5 points above CN's adjusted ratio for two quarters (CN
+#      is not built here)
+premises: []
+debates: []
+tripwires: []

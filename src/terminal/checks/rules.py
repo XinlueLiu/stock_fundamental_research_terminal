@@ -618,8 +618,11 @@ def split_continuity(conn: sqlite3.Connection, ticker: str, bases=None) -> list[
             )
             # A declared share step that is not an acquisition (decision 166: KKR's
             # reorganization exchanged the KKR Holdings units into 266.8M shares of common
-            # stock on May 31, 2022) is flagged the same way, by its date.
-            stepped = [s.id for s in steps if a.end < s.date <= b.end]
+            # stock on May 31, 2022) is flagged the same way, by its date. A weighted average
+            # holds only part of a step dated inside its own quarter; the rest arrives in the
+            # next one (CP: 262.6M shares on Dec 14, 2021 moved mostly in 2022Q1).
+            since = a.start if m == "diluted_shares" else a.end
+            stepped = [s.id for s in steps if since < s.date <= b.end]
             if not ok and moved:
                 status = "flag"
                 detail += f"; acquisition break ({', '.join(moved)}), not a split"

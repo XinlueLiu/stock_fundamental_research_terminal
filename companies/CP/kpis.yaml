@@ -1,0 +1,115 @@
+# Operating metrics for Canadian Pacific Kansas City, from manual_kpis.yaml (the tables of its
+# earnings releases). Fields as in docs/examples/kpis.yaml. C$ as filed, never translated.
+# KCS is consolidated from Apr 14, 2023; every chart it breaks says so.
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+text_metrics: []
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: operating_ratio
+    title: Operating ratio
+    sub: "Operating expenses as a % of revenue: as reported, and CP's core adjusted figure. Lower is better."
+    y: {suffix: "%", decimals: 1, lower_is_better: true}
+    traces:
+      - {ratio: [core:total_costs, core:revenue], scale: 100, name: Reported, kind: line, color: grey}
+      - {series: manual:core_operating_ratio, name: Core adjusted, kind: line, color: accent}
+    explain:
+      text: "What it costs to earn C$1 of revenue. Q3 2026 core adjusted: 61.9%, worse than 60.7% a year earlier. Winter makes the first quarter the weakest."
+      how: ["Reported: operating expenses over revenue, from the statements.", "Core adjusted as printed; it leaves out KCS purchase accounting, deal costs and merger advocacy. Called adjusted operating ratio before Q4 2021.", "KCS is in from Apr 14, 2023. CP's core figure for Q2 2023 counts KCS from Apr 1."]
+  - id: rtm
+    title: Revenue ton-miles
+    sub: "Freight moved: tons times miles, in billions."
+    y: {div: 1000, suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:rtm, name: Revenue ton-miles, kind: bar, color: accent}
+    explain:
+      text: "The railway's main measure of volume. Q3 2026: 57.5 billion, up 6% from a year earlier."
+      how: ["As printed in each quarter's release.", "KCS is in from Apr 14, 2023: growth into the four quarters from Q2 2023 is mostly the acquisition."]
+  - id: carloads
+    title: Carloads
+    sub: "Carloads and containers moved, in thousands."
+    y: {suffix: "K", decimals: 0}
+    traces:
+      - {series: manual:carloads, name: Carloads, kind: bar, color: accent}
+    explain:
+      text: "Q3 2026: 1,191 thousand, up 5% from a year earlier. Carloads count units, ton-miles also count weight and distance."
+      how: ["As printed in each quarter's release.", "KCS is in from Apr 14, 2023."]
+  - id: bulk_revenue
+    title: Bulk freight revenue
+    sub: "Grain, coal, potash, and fertilizers and sulphur (stacked)."
+    y: {prefix: "C$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:rev_grain, name: Grain, kind: bar, color: accent}
+      - {series: manual:rev_coal, name: Coal, kind: bar, color: grey}
+      - {series: manual:rev_potash, name: Potash, kind: bar, color: orange}
+      - {series: manual:rev_fertilizers, name: Fertilizers and sulphur, kind: bar, color: teal}
+    explain:
+      text: "Grain is the largest line, C$904M of C$4,139M freight revenue in Q3 2026, and swings with the harvest."
+      how: ["Lines of business as printed in each quarter's release.", "KCS is in from Apr 14, 2023."]
+  - id: merchandise_revenue
+    title: Merchandise and intermodal revenue
+    sub: "Five lines of business (stacked)."
+    y: {prefix: "C$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:rev_intermodal, name: Intermodal, kind: bar, color: accent}
+      - {series: manual:rev_energy, name: "Energy, chemicals and plastics", kind: bar, color: orange}
+      - {series: manual:rev_metals, name: "Metals, minerals and consumer", kind: bar, color: grey}
+      - {series: manual:rev_automotive, name: Automotive, kind: bar, color: teal}
+      - {series: manual:rev_forest, name: Forest products, kind: bar, color: green}
+    explain:
+      text: "Intermodal is containers. KCS more than doubled automotive, C$257M in Q2 2023 against C$120M a year earlier."
+      how: ["Lines of business as printed in each quarter's release.", "KCS is in from Apr 14, 2023."]
+  - id: yield
+    title: Freight revenue per ton-mile
+    sub: "What CP earns for moving one ton one mile, in Canadian cents."
+    y: {suffix: "¢", decimals: 2}
+    traces:
+      - {ratio: [manual:freight_revenue, manual:rtm], scale: 100, name: Revenue per ton-mile, kind: line, color: accent}
+    explain:
+      text: "The nearest filed measure of price. It also moves with fuel surcharges, the US dollar and the mix of goods, so it is not price alone."
+      how: ["Freight revenue divided by revenue ton-miles, both as printed.", "KCS is in from Apr 14, 2023."]
+  - id: fuel
+    title: Average fuel price
+    sub: "What CP paid, in US dollars per US gallon."
+    y: {suffix: " US$", decimals: 2}
+    traces:
+      - {series: manual:fuel_price, name: Fuel price, kind: line, color: orange}
+    explain:
+      text: "US$4.49 in Q3 2026, up 53% from a year earlier. Surcharges pass most of it on to customers with a delay: they brought in C$629M that quarter, C$271M more than a year earlier."
+      how: ["As printed in each quarter's release.", "KCS's fuel is in from Apr 14, 2023."]
+  - id: employees
+    title: Employees
+    sub: "Average number in the quarter."
+    y: {decimals: 0}
+    traces:
+      - {series: manual:employees_avg, name: Employees, kind: bar, color: accent}
+    explain:
+      text: "19,857 in Q3 2026, 1% fewer than a year earlier, moving 6% more ton-miles."
+      how: ["As printed in each quarter's release; full-time, part-time and seasonal staff.", "KCS is in from Apr 14, 2023."]
+  - id: core_eps
+    title: CP's core adjusted EPS
+    sub: "Diluted earnings per share as reported, and core adjusted as CP states it, in Canadian dollars."
+    y: {prefix: "C$", decimals: 2}
+    traces:
+      - {series: manual:core_eps, name: Core adjusted, kind: bar, color: accent}
+      - {series: core:eps_diluted, name: Reported, kind: line, color: grey}
+    explain:
+      text: "Core adjusted leaves out currency moves on debt, tax changes, KCS deal costs and purchase accounting. Stock pay is already deducted. Q3 2026: C$1.28 against C$1.04 reported."
+      how: ["As printed in each quarter's release; quarters released before the May 2021 split are divided by five. Called adjusted EPS before Q4 2021.", "Owner EPS on the Valuation tab is the same measure in US dollars.", "KCS earnings are in from Dec 14, 2021, in both lines."]
+  - id: leverage
+    title: Debt and leverage
+    sub: "Total debt (bars, left) and adjusted net debt over 12-month adjusted EBITDA (line, right)."
+    y: {div: 1.0e+9, prefix: "C$", suffix: "B", decimals: 1}
+    y2: {suffix: "x", decimals: 2, lower_is_better: true}
+    traces:
+      - {series: core:total_debt, name: Total debt, kind: bar, color: grey}
+      - {series: manual:adjusted_leverage, name: Adjusted net debt / EBITDA, kind: line, color: red, axis: y2}
+    explain:
+      text: "Debt was C$25.8B at Q3 2026 and leverage 3.2x. CP borrowed about C$11B for KCS in late 2021."
+      how: ["Total debt: long-term debt and the part due within a year, from the balance sheet.", "Leverage as printed; CP counts pension deficits and leases as debt. It starts in 2024, the first quarters with a full year of KCS inside."]
+glossary: {}

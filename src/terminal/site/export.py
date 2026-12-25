@@ -474,7 +474,7 @@ HOME_GROUPS = (
     ("Software, Subscriptions & Devices", ("CNSWF", "NFLX", "AAPL", "ISRG", "AXON")),
     (
         "Infrastructure & Capital Allocators",
-        ("GFL", "MLM", "VMC", "ROAD", "WM", "BN", "BAM", "CEG", "BRK-B"),
+        ("CP", "GFL", "MLM", "VMC", "ROAD", "WM", "BN", "BAM", "CEG", "BRK-B"),
     ),
     ("Aerospace & Aftermarket", ("GE", "SAFRY")),
 )

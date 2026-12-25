@@ -801,6 +801,8 @@ def filings(
         + (f"{r['earnings_6k']} earnings releases on 6-K. " if r.get("earnings_6k") else "")
         + f"Network calls: {r['network_calls']}, cache hits: {r['cache_hits']}."
     )
+    for accession in r["unread_6k"]:
+        typer.echo(f"warning: 6-K {accession} not read, SEC cannot serve it now", err=True)
 
 
 @app.command()

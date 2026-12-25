@@ -443,8 +443,9 @@ def filings(
             )
     # A 6-K names no items, so a foreign issuer's earnings releases are read from their own
     # words, over the price window the earnings reactions use (sec/sixk.py).
+    unread: list[str] = []
     releases = sixk.releases(
-        client, cik, rows, price_start(_today()), ctx.company.config.fiscal_year_end
+        client, cik, rows, price_start(_today()), ctx.company.config.fiscal_year_end, unread
     )
     sixk.store(ctx.conn, ctx.ticker, releases)
     # Commit whatever this pass changed, whether or not a 10-K or a Form 4 was found: the
@@ -458,6 +459,7 @@ def filings(
         "insider_lines": n_lines,
         "headcount": hc[0] if hc else None,
         "earnings_6k": len(releases),
+        "unread_6k": unread,
         "network_calls": client.network_calls,
         "cache_hits": client.cache_hits,
     }

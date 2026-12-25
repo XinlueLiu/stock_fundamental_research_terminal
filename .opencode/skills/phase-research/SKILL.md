@@ -144,6 +144,7 @@ cash-flow or earnings bridge and the valuation before accepting the result.
   `companies/phase_research/Group-<n>-<name>/<TICKER>-Phases-1-4-<MonDD-YYYY>.md`
   (framework naming). If it exists, use a unique revision suffix. Never overwrite or
   append to an existing report.
-- Research-only names (for example CPKC) have no `companies/<T>/company.yaml`.
+- A few files are not named by ticker: CP's are `CPKC-...`, BRK-B's are `BRKB-...`.
+- Research-only names have no `companies/<T>/company.yaml`.
   Leave them research-only until Lue asks for a terminal company; do not add them to the
   site, the nightly job or the terminal company list.

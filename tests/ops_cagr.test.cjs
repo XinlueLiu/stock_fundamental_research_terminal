@@ -142,6 +142,14 @@ test("H1 and H2 labels: amount spans and percentage changes use the same half-ye
   assert.equal(cell1.title, "2025H1 25% → 2026H1 36%: +11.2 pts");
 });
 
+test("lower_is_better on the axis colors a rise as bad and a fall as good", () => {
+  const c = { y: { ...AXIS_PCT0, lower_is_better: true }, traces: [trace("Operating ratio", [
+    pt("2023Q3", 64.9), pt("2025Q3", 63.6), pt("2026Q3", 64.8),
+  ], { measure: "pct" })] };
+  const cells = bandOf(c, "Operating ratio").children.map(cell);
+  assert.deepEqual(cells.map((x) => [x.value, x.cls]), [["65%", ""], ["+1.2 pts", "down"], ["-0.1 pts", "up"], ["—", ""]]);
+});
+
 test("percentage band: latest value, then vs 1Y/3Y/5Y points changes with axis decimals floor 1", () => {
   const c = { y: AXIS_PCT0, traces: [trace("Cloud margin", [
     pt("2021Q3", 15.0), pt("2023Q3", 20.0), pt("2025Q3", 23.7), pt("2026Q3", 36.2),

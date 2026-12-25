@@ -13,6 +13,7 @@ import pytest
 
 from terminal.judgment import position as pos
 from terminal.sec import sixk
+from terminal.sec.client import SecAccessError
 from terminal.store import connect
 
 TSMC = "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD"
@@ -334,3 +335,31 @@ def test_releases_keep_the_first_per_quarter(tmp_path):
     assert nxt["date"] == "2027-10-27"
     assert nxt["basis"] == "52 weeks after the 6-K release of 2026-10-28"
     assert nxt["source"] == "6-K"
+
+
+def test_one_6k_sec_cannot_serve_is_named_and_the_rest_are_read():
+    class DownClient(FakeClient):
+        def __init__(self, filings, down, transient=True):
+            super().__init__(filings)
+            self.down, self.transient = down, transient
+
+        def get_bytes(self, url: str, key: str, refresh: bool = False) -> bytes:
+            if key.split("/")[2] in self.down:
+                raise SecAccessError("HTTP 504", transient=self.transient)
+            return super().get_bytes(url, key, refresh)
+
+    docs = {"a3": ("r.htm", "GFL Environmental Reports Third Quarter 2026 Results")}
+    rows = [
+        {"accession": f"a{n}", "form": "6-K", "filed": f"2026-10-2{n}", "primary_doc": "c.htm"}
+        for n in (1, 2, 3)
+    ]
+    args = ("1780232", rows[1:], date(2015, 1, 1), "12-31")
+    unread: list[str] = []
+    rels = sixk.releases(DownClient(docs, {"a2"}), *args, unread)
+    assert [r.accession for r in rels] == ["a3"] and unread == ["a2"]
+    with pytest.raises(SecAccessError):  # a caller that keeps no list still sees the error
+        sixk.releases(DownClient(docs, {"a2"}), *args)
+    with pytest.raises(SecAccessError):  # a refusal is not an outage
+        sixk.releases(DownClient(docs, {"a2"}, transient=False), *args, [])
+    with pytest.raises(SecAccessError):  # two in a row: SEC is down
+        sixk.releases(DownClient(docs, {"a1", "a2"}), "1780232", rows, args[2], args[3], [])

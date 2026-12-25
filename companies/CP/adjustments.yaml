@@ -1,0 +1,1298 @@
+# One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
+# Sign: the item's effect on net income (charge negative, gain positive); clean = reported - effect.
+# Amounts are in C$ millions, the filing currency, whatever the field names say (as for TSM, ASML).
+#
+# Which items: exactly those CP takes out to reach its core adjusted diluted EPS (before 2021, its
+# adjusted diluted EPS), its "significant items" plus KCS purchase accounting, so owner EPS follows
+# that measure. Stock pay is in neither list: core adjusted EPS bears it, so owner EPS does too.
+# UP-NS advocacy is CP's own exclusion; whether owner EPS should bear it is Lue's question (05).
+#
+# Amounts are CP's own, before and after tax, from the non-GAAP text of the 10-K or 10-Q. An
+# after-tax amount with 0 before tax is a tax item. The 2021 termination fee is also taken out of
+# free cash flow, as CP does; the deal costs paid in cash ($43M that quarter) are left in.
+# The 2016 quarters are not built, but their items clean the year.
+# Tests: tests/test_cp.py ties every quarter to the EPS CP printed.
+
+- id: cp-2016q1-fx
+  period: 2016Q1
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 181
+  amount_after_tax_musd: 156
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2016q2-fx
+  period: 2016Q2
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 18
+  amount_after_tax_musd: 16
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2016q3-legal
+  period: 2016Q3
+  item: "Legal settlement (2016) and its insurance recovery (2017)"
+  label: "Legal settlement"
+  amount_pretax_musd: -25
+  amount_after_tax_musd: -18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2016q3-fx
+  period: 2016Q3
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -46
+  amount_after_tax_musd: -40
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2016q4-fx
+  period: 2016Q4
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -74
+  amount_after_tax_musd: -64
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q1-ceo
+  period: 2017Q1
+  item: "Management transition recovery (retirement of the CEO, E. Hunter Harrison)"
+  label: "CEO transition recovery"
+  amount_pretax_musd: 51
+  amount_after_tax_musd: 39
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q1-fx
+  period: 2017Q1
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 28
+  amount_after_tax_musd: 24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q2-hedge
+  period: 2017Q2
+  item: "Charge on hedge roll and de-designation"
+  label: "Hedge roll"
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q2-legal
+  period: 2017Q2
+  item: "Legal settlement (2016) and its insurance recovery (2017)"
+  label: "Legal settlement"
+  amount_pretax_musd: 10
+  amount_after_tax_musd: 7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q2-tax
+  period: 2017Q2
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q2-fx
+  period: 2017Q2
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 67
+  amount_after_tax_musd: 59
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q3-tax
+  period: 2017Q3
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q3-fx
+  period: 2017Q3
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 105
+  amount_after_tax_musd: 91
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q4-tax
+  period: 2017Q4
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 527
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2017q4-fx
+  period: 2017Q4
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-18-000029 (2018-02-16), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2018q1-fx
+  period: 2018Q1
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -49
+  amount_after_tax_musd: -42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2018q2-tax
+  period: 2018Q2
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2018q2-fx
+  period: 2018Q2
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -44
+  amount_after_tax_musd: -38
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2018q3-fx
+  period: 2018Q3
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 38
+  amount_after_tax_musd: 33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2018q4-fx
+  period: 2018Q4
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -113
+  amount_after_tax_musd: -103
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2019q1-fx
+  period: 2019Q1
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 45
+  amount_after_tax_musd: 42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2019q2-tax
+  period: 2019Q2
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 88
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2019q2-fx
+  period: 2019Q2
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 37
+  amount_after_tax_musd: 34
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2019q3-fx
+  period: 2019Q3
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -25
+  amount_after_tax_musd: -22
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2019q4-tax
+  period: 2019Q4
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2019q4-fx
+  period: 2019Q4
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 37
+  amount_after_tax_musd: 32
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-20-000007 (2020-02-20), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2020q1-fx
+  period: 2020Q1
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -215
+  amount_after_tax_musd: -198
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-21-000008 (2021-02-18), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2020q2-fx
+  period: 2020Q2
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 86
+  amount_after_tax_musd: 82
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-21-000008 (2021-02-18), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2020q3-fx
+  period: 2020Q3
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 40
+  amount_after_tax_musd: 38
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-21-000008 (2021-02-18), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2020q4-tax
+  period: 2020Q4
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 29
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-21-000008 (2021-02-18), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2020q4-fx
+  period: 2020Q4
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 103
+  amount_after_tax_musd: 90
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-21-000008 (2021-02-18), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q1-deal
+  period: 2021Q1
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -36
+  amount_after_tax_musd: -27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q1-fx
+  period: 2021Q1
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 33
+  amount_after_tax_musd: 29
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q2-fee
+  period: 2021Q2
+  item: "Merger termination fee received when KCS ended the first merger agreement (US$700M, in cash)"
+  label: "KCS termination fee"
+  amount_pretax_musd: 845
+  amount_after_tax_musd: 748
+  in_line_items: [net_income, operating_cash_flow]
+  exclude_from: [owner_eps, net_income, eps_diluted, fcf, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q2-deal
+  period: 2021Q2
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -308
+  amount_after_tax_musd: -236
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q2-fx
+  period: 2021Q2
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: 52
+  amount_after_tax_musd: 45
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q3-deal
+  period: 2021Q3
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -98
+  amount_after_tax_musd: -80
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q3-fx
+  period: 2021Q3
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -46
+  amount_after_tax_musd: -40
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q4-outside
+  period: 2021Q4
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q4-deal
+  period: 2021Q4
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -157
+  amount_after_tax_musd: -157
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q4-fx
+  period: 2021Q4
+  item: "Foreign exchange gain or loss on U.S. dollar debt and leases (non-cash)"
+  label: "FX on debt"
+  amount_pretax_musd: -32
+  amount_after_tax_musd: -28
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-22-000010 (2022-02-23), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2021q4-ppa
+  period: 2021Q4
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -8
+  amount_after_tax_musd: -8
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0000016875-23-000004 Ex. 99.1 (2023-01-31), core adjusted income table, prior-year column (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q1-outside
+  period: 2022Q1
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 32
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q1-deal
+  period: 2022Q1
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -33
+  amount_after_tax_musd: -30
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q1-ppa
+  period: 2022Q1
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -40
+  amount_after_tax_musd: -40
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q2-outside
+  period: 2022Q2
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -49
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q2-deal
+  period: 2022Q2
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -33
+  amount_after_tax_musd: -29
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q2-ppa
+  period: 2022Q2
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -39
+  amount_after_tax_musd: -39
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q3-tax
+  period: 2022Q3
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 12
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q3-outside
+  period: 2022Q3
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q3-deal
+  period: 2022Q3
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -30
+  amount_after_tax_musd: -33
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q3-ppa
+  period: 2022Q3
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -42
+  amount_after_tax_musd: -42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q4-swap
+  period: 2022Q4
+  item: "KCS's gain on unwinding interest rate hedges, in equity earnings, net of tax"
+  label: "KCS hedge gain"
+  amount_pretax_musd: 212
+  amount_after_tax_musd: 212
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q4-tax
+  period: 2022Q4
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q4-outside
+  period: 2022Q4
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 27
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q4-deal
+  period: 2022Q4
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -16
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2022q4-ppa
+  period: 2022Q4
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -42
+  amount_after_tax_musd: -42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q1-outside
+  period: 2023Q1
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 23
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q1-deal
+  period: 2023Q1
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -25
+  amount_after_tax_musd: -21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q1-ppa
+  period: 2023Q1
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -42
+  amount_after_tax_musd: -42
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q2-remeasure
+  period: 2023Q2
+  item: "Loss on remeasuring the KCS stake to fair value when control passed (non-cash)"
+  label: "KCS remeasurement loss"
+  amount_pretax_musd: -7175
+  amount_after_tax_musd: -7175
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q2-outside
+  period: 2023Q2
+  item: "Deferred tax on the outside basis difference of the KCS investment"
+  label: "Deferred tax on KCS stake"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 7832
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q2-tax
+  period: 2023Q2
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 51
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q2-deal
+  period: 2023Q2
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -120
+  amount_after_tax_musd: -101
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q2-ppa
+  period: 2023Q2
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -81
+  amount_after_tax_musd: -61
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q3-mextax
+  period: 2023Q3
+  item: "Mexican tax settlements and provisions"
+  label: "Mexican taxes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -15
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q3-tax
+  period: 2023Q3
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 14
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q3-deal
+  period: 2023Q3
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -24
+  amount_after_tax_musd: -18
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q3-ppa
+  period: 2023Q3
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -87
+  amount_after_tax_musd: -63
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q4-mextax
+  period: 2023Q4
+  item: "Mexican tax settlements and provisions"
+  label: "Mexican taxes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -1
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q4-tax
+  period: 2023Q4
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q4-deal
+  period: 2023Q4
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -32
+  amount_after_tax_musd: -24
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2023q4-ppa
+  period: 2023Q4
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -87
+  amount_after_tax_musd: -62
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-24-000009 (2024-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q1-mextax
+  period: 2024Q1
+  item: "Mexican tax settlements and provisions"
+  label: "Mexican taxes"
+  amount_pretax_musd: -10
+  amount_after_tax_musd: -10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q1-deal
+  period: 2024Q1
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -26
+  amount_after_tax_musd: -20
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q1-ppa
+  period: 2024Q1
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -84
+  amount_after_tax_musd: -61
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q2-tax
+  period: 2024Q2
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q2-deal
+  period: 2024Q2
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -28
+  amount_after_tax_musd: -19
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q2-ppa
+  period: 2024Q2
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -86
+  amount_after_tax_musd: -62
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q3-mextax
+  period: 2024Q3
+  item: "Mexican tax settlements and provisions"
+  label: "Mexican taxes"
+  amount_pretax_musd: 7
+  amount_after_tax_musd: 6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q3-deal
+  period: 2024Q3
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -36
+  amount_after_tax_musd: -26
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q3-ppa
+  period: 2024Q3
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -89
+  amount_after_tax_musd: -65
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q4-tax
+  period: 2024Q4
+  item: "Deferred tax from changes in tax rates, apportionment and filing positions"
+  label: "Deferred tax changes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 78
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q4-mextax
+  period: 2024Q4
+  item: "Mexican tax settlements and provisions"
+  label: "Mexican taxes"
+  amount_pretax_musd: 7
+  amount_after_tax_musd: 6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q4-deal
+  period: 2024Q4
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -22
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2024q4-ppa
+  period: 2024Q4
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -93
+  amount_after_tax_musd: -68
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-25-000008 (2025-02-27), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q1-deal
+  period: 2025Q1
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -20
+  amount_after_tax_musd: -15
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q1-ppa
+  period: 2025Q1
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -92
+  amount_after_tax_musd: -67
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q2-panama
+  period: 2025Q2
+  item: "Gain on sale of an equity investment (Panama Canal Railway)"
+  label: "Panama Canal Railway sale"
+  amount_pretax_musd: 333
+  amount_after_tax_musd: 282
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q2-deal
+  period: 2025Q2
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -19
+  amount_after_tax_musd: -14
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q2-ppa
+  period: 2025Q2
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -95
+  amount_after_tax_musd: -70
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q3-deal
+  period: 2025Q3
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q3-ppa
+  period: 2025Q3
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -95
+  amount_after_tax_musd: -69
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q4-panama
+  period: 2025Q4
+  item: "Gain on sale of an equity investment (Panama Canal Railway)"
+  label: "Panama Canal Railway sale"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -26
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q4-deal
+  period: 2025Q4
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -20
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2025q4-ppa
+  period: 2025Q4
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -109
+  amount_after_tax_musd: -79
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000016875-26-000008 (2026-02-26), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q1-deal
+  period: 2026Q1
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -9
+  amount_after_tax_musd: -7
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q1-advocacy
+  period: 2026Q1
+  item: "Advisory costs on the regulator's review of the proposed UP-NS merger"
+  label: "UP-NS advocacy"
+  amount_pretax_musd: -13
+  amount_after_tax_musd: -10
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q1-ppa
+  period: 2026Q1
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -91
+  amount_after_tax_musd: -66
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q2-deal
+  period: 2026Q2
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -27
+  amount_after_tax_musd: -20
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q2-advocacy
+  period: 2026Q2
+  item: "Advisory costs on the regulator's review of the proposed UP-NS merger"
+  label: "UP-NS advocacy"
+  amount_pretax_musd: -14
+  amount_after_tax_musd: -11
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q2-ppa
+  period: 2026Q2
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -93
+  amount_after_tax_musd: -68
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q3-deal
+  period: 2026Q3
+  item: "Acquisition-related costs of KCS, including those inside its equity earnings"
+  label: "KCS deal costs"
+  amount_pretax_musd: -12
+  amount_after_tax_musd: -9
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q3-advocacy
+  period: 2026Q3
+  item: "Advisory costs on the regulator's review of the proposed UP-NS merger"
+  label: "UP-NS advocacy"
+  amount_pretax_musd: -17
+  amount_after_tax_musd: -13
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q3-cra
+  period: 2026Q3
+  item: "Canada Revenue Agency reassessment of prior years, connected with the KCS acquisition"
+  label: "CRA reassessment"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -94
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q3-mextax
+  period: 2026Q3
+  item: "Mexican tax settlements and provisions"
+  label: "Mexican taxes"
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), significant items by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]
+
+- id: cp-2026q3-ppa
+  period: 2026Q3
+  item: "KCS purchase accounting: extra depreciation, amortization and interest from fair values"
+  label: "KCS purchase accounting"
+  amount_pretax_musd: -94
+  amount_after_tax_musd: -69
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000016875-26-000033 (2026-10-29), KCS purchase accounting by quarter (C$)"
+  decided: 2026-12-24
+  tags: [filed]

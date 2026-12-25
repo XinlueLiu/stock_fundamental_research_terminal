@@ -27,7 +27,8 @@ def test_research_group_is_a_folder_holding_the_companys_research(company_dir):
     assert cfg.research_group, f"{cfg.ticker}: set research_group in company.yaml"
     folder = RESEARCH / cfg.research_group
     assert folder.is_dir(), f"{cfg.ticker}: no folder {folder}"
-    stem = cfg.ticker.replace("-", "")  # BRK-B's research files are named BRKB
+    # CP's research files are named CPKC, BRK-B's BRKB
+    stem = {"CP": "CPKC"}.get(cfg.ticker, cfg.ticker.replace("-", ""))
     assert any(f.name.startswith(f"{stem}-") for f in folder.iterdir()), (
         f"{cfg.ticker}: no {stem}-* file in {cfg.research_group}"
     )
@@ -86,11 +87,11 @@ def test_home_groups_cover_every_current_company_once_without_stale_tickers():
         "Semiconductors & EDA": "ASML AVGO CDNS INTC QCOM SNPS TSM",
         "Payments & Benchmarks": "MA SPGI V",
         "Software, Subscriptions & Devices": "CNSWF NFLX AAPL ISRG AXON",
-        "Infrastructure & Capital Allocators": "GFL MLM VMC ROAD WM BN BAM CEG BRK-B",
+        "Infrastructure & Capital Allocators": "CP GFL MLM VMC ROAD WM BN BAM CEG BRK-B",
         "Aerospace & Aftermarket": "GE SAFRY",
     }
     assigned = [t for _, tickers in HOME_GROUPS for t in tickers]
-    assert len(assigned) == len(set(assigned)) == 31
+    assert len(assigned) == len(set(assigned)) == 32
     assert sorted(assigned) == sorted(load_company(p).config.ticker for p in _companies())
     for n, (name, tickers) in enumerate(expected.items(), 1):
         for ticker in tickers.split():

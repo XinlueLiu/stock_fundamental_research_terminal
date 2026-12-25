@@ -221,7 +221,7 @@ Lue reopens them:
   Score the reports' signals after GE's results (about Jan 20, 2027) and Safran's (Feb 9).
 - **BAM, BN, CEG and BRK-B** (decision 302), still to do:
   - Revisit Base and Bull of all four under 283 to 294. CEG needs a Bull; the research has none.
-  - Lue wants CPKC added as a company, as VMC was. GE was added on Dec 24 (below).
+  - CP and GE were added as companies on Dec 24 (below); CP's cases are still to come.
   - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
     the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
   - Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a
@@ -653,6 +653,30 @@ Lue reopens them:
     (manual_kpis.yaml). Cash gross profit per ton is printed only from Q3 2026.
   - Not done: thesis tripwires (listed in thesis.yaml); Lue's position and
     sizing stay out of the public repository.
+- **CP** (added Dec 24, from CP's filings and Lue's Phases 1-4 report; 590 pass, 0 fail, 59 flag;
+  `verify` 1 pass):
+  - **Lue's choices**: (1) Bear, Base and Bull: pending on Home; (2) the correlation group: the report
+    says "trade-sensitive; loose link to the road/infrastructure group", entered as `trade-sensitive`;
+    (3) UP-NS advocacy (C$44M in nine months of 2026) is left out of owner EPS, as CP does. The
+    report asks whether it should count (F1); it would take about C$0.04 a share off the nine months;
+    (4) stock pay moves with the share price and is mostly settled in cash, so free cash flow already
+    bears the cash part. FCF after stock pay takes the whole expense off again, as for every
+    company; (5) whether the report's tripwires (comments in thesis.yaml) go live.
+  - The 2021 termination fee (C$845M) is out of clean free cash flow. The deal costs paid in cash are
+    not (C$43M that quarter), so 2021 is slightly understated against CP's own free cash.
+  - Blank: owner EPS of the year 2016 (it is a sum of quarters); full owner EPS (KCS purchase
+    accounting, already a one-off, holds the amortization, which is filed by year only: C$87M in
+    2025); the yearly buyback totals of 2021-2024 (CP bought none; a year of zeros has no exchange
+    rate, so it shows blank beside quarters of 0).
+  - The Q2 2017 and Q1 2018 releases are not in the archive: the Operations figures of those two
+    quarters are the next year's prior-year columns.
+  - One 6-K (0001193125-15-348360, Oct 20, 2015) answers 504 on every try; each run names it. It is
+    outside the built history.
+  - CP states adjusted net debt of 3.2x EBITDA at Q3 2026; the report estimates about 2.9x, against
+    its 3x line (W4). CP adds pension deficits and leases. Which one the line means is Lue's.
+  - Next print (about Jan 27, 2027): the quarter's one-offs come from the 10-K text, a few weeks after
+    the release; then its rows in manual_kpis.yaml.
+  - No Qualtrim crosscheck file yet (needs Lue's account).
 - **GE** (added Dec 24, from GE's filings; 178 pass, 0 fail, 389 flag; `verify` 1 pass, 1 flag):
   - **Lue's choices**: (1) cases: published (304); (2)
     amortization: the filed line mixes deal intangibles with software, so none is added back, as
@@ -662,7 +686,7 @@ Lue reopens them:
     (4) whether the report's tripwires (comments in thesis.yaml) go live.
   - Tier 2, the group `aerospace aftermarket` and the research folder come from the Dec 13 report.
   - Blank because GE does not file it: operating income (so EBITDA, operating margin and return
-    on capital); balance sheets of 2023Q1-Q3 and 2024Q1 without GE Vernova; cash flows of 2023Q1 and
+    on capital; GE's own adjusted operating profit is a chart on Operations); balance sheets of 2023Q1-Q3 and 2024Q1 without GE Vernova; cash flows of 2023Q1 and
     Q2 apart; diluted shares, so owner EPS, of 2023Q1 and the year 2023 (GE's own figures are on
     the Operations tab); shop visit revenue growth of 2023 and 2024Q4.
   - Prices are not adjusted for the two spin-offs (`price_distributions`), so the price chart
@@ -1102,8 +1126,8 @@ stop-losses (framework "deliberately not adopted").
 
 ## D. Phase research (v0.6, Dec 15)
 
-Track research questions in `10-phase-research-progress.md`. CPKC remains
-research-only until it is added. The decision layer in A stays deferred.
+Track research questions in `10-phase-research-progress.md`. No name is research-only
+now. The decision layer in A stays deferred.
 
 ## E. Company review, December 2026 (29 companies)
 

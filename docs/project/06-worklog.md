@@ -3,6 +3,28 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Canadian Pacific Kansas City (CP) added, cases pending (`v0.10`)
+
+- Asked: add CP as GE and VMC were added, without Bear / Base / Bull. `companies/CP/`: 107 one-offs
+  from the non-GAAP text of the 10-Ks and the Q3 2026 10-Q, ten Operations charts from the releases,
+  quarters from 2017. Home lists it with the infrastructure names as pending.
+- Currency: built in C$ and translated as GFL is, flows at the quarter's average DEXCAUS, balances at
+  the period-end rate. The Operations tab stays in C$; fuel is in US$ per gallon, as filed.
+- KCS: equity-accounted from Dec 14, 2021, consolidated from Apr 14, 2023. Every chart it breaks says so.
+- Owner EPS is within a cent of CP's core adjusted EPS in all 39 quarters. Stock pay is deducted once,
+  inside CP's figure.
+- Shared code: a 6-K SEC cannot serve is named and skipped instead of stopping the run (`sec/sixk.py`);
+  the filing tie-out compares a foreign filer in its own currency (`checks/verify.py`; CP is the first
+  such filer with an XBRL archive); shares issued late in a quarter are also expected in the next one's
+  weighted average (`split_continuity`).
+- Checks: 590 pass, 0 fail, 59 flag; `verify` 1 pass. 1,288 Python and 122 Node tests pass, Ruff clean. The
+  other 31 company files on the site are byte-identical.
+- An axis can say `lower_is_better: true`, which colors a rise red; CP's operating ratio and leverage use it.
+- GE's Operations tab gains its own adjusted operating profit, since GE files no operating income.
+- 44 page views (Home, CP's nine tabs, GE Operations; 500 and 1400 px, light and dark) without errors or
+  cut-off labels.
+- Left: Lue's choices and the gaps (05), the cases.
+
 ## 2026-12-24: GE and Safran's shared cases published (`v0.10`, decision 304)
 
 - New Bear, Base and Bull for both, from one set of engine inputs; reports GE Dec 24 and SAFRY Dec 24 r2.

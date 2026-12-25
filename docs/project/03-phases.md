@@ -357,10 +357,16 @@ To start new work: check out the development branch (`v0.10` now) and commit the
   write-up's three cases at 20x from the Dec 11 close $561.00 (base FY2026 owner EPS $15.68
   [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
   segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
+- **CP (Dec 24, `v0.10`)**: Canadian Pacific Kansas City, the 32nd company, with the
+  infrastructure names on Home; cases pending. A US GAAP filer in C$, translated as GFL is. Quarters
+  from 2017 and the year 2016 (2018 restated operating income; the 2016 quarters never were). KCS is an
+  acquisition break on Apr 14, 2023 and a share step on Dec 14, 2021. 107 one-offs, CP's own list, put
+  owner EPS within a cent of its core adjusted EPS in all 39 quarters. Ten Operations charts.
+  590 pass, 0 fail, 59 flag (05).
 - **GE (Dec 24, `v0.10`)**: GE Aerospace, the 31st company, beside SAFRY on Home; cases
   published the same day (decision 304). From 2023, the first year whose quarters are
   all restated without GE HealthCare and GE Vernova; no multiple before Jul 23, 2024. One-offs from
-  GE's own adjusted EPS table (owner EPS within a cent or so of it in every quarter), ten Operations charts.
+  GE's own adjusted EPS table (owner EPS within a cent or so of it in every quarter), eleven Operations charts.
   178 pass, 0 fail, 389 flag, nearly all restatements of the old GE (05).
 - **VMC (Dec 24, `v0.10`)**: Vulcan Materials, the 30th company, beside MLM on Home; cases
   published the same day (decision 298). company.yaml (from 2016; U.S. Concrete and three later sales as breaks), 95

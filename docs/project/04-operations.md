@@ -96,7 +96,7 @@ is committed on `main`; its database is separate from the PC's.
 A download that fails on the provider's side does not fail the night (run #15, Dec 12:
 Tiingo refused the 51st call of the hour, and one SEC 502 failed KKR's archive). Tiingo's
 free plan allows 50 calls an hour; `update` makes one per company plus one for SPY (the
-beta benchmark, shared), 32 for 31 companies. Tiingo and SEC retry 5xx and network errors
+beta benchmark, shared), 33 for 32 companies. Tiingo and SEC retry 5xx and network errors
 (Tiingo 3 tries, SEC 5, waits 1, 2, 4, 8 s); after a Tiingo 429 no more price calls are
 made that run. Such a failure exits 75 and keeps the stored data; `update` goes on to the
 next step and company and ends with `skipped: <ticker> <step>` lines. `archive` leaves a

@@ -786,12 +786,13 @@ function opChangeSpans(rows, last) {
 }
 function opChangeBand(chip, rows, last) {
   const [fmt, fmtChg] = opChangeFmts(chip);
+  const tone = (d) => cls(chip.axis?.lower_is_better ? -d : d); // a cost ratio that rises is bad news
   const items = [h("div", { class: "citem", title: `${last.p}: ${fmt(last.v)}` },
     h("span", { class: "clab" }, `Latest ${last.p}`), h("b", {}, fmt(last.v)))];
   for (const { y, p, start, d, crossed, missing } of opChangeSpans(rows, last))
     items.push(missing ? h("div", { class: "citem", title: `no change vs ${y}Y: ${missing}` }, h("span", { class: "clab" }, `vs ${y}Y`), h("b", {}, "—"))
       : h("div", { class: "citem", title: `${p} ${fmt(start)} → ${last.p} ${fmt(last.v)}: ${fmtChg(d)}${crossed.length ? ` (across ${crossed.join("; ")})` : ""}` },
-        h("span", { class: "clab" }, `vs ${y}Y${crossed.length ? "*" : ""}`), h("b", { class: cls(d) }, fmtChg(d))));
+        h("span", { class: "clab" }, `vs ${y}Y${crossed.length ? "*" : ""}`), h("b", { class: tone(d) }, fmtChg(d))));
   return h("div", { class: "cagr", role: "group", "aria-label": "Latest value and change" }, items);
 }
 // The company's newest quarter: the latest period end with a value in any Financials series.

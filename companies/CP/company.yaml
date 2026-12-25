@@ -1,0 +1,65 @@
+# Identity and per-company configuration. Drafted by `terminal add CP` on 2026-12-24 from SEC
+# data and completed from CP's filings the same day; edit by hand.
+#
+# Canadian Pacific Kansas City files 10-K and 10-Q in US GAAP and in C$. Everything is built in
+# C$ and translated to US$ per NYSE share on the way out, as for GFL: flows at the quarter's
+# average rate, balances at the period-end rate (FRED DEXCAUS, C$ per US$, so not inverted).
+ticker: CP
+name: Canadian Pacific Kansas City Limited
+cik: "0000016875"
+fiscal_year_end: "12-31"   # [filed] SEC submissions index
+currency: CAD              # [filed] 10-K and 10-Q in millions of Canadian dollars
+fx_series: DEXCAUS         # FRED daily noon buying rate, C$ per US$
+adr_ratio: 1               # [filed] the NYSE and TSX lines are the same common shares
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, CPKC Phases 1-4 report, Dec 12 2026, section 1.8: Tier 2
+correlation_group: trade-sensitive   # [L] same report: "trade-sensitive; loose link to the road/infrastructure group" (Lue to confirm)
+research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
+coverage_start: 2017Q1     # no golden window: the rules check the whole history
+history_start: 2016
+annual_only:
+  2016: "the 2018 10-K restated operating income for ASU 2017-07 (pension cost moved below it); the 2016 quarters were never re-filed on that basis"
+
+splits:
+  - ratio: 5
+    effective: 2021-05-13  # shares delivered; split-adjusted trading began May 14, 2021
+    source: "[filed] 8-K 0001193125-21-151981 (May 2021): 'each Common Share became five Common Shares'; dates from 10-Q 0000016875-21-000025, Note 1"
+
+concept_overrides:
+  # The quarterly expense of all stock plans. Most are settled in cash and move with the share
+  # price, so the cost is real and FCF already bears much of it when it is paid.
+  sbc: ["AllocatedShareBasedCompensationExpense"]
+  # CP files amortization of intangibles once a year ($87M in 2025). KCS purchase accounting,
+  # which holds it, is already a one-off here, so adding it back would count it twice:
+  # owner_eps_full is blank.
+  intangible_amortization: []
+
+fact_exclusions: []
+
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole C$ millions (10-Q 0000016875-26-000033) [filed]"
+  buyback_shares:
+    unit_usd: 500000
+    reason: "filed to 0.1 million shares; before the 5-for-1 split that is 0.5 million of today's shares [filed]"
+
+# KCS: bought Dec 14, 2021 and held in a voting trust (one line, equity earnings) until the
+# regulator approved control. Consolidated line by line from Apr 14, 2023, so revenue, costs and
+# margins break in 2023Q2; net income and EPS hold KCS from Dec 14, 2021.
+bases:
+  acquisitions:
+    - id: kcs
+      label: "KCS"
+      closed: 2023-04-14
+      source: "[filed] 8-K 0001193125-23-102124: 'on April 14, 2023 (the \"Control Date\"), the Voting Trust was terminated ... and the Company thereby obtained control'"
+  share_steps:
+    - id: kcs_shares
+      label: "Shares issued for KCS"
+      date: 2021-12-14
+      source: "[filed] 10-K 0000016875-22-000010: 'On December 14, 2021, the Company issued 262.6 million Common Shares to KCS common stockholders'; the first full quarter of the new count is 2022Q1"
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

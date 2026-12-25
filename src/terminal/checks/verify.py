@@ -58,6 +58,22 @@ def _quarters(conn, ticker, metric):
     }
 
 
+def _quarters_as_filed(conn, ticker, metric):
+    """`_quarters` in the currency of the filing: a foreign filer's quarters are stored in US$,
+    and its untranslated values apart (decision 260). A US$ filer has none of those."""
+    local = dict(
+        conn.execute(
+            "SELECT fiscal_period, value FROM quarters_reported_currency "
+            "WHERE ticker=? AND metric=?",
+            (ticker, metric),
+        ).fetchall()
+    )
+    return {
+        fp: {**dict(r), "value": local.get(fp, r["value"])}
+        for fp, r in _quarters(conn, ticker, metric).items()
+    }
+
+
 def filing_tieout(
     conn: sqlite3.Connection,
     cache_dir: Path,
@@ -70,6 +86,8 @@ def filing_tieout(
     """Each quarter's value vs the filing that first reported it. Per-share values and share
     counts are on the split-adjusted basis in our store, so a filing's EPS is divided by
     `splits(filed)`: the product of the split ratios effective after that filing date.
+
+    A filer in another currency is compared in that currency, before translation to US$.
 
     A period on a restated basis whose first filing predates the restatement has no
     three-month value on that basis in any filing (the restating 10-Q reports the half-year
@@ -126,7 +144,7 @@ def filing_tieout(
     n_ytd = 0
     for metric, (concept, kind) in TIEOUT.items():
         tol = {"rel_tol": REL_TOL, "abs_tol": 0.006 if metric == "eps_diluted" else 0.5}
-        qrows = _quarters(conn, ticker, metric)
+        qrows = _quarters_as_filed(conn, ticker, metric)
         for fp, r in qrows.items():
             acc = r["filing_accn"]
             if acc not in inst:
