@@ -38,13 +38,13 @@ def test_core_reads_the_reported_currency(tmp_path):
     ).fetchall()
     assert {tuple(k) for k in kinds} == {("Q", "CNY")}
     pool = operations.Pool(conn, "TCEHY", "CNY")
-    # HKEX: Q3 2026 free cash flow (operating cash less reported capex) RMB -78,833M.
-    assert pool.raw("core:fcf")["2026Q3"].value == -78_833 * 1e6
+    # HKEX: Q3 2026 free cash flow (operating cash less cash paid for capex) RMB -62,448M.
+    assert pool.raw("core:fcf")["2026Q3"].value == -62_448 * 1e6
     us = conn.execute(
         "SELECT value FROM quarters WHERE ticker='TCEHY' AND metric='fcf' AND view='reported' "
         "AND fiscal_period='2026Q3'"
     ).fetchone()[0]
-    assert us == pytest.approx(-78_833 * 1e6 / 7.0)  # the Financials tab's US$ figure is untouched
+    assert us == pytest.approx(-62_448 * 1e6 / 7.0)  # the Financials tab's US$ figure is untouched
 
 
 def test_a_foreign_filer_without_reported_quarters_is_an_error(tmp_path):
@@ -53,7 +53,7 @@ def test_a_foreign_filer_without_reported_quarters_is_an_error(tmp_path):
         operations.Pool(conn, "TCEHY", "CNY")
     # A US$ filer (or a caller that does not say) reads the built quarters as before.
     assert operations.Pool(conn, "TCEHY").raw("core:fcf")["2026Q3"].value == pytest.approx(
-        -78_833 * 1e6 / 7.0
+        -62_448 * 1e6 / 7.0
     )
 
 

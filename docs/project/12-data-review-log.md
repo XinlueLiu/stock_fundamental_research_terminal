@@ -74,14 +74,14 @@ clean run is therefore not a finished review: the part and read rules still need
 
 | Rule | In plain words | Causes, decisions | Seen at | Who checks |
 |---|---|---|---|---|
-| R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown | F | BAM, BN, GE | Automatic |
+| R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown. The share count is the printed one, not net income over EPS | F, P; 316 | BAM, BN, GE, TCEHY | Automatic |
 | R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L; 309.4, 312 | TSM, SNPS, BN | Part: Q4 revenue, net income, EPS and share count where the release is on disk |
 | R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan | F, G | BAM, TSM | Part: printed lines; for foreign filers, tags only |
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
 | R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
 | R6 | After a sale, every line added together leaves the sold business out. A change that did not touch a line does not blank it | J, N; 313 | SNPS, BN | Part: flags the periods; the note must be read |
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card | A; 310.1, 310.5 | GE and 13 others | Automatic |
-| R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank | B, C, D; 309.5, 310.2 to 310.4 | GE, ROAD, SNPS | Part: finds the blanks; whether the reason is true needs the filing |
+| R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
 | R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in | | BAM, SNPS | Part: tagged items over 2% of pre-tax income |
 | R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole | I, J, O | BAM, BN, ROAD | Part: sums, restated tags and steps in steady lines |
 | R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
@@ -95,24 +95,24 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
-**Status of the six reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+**Status of the seven reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
 n = nothing to check.
 
-| Rule | GE | BAM | BN | TSM | SNPS | ROAD |
-|---|---|---|---|---|---|---|
-| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s |
-| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s |
-| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s |
-| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ |
-| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n |
-| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ |
-| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part |
-| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE |
-| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY |
+|---|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ | n |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
@@ -304,3 +304,45 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   the part due within a year; stock pay without the purchase plan; cash 2025Q4 with restricted cash.
 - **Not read directly:** every fourth quarter marked "derived" is worked out. Two releases were read at sec.gov, not from the archive.
 - **Readings:** `companies/ROAD/crosscheck/qualtrim-2026-12-25.yaml` (December 13 stays).
+
+## TCEHY (December 25, 2026): done
+
+Read: all HKEX results announcements 2022-2026Q3, interim reports 2023-2026, annual reports 2023-2025. RMB; one ADR is one share.
+
+| Item | Before | Now, with source | Cause |
+|---|---|---|---|
+| Diluted shares | 9,156.8M in 2026Q3, worked back from EPS | 9,125M, EPS note. Every period, 0.3% to 1.4% lower; market cap too | P |
+| Capital spending | Amount booked, 81.4B in 2026Q3 | Cash paid, 65.1B (Financial Review). 2024 72.1B (was 76.8B), 2025 88.3B (was 79.2B) | F |
+| Free cash flow | -78.8B in 2026Q3, -0.1B in Q2, 2025 223.9B | -62.4B, -6.6B, 214.8B | F |
+| Operating cash flow | Rounded to 0.1B by quarter | Exact, cash flow statement: 2026Q3 2,652M (was 2,600M) | P |
+| Buybacks by quarter | Blank, "not printed" | All 15 quarters, statement of changes in equity: 2026Q3 6.1B. Years 45.0B, 102.3B, 73.2B (cash: 43.8B, 102.3B, 73.3B) | P |
+| R&D | Inside general and administrative, unsaid | Its own line, note on expenses by nature: 32.4B in 2026Q3. G&A without it is 11.7B, as Tencent says | P |
+| Depreciation and amortization, 2026 | 18,045M, 18,020M, 19,749M | 18,104M, 18,058M, 19,822M, the three printed lines. EBITDA moves with it | B |
+| Balance sheets of 2023 | Blank | Filled, 2023 announcements. Clears Piotroski | P |
+
+- **Why it survived:** the press release was taken for the whole report. A share count worked back from EPS always gives the
+  EPS, so that check could not fail; the notes in 05 knew of the difference and left it open.
+- **Ties:** every income statement line, balance, stock pay and dividend matched. The non-IFRS table gives each of the 15 entries in
+  `adjustments.yaml`; no one-off is missing. One operating profit definition runs from 2023Q1. Tencent changed it in Q4 2023 and
+  restated only 2022 and 2023, so the history starts there. Owner EPS moves by 0.3% or less.
+- **Cash and debt:** both are Tencent's own. The card says what cash leaves out (RMB294.0B of deposits and liquid holdings) and gives
+  Tencent's net debt, RMB13.7B. WeChat Pay money is not on its balance sheet (2025 annual report, note 2.14).
+- **Worked out, not printed:** Q4 share counts, cash flow, buybacks and R&D (year less nine months); capital spending by year.
+- **KPIs:** 12 charts (were 5), all from 2023. Added: ads and fintech growth, games and social revenue, gross margin by segment,
+  profit before and after new AI products, QQ and subscriptions, capital spending booked and paid, R&D, stakes. Subscriptions
+  changed definition in 2024 (cause I); 2023 uses Tencent's restated figures. Qualtrim has no KPIs for TCEHY.
+- **No chart:** cloud growth (a number only in Q3 2026: 35%) and business services growth (two quarters). Both are read by hand.
+- **For Lue, two warning signs, still text in thesis.yaml:** T1, growth before AI products was 8% in Q3 2026 (the sign is 10%,
+  two quarters running). T2, the AI loss was RMB15.2B (the sign is RMB13B, with no way of earning from AI by the 2026 results).
+- **Cases, not changed:** the script starts from 9.20B shares; nine months average 9.156B. With 9.15B, 2026 EPS is RMB22.29 (was 22.17) and
+  Base 2031 is 29.10 (28.94). The history of multiples used the old counts: median 20.3x (20.4x), 2026 14.7x (14.8x), latest
+  9.9x, the same. The survival sum is not affected.
+- **Spending guide:** Tencent's announcements give none. Its own results presentation would not open here, and the call exists
+  only as a recording, so the third-party transcript stays the source, as the report says.
+- **Differences that are Qualtrim's:** an exchange rate up to 1.4% off since 2025Q3; dividends of 2026Q2 in HK$ read as RMB; debt without the
+  part due within a year; cash with deposits; buybacks with staff award shares; R&D of two quarters converted twice; free cash
+  flow equal to ours in every first quarter only.
+- **Cause P at the six finished companies (checked by the lead):** none. BN and TSM are typed from full interim and annual
+  reports, BAM from 10-Qs and 10-Ks; GE, SNPS and ROAD use SEC data. BN's releases are used only for its own earnings
+  measure and fourth quarters. No share count is worked back from EPS.
+- **Readings:** `companies/TCEHY/crosscheck/qualtrim-2026-12-25.yaml`, in RMB.

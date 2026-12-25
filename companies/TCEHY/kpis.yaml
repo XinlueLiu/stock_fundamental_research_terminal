@@ -1,11 +1,12 @@
 # Operations charts for TCEHY. Fields as in docs/examples/kpis.yaml.
 #
 # Tencent files no XBRL (decision 121), so no `kpi:` series here. The charts read:
-# - manual: figures typed from Tencent's quarterly results releases (manual_kpis.yaml,
-#   2024Q1-2026Q3), kept in RMB as filed (not translated);
-# - core: the quarters built from filed_quarters.yaml, used here only in ratios (capex over
-#   revenue) or for the share count, so no exchange rate enters a chart.
-# Proposed Dec 12, 2026; built after Lue's OK the same day ("Build all five").
+# - manual: figures typed from Tencent's quarterly results (manual_kpis.yaml, from 2023Q1), kept in
+#   RMB as filed (not translated);
+# - core: the quarters built from filed_quarters.yaml, used here only in ratios, as growth or for the
+#   share count, so no exchange rate enters a chart.
+# Proposed Dec 12, 2026; built after Lue's OK the same day ("Build all five"). Extended to 2023 and to
+# every case driver and warning sign that Tencent gives regularly on Dec 25, 2026 (decision 309).
 ignore_dims: []
 member_aliases: {}
 metrics: {}
@@ -23,8 +24,20 @@ charts:
       - {series: manual:rev_fintech_business, name: FinTech and business services, kind: bar, color: teal}
       - {series: manual:rev_others, name: Others, kind: bar, color: grey}
     explain:
-      text: "Where Tencent's revenue comes from. Value-added services (games and social networks) is still close to half; marketing services (ads, mostly inside Weixin) grew fastest, from RMB26.5B in Q1 2024 to RMB43.0B in Q3 2026."
+      text: "Where Tencent's revenue comes from. Value-added services (games and social networks) is still close to half; marketing services (ads, mostly inside Weixin) grew fastest, from RMB21.0B in Q1 2023 to RMB43.0B in Q3 2026."
       how: ["The four revenue lines of the income statement in each quarterly results release, RMB millions as filed.", "Not translated to US$, so the bars show the business without currency moves."]
+
+  - id: segment_growth
+    title: Ads and fintech growth
+    sub: "Growth year on year (lines); the red line is tripwire T5 for ads (12%)."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 12, color: red}]
+    traces:
+      - {series: manual:marketing_services_yoy, name: Marketing services (ads), kind: line, color: orange}
+      - {series: manual:fintech_business_yoy, name: FinTech and business services, kind: line, color: teal}
+    explain:
+      text: "Ads carry every case. They grew 19% in Q3 2026, inside the 17% to 22% range of the last nine quarters. Fintech and business services grew 9%, helped by cloud."
+      how: ["The growth percentages Tencent states; for 2023, worked out from the two printed revenue figures.", "Tripwire T5 (thesis.yaml): ads growth below 12% for two quarters in a row.", "Cloud growth is a case driver too, but Tencent gives a number only now and then (35% in Q3 2026), so it has no line."]
 
   - id: games_social_growth
     title: Games and social networks growth
@@ -37,34 +50,108 @@ charts:
       - {series: manual:social_networks_yoy, name: Social networks, kind: line, color: orange}
     explain:
       text: "Whether the games engine is still growing. Domestic games grew 11% in Q3 2026 (6% in Q1, near the 5% tripwire); international games turned negative in Q2 and Q3 2026 after the 2025 launch quarters; social networks are roughly flat."
-      how: ["The growth percentages in the text of each quarterly results release (Tencent rounds most to whole percent).", "Tripwire T8 (thesis.yaml): domestic games growth below 5% for two quarters in a row."]
+      how: ["The growth percentages in the text of each quarterly results release (Tencent rounds most to whole percent). \"Stable\" is drawn as 0: domestic games in Q2 2023, social networks in Q3 2023.", "Tripwire T8 (thesis.yaml): domestic games growth below 5% for two quarters in a row."]
 
-  - id: weixin_users
-    title: Weixin and WeChat users
-    sub: "Combined monthly active users, millions (bars); growth year on year (line, right)."
-    y: {suffix: "M", decimals: 0}
-    y2: {suffix: "%", decimals: 1}
+  - id: games_social_revenue
+    title: Games and social networks revenue
+    sub: "The three parts of value-added services, RMB billions (bars, stacked)."
+    y: {prefix: "RMB ", suffix: "B", decimals: 0}
+    stack: true
     traces:
-      - {series: manual:weixin_mau, name: Monthly active users, kind: bar, color: accent}
-      - {series: manual:weixin_mau, transform: yoy, name: Growth year on year, kind: line, color: orange, axis: y2}
+      - {series: manual:domestic_games_revenue, name: Domestic games, kind: bar, color: accent}
+      - {series: manual:international_games_revenue, name: International games, kind: bar, color: teal}
+      - {series: manual:social_networks_revenue, name: Social networks, kind: bar, color: orange}
     explain:
-      text: "The reach every other business sells into. 1,449 million users at Sep 30, 2026, still adding about 2-3% a year at that size."
-      how: ["Combined MAU of Weixin and WeChat at each quarter end, from the operating-metrics table of the quarterly results release.", "Growth is computed against the same quarter a year earlier."]
+      text: "The size behind the growth lines. Domestic games made RMB47.6B in Q3 2026, two and a half times the international games' RMB18.9B; social networks have stayed near RMB30B since 2023."
+      how: ["The revenue figures in the text of each results announcement, rounded to RMB0.1B by Tencent."]
+
+  - id: segment_gross_margin
+    title: Gross margin by segment
+    sub: "Gross profit as % of the segment's revenue (lines)."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {ratio: [manual:gp_vas, manual:rev_vas], scale: 100, name: Value-added services, kind: line, color: accent}
+      - {ratio: [manual:gp_marketing_services, manual:rev_marketing_services], scale: 100, name: Marketing services, kind: line, color: orange}
+      - {ratio: [manual:gp_fintech_business, manual:rev_fintech_business], scale: 100, name: FinTech and business services, kind: line, color: teal}
+    explain:
+      text: "Whether AI costs reach the core. The cases rest on what new sales earn. Marketing services fell to 52% in Q3 2026 from 57% a year earlier; value-added services held at 64%, against 61%."
+      how: ["Gross profit by segment over revenue by segment, from the segment table of each results announcement.", "The 2023 quarters use the year-ago columns of the 2024 announcements, which follow today's presentation."]
+
+  - id: ai_loss
+    title: Profit before and after new AI products
+    sub: "Non-IFRS operating profit, RMB billions (bars) and its growth before the new AI products (line, right); the red line is tripwire T1 (10%)."
+    y: {prefix: "RMB ", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    refs: [{y: 10, color: red, axis: y2}]
+    traces:
+      - {series: manual:nonifrs_operating_income_ex_ai, name: Before new AI products, kind: bar, color: accent}
+      - {series: manual:nonifrs_operating_income, scale: 0.001, name: After them, kind: bar, color: orange}
+      - {series: manual:nonifrs_operating_income_ex_ai_yoy, name: Growth before new AI products, kind: line, color: teal, axis: y2}
+    explain:
+      text: "The core business against the AI bet. The gap between the bars is the loss on new AI products: RMB8.8B, RMB10.5B and RMB15.2B in the first three quarters of 2026, past tripwire T2's RMB13B. Growth before AI slowed to 8% in Q3 2026, below tripwire T1's 10%."
+      how: ["Non-IFRS operating profit, with and without new AI products (Hy, Yuanbao, CodeBuddy, WorkBuddy and others), as Tencent states them. It gives the second from Q1 2026 only.", "T1 needs two quarters in a row; T2 also needs no way of earning from AI by the 2026 results."]
+
+  - id: users
+    title: Users and subscriptions
+    sub: "Monthly active users and paying subscriptions, millions (lines)."
+    y: {suffix: "M", decimals: 0}
+    traces:
+      - {series: manual:weixin_mau, name: Weixin and WeChat, kind: line, color: accent}
+      - {series: manual:qq_mau, name: "QQ, mobile", kind: line, color: teal}
+      - {series: manual:vas_subscriptions, name: Paying subscriptions, kind: line, color: orange}
+    explain:
+      text: "The reach every other business sells into. Weixin and WeChat had 1,449 million users at Sep 30, 2026, up 2% in a year. QQ has 533 million, down from 597 million in early 2023. Paying subscriptions fell 5% in a year to 253 million."
+      how: ["Monthly active users at each quarter end and fee-based subscriptions, from the operating information of each results announcement.", "Subscriptions are the average day in the quarter, Tencent's definition since Q1 2024; the 2023 values are its own restated ones."]
 
   - id: net_cash_capex
-    title: Net cash and capex
+    title: Net cash and free cash flow
     focus: Net cash
-    sub: "Net cash and Tencent's free cash flow, RMB billions (bars, line); capex as % of revenue (line, right)."
+    sub: "Tencent's own net cash and free cash flow, RMB billions (bars, line); the red line is tripwire T4 (0)."
     y: {div: 1000, prefix: "RMB ", suffix: "B", decimals: 0}
-    y2: {suffix: "%", decimals: 0}
     refs: [{y: 0, color: red}]
     traces:
       - {series: manual:net_cash, name: Net cash, kind: bar, color: accent}
       - {series: manual:tencent_fcf, scale: 1000, name: Free cash flow (Tencent's definition), kind: line, color: teal}
-      - {ratio: [core:capex, core:revenue], scale: 100, name: Capex % of revenue, kind: line, color: orange, axis: y2}
     explain:
-      text: "What the AI build-out costs. Capex ran between 5% and 26% of revenue from 2024 to Q2 2026 and reached 39% in Q3 2026 (RMB81.4B); free cash flow turned negative in Q2 and Q3 2026, and net cash fell below zero at Sep 30, 2026, which is tripwire T4 (the red line)."
-      how: ["Net cash and free cash flow: the figures Tencent states in each results release, including the fourth quarters in the annual announcements. Tencent subtracts cash payments for capex, media content and leases (decision 162).", "Capex % of revenue uses the capital expenditures measure in Other financial information, not the separate cash payments for capex. Revenue and capex are both in RMB before translation, so the exchange rate cancels."]
+      text: "What the AI build-out costs. Free cash flow turned negative in Q2 and Q3 2026 (RMB69.1B out), and net cash of RMB146.9B in March became net debt of RMB13.7B at Sep 30, 2026, which is tripwire T4 (the red line)."
+      how: ["The figures Tencent states in each results announcement. Net cash counts term deposits and other liquid holdings, which the Financials cash card leaves out.", "Free cash flow is after cash paid for capital expenditures, media content and leases (decision 162)."]
+
+  - id: capex_booked_paid
+    title: Capital spending, booked and paid
+    sub: "RMB billions (bars); booked spending as % of revenue (line, right)."
+    y: {div: 1000, prefix: "RMB ", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:capex_booked, name: Booked, kind: bar, color: accent}
+      - {series: core:capex, scale: 0.000001, name: Paid in cash, kind: bar, color: teal}
+      - {ratio: [manual:capex_booked, core:revenue], scale: 100000000, name: Booked as % of revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "A case driver. Tencent booked RMB81.4B of capital expenditures in Q3 2026, 39% of revenue, and paid RMB65.1B in cash; the rest is paid later. A year earlier it booked RMB13.0B."
+      how: ["Booked: capital expenditures in Other financial information. Paid: payments for capital expenditures in the Financial Review, which free cash flow uses."]
+
+  - id: rd_share
+    title: Research and development
+    sub: "R&D, RMB billions (bars); % of revenue (line, right)."
+    y: {div: 1000, prefix: "RMB ", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: core:tech_dev, scale: 0.000001, name: "R&D", kind: bar, color: accent}
+      - {ratio: [core:tech_dev, core:revenue], scale: 100, name: R&D % of revenue, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Where the AI spending that is not equipment lands. R&D reached RMB32.4B in Q3 2026, 16% of revenue, against 12% a year earlier."
+      how: ["R&D expenses from the note on expenses by nature. Tencent includes them in general and administrative expenses; the fourth quarter is the year less nine months."]
+
+  - id: stakes
+    title: Stakes in other companies
+    sub: "RMB billions (bars, stacked)."
+    y: {prefix: "RMB ", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:stakes_listed, name: "Listed, market value", kind: bar, color: accent}
+      - {series: manual:stakes_unlisted, name: "Unlisted, book value", kind: bar, color: grey}
+    explain:
+      text: "Every case adds these stakes to the exit value, listed at 75% and unlisted at 50%. Listed stakes fell from RMB800.8B in September 2025 to RMB505.4B a year later."
+      how: ["Fair value of listed investee companies and carrying book value of unlisted investments, both without subsidiaries, from the Financial Review of each results announcement."]
 
   - id: owner_vs_nonifrs_eps
     title: Owner EPS and non-IFRS EPS
@@ -72,21 +159,21 @@ charts:
     sub: "Earnings per share, RMB (lines): Tencent's non-IFRS, and owner EPS with stock pay deducted."
     y: {prefix: "RMB ", decimals: 2}
     traces:
-      - {ratio: [manual:nonifrs_ni_attributable, core:diluted_shares], scale: 1000000, name: Non-IFRS EPS, kind: line, color: grey}
+      - {series: manual:nonifrs_eps, name: Non-IFRS EPS, kind: line, color: grey}
       - {ratio: [{diff: [manual:nonifrs_ni_attributable, manual:sbc_attributable]}, core:diluted_shares], scale: 1000000, name: Owner EPS, kind: line, color: accent}
     explain:
-      text: "How much of Tencent's headline profit is paid in stock. Owner EPS deducts stock pay, which Tencent adds back; the gap is between RMB0.6 and RMB0.9 a share in most quarters (RMB1.16 in Q1 2025)."
-      how: ["Non-IFRS profit attributable to equity holders and the share-based compensation in its reconciliation (attributable row), from each quarterly results release, RMB millions.", "Uses the terminal's diluted share estimate (IFRS profit attributable / diluted EPS), not the weighted diluted share count in the full HKEX report. Tencent adjusts the diluted EPS numerator, so both lines run slightly low."]
+      text: "How much of Tencent's headline profit is paid in stock. Owner EPS deducts stock pay, which Tencent adds back; the gap is between RMB0.6 and RMB0.9 a share in most quarters (RMB1.2 in Q1 2025)."
+      how: ["Non-IFRS diluted EPS as Tencent prints it. Owner EPS: non-IFRS profit attributable to equity holders less the stock pay in the same table, over diluted shares."]
 
 glossary:
   fcf:
     term: Free cash flow
-    text: "The Financials measure is operating cash flow less reported capital expenditures, not Tencent's own free cash flow."
-    how: "Uses quarterly operating cash flow rounded in Tencent's Financial Review and capital expenditures from Other financial information. Tencent's separate measure, shown in Operations, instead uses cash payments for capex and also deducts payments for media content and leases."
+    text: "Operating cash flow less the cash Tencent paid for capital expenditures. Tencent's own figure also deducts payments for media content and leases."
+    how: "Operating cash flow from the cash flow statement; payments for capital expenditures from the Financial Review, which rounds to RMB0.1B. Tencent's own figure is on the Operations tab."
   buybacks:
     term: Buybacks
-    text: "Cash payments for repurchase of Tencent shares, from the annual cash flow statements."
-    how: "Annual view only. Quarterly exchange disclosures report HKD trade consideration before expenses, not the exact RMB cash payments."
+    text: "Tencent shares bought back on the exchange in the period, including those not yet cancelled."
+    how: "Statement of changes in equity, year to date; quarters are differences. The cash flow statement prints cash paid for half-years and years only. Shares bought for staff awards are not included."
   dividends:
     term: Dividends
     text: "Cash dividends paid to Tencent shareholders, excluding payments to non-controlling interests and distributions in specie."

@@ -14,7 +14,7 @@ from itertools import combinations
 from pathlib import Path
 
 from terminal.checks.consistency import Data, Finding, Outcome, grouped
-from terminal.checks.rules import EPS_TOL, eps_numerators, rounding_tolerance
+from terminal.checks.rules import EPS_TOL, eps_numerators, ifrs_common_shares, rounding_tolerance
 from terminal.normalize.build import debt_concepts, split_factor
 from terminal.normalize.concepts import FILED_METRICS
 from terminal.sec.archive import docs_of, path_of
@@ -28,11 +28,15 @@ def _near(a: float, b: float, rel: float = 0.003, unit: float = 1e6) -> bool:
 
 
 # ---- R1: net income to common (BAM, BN: net income before what comes first) --------------------
+WORKED_BACK = 2e-5  # EPS is rounded, so a real share count is almost never this close (TCEHY)
+
+
 def net_income_gives_eps(d: Data) -> Outcome:
     """`terminal check` divides the filed numerator, so it passes while the card shows another
     net income. This divides the card's own."""
     numerators = eps_numerators(d.conn, d.ticker, d.cfg.fact_exclusions)
-    hits, n = [], 0
+    diluted = ifrs_common_shares(d.conn, d.ticker, deductions=False)
+    hits, n, worked_back = [], 0, []
     for p in d.quarters + d.years:
         ni, shares, eps = (
             d.rows.get((p, m)) for m in ("net_income", "diluted_shares", "eps_diluted")
@@ -40,17 +44,23 @@ def net_income_gives_eps(d: Data) -> Outcome:
         if not (ni and shares and eps and shares["value"]) or None in (ni["value"], eps["value"]):
             continue
         n += 1
+        if eps["value"] and _near(ni["value"] / eps["value"], shares["value"], WORKED_BACK, 0):
+            worked_back.append(p)
         t = rounding_tolerance(d.cfg.rounding_tolerances, "net_income", p)
         s = rounding_tolerance(d.cfg.rounding_tolerances, "diluted_shares", p)
         room = EPS_TOL + (t["usd"] if t else 0) / shares["value"]
         room += abs(eps["value"]) * ((s["usd"] / shares["value"] if s else 0) + 0.002)
-        if abs(ni["value"] / shares["value"] - eps["value"]) <= room:
+        profit = ni["value"] * diluted.get((ni["start"], ni["end"]), 1.0)
+        if abs(profit / shares["value"] - eps["value"]) <= room:
             continue
         common = numerators.get((ni["start"], ni["end"]))
         source = "the filed net income to common" if common else "EPS x diluted shares"
         other = common if common else eps["value"] * shares["value"]
         why = "over diluted shares does not give the EPS shown"
         hits.append(Finding("R1", "net_income", (p,), why, ni["value"], other, source))
+    if len(worked_back) >= 4 and len(worked_back) > n / 2:
+        why = "is net income over EPS, worked backwards: look for the count in the full report"
+        hits.append(Finding("R1", "diluted_shares", tuple(worked_back), why))
     return Outcome(f"{n} periods with net income, diluted shares and EPS", grouped(hits))
 
 

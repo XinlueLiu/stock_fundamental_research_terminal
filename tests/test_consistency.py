@@ -85,6 +85,17 @@ def test_net_income_to_common_is_quiet(make):
     assert not rules.net_income_gives_eps(make({"2025Q3": row})).findings
 
 
+@pytest.mark.parametrize(("off", "found"), [(1.0, True), (0.9966, False)])
+def test_a_share_count_worked_back_from_eps_is_found(make, off, found):
+    """TCEHY: every count was profit over EPS; Tencent prints 9,125M where that gave 9,156.8M."""
+    figures = {
+        f"2025Q{q}": {"net_income": 60_000, "eps_diluted": eps, "diluted_shares": 6e10 / eps * off}
+        for q, eps in enumerate((5.13, 6.0, 6.78, 6.28), 1)
+    }
+    got = rules.net_income_gives_eps(make(figures)).findings
+    assert [len(f.periods) for f in got if f.item == "diluted_shares"] == ([4] if found else [])
+
+
 # ---- R2 -----------------------------------------------------------------------------------------
 def _release(d, figure, words="Diluted earnings per share"):
     row = f"<tr><td>{words}</td><td>{figure}</td></tr>"

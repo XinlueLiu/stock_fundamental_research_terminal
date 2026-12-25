@@ -28,6 +28,7 @@ SUMMED = [
     "cost_of_revenue",
     "marketing",
     "ga",
+    "rd",
     "operating_income",
     "pretax_income",
     "income_tax",
@@ -39,13 +40,15 @@ SUMMED = [
 ]
 
 
-def test_file_is_three_month_quarters_and_annual_years():
+def test_only_statements_printed_year_to_date_are_typed_that_way():
     assert DOC["scale"] == 1_000_000 and DOC["form"] == "QR"
     for p, r in REPORTS.items():
         if p.endswith("FY"):
             assert r["form"] == "AR" and "year_to_date" in r
         else:
-            assert "three_months" in r and "year_to_date" not in r
+            assert "three_months" in r and "instant" in r
+            to_date = set() if p.endswith("Q4") else {"cfo", "treasury_purchase"}
+            assert set(r.get("year_to_date", {})) == to_date, p
     assert [p for p in REPORTS if p.startswith("2026")] == ["2026Q1", "2026Q2", "2026Q3"]
 
 
@@ -61,29 +64,17 @@ def test_four_quarters_add_to_the_year(year):
         assert sum(qs) == pytest.approx(y[k], abs=3), (year, k)
 
 
-def test_each_quarter_ties_as_printed():
+def test_each_period_ties_as_printed():
     for p, r in REPORTS.items():
         t = r.get("three_months") or r["year_to_date"]
         # pre-tax less tax is profit for the period, which is >= attributable (NCI small)
         assert t["pretax_income"] - t["income_tax"] >= t["ni_parent"] - 3000, p
-        assert t["ni_parent"] / t["diluted_shares"] == pytest.approx(t["diluted_eps"], rel=1e-4)
+        # EPS note: profit after the dilution effect / the printed diluted count = diluted EPS
+        profit = t["ni_parent"] + t["dilutive_effect_on_profit"]
+        assert profit / t["diluted_shares"] == pytest.approx(t["diluted_eps"], abs=2e-3), p
         if "instant" in r:
             b = r["instant"]
             assert b["current_assets"] < b["total_assets"]
-
-
-@pytest.mark.parametrize(
-    "year,half,tolerance",
-    [(2023, 102_983, 650), (2024, 126_458, 200), (2025, 151_265, 200), (2026, 154_061, 200)],
-)
-def test_rounded_operating_cash_flow_ties_to_cash_flow_statements(year, half, tolerance):
-    quarters = [
-        REPORTS[f"{year}Q{q}"]["three_months"]["cfo"] for q in range(1, 4 if year == 2026 else 5)
-    ]
-    assert sum(quarters[:2]) == pytest.approx(half, abs=100)
-    if year != 2026:
-        annual = REPORTS[f"{year}FY"]["year_to_date"]["cfo"]
-        assert sum(quarters) == pytest.approx(annual, abs=tolerance)
 
 
 def test_adjustments_rebuild_owner_profit():
@@ -113,12 +104,14 @@ def test_builds_through_the_no_sec_path(tmp_path):
     assert v[("reported", "2025FY", "revenue")].value == 751_766 * 1e6
     assert v[("reported", "2026Q3", "long_term_debt")].value == (291_379 + 159_328) * 1e6
     assert v[("reported", "2026Q3", "short_term_debt")].value == 88_722 * 1e6
-    # HKEX: Q3 2026 operating cash RMB2.6B; reported capex RMB81.433B (not cash payments).
-    assert v[("reported", "2026Q3", "fcf")].value == -78_833 * 1e6
-    assert v[("reported", "2023FY", "fcf_ex_sbc")].value == 175_287 * 1e6
-    # HKEX: the FY2025 cash flow statement reports payments in RMB, not HKD consideration.
-    assert v[("reported", "2025FY", "buybacks")].value == 73_312 * 1e6
-    assert v[("reported", "2025Q4", "buybacks")].value is None
+    # HKEX cash flow statement: nine months 156,713 less six 154,061; RMB65.1B paid for capex.
+    assert v[("reported", "2026Q3", "operating_cash_flow")].value == 2_652 * 1e6
+    assert v[("reported", "2026Q3", "fcf")].value == (2_652 - 65_100) * 1e6
+    assert v[("reported", "2026Q3", "depreciation_amortization")].value == 19_822 * 1e6
+    # HKEX statement of changes in equity: 27,528 in nine months, 21,449 in six.
+    assert v[("reported", "2026Q3", "buybacks")].value == 6_079 * 1e6
+    assert v[("reported", "2025Q4", "buybacks")].value == (73_213 - 52_905) * 1e6
+    assert v[("reported", "2023Q1", "total_debt")].value == (25_921 + 166_408 + 146_704) * 1e6
     assert v[("reported", "2026Q2", "dividends")].value == 41_595 * 1e6
     assert v[("reported", "2026Q3", "dividends")].value == 0
     rows, d = [], date(2022, 12, 1)
@@ -174,14 +167,27 @@ def test_scenario_uses_exact_report_date_and_separate_latest_market_rows(tmp_pat
 
 
 def test_tencent_fcf_is_not_the_same_definition_check():
-    """Decision 162: Tencent's FCF subtracts different cash payments than core FCF."""
+    """Decision 162: Tencent's FCF also subtracts payments for media content and leases."""
     rows = yaml.safe_load((DIR / "manual_kpis.yaml").read_text())
     rows = rows["inputs"] if isinstance(rows, dict) else rows
     metrics = [r["metric"] for r in rows]
     assert "company_reported_fcf" not in metrics
     fcf = {r["period"]: r["value"] for r in rows if r["metric"] == "tencent_fcf"}
-    assert len(fcf) == 11
+    assert len(fcf) == 15
     assert (fcf["2024Q4"], fcf["2025Q4"], fcf["2026Q3"]) == (4.5, 34.0, -69.1)
+    rest = {
+        m: {r["period"]: r["value"] for r in rows if r["metric"] == m}
+        for m in ("media_content_paid", "lease_paid")
+    }
+    to_date = 0
+    for p, own in sorted(fcf.items()):
+        q = REPORTS[p]
+        before = 0 if p.endswith("Q1") else to_date
+        whole = q.get("year_to_date") or REPORTS[f"{p[:4]}FY"]["year_to_date"]
+        to_date = whole["cfo"]
+        core = (to_date - before - q["three_months"]["capex"]) / 1000
+        paid = rest["media_content_paid"][p] + rest["lease_paid"][p]
+        assert core - paid == pytest.approx(own, abs=0.25), p
 
 
 def test_nested_trace_in_a_ratio(tmp_path):

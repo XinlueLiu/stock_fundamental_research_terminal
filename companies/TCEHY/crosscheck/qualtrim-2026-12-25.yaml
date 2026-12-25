@@ -1,0 +1,70 @@
+# Cross-check values read from Qualtrim Insights for TCEHY, on Lue's session (read only): the chart data the
+# page itself loads, read on Dec 25, 2026 (data to Q3 2026). No number in the terminal is taken from
+# here. Every difference over 1% was traced to Tencent's own documents; they win.
+#
+# Units: Qualtrim shows US$, all history at one rate (RMB6.6872, worked out from its revenue against
+# Tencent's), so its US$ cannot be compared with ours. The values below are its figures times that rate,
+# in RMB billions; EPS as it shows it, times the same rate. It rounds EPS to cents.
+#
+# SG&A is left out: untranslated RMB to 2025Q2, R&D included, then a mix that fits no printed line.
+# KPIs: Qualtrim offers none for this company.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/TCEHY
+read_on: 2026-12-25
+series:
+  revenue:
+    ours: quarters_reported_currency.revenue
+    scale: 1e9
+    note: "Within 0.02% to June 2025. From 2025Q3 to 2026Q3 theirs is 0.0% to 1.4% lower: another exchange rate."
+    values: {2023Q1: 149.99, 2023Q2: 149.21, 2023Q3: 154.62, 2023Q4: 155.2, 2024Q1: 159.5, 2024Q2: 161.12, 2024Q3: 167.19, 2024Q4: 172.45, 2025Q1: 180.02, 2025Q2: 184.5, 2025Q3: 191.86, 2025Q4: 191.69, 2026Q1: 195.27, 2026Q2: 204.21, 2026Q3: 207.32}
+  ebitda:
+    ours: quarters_reported_currency.ebitda
+    scale: 1e9
+    definition: "theirs adds other income by a rule that changes; 2024 agrees with ours, operating profit plus depreciation and amortization"
+    values: {2023Q1: 56.65, 2023Q2: 55.96, 2023Q3: 64.13, 2023Q4: 58.81, 2024Q1: 66.09, 2024Q2: 64.36, 2024Q3: 67.33, 2024Q4: 66.34, 2025Q1: 76.33, 2025Q2: 86.63, 2025Q3: 87.55, 2025Q4: 76.28, 2026Q1: 83.71, 2026Q2: 85.57, 2026Q3: 79.43}
+  net_income:
+    ours: quarters_reported_currency.net_income
+    scale: 1e9
+    note: "Same exchange-rate gap as revenue from 2025Q3."
+    values: {2023Q1: 25.84, 2023Q2: 26.17, 2023Q3: 36.18, 2023Q4: 27.02, 2024Q1: 41.89, 2024Q2: 47.63, 2024Q3: 53.23, 2024Q4: 51.32, 2025Q1: 47.82, 2025Q2: 55.63, 2025Q3: 62.8, 2025Q4: 57.46, 2026Q1: 57.74, 2026Q2: 55.86, 2026Q3: 63.61}
+  eps_diluted:
+    ours: quarters_reported_currency.eps_diluted
+    scale: 1
+    note: "Ours is the printed diluted EPS in RMB. Theirs is 2024Q4 5.46 against 5.485 printed; from 2025Q3 the exchange rate."
+    values: {2023Q1: 2.64, 2023Q2: 2.7, 2023Q3: 3.75, 2023Q4: 2.81, 2024Q1: 4.39, 2024Q2: 4.99, 2024Q3: 5.64, 2024Q4: 5.46, 2025Q1: 5.13, 2025Q2: 6.0, 2025Q3: 6.76, 2025Q4: 6.22, 2026Q1: 6.26, 2026Q2: 6.11, 2026Q3: 6.94}
+  fcf:
+    ours: quarters_reported_currency.fcf
+    scale: 1e9
+    definition: "every first quarter agrees with ours: operating cash flow less cash paid for capital expenditures"
+    note: "The other quarters differ. Tencent prints that cash each quarter in the Financial Review (2026Q3 RMB65.1B); 2026Q2 is -6.6 on it, not +5.0."
+    values: {2023Q1: 57.7, 2023Q2: 38.93, 2023Q3: 55.01, 2023Q4: 49.31, 2024Q1: 57.15, 2024Q2: 56.76, 2024Q3: 50.39, 2024Q4: 31.3, 2025Q1: 53.89, 2025Q2: 51.82, 2025Q3: 71.3, 2025Q4: 38.56, 2026Q1: 64.35, 2026Q2: 4.99, 2026Q3: -67.89}
+  sbc:
+    ours: quarters_reported_currency.sbc
+    scale: 1e9
+    note: "Some quarters of 2023 to 2025 use the cash flow statement or the attributable row; ours is the operating profit row of the non-IFRS table throughout."
+    values: {2023Q1: 7.31, 2023Q2: 6.86, 2023Q3: 5.65, 2023Q4: 4.02, 2024Q1: 6.2, 2024Q2: 6.2, 2024Q3: 6.38, 2024Q4: 6.14, 2025Q1: 11.07, 2025Q2: 8.26, 2025Q3: 7.19, 2025Q4: 7.21, 2026Q1: 6.53, 2026Q2: 6.58, 2026Q3: 7.11}
+  cash:
+    ours: quarters_reported_currency.cash
+    scale: 1e9
+    definition: "theirs adds term deposits and liquid investments; the card says what ours leaves out"
+    values: {2023Q1: 339.28, 2023Q2: 347.73, 2023Q3: 362.49, 2023Q4: 379.15, 2024Q1: 419.04, 2024Q2: 368.75, 2024Q3: 360.32, 2024Q4: 343.16, 2025Q1: 377.94, 2025Q2: 380.44, 2025Q3: 421.8, 2025Q4: 434.01, 2026Q1: 465.57, 2026Q2: 469.85, 2026Q3: 494.18}
+  debt:
+    ours: quarters_reported_currency.total_debt
+    scale: 1e9
+    definition: "theirs leaves out borrowings and notes due within a year (2026Q3: RMB88.7B)"
+    values: {2023Q1: 290.06, 2023Q2: 270.46, 2023Q3: 268.6, 2023Q4: 270.3, 2024Q1: 284.16, 2024Q2: 284.52, 2024Q3: 278.88, 2024Q4: 277.11, 2025Q1: 332.32, 2025Q2: 322.3, 2025Q3: 328.15, 2025Q4: 334.79, 2026Q1: 330.99, 2026Q2: 366.8, 2026Q3: 450.67}
+  dividends:
+    ours: quarters_reported_currency.dividends
+    scale: 1e9
+    definition: "theirs adds dividends to other holders in the second half"
+    note: "2023Q4 repeats the year (20.98). 2026Q2 is the HK$47.9B taken as RMB; the interim report's cash flow statement gives RMB41.6B."
+    values: {2023Q1: 0.0, 2023Q2: 20.98, 2023Q3: 1.78, 2023Q4: 20.98, 2024Q1: 0.0, 2024Q2: 28.86, 2024Q3: 2.88, 2024Q4: 2.88, 2025Q1: 0.0, 2025Q2: 37.53, 2025Q3: 3.43, 2025Q4: 3.43, 2026Q1: 0.0, 2026Q2: 47.9, 2026Q3: 6.3}
+  buybacks:
+    ours: quarters_reported_currency.buybacks
+    scale: 1e9
+    definition: "theirs adds shares bought for staff awards; first quarters agree with the statement of changes in equity"
+    values: {2023Q1: 4.04, 2023Q2: 12.23, 2023Q3: 17.38, 2023Q4: 14.74, 2024Q1: 13.49, 2024Q2: 35.32, 2024Q3: 34.7, 2024Q4: 22.34, 2025Q1: 15.81, 2025Q2: 20.41, 2025Q3: 21.48, 2025Q4: 21.57, 2026Q1: 8.49, 2026Q2: 15.07, 2026Q3: 7.96}
+  rd:
+    ours: quarters_reported_currency.tech_dev
+    scale: 1e9
+    note: "2025Q2 (2.8) and 2025Q4 (3.35) are figures already in US$ converted again; Tencent prints 20.25, and 23.76 as the year less nine months."
+    values: {2023Q1: 15.18, 2023Q2: 16.01, 2023Q3: 16.45, 2023Q4: 16.43, 2024Q1: 15.68, 2024Q2: 17.28, 2024Q3: 17.89, 2024Q4: 19.84, 2025Q1: 18.91, 2025Q2: 2.8, 2025Q3: 22.7, 2025Q4: 3.35, 2026Q1: 22.41, 2026Q2: 27.2, 2026Q3: 32.36}

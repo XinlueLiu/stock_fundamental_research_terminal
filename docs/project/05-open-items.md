@@ -75,8 +75,7 @@ definition (includes other income, depreciation only; decision 246). Left as the
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
 dividends (a declared dividend and a noncontrolling-interest payment are tagged). BAM
 common equity from 2025Q4 typed from the balance sheets (decision 232; debt read from tags since Dec 25); CEG SBC annual from the expense note, 2023+ quarters not filed (decision
-231); CNSWF operating income typed as revenue less total expenses (233); TCEHY D&A from
-EBITDA (234). Operating
+231); CNSWF operating income typed as revenue less total expenses (233). Operating
 income is blank by design for BRK-B. BAM's is worked out since Dec 25, and its net income is now the
 common stockholders' $2,645M for Q3 2026; the $2,999M shown before was our error, not a definition.
 Lue's choices, settled Dec 14 (decision 215): SPGI's TTMs across 2026Q3 shown on a mixed
@@ -127,7 +126,7 @@ Lue reopens them:
   match their own filings; (1) GFL's quarterly ledger is typed (decision 235); (2) still
   open: BN's FY2026 (the new parent files under CIK 0002161815 from Dec 2026; its
   quarters through 2026Q3 are typed, decision 249); (3) TSM SBC from the
-  cash flow statements (NT$0.1-0.2B a quarter); (4) TCEHY's printed diluted counts (above).
+  cash flow statements (NT$0.1-0.2B a quarter); (4) TCEHY's printed diluted counts: typed Dec 25.
 - **Qualtrim review of the Dec 12 additions (Dec 13), on Lue's Mac**: (1) verify ran Dec 13
   (0 fails); its 77 `differs` lines are sorted (DATA_NOTES "Verify on Lue's Mac", decisions
   205-207): AXON reran clean; AVGO's one owner EPS fail (2021Q4) is fixed by decision 208:
@@ -149,26 +148,11 @@ Lue reopens them:
   fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`; FCF differs by definition, DATA_NOTES); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
-- **TCEHY, on Lue's Mac (Dec 12)**: rerun `terminal run / check TCEHY` (FX from FRED
-  DEXCHUS, blocked in the cloud; the tests used a flat rate). Diluted shares are derived
-  (attributable profit / diluted EPS), 0.7% above
-  Tencent's own weighted diluted count where one is printed (FY2025 9,309.1M vs 9,244M, FY2024
-  9,473.4M vs 9,408M, annual results note 6; decision 218), so market cap runs ~0.7% high;
-  Lue's call whether to type the printed counts for the years and halves (EPS then no longer
-  rebuilds exactly, since Tencent's diluted numerator is lower). The 2024 releases recast
-  only the income statement, so 2023 balance-sheet figures are missing. Five Operations
-  charts were built Dec 12 (`kpis.yaml`, decision 163). The Dec 13 Qualtrim reading was
-  in RMB and has no reading file, as for TSM (DATA_NOTES). T1, T2, T6, T7 are comments
-  only (no series for them yet). Decision 162 fixed nine FCF fails; two `quarter_sum`
-  flags for 2023 stay: 2023 quarterly
-  capex and the FY2023 operating-profit stock pay are not printed in the releases typed.
-  - Reviewed Dec 20: operating cash flow and parent cash dividends now fill all 15 quarters,
-    and annual buyback payments fill FY2023-25. Quarterly and TTM buybacks stay blank because
-    Tencent prints only annual and interim totals, and the Q3 2026 HK$7.032B trade
-    consideration is not cash paid. The terminal FCF (operating cash flow less reported
-    capex) differs from Tencent's own figure, which also deducts media content and lease
-    payments; both are named. (3) stays open: the Q3 2026 filing prints 9,125M weighted
-    diluted shares against the derived 9,156.8M, and switching needs the filed numerator.
+- **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)), for Lue: (1) The case script starts from 9.20B shares;
+  Tencent prints 9.156B for nine months. With 9.15B every case's EPS is about 0.6% higher. Change it at the next rescoring?
+  (2) Warning signs T1 and T2 can now be read by the terminal; both were past their line in Q3 2026 (T1 needs a second
+  quarter). Add them to thesis.yaml? (3) Capital spending and free cash flow are now on cash paid (decision 316).
+  At each results: type the quarter from the HKEX announcement, not the press release. T6 and T7 are read by hand.
 
 - **TSM** (data check done Dec 25, 2026; [12](12-data-review-log.md)): (1) The survival sum
   now repays all $32.4B of debt (Lue: yes, Dec 25): $20.3B is left, was $28.5B; TSMC still survives. (2) The VIS gain's tax (12%) is
@@ -226,12 +210,12 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD.** Order from Lue (Dec 25):
-    TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY.** Order from Lue (Dec 25):
+    NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
-    GOOGL, ISRG, SAFRY, TCEHY.
+    GOOGL, ISRG, SAFRY.
   - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
 - **CEG** (decision 307), weak points: 2029 EPS of $10.26 against the company's $11.40 to $11.90; contract
   prices are not filed; power prices after 2027; whether the loan limit of 3.5 times from 2022 still
@@ -253,7 +237,7 @@ Lue reopens them:
   $287B of commitments: above about $100B in 2028 its cash runs out. META's Bear rests on the ad
   rebound (-19.7% a year, or -8.0% at the filed 2023-24 pace) and its profit slips 5% in 2031. Its
   Base assumes Reality Labs' loss falls to $15B; at $18.5B Base returns -2.2% instead of -1.3%.
-  TCEHY's spending guide comes from a third-party transcript, and about 30 of the 37 points of its
+  TCEHY's spending guide comes from a third-party transcript (no official text found, Dec 25), and about 30 of the 37 points of its
   fall are an assumed equipment build.
 - **AVGO scenarios** (decisions 290, 299): score the signals after Q1 FY27 results (about Mar 11,
   2027): AI sales against the $26.0B guide, and whether the $230B for FY28 is repeated (it was not
@@ -1198,8 +1182,7 @@ Chart reading and shared definitions:
     `pressrelease_020422.htm`). Two were read by hand (Dec 25). The write-up's
     transformative acquisition expenses are kept as a cost; confirm.
 21. **TSM**: done Dec 25, 2026; what is left is in the TSM item above.
-22. **TCEHY**: the Q3 2026 filing prints 9,125M weighted diluted shares against the
-    derived 9,156.8M; switching needs the filed numerator.
+22. **TCEHY**: done Dec 25, 2026; what is left is in the TCEHY item above.
 23. **V**: correlation group still null (the write-up reads V alongside MA; e.g.
     `payments` for both); amortization is annual-only, so the "+ amortization" switch stays
     blank; ASC 606 was adopted without restating earlier years, so no basis break.
@@ -1286,8 +1269,7 @@ Left open:
   continuing operations (decision 217).
 - TSM: FY2025 typed from the audited 6-K stays until SEC companyfacts includes it; the
   13 flags (3 quarter_sum buybacks, 10 typed 2021 restatements) need no action.
-- TCEHY: quarterly and TTM buybacks stay blank by design (Tencent prints annual and
-  interim totals only); the Annual view still shows FY2023-25.
+- TCEHY: quarterly buybacks filled Dec 25 from the statement of changes in equity.
 - AVGO, ROAD and others: FY2026 10-K checks where listed in section B.
 
 ### From the 11-year price history (decision 256, worklog 2026-12-21)

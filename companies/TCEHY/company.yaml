@@ -3,8 +3,8 @@
 #
 # Tencent Holdings files nothing with the SEC (decision 121): it is listed in Hong Kong (HKEX
 # 0700) and TCEHY is an OTC ADR. It reports in RMB under IFRS, quarterly, with results
-# releases that give three-month figures only (decision 124). Every period comes from
-# filed_quarters.yaml, typed from those releases. Figures are built in RMB and translated to
+# announcements on HKEX (decision 124). Every period comes from
+# filed_quarters.yaml, typed from those announcements. Figures are built in RMB and translated to
 # US$ per ADR on the way out: quarters at the quarter's average rate, balances at the
 # period-end rate (FRED DEXCHUS, yuan per US$), per-share figures x 1 (one ADR = one share).
 ticker: TCEHY
@@ -41,26 +41,21 @@ concept_sums:
     concepts: ["LongtermBorrowings", "NoncurrentPortionOfNoncurrentBondsIssued"]
     reason: "non-current borrowings + non-current notes payable, two lines of the statement of financial position (e.g. Sep 30, 2026: RMB291,379M and RMB159,328M; Tencent 3Q2026 results release)"
 
-# Quarterly cash flow is printed in RMB0.1B, except 2023Q3 printed as RMB65B.
-# The 2023 bound is RMB0.65B (one half-billion and three half-tenths); later
-# years are RMB0.20B (four half-tenths). Translate conservatively at RMB6.5/US$.
-# The checker adds the bounds of the inputs for FCF and FCF less stock pay.
-rounding_tolerances:
-  operating_cash_flow:
-    unit_usd_from: {2023Q1: 40000000, 2024Q1: 12400000}
-    reason: "quarterly Financial Review in RMB0.1B (2023Q3 in RMB1B); annual cash flow in RMB millions"
-  capex:
-    unit_usd: 155000
-    reason: "Other financial information in whole RMB millions"
-  sbc:
-    unit_usd: 155000
-    reason: "non-IFRS reconciliation in whole RMB millions"
-
-# No share count is typed (the releases print none); market cap uses the quarter's diluted
-# shares, derived as profit attributable / diluted EPS (filed_quarters.yaml header).
+# No share count at the balance-sheet date is in the results announcements; market cap uses the
+# quarter's diluted shares as printed in the EPS note (filed_quarters.yaml header).
 market_cap_shares:
   basis: diluted
-  reason: "Tencent's results releases print no share count; diluted shares are derived (profit attributable / diluted EPS), a little above the true diluted count (05)"
+  reason: "Tencent's results announcements print weighted average share counts only; diluted shares from the EPS note (Q3 2026: 9,125M)"
+
+card_notes:
+  cash_debt: "Cash leaves out term deposits and other liquid holdings, RMB294.0B at September 30, 2026. Tencent counts them: its net debt is RMB13.7B. WeChat Pay customers' money is not Tencent's cash."
+  fcf: "After cash paid for capital expenditures. Tencent also takes off media content and lease payments, so its own figure is lower: -RMB69.1B in Q3 2026."
+  capex: "Cash paid. Tencent also reports what it booked as equipment arrived: RMB81.4B in Q3 2026 against RMB65.1B paid."
+  buybacks: "Shares bought back, from the statement of changes in equity. Tencent prints the cash paid only for half-years and years; for 2025 it was RMB73.3B."
+  ebitda: "Operating profit plus depreciation and amortization. Tencent's own EBITDA also takes out other gains and losses: RMB79.4B in Q3 2026."
+
+# Read against Tencent's documents under every rule (docs/project/12).
+reviewed: 2026-12-25
 
 kpis: []
 
@@ -104,11 +99,9 @@ profile:
     source: "2025 Annual Report, cover and note 1"
     url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
     as_of: 2026-03-18
-  # The 3Q2026 results announcement gives 119,398 at Sep 30, 2026, but its tencent.com PDF
-  # sits behind a browser check that could not be confirmed here; the annual figure is used.
   headcount:
-    value: 115849
-    as_of: 2025-12-31
-    # "As at 31 December 2025, the Group had 115,849 employees (2024: 110,558)."
-    source: "2025 Annual Report, Directors' Report, Employees"
-    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    value: 119398
+    as_of: 2026-09-30
+    # "As at 30 September 2026, the Group had 119,398 employees (30 September 2025: 115,076)."
+    source: "Q3 2026 results announcement, Employee and Remuneration Policies"
+    url: https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf

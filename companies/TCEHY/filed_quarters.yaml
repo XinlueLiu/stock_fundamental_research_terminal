@@ -1,53 +1,58 @@
-# Tencent's figures (decisions 110, 121 and 124). Tencent Holdings files nothing with the SEC
-# (HKEX 0700; TCEHY is an unsponsored-style OTC ADR, 1 ADR = 1 share), so every figure is
-# typed here from its own quarterly results releases (the PR Newswire copy of the release
-# Tencent posts on tencent.com and HKEX), checked line by line on Dec 12, 2026.
+# Tencent's figures (decisions 110, 121 and 124). Tencent Holdings files nothing with the SEC (HKEX
+# 0700; TCEHY is an OTC ADR, 1 ADR = 1 share), so every figure is typed here from its own results
+# announcements on HKEX. All 18 periods checked again line by line on Dec 25, 2026 (docs/project/12). The
+# press release (`source`) is a shorter copy: it leaves out the cash flow statement, the notes and
+# the share counts, so those lines come from the HKEX announcement of the same period:
+#   2023Q1 https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0517/2023051700239.pdf
+#   2023Q2 https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0816/2023081600440.pdf
+#   2023Q3 https://www1.hkexnews.hk/listedco/listconews/sehk/2023/1115/2023111500283.pdf
+#   2023FY https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0320/2024032000508.pdf
+#   2024Q1 https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0514/2024051400293.pdf
+#   2024Q2 https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0814/2024081400282.pdf
+#   2024Q3 https://www1.hkexnews.hk/listedco/listconews/sehk/2024/1113/2024111300327.pdf
+#   2024FY https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0319/2025031900336.pdf
+#   2025Q1 https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0514/2025051400273.pdf
+#   2025Q2 https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0813/2025081300261.pdf
+#   2025Q3 https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1113/2025111300286.pdf
+#   2025FY https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf
+#   2026Q1 https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0513/2026051300334.pdf
+#   2026Q2 https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0812/2026081200296.pdf
+#   2026Q3 https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf
 #
 # Units as printed: RMB millions (`scale: 1000000`), EPS in RMB, shares in millions. IFRS.
-# Quarters: the release's three-month column only (Tencent prints no year-to-date column;
-# Q4 is the fourth-quarter column of the annual release, decision 124). Years (`form: AR`):
-# the full-year column of the annual release. Balances: the quarter-end statement of
-# financial position.
+# Quarters: the three-month column; Q4 is the fourth-quarter column of the annual announcement
+# (decision 124). Years (`form: AR`): its full-year column. Balances: the statement at the period end.
 #
-# Lines and where they come from:
-# - ga: "General and administrative expenses", which include R&D (Tencent prints no R&D
-#   line in the release). marketing: "Selling and marketing expenses".
-# - sbc: the share-based compensation column of the non-IFRS reconciliation, operating
-#   profit row (Tencent's own stock pay; the stock pay of associates is in the attributable
-#   row and in adjustments.yaml's reconciliation items, not here).
-# - capex: "Capital expenditures" in the "Other financial information" table, not the
-#   separate cash payments for capital expenditures in the free cash flow discussion.
-# - diluted_shares: DERIVED, not printed: profit attributable to equity holders / diluted
-#   EPS. Tencent's diluted EPS adjusts the numerator for subsidiaries' dilutive schemes, so
-#   this runs a little above the true diluted share count (Q2 2026: 9,178M derived; the
-#   interim report's weighted diluted count is the figure to replace it with, 05).
-# - depreciation_amortization: DERIVED, not printed: the release's EBITDA ("Other financial
-#   information") minus operating profit plus other gains/(losses), net, all three printed. Tencent
-#   defines EBITDA as operating profit minus other gains/(losses), net, plus depreciation of PP&E,
-#   investment properties and right-of-use assets and amortisation of intangible assets and land
-#   use rights, so the difference is exactly that D&A (decision 234). Quarters add to the year (FY2023 59,008,
-#   FY2024 56,213, FY2025 66,028). Each quarter from its own release, or the prior-year / prior-
-#   quarter column of a later one (2023Q1-Q3 from the 2024 releases, 2023Q4 and 2024Q4 from the
-#   annual releases, 2025Q4 from the 2026Q1 release, which matches the 2025 annual). Dec 15, 2026.
-# - cfo: "Net cash flow[s] generated from operating activities": quarterly narrative
-#   in the HKEX results, rounded in RMB billions (converted here to millions); annual
-#   consolidated cash flow statement in RMB millions. No inputs inferred from FCF.
-# - dividends_paid: cash paid to the Company's shareholders (not minority holders or
-#   distributions in specie). Interim cash flow statement and final dividend note verify
-#   the cash paid after the May AGM in Q2; the annual cash flow statement shows no
-#   additional parent cash payments. The 2026 Q3 dividend note reports no interim dividend.
-# - treasury_purchase: annual cash flow statement "Payments for repurchase of shares",
-#   positive cash outflow. Quarter announcements give trade consideration in HKD before
-#   expenses, not exact RMB cash payments. Do not substitute it or split half-year cash.
+# Lines that need a word:
+# - rd: note "Expenses by nature" (R&D is inside the printed "General and administrative expenses").
+#   ga: that printed line less rd, the split Tencent gives in its own text. Q4 = year less nine months.
+# - sbc: the share-based compensation column of the non-IFRS table, operating profit row (stock pay of
+#   associates is only in the attributable row, so it is not here).
+# - diluted_shares, dilutive_effect_on_profit: the EPS note. Tencent takes a little off profit for its
+#   subsidiaries' share schemes before dividing, so profit / shares is slightly above diluted EPS.
+#   Q4 is not printed: (Q4 profit less Q4 effect) / Q4 diluted EPS, the effect as year less nine months.
+# - depreciation_amortization: the three lines Tencent adds back in its EBITDA table (property and
+#   investment properties; right-of-use assets; intangible assets and land use rights).
+# - cfo: the consolidated cash flow statement, year to date; quarters are differences.
+# - capex: cash "payments for capital expenditures" in the Financial Review, printed in RMB0.1B for
+#   each quarter; the year is their sum. The capital expenditures in "Other financial information" are
+#   booked when equipment arrives, not when it is paid for; they are in manual_kpis.yaml (capex_booked).
+# - treasury_purchase: statement of changes in equity, "Repurchase and cancellation of shares" plus
+#   "Repurchase of shares (to be cancelled)", year to date. The cash flow statement prints cash paid
+#   only for half-years and years (years: 43,767, 102,331, 73,312); a few days' purchases settle later.
+# - dividends_paid: cash paid to the Company's shareholders (not minority holders or distributions in
+#   specie), paid once a year after the May meeting.
+#   2023 https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0829/2023082900464.pdf
+#   2024 https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0827/2024082701154.pdf
+#   2025 https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0826/2025082600676.pdf
+#   2026 https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0825/2026082500556.pdf
 #
-# 2023 quarters: the prior-year columns of the 2024 releases (restated: from 4Q2023 Tencent
-# moved interest income and investment gains below operating profit), with no balances
-# (the 2024 releases' prior-year balance column is the year end only). 2023 sbc is the
-# operating-profit row of each original 2023 release (the restatement did not touch it).
+# 2023 quarters: operating profit is the prior-year column of the 2024 announcements. From 4Q2023
+# Tencent moved interest income and investment gains below operating profit and restated 2023 and
+# 2022 only, so the history starts in 2023. Nothing else was restated.
 #
-# Cross-foot (tests/test_tcehy_quarters.py): revenue - cost = gross; operating income,
-# pre-tax, tax and attributable profit tie as printed; four quarters add to the year;
-# total equity + total liabilities = total assets in the transcription.
+# Cross-foot (tests/test_tcehy_quarters.py): the quarters add to the year, and each quarter's
+# profit, dilution effect, share count and diluted EPS agree.
 scale: 1000000
 form: QR
 reports:
@@ -55,84 +60,133 @@ reports:
   end: '2023-03-31'
   filed: '2024-05-14'
   source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-first-quarter-results-302144734.html (prior-year column, as restated in the 2024 release)
+  instant: # Tencent's 2023Q1 results announcement
+    cash: 153328
+    current_assets: 474179
+    total_assets: 1517206
+    short_term_loans: 25921
+    notes_payable_current: 0
+    current_liabilities: 310396
+    bonds_payable: 146704
+    lt_bank_loans: 166408
+    equity_parent: 778483
   three_months:
     revenue: 149986
     cost_of_revenue: 81804
     marketing: 7018
-    ga: 24642
+    ga: 9461
+    rd: 15181
     operating_income: 38042
     pretax_income: 37859
     income_tax: 11465
     ni_parent: 25838
     diluted_eps: 2.639
-    diluted_shares: 9790.8
+    diluted_shares: 9657
+    dilutive_effect_on_profit: -351
     sbc: 5844
-    # 2023 Q1 HKEX results, Financial Review: https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0517/2023051700239.pdf
-    cfo: 62300
-    capex: 4411
+    capex: 4600
     dividends_paid: 0
     depreciation_amortization: 16134
+  year_to_date:
+    cfo: 62297
+    treasury_purchase: 4037
 - period: 2023Q2
   end: '2023-06-30'
   filed: '2024-08-14'
   source: https://prnewswire.com/apac/news-releases/tencent-announces-2024-second-quarter-results-302222222.html (prior-year column, as restated in the 2024 release)
+  instant: # Tencent's 2023Q2 results announcement
+    cash: 139647
+    current_assets: 490409
+    total_assets: 1537503
+    short_term_loans: 45754
+    notes_payable_current: 14442
+    current_liabilities: 348864
+    bonds_payable: 139840
+    lt_bank_loans: 154079
+    equity_parent: 778296
   three_months:
     revenue: 149208
     cost_of_revenue: 78368
     marketing: 8310
-    ga: 25419
+    ga: 9409
+    rd: 16010
     operating_income: 36283
     pretax_income: 38168
     income_tax: 11145
     ni_parent: 26171
     diluted_eps: 2.695
-    diluted_shares: 9710.9
+    diluted_shares: 9625
+    dilutive_effect_on_profit: -234
     sbc: 5551
-    # 2023 Q2 HKEX results, Financial Review: https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0816/2023081600440.pdf
-    cfo: 40700
-    capex: 3953
-    dividends_paid: 20983 # https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0829/2023082900464.pdf
+    capex: 3000
+    dividends_paid: 20983
     depreciation_amortization: 14807
+  year_to_date:
+    cfo: 102983
+    treasury_purchase: 15235
 - period: 2023Q3
   end: '2023-09-30'
   filed: '2024-11-13'
   source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-third-quarter-results-302303956.html (prior-year column, as restated in the 2024 release)
+  instant: # Tencent's 2023Q3 results announcement
+    cash: 146476
+    current_assets: 506001
+    total_assets: 1541233
+    short_term_loans: 46158
+    notes_payable_current: 14353
+    current_liabilities: 362344
+    bonds_payable: 138965
+    lt_bank_loans: 151544
+    equity_parent: 768514
   three_months:
     revenue: 154625
     cost_of_revenue: 78102
     marketing: 7912
-    ga: 26289
+    ga: 9835
+    rd: 16454
     operating_income: 44348
     pretax_income: 47789
     income_tax: 11008
     ni_parent: 36182
     diluted_eps: 3.752
-    diluted_shares: 9643.4
+    diluted_shares: 9597
+    dilutive_effect_on_profit: -171
     sbc: 5655
-    # 2023 Q3 HKEX results, Financial Review: https://www1.hkexnews.hk/listedco/listconews/sehk/2023/1115/2023111500283.pdf
-    cfo: 65000
-    capex: 8005
+    capex: 5800
     dividends_paid: 0
     depreciation_amortization: 13502
+  year_to_date:
+    cfo: 168008
+    treasury_purchase: 29259
 - period: 2023Q4
   end: '2023-12-31'
   filed: '2025-03-19'
   source: https://www.prnewswire.com/apac/news-releases/tencent-announces-2024-annual-and-fourth-quarter-results-302405688.html (prior-year column, as restated in the 2024 release)
+  instant: # Tencent's 2023 annual results announcement
+    cash: 172320
+    current_assets: 518446
+    total_assets: 1577246
+    short_term_loans: 41537
+    notes_payable_current: 14161
+    current_liabilities: 352157
+    bonds_payable: 137101
+    lt_bank_loans: 155819
+    equity_parent: 808591
   three_months:
     revenue: 155196
     cost_of_revenue: 77632
     marketing: 10971
-    ga: 27175
+    ga: 10742
+    rd: 16433
     operating_income: 41401
     pretax_income: 37508
     income_tax: 9658
     ni_parent: 27025
     diluted_eps: 2.807
-    diluted_shares: 9627.7
+    diluted_shares: 9557.2  # (profit less the dilution effect) / diluted EPS
+    dilutive_effect_on_profit: -198
     sbc: 5732
-    # 2023 annual HKEX results, Financial Review and other financial information: https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0320/2024032000508.pdf
-    cfo: 54000
-    capex: 7524
+    capex: 9300
     dividends_paid: 0
     depreciation_amortization: 14565
 - period: 2023FY
@@ -144,18 +198,19 @@ reports:
     revenue: 609015
     cost_of_revenue: 315906
     marketing: 34211
-    ga: 103525
+    ga: 39447
+    rd: 64078
     operating_income: 160074
     pretax_income: 161324
     income_tax: 43276
     ni_parent: 115216
     diluted_eps: 11.887
-    diluted_shares: 9692.6
+    diluted_shares: 9610
+    dilutive_effect_on_profit: -986
     sbc: 22782 # FY2023 operating-profit row, non-IFRS reconciliation: https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0320/2024032000508.pdf
-    capex: 23893
-    # 2023 annual report, consolidated cash flow statement: https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0408/2024040801822.pdf
+    capex: 22700  # the four quarters' cash payments added up
     cfo: 221962
-    treasury_purchase: 43767
+    treasury_purchase: 44984
     dividends_paid: 20983
     depreciation_amortization: 59008
 - period: 2024Q1
@@ -176,18 +231,22 @@ reports:
     revenue: 159501
     cost_of_revenue: 75631
     marketing: 7536
-    ga: 24809
+    ga: 9131
+    rd: 15678
     operating_income: 52556
     pretax_income: 56820
     income_tax: 14169
     ni_parent: 41889
     diluted_eps: 4.386
-    diluted_shares: 9550.6
+    diluted_shares: 9484
+    dilutive_effect_on_profit: -291
     sbc: 4694
-    capex: 14359
-    cfo: 72300 # https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0514/2024051400293.pdf
+    capex: 15200
     dividends_paid: 0
     depreciation_amortization: 13569
+  year_to_date:
+    cfo: 72350
+    treasury_purchase: 13490
 - period: 2024Q2
   end: '2024-06-30'
   filed: '2024-08-14'
@@ -206,18 +265,22 @@ reports:
     revenue: 161117
     cost_of_revenue: 75222
     marketing: 9156
-    ga: 27491
+    ga: 10214
+    rd: 17277
     operating_income: 50732
     pretax_income: 58534
     income_tax: 10168
     ni_parent: 47630
     diluted_eps: 4.994
-    diluted_shares: 9537.4
+    diluted_shares: 9445
+    dilutive_effect_on_profit: -465
     sbc: 6213
-    capex: 8729
-    cfo: 54100 # https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0814/2024081400282.pdf
-    dividends_paid: 28859 # https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0827/2024082701154.pdf
+    capex: 5900
+    dividends_paid: 28859
     depreciation_amortization: 13654
+  year_to_date:
+    cfo: 126458
+    treasury_purchase: 47688
 - period: 2024Q3
   end: '2024-09-30'
   filed: '2024-11-13'
@@ -236,18 +299,22 @@ reports:
     revenue: 167193
     cost_of_revenue: 78365
     marketing: 9411
-    ga: 29058
+    ga: 11168
+    rd: 17890
     operating_income: 53333
     pretax_income: 62883
     income_tax: 8900
     ni_parent: 53230
     diluted_eps: 5.644
-    diluted_shares: 9431.3
+    diluted_shares: 9360
+    dilutive_effect_on_profit: -401
     sbc: 6377
-    capex: 17094
-    cfo: 78100 # https://www1.hkexnews.hk/listedco/listconews/sehk/2024/1113/2024111300327.pdf
+    capex: 12000
     dividends_paid: 0
     depreciation_amortization: 14038
+  year_to_date:
+    cfo: 204475
+    treasury_purchase: 80309
 - period: 2024Q4
   end: '2024-12-31'
   filed: '2025-03-19'
@@ -266,16 +333,17 @@ reports:
     revenue: 172446
     cost_of_revenue: 81793
     marketing: 10285
-    ga: 31403
+    ga: 11562
+    rd: 19841
     operating_income: 51478
     pretax_income: 63248
     income_tax: 11781
     ni_parent: 51324
     diluted_eps: 5.485
-    diluted_shares: 9357.2
+    diluted_shares: 9314.3  # (profit less the dilution effect) / diluted EPS
+    dilutive_effect_on_profit: -235
     sbc: 6140
-    capex: 36578
-    cfo: 54000 # https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0319/2025031900336.pdf
+    capex: 39000
     dividends_paid: 0
     depreciation_amortization: 14952
 - period: 2024FY
@@ -287,18 +355,19 @@ reports:
     revenue: 660257
     cost_of_revenue: 311011
     marketing: 36388
-    ga: 112761
+    ga: 42075
+    rd: 70686
     operating_income: 208099
     pretax_income: 241485
     income_tax: 45018
     ni_parent: 194073
     diluted_eps: 20.486
-    diluted_shares: 9473.4
+    diluted_shares: 9408
+    dilutive_effect_on_profit: -1343
     sbc: 23424
-    capex: 76760
-    # 2024 annual report, consolidated cash flow statement: https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+    capex: 72100  # the four quarters' cash payments added up
     cfo: 258521
-    treasury_purchase: 102331
+    treasury_purchase: 102263
     dividends_paid: 28859
     depreciation_amortization: 56213
 - period: 2025Q1
@@ -319,18 +388,22 @@ reports:
     revenue: 180022
     cost_of_revenue: 79529
     marketing: 7866
-    ga: 33664
+    ga: 14754
+    rd: 18910
     operating_income: 57566
     pretax_income: 63442
     income_tax: 13717
     ni_parent: 47821
     diluted_eps: 5.129
-    diluted_shares: 9323.6
+    diluted_shares: 9261
+    dilutive_effect_on_profit: -323
     sbc: 10100
-    capex: 27476
-    cfo: 76900 # https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0514/2025051400273.pdf
+    capex: 23000
     dividends_paid: 0
     depreciation_amortization: 14854
+  year_to_date:
+    cfo: 76889
+    treasury_purchase: 15808
 - period: 2025Q2
   end: '2025-06-30'
   filed: '2025-08-13'
@@ -349,18 +422,22 @@ reports:
     revenue: 184504
     cost_of_revenue: 79491
     marketing: 9410
-    ga: 31921
+    ga: 11670
+    rd: 20251
     operating_income: 60104
     pretax_income: 67395
     income_tax: 11351
     ni_parent: 55628
     diluted_eps: 5.996
-    diluted_shares: 9277.5
+    diluted_shares: 9247
+    dilutive_effect_on_profit: -180
     sbc: 7361
-    capex: 19107
-    cfo: 74400 # https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0813/2025081300261.pdf
-    dividends_paid: 37535 # https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0826/2025082600676.pdf
+    capex: 22900
+    dividends_paid: 37535
     depreciation_amortization: 15785
+  year_to_date:
+    cfo: 151265
+    treasury_purchase: 33647
 - period: 2025Q3
   end: '2025-09-30'
   filed: '2025-11-13'
@@ -379,18 +456,22 @@ reports:
     revenue: 192869
     cost_of_revenue: 84071
     marketing: 11468
-    ga: 34259
+    ga: 11437
+    rd: 22822
     operating_income: 63554
     pretax_income: 74728
     income_tax: 9785
     ni_parent: 63133
     diluted_eps: 6.779
-    diluted_shares: 9313.0
+    diluted_shares: 9232
+    dilutive_effect_on_profit: -547
     sbc: 7188
-    capex: 12983
-    cfo: 85300 # https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1113/2025111300286.pdf
+    capex: 20000
     dividends_paid: 0
     depreciation_amortization: 17286
+  year_to_date:
+    cfo: 236577
+    treasury_purchase: 52905
 - period: 2025Q4
   end: '2025-12-31'
   filed: '2026-03-18'
@@ -409,16 +490,17 @@ reports:
     revenue: 194371
     cost_of_revenue: 86082
     marketing: 12983
-    ga: 36283
+    ga: 12519
+    rd: 23764
     operating_income: 60338
     pretax_income: 71684
     income_tax: 12595
     ni_parent: 58260
     diluted_eps: 6.276
-    diluted_shares: 9283.0
+    diluted_shares: 9213.2  # (profit less the dilution effect) / diluted EPS
+    dilutive_effect_on_profit: -438
     sbc: 7210
-    capex: 19632
-    cfo: 66500 # https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf
+    capex: 22400
     dividends_paid: 0
     depreciation_amortization: 18103
 - period: 2025FY
@@ -430,18 +512,19 @@ reports:
     revenue: 751766
     cost_of_revenue: 329173
     marketing: 41727
-    ga: 136127
+    ga: 50380
+    rd: 85747
     operating_income: 241562
     pretax_income: 277249
     income_tax: 47448
     ni_parent: 224842
     diluted_eps: 24.153
-    diluted_shares: 9309.1
+    diluted_shares: 9244
+    dilutive_effect_on_profit: -1572
     sbc: 31859
-    capex: 79198
-    # 2025 annual report, consolidated cash flow statement: https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf
+    capex: 88300  # the four quarters' cash payments added up
     cfo: 303052
-    treasury_purchase: 73312
+    treasury_purchase: 73213
     dividends_paid: 37535
     depreciation_amortization: 66028
 - period: 2026Q1
@@ -462,18 +545,22 @@ reports:
     revenue: 196458
     cost_of_revenue: 85193
     marketing: 11343
-    ga: 33800
+    ga: 11258
+    rd: 22542
     operating_income: 67375
     pretax_income: 73969
     income_tax: 14577
     ni_parent: 58093
     diluted_eps: 6.302
-    diluted_shares: 9218.2
+    diluted_shares: 9173
+    dilutive_effect_on_profit: -284
     sbc: 6534
-    capex: 31936
-    cfo: 101400 # https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0513/2026051300334.pdf
+    capex: 37000
     dividends_paid: 0
-    depreciation_amortization: 18045
+    depreciation_amortization: 18104
+  year_to_date:
+    cfo: 101351
+    treasury_purchase: 6754
 - period: 2026Q2
   end: '2026-06-30'
   filed: '2026-08-12'
@@ -492,18 +579,22 @@ reports:
     revenue: 204785
     cost_of_revenue: 86352
     marketing: 11869
-    ga: 38808
+    ga: 11530
+    rd: 27278
     operating_income: 67276
     pretax_income: 69690
     income_tax: 11713
     ni_parent: 56022
     diluted_eps: 6.104
-    diluted_shares: 9177.9
+    diluted_shares: 9153
+    dilutive_effect_on_profit: -150
     sbc: 6579
-    capex: 52784
-    cfo: 52700 # https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0812/2026081200296.pdf
-    dividends_paid: 41595 # https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0825/2026082500556.pdf
-    depreciation_amortization: 18020
+    capex: 59300
+    dividends_paid: 41595
+    depreciation_amortization: 18058
+  year_to_date:
+    cfo: 154061
+    treasury_purchase: 21449
 - period: 2026Q3
   end: '2026-09-30'
   filed: '2026-11-18'
@@ -522,15 +613,19 @@ reports:
     revenue: 207336
     cost_of_revenue: 91425
     marketing: 12144
-    ga: 44077
+    ga: 11715
+    rd: 32362
     operating_income: 59147
     pretax_income: 74191
     income_tax: 9052
     ni_parent: 63612
     diluted_eps: 6.947
-    diluted_shares: 9156.8
+    diluted_shares: 9125
+    dilutive_effect_on_profit: -225
     sbc: 7115
-    capex: 81433
-    cfo: 2600 # https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf
+    capex: 65100
     dividends_paid: 0
-    depreciation_amortization: 19749
+    depreciation_amortization: 19822
+  year_to_date:
+    cfo: 156713
+    treasury_purchase: 27528

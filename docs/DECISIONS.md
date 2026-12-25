@@ -1516,6 +1516,8 @@ Each entry: the decision, why, and what would change it.
     charts, and the check no longer runs for Tencent. No figure is estimated to fill the
     gap. Typing operating cash flow would need the interim and annual reports' cash flow
     statements (half years and years only).
+    **Updated by decision 316:** core FCF now deducts cash paid for capital expenditures, so Tencent's own figure
+    differs only by media content and lease payments. It stays a series of its own.
 
 163. **A chart trace's ratio, diff or sum may take a trace as a part (Tencent's owner EPS in
     RMB)** (Claude, Dec 12 2026, building the TCEHY Operations charts on Lue's OK). Owner
@@ -3080,3 +3082,15 @@ Each entry: the decision, why, and what would change it.
       step B (December 25): GE, BAM, BN, TSM, SNPS and ROAD are marked, with 35 accepted findings.
     - Tried and dropped: a tag for the sold business's depreciation in companyfacts (no company has one; the filings' notes
       are read instead), and jumps in every KPI (growth and seasons drowned the real ones; now steady lines only).
+
+316. **Read the full document before working a figure out; Tencent's capital spending is the cash paid** (TCEHY's data review,
+    2026-12-25). TCEHY was typed from the press release copy, which leaves out the cash flow statement, the
+    notes and the share counts. Share counts were then worked back from EPS, and quarterly buybacks and R&D were called
+    "not printed". The HKEX announcement of the same day prints them.
+    - New cause P, under rules R1 and R8: a figure is worked out or left blank only after the fullest document of that period
+      was read. `terminal consistency` reports share counts that equal net income over EPS.
+    - TCEHY's capital expenditures on the Financials tab are the cash paid (rule R5), printed each quarter to RMB0.1B. The
+      amount booked, which the cases and signals quote, is on the Operations tab.
+    - Buybacks are the statement of changes in equity, the one line printed every quarter. The years differ from cash paid by
+      0.1% in 2024 and 2025 and by 2.8% in 2023.
+    - The EPS check now also uses a filed dilution effect on profit where there are no preferred dividends.

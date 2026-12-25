@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: TCEHY data check (`v0.10`, decision 316)
+
+- Asked: the full data review of TCEHY under rules R1 to R15.
+- Corrected from the HKEX announcements: share counts, capital spending (now cash paid), free cash flow, operating cash flow and 2026
+  depreciation. Filled: buybacks and R&D by quarter, 2023 balance sheets. Old and new figures and causes: 12 (new cause P: the
+  press release was read as if it were the whole report).
+- Operations: 12 charts (were 5), from 2023. `manual_kpis.yaml` has 441 values, each found by script in its announcement.
+- Code: the EPS check and R1 use a filed dilution effect without preferred dividends (`checks/rules.py`); R1 also reports a
+  share count worked back from EPS (`checks/consistency_rules.py`). It finds nothing at the other 31 companies.
+- Left for Lue (05): the share count in the case script, and warning signs T1 and T2.
+
 ## 2026-12-25: The six reviewed companies made clean under the rules (`v0.10`, step B of decision 315)
 
 - Asked: fix the two mistakes, enter the one-offs Lue approved for SNPS and ROAD, add the missing notes, read the rules not yet

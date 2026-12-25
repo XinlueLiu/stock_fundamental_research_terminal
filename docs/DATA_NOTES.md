@@ -795,6 +795,7 @@ statements and releases (WebFetch; the filings' own figures, not an aggregator):
   diluted counts (9,244M / 9,408M) the derived ones run 0.7% above (decision 218). Q3 2026
   segment revenue adds to total revenue. Tencent's quarterly releases print no cash flow
   statement, so operating cash flow, D&A, FCF and EBITDA stay blank (05).
+  Superseded Dec 25, 2026: the HKEX announcements print all of them, and the share counts (decision 316).
 - **SAFRY** H1 2026 and H1 2025 (Safran's H1 2026 release, EUR millions, IFRS): revenue
   17,245 / 14,865, net income group share 1,750 / 5,045, diluted EPS 4.21 / 12.07, cash
   6,507, dividends paid 1,390, capex 980 (750 PP&E + 230 intangible and R&D), FCF 2,616 =
