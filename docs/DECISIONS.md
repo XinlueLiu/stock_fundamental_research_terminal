@@ -3031,3 +3031,15 @@ Each entry: the decision, why, and what would change it.
     5. The costs chart adds an "Other costs" part (Lue: yes), the total less the lines drawn, so the bars
        reach the total. Gaps under 0.5% are rounding and get none; nor does a company that files no
        cost split, or a period where a gain leaves the lines above the total.
+
+311. **Cash and debt cover the same company** (Lue, 2026-12-25: "if we don't count the debt, we don't count the
+    cash"; rule for all companies). Net cash and enterprise value take cash and debt from the same set of
+    entities. Debt with no claim on the company is left out together with the cash of whoever owes it, and the
+    card says how much was left out.
+    - **BN:** debt stays its own corporate borrowings ($16,056M at 2026Q3); cash becomes its own cash and
+      financial assets ($2,148M), not the group's $14,238M. Net debt $13,908M, was $1,818M. Another $266,013M
+      is owed by the entities it manages, "virtually none" with recourse to BN.
+    - **BAM** (changes 232): borrowings of consolidated funds ($1,676M at 2026Q3) come out, because the funds' cash
+      ($31M) already is and the 10-Q says there is no recourse. Borrowings of subsidiaries ($845M, Oaktree)
+      stay, because that cash is counted. Debt $4,311M, was $5,987M.
+    - No case changes.

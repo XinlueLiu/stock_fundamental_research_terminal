@@ -20,7 +20,8 @@ One fresh agent per company; it edits, the lead reviews and commits. Nothing els
 2. **Our side.** List every blank on every tab and view (`terminal gaps`, the site, `null_reason`). Tie the
    latest quarter and year to the printed statements: revenue, operating income, net income to
    holders (over diluted shares it gives EPS), operating cash flow, capital spending, cash, each
-   borrowing line, stock pay, dividends, buybacks. Look at "Other costs" over 3%.
+   borrowing line, stock pay, dividends, buybacks. Cash and debt must cover the same entities
+   (decision 311). Look at "Other costs" over 3%.
 3. **Qualtrim's side**, on its signed-in page in the browser tools, only the calls that page makes (04).
    Read by script and write `companies/<T>/crosscheck/qualtrim-<date>.yaml` by script: revenue, net income, EPS,
    EBITDA, free cash flow, stock pay, SG&A, cash, debt, dividends, buybacks and every KPI chart.
@@ -68,6 +69,7 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | H | An older filing describes another entity | BAM: June 2024 balance sheet | After a spin-off or merger, list which filings are the same business; compare cash with the cash flow statement |
 | I | A KPI's definition changes and old and new are joined | BAM: fee-bearing capital | At every release, compare its year-ago figure with the one we stored; a difference starts a new series |
 | J | A definition change is applied to lines it did not touch, so good history is dropped | BN: distributable earnings before 2025 | Compare every line old against new; drop only the lines that differ |
+| K | Cash and debt come from different sets of entities | BN: group cash against its own debt; BAM: funds' debt without their cash | For each borrowing line, ask who owes it and whether their cash is counted |
 
 ## GE (December 24, 2026): done
 
