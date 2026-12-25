@@ -26,7 +26,7 @@ from terminal.checks import report, rules
 from terminal.config import Paths
 from terminal.metrics import growth, valuation
 from terminal.metrics.series import Store, ttm, view_series
-from terminal.normalize.concepts import PER_SHARE, UNITS, label
+from terminal.normalize.concepts import OPT_IN, PER_SHARE, UNITS, label
 from terminal.prices.store import adjusted, load_bars
 from terminal.site.adjustment_rank import rank_adjustments
 
@@ -121,7 +121,8 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
     run = report.latest_run(conn, t) or []
     held = rules.held(run)
     store = Store(conn, t)
-    metrics = sorted(m for m in store.metrics() if m in UNITS)
+    opted_out = OPT_IN - set(ctx.company.config.concept_overrides)
+    metrics = sorted(m for m in store.metrics() if m in UNITS and m not in opted_out)
     series: dict = {}
     for m in metrics:
         series[m] = {f"reported.{v}": _series(store, held, m, v, False, "a") for v in VIEW_KEYS}

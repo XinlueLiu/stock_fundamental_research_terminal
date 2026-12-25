@@ -526,6 +526,7 @@ def verification(ctx: Context) -> dict:
             lambda d: split_factor(d, splits),
             ctx.company.config.bases,
             ctx.company.config.fact_exclusions,
+            ctx.company.config.concept_overrides,
         )
     ident = verify.identities(ctx.conn, ctx.ticker)
     rows = []

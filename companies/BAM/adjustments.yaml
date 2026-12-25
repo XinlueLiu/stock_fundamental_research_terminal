@@ -12,10 +12,11 @@
 # 1. Oaktree remeasurement gain (Q3 2026). On consolidating Oaktree (July 31, 2026) BAM
 #    remeasured the interest it already held to fair value; the gain sits in "Other income
 #    (expenses), net" (10-Q Note 2 policy for business combinations achieved in stages; the
-#    line was +$1,835M in Q3 2026 against -$97M a year earlier). The release states the amount
+#    line was +$1,741M in Q3 2026 against -$107M a year earlier). The release states the amount
 #    rounded ("a $2.0 billion non-cash gain on our acquisition and consolidation of Oaktree").
-#    Neither the release nor the 10-Q pages read state the tax on it or its split with
-#    non-controlling interests, so the after-tax amount is taken as the stated $2.0B [est];
+#    The 10-Q's Oaktree note agrees: BAM's own 74% interest, $3.9B, remeasured to $5.9B (read Dec
+#    25, 2026). It was BAM's holding, so the whole gain is taken against the common stockholders'
+#    net income. Neither document states the tax on it, so after tax is the stated $2.0B [est];
 #    Q3's effective rate was 9.9% ($331M on $3,330M), which would put it near $1.8B.
 - id: bam-2026q3-oaktree-remeasurement
   period: 2026Q3
@@ -25,7 +26,7 @@
   amount_after_tax_musd: 2000
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
-  provenance: "[filed] Q3 2026 8-K Ex. 99.1 (Nov 6, 2026): 'including a $2.0 billion non-cash gain on our acquisition and consolidation of Oaktree'; 10-Q 0001628280-26-071827: other income (expenses), net +$1,835M in Q3 2026; after tax [est] = the stated amount"
+  provenance: "[filed] Q3 2026 8-K Ex. 99.1 (Nov 6, 2026): 'including a $2.0 billion non-cash gain on our acquisition and consolidation of Oaktree'; 10-Q 0001628280-26-071827: the Oaktree note: the 74% interest remeasured 'from $3.9 billion to its acquisition-date fair value of $5.9 billion'; other income (expenses), net +$1,741M in Q3 2026; after tax [est] = the stated amount"
   notes: "US$ millions, rounded to $0.1B in the release. About $1.24 a diluted share (1,612.7M). Pre-tax line only (below operating income)."
   decided: 2026-12-12
   tags: [filed, est]

@@ -106,6 +106,8 @@ class OperatingIncomeFromCosts(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     costs: list[str] = Field(min_length=1)
+    # False: the statement has no cost of revenue (BAM), so `costs` is every operating line.
+    cost_of_revenue: bool = True
     if_printed: list[str] = Field(default_factory=list)
     nonoperating_costs: list[str] = Field(min_length=1)
     nonoperating_income: list[str] = Field(default_factory=list)

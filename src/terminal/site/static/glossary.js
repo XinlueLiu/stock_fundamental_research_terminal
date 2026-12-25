@@ -78,7 +78,7 @@ window.GLOSSARY = {
     how: "Weighted-average diluted shares, as filed. Filings give no Q4 figure, so Q4 is worked out from the full-year and nine-month averages: 4 × full year − 3 × nine months." },
   total_costs: { term: "Costs and expenses", text: "What it costs to run the business, in the main cost lines the filings report.",
     how: ["Total = revenue − operating income. Parts as filed: cost of revenue, marketing, technology & development, general & administrative.",
-      "SG&A = selling, general & administrative: marketing and general costs in one line, for companies that do not split them.",
+      "SG&A = selling, general & administrative: marketing and general costs in one line, for companies that do not split them. Compensation = pay, for companies that print it as a cost line of its own.",
       "Other costs = the total less those lines: for example depreciation, amortization, restructuring or a legal settlement.",
       "Where the bars pass the total, a gain was booked against costs that period."] },
   cash_debt: { term: "Cash vs debt", text: "Cash on hand against borrowings, at each quarter end.",

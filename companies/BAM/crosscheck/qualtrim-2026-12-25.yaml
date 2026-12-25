@@ -1,0 +1,119 @@
+# Cross-check values read from Qualtrim Insights for BAM, on Lue's session (read only): the chart data
+# the page itself loads, read on Dec 25, 2026 (data to Q3 2026). No number in the terminal is taken
+# from here. Every difference was traced to the filings; the filings win. The Dec 12 reading is kept.
+#
+# Ours was wrong, now fixed from the filings: net income (we showed the figure before outside owners'
+# share), debt (2024Q4 to 2025Q3 zero or blank, 2026Q1-Q2 from a note), Q2 2024 cash (another entity's).
+#
+# Theirs:
+# - revenue: 2025Q3 and Q4 leave out carried interest ($112M and $158M); the 10-Q and 10-K print $1,252M
+#   and, for the year, $4,817M. 2026Q1 and Q2 ($18.5M and $44.5M under the 10-Qs) match no printed line.
+# - net income: 2025Q3 $716M and 2026Q1 $608.5M; the 10-Qs print $724M and $617M, which give the EPS.
+# - eps_diluted: Q4 only, by rounding (net income to common over diluted shares: $0.422 and $0.345).
+# - fcf: operating cash flow with nothing taken off for equipment (2024Q3, 2025Q2, 2025Q4 on). 2025Q1
+#   $265M was first filed and restated to $114M. 2024Q4 is -$849M, sbc -$78M and dividends $1,229M
+#   because the year is BAM Ltd's before the 2025 arrangement, a 25% holder (627, 3 and 630), against
+#   nine months of the whole business (1,476, 81 and 1,859).
+# - sbc: 2025Q4 $258M; the 10-K's cash flow statement leaves $29M for the quarter.
+# - ebitda: pre-tax income plus interest and D&A in 2026Q3 (3,330 + 83 + 60 = $3,473M), so it holds the
+#   $2.0B Oaktree gain; ours is 1,317 + 60. Its other quarters follow no single rule.
+# - g_and_a (their SG&A): 2026Q3 adds pay (513 + 75); 2026Q2 $22M against $25M printed.
+# - cash: 2024 is the 25% holder's ($9M to $16M); 2026Q1 adds the consolidated funds' $51M.
+# - total_debt: corporate borrowings only until 2026Q2, then all three lines. 2025Q3 $2,350M is not on
+#   the balance sheet (corporate $1,486M, funds $453M).
+#
+# KPIs: Qualtrim has nine; all are on our Operations tab, back to 2024 rather than 2025Q3. Its credit
+# capital is the new definition in all quarters, as ours. Values agree within their rounding.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/BAM
+read_on: 2026-12-25
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2024Q1: 884, 2024Q2: 916, 2024Q3: 1117, 2024Q4: 1063, 2025Q1: 1081, 2025Q2: 1090, 2025Q3: 1140, 2025Q4: 1236, 2026Q1: 1319, 2026Q2: 1708, 2026Q3: 2149}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    values: {2024Q1: 441, 2024Q2: 495, 2024Q3: 544, 2024Q4: 688, 2025Q1: 581, 2025Q2: 620, 2025Q3: 716, 2025Q4: 560, 2026Q1: 608, 2026Q2: 904, 2026Q3: 2645}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    values: {2024Q1: 0.28, 2024Q2: 0.31, 2024Q3: 0.34, 2024Q4: 0.43, 2025Q1: 0.36, 2025Q2: 0.38, 2025Q3: 0.44, 2025Q4: 0.34, 2026Q1: 0.38, 2026Q2: 0.56, 2026Q3: 1.64}
+  ebitda:
+    ours: quarters.ebitda
+    scale: 1e6
+    note: "Theirs holds other income and gains; ours is operating income plus D&A."
+    values: {2024Q1: 528, 2024Q2: 551, 2024Q3: 691, 2024Q4: 659, 2025Q1: 741, 2025Q2: 597, 2025Q3: 838, 2025Q4: 976, 2026Q1: 746, 2026Q2: 1175, 2026Q3: 3473}
+  g_and_a:
+    ours: quarters.g_and_a
+    scale: 1e6
+    values: {2024Q1: 9, 2024Q2: 13, 2024Q3: 20, 2024Q4: 22, 2025Q1: 6, 2025Q2: 18, 2025Q3: 23, 2025Q4: 9, 2026Q1: 22, 2026Q2: 22, 2026Q3: 588}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    values: {2024Q1: 513, 2024Q2: 393, 2024Q3: 567, 2024Q4: -849, 2025Q1: 265, 2025Q2: 529, 2025Q3: 741, 2025Q4: 706, 2026Q1: 339, 2026Q2: 545, 2026Q3: 554}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2024Q1: 20, 2024Q2: 19, 2024Q3: 42, 2024Q4: -78, 2025Q1: 35, 2025Q2: 27, 2025Q3: 32, 2025Q4: 258, 2026Q1: 37, 2026Q2: 42, 2026Q3: 40}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e6
+    values: {2024Q1: 620, 2024Q2: 619, 2024Q3: 620, 2024Q4: 1229, 2025Q1: 707, 2025Q2: 702, 2025Q3: 706, 2025Q4: 703, 2026Q1: 809, 2026Q2: 802, 2026Q3: 802}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2024Q1: 0, 2024Q2: 0, 2024Q3: 0, 2024Q4: 0, 2025Q1: 116, 2025Q2: 0, 2025Q3: 69, 2025Q4: 227, 2026Q1: 376, 2026Q2: 200, 2026Q3: 10}
+  cash:
+    ours: quarters.cash
+    scale: 1e6
+    values: {2024Q1: 9, 2024Q2: 10, 2024Q3: 16, 2024Q4: 12, 2025Q1: 332, 2025Q2: 480, 2025Q3: 1062, 2025Q4: 1583, 2026Q1: 1096, 2026Q2: 1503, 2026Q3: 657}
+  total_debt:
+    ours: quarters.total_debt
+    scale: 1e6
+    values: {2024Q4: 0, 2025Q1: 235, 2025Q2: 743, 2025Q3: 2350, 2025Q4: 2478, 2026Q1: 2478, 2026Q2: 3466, 2026Q3: 5987}
+  dividend_declared:
+    ours: manual_inputs.dividend_declared
+    scale: 1
+    note: "Theirs is the dividend paid in the quarter, ours the one declared with its results."
+    values: {2024Q1: 0.38, 2024Q2: 0.38, 2024Q3: 0.38, 2024Q4: 0.438, 2025Q1: 0.438, 2025Q2: 0.438, 2025Q3: 0.438, 2025Q4: 0.502, 2026Q1: 0.502, 2026Q2: 0.502, 2026Q3: 0.502}
+  fbc_credit:
+    ours: manual_inputs.fbc_credit
+    scale: 1e9
+    values: {2025Q3: 286.3, 2025Q4: 303.5, 2026Q1: 305.0, 2026Q2: 349.4, 2026Q3: 341.4}
+  fbc_energy:
+    ours: manual_inputs.fbc_energy
+    scale: 1e9
+    values: {2025Q3: 68.7, 2025Q4: 67.2, 2026Q1: 72.2, 2026Q2: 74.3, 2026Q3: 70.7}
+  fbc_real_estate:
+    ours: manual_inputs.fbc_real_estate
+    scale: 1e9
+    values: {2025Q3: 101.8, 2025Q4: 101.7, 2026Q1: 102.8, 2026Q2: 104.2, 2026Q3: 104.2}
+  fbc_infrastructure:
+    ours: manual_inputs.fbc_infrastructure
+    scale: 1e9
+    values: {2025Q3: 101.1, 2025Q4: 106.4, 2026Q1: 109.2, 2026Q2: 114.2, 2026Q3: 112.9}
+  fbc_private_equity:
+    ours: manual_inputs.fbc_private_equity
+    scale: 1e9
+    values: {2025Q3: 46.3, 2025Q4: 48.0, 2026Q1: 48.0, 2026Q2: 53.5, 2026Q3: 52.6}
+  fre:
+    ours: manual_inputs.fre
+    scale: 1e6
+    values: {2025Q3: 754, 2025Q4: 867, 2026Q1: 772, 2026Q2: 808, 2026Q3: 864}
+  de_ps:
+    ours: manual_inputs.de_ps
+    scale: 1
+    values: {2025Q3: 0.41, 2025Q4: 0.47, 2026Q1: 0.43, 2026Q2: 0.44, 2026Q3: 0.47}
+  deployed:
+    ours: manual_inputs.deployed
+    scale: 1e9
+    values: {2025Q3: 22.6, 2025Q4: 13.0, 2026Q1: 19.8, 2026Q2: 20.9, 2026Q3: 18.4}
+  capital_raised:
+    ours: manual_inputs.capital_raised
+    scale: 1e9
+    values: {2025Q3: 29.9, 2025Q4: 34.7, 2026Q1: 21.1, 2026Q2: 77.0, 2026Q3: 24.5}
+  uncalled_not_earning:
+    ours: manual_inputs.uncalled_not_earning
+    scale: 1e9
+    values: {2025Q3: 55, 2025Q4: 63, 2026Q1: 67, 2026Q2: 68, 2026Q3: 68}

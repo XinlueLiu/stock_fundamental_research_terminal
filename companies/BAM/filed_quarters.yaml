@@ -9,14 +9,8 @@
 #   Class A treasury shares plus additional paid-in capital, retained earnings and AOCI
 #   (Sep 30, 2026: 11,810 - 1,762 - 622 = 9,426 = 9,165 - 1,120 + 321 + 884 + 176). The
 #   redeemable non-controlling interests sit outside equity and stay out.
-# - Debt: BAM tags LongTermDebt only at Mar 31 and Jun 30, 2026 ($2,951M, $4,084M, kept from
-#   companyfacts) and no undimensioned debt at Dec 31, 2025 or Sep 30, 2026. Typed here as
-#   the balance sheet's three borrowing lines added up: corporate borrowings, borrowings of
-#   subsidiaries (Oaktree's, from the Jul 31, 2026 consolidation) and borrowings of
-#   consolidated funds. That is the basis of the tagged quarters (Jun 30, 2026: 3,466 + 589 =
-#   4,055 on the balance sheet against 4,084 tagged, which reads as principal before
-#   unamortized costs). Qualtrim's debt at Sep 30, 2026 is $5.99B, the same total; corporate
-#   borrowings alone are $3,466M (both cross-checked Dec 12, crosscheck/qualtrim-2026-12-12.yaml).
+# Debt was typed here too until Dec 25, 2026; it now comes from the tags of the three
+# borrowing lines (company.yaml concept_sums), $2,940M and $5,987M as typed.
 # US$ millions as printed (`scale: 1000000`).
 scale: 1000000
 reports:
@@ -25,9 +19,8 @@ reports:
   filed: '2026-03-02'
   form: 10-K
   accession: 0001628280-26-013098
-  source: "10-K 2025, consolidated balance sheet; same column in the Q3 2026 10-Q (0001628280-26-071827): corporate borrowings 2,478, consolidated funds 462; total equity 8,912 less NCI 773 and 21"
+  source: "10-K 2025, consolidated balance sheet; same column in the Q3 2026 10-Q (0001628280-26-071827): total equity 8,912 less NCI 773 and 21"
   instant:
-    long_term_debt: 2940
     equity: 8118
 - period: 2026Q1
   end: '2026-03-31'
@@ -50,7 +43,6 @@ reports:
   filed: '2026-11-09'
   form: 10-Q
   accession: 0001628280-26-071827
-  source: "10-Q Q3 2026, consolidated balance sheet: borrowings corporate 3,466, subsidiaries 845, consolidated funds 1,676; total equity 11,810 less NCI 1,762 and 622"
+  source: "10-Q Q3 2026, consolidated balance sheet: total equity 11,810 less NCI 1,762 and 622"
   instant:
-    long_term_debt: 5987
     equity: 9426

@@ -12,6 +12,27 @@ caught it. After all 32, this file decides what to change in the framework (Phas
 - The step-by-step checklist is [11](11-company-review.md); this file holds what it missed.
 - Name the cause by its letter below; add a letter when a new kind turns up.
 
+## Steps for each company
+
+One fresh agent per company; it edits, the lead reviews and commits. Nothing else runs in the repo.
+
+1. **Read** this file's causes, the company's company.yaml, kpis.yaml and latest report, and 05's lines on it.
+2. **Our side.** List every blank on every tab and view (`terminal gaps`, the site, `null_reason`). Tie the
+   latest quarter and year to the printed statements: revenue, operating income, net income to
+   holders (over diluted shares it gives EPS), operating cash flow, capital spending, cash, each
+   borrowing line, stock pay, dividends, buybacks. Look at "Other costs" over 3%.
+3. **Qualtrim's side**, on its signed-in page in the browser tools, only the calls that page makes (04).
+   Read by script and write `companies/<T>/crosscheck/qualtrim-<date>.yaml` by script: revenue, net income, EPS,
+   EBITDA, free cash flow, stock pay, SG&A, cash, debt, dividends, buybacks and every KPI chart.
+   Compare by script; look only at differences over 1%, and name the filing line behind each.
+4. **Fix** from official sources (309, 310): a rule or tag, not a typed number, wherever one exists.
+5. **KPIs:** keep one only if it tests the story, drives a case or feeds a warning sign (309).
+6. **Cases:** does any corrected figure feed the case script or scenarios.yaml? If so, stop and report the
+   effect; the lead takes it to Lue. Never change a case on the way.
+7. **Checks:** `terminal check <T>`, pytest, node, Ruff, one full `terminal site` at the end, other companies
+   unchanged, the changed cards looked at once in the browser.
+8. **Write** the entry below, 05, 06. Report under 300 words.
+
 ## After all 32: the test (Lue, December 25, 2026)
 
 1. Turn the causes below into framework rules and automatic checks.
@@ -30,6 +51,10 @@ caught it. After all 32, this file decides what to change in the framework (Phas
 | C | A figure is given only once a year, in a note | GE: stock pay | Search the 10-K notes before calling a line missing; say "yearly only" on the card |
 | D | A blank has no reason | GE and 11 others | A test now requires a reason for every empty Financials card |
 | E | A code path never tested for a kind of company | CNSWF, SAFRY, TCEHY: nightly filings step | Run each nightly step once for each kind of filer: 10-Q, foreign, not on EDGAR |
+| F | The default tag is a neighbouring line, not the one we mean | BAM: net income, debt | Net income over diluted shares must give the filed EPS; debt must equal the balance sheet's borrowing lines |
+| G | A missing tag is read as zero | BAM: debt | Allow zero only when the balance sheet has no borrowing line and the notes no loan |
+| H | An older filing describes another entity | BAM: June 2024 balance sheet | After a spin-off or merger, list which filings are the same business; compare cash with the cash flow statement |
+| I | A KPI's definition changes and old and new are joined | BAM: fee-bearing capital | At every release, compare its year-ago figure with the one we stored; a difference starts a new series |
 
 ## GE (December 24, 2026): done
 
@@ -46,3 +71,27 @@ caught it. After all 32, this file decides what to change in the framework (Phas
   includes other income; 2025 segment figures mix the old and new segments.
 - **KPIs:** all four of Qualtrim's were already there. None added.
 - **Readings:** `companies/GE/crosscheck/qualtrim-2026-12-24.yaml`.
+
+## BAM (December 25, 2026): done
+
+| Item | Before | Now, with source | Cause |
+|---|---|---|---|
+| Net income | $2,999M in 2026Q3, before outside owners' share; all 11 quarters wrong | $2,645M, the common stockholders' line that gives EPS of $1.64 (10-Q). Years: $2,168M, $2,485M | F |
+| Debt | 0 or blank to 2025Q3; $2,951M and $4,084M in 2026Q1-Q2 from a note | $251M (2024Q4) to $5,987M: the balance sheet's borrowing lines. 2026Q1-Q2: $2,929M, $4,055M | F, G |
+| Operating income, EBITDA | Blank | $1,317M and $1,377M in 2026Q3: revenue less every printed cost. The rebuild from pre-tax profit matches in every quarter | B |
+| Pay | Not shown, though the largest cost | $513M in 2026Q3 (10-Q), its own part of the costs chart | A |
+| Cash, 2024Q2 | $10M, of the old BAM Ltd that held 25% | $1,931M (10-Q cash flow statement); 2024Q1 and Q3 filled too | H |
+| Free cash flow, 2024Q2 | Blank: a wrong half-year capex was left out, with nothing in its place | $393M: capex is nine months less Q1 and Q3 | B |
+| Fee-bearing capital | $672B to $682B looked like growth | $695B to $682B on one definition, a fall (recast workbook) | I |
+
+- **Why net income survived our checks:** the EPS check had its own net income to common, so it passed, and
+  05 called the difference from Qualtrim "a definition". A difference may be called that only after the
+  filing line behind each figure is named.
+- **Owner EPS did not change:** it starts from filed EPS, which was right.
+- **Differences that are Qualtrim's:** late-2024 cash, stock pay, dividends and cash flow mix two entities;
+  2025Q3-2026Q2 revenue is under the printed totals; debt is corporate borrowings only until 2026Q2; EBITDA
+  holds the $2.0B Oaktree gain.
+- **KPIs:** Qualtrim's nine were all there. Added: capital by strategy, BN's insurer against everyone else,
+  capital deployed, fee revenues by source. Skipped: capital raised by strategy, and carried interest received
+  (one quarter only).
+- **Readings:** `companies/BAM/crosscheck/qualtrim-2026-12-25.yaml`.

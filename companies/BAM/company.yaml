@@ -55,12 +55,55 @@ concept_overrides:
     - "PaymentsToAcquirePropertyPlantAndEquipment"
     - "PaymentsToAcquireProductiveAssets"
     - "PaymentsToAcquireOtherPropertyPlantAndEquipment"
+  # Net income is the common stockholders' share, the one diluted EPS is built on (Q3 2026:
+  # $2,645M / 1,612.7M = $1.64). BAM tags NetIncomeLoss on the line before non-controlling
+  # interests ($2,999M), which is not what our figures per share or P/E mean by net income.
+  # The Q1 2025 10-Q, BAM's first, gave the same line a tag of its own.
+  net_income:
+    - "NetIncomeLossAvailableToCommonStockholdersBasic"
+    - "bam:NetIncomeAttributableToTheCommonStockholders"
+  # The 10-Qs give no 2024 balance sheet before December, but their cash flow statements give the
+  # Predecessor's cash at the end of each quarter ($2,594M, $1,931M, $903M).
+  cash:
+    - "CashAndCashEquivalentsAtCarryingValue"
+    - "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
+  # The costs chart's Compensation part: BAM's largest cost, "Compensation and benefits".
+  personnel: ["EmployeeBenefitsAndShareBasedCompensation"]
   # Buybacks: BAM's cash flow line "Purchase of treasury shares" is tagged only as
   # PaymentsForRepurchaseOfEquity (Q3 2026 10-Q 0001628280-26-071827: Q3 $10M, nine months
   # $586M; Q3 2025 $69M), so the buyback card was blank in every quarter.
   buybacks:
     - "PaymentsForRepurchaseOfCommonStock"
     - "PaymentsForRepurchaseOfEquity"
+
+# Debt is the balance sheet's borrowing lines added up (decision 232). Borrowings of
+# subsidiaries appear with Oaktree (first column: Dec 31, 2025, zero); before, there were two
+# lines. The LongTermDebt tag of the 2026 10-Qs is the debt note's total, before unamortized
+# costs ($2,951M and $4,084M against $2,929M and $4,055M on the balance sheet).
+concept_sums:
+  long_term_debt:
+    concepts: ["LineOfCredit", "bam:SubsidiaryBorrowings", "bam:FundBorrowings"]
+    or_concepts: ["LineOfCredit", "bam:FundBorrowings"]
+    reason: "balance sheet, Q3 2026 (10-Q 0001628280-26-071827): corporate borrowings $3,466M + borrowings of subsidiaries $845M + borrowings of consolidated funds $1,676M = $5,987M"
+
+# BAM prints no operating income, but every cost line (decision 310). Q3 2026: 2,149 - 513 -
+# 157 - 75 - 87 = $1,317M. Carried interest compensation is the staff's share of the carried
+# interest in revenue, so it belongs here; it turns positive (a recovery) when carry falls. Left
+# out as not operating: both interest lines, other income (the Oaktree gain), equity-method
+# income and the consolidated funds' other income.
+operating_income_from_costs:
+  cost_of_revenue: false   # BAM has no such line
+  costs:
+    - EmployeeBenefitsAndShareBasedCompensation
+    - OtherExpenses
+    - GeneralAndAdministrativeExpense
+    - "bam:CarriedInterestAllocationCompensation"
+  nonoperating_costs: [InterestExpenseOperating, "bam:InterestExpenseOfConsolidatedFunds"]
+  nonoperating_income:
+    - OtherOperatingIncomeExpenseNet
+    - IncomeLossFromEquityMethodInvestments
+    - "bam:OtherIncomeNetOfConsolidatedFunds"
+  reason: "statement of operations, 10-Q 0001628280-26-071827: expenses are listed without an operating income subtotal"
 
 # BAM's own 2025 operating cash flow does not add up, by $7M, in any vintage (read Dec 12 in
 # each filing's cash flow statement): nine months $1,395M less Q3 $745M is $650M (Q3 2025 10-Q
@@ -85,10 +128,29 @@ rounding_tolerances:
 # BAM's own later filings leave no room for the Q2 10-Q's 2024 capex (decision 211): the Q1
 # 2025 10-Q files Q1 2024 at $3M, the Q3 2025 10-Q files nine months 2024 at $5M and Q3 2024
 # at $2M ($3M + $2M = $5M, so nothing in Q2), and the FY2025 10-K files 2024 at $8M; only the
-# Q2 2025 10-Q files six months 2024 at $127M and Q2 2024 at $124M (sqlite on Lue's Mac, Dec
-# 13). Left out, so Q2 2024 capex and FCF are blank rather than $124M; the round-six Mac block
-# prints the Q2 2025 10-Q's line for Lue's review.
+# Q2 2025 10-Q files six months 2024 at $127M and Q2 2024 at $124M. Left out, so Q2 2024 capex
+# is the nine months less Q1 and Q3 ($0) and free cash flow $393M.
+# The Q2 2024 6-K is tagged for BAM Ltd before the arrangement, which only held 25% of this
+# business: its balance sheet is another entity's ($10M cash against the business's $1,931M).
 fact_exclusions:
+  - concept: CashAndCashEquivalentsAtCarryingValue
+    end: 2024-06-30
+    value: 10000000
+    accessions: ["0001937926-24-000022"]
+    reason: "Balance sheet of BAM Ltd (the 25% holder) in its Q2 2024 6-K, not of the asset management business shown here"
+    decided: "Claude, 2026-12-25, BAM data check; for Lue's review"
+  - concept: Assets
+    end: 2024-06-30
+    value: 4185000000
+    accessions: ["0001937926-24-000022"]
+    reason: "Balance sheet of BAM Ltd (the 25% holder) in its Q2 2024 6-K, not of the asset management business shown here"
+    decided: "Claude, 2026-12-25, BAM data check; for Lue's review"
+  - concept: StockholdersEquity
+    end: 2024-06-30
+    value: 3229000000
+    accessions: ["0001937926-24-000022"]
+    reason: "Balance sheet of BAM Ltd (the 25% holder) in its Q2 2024 6-K, not of the asset management business shown here"
+    decided: "Claude, 2026-12-25, BAM data check; for Lue's review"
   - concept: PaymentsToAcquireOtherPropertyPlantAndEquipment
     start: 2024-01-01
     end: 2024-06-30

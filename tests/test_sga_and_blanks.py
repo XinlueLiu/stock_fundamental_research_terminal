@@ -121,7 +121,6 @@ def test_blank_reasons_name_known_metrics_and_say_something():
 
 # Cards still empty without a reason, to review company by company (05). Only ever shorten it.
 TO_REVIEW = {
-    "BAM": {"operating_income", "ebitda"},
     "BN": {"operating_income", "ebitda", "sbc", "fcf_ex_sbc"},
     "BRK-B": {"operating_income", "ebitda", "total_debt"},
     "CNSWF": {"sbc", "fcf_ex_sbc"},

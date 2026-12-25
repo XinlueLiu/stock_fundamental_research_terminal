@@ -1371,8 +1371,10 @@ const otherCosts = (tot, partRows) => tot.map((r) => {
 function costsCard() {
   // SG&A is the one combined line some companies file instead of marketing and G&A; the export
   // blanks it where either of those has a value, so no cost is stacked twice (decision 310).
-  const parts = [["cost_of_revenue", "Cost of revenue"], ["sga", "SG&A"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"]];
-  const palette = ["accent", "orange", "teal", "green", "violet"];
+  const parts = [["cost_of_revenue", "Cost of revenue"], ["sga", "SG&A"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"], ["personnel", "Compensation"]];
+  // Compensation takes cost of revenue's color: a statement lists it apart only where it has no
+  // cost of revenue (concept_overrides `personnel`, BAM).
+  const palette = ["accent", "orange", "teal", "green", "violet", "accent"];
   return chartCard({
     id: "fin:costs", title: "Costs and expenses", term: "total_costs",
     draw: (el, rng) => {
@@ -1398,7 +1400,7 @@ function costsCard() {
         ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines
-      // the company tags (BAM: G&A, while compensation is its largest cost).
+      // the company tags (BN: cost of revenue and SG&A).
       setNotes(el, "costs", [!hasTot && "No total: no operating income is filed, so these bars may not be all costs."]);
     },
   });

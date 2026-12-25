@@ -937,3 +937,22 @@ same full typed ledger from its quarterly reports (05).
 - SPGI 2019Q2 is six months less Q1, $380M, not the $387M tagged: the other side of the $7M
   reclassification already handled for cost of revenue. QCOM 2023Q3 is $618M tagged, $616M by difference.
 - BRK-B tags SG&A for one segment group only, so it has none.
+
+## BAM: what its lines mean (2026-12-25; replaces the BAM notes above)
+
+- **Net income** is the common stockholders' line, which gives the filed EPS: $2,645M in 2026Q3, years
+  $2,168M and $2,485M. BAM's `NetIncomeLoss` tag is the line before outside owners ($2,999M). The Q1 2025
+  10-Q uses a tag of its own, `bam:NetIncomeAttributableToTheCommonStockholders`.
+- **Debt** is the balance sheet's borrowing lines: corporate, subsidiaries (from Oaktree) and consolidated
+  funds, $5,987M at Sep 30, 2026. The `LongTermDebt` tag is a note total before unamortized costs. For
+  2024Q1-Q3 it stays blank: no borrowing line is printed, yet $202M was drawn from BN at Jun 30, 2024, so
+  zero would be wrong.
+- **Operating income** is revenue less every printed cost, including the staff's share of carried interest:
+  $1,317M in 2026Q3, equal to the rebuild from pre-tax income in all 11 quarters. It holds carried interest,
+  so it is not fee-related earnings. Other income (the Oaktree gain) and associates are outside it.
+- **Two entities in 2024.** Before the February 2025 arrangement BAM Ltd held 25% of the business. Its
+  6-K balance sheet and FY2024 10-K are not this business; the 2025 10-Qs give the whole one.
+  The 2025Q1 operating cash flow is the restated $114M, not the $265M first filed.
+- **Fee-bearing capital changed definition in the Q3 2026 release**, which adds partner managers' capital on
+  which servicing fees are earned; BAM recast it back to 2024Q3 ($539B old, $564B new that quarter). Both are
+  charted; growth never crosses them.

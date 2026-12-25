@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: BAM data check (`v0.10`, decision 310)
+
+- Fixed from the filings: net income, debt, 2024 cash. Filled: operating income, EBITDA, pay, 2024Q2 free cash
+  flow. Old and new figures, causes and Qualtrim's errors: 12. Line meanings: DATA_NOTES.
+- Operations: 11 charts (were 7), most back to 2024Q1; growth never crosses the fee-bearing capital change.
+- Framework tab: return on capital 23.6% and net debt / operating income 1.3x now have values and pass. EV/EBITDA 20.6x.
+  Owner EPS, P/E and the scenarios did not change.
+- Code: `personnel` (opt-in), `cost_of_revenue: false`, a second-quarter rule (nine months less Q1 less Q3), and
+  a filing tie-out that reads a company's own concepts first. Tests in `tests/test_bam_filings.py`.
+- Checks: BAM 0 fails; the other 31 site files changed only by the day's date. BN, GFL and INTC have the
+  same net income mismatch: listed in 05, not touched.
+
 ## 2026-12-24: Other costs in the costs chart (`v0.10`, decision 310)
 
 - "Other costs" (grey) is the total less the drawn lines: WM $819M, ISRG $450M, AVGO $555M, MLM $80M in the

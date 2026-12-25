@@ -38,7 +38,9 @@ check TICKER` has 0 fails:
 | A company files every dollar figure in whole millions, so YTD differences and quarter sums miss by $1M | `rounding_tolerances: {default: {unit_usd: 1000000, reason}}`, and a metric filed coarser gets its own `unit_usd` | META: depreciation in tens of millions (decision 119) |
 | A company changed the precision it files at (thousands, then millions) | `rounding_tolerances: {default: {unit_usd_from: {"2015Q1": 1000, "2024Q1": 1000000}, reason}}`, the first period at each unit | MLM: thousands, $0.1M, whole millions (decision 168) |
 | A metric missing that is a sum of two others | a fallback in `normalize/build.py derive` | D&A = depreciation + amortization (decision 95) |
-| No operating income printed, but every operating cost is | `operating_income_from_costs`: `costs`, `if_printed` (lines shown only in some periods), `nonoperating_costs`, `nonoperating_income`, `reason` | GE (decision 310) |
+| No operating income printed, but every operating cost is | `operating_income_from_costs`: `costs`, `if_printed` (lines shown only in some periods), `nonoperating_costs`, `nonoperating_income`, `reason`. `cost_of_revenue: false` where the statement has no such line | GE, BAM (decision 310) |
+| Pay is printed as a cost line of its own | `concept_overrides: {personnel: [...]}` adds a Compensation part to the costs chart; never where pay sits inside other lines | BAM |
+| Net income over diluted shares does not give the filed EPS | `concept_overrides: {net_income: [...]}` with the line the EPS note uses | BAM: `NetIncomeLoss` was before outside owners' share |
 | A Financials card stays empty | `blank_reasons: {sbc: "GE gives stock pay once a year, in its 10-K."}`, short and plain; a test requires it | GE (decision 310) |
 | A split in the history | `splits` with the 8-K | none |
 
@@ -154,6 +156,8 @@ target.
   holds none of an acquisition (its own product group) can say `unaffected_by:`.
 - **Restatements and acquisitions**: company.yaml `bases` (decision 99), with a bridge check
   tying first filed minus restated to the divested business.
+
+**Second quarter without a half-year figure:** the build takes nine months less Q1 less Q3, each as filed.
 
 ## 3c. Traps CDNS exposed (decisions 101, 102)
 

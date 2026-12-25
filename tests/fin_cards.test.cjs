@@ -1,5 +1,5 @@
 // Run with node --test tests/*.test.cjs. Financials cards when a company files no value for a
-// metric: a card whose periods are all blank reads "Not reported" (BAM files no operating
+// metric: a card whose periods are all blank reads "Not reported" (BRK-B files no operating
 // income), a card of filed zeros reads "None" (Amazon's dividends), and the costs stack leaves
 // untagged lines out of the legend, drops the Total marker when there is no total, and says so
 // in the title's box (card notes). Break labels point toward the middle of the chart. GOOGL's
@@ -77,6 +77,15 @@ test("costs stack: untagged lines and an empty Total stay out; a card note says 
   assert.deepEqual(notes(full.el), []);
   run("DATA = d", { d: {} });
   assert.equal(draw(run("costsCard()")).el.text, "Not reported");
+});
+
+test("costs stack: compensation is a part of its own (BAM), the rest is Other costs", () => {
+  // Q3 2026: 2,149 - 1,317 = 832, of which pay 513 and G&A 75.
+  run("DATA = d", { d: { g_and_a: rows([75e6]), personnel: rows([513e6]), total_costs: rows([832e6]) } });
+  const { el } = draw(run("costsCard()"));
+  assert.deepEqual([...el.plotted.map((t) => t.name)], ["General & admin", "Compensation", "Other costs", "Total"]);
+  assert.equal(el.plotted[2].y[0], 244);
+  assert.equal(new Set(el.plotted.map((t) => t.marker.color)).size, 4);
 });
 
 test("costs stack: one SG&A part, and a history that switches to the split shows each once", () => {

@@ -68,12 +68,11 @@ ISRG (from 2022); BRK-B debt (by segment only). Qualtrim's GOOGL EBITDA is a dif
 definition (includes other income, depreciation only; decision 246). Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
 dividends (a declared dividend and a noncontrolling-interest payment are tagged). BAM
-debt at 2025Q4 and 2026Q3 and common equity from 2025Q4 now typed from the balance sheets
-(decision 232); CEG SBC annual from the expense note, 2023+ quarters not filed (decision
+common equity from 2025Q4 typed from the balance sheets (decision 232; debt read from tags since Dec 25); CEG SBC annual from the expense note, 2023+ quarters not filed (decision
 231); CNSWF operating income typed as revenue less total expenses (233); TCEHY D&A from
 EBITDA (234). Operating
-income is blank by design for BAM and BRK-B. BAM net income is NetIncomeLoss ($2,999M Q3
-2026) where Qualtrim shows income to common ($2,645M): a definition, not a blank.
+income is blank by design for BRK-B. BAM's is worked out since Dec 25, and its net income is now the
+common stockholders' $2,645M for Q3 2026; the $2,999M shown before was our error, not a definition.
 Lue's choices, settled Dec 14 (decision 215): SPGI's TTMs across 2026Q3 shown on a mixed
 basis, labelled; SAFRY in half years; SAFRY's eight charts built; CNSWF scenarios blank until
 Lue pastes research. Typed from reports where stated (never estimated): TCEHY D&A and
@@ -232,9 +231,11 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE.** Lue asked to pause here; next is BAM or another empty-card company.
+  - **Progress** (started Dec 24): **done: GE, BAM.** Order from Lue (Dec 25): BN, TSM, SNPS,
+    ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
+    found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
-  - Start with the companies that have an empty Financials card: BAM, BN, BRK-B, CEG, CNSWF, GE, GFL,
+  - Still with an empty Financials card: BN, BRK-B, CEG, CNSWF, GFL,
     GOOGL, ISRG, SAFRY, SNPS, TCEHY.
   - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
 - **CEG** (decision 307), weak points: 2029 EPS of $10.26 against the company's $11.40 to $11.90; contract
@@ -411,37 +412,20 @@ Lue reopens them:
     +$542M; no quarter split) and the FY2025 State Aid escrow payout in operating cash flow
     (no quarterly amount stated). Lue to decide whether either is an adjustment.
   - short_term_debt reads term debt only, without commercial paper ($1,997M).
-- **BAM** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
-  - Run on Lue's Mac: `terminal add BAM`, `run`, `onboard`, then fix company.yaml until
-    `terminal check BAM` has 0 fails; `terminal verify BAM` against
-    `crosscheck/qualtrim-2026-12-12.yaml` (7 series, 2024Q1-2026Q3; four Qualtrim quarters
-    differ from the 10-Qs, listed in the file). Check that revenue reads total revenues
-    (Q3 2026 $2,149M) and net income reads the amount to common ($2,645M, not $2,999M), and
-    that no facts of the old BAM Ltd (the 25% holder) load for 2024.
-  - Operations charts: seven built Dec 12 from the quarterly releases (manual_kpis.yaml).
-    Not charted: realized carry (only Q3 2026 states it; 2025 releases give accrued carry
-    net of BN), capital deployed (Q1 2026 says "deployed or committed", Q2-Q3 "invested"),
-    fee-bearing capital by strategy (supplemental package only), FRE margin (2026 releases
-    restate 2025 fee revenues, and their Q3 and nine-month columns disagree). Lue to say if
-    any is worth typing from the supplemental packages. No tripwire lines yet (Lue's).
+- **BAM** (data checked Dec 25, 2026; [12](12-data-review-log.md)):
+  - **Q3 2026 one-offs, Lue to decide:** a $140M goodwill impairment and an $88M gain on selling Oaktree
+    interests to BWS are in net income and not entered as adjustments; nor is unrealized carry ($604M).
+  - The $2.0B Oaktree gain is on BAM's own 74% ($3.9B to $5.9B, Q3 2026 10-Q). Its tax is not stated;
+    replace the figure if the 10-K gives it.
+  - No tripwire lines on the charts yet (Lue's).
   - 2025 operating cash flow: BAM's filings differ by $7M (9M less Q3 $650M vs H1 $643M);
     excused for 2025Q3 and 2025FY only. Revisit if the FY2026 10-K restates 2025.
-  - Scenarios: only the report's base case ($3.39 FY2031) and an ex-carry case ($3.14) are
-    entered, at 22x. Bear, history-anchored and management-like FY2031 EPS: Lue to give.
-    Probabilities null. Base owner EPS $1.79 is the report's DE-based figure (9M DE per
-    share $1.34 + Q4 $0.48 - SBC), not the GAAP owner EPS the engine builds.
-  - Returns: the engine adds pre-tax dividends on the owner EPS path (decision 111), so at
-    $51.21 and 22x it gives 12.8% and a 15% entry of $46.77; the report's own method
-    (after-tax dividends growing 9%) gives 11.0% and $43.26. Lue to say which to show.
-  - 22x is the report's exit (the rule gives 25x: no 10-year median, current 28.6x). Lue to
-    confirm it as the recorded exception.
-  - Oaktree remeasurement gain (Q3 2026): $2.0B after tax is the release's round figure;
-    replace with the gain and its tax from the 2026 10-K note. Unrealized carry ($604M in
-    Q3 2026) is not entered as a one-off: Lue to decide.
-  - Entry $51.21 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
-    `terminal run BAM`. Tier 2 and correlation_group `brookfield` (with BN) to confirm.
-  - Not done: thesis and the report's tripwires (they read release figures; after the
-    charts).
+- **BN, GFL, INTC net income** is before preferred dividends and similar payments, which their EPS takes
+  off, the mismatch fixed at BAM. Q3 2026: BN $1,305M against about $1,267M behind EPS; INTC $3,320M
+  against $3,184M; GFL -$15M against -$25M (US$). Decide at each company's turn. Owner EPS starts from
+  EPS, so it is not affected.
+- **BN buybacks 2023Q2** will read $36M instead of blank at BN's next build ($526M nine months less $272M
+  less $218M, as filed): the new second-quarter rule in 09.
 - **META** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 report; first run on Lue's Mac
   Dec 12: check 534 pass / 70 fail / 103 flag, verify 6 pass / 25 flag / 0 fail):
   - Rerun on Lue's Mac after the rounding fix and the charts: `terminal run META`, `check`
@@ -1262,7 +1246,7 @@ Fixed in the review wrap-up (worklog 2026-12-20):
   figures (TCEHY buybacks).
 
 Left open:
-- **Empty Financials cards with no reason yet** (decision 310): BAM, BN, BRK-B, CNSWF, GFL and SAFRY,
+- **Empty Financials cards with no reason yet** (decision 310): BN, BRK-B, CNSWF, GFL and SAFRY,
   listed in `TO_REVIEW` in `tests/test_sga_and_blanks.py`. Give each a `blank_reasons` text or fill it.
 - **Double-click reset vs click-to-expand** (question 6).
 - **Half-year edge cases**: TTM at H1 could use the FY row; SAFRY's diluted-shares card

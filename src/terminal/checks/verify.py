@@ -83,6 +83,7 @@ def filing_tieout(
     splits=None,
     bases=None,
     exclusions=None,
+    overrides=None,
 ) -> list[CheckResult]:
     """Each quarter's value vs the filing that first reported it. Per-share values and share
     counts are on the split-adjusted basis in our store, so a filing's EPS is divided by
@@ -98,6 +99,10 @@ def filing_tieout(
     (decision 182): when a company moves a line to a new tag and restates the period only
     under it (Intuitive's Q3 2018 10-Q: CostOfGoodsAndServicesSold for Q3 2017, the first
     filing's CostOfRevenue), the restating filing is the one that holds our number.
+
+    A metric with its own concepts in company.yaml (`overrides`: concept_overrides) is tied to
+    those first: BAM's net income is the common stockholders' line, and its NetIncomeLoss is
+    another figure, before non-controlling interests.
 
     A three-month value that company.yaml `fact_exclusions` leaves out (decision 112: a
     quarter superseded by a later year-to-date basis) is not what the build used; the
@@ -168,7 +173,8 @@ def filing_tieout(
                     v = v / splits(date.fromisoformat(filed_of[a]))
                 return v
 
-            want = value_in(acc)
+            own = [c if ":" in c else f"us-gaap:{c}" for c in (overrides or {}).get(metric, [])]
+            want = value_in(acc, [(c, *span) for c in own] + [key])
             if want is None:
                 continue  # e.g. Q4 (the 10-K reports the year) or a concept the filing lacks
             local = concept.split(":", 1)[-1]

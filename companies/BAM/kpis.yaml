@@ -1,10 +1,11 @@
 # Operations charts for BAM. Fields as in docs/examples/kpis.yaml.
 #
 # BAM's measures (fee-related earnings, distributable earnings, fee-bearing capital,
-# fundraising) are in its quarterly press releases, not in XBRL, so every series here reads
-# manual_kpis.yaml (typed from the releases, Dec 12, 2026). Lue's OK: Dec 12 ("yes ok build
-# them"). Proposed but not built, for want of a consistent source (05): realized carry, capital
-# deployed, fee-bearing capital by strategy, and FRE margin (fee revenues were restated).
+# fundraising) are in its press releases and supplements, not in XBRL, so every series here
+# reads manual_kpis.yaml. First seven charts: Lue's OK, Dec 12, 2026. Added Dec 25, 2026 (BAM
+# data check, decision 309): fee-bearing capital by strategy, insurer against everyone else,
+# capital deployed and fee revenues by source. Not built: realized carry (stated on a like basis
+# for one quarter only) and capital raised by strategy (one closing moves it).
 # No tripwire lines: the report's tripwires are Lue's to set here.
 ignore_dims: []
 member_aliases: {}
@@ -23,6 +24,22 @@ charts:
     explain:
       text: "What BAM earns from the fees its funds pay, less the cost of running the business. It is the steady core of BAM's earnings and grows with fee-bearing capital."
       how: ["Fee-related earnings as stated in BAM's quarterly press releases (8-K Ex. 99.1); 2024 from the 2025 releases' prior-year columns (the predecessor)."]
+  - id: fee_revenues
+    title: Fee revenues by source
+    sub: "Base management fees of each business, incentive fees and transaction fees (stacked)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:fee_credit, name: Credit, kind: bar, color: accent}
+      - {series: manual:fee_infrastructure, name: Infrastructure, kind: bar, color: teal}
+      - {series: manual:fee_real_estate, name: Real estate, kind: bar, color: orange}
+      - {series: manual:fee_energy, name: Energy, kind: bar, color: green}
+      - {series: manual:fee_private_equity, name: Private equity, kind: bar, color: violet}
+      - {series: manual:fee_incentive, name: Incentive fees, kind: bar, color: red}
+      - {series: manual:fee_transaction, name: Transaction fees, kind: bar, color: grey}
+    explain:
+      text: "What the fees are paid for. Base management fees are the steady part; incentive and transaction fees come and go with results and deals."
+      how: ["BAM's restated history (Q3 2024 to Q2 2026) and the Q3 2026 supplement, one definition. The parts add up to total fee revenues: $1,624M in Q3 2026.", "Not the Revenue on the Financials tab: Oaktree is counted at 100% and partner managers at BAM's share, and carried interest is left out."]
   - id: per_share
     title: DE and FRE per share
     sub: "Distributable earnings per share (bars), fee-related earnings per share (line) and DE ÷ FRE (line, right)."
@@ -37,15 +54,45 @@ charts:
       how: ["Both per-share figures as stated in BAM's quarterly press releases.", "DE ÷ FRE from the dollar amounts (not the rounded per-share figures)."]
   - id: fbc
     title: Fee-bearing capital
-    sub: "Fee-bearing capital at quarter end (bars) and growth vs a year earlier (line, right)."
+    sub: "Fee-bearing capital at quarter end (bars), the definition used before (grey line), and growth vs a year earlier (right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
     y2: {suffix: "%", decimals: 0}
     traces:
       - {series: manual:fbc, name: Fee-bearing capital, kind: bar, color: accent}
+      - {series: manual:fbc_old, name: Old definition, kind: line, color: grey}
       - {series: manual:fbc, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+      - {series: manual:fbc_old, transform: yoy, name: "Growth, old definition", kind: line, color: orange, axis: y2, dash: dot}
     explain:
-      text: "The capital BAM charges fees on. Fee-related earnings follow it with a lag."
-      how: ["The releases' headline figure, rounded to $1 billion."]
+      text: "The capital BAM charges fees on. Fee-related earnings follow it with a lag. The jump of Q2 2024 is the $49B American Equity mandate, and Q2 2026 brought $45B from BN's insurer, Just Group included."
+      how: ["Since Q3 2026 BAM also counts capital on which its partner managers earn servicing fees, and it published the quarters back to Q3 2024 again that way (about $21B to $25B more, all in credit).", "Growth always compares two quarters on the same definition: the old one to Q2 2025, the new one after."]
+  - id: fbc_strategy
+    title: Fee-bearing capital by strategy
+    sub: "Fee-bearing capital at quarter end in each of BAM's five businesses (stacked)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:fbc_credit, name: Credit, kind: bar, color: accent}
+      - {series: manual:fbc_infrastructure, name: Infrastructure, kind: bar, color: teal}
+      - {series: manual:fbc_real_estate, name: Real estate, kind: bar, color: orange}
+      - {series: manual:fbc_energy, name: Energy, kind: bar, color: green}
+      - {series: manual:fbc_private_equity, name: Private equity, kind: bar, color: violet}
+    explain:
+      text: "Where the capital sits. Credit is half of it, includes the money of BN's insurer, and has grown fastest."
+      how: ["Definition of Q3 2026 throughout, from BAM's restated history (rounded to $1B) and the Q3 2026 10-Q.", "BAM did not publish the quarters before Q3 2024 on this definition."]
+  - id: fbc_insurer
+    title: "BN's insurer vs everyone else"
+    focus: Everyone else   # the chart's subject, not the total
+    sub: "Fee-bearing capital managed for Brookfield Wealth Solutions and for all other clients (stacked), and growth of the others (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    stack: true
+    traces:
+      - {diff: [manual:fbc, manual:fbc_insurer], name: Everyone else, kind: bar, color: accent}
+      - {series: manual:fbc_insurer, name: "BN's insurer", kind: bar, color: grey}
+      - {diff: [manual:fbc, manual:fbc_insurer], transform: yoy, name: "Growth, everyone else", kind: line, color: orange, axis: y2}
+    explain:
+      text: "Growth without BN's own insurer shows whether outside clients are bringing more money. The insurer pays low fees: $92M on $150B in Q3 2026."
+      how: ["Insurer: Brookfield Wealth Solutions, from the credit footnote of each 10-Q and 10-K, rounded to $1B.", "Everyone else: total fee-bearing capital less the insurer. BN and its listed partnerships are in here."]
   - id: fundraising
     title: Capital raised
     sub: "Capital raised each quarter (bars)."
@@ -53,8 +100,19 @@ charts:
     traces:
       - {series: manual:capital_raised, name: Capital raised, kind: bar, color: accent}
     explain:
-      text: "New money committed to BAM's funds in the quarter. Lumpy: flagship funds close in large steps (Q2 2026, $77B)."
+      text: "New money committed to BAM's funds in the quarter. Lumpy: large mandates and flagship funds come in steps ($68B in Q2 2024, of which $49B American Equity; $77B in Q2 2026)."
       how: ["The releases' headline figure, rounded to $1 billion."]
+  - id: deployed
+    title: Capital deployed
+    sub: "Capital invested each quarter (bars) and growth vs a year earlier (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:deployed, name: Capital deployed, kind: bar, color: accent}
+      - {series: manual:deployed, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Money put to work in the quarter. Much of BAM's committed capital starts to earn fees only when it is invested."
+      how: ["\"Total capital deployed\" in BAM's quarterly supplement: only capital invested in the quarter, not amounts committed to later deals."]
   - id: uncalled
     title: Uncalled commitments
     sub: "Uncalled fund commitments at quarter end (bars) and the part not yet earning fees (line)."
@@ -64,7 +122,7 @@ charts:
       - {series: manual:uncalled_not_earning, name: Not yet earning fees, kind: line, color: orange}
     explain:
       text: "Money investors have promised but BAM has not yet drawn. The part not yet earning fees starts paying when it is invested; BAM puts it at about 1% a year in fees ($68B, about $680M, at Q3 2026)."
-      how: ["Both from the releases' text, rounded to $1 billion. Q1 2025 does not state the part not earning fees."]
+      how: ["Both from the releases' text, rounded to $1 billion; the Q1 2025 part not earning fees from that quarter's supplement."]
   - id: dividend
     title: Dividend vs DE
     focus: Dividend declared   # the chart's subject; DE per share is already the first chart's focus
@@ -85,8 +143,25 @@ charts:
     traces:
       - {series: manual:corp_borrowings, name: Corporate borrowings, kind: bar, color: grey}
     explain:
-      text: "Debt at BAM itself: none at the end of 2024, $2.5B at the end of 2025 and $3.5B from Q2 2026."
+      text: "Debt at BAM itself: none at the end of 2024, $2.5B at the end of 2025 and $3.5B from Q2 2026. Total debt on the Financials tab adds the borrowings of subsidiaries (Oaktree) and of the funds BAM consolidates."
       how: ["Corporate borrowings from the balance sheet in BAM's quarterly releases."]
 
 # The company's wording for a standard term (the boxes on the other tabs).
-glossary: {}
+glossary:
+  operating_income:
+    term: "Operating income"
+    text: "Profit from running the business, before interest and taxes. BAM prints no such line, so it is worked out from the costs it does print. It includes gains and losses on carried interest that are not yet cash, so it swings with them."
+    how: ["Revenue − pay − other operating expenses − general and administrative − the staff's share of carried interest (Q3 2026: $2,149M − $832M = $1,317M, of which $604M less $50M is carried interest not yet received).", "Left out: interest, other income (the Oaktree gain), the share of associates' profit and the consolidated funds.", "For the steady earnings, see fee-related earnings on the Operations tab."]
+  ebitda:
+    term: "EBITDA"
+    text: "Operating income before depreciation and amortization. It swings with carried interest that is not yet cash, as operating income does."
+    how: ["Operating income (worked out from BAM's printed costs) + depreciation and amortization from the cash flow statement (Q3 2026: $1,317M + $60M).", "For the steady earnings, see fee-related earnings on the Operations tab."]
+  net_income:
+    term: "Net income"
+    text: "The profit that belongs to BAM's own shareholders, after every cost, interest, tax and the share of outside owners."
+    how: ["\"Net income attributable to the common stockholders\", the figure behind diluted EPS (Q3 2026: $2,645M, after $354M for outside owners).", "Q3 2026 holds a $2.0B gain on Oaktree that is not cash; the Exclude switch takes it out."]
+  total_costs:
+    term: "Costs and expenses"
+    text: "What it costs to run the business. Pay is by far the largest part."
+    how: ["Total = revenue − operating income.", "Other costs: other operating expenses and the staff's share of carried interest, which can turn negative when carried interest falls."]
+

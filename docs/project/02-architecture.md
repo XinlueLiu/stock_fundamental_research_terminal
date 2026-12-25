@@ -119,6 +119,10 @@ marketing or G&A has a value for the same period and view, the one place that ru
 `decumulation` check compares it with pre-tax income less the non-operating lines. `blank_reasons`
 (metric to sentence, known metrics only) shows on an empty Financials card.
 
+**Opt-in metrics.** `concepts.OPT_IN` (now `personnel`, Compensation) have no default concept: the site and
+`terminal gaps` leave them out unless `concept_overrides` names one. The filing tie-out in
+`checks/verify.py` reads a metric's own `concept_overrides` before the default tags.
+
 **Scenario dividends.** `base.dividend_per_share` is fixed annual cash in the same currency
 and share unit as EPS and price, paid at each year-end. It is mutually exclusive with
 `base.dividend_payout`; omitting both retains the filing-derived payout. A third choice,

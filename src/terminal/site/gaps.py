@@ -15,6 +15,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from terminal.normalize.concepts import OPT_IN
+
 VIEWS = ("quarterly", "ttm", "annual")
 TABS = (
     "build",
@@ -55,6 +57,7 @@ FIN_OPTIONAL = (
     "tech_dev",
     "g_and_a",
     "sga",
+    "personnel",
     "total_costs",
     "owner_eps_full",
     "sbc_after_tax_per_share",
@@ -199,6 +202,8 @@ def financials(d: dict) -> list[Gap]:
     for m in FIN_CORE + FIN_OPTIONAL:
         core = m in FIN_CORE
         if m not in d.get("series", {}):
+            if m in OPT_IN:
+                continue  # not a gap: only some companies' files name it
             out.append(Gap("financials", m, "blank" if core else "info", "not built (no concept)"))
             continue
         empty = []

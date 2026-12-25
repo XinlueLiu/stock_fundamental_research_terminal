@@ -55,18 +55,55 @@ def test_ltm_columns_match_the_quarters(period, fre_ltm, de_ltm):
     assert sum(BY[p]["de"] for p in window) == pytest.approx(de_ltm, abs=0.5)
 
 
+STRATEGIES = ("infrastructure", "energy", "private_equity", "real_estate", "credit")
+
+
+@pytest.mark.parametrize("period", QUARTERS[2:])
+def test_parts_add_to_the_printed_totals(period):
+    v = BY[period]
+    fees = [f"fee_{s}" for s in (*STRATEGIES, "incentive", "transaction")]
+    assert sum(v[f] for f in fees) == v["fee_revenues"]
+    # printed in whole billions until 2026Q3
+    assert sum(v[f"fbc_{s}"] for s in STRATEGIES) == pytest.approx(v["fbc"], abs=1001)
+
+
+def test_deployed_capital_matches_the_twelve_month_columns():
+    """The supplements' own last-twelve-months figures: one definition across the releases."""
+    printed = {"2024Q4": 47.7, "2025Q2": 58.2, "2025Q4": 65.5, "2026Q3": 72.2}
+    for period, ltm in printed.items():
+        i = QUARTERS.index(period)
+        got = sum(BY[p]["deployed"] for p in QUARTERS[i - 3 : i + 1]) / 1000
+        assert got == pytest.approx(ltm, abs=0.21), period
+
+
+def _trace(charts, chart, name):
+    (t,) = [t for t in charts[chart]["traces"] if t["name"] == name]
+    return {p["p"]: p["v"] for p in t["points"]}
+
+
+def test_fee_bearing_capital_growth_stays_on_one_definition(tmp_path):
+    charts = _charts(tmp_path)
+    new = _trace(charts, "fbc", "Growth vs a year earlier")
+    old = _trace(charts, "fbc", "Growth, old definition")
+    assert min(new) == "2025Q3" and sorted(old) == ["2025Q1", "2025Q2"]
+    assert new["2026Q3"] == pytest.approx((681.8 / 604 - 1) * 100)
+    # outside the insurer: 681.8 - 150 against 604 - 101
+    others = _trace(charts, "fbc_insurer", "Growth, everyone else")
+    assert others["2026Q3"] == pytest.approx(5.73, abs=0.01)
+
+
 def test_every_chart_series_has_values():
     cfg = load_config(DIR)
-    assert cfg is not None and len(cfg.charts) == 7
+    assert cfg is not None and len(cfg.charts) == 11
     manual = {k["metric"] for k in KPIS}
     for c in cfg.charts:
         for t in c["traces"]:
-            for ref in [t.get("series")] + list(t.get("ratio") or []):
+            for ref in [t.get("series")] + list(t.get("ratio") or t.get("diff") or []):
                 if ref:
                     assert ref.startswith("manual:") and ref.split(":", 1)[1] in manual, ref
 
 
-def test_charts_reach_the_last_released_quarter(tmp_path):
+def _charts(tmp_path):
     conn = store.connect(tmp_path / "t.db")
     co = load_company(DIR)
     load_manual_inputs(conn, co)
@@ -78,7 +115,11 @@ def test_charts_reach_the_last_released_quarter(tmp_path):
                VALUES ('BAM', ?, 'Q', ?, ?, 'filed')""",
             (p, f"{y}-{3 * q - 2:02d}-01", f"{y}-{ends[q]}"),
         )
-    charts = {c["id"]: c for c in operations.charts(conn, "BAM", load_config(DIR))}
+    return {c["id"]: c for c in operations.charts(conn, "BAM", load_config(DIR))}
+
+
+def test_charts_reach_the_last_released_quarter(tmp_path):
+    charts = _charts(tmp_path)
     assert set(charts) == {
         "fre",
         "per_share",
@@ -87,6 +128,10 @@ def test_charts_reach_the_last_released_quarter(tmp_path):
         "uncalled",
         "dividend",
         "corporate_debt",
+        "fbc_strategy",
+        "fbc_insurer",
+        "deployed",
+        "fee_revenues",
     }
     bars = charts["fre"]["traces"][0]
     assert [p["p"] for p in bars["points"]] == QUARTERS

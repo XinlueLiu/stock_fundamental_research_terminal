@@ -505,6 +505,23 @@ class Builder:
                             f"YTD({fy.start}..{next_q.end}) - Q2 3-month",
                             [h1.ref(), q2.ref()],
                         )
+                # A Q2 with no usable half-year (BAM's 2024 capex: the half-year filed cannot be
+                # right and is excluded): nine months less Q1 less Q3, each as filed.
+                if q.q == 2 and next_q is not None and not mdef.per_share:
+                    parts = (
+                        get(c, fy.start, next_q.end),
+                        prev,
+                        get(c, next_q.start, next_q.end),
+                    )
+                    if all(parts):
+                        nine, q1, q3 = (self._adjusted(mdef, f, restatement)[0] for f in parts)
+                        return V(
+                            nine - q1 - q3,
+                            "derived",
+                            c,
+                            f"YTD({fy.start}..{next_q.end}) - Q1 - Q3 3-month",
+                            [f.ref() for f in parts],
+                        )
                 reasons.append(f"{c}: no 3-month value and YTD pair incomplete")
             else:
                 if tagged:
@@ -733,7 +750,8 @@ class Builder:
         if rule is None or filed["operating_income"].value is not None:
             return
         plus = {"revenue": filed["revenue"]}
-        less = {"cost_of_revenue": filed["cost_of_revenue"], **{c: line(c) for c in rule.costs}}
+        less = {"cost_of_revenue": filed["cost_of_revenue"]} if rule.cost_of_revenue else {}
+        less |= {c: line(c) for c in rule.costs}
         less |= {c: v for c in rule.if_printed if (v := line(c)).value is not None}
         check_plus = {"pretax_income": filed["pretax_income"]}
         check_plus |= {c: line(c) for c in rule.nonoperating_costs}
