@@ -255,9 +255,9 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   current assets and liabilities of 2023Q1-Q3 and 2024Q1 (its assets were moved between lines); dividends (none paid).
 - **Cases and survival:** no input changed. Later the same day Q4 FY2026's one-offs were entered: restructuring
   $149.3M and deal costs $5.5M, at 18%. FY2026 owner EPS is $11.12 (was $10.46); no case return moved.
-- **One-offs before FY2024 (Lue, December 25):** restructuring in every quarter that has it, and the $26.0M settlement of
-  2018Q3. Owner EPS FY2016 to FY2023: $1.78, 1.04, 3.05, 3.72, 4.46, 4.99, 6.35, 8.24. No case moved. Other legal items
-  (2017Q2, 2017Q4, 2019Q1, 2021Q3) are left in until Lue decides.
+- **One-offs before FY2024 (Lue, December 25):** restructuring in every quarter that has it, and all five "Legal matters" items
+  of its releases: 2017Q2 -$38.0M, 2017Q4 +$30.4M, 2018Q3 -$26.0M, 2019Q1 +$18.0M, 2021Q3 +$1.5M. Owner EPS FY2016 to FY2023:
+  $1.78, 1.08, 3.05, 3.62, 4.46, 4.99, 6.35, 8.24. No case moved.
 - **Worth knowing:** Q4 FY2024 depreciation includes a $53.5M write-down, which EBITDA adds back.
 - **Differences that are Qualtrim's:** 2023Q1 and Q4 revenue, R&D and SG&A hold the sold business; EPS 2019Q1 is $0.82
   against $1.01 filed; debt leaves out short-term debt; cash adds short-term investments; EBITDA adds interest
@@ -290,7 +290,7 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   and June 2023; Piotroski (Lone Star, clears with FY2027).
 - **Cases and survival:** no input changed. The script's 35.5% private share, debt and loan limits match the 10-K.
 - **One-offs (Lue, December 25):** out go the $14.8M settlement gain of 2018Q2, the $3.9M settlement and fees of 2021Q2, and the
-  $5.4M gain of 2023Q1. Owner EPS FY2018 $0.86 (was $1.11), FY2021 $0.44 ($0.39), FY2023 $0.85 ($0.93). No case moved.
+  $5.4M gain on facility exchange of 2023Q1. Owner EPS FY2018 $0.86 (was $1.11), FY2021 $0.44 ($0.39), FY2023 $0.85 ($0.93). No case moved.
 - **For Lue, two warning signs in Q4 FY2026:** organic growth was 4.8% (worked out; the sign is 5%, the year was 6.9%), and the
   adjusted EBITDA margin was 14.1%, down from 17.1%. ROAD blames wet weather in July and diesel prices.
 - **Guidance:** FY2026 adjusted EBITDA of $523.5M missed the August range of $559-569M; the first range was $520-540M.

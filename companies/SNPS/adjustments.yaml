@@ -10,14 +10,11 @@
 # filed effective rates swing from -28% to +20% a quarter and cannot be applied item by item.
 # Discontinued operations are filed net of tax.
 #
-# Before FY2024 (Lue, Dec 25 2026): restructuring in every quarter with a filed charge, and the
-# $26.0M Mentor patent settlement of 2018Q3, a charge. FY2023 is without Software Integrity, as
+# Before FY2024 (Lue, Dec 25 2026): restructuring in every quarter with a filed charge, and every
+# "Legal matters" item: charges in 2017Q2 and 2018Q3 (Mentor patents), gains in 2017Q4, 2019Q1 and 2021Q3. FY2023 is without Software Integrity, as
 # the figures shown are; FY2022 and earlier are as first filed, charges and income alike. No row
 # for 2022Q4: its release prints none, and the restated year ($11.2M) less nine months as
 # first filed ($12.1M) would mix the two bases.
-#
-# Left in, though Synopsys takes them out as "Legal matters" (not settled with Lue): 2017Q2 -$38.0M,
-# 2017Q4 +$30.4M, 2019Q1 +$18.0M, 2021Q3 +$1.5M.
 #
 # Not entered: smaller items Synopsys also lists (gain/loss on strategic investments,
 # bridge-financing amortization in interest), the deferred-compensation plan (its gain in
@@ -456,6 +453,28 @@
   decided: 2026-12-25
   tags: [filed]
 # ---- legal settlement, operating expenses ----
+- id: snps-2017q2-legal
+  period: 2017Q2
+  item: "Legal matters, a charge"
+  label: Legal settlement
+  amount_pretax_musd: -38.000
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] release 0001193125-17-173527, Ex. 99.1, reconciliation of net income to non-GAAP net income: 'Legal matters 38,000' (thousand, three months)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2017q4-legal
+  period: 2017Q4
+  item: "Legal matters, a gain"
+  label: Legal settlement
+  amount_pretax_musd: 30.400
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] release 0001193125-17-355729, Ex. 99.1, reconciliation of net income to non-GAAP net income: 'Legal matters (30,400)' (thousand, three months)"
+  decided: 2026-12-25
+  tags: [filed]
 - id: snps-2018q3-legal
   period: 2018Q3
   item: "Mentor (Siemens) patent settlement: the part not accrued before"
@@ -465,6 +484,28 @@
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
   provenance: "[filed] 10-Q 0000883241-18-000008: 'a $65.0 million payment ... had previously accrued $39.0 million and recorded the remaining $26.0 million as an expense in the current quarter'; release 0001193125-18-255121 lists it under Legal matters"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2019q1-legal
+  period: 2019Q1
+  item: "Legal matters, a gain"
+  label: Legal settlement
+  amount_pretax_musd: 18.000
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] release 0001193125-19-045457, Ex. 99.1, reconciliation of net income to non-GAAP net income: 'Legal matters (18,000)' (thousand, three months)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2021q3-legal
+  period: 2021Q3
+  item: "Legal matters, a gain"
+  label: Legal settlement
+  amount_pretax_musd: 1.455
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] release 0001193125-21-250451, Ex. 99.1, reconciliation of net income to non-GAAP net income: 'Legal matters (1,455)' (thousand, three months)"
   decided: 2026-12-25
   tags: [filed]
 # ---- restructuring (fiscal 2026 plan), operating expenses ----

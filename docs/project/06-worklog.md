@@ -12,7 +12,9 @@ lives, what is left.
 - Site: notes on GE, BAM, ROAD and BN cards; a GE chart of free cash flow as a share of adjusted earnings.
 - Code: the consistency check compares Q4 share counts with the release; helpers used across modules lost their underscore;
   `owner_eps_rebuild` lost a parameter that nothing needs any more.
-- Left (05): SNPS's other legal items; the findings of the other 26.
+- Then the same day: SNPS's other four "Legal matters" items entered (owner EPS FY2017 $1.08, FY2019 $3.62, FY2021 $4.99), and
+  ROAD's 2023Q1 row named as filed, "Gain on facility exchange". No case moved.
+- Left (05): the findings of the other 26.
 
 ## 2026-12-25: One rule list and `terminal consistency` (`v0.10`, decision 315)
 

@@ -2,8 +2,8 @@
 #
 # Owner earnings, per Lue's ROAD write-up (Nov 7, 2026): GAAP net income + after-tax
 # amortization of acquired intangibles + after-tax financing fees of the Lone Star
-# ("transformative") acquisition. Deal costs stay in; stock pay stays a cost. Gains and losses on
-# the sale of a business and large legal settlements are taken out (Lue, Dec 25 2026).
+# ("transformative") acquisition. Deal costs stay in; stock pay stays a cost. The gain on
+# facility exchange and large legal settlements are taken out (Lue, Dec 25 2026).
 #
 # - Financing fees related to the transformative acquisition (interest expense, below
 #   operating income). Pre-tax amounts as printed in the three-month
@@ -50,8 +50,8 @@
 
 - id: road-2023q1-facility-exchange
   period: 2023Q1
-  item: "Gain on facility exchange (tagged as a gain on the sale of a business)"
-  label: Gain on business sold
+  item: "Gain on facility exchange"
+  label: Gain on facility exchange
   amount_pretax_musd: 5.389
   tax_rate: 0.212
   in_line_items: [operating_income, net_income]

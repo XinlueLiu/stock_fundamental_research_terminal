@@ -3,7 +3,6 @@
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
 **Consistency check (decision 315).** The six reviewed companies are clean and gated (12). Open:
-- Lue: take out SNPS's other legal items too (2017Q2 -$38.0M, 2017Q4 +$30.4M, 2019Q1 +$18.0M, 2021Q3 +$1.5M)?
 - The findings of the other 26 are for their own reviews; MSFT, INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
   counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
   ISRG 2018, MLM 2016, WM 2016 (script only).
