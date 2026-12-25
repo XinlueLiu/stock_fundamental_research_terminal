@@ -3017,3 +3017,14 @@ Each entry: the decision, why, and what would change it.
     Written into the phased framework (Part 4 rules 8 to 10; M7 in Part 6; Phase 1 steps 16 and 17; Phase 2 steps 7, 8
     and 11). A last check against Qualtrim, company by company, starts when Lue says so. The trial on GE
     found two gaps of ours, stock pay and SG&A, neither fixed yet; its KPIs matched.
+
+310. **Filling blanks from filed lines** (Lue's data check, 2026-12-24; rules for all companies).
+    1. A company that prints one selling, general and administrative line gets its own "SG&A" part in
+       the costs chart. It is never split, and never shown beside marketing or G&A for the same period.
+    2. Where no operating income is printed but every operating cost line is, operating income is
+       worked out: revenue less those lines, before interest, non-operating pension items, other income
+       and tax. It is marked derived with its formula, and EBITDA then follows the usual rule. GE:
+       $2,427M for 2026Q3 from rounded lines. GE's own adjusted figure stays in Operations.
+    3. Stock pay filed only in the 10-K note is shown for the year (as at CEG). The equity statement's
+       quarterly credit is another measure ($371M against $325M at GE in 2025) and does not fill it.
+    4. A card that stays empty says why, from a reason kept in company.yaml.

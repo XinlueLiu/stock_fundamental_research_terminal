@@ -224,7 +224,7 @@ Lue reopens them:
   new deals. Not worked out: 2026's tariff refunds, the utilities' wind tax credits, Taylor Morrison's
   own filings. Score the report's signals after the Q4 results and the letter (late February 2027), and
   then replace the estimated fourth quarter and today's investments ($313.78 a share).
-- **Data check against Qualtrim, company by company** (Lue, Dec 24; decision 309). Waits for Lue's "go".
+- **Data check against Qualtrim, company by company** (Lue, Dec 24; decision 309). Lue said go on Dec 24.
   - For each company: explain or fill every blank, on every tab; compare figures; decide on each KPI
     Qualtrim has and we lack. The filing decides, never Qualtrim. Commit after each company.
   - Qualtrim's page data can be read without opening each chart: `/api/insights/<T>/chart-flex/<metric>/quarter`
@@ -234,6 +234,7 @@ Lue reopens them:
     label), and SG&A is filed every quarter ($1,114M in 2026Q3) but silently missing from the costs chart.
     SG&A may also be missing at AVGO, AXON, INTC, ISRG, MLM, QCOM, SPGI, VMC and WM. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
+  - **Progress** (started Dec 24): GE in progress; none finished. Readings: `companies/<T>/crosscheck/`.
   - Start with the companies that have an empty Financials card: BAM, BN, BRK-B, CEG, CNSWF, GE, GFL,
     GOOGL, ISRG, SAFRY, SNPS, TCEHY.
   - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
