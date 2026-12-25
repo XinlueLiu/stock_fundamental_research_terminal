@@ -203,6 +203,43 @@ def test_concept_sums_fall_back_to_an_earlier_presentation(tmp_path):
     assert v(res, "2024Q3", "intangible_amortization").value == 7
 
 
+def test_a_debt_line_printed_only_when_there_is_an_amount(tmp_path):
+    """MSFT: commercial paper and the current part of its notes are two lines; the build took the
+    first and lost the other. The paper's tag changed, and a note repeats it rounded."""
+    doc, us = facts(), {}
+    filed = ["2023-10-20", "2024-01-20", "2024-04-20"]
+    for concept, vals in {
+        "ShortTermBorrowings": (4, 5, None),
+        "CommercialPaper": (4.1, None, None),
+        "LongTermDebtCurrent": (1, None, 2),
+    }.items():
+        us[concept] = {
+            "units": {
+                "USD": [
+                    row(None, Q_ENDS[i], x, f"a{i + 1}", filed[i])
+                    for i, x in enumerate(vals)
+                    if x is not None
+                ]
+            }
+        }
+    doc["facts"]["us-gaap"].update(us)
+    conn = connect(tmp_path / "t.db")
+    store_facts(conn, "TST", doc)
+    c = company()
+    paper, current = ["ShortTermBorrowings", "CommercialPaper"], "LongTermDebtCurrent"
+    lines = {"concepts": [paper[0], current], "or_concepts": [paper[1], current], "reason": "t"}
+
+    def built(**kw):
+        c.config.concept_sums = {"short_term_debt": ConceptSum(**lines, **kw)}
+        res = Builder(FactIndex(conn, "TST"), c).build()
+        return [v(res, f"2024Q{q}", "short_term_debt").value for q in (1, 2, 3)]
+
+    assert built() == [5, None, None]
+    assert built(if_printed=[*paper, current]) == [5, 5, 2]
+    with pytest.raises(ValueError, match="not a part of the sum"):
+        ConceptSum(concepts=["A"], reason="t", if_printed=["B"])
+
+
 def test_decumulation(built):
     _, res = built()
     assert [v(res, f"2024Q{i}", "operating_cash_flow").value for i in range(1, 5)] == [

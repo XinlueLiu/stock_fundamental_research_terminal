@@ -123,6 +123,18 @@ test("costs stack: with a one-off excluded, the parts still add up to the total"
   assert.equal(el.layout.barmode, "relative"); // a negative part goes below zero, not over the bars
 });
 
+test("costs stack: excluding a cost line of its own empties Other costs, not a red bar", () => {
+  // MSFT 2017Q4: $306M printed apart as restructuring. Quarter 1 has rounding only.
+  const q = (v, was) => [{ p: "2025Q1", v: 100e6, was: 100e6, k: "as_first_filed" }, { p: "2025Q2", v, was, k: "as_first_filed" }];
+  const item = { id: "r", label: "r", own_line: true, effects: { total_costs: { quarterly: { "2025Q2": 306e6 } } } };
+  run("DATA = d; D = { bases: {}, adjustments: [item] }; state.v = 'quarterly'; state.x = 'r'", { item,
+    d: { cost_of_revenue: q(100e6, 100e6), total_costs: q(100e6, 406e6) } });
+  assert.deepEqual([...draw(run("costsCard()")).el.plotted.map((t) => t.name)], ["Cost of revenue", "Total"]);
+  run("state.x = ''; DATA.total_costs[1].v = 406e6; D = { bases: {} }");
+  const { el } = draw(run("costsCard()"));
+  assert.deepEqual([...el.plotted[1].y], [null, 306]);
+});
+
 test("an empty card gives the company's reason, alone or after the pointer to Annual", () => {
   const why = "GE gives stock pay once a year, in its 10-K.";
   run("DATA = d; D = { bases: {}, series: {}, blank_reasons: { sbc: why } }", { why, d: { sbc: rows([null]), revenue: rows([null]) } });

@@ -13,6 +13,7 @@ from terminal.checks import consistency as cs
 from terminal.checks import consistency_rules as rules
 from terminal.company import AcceptedFinding, Company, CompanyConfig, ThesisFile, load_company
 from terminal.config import Paths
+from terminal.judgment.adjustments import Adjustment
 from terminal.sec.statements import BALANCE, CASH_FLOW, Column, Line, Statement, parse_page
 from terminal.store import connect, connect_read_only
 from tests.conftest import ROOT
@@ -233,6 +234,18 @@ def test_a_fourth_quarter_off_after_three_that_add_up_is_found(make):
     assert got.periods == ("2025Q4",)
 
 
+def test_a_cost_line_entered_as_a_one_off_is_not_a_gap(make):
+    """MSFT: the $306M between the lines and the total is its restructuring line."""
+    figures = {f"2025Q{q}": {"total_costs": 1000, "cost_of_revenue": 1000} for q in (1, 2, 3)}
+    figures["2025Q4"] = {"total_costs": 1000, "cost_of_revenue": 980}
+    item = Adjustment(
+        id="r", period="2025Q4", item="r", amount_pretax_musd=-20, amount_after_tax_musd=-15,
+        in_line_items=["operating_income"], exclude_from=["operating_income"], provenance="t",
+        own_line_source="10-K, income statement",
+    )  # fmt: skip
+    assert not rules.costs_reach_the_total(make(figures, adjustments=[item])).findings
+
+
 def test_small_other_costs_in_every_quarter_are_not_worth_a_note(make):
     figures = {f"2025Q{q}": {"total_costs": 1000, "cost_of_revenue": 980} for q in (1, 2, 3, 4)}
     assert not rules.costs_reach_the_total(make(figures)).findings
@@ -279,6 +292,22 @@ def test_a_steady_line_that_steps_is_found_and_a_lumpy_one_is_not():
     assert not rules.jumps("k", step, {"2022Q1"})  # a known acquisition closed that quarter
     hole = {p: v for p, v in step.items() if p != "2021Q4"}
     assert not rules.jumps("k", hole, set())  # the last quarter before it is not the one before
+
+
+@pytest.mark.parametrize(("nine_months_restated", "found"), [(False, True), (True, False)])
+def test_a_restated_year_less_nine_old_months_is_found(make, nine_months_restated, found):
+    """MSFT: fiscal 2023 was restated for new segments two years on, its quarters never were."""
+    d = make({"2025Q1": {"revenue": 1}})
+    for q in (1, 2, 3, 4):
+        p, first = f"2025Q{q}", 5.0 if q == 4 or nine_months_restated else None
+        d.conn.execute(
+            """INSERT INTO filing_kpis (ticker, metric, fiscal_period, start, "end", value, unit,
+               concept, basis, accession, filed, first_value, rounding)
+               VALUES ('TST', 'cloud', ?, ?, ?, 9, 'USD', 'x', ?, 'a-9', '2027-01-30', ?, 0)""",
+            (p, *SPAN[p], "ytd_diff" if q == 4 else "quarter", first),
+        )
+    got = rules._year_end_mixes_bases(d, {"cloud"})
+    assert [(f.item, f.periods) for f in got] == ([("cloud", ("2025Q4",))] if found else [])
 
 
 # ---- R12 ----------------------------------------------------------------------------------------

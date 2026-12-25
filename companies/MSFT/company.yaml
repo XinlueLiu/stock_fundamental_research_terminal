@@ -17,9 +17,12 @@ coverage_start: 2017Q1     # no golden window yet: the whole history is checked 
 # Its quarters stay blank. The June 30, 2016 balance sheet is mixed: equity as restated
 # ($83,090M, the FY2018 10-K's equity statement), assets as last filed before ASC 606
 # ($193,468M, FY2017 10-K): no filing restates the whole balance sheet that day.
+# The cash flow lines below are the exception: ASC 606 moved no cash. The year is the same in the
+# FY2016 10-K (0001193125-16-662209) and the FY2018 10-K, so their quarters are built.
 history_start: 2016
 annual_only:
   2016: "the FY2018 10-K restated the year for ASC 606; its quarters were never re-filed on that basis"
+annual_only_unchanged: [operating_cash_flow, capex, depreciation_amortization, sbc, dividends, buybacks]
 
 # Stock splits inside the history, each with the 8-K that announced it ([filed]). The price
 # check compares these with the split events in the price feed and flags any it misses.
@@ -27,9 +30,41 @@ splits: []
 
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
 # (the onboarding report, `terminal onboard MSFT`, shows what each metric used).
-concept_overrides: {}
+concept_overrides:
+  # The cash flow line "Depreciation, amortization, and other", printed in every filing. Before
+  # FY2025 the 10-Qs give depreciation alone only in tenths of a billion or not at all.
+  depreciation_amortization: ["msft:DepreciationAmortizationAndOther"]
+  # Fiscal 2016's quarters tag the same two printed lines differently.
+  operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+  sbc: ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"]
 
-fact_exclusions: []
+# Short-term debt is printed on two lines, each only when there is an amount (consistency R3).
+concept_sums:
+  short_term_debt:
+    concepts: ["ShortTermBorrowings", "LongTermDebtCurrent"]
+    or_concepts: ["CommercialPaper", "LongTermDebtCurrent"]   # the tag from FY2024 on
+    if_printed: ["ShortTermBorrowings", "CommercialPaper", "LongTermDebtCurrent"]
+    reason: "balance sheet, September 30, 2023 (10-Q 0000950170-23-054855): short-term debt $25,808M + current portion of long-term debt $3,748M"
+
+# "Depreciation, amortization, and other" left out the losses on OpenAI from FY2025 on: the FY2026
+# filings moved them to "Net recognized losses (gains) on investments and derivatives". FY2024 was
+# recast for the year only, so it stays as first filed, like its quarters.
+fact_exclusions:
+  - concept: msft:DepreciationAmortizationAndOther
+    start: 2023-07-01
+    end: 2024-06-30
+    value: 20958000000
+    first_filed: true              # keeps $22,287M, as first filed in the FY2024 10-K (0000950170-24-087843)
+    accessions: ["0001193125-26-323660 (10-K FY2026)"]
+    reason: "FY2026 10-K prints $20,958M for fiscal 2024 after moving $1,329M to 'Net recognized losses (gains) on investments and derivatives'; the FY2024 quarters were never re-filed on that basis"
+    decided: "Claude, 2026-12-25 (data review)"
+  - concept: msft:DepreciationAmortizationAndOther
+    start: 2024-07-01
+    end: 2024-09-30
+    value: 7383000000
+    accessions: ["0000950170-24-118967 (10-Q Q1 FY2025)", "0001193125-25-256321 (10-Q Q1 FY2026)"]
+    reason: "the old basis; the FY2026 Q2 10-Q (0001193125-26-027207) prints $12,383M for the six months to December 31, 2024 and $5,667M for the second quarter, so the first is $6,716M on the new basis"
+    decided: "Claude, 2026-12-25 (data review)"
 
 # Figures Microsoft files rounded, so its quarters cannot add to the year within $1M.
 rounding_tolerances:
@@ -39,12 +74,47 @@ rounding_tolerances:
   depreciation:
     usd: 250000000
     reason: "filed in tenths of a billion ('Depreciation expense was $11.1 billion', 10-Q property and equipment note)"
-  depreciation_amortization:   # depreciation + amortization, both filed in tenths of a billion (decision 95)
-    usd: 500000000
-    reason: "the sum of two figures filed in tenths of a billion (depreciation, intangible amortization)"
-  ebitda:
-    usd: 500000000
-    reason: "operating income plus D&A, whose two parts are filed in tenths of a billion"
+
+# One plain line on a Financials card where it leaves something out or a line changes.
+card_notes:
+  total_costs: "Other costs is the restructuring line Microsoft prints apart: $306M in 2017Q4 and, with phone write-downs, $1,110M in fiscal 2016."
+  ebitda: "Adds back the cash flow line 'Depreciation, amortization, and other'. Microsoft does not say what 'other' holds. Until fiscal 2024 it held its share of OpenAI's losses, $1.3B that year; from fiscal 2025 it does not."
+  cash_debt: "Debt is notes and commercial paper. It leaves out finance leases, mostly data centers: $71.0B at September 30, 2026. Cash leaves out $44.2B of short-term investments."
+  capex: "Cash paid. Microsoft's own figure adds finance leases: $45.2B in 2027Q1."
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+accepted_findings:
+  - rule: R10
+    item: "ic_operating_income_2018"
+    periods: [2017Q2]
+    reason: &restated "2017Q1 is on the same basis: the 10-Q that first filed it as a year-ago figure (0001564590-17-020171) already used it"
+  - rule: R10
+    item: "mpc_operating_income_2018"
+    periods: [2017Q2]
+    reason: *restated
+  - rule: R10
+    item: "pbp_operating_income_2018"
+    periods: [2017Q2]
+    reason: *restated
+  - rule: R11
+    item: "owner_eps"
+    periods: [2026FY]
+    reason: "both right: $17.29 is fiscal 2026 without OpenAI; $18.51 is the four quarters to September 30, 2026, $18.05 on the page's definition, plus $0.46 of after-tax amortization of bought intangibles, which the Dec 22 report adds back"
+  - rule: R5
+    item: "depreciation_amortization"
+    periods: [2025Q1]
+    reason: "the FY2026 Q2 10-Q (0001193125-26-027207) restated the six months to $12,383M; less the second quarter's $5,667M the first is $6,716M, not the $7,383M first printed"
+  - rule: R9
+    item: "impairment"
+    periods: [2016FY]
+    reason: "fiscal 2016 is built for the year only and its one-offs are not entered; the cost card names the $1,110M line (10-K 0001564590-17-014900)"
+  - rule: R9
+    item: "investment gain or loss"
+    periods: all
+    reason: "gains and losses on Microsoft's investments come every quarter and stay in, as adjustments.yaml says; the $3.2B on Anthropic in 2026Q4 has no after-tax amount (8-K 0001193125-26-323632)"
+
+# Read against Microsoft's filings under every rule (docs/project/12).
+reviewed: 2026-12-25
 
 kpis: []
 

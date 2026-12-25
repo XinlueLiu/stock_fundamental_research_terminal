@@ -367,6 +367,7 @@ def _adjustments(ctx: pipeline.Context, store: Store, metrics: list[str]) -> dic
                 "label": a.label or a.item,
                 "item": a.item,
                 "period": a.period,
+                **({"own_line": True} if a.own_line_source else {}),
                 "effects": effects,
                 "bases": bases,
             }

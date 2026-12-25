@@ -92,6 +92,16 @@ class ConceptSum(BaseModel):
     # The same total as an earlier presentation printed it (decision 122): used for a period
     # where a part of `concepts` is missing and every part of these is filed.
     or_concepts: list[str] = Field(default_factory=list)
+    # Lines the statement prints only when there is an amount (commercial paper, the part of
+    # long-term debt due within a year). Where no group is complete, a missing one counts as
+    # none, as long as another line of its group is filed for the period.
+    if_printed: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _if_printed_is_a_part(self) -> ConceptSum:
+        if unknown := set(self.if_printed) - {*self.concepts, *self.or_concepts}:
+            raise ValueError(f"if_printed: not a part of the sum: {sorted(unknown)}")
+        return self
 
 
 class OperatingIncomeFromCosts(BaseModel):
@@ -327,6 +337,10 @@ class CompanyConfig(BaseModel):
     # restated for ASC 606 but whose quarters exist only as first filed). Its quarters stay
     # as empty slots; the year-end balance sheet is kept.
     annual_only: dict[int, str] = Field(default_factory=dict)
+    # Metrics the restatement behind `annual_only` left as they were (revenue recognition moves
+    # no cash): their quarters are built as usual. Check first that the year is the same in the
+    # filings before and after it.
+    annual_only_unchanged: list[str] = Field(default_factory=list)
     splits: list[Split] = Field(default_factory=list)
     price_distributions: list[PriceDistribution] = Field(default_factory=list)
     concept_overrides: dict[str, list[str]] = Field(default_factory=dict)
@@ -398,6 +412,13 @@ class CompanyConfig(BaseModel):
             raise ValueError(f"blank_reasons: unknown metric {', '.join(unknown)}")
         if empty := sorted(m for m, why in v.items() if not why.strip()):
             raise ValueError(f"blank_reasons: no text for {', '.join(empty)}")
+        return v
+
+    @field_validator("annual_only_unchanged")
+    @classmethod
+    def _known_unchanged(cls, v: list[str]) -> list[str]:
+        if unknown := sorted(set(v) - set(UNITS)):
+            raise ValueError(f"annual_only_unchanged: unknown metric {', '.join(unknown)}")
         return v
 
     @field_validator("card_notes")

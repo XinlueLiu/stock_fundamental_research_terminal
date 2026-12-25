@@ -2,8 +2,10 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
-**Consistency check (decision 315).** The six reviewed companies are clean and gated (12). Open:
-- The findings of the other 26 are for their own reviews; MSFT, INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
+**Consistency check (decision 315).** The nine reviewed companies are clean and gated (12). Open:
+- **A restated year less nine old months** (decision 319), a wrong fourth quarter on a chart: AAPL products 2018, AVGO 2018, 2019, 2023, 2024,
+  AXON 2024, GOOGL 2016 and 2021, INTC 2016 to 2024, QCOM and SPGI. Fix each at its review.
+- The findings of the other 23 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
   counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
   ISRG 2018, MLM 2016, WM 2016 (script only).
 - The gate test reads the stored figures, so a new filing with an unexplained finding fails it until somebody reads it.
@@ -68,7 +70,7 @@ release's $79.1M and $92.9M. Round eight (Mac run, Dec 14, on
 213; ROAD's first-quarter D&A filled). Blank because the filings do not give the quarter:
 D&A for GOOGL (through 2024 and 2025Q4; the FY2025 10-K tags no intangible amortization and
 the 2026 10-Qs give 2025Q1-Q3 only, decision 246; the EBITDA card names 2025Q4 intangible
-amortization not filed and offers a Build view, decision 247), MSFT (to FY2025), AVGO (FY2020-FY2024),
+amortization not filed and offers a Build view, decision 247), AVGO (FY2020-FY2024),
 ISRG (from 2022); BRK-B debt (by segment only). Qualtrim's GOOGL EBITDA is a different
 definition (includes other income, depreciation only; decision 246). Left as they are:
 CDNS short-term debt where only the revolver is tagged (DATA_NOTES keeps it out); ISRG 2024
@@ -113,7 +115,7 @@ Lue reopens them:
   2018; FY2017 annual only); GFL (IPO 2020, FY2021 restated); BAM (listed Dec 2022); CNSWF,
   SAFRY, TCEHY (typed, not SEC). Follow-ups from the backfill: AVGO 2016 non-GAAP tax rate
   not set (after-tax amortization blank for 2016); MSFT FY2016 one-offs not entered ($1,110M
-  impairment and restructuring), so clean = reported that year; MSFT's June 30, 2016 balance
+  impairment and restructuring, named on the cost card), so clean = reported that year; MSFT's June 30, 2016 balance
   sheet mixes restated equity with unrestated assets; BN equity before 2023 and 2016 diluted
   shares untagged. Site: an annual-only year has no Quarterly/TTM values.
 
@@ -156,7 +158,7 @@ Lue reopens them:
   Placed: AAPL 2, AMZN 4, META 10 (one in part), NFLX 1. Not placed: AVGO 95, AXON 98, CDNS 37, INTC 52, ISRG 43, MA 34, NFLX 1,
   QCOM 87, ROAD 3, SAFRY 6, SNPS 48, SPGI 42, V 61, WM 77. Place each company's at its review, from its filings.
 - **R7 questions for later reviews** (Dec 25, 2026): a fourth quarter's costs do not add up at CDNS (2019, 2020), INTC (2018), MLM (2017, 2021,
-  2024), MSFT (2017), QCOM (2026) and VMC (2025). Not read yet.
+  2024), QCOM (2026) and VMC (2025). Not read yet.
 - **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)): the cases now start from 9.15B shares (Lue, Dec 25). Warning signs
   T1 (8% against 10%) and T2 (RMB15.2B against RMB13B) show "first sign" in the tripwire table (decision 318). In March 2027: remove
   T1's `needs` if growth is below 10% again, and T2's if the 2026 results give no AI revenue measure; the rule then fires.
@@ -167,18 +169,12 @@ Lue reopens them:
   an estimate until the 2026 20-F. (3) `correlation_group` is not set. (4) The next 20-F's year must be typed
   from TSMC's annual statements, not left to the SEC data (decision 312).
 
-- **MSFT charts**: isolate server depreciation for a counterfactual FY2023
-  four- vs six-year life. The FY27 change concerns buildings, not servers
-  (July 29 call, linked in the Dec 22 proposal). Google Cloud / AWS growth
-  lines would need explicit scope differences.
-- **MSFT data notes**: FY26 OpenAI marks now reconcile to +$4,963M after tax
-  ([quarterly evidence](research-audit/MSFT.md)). EBITDA
-  quarterly only from FY2025 (Microsoft tags depreciation quarterly from then, decision 95); shares
-  repurchased are tagged yearly only (the buyback price chart is sparse); the FY26 Q4
-  release identifies a $3.2B Anthropic gain but not its standalone after-tax effect;
-  the earnings releases in the archive start mid-2023 (release-based
-  series start there); Microsoft Cloud gross margin for FY2024 Q2 is blank (the 10-Q says
-  "increased 1 point" with no level).
+- **MSFT charts**: Microsoft gives no server depreciation, so a four- against six-year life cannot be drawn. The margin before depreciation on
+  new sales, a signal of all four hyperscaler cases, has no chart: it needs a change over a year of two sums.
+- **MSFT data** (checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue: four one-offs without an after-tax amount (stores 2020Q4,
+  Russia and severance 2022Q4, the Irish fine 2023Q4, Anthropic 2026Q4); whether the FY2025 OpenAI losses should stay excluded, as
+  Microsoft's FY2026 releases do; and tripwires, still only in the report. At each results, type the OpenAI effect from
+  the non-GAAP table (`openai_ni_impact` and `adjustments.yaml`).
 - **MSFT scenarios**: terminal uses the Dec 24 shared cases (decisions 284, 300: $18.51 trailing
   owner EPS, $30.72 calendar-2031 Base, 25×). Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
@@ -218,8 +214,8 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX.** Order from Lue (Dec 25):
-    MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT.** Order from Lue (Dec 25):
+    META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
@@ -1151,7 +1147,7 @@ Chart reading and shared definitions:
    EDA chart stars Ansys for the same reason. Extend the flag to the band?
 8. **Decision 244 blanks**: a fourth quarter minus nine months is left blank where the nine
    months were recast (GOOGL 2019Q4 Google Network, MLM 2025Q4 East/West, SPGI 2025Q4
-   Ratings and Indices operating profit, MSFT 2017Q4 old segments). Keep blank, or show with
+   Ratings and Indices operating profit; MSFT 2017Q4 is now typed from the July 2018 release). Keep blank, or show with
    a marker? The reverse case also exists at QCOM (only the year was recast, not the
    quarters): the end-market chart starts at FY2022 Q1.
 9. **META cash**: the Cash bar is cash and equivalents only ($11.2B at 2026Q3) beside total

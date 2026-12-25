@@ -6,6 +6,8 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from terminal.checks.rules import eps_numerators
 from terminal.company import Company, CompanyConfig, ThesisFile, load_company
 from terminal.normalize.build import Builder, FactIndex
@@ -60,6 +62,13 @@ def test_annual_only_year_keeps_the_restated_year_and_blanks_its_quarters(tmp_pa
     assert q1.value is None and why in q1.null_reason
     assert res.values[("reported", "2024Q1", "total_assets")].value is None
     assert res.values[("reported", "2024Q4", "total_assets")].value == 11
+    # a line the restatement left alone keeps its quarters
+    kept = company(annual_only={2024: why}, annual_only_unchanged=["revenue"])
+    kept = Builder(FactIndex(conn, "TST"), kept).build()
+    assert kept.values[("reported", "2024Q1", "revenue")].value == 100
+    assert kept.values[("reported", "2024Q1", "total_assets")].value is None
+    with pytest.raises(ValueError, match="unknown metric sales"):
+        company(annual_only_unchanged=["sales"])
     # without the key the same facts give the first-filed quarter
     plain = Builder(FactIndex(conn, "TST"), company()).build()
     assert plain.values[("reported", "2024Q1", "revenue")].value == 100

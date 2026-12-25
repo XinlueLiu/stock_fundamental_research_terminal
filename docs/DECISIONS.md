@@ -3110,3 +3110,12 @@ Each entry: the decision, why, and what would change it.
       "first sign" and the table shows that text. It never counts as fired, so it contradicts no premise.
     - It is checked by hand at each results. When the second condition is met too, `needs` is removed and the rule fires.
     - Without `needs` nothing changes. No threshold changed.
+
+319. **A fourth quarter never mixes two bases** (2026-12-25; for every company; for Lue's review).
+    A 10-K restates three years, the next 10-Qs only the last one's quarters. The oldest year is then restated and its nine months are not, so
+    the year less nine months puts the whole change into one quarter. Decision 244 covered only the reverse case.
+    - `terminal consistency` reports it under R10, for every KPI on a chart. The figures stay until that company's review.
+    - The fix is one series per basis (`first`, `filed_from`, `filed_before` in kpis.yaml), drawn apart, as at MSFT.
+    - A debt line printed only when there is an amount counts as none when it is absent, if another line of the same sum is filed
+      (`if_printed` on `concept_sums`, given per company).
+    - `own_line_source` names the filing that prints a one-off as a cost line of its own. Excluding it takes it out of "Other costs".

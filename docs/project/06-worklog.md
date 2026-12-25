@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: MSFT data check (`v0.10`, decision 319)
+
+- Asked: the full data review of MSFT under rules R1 to R15.
+- Wrong: debt in 11 quarters, three segments in 2023Q4 and two in 2021Q4, the OpenAI effect in 2026Q3. Filled: depreciation and EBITDA by
+  quarter from FY2017, cash flow of the fiscal 2016 quarters. Old and new figures, causes and what stays blank: 12.
+- Entered: 12 one-offs with Microsoft's own after-tax amounts. No case or survival input moved.
+- Operations: 16 charts (were 13). `manual_kpis.yaml` has 231 values.
+- Code: `if_printed` on `concept_sums` and `annual_only_unchanged` (`company.py`, `normalize/build.py`); `own_line_source` on an adjustment (`judgment/adjustments.py`,
+  `site/export.py`, the costs chart in `app.js`); R7 knows such a line, and R10 finds a restated year less nine old months (`checks/consistency_rules.py`).
+- Left for Lue: 05.
+
 ## 2026-12-25: tripwires show "first sign" when a second condition is open (`v0.10`, decision 318)
 
 - Asked: show T1 and T2 in TCEHY's tripwire table without a false "fired".

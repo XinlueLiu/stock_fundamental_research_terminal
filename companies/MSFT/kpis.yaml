@@ -6,9 +6,13 @@
 #   Computing through FY2026; from FY2027 (recast in the Sept 2, 2026 8-K) Agents and Infra
 #   / Devices and Consumer. The FY2027 10-Qs tag the new segments for the current quarter
 #   and the same quarter a year earlier only.
+#   Microsoft also moved products between the three old segments twice, and each time restated the
+#   earlier year's quarters but only the full-year figure of the year before that. One series per
+#   basis, so that no fourth quarter takes a restated year less nine months on the old basis.
 # - Azure: dollars first disclosed with the FY2027 recast ("Azure", AzureMember); before,
 #   only within "Server products and cloud services".
-# - "Commercial cloud" (to FY2021) and "Microsoft Cloud" (FY2022 on) are separate members.
+# - "Commercial cloud" (to FY2021) and "Microsoft Cloud" (FY2022 on) are separate members with the
+#   same figures for FY2021; before FY2018 commercial cloud left out part of LinkedIn.
 research:
   quarter: 2027Q1
   reviewed: 2026-12-15
@@ -74,30 +78,82 @@ metrics:
     concepts: *oi
     kind: flow
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:DevicesAndConsumerMember"}
-  # ---- segments through FY2026 ----
+  # ---- segments through FY2026, on the basis of the August 2024 change (FY2024 on) ----
   pbp_revenue:
     concepts: *rev
     kind: flow
+    first: 2024Q1
+    filed_from: 2024-08-01
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:ProductivityAndBusinessProcessesMember"}
   pbp_operating_income:
     concepts: *oi
     kind: flow
+    first: 2024Q1
+    filed_from: 2024-08-01
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:ProductivityAndBusinessProcessesMember"}
   ic_revenue:
     concepts: *rev
     kind: flow
+    first: 2024Q1
+    filed_from: 2024-08-01
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:IntelligentCloudMember"}
   ic_operating_income:
     concepts: *oi
     kind: flow
+    first: 2024Q1
+    filed_from: 2024-08-01
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:IntelligentCloudMember"}
   mpc_revenue:
     concepts: *rev
     kind: flow
+    first: 2024Q1
+    filed_from: 2024-08-01
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:MorePersonalComputingMember"}
   mpc_operating_income:
     concepts: *oi
     kind: flow
+    first: 2024Q1
+    filed_from: 2024-08-01
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:MorePersonalComputingMember"}
+  # ---- the same segments before it: as changed for FY2023, and as first set ----
+  pbp_operating_income_2023:
+    concepts: *oi
+    kind: flow
+    first: 2022Q1
+    filed_from: 2022-10-01
+    filed_before: 2024-08-01
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:ProductivityAndBusinessProcessesMember"}
+  pbp_operating_income_2018:
+    concepts: *oi
+    kind: flow
+    first: 2017Q1
+    filed_before: 2022-10-01
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:ProductivityAndBusinessProcessesMember"}
+  ic_operating_income_2023:
+    concepts: *oi
+    kind: flow
+    first: 2022Q1
+    filed_from: 2022-10-01
+    filed_before: 2024-08-01
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:IntelligentCloudMember"}
+  ic_operating_income_2018:
+    concepts: *oi
+    kind: flow
+    first: 2017Q1
+    filed_before: 2022-10-01
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:IntelligentCloudMember"}
+  mpc_operating_income_2023:
+    concepts: *oi
+    kind: flow
+    first: 2022Q1
+    filed_from: 2022-10-01
+    filed_before: 2024-08-01
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:MorePersonalComputingMember"}
+  mpc_operating_income_2018:
+    concepts: *oi
+    kind: flow
+    first: 2017Q1
+    filed_before: 2022-10-01
     dims: {"us-gaap:StatementBusinessSegmentsAxis": "msft:MorePersonalComputingMember"}
   # ---- products ----
   azure_revenue:
@@ -115,14 +171,17 @@ metrics:
   server_cloud_revenue:        # through FY2026: Server products and cloud services (incl. Azure)
     concepts: *rev
     kind: flow
+    first: 2024Q1              # changed with the segments in August 2024
+    filed_from: 2024-08-01
     dims: {"srt:ProductOrServiceAxis": "msft:ServerProductsAndCloudServicesMember"}
   microsoft_cloud_revenue:     # FY2022 on
     concepts: *rev
     kind: flow
     dims: {"msft:ProductsOrServicesSecondaryCategorizationAxis": "msft:MicrosoftCloudMember"}
-  commercial_cloud_revenue:    # to FY2021, the earlier name and definition
+  commercial_cloud_revenue:    # to FY2021, the earlier name
     concepts: *rev
     kind: flow
+    first: 2018Q1
     dims: {"msft:ProductsOrServicesSecondaryCategorizationAxis": "msft:CommercialCloudMember"}
   # ---- OpenAI (equity-method investee) ----
   openai_revenue:              # Microsoft's revenue from OpenAI, incl. revenue share
@@ -158,9 +217,6 @@ metrics:
     kind: flow
   finance_lease_principal:
     concepts: ["us-gaap:FinanceLeasePrincipalPayments"]
-    kind: flow
-  depreciation_amortization_other:   # the cash-flow line "Depreciation, amortization, and other"
-    concepts: ["msft:DepreciationAmortizationAndOther"]
     kind: flow
 
 derived:
@@ -247,12 +303,6 @@ text_metrics:
     last: 2021Q4
     patterns:
       - 'Commercial cloud gross margin percentage (?:increased|decreased)(?: slightly| \d+ points?)? to (?P<commercial_cloud_gm>\d+)%'
-  # The OpenAI line of the non-GAAP reconciliation: net income and EPS impact, after tax
-  - id: openai_impact
-    docs: exhibit99
-    forms: ["8-K"]
-    patterns:
-      - 'impacted by net (?P<dir>gains|losses) from investments in OpenAI, which resulted in an? (?:increase|decrease) in net income and diluted earnings per share of \$(?P<openai_ni_impact>[\d.,]+) (?P<openai_ni_impact_unit>million|billion) and \$(?P<openai_eps_impact>[\d.]+)'
 
 # ---- the Operations tab: the charts of Lue's MSFT report (Dec 6, 2026) -----------------
 # Series that changed definition are separate traces; merged lists put the filed XBRL
@@ -308,6 +358,28 @@ charts:
     explain:
       text: "Microsoft 365 commercial cloud revenue growth against the growth in paid seats. When revenue grows faster than seats, each seat pays more (Copilot, E5, E7)."
       how: ["Growth rates as stated in the earnings releases (constant currency, reported basis) and the 10-Q / 10-K (seats); FY2026 restated in the recast 8-K.", "Gap = revenue growth − seat growth, in points."]
+  - id: ms_cloud
+    title: Microsoft Cloud revenue
+    sub: "Azure, the commercial part of Microsoft 365, Dynamics 365 and LinkedIn, and other cloud services: revenue (bars) and growth vs a year earlier (line, as reported). Called commercial cloud until FY2021, with the same figures that year."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: [kpi:microsoft_cloud_revenue, kpi:commercial_cloud_revenue], name: Microsoft Cloud revenue, kind: bar, color: accent}
+      - {series: [kpi:microsoft_cloud_revenue, kpi:commercial_cloud_revenue], transform: yoy, name: Growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "The longest record of how fast the cloud grows: Azure's own dollars start only in FY2025. The gross margin on the next chart belongs to this revenue."
+      how: ["Revenue: 10-Q / 10-K XBRL, filed in tenths of a billion; fourth quarters = fiscal year − nine months.", "Growth = this quarter ÷ the same quarter a year earlier − 1, computed from the rounded dollars."]
+  - id: depreciation
+    title: "Depreciation: is it catching up with sales?"
+    sub: "Depreciation of property and equipment (bars) and its share of revenue (line). The Base case has it growing faster than sales. Filed by quarter from FY2025, in tenths of a billion."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: core:depreciation, name: Depreciation, kind: bar, color: orange}
+      - {ratio: [core:depreciation, core:revenue], scale: 100, name: Depreciation / revenue, kind: line, color: accent, axis: y2}
+    explain:
+      text: "Today's capital spending becomes tomorrow's depreciation. If its share of revenue rises faster than the cloud's profit, margins fall."
+      how: ["Depreciation expense: the property and equipment note of each 10-Q / 10-K. It leaves out amortization of bought intangibles. Microsoft does not split out servers.", "Share = depreciation ÷ revenue."]
   - id: cloud_margin
     title: Microsoft Cloud gross margin vs capex
     sub: "Gross margin % (left; red 62% line, T2) against capex ÷ revenue (right): capex including finance leases as Microsoft states it, and cash capex (filed) dotted."
@@ -355,16 +427,16 @@ charts:
       how: ["FCF = operating cash flow − additions to property and equipment, as filed.", "SBC and buybacks (common stock repurchased) as filed."]
   - id: openai_marks
     title: "Net income: reported vs ex OpenAI marks"
-    sub: "Bars: accounting gains and losses on Microsoft's ~24% stake in OpenAI, after tax (not OpenAI's profit). Lines: net income with and without them (Microsoft's non-GAAP). FY2026 Q2: a one-time dilution gain from OpenAI's recapitalization."
+    sub: "Bars: accounting gains and losses on Microsoft's ~24% stake in OpenAI, after tax (not OpenAI's profit). Lines: net income with and without them (Microsoft's non-GAAP), from fiscal 2025, the first year it gives. FY2026 Q2: a one-time dilution gain from OpenAI's recapitalization."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     focus: Net income ex OpenAI marks   # Microsoft's own measure; GAAP growth swings with the marks
     traces:
-      - {series: [text:openai_ni_impact, manual:openai_ni_impact], name: OpenAI marks (after tax), kind: bar, color: orange}
+      - {series: manual:openai_ni_impact, name: OpenAI marks (after tax), kind: bar, color: orange}
       - {series: core:net_income, name: Net income (GAAP), kind: line, color: grey}
-      - {diff: [core:net_income, [text:openai_ni_impact, manual:openai_ni_impact]], name: Net income ex OpenAI marks, kind: line, color: accent}
+      - {diff: [core:net_income, manual:openai_ni_impact], name: Net income ex OpenAI marks, kind: line, color: accent}
     explain:
       text: "The bars are not money OpenAI earns or pays: they are the accounting result of Microsoft's equity-method stake (about 24%). Each quarter nets Microsoft's share of OpenAI's result, measured as what it would receive if OpenAI were wound up at book value (HLBV), against gains when OpenAI raises money or restructures at a higher value (FY2026 Q2: +$7.6B dilution gain on the October 2025 recapitalization). What OpenAI pays Microsoft is the $10B a quarter of revenue on the OpenAI exposure card."
-      how: ["Marks after tax: the net income impact Microsoft states in its earnings releases and 10-Q reconciliation, the quarters it adjusts (FY2026 Q1 on). Before, they sat in other income unadjusted (FY2025: -$0.7B, -$1.2B, -$0.8B, -$2.1B pre-tax).", "Ex marks = GAAP net income − marks after tax."]
+      how: ["Marks after tax: the net income impact in the non-GAAP tables of Microsoft's earnings releases, FY2026 on, with the year-ago quarter beside each for FY2025.", "Ex marks = GAAP net income − marks after tax."]
   - id: azure_guide
     title: "Azure growth: guide vs actual"
     sub: "The constant-currency range Microsoft guided for each quarter (band) and what it reported (dots). FY2026 on the old definition, FY2027 on the new; the FY2027 Q1 range is the adjusted outlook in the recast 8-K."
@@ -411,8 +483,8 @@ charts:
       text: "Contracted revenue not yet recognized, and how much of it is OpenAI's."
       how: ["Commercial RPO: 10-Q / 10-K XBRL.", "OpenAI share: said on the earnings call [mgmt] (about 45% at Dec 31, 2025)."]
   - id: old_segments
-    title: Segments through FY2026
-    sub: "Productivity and Business Processes, Intelligent Cloud, More Personal Computing: operating income, quarterly, as filed (the definitions before the FY2027 recast)."
+    title: Segments, FY2024 to FY2026
+    sub: "Productivity and Business Processes, Intelligent Cloud, More Personal Computing: operating income, quarterly, after the August 2024 change that moved Windows commercial and security products out of the other two into the first."
     stack: true
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     traces:
@@ -420,5 +492,17 @@ charts:
       - {series: kpi:ic_operating_income, name: Intelligent Cloud, kind: bar, color: teal}
       - {series: kpi:mpc_operating_income, name: More Personal Computing, kind: bar, color: grey}
     explain:
-      text: "Microsoft's three segments before FY2027, for the longer history."
-      how: "Segment operating income from each 10-Q / 10-K's XBRL; fourth quarters = fiscal year − nine months."
+      text: "Where profit came from under the three segments Microsoft used until June 2026. The two segments of FY2027 start in FY2025 on the first chart."
+      how: "Segment operating income from each 10-Q / 10-K's XBRL; fourth quarters = fiscal year − nine months, both on this basis."
+  - id: older_segments
+    title: Segments before the August 2024 change
+    sub: "The same three names with other products in them, so do not join this chart to the one above: FY2024 is on both. A smaller change moved up to $0.4B a quarter between segments from FY2022."
+    stack: true
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: [kpi:pbp_operating_income_2023, kpi:pbp_operating_income_2018, manual:pbp_operating_income_2018], name: Productivity and Business Processes, kind: bar, color: accent}
+      - {series: [kpi:ic_operating_income_2023, kpi:ic_operating_income_2018, manual:ic_operating_income_2018], name: Intelligent Cloud, kind: bar, color: teal}
+      - {series: [kpi:mpc_operating_income_2023, kpi:mpc_operating_income_2018, manual:mpc_operating_income_2018], name: More Personal Computing, kind: bar, color: grey}
+    explain:
+      text: "The longer history: how Intelligent Cloud grew from a quarter of operating income to the largest segment."
+      how: ["Segment operating income as filed before August 2024; fourth quarters = fiscal year − nine months on the same basis.", "2017Q4: the July 2018 release, which restated it. A $306M restructuring charge that quarter is in no segment."]

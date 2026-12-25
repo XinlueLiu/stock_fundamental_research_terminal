@@ -122,6 +122,13 @@ def test_cost_lines_need_a_source_and_fit_the_item(lines, source, message):
         _operating(-100, cost_lines=lines, cost_lines_source=source)
 
 
+def test_a_cost_line_of_its_own_is_named_once():
+    assert _operating(-306, own_line_source="10-K").own_line_source
+    with pytest.raises(ValueError, match="own_line_source"):
+        lines = {"cost_lines": {"g_and_a": -306}, "cost_lines_source": "x"}
+        _operating(-306, own_line_source="10-K", **lines)
+
+
 def test_excluding_brazil_moves_cost_of_revenue_and_gross_profit(market_home):  # noqa: F811
     """NFLX 2025Q3: the total and its line fall by the same $619M, so the bars reach the total."""
     _, ctx = market_home

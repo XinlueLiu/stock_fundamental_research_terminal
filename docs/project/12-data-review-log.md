@@ -83,7 +83,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
 | R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in | | BAM, SNPS | Part: tagged items over 2% of pre-tax income |
-| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole | I, J, O | BAM, BN, ROAD | Part: sums, restated tags and steps in steady lines |
+| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one | I, J, O, Q, R; 319 | BAM, BN, ROAD, MSFT | Part: sums, restated tags, steps in steady lines, and fourth quarters on two bases |
 | R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
 | R12 | Every filing used describes the same business | H | BAM, ROAD | Part: 6-K figures among 10-Q ones |
 | R13 | Every page cited was opened in that review; the report lists what was not | M | TSM | Read |
@@ -95,24 +95,24 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
-**Status of the eight reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+**Status of the nine reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
 n = nothing to check.
 
-| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX |
-|---|---|---|---|---|---|---|---|---|
-| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter |
-| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ |
-| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ |
-| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period |
-| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n |
-| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 |
-| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ | n | n |
-| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand |
-| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE |
-| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT |
+|---|---|---|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
@@ -403,3 +403,57 @@ fourth-quarter cash flow, margins and trailing sums) and 23 worked-out KPI value
 - **Read by hand from sec.gov, not in the archive:** 38 figures of 2017-18 (8-K 0001065280-19-000441; the regions tie to the yearly totals) and 12
   of 2016 (10-Q balance sheets, and SEC data for the totals). The 2015 letters were not read.
 - **Readings:** `companies/NFLX/crosscheck/qualtrim-2026-12-25.yaml` (December 4 stays).
+
+## MSFT (December 25, 2026): done
+
+Read: every release and every 10-Q and 10-K from FY2017 on. Quarters are fiscal: the year ends June 30, so 2027Q1 is September 2026.
+
+**Root causes.** Two new ones. **Q:** a restated year less nine months nobody restated, so the year's whole change lands in the fourth
+quarter. **R:** a release repeats the year-ago quarter in the same words, and the reader took that sentence.
+
+| What | Old and new | Kind | Where it went wrong | Why no check caught it | Others at risk | What catches it now |
+|---|---|---|---|---|---|---|
+| Debt, 11 quarters | $M: 2017Q2 84,371 → 84,970; Q3 83,409 → 84,008; Q4 85,145 → 86,194. 2018: 84,425 → 85,475; 85,814 → 89,260; 73,710 → 77,157; 72,242 → 76,240. 2024: 45,694 → 71,502; 47,178 → 74,219; 44,907 → 65,442; 44,937 → 51,630 | **Wrong number** (F, G) | Two lines are due within a year, short-term debt and the current part of long-term debt. The build took the first tag it found | R3 is from December 25; before it, nothing added the printed lines | AAPL (every period), AVGO 2021-22, CEG 2023 on, INTC 2018Q4 and 2022Q4 by R3 | R3; `if_printed` adds lines printed only when there is an amount |
+| Segment profit, 2023Q4 | $M: Productivity 24,937 → 9,052; Intelligent Cloud 1,053 → 10,526; More Personal Computing −1,736 → 4,676. 2021Q4: Cloud 8,132 → 7,787, Personal 4,528 → 4,873 | **Wrong number** (Q) | The FY2025 10-K restated fiscal 2023 for new segments; the nine months stayed on the old ones | Only the reverse case was blocked (decision 244). R10 saw the one negative part | AAPL products 2018Q4 (services $10.6B, first filed $8.0B), AVGO, AXON, GOOGL 2021Q4, INTC, QCOM, SPGI. None at the eight done companies | R10, new; it finds the old MSFT data |
+| OpenAI effect on net income, 2026Q3 | −$583M → −$14M; net income without it $32,361M → $31,792M. 2026Q2 $7,600M → $7,583M | **Wrong number** (R) | Text pattern. −$583M is the year-ago quarter's | `adjustments.yaml` was right, so clean EPS was; nothing compared the two | Scan of the text KPIs of every company: no other | Typed from the non-GAAP table. No automatic check |
+| Depreciation and amortization | Blank before FY2025, then two rounded figures added → the printed line, every quarter from FY2016. 2027Q1 $12,100M → $11,744M | Definition, and blanks (B, O) | We looked for depreciation alone, not filed by quarter before FY2025 | R5 and R8 asked | AVGO, GOOGL, ISRG have blanks of the same kind | R5, R8 |
+| EBITDA | 2017Q1 to 2024Q4 blank → filled. 2027Q1 $58,015M → $57,659M | Follows the line above | | | | R8 |
+| Cash flow lines, fiscal 2016 quarters | Blank → filled | Blanks (J) | The year is built from annual figures because of the new revenue standard, which moved no cash | R5 asked | ISRG (FY2016) is built the same way | R5 |
+| One-offs: 12 | Owner EPS: FY2017 $3.25 → $3.28, FY2018 2.11 → 3.89, FY2019 5.07 → 4.76, FY2021 8.05 → 7.97, FY2022 9.64 → 9.21, FY2023 9.69 → 9.82, FY2025 13.64 → 14.12 | **Missing entries**; filed EPS was right | Only the OpenAI marks from FY2026 were entered | Tax items carry no tag that R9 reads | Any company | Step 4 |
+
+- **From fiscal 2023 on:** 357 core figures over 17 quarters were compared with the release or filing by script. All agree, except four
+  fourth-quarter share counts (0.04% at most) and five quarters of depreciation Microsoft restated later. Fourth quarters from 2017 too:
+  revenue, costs, profit, tax, EPS, cash and debt equal the July releases (2017Q4 the July 2018 one, which restated it); share counts
+  differ by 0.09% at most. Not compared one by one: margins, trailing sums, other worked-out values.
+- **Depreciation, "and other":** Microsoft does not say what "other" holds. Until FY2024 it held the losses on OpenAI, $1,329M that
+  year. From FY2025 the figures are as restated without them; FY2024 stays as first filed, $22,287M, because its quarters were never
+  restated. The card says so. 2025Q1 is the restated half-year less the second quarter: $6,716M, first printed as $7,383M.
+- **Finance leases, $71.0B at September 30, 2026, are not in debt ($35.5B).** The card now says so. Operating leases are $27.5B.
+- **2017Q4 costs:** the $306M is "Impairment, integration, and restructuring", a line of its own. It is named, entered as a one-off,
+  and leaves "Other costs" when excluded (`own_line_source`).
+- **One-offs entered,** with Microsoft's own after-tax amounts: restructuring (2017Q4 $306M, 2023Q2 $1,171M), the 2017 Tax Act (2018Q2 $13.8B,
+  2018Q4, 2019Q2), tax benefits (2019Q4 $2,567M, 2021Q3 $620M, 2022Q1 $3,291M) and the OpenAI marks of FY2025 (net $3,620M).
+  Our yearly figures without them match Microsoft's non-GAAP EPS within $0.01.
+- **For Lue, not entered:** store closures $450M (2020Q4); Russia $126M and severance $113M (2022Q4); the Irish data fine (2023Q4, no amount);
+  the $3.2B gain on Anthropic (2026Q4), with costs in the same quarter that have no amount. No after-tax figure exists for any. Recommended:
+  leave the first three in, as costs of running the business; take Anthropic out only with an agreed tax rate.
+- **Case input: both figures are right.** $18.51 = $19.1566 reported over the four quarters to September 2026, less $1.1069 OpenAI, plus $0.4637
+  after-tax amortization of bought intangibles. $17.29 = fiscal 2026 without OpenAI and with that amortization still in. On the page's
+  definition the case's four quarters give $18.05.
+- **No case or survival input moves.** The survival sum uses notes due of $4.4B, cash and depreciation of 2026, all unchanged. The Dec 24
+  report's median multiple since 2017, 33.8x, was on reported EPS; without one-offs it is 31.7x, and the low is 21.5x (21.8x). The Bear's
+  20x and the ceiling of 25x still hold.
+- **Warning signs, on the report's own basis:** none past its line. T4 is one of two: contracts not yet recognized fell from $678B to $677B.
+  Copilot seats were not given for 2027Q1. T7: servers are written off over two to six years (10-K), so it holds.
+- **KPIs:** 16 charts (were 13). New: Microsoft Cloud revenue from FY2018, depreciation against sales (what the Base case rests on), and the
+  older segments apart. Not added: the AI run rate ($13B in January 2025 and $37B in April 2026, two figures), bookings (said on calls only;
+  the contracts chart holds them), servers' depreciation (not given), consumer subscribers (no case uses them).
+- **Case signals without a chart:** the margin before depreciation on new sales is our sum, not Microsoft's figure (05).
+- **Stays blank:** revenue and profit of the fiscal 2016 quarters, never restated for the new revenue standard; depreciation alone before
+  FY2025; Azure's dollars before FY2025; capital spending with finance leases before 2025Q3 (only on calls).
+- **Differences that are Qualtrim's:** EBITDA adds other income and keeps the first printed depreciation; cash adds short-term investments; debt leaves
+  out what is due within a year; 2026Q4 EPS is $4.80 against $4.81 released. Revenue, net income, free cash flow, stock pay, dividends, buybacks,
+  R&D, SG&A, contracts and both segments are equal.
+- **Not read directly:** 28 figures from the FY24 Q4 and FY25 Q4 to FY26 Q4 earnings calls (Microsoft's site refuses scripts). The six of
+  FY25 Q3 and FY27 Q1 were read on the page.
+- **Readings:** `companies/MSFT/crosscheck/qualtrim-2026-12-25.yaml` (December 6 stays).

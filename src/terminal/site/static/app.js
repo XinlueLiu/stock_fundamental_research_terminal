@@ -1374,11 +1374,18 @@ const otherCosts = (tot, partRows) => tot.map((r) => {
 // holds the item (adjustments.yaml cost_lines). Drawn as a part of its own, below zero for a
 // charge, so that the parts add up to the total without guessing a line.
 const asReported = (rows) => rows.map((r) => ({ ...r, v: isNum(r.was) ? r.was : r.v }));
+// An item the statement prints as a cost line of its own (own_line) is drawn in Other costs, so
+// excluding it takes it out of there: what each period's Other costs loses.
+const ownLineExcluded = (p) => adjItems().filter((a) => a.own_line).reduce((sum, a) => sum + (a.effects.total_costs?.[state.v]?.[p] || 0), 0);
+const lessOwnLines = (other) => other.map((r) => {
+  const left = isNum(r.v) ? r.v - ownLineExcluded(r.p) : null;
+  return { p: r.p, v: Math.abs(left) >= 1 ? left : null }; // under $1 is float noise
+});
 const unplacedCosts = (tot, partRows) => {
   const moved = (r) => (isNum(r?.was) ? r.v - r.was : 0);
   return tot.map((r) => {
     const lines = partRows.map((rs) => rs.find((x) => x.p === r.p)).filter((x) => isNum(x?.v));
-    const rest = moved(r) - lines.reduce((a, x) => a + moved(x), 0);
+    const rest = moved(r) - lines.reduce((a, x) => a + moved(x), 0) + ownLineExcluded(r.p);
     return { p: r.p, v: lines.length && Math.abs(rest) >= 1 ? rest : null }; // under $1 is float noise
   });
 };
@@ -1396,7 +1403,7 @@ function costsCard() {
       const { first, shown } = finWindow([total, ...parts.map(([m]) => series(m, state.v, rng))]);
       if (!first) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       const [tot, ...partRows] = shown;
-      const bars = [...parts.map(([, name], i) => [name, partRows[i], palette[i]]), ["Other costs", otherCosts(asReported(tot), partRows.map(asReported)), "grey"],
+      const bars = [...parts.map(([, name], i) => [name, partRows[i], palette[i]]), ["Other costs", lessOwnLines(otherCosts(asReported(tot), partRows.map(asReported))), "grey"],
         ["Excluded, line not given", unplacedCosts(tot, partRows), "red"]];
       const traces = bars.map(([name, rs, color]) => {
         return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),

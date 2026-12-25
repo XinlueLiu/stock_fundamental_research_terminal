@@ -110,11 +110,17 @@ def _concept_groups(parts: ConceptSum) -> list[list[str]]:
     return [parts.concepts] + ([parts.or_concepts] if parts.or_concepts else [])
 
 
-def _first_full_sum(groups: list[list[V]]) -> V:
+def _first_full_sum(parts: ConceptSum, line: Callable[[str], V]) -> V:
     """The first group of lines that are all filed for the period, added up (decision 122:
-    `or_concepts` is the same total in an earlier presentation). Blank, with the first
-    group's reason, when no group is complete."""
-    sums = [_sum_parts(g) for g in groups]
+    `or_concepts` is the same total in an earlier presentation). Then the first group whose
+    missing lines are all ones printed only when there is an amount (`if_printed`). Blank,
+    with the first group's reason, when neither is there."""
+    groups = [{c: line(c) for c in group} for group in _concept_groups(parts)]
+    sums = [_sum_parts(list(g.values())) for g in groups]
+    for g in groups:
+        filed = {c: v for c, v in g.items() if v.value is not None}
+        if filed and set(g) - set(filed) <= set(parts.if_printed):
+            sums.append(_sum_parts(list(filed.values())))
     return next((s for s in sums if s.value is not None), sums[0])
 
 
@@ -431,15 +437,10 @@ class Builder:
         parts = self.cfg.concept_sums.get(mdef.name)
         if parts and cands is None:
             return _first_full_sum(
-                [
-                    [
-                        self.quarter_value(
-                            mdef, fy, q, prev_end, filing_accn, restatement, next_q, (c,)
-                        )
-                        for c in group
-                    ]
-                    for group in _concept_groups(parts)
-                ]
+                parts,
+                lambda c: self.quarter_value(
+                    mdef, fy, q, prev_end, filing_accn, restatement, next_q, (c,)
+                ),
             )
         cands = cands or self.cands(mdef.name)
         unit = self.unit(mdef)
@@ -612,6 +613,8 @@ class Builder:
         year-end balance sheet is read as usual: it is the fiscal year's own."""
         why = self.cfg.annual_only.get(fy.label)
         if why is None or (mdef.kind == "instant" and q.end == fy.end):
+            return None
+        if mdef.name in self.cfg.annual_only_unchanged:
             return None
         return V.null(f"FY{fy.label} is built from its annual figures only: {why}")
 
@@ -829,10 +832,7 @@ class Builder:
         parts = self.cfg.concept_sums.get(mdef.name)
         if parts and cands is None:
             return _first_full_sum(
-                [
-                    [self.fy_value(mdef, fy, None, restatement, (c,)) for c in group]
-                    for group in _concept_groups(parts)
-                ]
+                parts, lambda c: self.fy_value(mdef, fy, None, restatement, (c,))
             )
         cands = cands or self.cands(mdef.name)
         for c in cands:

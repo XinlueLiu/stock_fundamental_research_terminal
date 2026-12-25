@@ -578,7 +578,9 @@ def costs_reach_the_total(d: Data) -> Outcome:
         if not total or not parts:
             continue
         n += 1
-        drawn = sum(parts.values())
+        # A cost line of its own that is entered as a one-off is named there (own_line_source).
+        own = [a for a in d.company.adjustments if a.period == p and a.own_line_source]
+        drawn = sum(parts.values()) - sum(a.amount_pretax_musd for a in own) * 1e6
         apart[p] = abs(total - drawn) / total
         year = [apart.get(f"{p[:4]}Q{q}", 1) for q in (1, 2, 3)]
         if drawn - total > COST_GAP * total:
@@ -810,6 +812,31 @@ def _restated_kpis(d: Data, drawn: set[str]) -> list[Finding]:
     return out
 
 
+def _year_end_mixes_bases(d: Data, drawn: set[str]) -> list[Finding]:
+    """A fourth quarter worked out as a year that a later 10-K changed, less nine months nobody
+    changed: the whole year's change lands in one quarter (MSFT's segments in fiscal 2023). A
+    10-K restates three years, the next 10-Qs only the last one's quarters."""
+    by = {}
+    for r in d.conn.execute("SELECT * FROM filing_kpis WHERE ticker=?", (d.ticker,)):
+        if r["metric"] in drawn:
+            by[(r["metric"], r["fiscal_period"])] = r
+
+    def changed(r) -> bool:
+        return r["first_value"] is not None and not _near(r["first_value"], r["value"], 0.01, 1e-9)
+
+    out = []
+    for (m, p), r in sorted(by.items()):
+        year = [by.get((m, f"{p[:4]}Q{q}")) for q in (1, 2, 3)]
+        if not p.endswith("Q4") or r["basis"] != "ytd_diff" or None in year:
+            continue
+        gap = abs(r["value"] - (r["first_value"] or 0))
+        if changed(r) and gap > (r["rounding"] or 0) and not any(map(changed, year)):
+            why = "a restated year less nine months as first filed: two bases in one quarter"
+            source = f"both as first filed; year restated in {r['accession']}"
+            out.append(Finding("R10", m, (p,), why, r["value"], r["first_value"], source))
+    return out
+
+
 def _typed_twice(d: Data) -> list[Finding]:
     """A KPI typed at two dates with two values: the later release changed the year-ago figure."""
     sql = """SELECT metric, fiscal_period, MIN(value), MAX(value) FROM manual_inputs
@@ -862,7 +889,7 @@ def kpis_keep_one_definition(d: Data) -> Outcome:
     deals = d.cfg.bases.acquisitions if d.cfg.bases else []
     known = {p for p in d.quarters for a in deals if d.span(p)[0] <= str(a.closed) <= d.span(p)[1]}
     refs = {r.partition(":")[2] for c in cfg.charts for r in chart_refs(c)}
-    hits = _restated_kpis(d, refs) + _typed_twice(d)
+    hits = _restated_kpis(d, refs) + _year_end_mixes_bases(d, refs) + _typed_twice(d)
     for c in cfg.charts:
         plain = [t for t in c.get("traces", []) if "transform" not in t and "company" not in t]
         points = {t["name"]: {p: x.value for p, x in pool.trace_points(t).items()} for t in plain}

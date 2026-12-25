@@ -853,7 +853,7 @@ Each open blank was then looked up in SEC companyfacts in Lue's Chrome. Qualtrim
   2017Q4 EPS (Class A equivalents only); MLM 2024Q3 cash flow and SNPS 2023Q1-Q2 flows,
   and the other balance-sheet lines of those quarters (no figure on the restated
   continuing-operations basis; cash and debt are now first filed, decision 229); CDNS short
-  debt (revolver only); GOOGL, MSFT, AVGO and ISRG D&A, so EBITDA; CEG SBC; BAM and BRK-B
+  debt (revolver only); GOOGL, AVGO and ISRG D&A, so EBITDA; CEG SBC; BAM and BRK-B
   operating income; the foreign listings' typed gaps (decision 218 choices).
 
 Round 13 (Lue's rebuild of all 29 after the `periods.ttm_across` migration emptied 16
@@ -921,7 +921,8 @@ same full typed ledger from its quarterly reports (05).
   `buyback_price` flags; program value / shares = $56.35 (Item 2: September 20,076,491
   shares at $57.28). Both inputs are as filed; the flag stays.
 - FY2016 is annual only (decision 270): the FY2018 10-K restates the year for ASC 606
-  (revenue $91,154M, diluted EPS $2.56), but its quarters exist only as first filed.
+  (revenue $91,154M, diluted EPS $2.56), but its quarters exist only as first filed. Cash flow lines are the exception (`annual_only_unchanged`).
+- D&A is the cash flow line "Depreciation, amortization, and other" (Dec 25, 2026). FY2024 is as first filed ($22,287M, not the restated $20,958M).
 
 ## GE (2026-12-24, decision 310)
 

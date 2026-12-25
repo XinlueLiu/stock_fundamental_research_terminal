@@ -71,16 +71,26 @@ class Adjustment(BaseModel):
     # read in the filing that cost_lines_source names. What the filing does not place is left out.
     cost_lines: dict[str, float] = Field(default_factory=dict)
     cost_lines_source: str | None = None
+    # The filing whose income statement prints this whole item as a cost line of its own
+    # (Microsoft's "Restructuring"). The site draws such a line in "Other costs", so excluding
+    # the item takes it out of there. Not together with cost_lines.
+    own_line_source: str | None = None
 
     @model_validator(mode="after")
     def _cost_lines_fit(self) -> Adjustment:
+        operating = "operating_income" in set(self.in_line_items) & set(self.exclude_from)
+        if self.own_line_source and (self.cost_lines or not operating):
+            raise ValueError(
+                f"adjustment {self.id}: own_line_source needs operating_income excluded, "
+                "and no cost_lines"
+            )
         if not self.cost_lines:
             return self
         if unknown := set(self.cost_lines) - COST_LINES:
             raise ValueError(f"adjustment {self.id}: not a cost line: {sorted(unknown)}")
         if not self.cost_lines_source:
             raise ValueError(f"adjustment {self.id}: cost_lines needs cost_lines_source")
-        if "operating_income" not in set(self.in_line_items) & set(self.exclude_from):
+        if not operating:
             raise ValueError(f"adjustment {self.id}: cost_lines needs operating_income excluded")
         placed, whole = sum(self.cost_lines.values()), self.amount_pretax_musd
         if placed * whole < 0 or abs(placed) > abs(whole) + 1e-6:

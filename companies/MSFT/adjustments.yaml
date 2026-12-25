@@ -1,16 +1,163 @@
 # One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
 #
+# Read quarter by quarter from FY2017 on (data review, 2026-12-25). Entered: the items Microsoft
+# itself takes out in the non-GAAP table of its earnings release, with the after-tax amount it
+# states, so no tax rate is assumed. Tax items: 0 before tax, as they sit in the tax line only.
+#
+# Known and not entered, because no filing gives the after-tax amount or Microsoft left them in:
+# - 2020Q4: closing the Microsoft Store locations, $450M before tax (8-K 0001193125-20-197109).
+# - 2022Q4: Russia $126M and severance $113M, before tax (8-K 0001193125-22-202034).
+# - 2023Q4: the charge for the Irish data protection fine on LinkedIn; no amount is given.
+# - 2026Q4: a $3.2B gain on Anthropic, with XBOX severance and impairment and the Voluntary
+#   Retirement Program, whose amounts are not given (8-K 0001193125-26-323632).
+# Investment gains and losses recur every quarter and stay in.
+#
 # OpenAI investment marks: the result of Microsoft's investment in OpenAI (equity-method
 # share of losses, gains on OpenAI's recapitalization and dilution), the item Microsoft's
-# own non-GAAP results exclude since FY2026 ("Impact from investments in OpenAI"). Only the
-# quarters Microsoft adjusts are listed; before FY2026 it reported them as ordinary other
-# income (filing_kpis openai_other_income has them from FY2025).
+# own non-GAAP results exclude since FY2026 ("Impact from investments in OpenAI"). FY2025 is
+# listed too: each FY2026 release gives the year-ago quarter without it, so growth compares alike.
 # amount_pretax_musd: OpenAI's line in other income, XBRL (NonoperatingIncomeExpense,
 #   OpenAIGlobalLlcMember) of the quarter's 10-Q / 10-K [filed].
 # amount_after_tax_musd: the net income impact Microsoft states in its earnings release
 #   (non-GAAP definition) [filed, 8-K Ex. 99.1]. It is used for net income and EPS, so no
 #   tax rate is assumed. Use the quarterly reconciliation in millions, reversing the
 #   exclusion sign to record the impact on GAAP net income.
+- id: msft-2017q4-restructuring
+  period: 2017Q4
+  item: "Restructuring: severance, mainly for the sales and marketing reorganization"
+  label: Restructuring
+  amount_pretax_musd: -306
+  amount_after_tax_musd: -243
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-K 0001564590-17-014900, income statement: 'Impairment, integration, and restructuring' 306"
+  provenance: "[filed] 8-K 0001193125-17-232047 Ex. 99.1, non-GAAP table: 'Impairment and Restructuring Expenses' 306 operating income, 243 net income, $0.03"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2018q2-tax-act
+  period: 2018Q2
+  item: "2017 Tax Act: tax on foreign earnings, less deferred taxes remeasured"
+  label: 2017 Tax Act
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -13800
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-022553 Ex. 99.1, non-GAAP table: 'Net TCJA Impact' 13,800, $1.78"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2018q4-tax-act
+  period: 2018Q4
+  item: "2017 Tax Act: correction of the first estimate, a benefit"
+  label: 2017 Tax Act
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 104
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-18-221458 Ex. 99.1, non-GAAP table: 'Net TCJA Impact' (104), $(0.01)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2019q2-tax-act
+  period: 2019Q2
+  item: "2017 Tax Act: final charge"
+  label: 2017 Tax Act
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -157
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-022553 Ex. 99.1, non-GAAP table: 'Net TCJA Impact' 157, $0.02"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2019q4-intangibles-tax
+  period: 2019Q4
+  item: "Tax benefit from moving intangible assets between subsidiaries"
+  label: Tax on moved intangibles
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 2567
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-19-196501 Ex. 99.1, non-GAAP table: 'Net Tax Impact of Transfer of Intangible Properties' (2,567), $(0.34)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2021q3-india-tax
+  period: 2021Q3
+  item: "Tax benefit from the India Supreme Court decision on withholding taxes"
+  label: India tax ruling
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 620
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-21-134213 Ex. 99.1, non-GAAP table: 'Net income tax benefit related to India Supreme Court decision on withholding taxes' (620), $(0.08)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2022q1-intangibles-tax
+  period: 2022Q1
+  item: "Tax benefit from moving intangible assets between subsidiaries"
+  label: Tax on moved intangibles
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 3291
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K 0001193125-21-307941 Ex. 99.1, non-GAAP table: 'Net income tax benefit related to transfer of intangible properties' (3,291), $(0.44)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2023q2-restructuring
+  period: 2023Q2
+  item: "Severance $800M, hardware impairments and leases given up"
+  label: Restructuring
+  amount_pretax_musd: -1171
+  amount_after_tax_musd: -946
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  # $219M is not placed on a line by any filing.
+  cost_lines: {cost_of_revenue: -152, g_and_a: -800}
+  cost_lines_source: "10-Q 0001564590-23-000733: 'employee severance expenses were included in general and administrative expenses' ($800M); the charge 'resulted in decreases of $152 million' in gross margin"
+  provenance: "[filed] 8-K 0001193125-23-014230 Ex. 99.1, non-GAAP table: 'Severance, hardware-related impairment, and lease consolidation costs' 1,171 operating income, 946 net income, $0.12"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2025q1-openai
+  period: 2025Q1
+  item: Net losses from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: -688
+  amount_after_tax_musd: -523
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-25-256321 XBRL (pre-tax); 8-K 0001193125-25-256310 Ex. 99.1: 'Impact from investments in OpenAI: 523 (year-ago column)'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2025q2-openai
+  period: 2025Q2
+  item: Net losses from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: -1200
+  amount_after_tax_musd: -939
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-027207 XBRL (pre-tax); 8-K 0001193125-26-027198 Ex. 99.1: 'Impact from investments in OpenAI: 939 (year-ago column)'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2025q3-openai
+  period: 2025Q3
+  item: Net losses from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: -768
+  amount_after_tax_musd: -583
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-191507 XBRL (pre-tax); 8-K 0001193125-26-191457 Ex. 99.1: 'in the third quarter of fiscal year 2025, a decrease in net income of $583 million'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: msft-2025q4-openai
+  period: 2025Q4
+  item: Net losses from investments in OpenAI
+  label: OpenAI investment marks
+  amount_pretax_musd: -2100
+  amount_after_tax_musd: -1575
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001193125-26-323660, year less nine months XBRL (pre-tax); 8-K 0001193125-26-323632 Ex. 99.1: 'fiscal year 2025: a decrease in net income of $1,575 million in the fourth quarter and $3,620 million for the year'"
+  decided: 2026-12-25
+  tags: [filed]
 - id: msft-2026q1-openai
   period: 2026Q1
   item: Net losses from investments in OpenAI
