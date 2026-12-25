@@ -2961,3 +2961,18 @@ Each entry: the decision, why, and what would change it.
     5. Return a year, Bear / Base / Bull, Dec 24 close ($587.84): 1.9 / 6.3 / 10.9%; 15% prices $321, $396
        and $490. The report shows two checks beside them: 17x, and cash at 70 cents a dollar.
     6. Survival of 2008-09 again: yes.
+
+307. **Constellation gets three new cases, its first Bull among them** (approved by Lue, 2026-12-24;
+    replaces its Bear of 302 and its December 14 Base).
+    1. EPS is built from output, prices and costs, not from analysts' averages. Output leaves the open
+       row when a contract takes it, so nothing counts twice. AI demand follows the shared spending path.
+    2. Bear keeps 302's shape: a power slump in 2029, profit before tax down 12.1%. Base has the signed
+       contracts starting and power rising with inflation. Bull has customers signing near 2026's pace.
+    3. Exits 18/20/22x. The growth rule (293) gives 22x for Base and 25x for Bull; both are one step
+       lower because the company does not set its prices and the nuclear tax credit ends in 2032, a
+       year after the forecast (293: a weaker moat can lower the exit).
+    4. Return a year, Bear / Base / Bull, Dec 22 close ($279.81): -0.9 / 8.6 / 17.7%; 15% prices $135, $211
+       and $314.
+    5. The model's 2029 "base" EPS is $10.26 against the company's $11.40 to $11.90. The gap is left open,
+       not tuned, until the February 2027 outlook.
+    6. Survival: probably, only with its bank lines; $0.5B is left with them after a cut to junk.
