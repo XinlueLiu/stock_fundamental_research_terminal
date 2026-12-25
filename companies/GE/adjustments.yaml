@@ -101,17 +101,15 @@
 
 - id: ge-2023q1-preferred
   period: 2023Q1
-  item: "Excise tax and accretion on redeeming preferred shares ($30M): taken from earnings per share, never from net income"
+  item: "Excise tax and accretion on redeeming preferred shares ($30M), taken from net income to common"
   label: "Preferred share redemption"
-  amount_pretax_musd: 0
-  amount_after_tax_musd: 0
-  in_diluted_eps_musd: 30.0
+  amount_pretax_musd: -30.0
+  amount_after_tax_musd: -30.0
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] 8-K 0000040545-24-000174 Ex. 99 (2024-07-23), adjusted earnings table, prior-year columns: six months less the quarter"
   decided: 2026-12-24
   tags: [filed, derived]
-  notes: "In no net income figure, so the amounts are 0; in_diluted_eps_musd puts it back in EPS"
 
 - id: ge-2023q1-discontinued
   period: 2023Q1
@@ -309,17 +307,15 @@
 
 - id: ge-2023q3-preferred
   period: 2023Q3
-  item: "Excise tax and accretion on redeeming preferred shares ($28M): taken from earnings per share, never from net income"
+  item: "Excise tax and accretion on redeeming preferred shares ($28M), taken from net income to common"
   label: "Preferred share redemption"
-  amount_pretax_musd: 0
-  amount_after_tax_musd: 0
-  in_diluted_eps_musd: 28.0
+  amount_pretax_musd: -28.0
+  amount_after_tax_musd: -28.0
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] 8-K 0000040545-24-000199 Ex. 99 (2024-10-22), adjusted earnings table, prior-year column"
   decided: 2026-12-24
   tags: [filed]
-  notes: "In no net income figure, so the amounts are 0; in_diluted_eps_musd puts it back in EPS"
 
 - id: ge-2023q3-discontinued
   period: 2023Q3

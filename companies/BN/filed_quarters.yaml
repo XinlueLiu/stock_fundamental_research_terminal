@@ -30,7 +30,8 @@
 #   only the year, for the whole group ($120M settled in shares and $197M in cash for 2025).
 # - Years (2016FY to 2025FY): lines the 40-F's XBRL lacks, from each annual report furnished on
 #   6-K: "Common shares repurchased" and stock pay (from 2022; the 2022 report restated 2021 from
-#   $119M to $36M, so earlier years are on another basis). 2016 net income to common likewise.
+#   $119M to $36M, so earlier years are on another basis). 2016 net income to common likewise,
+#   and 2016 corporate borrowings ($4,500M, split by the maturity table: under one year, and later).
 # - preferred_dividends, dilutive_effect_on_profit, diluted_shares: note 12, "Earnings Per
 #   Share": "Preferred share dividends", "Dilutive impact of exchangeable shares" (typed only
 #   where printed as a number, not "—") and "Class A and Class B shares and share equivalents".
@@ -69,6 +70,11 @@
 #   Dec 31, 2023 and 2024 debt is already in companyfacts (half-year 6-K comparatives: 608 and
 #   11,552; 767 and 13,465) and not typed. (The Q1 2024 report printed Dec 31, 2023 current
 #   31 and non-current 12,129; BN reclassified 577 by the Q3 2024 report.)
+#
+# - Q4 ni_common, diluted_eps, diluted_shares, dilutive_effect_on_profit: the "Earnings per share" table of the
+#   Q4 release (period `2024Q4 release`, its own accession). Worked out as four times the year less
+#   three times nine months, the shares of Q4 2024 came to 2,577.2M against 2,384.0M printed, and EPS
+#   to $0.152 against $0.17: the exchangeable shares count as dilutive over the year, not over nine months.
 #
 # Cross-foot (tests/test_bn_quarters.py): Q3 three months = nine months - six months (the
 # six months from companyfacts or the 2026Q2 entry); diluted EPS rebuilds within $0.01.
@@ -164,6 +170,16 @@ reports:
   comparative_of: 2024Q1
   instant:
     equity_parent: 41674
+- period: 2023Q4 release
+  end: '2023-12-31'
+  filed: '2024-02-08'
+  accession: 0001171843-24-000675
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000117184324000675/exh_991.htm
+  three_months:
+    ni_common: 656
+    diluted_eps: 0.42
+    diluted_shares: 1580.9
+    dilutive_effect_on_profit: 3
 - period: 2024Q1
   end: '2024-03-31'
   filed: '2024-05-14'
@@ -252,6 +268,16 @@ reports:
   comparative_of: 2025Q1
   instant:
     equity_parent: 41874
+- period: 2024Q4 release
+  end: '2024-12-31'
+  filed: '2025-02-13'
+  accession: 0001171843-25-000793
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000117184325000793/exh_991.htm
+  three_months:
+    ni_common: 391
+    diluted_eps: 0.25
+    diluted_shares: 1589.4
+    dilutive_effect_on_profit: 3
 - period: 2025Q1
   end: '2025-03-31'
   filed: '2025-05-13'
@@ -343,6 +369,16 @@ reports:
   instant:
     short_term_loans: 500
     equity_parent: 43796
+- period: 2025Q4 release
+  end: '2025-12-31'
+  filed: '2026-02-12'
+  accession: 0001171843-26-000765
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000117184326000765/exh_991.htm
+  three_months:
+    ni_common: 700
+    diluted_eps: 0.30
+    diluted_shares: 2367.0
+    dilutive_effect_on_profit: 3
 - period: 2026Q1
   end: '2026-03-31'
   filed: '2026-05-15'
@@ -456,6 +492,9 @@ reports:
   year_to_date:
     treasury_purchase: 148
     ni_common: 1518
+  instant:
+    short_term_loans: 425
+    lt_bank_loans: 4075
 - period: 2017FY
   end: '2017-12-31'
   filed: '2018-03-30'

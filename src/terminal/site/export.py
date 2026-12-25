@@ -58,15 +58,15 @@ def _r(v, digits=6):
     return v
 
 
-def _plain(o):
+def plain_data(o):
     if is_dataclass(o):
-        return _plain(asdict(o))
+        return plain_data(asdict(o))
     if hasattr(o, "model_dump"):
-        return _plain(o.model_dump())
+        return plain_data(o.model_dump())
     if isinstance(o, dict):
-        return {str(k): _plain(v) for k, v in o.items()}
+        return {str(k): plain_data(v) for k, v in o.items()}
     if isinstance(o, (list, tuple)):
-        return [_plain(v) for v in o]
+        return [plain_data(v) for v in o]
     if isinstance(o, (date, datetime)):
         return o.isoformat()
     return _r(o)
@@ -179,7 +179,7 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         "prices": prices,
         "price_source": "Tiingo (personal use only; do not publish)" if prices else None,
         "valuation": hist,
-        "snapshot": {"reported": _plain(snap)},
+        "snapshot": {"reported": plain_data(snap)},
         **adjustments,
         # Checks stay local (terminal check, data/reports/): the site ships only the
         # held-back values (blanked in the series), no verdict.
@@ -187,12 +187,12 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         # the yield with the Treasury, decision 72) and the data-audit lists, not-verified
         # items and manual KPIs (verification stays internal, decisions 58 and 77).
         "framework": _site_framework(
-            _plain(pipeline.framework_view(ctx)),
+            plain_data(pipeline.framework_view(ctx)),
             conn,
             t,
             {tripwire.id: tripwire.view for tripwire in ctx.company.thesis.tripwires},
         ),
-        "scenarios": _plain(pipeline.valuation_view(ctx)),
+        "scenarios": plain_data(pipeline.valuation_view(ctx)),
         **_breadth(ctx),
         **_phase6(ctx, series),
         "technicals": _technicals(ctx),
@@ -393,7 +393,7 @@ def _technicals(ctx: pipeline.Context) -> dict | None:
     # Kept in `terminal technicals` and its report, not shown on the site (decision 78).
     for k in ("gaps", "statement"):
         t.pop(k, None)
-    return _plain(t)
+    return plain_data(t)
 
 
 INSIDER_FIELDS = (
@@ -431,7 +431,7 @@ def _breadth(ctx: pipeline.Context) -> dict:
     # Consensus snapshots are licensed and not shown on the site (decision 79); the
     # position view above may still use them.
     site_comp = {k: v for k, v in comp.items() if k != "estimates"}
-    return {"company": _plain(site_comp), "position": _plain(pos)}
+    return {"company": plain_data(site_comp), "position": plain_data(pos)}
 
 
 def _research(evidence, series: dict) -> dict:
@@ -458,7 +458,7 @@ def _research(evidence, series: dict) -> dict:
     cash = ("operating_cash_flow", "capex", "fcf", "sbc", "fcf_ex_sbc")
     return {
         "research": {
-            **_plain(evidence),
+            **plain_data(evidence),
             "end": ends.get(quarter),
             "stale": any(p > quarter for p in ends),
             "quarterly": values("quarterly", cash + eps),

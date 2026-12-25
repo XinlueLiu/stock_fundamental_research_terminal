@@ -111,6 +111,16 @@ charts:
     explain:
       text: "GE leaves out separation and some restructuring payments, so it is higher than the Financials tab's figure, which is operating cash flow less capital spending ($1.87B in Q3 2026, against GE's $2.04B)."
       how: ["As printed in each release. GE changed its definition in Q3 2025 and reprinted quarters back to Q3 2024; earlier ones are on the old definition and are left out."]
+  - id: cash_conversion
+    title: Free cash flow as a share of adjusted earnings
+    sub: "GE's free cash flow over its adjusted earnings. The red line is the warning level, 90%."
+    y: {suffix: "%", decimals: 0}
+    refs: [{y: 90, color: red}]
+    traces:
+      - {ratio: [manual:ge_fcf, core:owner_net_income], scale: 100, name: Share of adjusted earnings, kind: bar, color: accent}
+    explain:
+      text: "Whether the profit arrives as cash. Two quarters in a row below 90% would be a warning. It swings with the timing of payments: 143% in Q2 2026, 87% in Q3, 105% for the nine months. GE expects over 100% for 2026."
+      how: ["Owner earnings here equal GE's adjusted earnings, so the result matches the percentage GE prints.", "Starts in Q3 2024, the first quarter on GE's present definition of free cash flow."]
   - id: debt
     title: Debt and cash
     sub: "Total borrowings (red), cash and time deposits (stacked) at each quarter end."

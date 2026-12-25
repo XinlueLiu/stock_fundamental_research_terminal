@@ -89,13 +89,13 @@ def store_facts(
             fy, fp, frame) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         rows,
     )
-    _refresh_flags(conn, ticker)
+    refresh_flags(conn, ticker)
     conn.commit()
     after = conn.execute("SELECT COUNT(*) FROM facts WHERE ticker=?", (ticker,)).fetchone()[0]
     return {"seen": len(rows), "new": after - before, "total": after}
 
 
-def _refresh_flags(conn: sqlite3.Connection, ticker: str, first_frame: str | None = None) -> None:
+def refresh_flags(conn: sqlite3.Connection, ticker: str, first_frame: str | None = None) -> None:
     # Ordering inside one key: rows of `first_frame` before all others when it is given, then
     # filed date, then accession, then id (stable tie-break).
     conn.execute("UPDATE facts SET is_original=0, is_latest=0 WHERE ticker=?", (ticker,))
@@ -225,6 +225,6 @@ def store_archive_facts(
             fy, fp, frame) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         rows,
     )
-    _refresh_flags(conn, ticker)
+    refresh_flags(conn, ticker)
     conn.commit()
     return len(rows)

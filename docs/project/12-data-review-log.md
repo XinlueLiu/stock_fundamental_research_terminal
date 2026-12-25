@@ -75,7 +75,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | Rule | In plain words | Causes, decisions | Seen at | Who checks |
 |---|---|---|---|---|
 | R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown | F | BAM, BN, GE | Automatic |
-| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L; 309.4, 312 | TSM, SNPS, BN | Part: Q4 revenue, net income and EPS where the release is on disk |
+| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L; 309.4, 312 | TSM, SNPS, BN | Part: Q4 revenue, net income, EPS and share count where the release is on disk |
 | R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan | F, G | BAM, TSM | Part: printed lines; for foreign filers, tags only |
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
 | R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
@@ -95,6 +95,29 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
+**Status of the six reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+n = nothing to check.
+
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD |
+|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
+read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
+GE, TSM and CNSWF (not on EDGAR). Not run: downloads, prices and publishing, which the tests cover with fake servers.
+
 ## GE (December 24, 2026): done
 
 | Item | Before | Now, with source | Cause |
@@ -104,6 +127,10 @@ Never accept a finding to make the gate pass.
 | SG&A | Missing, unsaid | $1,114M in 2026Q3 (10-Q) | A |
 | Stock pay | Blank | $192M, $286M, $325M for 2023-2025 (10-K note). The equity statement's quarterly credit is another measure ($371M in 2025), so it is not used | C |
 
+- **Changed December 25 (R1, cause F):** net income is after preferred dividends. 2023 $9,188M (was $9,482M); quarters $7,363M,
+  -$25M, $261M, $1,589M. Owner EPS is unchanged. The first quarter was filed as $7,360M, before a restatement.
+- **Warning signs:** cash as a share of adjusted earnings has a chart (87% in 2026Q3; the sign is 90%). CFM56 retirements
+  (sign: 3%) are only spoken on GE's calls, 1.5% to 2% for 2026, so they are read by hand in the transcripts.
 - **Our choice, worth knowing:** free cash flow starts from the continuing businesses' cash flow, as GE does.
 - **Differences that are Qualtrim's:** 2023Q1 and Q4 revenue still hold GE Vernova; 2025Q3 revenue is $12,221M
   against $12,181M filed; SG&A before 2025Q3 is not the filed line; free cash flow uses total cash flow; EBITDA
@@ -159,6 +186,9 @@ Never accept a finding to make the gate pass.
   debt is $13,908M (was $1,818M) and enterprise value $111.0B (was $98.9B). It starts in Dec 2022.
 - **Typed rows audited:** 359 against the documents they cite: 343 confirmed, 16 worked out, 0 wrong. The two Q4
   annuity sales start from yearly totals read in the insurer's annual report, not its 20-F (too large to open).
+- **Changed later the same day (R2, cause L):** Q4 EPS and shares are the releases'. Working them out from the year and nine months
+  gave 2,577M shares for Q4 2024 against 2,384M, because dilution differed. EPS 2023 to 2025: $0.28, $0.167, $0.30 (were
+  $0.276, $0.152, $0.296). BN's own debt of 2016, $4,500M, is filled in.
 - **Why operating income stays blank:** revenue less costs would give $4,457M in 2026Q3, but outside owners
   hold most of those businesses and the insurer is left out. EV/EBITDA would read about 3.5x and look cheap.
 - **Debt was right:** $16,056M is what BN itself owes. Another $266.0B has no claim on BN.
@@ -225,6 +255,9 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   current assets and liabilities of 2023Q1-Q3 and 2024Q1 (its assets were moved between lines); dividends (none paid).
 - **Cases and survival:** no input changed. Later the same day Q4 FY2026's one-offs were entered: restructuring
   $149.3M and deal costs $5.5M, at 18%. FY2026 owner EPS is $11.12 (was $10.46); no case return moved.
+- **One-offs before FY2024 (Lue, December 25):** restructuring in every quarter that has it, and the $26.0M settlement of
+  2018Q3. Owner EPS FY2016 to FY2023: $1.78, 1.04, 3.05, 3.72, 4.46, 4.99, 6.35, 8.24. No case moved. Other legal items
+  (2017Q2, 2017Q4, 2019Q1, 2021Q3) are left in until Lue decides.
 - **Worth knowing:** Q4 FY2024 depreciation includes a $53.5M write-down, which EBITDA adds back.
 - **Differences that are Qualtrim's:** 2023Q1 and Q4 revenue, R&D and SG&A hold the sold business; EPS 2019Q1 is $0.82
   against $1.01 filed; debt leaves out short-term debt; cash adds short-term investments; EBITDA adds interest
@@ -256,6 +289,8 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   nine months ($34.9M and $91.0M acquired) do not match its three quarters ($45.5M and $113.5M); signed contracts for March
   and June 2023; Piotroski (Lone Star, clears with FY2027).
 - **Cases and survival:** no input changed. The script's 35.5% private share, debt and loan limits match the 10-K.
+- **One-offs (Lue, December 25):** out go the $14.8M settlement gain of 2018Q2, the $3.9M settlement and fees of 2021Q2, and the
+  $5.4M gain of 2023Q1. Owner EPS FY2018 $0.86 (was $1.11), FY2021 $0.44 ($0.39), FY2023 $0.85 ($0.93). No case moved.
 - **For Lue, two warning signs in Q4 FY2026:** organic growth was 4.8% (worked out; the sign is 5%, the year was 6.9%), and the
   adjusted EBITDA margin was 14.1%, down from 17.1%. ROAD blames wet weather in July and diesel prices.
 - **Guidance:** FY2026 adjusted EBITDA of $523.5M missed the August range of $559-569M; the first range was $520-540M.

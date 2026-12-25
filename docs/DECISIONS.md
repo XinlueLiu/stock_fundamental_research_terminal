@@ -3076,7 +3076,7 @@ Each entry: the decision, why, and what would change it.
     - Each rule says what it could not check, so a clean run is not read as a finished review.
     - A finding is explained in company.yaml (`accepted_findings`) with a reason and its filing, for named periods. An
       explanation that matches nothing is reported.
-    - **The gate:** a company marked `reviewed` may have no unexplained finding. The test is written but skipped until the
-      findings of the six reviewed companies are settled (step B). No company is marked and nothing is accepted yet.
+    - **The gate:** a company marked `reviewed` may have no unexplained finding. The test is on since
+      step B (December 25): GE, BAM, BN, TSM, SNPS and ROAD are marked, with 35 accepted findings.
     - Tried and dropped: a tag for the sold business's depreciation in companyfacts (no company has one; the filings' notes
       are read instead), and jumps in every KPI (growth and seasons drowned the real ones; now steady lines only).

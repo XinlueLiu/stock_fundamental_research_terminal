@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 from terminal import store
-from terminal.checks.rules import _tolerance
+from terminal.checks.rules import rounding_tolerance
 from terminal.company import load_company
 from terminal.metrics import operations
 from terminal.metrics.kpis import load_config
@@ -163,7 +163,7 @@ def test_company_files_load_and_ocf_tolerance_is_scoped():
     assert (co.config.ticker, co.config.taxonomy) == ("BAM", "us-gaap")
     assert len(co.manual_kpis) == len(KPIS)
     rt = co.config.rounding_tolerances
-    assert _tolerance(rt, "operating_cash_flow", "2025Q3")["usd"] == 7.5e6
-    assert _tolerance(rt, "operating_cash_flow", "2025FY") is not None
-    assert _tolerance(rt, "operating_cash_flow", "2026Q3") is None
-    assert _tolerance(rt, "operating_cash_flow", "2025Q2") is None
+    assert rounding_tolerance(rt, "operating_cash_flow", "2025Q3")["usd"] == 7.5e6
+    assert rounding_tolerance(rt, "operating_cash_flow", "2025FY") is not None
+    assert rounding_tolerance(rt, "operating_cash_flow", "2026Q3") is None
+    assert rounding_tolerance(rt, "operating_cash_flow", "2025Q2") is None

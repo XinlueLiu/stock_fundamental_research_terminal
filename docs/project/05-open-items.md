@@ -2,10 +2,12 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
-**Consistency check, step B (decision 315).** Fix GE's 2023 net income and BN's 2024Q4 EPS, add the missing card notes
-(GE, BAM, ROAD, BN), and ask Lue about older one-offs at ROAD and SNPS. Then accept what is known and right, set `reviewed`,
-and remove the skip on the gate test in `tests/test_consistency.py`. The findings of the other 26 are for their own reviews;
-MSFT, INTC, AAPL, CEG and CDNS debt look wrong first.
+**Consistency check (decision 315).** The six reviewed companies are clean and gated (12). Open:
+- Lue: take out SNPS's other legal items too (2017Q2 -$38.0M, 2017Q4 +$30.4M, 2019Q1 +$18.0M, 2021Q3 +$1.5M)?
+- The findings of the other 26 are for their own reviews; MSFT, INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
+  counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
+  ISRG 2018, MLM 2016, WM 2016 (script only).
+- The gate test reads the stored figures, so a new filing with an unexplained finding fails it until somebody reads it.
 
 **Company review, 2026-12-20 (all 29 companies).** Every company's Operations and Financials
 tabs were reviewed and the fixes committed on `v0.9` (per-company entries in `06-worklog.md`).

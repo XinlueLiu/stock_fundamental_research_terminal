@@ -5,10 +5,13 @@
 #   T2 CES margin, without CPP, below 26% for two quarters (Q3 2026: 27.9%; Operations chart)
 #   T3 the LEAP-1B durability kit slips more than two quarters past early 2027 (an event)
 #   T4 a formal regulatory action on aftermarket prices, or forced catalog cuts (an event)
-#   T5 GE's free cash flow below 90% of adjusted net income for two quarters
+#   T5 GE's free cash flow below 90% of adjusted net income for two quarters (Q3 2026: 87%, after
+#      143%; Operations chart)
 #   T6 CPP terms worsen, net debt above 2x after it closes, or another deal above 20x (an event)
 #   T7 a capital contribution above $1B to the run-off insurance business (an event)
-#   T8 CFM56 retirements above 3%, or shop visits guided down (an event)
+#   T8 CFM56 retirements above 3%, or shop visits guided down (an event). Read by hand in the
+#      transcripts of GE's calls (geaerospace.com, Investor Relations, Events and reports): the
+#      filings and releases give no figure. Oct 20, 2026 call: 1.5% to 2% expected for 2026
 premises: []
 debates: []
 tripwires: []

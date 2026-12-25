@@ -59,7 +59,7 @@ DERIVED_PARTS = {
 }
 
 
-def _tolerance(
+def rounding_tolerance(
     rounding: dict[str, dict], metric: str, period: str, figures: int = 1
 ) -> dict | None:
     """A metric's company.yaml tolerance, if it covers `period`: one with `periods` (e.g.
@@ -108,12 +108,12 @@ def _unit_in_force(steps: dict, period: str) -> float | None:
     return max(units) if units else None
 
 
-def _sum_tolerance(rounding: dict[str, dict], metric: str, period: str) -> dict | None:
+def sum_tolerance(rounding: dict[str, dict], metric: str, period: str) -> dict | None:
     """quarter_sum's tolerance: four quarters and the year are five rounded figures; a built
     metric without its own entry adds its parts' tolerances (gross profit = revenue - cost)."""
     if metric in rounding or metric not in DERIVED_PARTS:
-        return _tolerance(rounding, metric, period, figures=5)
-    parts = [_tolerance(rounding, p, period, figures=5) for p in DERIVED_PARTS[metric]]
+        return rounding_tolerance(rounding, metric, period, figures=5)
+    parts = [rounding_tolerance(rounding, p, period, figures=5) for p in DERIVED_PARTS[metric]]
     if any(p is None for p in parts):
         return None
     reasons = sorted({p["reason"] for p in parts})
@@ -174,7 +174,7 @@ def quarter_sum(
                 )
                 continue
             s = sum(q["value"] for q in qs)
-            r = _sum_tolerance(rounding, m, fy)
+            r = sum_tolerance(rounding, m, fy)
             tol = r["usd"] if r else USD_1M
             ok = abs(s - total["value"]) <= tol
             why = f"tolerance ${tol / 1e6:,.1f}M: {r['reason']}" if r else "tolerance $1M"
@@ -266,7 +266,7 @@ def decumulation(
             continue
         # a figure the company files rounded (company.yaml): two year-to-date totals and the
         # tagged quarter are three rounded figures
-        rt = _tolerance(rounding, m, fp, figures=3)
+        rt = rounding_tolerance(rounding, m, fp, figures=3)
         ok = abs(r["alt_value"] - r["value"]) < (rt["usd"] if rt else 0.5)  # else exact, in dollars
         # An operating income with no concept of its own is worked out from the cost lines
         # (decision 310); every other row here is a tagged quarter.
@@ -579,9 +579,9 @@ def eps_rebuild(
             num = ni["value"] - in_diluted_eps[fp]
             what = "net income less the part out of diluted EPS (adjustments.yaml)"
         rebuilt = (ni["value"] if num is None else num) / sh["value"]
-        t = _tolerance(rounding, "net_income", fp)
+        t = rounding_tolerance(rounding, "net_income", fp)
         extra = t["usd"] / sh["value"] if t else 0.0
-        ts = _tolerance(rounding, "diluted_shares", fp)
+        ts = rounding_tolerance(rounding, "diluted_shares", fp)
         extra_sh = abs(rebuilt) * ts["usd"] / sh["value"] if ts else 0.0
         ok = abs(rebuilt - r["value"]) <= EPS_TOL + extra + extra_sh
         tol = (

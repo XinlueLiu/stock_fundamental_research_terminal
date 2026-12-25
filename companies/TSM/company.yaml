@@ -75,6 +75,14 @@ market_cap_shares:
 card_notes:
   cash_debt: "Cash leaves out marketable securities. TSMC counts both: NT$4,017B at September 30, 2026, against NT$3,622B of cash."
 
+# `terminal consistency` findings read against the filings and explained (decision 315).
+reviewed: 2026-12-25
+accepted_findings:
+  - rule: R10
+    item: "report_regions: Europe, Middle East and Africa"
+    periods: [2025Q4]
+    reason: "TSMC prints whole percents: 3% became 4%, one step of rounding (management report cited in manual_kpis.yaml)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

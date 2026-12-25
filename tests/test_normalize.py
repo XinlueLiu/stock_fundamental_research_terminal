@@ -356,20 +356,20 @@ def test_unit_tolerance_follows_the_precision_a_company_files_at():
         "default": {"unit_usd": 1e6, "reason": "whole millions"},
         "depreciation": {"unit_usd": 1e7, "reason": "tens of millions"},
     }
-    assert rules._tolerance(rnd, "revenue", "2015Q2", figures=3)["usd"] == 1.5e6
-    assert rules._tolerance(rnd, "depreciation", "2019FY", figures=5)["usd"] == 2.5e7
+    assert rules.rounding_tolerance(rnd, "revenue", "2015Q2", figures=3)["usd"] == 1.5e6
+    assert rules.rounding_tolerance(rnd, "depreciation", "2019FY", figures=5)["usd"] == 2.5e7
     # share counts and per-share figures are not dollars: the default does not reach them
-    assert rules._tolerance(rnd, "diluted_shares", "2019FY", figures=5) is None
-    assert rules._tolerance(rnd, "eps_diluted", "2019FY", figures=5) is None
+    assert rules.rounding_tolerance(rnd, "diluted_shares", "2019FY", figures=5) is None
+    assert rules.rounding_tolerance(rnd, "eps_diluted", "2019FY", figures=5) is None
     # a built metric adds its parts' tolerances (gross profit: revenue and cost of revenue)
-    gp = rules._sum_tolerance(rnd, "gross_profit", "2024FY")
+    gp = rules.sum_tolerance(rnd, "gross_profit", "2024FY")
     assert gp["usd"] == 5e6 and "whole millions" in gp["reason"]
     # without a default, a built metric whose part has no entry keeps the plain check
     assert (
-        rules._sum_tolerance({"revenue": {"usd": 3e6, "reason": "r"}}, "gross_profit", "x") is None
+        rules.sum_tolerance({"revenue": {"usd": 3e6, "reason": "r"}}, "gross_profit", "x") is None
     )
     # companies without the entries are unchanged
-    assert rules._tolerance({}, "revenue", "2015Q2", figures=3) is None
+    assert rules.rounding_tolerance({}, "revenue", "2015Q2", figures=3) is None
 
 
 def test_quarter_sum_default_unit_tolerance(built):
@@ -389,9 +389,9 @@ def test_unit_tolerance_can_change_with_the_period():
     # decision 168: a company that moved from thousands to whole millions; before the first
     # step, or for a period that is not a quarter or year, the plain check stands
     rnd = {"default": {"unit_usd_from": {"2016Q1": 1000, "2020Q3": 1e6}, "reason": "r"}}
-    assert rules._tolerance(rnd, "revenue", "2015Q4", figures=3) is None
-    assert rules._tolerance(rnd, "revenue", "2020Q2", figures=3)["usd"] == 1500
-    assert rules._tolerance(rnd, "revenue", "2020Q3", figures=3)["usd"] == 1.5e6
+    assert rules.rounding_tolerance(rnd, "revenue", "2015Q4", figures=3) is None
+    assert rules.rounding_tolerance(rnd, "revenue", "2020Q2", figures=3)["usd"] == 1500
+    assert rules.rounding_tolerance(rnd, "revenue", "2020Q3", figures=3)["usd"] == 1.5e6
     # Q1-Q2 in thousands, Q3-Q4 in millions: the year's sum takes the coarser
-    assert rules._tolerance(rnd, "revenue", "2020FY", figures=5)["usd"] == 2.5e6
-    assert rules._tolerance(rnd, "revenue", "2020H1") is None
+    assert rules.rounding_tolerance(rnd, "revenue", "2020FY", figures=5)["usd"] == 2.5e6
+    assert rules.rounding_tolerance(rnd, "revenue", "2020H1") is None

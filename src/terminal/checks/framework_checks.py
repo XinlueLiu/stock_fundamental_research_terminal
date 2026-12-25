@@ -8,9 +8,9 @@ import sqlite3
 from terminal.checks.rules import (
     EPS_TOL,
     CheckResult,
-    _tolerance,
     derived_numerators,
     eps_numerators,
+    rounding_tolerance,
 )
 from terminal.company import Company
 from terminal.metrics import framework as fw
@@ -24,7 +24,6 @@ def owner_eps_rebuild(
     conn: sqlite3.Connection,
     ticker: str,
     rounding: dict[str, dict] | None = None,
-    in_diluted_eps: dict[str, float] | None = None,
 ) -> list[CheckResult]:
     """Where a one-off is removed, owner net income / diluted shares must equal owner EPS
     (the two are computed along different paths: per-share subtraction vs dollars).
@@ -32,13 +31,9 @@ def owner_eps_rebuild(
     Owner EPS starts from the filed EPS and owner net income from filed net income, so the
     two differ by whatever eps_rebuild allows: where company.yaml says net income or diluted
     shares are filed rounded, the same rounding is allowed here (decision 180: Martin
-    Marietta's 2024 net income in whole millions over 62.0M shares, filed to 0.1M).
-
-    `in_diluted_eps`: the one-offs inside a tagged numerator's claim (decision 156), which
-    owner EPS puts back, so they are not taken off here (GE's 2023 preferred redemption)."""
+    Marietta's 2024 net income in whole millions over 62.0M shares, filed to 0.1M)."""
     store = Store(conn, ticker)
     rounding = rounding or {}
-    in_diluted_eps = in_diluted_eps or {}
     oni = {p.fiscal_period: p for p in store.series("owner_net_income")}
     sh = {p.fiscal_period: p.value for p in store.series("diluted_shares")}
     ni = {p.fiscal_period: p.value for p in store.series("net_income")}
@@ -60,11 +55,11 @@ def owner_eps_rebuild(
             num = dnums.get(key)
         claim = 0.0
         if num is not None and ni.get(p.fiscal_period):
-            claim = ni[p.fiscal_period] - num - in_diluted_eps.get(p.fiscal_period, 0.0)
+            claim = ni[p.fiscal_period] - num
         rebuilt = (n.value - claim) / s
-        t = _tolerance(rounding, "net_income", p.fiscal_period)
+        t = rounding_tolerance(rounding, "net_income", p.fiscal_period)
         extra = t["usd"] / s if t else 0.0
-        ts = _tolerance(rounding, "diluted_shares", p.fiscal_period)
+        ts = rounding_tolerance(rounding, "diluted_shares", p.fiscal_period)
         extra_sh = abs(rebuilt) * ts["usd"] / s if ts else 0.0
         ok = abs(rebuilt - p.value) <= EPS_TOL + extra + extra_sh
         tol = (

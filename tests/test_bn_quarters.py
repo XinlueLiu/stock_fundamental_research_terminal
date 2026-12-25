@@ -34,6 +34,7 @@ def test_every_period_is_there_with_known_figures():
     want = [f"{y}Q{q}" for y in (2023, 2024, 2025) for q in (1, 2, 3, 4)]
     want += [f"2026Q{q}" for q in (1, 2, 3)]
     want += [f"{y}FY" for y in range(2016, 2026)]
+    want += [f"{y}Q4 release" for y in (2023, 2024, 2025)]
     assert sorted(BY) == sorted(want)
     for r in DOC["reports"]:
         for block in ("instant", "three_months", "year_to_date"):
@@ -43,7 +44,8 @@ def test_every_period_is_there_with_known_figures():
 def test_only_the_own_report_carries_a_filing_accession():
     """Dec 31 balances are the next Q1 report's comparative column, under a typed accession;
     2023-2025 Q2 add only what the half-year XBRL lacks: common equity (tagged with a dimension)
-    and stock pay. The years add buybacks, stock pay and 2016's net income to common."""
+    and stock pay. The years add buybacks, stock pay and 2016's net income to common
+    and corporate borrowings."""
     for p, r in BY.items():
         if p.endswith("Q4"):
             assert r["accession"] == f"typed:BN:{int(p[:4]) + 1}Q1:prior-year", p
@@ -57,6 +59,9 @@ def test_only_the_own_report_carries_a_filing_accession():
             assert "three_months" not in r, p
             # BN's own cash at Dec 31; before 2022 the line covered another group of companies
             own = {"corporate_cash"} if int(p[:4]) >= 2022 else set()
+            own |= (
+                {"short_term_loans", "lt_bank_loans"} if p == "2016FY" else set()
+            )  # tagged from 2017
             assert set(r.get("instant") or {}) == own, p
             assert set(r["year_to_date"]) <= {"treasury_purchase", "sbc", "ni_common"}, p
 
@@ -106,7 +111,9 @@ def test_stock_pay_adds_up():
 
 
 @pytest.mark.parametrize(
-    "r", [r for r in DOC["reports"] if "three_months" in r], ids=lambda r: r["period"]
+    "r",
+    [r for r in DOC["reports"] if "ni_parent" in (r.get("three_months") or {})],
+    ids=lambda r: r["period"],
 )
 def test_eps_times_diluted_shares_is_profit_less_preferred_plus_exchangeable(r):
     for block in ("three_months", "year_to_date"):
@@ -117,6 +124,15 @@ def test_eps_times_diluted_shares_is_profit_less_preferred_plus_exchangeable(r):
                 b["ni_parent"] - b["preferred_dividends"] + b.get("dilutive_effect_on_profit", 0),
                 abs=0.005 * b["diluted_shares"] + 0.5,
             )
+
+
+def test_the_fourth_quarter_releases_give_eps_and_shares():
+    """Four times the year less three times nine months gave 2,577.2M shares for Q4 2024, against
+    1,589.4M x 1.5 = 2,384.1M: the exchangeable shares dilute the year, not the nine months."""
+    for y in (2023, 2024, 2025):
+        b = BY[f"{y}Q4 release"]["three_months"]
+        per_share = (b["ni_common"] + b["dilutive_effect_on_profit"]) / b["diluted_shares"]
+        assert per_share == pytest.approx(b["diluted_eps"], abs=0.005), y
 
 
 # The build anchors BN's calendar on a 40-F year (decision 118), so the store gets the 2025
@@ -159,6 +175,9 @@ def test_the_build_reads_the_quarters_on_the_post_split_basis(store):
     assert built[("2026Q3", "net_income")].value == pytest.approx(1263e6)
     assert built[("2026Q3", "cost_of_revenue")].value == pytest.approx(16211e6)
     assert built[("2026Q3", "dividends")].value == pytest.approx(160e6)
+    # the release, not four times the year less three times nine months
+    assert built[("2025Q4", "diluted_shares")].value == pytest.approx(2367.0e6)
+    assert built[("2025Q4", "eps_diluted")].value == pytest.approx(0.30)
     assert built[("2025Q4", "buybacks")].value == pytest.approx((1009 - 905) * 1e6)
     assert built[("2026Q3", "operating_cash_flow")].value == pytest.approx((3805 - 2090) * 1e6)
     # Q1 2025 report (filed before the Oct 2025 3-for-2 split): 1,543.5M shares, $0.02

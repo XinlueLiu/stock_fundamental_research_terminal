@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: The six reviewed companies made clean under the rules (`v0.10`, step B of decision 315)
+
+- Asked: fix the two mistakes, enter the one-offs Lue approved for SNPS and ROAD, add the missing notes, read the rules not yet
+  read, accept what is known and right, and turn on the gate test.
+- Figures: GE net income 2023; BN Q4 EPS and shares 2023-2025 and debt 2016; SNPS and ROAD owner EPS in older years. Values in 12.
+  No case, survival input or price moved. The other 26 rebuild to the same figures.
+- Site: notes on GE, BAM, ROAD and BN cards; a GE chart of free cash flow as a share of adjusted earnings.
+- Code: the consistency check compares Q4 share counts with the release; helpers used across modules lost their underscore;
+  `owner_eps_rebuild` lost a parameter that nothing needs any more.
+- Left (05): SNPS's other legal items; the findings of the other 26.
+
 ## 2026-12-25: One rule list and `terminal consistency` (`v0.10`, decision 315)
 
 - Asked: turn the causes found so far into one list of rules and an automatic check, and run it on all companies.

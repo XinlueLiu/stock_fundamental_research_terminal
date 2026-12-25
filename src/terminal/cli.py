@@ -1099,7 +1099,7 @@ def report_cmd(
     from datetime import date
 
     from terminal import reportgen
-    from terminal.site.export import _plain
+    from terminal.site.export import plain_data
 
     ctx = _ctx(ticker)
     _require_build(ctx)
@@ -1117,10 +1117,10 @@ def report_cmd(
     text = reportgen.render(
         ctx.ticker,
         ctx.company.config.name,
-        _plain(pipeline.framework_view(ctx)),
-        _plain(pipeline.valuation_view(ctx)),
-        _plain(comp),
-        _plain(pipeline.position_view(ctx, company_v=comp)),
+        plain_data(pipeline.framework_view(ctx)),
+        plain_data(pipeline.valuation_view(ctx)),
+        plain_data(comp),
+        plain_data(pipeline.position_view(ctx, company_v=comp)),
         checks,
         date.today(),
     )

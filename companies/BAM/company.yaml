@@ -90,6 +90,7 @@ concept_sums:
     reason: "balance sheet, Q3 2026 (10-Q 0001628280-26-071827): corporate borrowings $3,466M + borrowings of subsidiaries $845M = $4,311M"
 
 card_notes:
+  total_costs: "Other costs are other operating expenses ($157M in Q3 2026) and the staff's share of carried interest ($87M)."
   cash_debt: "BAM's own. Left out: $1.7B borrowed by funds BAM consolidates (September 30, 2026). The funds owe it, and lenders have no recourse to BAM."
 
 # BAM prints no operating income, but every cost line (decision 310). Q3 2026: 2,149 - 513 -
@@ -190,6 +191,34 @@ bases:
       label: "Oaktree consolidated"
       closed: 2026-07-31
       source: "[filed] 10-Q 0001628280-26-071827 (Q3 2026), Note 1: 'On July 31, 2026, BAM and BN completed the Oaktree Acquisition, which was originally announced on October 13, 2025'"
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+reviewed: 2026-12-25
+accepted_findings:
+  - rule: R3
+    item: "total_debt"
+    periods: all
+    reason: "borrowings of consolidated funds are left out on purpose (decision 311): their lenders have no recourse to BAM (10-Q 0001628280-26-071827, consolidated funds note); the card says so"
+  - rule: R4
+    item: "bam:FundBorrowings"
+    periods: all
+    reason: "the funds' borrowings and their cash (a line of its own, $31M at Q3 2026) are both left out, so cash and debt cover the same entities (10-Q 0001628280-26-071827)"
+  - rule: R5
+    item: "capex"
+    periods: [2024Q2]
+    reason: "the Q2 2025 10-Q's $127M for six months cannot be right: later filings put nine months 2024 at $5M (10-Q 0001628280-25-050749) and the year at $8M (10-K 0001628280-26-013098); see fact_exclusions"
+  - rule: R5
+    item: "operating_cash_flow"
+    periods: [2025Q3]
+    reason: "BAM's own quarters of 2025 ($114M, $529M, $745M) miss its nine months ($1,395M, 10-Q 0001628280-25-050749) by $7M; each quarter is shown as filed"
+  - rule: R10
+    item: "fee_revenues: Incentive fees"
+    periods: [2026Q1]
+    reason: "the quarter before held $95M of performance fees from BBU (10-K 0001628280-26-013098); without them it was $117M"
+  - rule: R10
+    item: "fbc_insurer: BN's insurer"
+    periods: [2026Q2]
+    reason: "the Just Group mandate arrived; $110B and $150B are the same footnote of the 10-Qs (0001628280-26-033010, 0001628280-26-054933)"
 
 kpis: []
 

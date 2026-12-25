@@ -103,7 +103,7 @@ def test_mlm_rounding_follows_the_precision_filed_each_year():
 
     rnd = load_company(ROOT / "companies" / "MLM").config.rounding_tolerances
     tol = {
-        p: rules._tolerance(rnd, "revenue", p, figures=3)["usd"]
+        p: rules.rounding_tolerance(rnd, "revenue", p, figures=3)["usd"]
         for p in ["2016Q2", "2019Q3", "2019Q4", "2020Q2", "2023Q4", "2024Q2", "2026Q3"]
     }
     assert tol == {
@@ -120,11 +120,11 @@ def test_mlm_rounding_follows_the_precision_filed_each_year():
     assert abs(890100000 - 890200000) < tol["2020Q2"] < 200000
     assert abs(1247000000 - 1246000000) < tol["2024Q2"] < 2e6
     # the fiscal year takes the coarsest unit filed that year (FY2019: the 10-K's $0.1M)
-    assert rules._tolerance(rnd, "revenue", "2019FY", figures=5)["usd"] == 250000
+    assert rules.rounding_tolerance(rnd, "revenue", "2019FY", figures=5)["usd"] == 250000
     # diluted shares have their own entry: thousands to Q3 2019, then 0.1M (decision 180)
-    assert rules._tolerance(rnd, "diluted_shares", "2019Q3")["usd"] == 500
-    assert rules._tolerance(rnd, "diluted_shares", "2024FY")["usd"] == 50000
-    assert rules._tolerance(rnd, "eps_diluted", "2024FY") is None
+    assert rules.rounding_tolerance(rnd, "diluted_shares", "2019Q3")["usd"] == 500
+    assert rules.rounding_tolerance(rnd, "diluted_shares", "2024FY")["usd"] == 50000
+    assert rules.rounding_tolerance(rnd, "eps_diluted", "2024FY") is None
 
 
 def test_mlm_eps_and_owner_eps_rebuild_from_the_filings(tmp_path):

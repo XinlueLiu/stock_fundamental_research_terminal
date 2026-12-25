@@ -288,10 +288,10 @@ def test_eps_rebuilds_divide_what_is_left_for_common_stockholders(tmp_path):
 
 def test_tolerance_limited_to_periods_holds_only_there():
     """GOOGL capex: a $25M tolerance for 2015FY only (Q1-Q2 2015 never restated)."""
-    from terminal.checks.rules import _tolerance
+    from terminal.checks.rules import rounding_tolerance
 
     r = {"capex": {"usd": 25e6, "periods": ["2015FY"], "reason": "x"}, "revenue": {"usd": 1.5e6}}
-    assert _tolerance(r, "capex", "2015FY")["usd"] == 25e6
-    assert _tolerance(r, "capex", "2016FY") is None
-    assert _tolerance(r, "revenue", "2025Q3")["usd"] == 1.5e6
-    assert _tolerance(r, "fcf", "2015FY") is None
+    assert rounding_tolerance(r, "capex", "2015FY")["usd"] == 25e6
+    assert rounding_tolerance(r, "capex", "2016FY") is None
+    assert rounding_tolerance(r, "revenue", "2025Q3")["usd"] == 1.5e6
+    assert rounding_tolerance(r, "fcf", "2015FY") is None

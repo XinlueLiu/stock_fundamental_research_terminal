@@ -131,6 +131,30 @@ non_gaap_tax_rates:
   2025: {rate: 0.16, source: "earnings release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'"}
   2026: {rate: 0.18, source: "earnings release 0001193125-26-368620: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)"}
 
+# `terminal consistency` findings read against the filings and explained (decision 315).
+reviewed: 2026-12-25
+accepted_findings:
+  - rule: R8
+    item: "ebitda"
+    periods: [2023Q1, 2023Q2]
+    reason: "depreciation without the sold Software Integrity business exists for the half year only (discontinued operations note, 10-Q 0000883241-24-000016), so neither quarter can be split"
+  - rule: R9
+    item: "deal costs"
+    periods: [2021Q3, 2022Q3]
+    reason: "$5.7M and $5.2M (10-Q 0000883241-22-000014): deal costs before fiscal 2024 stay in, as the header of adjustments.yaml says"
+  - rule: R9
+    item: "impairment"
+    periods: [2024Q4]
+    reason: "$53.5M written off bought technology is inside its amortization line (10-K 0000883241-24-000024), which owner EPS adds back, so a row would count it twice"
+  - rule: R10
+    item: "backlog: With Software Integrity"
+    periods: [2021Q4]
+    reason: "the same sentence gives both, $4.7B (10-Q 0000883241-21-000017) and $6.9B (10-Q 0000883241-22-000003): one definition"
+  - rule: R10
+    item: "types: Maintenance and service"
+    periods: [2025Q4]
+    reason: "the first full quarter with Ansys, bought in July 2025 (10-K 0000883241-25-000028)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

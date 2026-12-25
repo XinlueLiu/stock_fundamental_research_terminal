@@ -104,7 +104,7 @@ blank_reasons:
   ebitda: *whole
 
 card_notes:
-  revenue: "Whole businesses, including the outside owners' share. The insurer is not in it."
+  revenue: "Whole businesses, including the outside owners' share. The insurer is not in it. From 2017 to 2022 only the first two quarters and the year are filed as data."
   fcf: "Whole businesses, including the outside owners' share. It is not cash BN can spend."
   sbc: "BN's own share, as it adds it back in distributable earnings."
   total_costs: "Direct costs of whole businesses: wages, overhead and depreciation included."
@@ -209,6 +209,66 @@ bases:
 market_cap_shares:
   basis: diluted
   reason: "BN's 6-Ks carry no cover-page share count; Class A and B shares and share equivalents, note 12 of each interim report (Q3 2026: 2,346.9M, 6-K 0001001085-26-000030), the count BN's per-share figures use"
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+reviewed: 2026-12-25
+accepted_findings:
+  - rule: R3
+    item: "total_debt"
+    periods: [2016Q4]
+    reason: "the $52,442M tagged for 2016 is property mortgages owed by the businesses; ours is BN's own debt, $4,500M (annual report 2016, 6-K 0001628280-17-003230)"
+  - rule: R8
+    item: "revenue"
+    periods: [2017Q3, 2017Q4, 2018Q3, 2018Q4, 2019Q3, 2019Q4, 2020Q3, 2020Q4, 2021Q3, 2021Q4, 2022Q3, 2022Q4]
+    reason: "BN tagged no nine-month report before 2023, so the second half cannot be split; the card says so"
+  - rule: R8
+    item: "eps_diluted"
+    periods: [2018Q1, 2019Q1, 2020Q1, 2021Q1, 2022Q1]
+    reason: "before 2023 BN's only tagged interim reports are the June ones (6-Ks each August); the first quarter is six months less the second, which does not work for a per-share figure"
+  - rule: R8
+    item: "diluted_shares"
+    periods: [2018Q1, 2019Q1, 2020Q1, 2021Q1, 2022Q1]
+    reason: "before 2023 BN's only tagged interim reports are the June ones (6-Ks each August); the first quarter is six months less the second, which does not work for an average share count"
+  - rule: R8
+    item: "fcf_per_share"
+    periods: [2018Q1, 2019Q1, 2020Q1, 2021Q1, 2022Q1]
+    reason: "no share count for the quarter, as for diluted_shares"
+  - rule: R8
+    item: "owner_eps"
+    periods: [2018Q1, 2019Q1, 2020Q1, 2021Q1, 2022Q1]
+    reason: "no share count for the quarter, as for diluted_shares"
+  - rule: R8
+    item: "total_debt"
+    periods: [2019Q1, 2020Q1, 2021Q1, 2022Q1]
+    reason: "BN tagged no March balance sheet in those years"
+  - rule: R8
+    item: "gross_profit"
+    periods: [2021Q1]
+    reason: "direct costs left depreciation out before the 2021 40-F (0001001085-22-000008), which restates 2020 only; see fact_exclusions"
+  - rule: R8
+    item: "sbc"
+    periods: [2023Q1]
+    reason: "BN's quarters are typed from 2023, where the history of quarters starts; the years before come from the 40-F"
+  - rule: R8
+    item: "fcf_ex_sbc"
+    periods: [2023Q1]
+    reason: "BN's quarters are typed from 2023, where the history of quarters starts; the years before come from the 40-F"
+  - rule: R8
+    item: "buybacks"
+    periods: [2023Q1]
+    reason: "BN's quarters are typed from 2023, where the history of quarters starts; the years before come from the 40-F"
+  - rule: R8
+    item: "cash"
+    periods: [2023Q1]
+    reason: "BN's own cash is typed from the 2022 annual report on (6-K 0001001085-23-000009); the group's cash is not used (decision 311)"
+  - rule: R10
+    item: "corporate_liquidity: Unused credit lines"
+    periods: [2024Q2]
+    reason: "one table prints both, $3,360M against $2,533M at December 2023 (6-K 0001001085-24-000017): larger credit lines, one definition"
+  - rule: R10
+    item: "insurer_growth: Insurance assets"
+    periods: [2026Q2]
+    reason: "the Just Group purchase closed and added $45B (6-K 0001001085-26-000021)"
 
 kpis: []
 

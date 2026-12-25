@@ -148,8 +148,9 @@ def test_debt_counts_the_part_due_within_a_year_and_amortization_stays_blank():
 
 def test_rounding_follows_the_unit_filed():
     rnd = load_company(VMC).config.rounding_tolerances
-    tol = {p: rules._tolerance(rnd, "revenue", p, figures=3)["usd"] for p in ("2018Q3", "2022Q2")}
+    quarters = ("2018Q3", "2022Q2")
+    tol = {p: rules.rounding_tolerance(rnd, "revenue", p, figures=3)["usd"] for p in quarters}
     assert tol == {"2018Q3": 3000, "2022Q2": 150000}
     # FY2020 was last printed in $0.1M, its first three quarters in $ thousands
-    assert rules._tolerance(rnd, "revenue", "2020FY", figures=5)["usd"] == 250000
-    assert rules._tolerance(rnd, "revenue", "2020Q3", figures=3)["usd"] == 3000
+    assert rules.rounding_tolerance(rnd, "revenue", "2020FY", figures=5)["usd"] == 250000
+    assert rules.rounding_tolerance(rnd, "revenue", "2020Q3", figures=3)["usd"] == 3000

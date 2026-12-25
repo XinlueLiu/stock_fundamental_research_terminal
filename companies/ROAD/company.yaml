@@ -131,6 +131,34 @@ market_cap_shares:
   basis: diluted
   reason: "Class A and Class B counted separately on the 10-K / 10-Q cover (dei shares by class), no undimensioned total"
 
+# Shown under the card's title (10-Q for December 2024, statement of income).
+card_notes:
+  total_costs: "Other costs in the first quarter of fiscal 2025 are $19.6M of acquisition costs, less a $1.1M gain on equipment sold."
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+reviewed: 2026-12-25
+accepted_findings:
+  - rule: R7
+    item: "total_costs"
+    periods: [2018Q2]
+    reason: "the $14.8M settlement and a $0.9M equipment gain are in operating income, so total costs come out below the lines drawn (10-Q 0001718227-19-000029)"
+  - rule: R9
+    item: "deal costs"
+    periods: all
+    reason: "left in by policy (header of adjustments.yaml): buying companies is how ROAD grows"
+  - rule: R9
+    item: "debt extinguishment"
+    periods: [2021Q1]
+    reason: "$1.2M (10-Q 0001718227-21-000010), left in by policy (header of adjustments.yaml)"
+  - rule: R9
+    item: "legal"
+    periods: [2021Q3]
+    reason: "$1.7M is the unpaid part of the $3.2M settlement taken out in 2021Q2, not a new charge (10-Q 0001718227-21-000075)"
+  - rule: R11
+    item: "owner_eps"
+    periods: [2026FY]
+    reason: "the case adds back $6.3M of amortization after tax, a figure ROAD files for the year only; the page's owner EPS leaves it out. Same net income and shares"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

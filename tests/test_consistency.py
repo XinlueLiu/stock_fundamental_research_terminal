@@ -86,8 +86,8 @@ def test_net_income_to_common_is_quiet(make):
 
 
 # ---- R2 -----------------------------------------------------------------------------------------
-def _release(d, eps):
-    row = f"<tr><td>Diluted earnings per share</td><td>{eps}</td></tr>"
+def _release(d, figure, words="Diluted earnings per share"):
+    row = f"<tr><td>{words}</td><td>{figure}</td></tr>"
     folder = d.paths.sec_cache / "archives" / "1" / "r-1"
     folder.mkdir(parents=True)
     (folder / "ex.htm").write_text(f"<table>{row}</table>")
@@ -104,6 +104,16 @@ def test_a_fourth_quarter_unlike_its_release_is_found(make, ours, found):
     _release(d, 1.25)
     got = rules.release_and_basis(d).findings
     assert [(f.item, f.other) for f in got] == ([("eps_diluted", 1.25)] if found else [])
+
+
+@pytest.mark.parametrize(("ours", "found"), [(2_577.2, True), (2_384.1, False)])
+def test_a_fourth_quarter_share_count_unlike_its_release_is_found(make, ours, found):
+    """BN: four times the year less three times nine months, over different dilution."""
+    d = make({"2025Q4": {"diluted_shares": ours * M}})
+    d.conn.execute("UPDATE quarters SET status='derived'")
+    _release(d, "2,384.0", "Shares and share equivalents")
+    got = rules.release_and_basis(d).findings
+    assert [f.item for f in got] == (["diluted_shares"] if found else [])
 
 
 def test_no_release_reads_as_not_checked(make):
@@ -225,9 +235,9 @@ def test_a_large_write_down_not_entered_is_found(make, size, found):
 def test_a_negative_part_and_a_sum_off_the_whole_are_found():
     quarters = [f"202{y}Q{q}" for y in range(3) for q in range(1, 5)]
     parts = {"Private": dict.fromkeys(quarters, 40.0), "Public": dict.fromkeys(quarters, 60.0)}
-    assert not rules._stack_findings({"id": "mix"}, parts, {})
+    assert not rules.stack_findings({"id": "mix"}, parts, {})
     parts["Private"]["2022Q4"] = -4.0
-    got = rules._stack_findings({"id": "mix"}, parts, {})
+    got = rules.stack_findings({"id": "mix"}, parts, {})
     assert [(f.item, f.periods) for f in got] == [
         ("mix: Private", ("2022Q4",)),
         ("mix", ("2022Q4",)),
@@ -240,9 +250,9 @@ def test_a_steady_line_that_steps_is_found_and_a_lumpy_one_is_not():
     steady = {p: 100.0 + i for i, p in enumerate(quarters)}
     step = {p: v * (1.5 if p >= "2022Q1" else 1) for p, v in steady.items()}
     lumpy = {p: 100.0 * (1.4 if i % 2 else 1) for i, p in enumerate(quarters)}
-    assert not rules._jumps("k", steady, set()) and not rules._jumps("k", lumpy, set())
-    assert [f.periods for f in rules._jumps("k", step, set())] == [("2022Q1",)]
-    assert not rules._jumps("k", step, {"2022Q1"})  # a known acquisition closed that quarter
+    assert not rules.jumps("k", steady, set()) and not rules.jumps("k", lumpy, set())
+    assert [f.periods for f in rules.jumps("k", step, set())] == [("2022Q1",)]
+    assert not rules.jumps("k", step, {"2022Q1"})  # a known acquisition closed that quarter
 
 
 # ---- R12 ----------------------------------------------------------------------------------------
@@ -316,7 +326,6 @@ def test_a_footnote_cell_is_not_a_figure():
     assert lines == (Line("Depreciation", "Depreciation", (12 * M, -7 * M)),)
 
 
-@pytest.mark.skip(reason="step B: the findings of the six reviewed companies wait for Lue")
 def test_reviewed_companies_have_no_unexplained_finding():
     paths = Paths(ROOT)
     results, reviewed = {}, {}

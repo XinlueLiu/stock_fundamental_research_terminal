@@ -32,7 +32,16 @@ price_distributions:
     factor: 1.253
     source: "[filed] 8-K 0001193125-24-084038 (Apr 2, 2024): GE Vernova separation, one share for every four GE shares"
 
+# Shown under the card's title. Cash: 10-Q 0000040545-26-000064, liquidity text ($1.5B) and cash flow
+# statement ($9,548M less the balance sheet's $8,764M; $735M discontinued).
+card_notes:
+  cash_debt: "Left out of cash at September 30, 2026: $1.5B of time deposits, $0.8B in the run-off insurance business and $0.7B at Bank BPH, a discontinued business."
+  total_costs: "Other costs are separation costs ($259M in Q1 2024, $74M in Q3 2024) and a $251M goodwill write-down in Q3 2024."
+
 concept_overrides:
+  # "Net earnings attributable to common shareowners", the figure behind EPS: 2023 held preferred
+  # dividends and a cost of retiring the preferred ($9,188M of $9,482M; 10-K 0000040545-26-000008).
+  net_income: ["NetIncomeLossAvailableToCommonStockholdersBasic"]
   # GE's statement gives the cash flow of the continuing businesses its own line; the default tag
   # adds discontinued operations (nine months 2026: $7,329M against $7,170M).
   operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
@@ -116,6 +125,26 @@ bases:
       balance_first_filed: false
       # Until Apr 2, 2024 the share price held GE Vernova, which these figures leave out.
       multiples_from_here: true
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+reviewed: 2026-12-25
+accepted_findings:
+  - rule: R4
+    item: "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations"
+    periods: all
+    reason: "the cash flow statement's total also holds the run-off insurance cash ($784M at Q3 2026) and Bank BPH's ($735M, discontinued); neither has borrowings in Note 10, so both stay out of cash and debt (10-Q 0000040545-26-000064); the card says so"
+  - rule: R8
+    item: "cash"
+    periods: [2024Q1]
+    reason: "the Q1 2024 10-Q (0000040545-24-000113) is the last with GE Vernova's cash inside, and no later filing restates that balance sheet"
+  - rule: R8
+    item: "total_debt"
+    periods: [2024Q1]
+    reason: "the Q1 2024 10-Q (0000040545-24-000113) is the last with GE Vernova's debt inside, and no later filing restates that balance sheet"
+  - rule: R9
+    item: "legal"
+    periods: [2024Q3, 2024Q4]
+    reason: "the $328M shareholder lawsuit charge of Q3 2024 (release 0000040545-24-000199) is inside GE's restructuring and other line, already taken out; the $363M tagged is its payment in cash (release 0000040545-25-000009). That it is in that line is judged by size and wording: GE does not list the line's parts"
 
 kpis: []
 

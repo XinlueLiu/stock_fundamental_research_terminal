@@ -2,10 +2,11 @@
 #
 # Owner earnings, per Lue's ROAD write-up (Nov 7, 2026): GAAP net income + after-tax
 # amortization of acquired intangibles + after-tax financing fees of the Lone Star
-# ("transformative") acquisition. Deal costs stay in; stock pay stays a cost.
+# ("transformative") acquisition. Deal costs stay in; stock pay stays a cost. Gains and losses on
+# the sale of a business and large legal settlements are taken out (Lue, Dec 25 2026).
 #
 # - Financing fees related to the transformative acquisition (interest expense, below
-#   operating income): the only items here. Pre-tax amounts as printed in the three-month
+#   operating income). Pre-tax amounts as printed in the three-month
 #   adjusted net income reconciliation of each earnings release (8-K Ex. 99.1), in $
 #   thousands. After tax [derived] at the tax rate the same reconciliation applies to its
 #   items ("tax impact of above adjustments" / the items): Q1 FY2025 24.2%, Q3 FY2025 24.1%,
@@ -13,11 +14,52 @@
 #   Q2 FY2025: the release reconciles adjusted EBITDA only, no adjusted net income for the
 #   quarter. Q4 FY2025 is the year ($4,870K, Q4 FY2025 release) less Q1 and Q3, so any
 #   Q2 fee would sit in Q4 [derived]. FY2026: all $901K in Q1 (the Q3 FY2026 release shows 0).
+# - Legal settlement of 2018Q2 and facility exchange of 2023Q1, both gains in operating income.
+#   ROAD printed no adjusted net income then, so each is taxed at the effective rate the 10-Q of
+#   its quarter states (29.8% and 21.2%). The legal claim settled in 2021Q2 is a charge, with the
+#   tax effect ROAD's own adjusted net income gives; the legal fees after it (under $0.4M a quarter)
+#   stay in.
 # - Not items: transformative acquisition expenses (deal and integration costs, $21.8M FY2025,
 #   $15.4M FY2026), which ROAD adds back and the write-up keeps as a cost; the small debt
 #   extinguishment losses of FY2017-FY2021 (GainsLossesOnExtinguishmentOfDebt), left in.
 # - Amortization of acquired intangibles is not an item: owner_eps_full adds it from the filed
 #   AmortizationOfIntangibleAssets (annual only, company.yaml; decision 100).
+- id: road-2018q2-settlement
+  period: 2018Q2
+  item: "Settlement income: claims against a third party over an interrupted business, released"
+  label: Legal settlement
+  amount_pretax_musd: 14.803
+  tax_rate: 0.298
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-18-183327 (Jun 4, 2018), statement of income: 'Settlement income' $14,803K; 'effective tax rate for the three months ended March 31, 2018 ... 29.8%'"
+  decided: 2026-12-25
+  tags: [filed]
+
+- id: road-2021q2-settlement
+  period: 2021Q2
+  item: "Settlement of a legal claim ($3,200K) and its legal fees ($676K), unrelated to core operations"
+  label: Legal settlement
+  amount_pretax_musd: -3.876
+  amount_after_tax_musd: -2.899
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001718227-21-000044 (Q2 FY2021), adjusted net income reconciliation: $3,200K + $676K, tax impact $977K"
+  decided: 2026-12-25
+  tags: [filed]
+
+- id: road-2023q1-facility-exchange
+  period: 2023Q1
+  item: "Gain on facility exchange (tagged as a gain on the sale of a business)"
+  label: Gain on business sold
+  amount_pretax_musd: 5.389
+  tax_rate: 0.212
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001718227-23-000016 (Feb 9, 2023), statement of income: 'Gain on facility exchange' $5,389K; 'effective income tax rate for the three months ended December 31, 2022 ... 21.2%'"
+  decided: 2026-12-25
+  tags: [filed]
+
 - id: road-2025q1-financing-fees
   period: 2025Q1
   item: "Financing fees related to transformative acquisition"

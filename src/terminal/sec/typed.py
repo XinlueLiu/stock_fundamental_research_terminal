@@ -22,7 +22,7 @@ from pathlib import Path
 import yaml
 
 from terminal.normalize.concepts import fact_unit
-from terminal.sec.facts import _refresh_flags
+from terminal.sec.facts import refresh_flags
 
 TYPED = "typed"
 
@@ -246,6 +246,6 @@ def store_typed_facts(
             fy, fp, frame) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         rows,
     )
-    _refresh_flags(conn, ticker, TYPED if typed_first else None)
+    refresh_flags(conn, ticker, TYPED if typed_first else None)
     conn.commit()
     return len(rows)

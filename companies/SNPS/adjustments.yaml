@@ -6,8 +6,18 @@
 #
 # Tax (Lue, Dec 7: "use its own tax rate"): pre-tax items are taxed at the non-GAAP rate
 # Synopsys adopted for that fiscal year [filed, earnings release]: FY2024 15%, FY2025 16%,
-# FY2026 18.0%. The filed effective rates swing from -28% to +20% a quarter and cannot be
-# applied item by item. Discontinued operations are filed net of tax.
+# FY2026 18.0%; before that FY2016-2017 19%, FY2018 13%, FY2019-2021 16%, FY2022-2023 18%. The
+# filed effective rates swing from -28% to +20% a quarter and cannot be applied item by item.
+# Discontinued operations are filed net of tax.
+#
+# Before FY2024 (Lue, Dec 25 2026): restructuring in every quarter with a filed charge, and the
+# $26.0M Mentor patent settlement of 2018Q3, a charge. FY2023 is without Software Integrity, as
+# the figures shown are; FY2022 and earlier are as first filed, charges and income alike. No row
+# for 2022Q4: its release prints none, and the restated year ($11.2M) less nine months as
+# first filed ($12.1M) would mix the two bases.
+#
+# Left in, though Synopsys takes them out as "Legal matters" (not settled with Lue): 2017Q2 -$38.0M,
+# 2017Q4 +$30.4M, 2019Q1 +$18.0M, 2021Q3 +$1.5M.
 #
 # Not entered: smaller items Synopsys also lists (gain/loss on strategic investments,
 # bridge-financing amortization in interest), the deferred-compensation plan (its gain in
@@ -145,6 +155,316 @@
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
   provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-K 0000883241-26-000027 (FY2026 67.571) minus 9M (62.091, 10-Q 0000883241-26-000025); the Q4 release 0001193125-26-491035 prints 5,480 thousand"
+  decided: 2026-12-25
+  tags: [filed]
+# ---- restructuring before fiscal 2024, operating expenses ----
+- id: snps-2016q1-restructuring
+  period: 2016Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -2.093
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-17-000003, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2016q2-restructuring
+  period: 2016Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -0.894
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-17-000005, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2016q4-restructuring
+  period: 2016Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -6.646
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-18-000012 (FY2016 9.633) minus 9M (2.987, 10-Q 0000883241-17-000007); the release 0001193125-17-355729 prints 6,646 thousand"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2017q1-restructuring
+  period: 2017Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -12.105
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-18-000002, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2017q2-restructuring
+  period: 2017Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -12.907
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-18-000005, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2017q3-restructuring
+  period: 2017Q3
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -6.026
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-18-000008, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2017q4-restructuring
+  period: 2017Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -5.548
+  tax_rate: 0.19           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-19-000019 (FY2017 36.586) minus 9M (31.038, 10-Q 0000883241-18-000008); the release 0001193125-17-355729 prints 5,548 thousand"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2018q1-restructuring
+  period: 2018Q1
+  item: "Restructuring charges, reversed"
+  label: Restructuring
+  amount_pretax_musd: 0.282
+  tax_rate: 0.13           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-19-000008, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2018q2-restructuring
+  period: 2018Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -2.176
+  tax_rate: 0.13           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-19-000011, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2018q3-restructuring
+  period: 2018Q3
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -0.023
+  tax_rate: 0.13           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-19-000015, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2018q4-restructuring
+  period: 2018Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -11.028
+  tax_rate: 0.13           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-20-000015 (FY2018 12.945) minus 9M (1.917, 10-Q 0000883241-19-000015); the release 0001193125-18-343886 prints 11,028 thousand"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2019q1-restructuring
+  period: 2019Q1
+  item: "Restructuring charges, reversed"
+  label: Restructuring
+  amount_pretax_musd: 0.035
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-20-000006, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2019q2-restructuring
+  period: 2019Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -14.443
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-20-000009, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2019q3-restructuring
+  period: 2019Q3
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -19.338
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-20-000012, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2019q4-restructuring
+  period: 2019Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -13.440
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-21-000022 (FY2019 47.186) minus 9M (33.746, 10-Q 0000883241-20-000012); the release 0001193125-19-306224 prints 13,440 thousand"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2020q1-restructuring
+  period: 2020Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -8.751
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-21-000009, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2020q2-restructuring
+  period: 2020Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -29.672
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-21-000012, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2020q3-restructuring
+  period: 2020Q3
+  item: "Restructuring charges, reversed"
+  label: Restructuring
+  amount_pretax_musd: 1.977
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-21-000017, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2020q4-restructuring
+  period: 2020Q4
+  item: "Restructuring charges, reversed"
+  label: Restructuring
+  amount_pretax_musd: 0.387
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-22-000017 (FY2020 36.059) minus 9M (36.446, 10-Q 0000883241-21-000017); the release 0001193125-20-308415 prints (387) thousand"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2021q3-restructuring
+  period: 2021Q3
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -15.151
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-22-000014, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2021q4-restructuring
+  period: 2021Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -18.254
+  tax_rate: 0.16           # release 0001193125-21-345415: 'normalized non-GAAP tax rate of 16% for fiscal year 2019 through 2021'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-23-000019 (FY2021 33.405) minus 9M (15.151, 10-Q 0000883241-22-000014); the release 0001193125-21-345415 prints 18,254 thousand"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2022q1-restructuring
+  period: 2022Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -11.746
+  tax_rate: 0.18           # release 0001193125-22-044395: 'non-GAAP tax rate of 18% for fiscal year 2022'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-23-000005, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2022q2-restructuring
+  period: 2022Q2
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -0.311
+  tax_rate: 0.18           # release 0001193125-22-044395: 'non-GAAP tax rate of 18% for fiscal year 2022'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-23-000012, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2023q1-restructuring
+  period: 2023Q1
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -40.859
+  tax_rate: 0.18           # release 0001193125-22-295428: 'non-GAAP tax rate of 18% for fiscal year 2023'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-24-000013, prior-year column; no part of it was in Software Integrity (the first report, 0001193125-23-040255, prints the same)"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2023q2-restructuring
+  period: 2023Q2
+  item: "Restructuring charges, reversed"
+  label: Restructuring
+  amount_pretax_musd: 5.578
+  tax_rate: 0.18           # release 0001193125-22-295428: 'non-GAAP tax rate of 18% for fiscal year 2023'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-24-000016, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2023q3-restructuring
+  period: 2023Q3
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -21.879
+  tax_rate: 0.18           # release 0001193125-22-295428: 'non-GAAP tax rate of 18% for fiscal year 2023'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-24-000021, prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2023q4-restructuring
+  period: 2023Q4
+  item: "Restructuring charges, reversed"
+  label: Restructuring
+  amount_pretax_musd: 1.348
+  tax_rate: 0.18           # release 0001193125-22-295428: 'non-GAAP tax rate of 18% for fiscal year 2023'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-25-000028 (FY2023 53.091) minus 9M (54.439, 10-Q 0000883241-24-000021); the release 0001193125-24-270723 prints (1,348) thousand in its prior-year column"
+  decided: 2026-12-25
+  tags: [filed]
+# ---- legal settlement, operating expenses ----
+- id: snps-2018q3-legal
+  period: 2018Q3
+  item: "Mentor (Siemens) patent settlement: the part not accrued before"
+  label: Legal settlement
+  amount_pretax_musd: -26.000
+  tax_rate: 0.13           # release 0001193125-18-343886: 'from 19% in fiscal years 2016 and 2017 to 13% for fiscal 2018'
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000883241-18-000008: 'a $65.0 million payment ... had previously accrued $39.0 million and recorded the remaining $26.0 million as an expense in the current quarter'; release 0001193125-18-255121 lists it under Legal matters"
   decided: 2026-12-25
   tags: [filed]
 # ---- restructuring (fiscal 2026 plan), operating expenses ----

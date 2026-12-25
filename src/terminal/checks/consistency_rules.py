@@ -14,7 +14,7 @@ from itertools import combinations
 from pathlib import Path
 
 from terminal.checks.consistency import Data, Finding, Outcome, grouped
-from terminal.checks.rules import EPS_TOL, _tolerance, eps_numerators
+from terminal.checks.rules import EPS_TOL, eps_numerators, rounding_tolerance
 from terminal.normalize.build import debt_concepts, split_factor
 from terminal.normalize.concepts import FILED_METRICS
 from terminal.sec.archive import docs_of, path_of
@@ -40,8 +40,8 @@ def net_income_gives_eps(d: Data) -> Outcome:
         if not (ni and shares and eps and shares["value"]) or None in (ni["value"], eps["value"]):
             continue
         n += 1
-        t = _tolerance(d.cfg.rounding_tolerances, "net_income", p)
-        s = _tolerance(d.cfg.rounding_tolerances, "diluted_shares", p)
+        t = rounding_tolerance(d.cfg.rounding_tolerances, "net_income", p)
+        s = rounding_tolerance(d.cfg.rounding_tolerances, "diluted_shares", p)
         room = EPS_TOL + (t["usd"] if t else 0) / shares["value"]
         room += abs(eps["value"]) * ((s["usd"] / shares["value"] if s else 0) + 0.002)
         if abs(ni["value"] / shares["value"] - eps["value"]) <= room:
@@ -60,6 +60,12 @@ RELEASE_LINES = {
     "net_income": re.compile(r"net (?:income|earnings|\(?loss)|profit", re.I),
     "revenue": re.compile(r"revenue|sales", re.I),
 }
+# not "fully diluted" shares: SNPS prints its guidance that way
+DILUTED = re.compile(
+    r"^(?!.*(?:fully|anti-?)[- ]?dilut|.*non-GAAP).*(?:dilut|share equivalents)", re.I
+)
+SHARES_APART = 0.01
+UNITS = (1.0, 1e3, 1e6)
 RELEASE_DAYS = 100  # a fourth quarter's release comes within this many days of the year end
 
 
@@ -97,12 +103,12 @@ def _printed(v: float, figures: list[float], per_share: bool, worked_out: bool) 
     return any(
         abs(f * unit - abs(v)) <= unit * units * (1 if f == int(f) else 0.1)
         for f in figures
-        for unit in (1.0, 1e3, 1e6)
+        for unit in UNITS
     )
 
 
 def _closest(v: float, figures: list[float], per_share: bool) -> float:
-    options = [f * u for f in figures for u in ((1.0,) if per_share else (1.0, 1e3, 1e6))]
+    options = [f * u for f in figures for u in ((1.0,) if per_share else UNITS)]
     return min(options, key=lambda x: abs(x - abs(v)))
 
 
@@ -121,15 +127,37 @@ def _release_check(d: Data, p: str, metric: str, rows_by_day: list) -> Finding |
     for day, rows in near:
         k = split_factor(day, d.cfg.splits) if per_share else 1.0
         figures += [f / k for w, fs in rows if RELEASE_LINES[metric].search(w) for f in fs]
-    if v is None or not figures:
+    if not v or not figures:
         return None
-    if _printed(v, figures, per_share, d.rows[(p, metric)]["status"] != "filed"):
+    worked_out = d.rows[(p, metric)]["status"] != "filed"
+    if _printed(v, figures, per_share, worked_out):
         return True
     near_it = _closest(v, figures, per_share)
-    if abs(near_it / v - 1) > 0.5 if v else True:
+    if abs(near_it / v - 1) > 0.5:
         return None  # those rows are about something else: the release prints no such line
     why = "is in no matching row of the quarter's release or of the next year's"
     return Finding("R2", metric, (p,), why, v, near_it, "the closest figure printed")
+
+
+def _share_count_check(d: Data, p: str, rows_by_day: list) -> Finding | None:
+    """A fourth quarter's average shares are worked out as four times the year less three times
+    nine months, which holds only where dilution was alike in both (BN Q4 2024: 2,577M against
+    2,384M). Found: a count in the quarter's release over 1% from ours that is no earlier
+    period's column either."""
+    v, end = d.value(p, "diluted_shares"), d.span(p)[1]
+    if not v or d.rows[(p, "diluted_shares")]["status"] == "filed":
+        return None
+    known = [d.value(q, "diluted_shares") for q in d.quarters + d.years if d.span(q)[1] <= end]
+    for day, rows in rows_by_day:
+        if not 0 < (day - date.fromisoformat(end)).days <= RELEASE_DAYS:
+            continue
+        k = split_factor(day, d.cfg.splits)
+        printed = [f * k * u for w, fs in rows if DILUTED.search(w) for f in fs for u in UNITS]
+        for f in printed:
+            if abs(f / v - 1) <= 0.1 and not any(x and _near(f, x, SHARES_APART) for x in known):
+                why = "worked out from the year and nine months, is not the release's count"
+                return Finding("R2", "diluted_shares", (p,), why, v, f, "the release")
+    return None
 
 
 def _mixed_years(d: Data) -> dict[str, list[str]]:
@@ -168,6 +196,8 @@ def release_and_basis(d: Data) -> Outcome:
                 confirmed.add((p, m))
             elif got:
                 hits.append(got)
+        if (count := _share_count_check(d, p, rows_by_day)) is not None:
+            hits.append(count)
     for m, years in _mixed_years(d).items():
         for y in years:
             if {(f"{y[:4]}Q4", x) for x in ("net_income", "eps_diluted")} & confirmed:
@@ -703,7 +733,7 @@ STEADY = 0.05  # a KPI whose usual quarterly move is no larger than this
 _SPLIT = re.compile(r"revenue|sales|share|mix|region|segment|customer", re.I)
 
 
-def _stack_findings(
+def stack_findings(
     chart: dict, points: dict[str, dict[str, float]], revenue: dict
 ) -> list[Finding]:
     """One stacked chart: parts that are negative, and a sum that usually is the whole (100%, or
@@ -774,7 +804,7 @@ def _typed_twice(d: Data) -> list[Finding]:
     ]
 
 
-def _jumps(name: str, pts: dict[str, float], known: set[str]) -> list[Finding]:
+def jumps(name: str, pts: dict[str, float], known: set[str]) -> list[Finding]:
     """A steady line (usually under 5% a quarter) that steps by over 30% and stays there: a new
     definition does that, a good quarter does not. A line that always moves is left to a person."""
     ps, out = sorted(pts), []
@@ -821,12 +851,12 @@ def kpis_keep_one_definition(d: Data) -> Outcome:
             and len(bars) > 1
             and _SPLIT.search(f"{c['id']} {c.get('title')} {c.get('sub')}")
         ):
-            hits += _stack_findings(c, bars, revenue)
+            hits += stack_findings(c, bars, revenue)
         for t in plain:
             # Core lines have their own rules; a ratio moves with its parts; guidance is no result.
             of = str(t.get("series", "core:"))
             if "core:" not in of and not re.search(r"guide|limit", of) and t["name"] in points:
-                hits += _jumps(f"{c['id']}: {t['name']}", points[t["name"]], known)
+                hits += jumps(f"{c['id']}: {t['name']}", points[t["name"]], known)
     return Outcome(f"{len(cfg.charts)} charts; definitions still need the filing", grouped(hits))
 
 

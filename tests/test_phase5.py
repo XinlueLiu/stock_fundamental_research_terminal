@@ -405,17 +405,17 @@ def test_phase5_golden(nflx):
 
 
 def test_report_fills_numbers_and_leaves_judgment(nflx):
-    from terminal.site.export import _plain
+    from terminal.site.export import plain_data
 
     ctx = nflx["ctx"]
     comp = pipeline.company_view(ctx, TODAY)
     text = reportgen.render(
         "NFLX",
         "Netflix, Inc.",
-        _plain(pipeline.framework_view(ctx)),
-        _plain(pipeline.valuation_view(ctx)),
-        _plain(comp),
-        _plain(pipeline.position_view(ctx, TODAY, comp)),
+        plain_data(pipeline.framework_view(ctx)),
+        plain_data(pipeline.valuation_view(ctx)),
+        plain_data(comp),
+        plain_data(pipeline.position_view(ctx, TODAY, comp)),
         {"status": "PASS", "run_id": "r", "fails": 0, "flags": 0},
         TODAY,
     )

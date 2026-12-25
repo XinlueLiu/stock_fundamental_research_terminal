@@ -65,12 +65,12 @@ def test_owner_eps_is_the_adjusted_eps_ge_reports_every_quarter():
     assert not any("stock-based" in a.item.lower() for a in adj)  # stock pay stays a cost, once
 
 
-def test_preferred_redemption_changes_eps_and_never_net_income():
+def test_preferred_redemption_is_taken_from_net_income_to_common():
     pref = {a.period: a for a in _adjustments() if a.id.endswith("-preferred")}
-    assert {p: a.in_diluted_eps_musd for p, a in pref.items()} == {"2023Q1": 30, "2023Q3": 28}
-    for a in pref.values():
-        assert a.owner_effect_usd() == 0
-        assert a.eps_effect_usd() == -a.in_diluted_eps_musd * 1e6
+    assert {p: a.owner_effect_usd() / 1e6 for p, a in pref.items()} == {
+        "2023Q1": -30,
+        "2023Q3": -28,
+    }
 
 
 def test_segments_cover_only_figures_on_one_basis():
@@ -115,20 +115,19 @@ def _db(tmp_path, periods, quarters, facts=()):
     return conn
 
 
-def test_owner_eps_check_leaves_the_redemption_in_the_eps(tmp_path):
-    """2023Q3: net income $352M, $261M to common after $91M of preferred claims, $28M of it the
-    redemption one-off. Owner net income $1,079M: ($1,079M - $63M) / 1,099M = $0.924."""
+def test_owner_eps_rebuilds_from_net_income_to_common(tmp_path):
+    """2023Q3: $261M to common, not net income of $352M before $91M of preferred claims. With the
+    one-offs out, $1,016M / 1,099M shares = $0.924."""
     q = ("2023Q3", "2023-07-01", "2023-09-30")
     rows = [
-        (*q, "net_income", 352e6, "[]"),
+        (*q, "net_income", 261e6, "[]"),
         (*q, "diluted_shares", 1099e6, "[]"),
-        (*q, "owner_net_income", 1079e6, "[]"),
+        (*q, "owner_net_income", 1016e6, "[]"),
         (*q, "owner_eps", 0.24 + 755 / 1099, '["adj:ge-2023q3-stakes"]'),
     ]
     num = ("NetIncomeLossAvailableToCommonStockholdersDiluted", *q[1:], 261e6)
     conn = _db(tmp_path, [(*q, "2024-10-22")], rows, [num])
-    assert framework_checks.owner_eps_rebuild(conn, "GE")[0].status == "fail"
-    (r,) = framework_checks.owner_eps_rebuild(conn, "GE", None, {"2023Q3": 28e6})
+    (r,) = framework_checks.owner_eps_rebuild(conn, "GE")
     assert r.status == "pass" and round(r.actual, 3) == 0.924
 
 
