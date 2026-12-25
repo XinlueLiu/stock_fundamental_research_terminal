@@ -16,8 +16,12 @@
 # for 2022Q4: its release prints none, and the restated year ($11.2M) less nine months as
 # first filed ($12.1M) would mix the two bases.
 #
-# Not entered: smaller items Synopsys also lists (gain/loss on strategic investments,
-# bridge-financing amortization in interest), the deferred-compensation plan (its gain in
+# Bridge loan for Ansys (Dec 25, 2026: treated as Netflix's deal loan fees): its cost is spread over
+# interest expense from 2024Q1 to 2025Q3; 2025Q4 and FY2026 have none. The segment figures behind the
+# acquisition costs are operating expenses and do not hold it: the two together give Synopsys's own
+# "Acquisition/divestiture related items" to $0.3M, except 2025Q1 ($3.7M more: other divestiture items).
+#
+# Not entered: smaller items Synopsys also lists (gain/loss on strategic investments), the deferred-compensation plan (its gain in
 # other income and its expense in opex net to zero), and acquisition costs before FY2024
 # (smaller deals; the history before Ansys is left as reported). Cash flow is as reported.
 
@@ -649,3 +653,82 @@
   decided: 2026-12-07
   tags: [filed]
   notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+# ---- bridge loan for Ansys, interest expense ----
+- id: snps-2024q1-bridge-loan
+  period: 2024Q1
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -1
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-24-041524, cash flow statement: 'Amortization of bridge financing costs' 1,000 in the quarter (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2024q2-bridge-loan
+  period: 2024Q2
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -6.085
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-24-145001, cash flow statement: 'Amortization of bridge financing costs' 7,085 for six months less 1,000 (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2024q3-bridge-loan
+  period: 2024Q3
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -11.35
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-24-204450, cash flow statement: 'Amortization of bridge financing costs' 18,435 for nine months less 7,085 (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2024q4-bridge-loan
+  period: 2024Q4
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -15.242
+  tax_rate: 0.15           # release 0001193125-23-285209: 'non-GAAP tax rate of 15% for fiscal year 2024'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-24-270723, cash flow statement: 'Amortization of bridge financing costs' 33,677 for the year less 18,435 (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2025q1-bridge-loan
+  period: 2025Q1
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -10.468
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-25-036798, cash flow statement: 'Amortization of bridge financing costs' 10,468 in the quarter (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2025q2-bridge-loan
+  period: 2025Q2
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -29.943
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-25-129525, cash flow statement: 'Amortization of bridge financing costs' 40,411 for six months less 10,468 (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]
+- id: snps-2025q3-bridge-loan
+  period: 2025Q3
+  item: "Amortization of bridge financing costs (Ansys)"
+  label: Ansys bridge loan costs
+  amount_pretax_musd: -1.585
+  tax_rate: 0.16           # release 0001193125-24-270723: 'non-GAAP tax rate of 16% for fiscal year 2025'
+  in_line_items: [net_income]   # interest, below operating income; already paid, so not in the quarter's cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 8-K Ex. 99.1 0001193125-25-199178, cash flow statement: 'Amortization of bridge financing costs' 41,996 for nine months less 40,411 (thousands); note to the non-GAAP table: recorded in interest"
+  decided: 2026-12-25
+  tags: [filed]

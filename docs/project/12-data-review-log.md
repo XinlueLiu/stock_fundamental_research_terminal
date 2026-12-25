@@ -268,6 +268,10 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   Left out: its "recurring revenue", which is in no filing or release read; use of AI agents, not disclosed.
 - **Not read directly:** fourth quarters of KPIs are worked out from the year; product groups from shares filed to 0.1 point.
 - **Readings:** `companies/SNPS/crosscheck/qualtrim-2026-12-25.yaml` (replaces December 7).
+- **Added later the same day (Lue): the bridge loan for Ansys.** Its cost, spread over interest from 2024Q1 to 2025Q3 ($75.7M in all), is taken out,
+  as Synopsys does. Owner EPS FY2024 $10.01 → $10.19, FY2025 $6.60 → $6.82. FY2026 has none, so the base ($11.123), the cases and the survival
+  sum stay. ROAD's bridge fee was already out; its small losses on repaid debt of FY2017 to 2021 stay in by policy. BAM and GE have none in
+  the years shown.
 
 ## ROAD (December 25, 2026): done
 
@@ -332,11 +336,13 @@ Read: all HKEX results announcements 2022-2026Q3, interim reports 2023-2026, ann
   profit before and after new AI products, QQ and subscriptions, capital spending booked and paid, R&D, stakes. Subscriptions
   changed definition in 2024 (cause I); 2023 uses Tencent's restated figures. Qualtrim has no KPIs for TCEHY.
 - **No chart:** cloud growth (a number only in Q3 2026: 35%) and business services growth (two quarters). Both are read by hand.
-- **For Lue, two warning signs, still text in thesis.yaml:** T1, growth before AI products was 8% in Q3 2026 (the sign is 10%,
-  two quarters running). T2, the AI loss was RMB15.2B (the sign is RMB13B, with no way of earning from AI by the 2026 results).
-- **Cases, not changed:** the script starts from 9.20B shares; nine months average 9.156B. With 9.15B, 2026 EPS is RMB22.29 (was 22.17) and
-  Base 2031 is 29.10 (28.94). The history of multiples used the old counts: median 20.3x (20.4x), 2026 14.7x (14.8x), latest
-  9.9x, the same. The survival sum is not affected.
+- **Two warning signs, approved by Lue the same day:** T1, growth before AI products was 8% in Q3 2026 (the sign is 10%, two quarters
+  running). T2, the AI loss was RMB15.2B (the sign is RMB13B, with no way of earning from AI by the 2026 results). Both are drawn on
+  Operations and kept as text in thesis.yaml: neither has fully triggered, and the page could only show "fired" (05).
+- **Cases, corrected the same day (Lue):** the script started from 9.20B shares; it now starts from 9.15B. 2026 EPS is RMB22.29 (was 22.17) and
+  Base 2031 is 29.10 (28.94). At $44.58, Bear returns 2.2% (2.1%), Base 12.1% (12.0%) and Bull 24.1% (23.9%). The history of multiples
+  still uses the old counts typed in its script; with the new ones the median is 20.3x (20.4x), 2026 14.7x (14.8x), latest 9.9x, the
+  same. The survival sum is not affected.
 - **Spending guide:** Tencent's announcements give none. Its own results presentation would not open here, and the call exists
   only as a recording, so the third-party transcript stays the source, as the report says.
 - **Differences that are Qualtrim's:** an exchange rate up to 1.4% off since 2025Q3; dividends of 2026Q2 in HK$ read as RMB; debt without the
@@ -361,7 +367,7 @@ fourth-quarter cash flow, margins and trailing sums) and 23 worked-out KPI value
 | What | Old and new | Kind | Where it went wrong | Why no check caught it | Others at risk | What catches it now |
 |---|---|---|---|---|---|---|
 | Technology and development, 2015Q4 to 2019Q4 | Q4: 2015 $100.1M → $180.9M, 2016 141.1 → 205.9, 2017 201.6 → 247.1, 2018 328.0 → 331.8, 2019 537.2 → 409.4. Years: 570 → 650.8, 768 → 780.2, 981 → 953.7, 1,218 → 1,221.8, 1,673 → 1,545.1. Q1 to Q3 of 2016 and 2017 fall by $17M to $25M | **Wrong number** (cause F) | Source tag, then the Q4 sum. The 10-Ks to 2019 put `ResearchAndDevelopmentExpense` on a note's R&D figure and Netflix's own tag on the printed line; the 10-Qs use the first for the printed line. Q4 was the note's year less nine months of the line. In the first version since December 4 (db763b0) | R7 is from December 25 and allowed 3%: it saw 2015Q4 (4.6%) and missed the other four years (0.1% to 2.8%). The filing check compared the value with the same tag | Scan of 3,120 worked-out fourth quarters at 33 companies: no other case of a rounded year less exact months. R7 now asks about CDNS, INTC, MLM, MSFT, QCOM and VMC | R7: fourth quarter over 1% off after three that add up. It finds the old NFLX data |
-| Owner EPS, four one-offs | 2022Q2 $0.32 → $0.35, 2025Q3 0.59 → 0.707, 2025Q4 0.560 → 0.572, 2026Q1 0.702 → 0.718. FY2022 0.995 → 1.025, FY2025 2.530 → 2.659 | **Missing entries**; filed EPS was right | `adjustments.yaml` held only the $2.8B fee, from December 4 | R9 reads tagged items only; these four are in the text, not tagged | Any company whose one-offs are in the text. No script can list them | Step 4 of the review: read every quarter's results |
+| Owner EPS, four one-offs (first pass; later the same day see below) | 2022Q2 $0.32 → $0.35, 2025Q3 0.59 → 0.707, 2025Q4 0.560 → 0.572, 2026Q1 0.702 → 0.718. FY2022 0.995 → 1.025, FY2025 2.530 → 2.659 | **Missing entries**; filed EPS was right | `adjustments.yaml` held only the $2.8B fee, from December 4 | R9 reads tagged items only; these four are in the text, not tagged | Any company whose one-offs are in the text. No script can list them | Step 4 of the review: read every quarter's results |
 | Regions and memberships of 2017-18, content obligations of 2016Q1 to Q3 | Blank → filled | Blanks | KPI source: only tagged figures were read | R8 finds a hole inside a line, not a line that starts late | Any company with older KPIs outside its tags | Read, R8 |
 | Forecasts, ads, hours viewed, growth without currency, cash after stock pay | No chart → 10 charts | Missing KPIs | KPIs were chosen before R15 | R15 is read by a person | - | R15 |
 | Steps in content obligations | 2016Q4, 2021Q4 | Not an error | The check compared quarters a year apart as if they were neighbours | - | - | R10 now compares neighbours only |
@@ -373,20 +379,25 @@ fourth-quarter cash flow, margins and trailing sums) and 23 worked-out KPI value
   Later Brazilian tax stays in as a running cost; Netflix gives no amount.
 - **Other one-offs entered:** loan fees of the Warner Bros. deal, $60M (2025Q4) and $85M (2026Q1), and the $150M restructuring of 2022Q2, taxed at
   each quarter's rate [est]. The $2.8B fee is confirmed: 2026Q1, other income, in cash that quarter.
-- **Left in, for Lue:** tax items (2017 Tax Act, 2019Q4, the $220M California allowance of 2020Q2), $218M of paused productions (2020Q1), and
-  the Warner Bros. legal and deal costs, which have no exact amount.
+- **Decided by Lue the same day.** Fee and loan fees taxed at 23% [est], as in the case script. Taken out, as tax items with no further tax:
+  the 2017 Tax Act (2017Q4 cost $79.077M; benefits of $37.6M in 2018Q3 and $33.9M in 2018Q4, the last part of the same correction)
+  and the $220M California allowance (2020Q2). Owner EPS: 2017Q4 $0.041 → $0.059, 2018Q3 0.089 → 0.081, 2018Q4 0.030 → 0.022, 2020Q2 0.159 →
+  0.207, 2025Q4 0.572 → 0.571, 2026Q1 0.718 → 0.744; FY2017 0.125 → 0.143, FY2018 0.268 → 0.252, FY2020 0.609 → 0.658, FY2025 2.659 → 2.658; the
+  trailing year to 2026Q3 2.961 → 2.985.
+- **Left in:** $218M of paused productions (2020Q1), a cost of running the business; the 2019Q4 tax regulations and the Warner Bros. legal
+  and deal costs, which have no exact amount; the $66.5M foreign tax credit of 2017Q4, which the 10-K lists apart from the Act.
 - **Cases and survival: nothing moves.** The base is 2026 owner EPS, $3.13; the script already took out the loan fees, and its 2025 margin
-  "without Brazil", 30.9%, equals ours now. The report's history of multiples used the old owner EPS: 2026 median 28.6x (was 30.2x), since 2022
+  "without Brazil", 30.9%, equals ours now. The report's history of multiples used the old owner EPS: 2026 median 28.5x (was 30.2x), since 2022
   about 0.5x lower, low still 15.1x. The Bear's 15x rests on that low.
-- **For Lue:** the fee is taxed at 19% in `adjustments.yaml` and 23% in the case script. Free cash flow without the fee takes out all $2.8B
+- **For Lue:** free cash flow without the fee takes out all $2.8B
   in 2026Q1 but leaves in the tax paid on it later, so the trailing $8.58B is about $0.5B to $0.6B too low.
 - **Warning signs, still text:** cash after stock pay was 73% of net income over twelve months as reported (the sign is 75%). Without the fee it is
   about 64% on our figures and 68% in the report. The 2026 ad forecast fell from about $3B to about $2.7B. Hours viewed grew 2%.
 - **Fourth-quarter share counts** are worked out from the year and nine months; the letters' differ by 0.06% at most. The frozen test values use
   ours, so they stay and are named here.
 - **KPIs:** 16 charts (were 6). Revenue per member by region was not added: Netflix stopped giving it after 2024.
-- **When one-offs are excluded,** the total in "Costs and expenses" drops but the cost lines do not, so the bars pass the total (2025Q3 by $619M).
-  This is so at every company with a one-off in operating income.
+- **When one-offs are excluded,** the bars passed the total in "Costs and expenses" (2025Q3 by $619M), at every company with a one-off in
+  operating income. Fixed the same day (decision 317): Brazil now leaves cost of revenue.
 - **Differences that are Qualtrim's:** EBITDA adds content amortization back; cash includes short-term investments; debt leaves out leases or the
   part due within a year; costs of 2016 to 2018 as first filed; memberships repeated after 2024Q4; free cash flow to 2019Q2 less DVD purchases.
 - **Read by hand from sec.gov, not in the archive:** 38 figures of 2017-18 (8-K 0001065280-19-000441; the regions tie to the yearly totals) and 12

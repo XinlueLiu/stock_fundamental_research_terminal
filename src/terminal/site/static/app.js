@@ -238,7 +238,7 @@ function adjRows(metric, view) {
     }
     if (!used.length) return { ...r };
     any = true;
-    return { ...r, v, f: `${r.f || "as filed"} − excluded: ${used.join(", ")}` };
+    return { ...r, v, was: r.v, f: `${r.f || "as filed"} − excluded: ${used.join(", ")}` };
   });
   const lag = view === "annual" ? 1 : 4; // YoY as in metrics/growth.py
   if (any) out.forEach((r, i) => {
@@ -1370,6 +1370,18 @@ const otherCosts = (tot, partRows) => tot.map((r) => {
   const rest = isNum(r.v) && drawn.length ? r.v - drawn.reduce((a, b) => a + b, 0) : null;
   return { p: r.p, v: rest > OTHER_COSTS_MIN * Math.abs(r.v) ? rest : null };
 });
+// What the Exclude switches took off the total but off no line, because no filing says which line
+// holds the item (adjustments.yaml cost_lines). Drawn as a part of its own, below zero for a
+// charge, so that the parts add up to the total without guessing a line.
+const asReported = (rows) => rows.map((r) => ({ ...r, v: isNum(r.was) ? r.was : r.v }));
+const unplacedCosts = (tot, partRows) => {
+  const moved = (r) => (isNum(r?.was) ? r.v - r.was : 0);
+  return tot.map((r) => {
+    const lines = partRows.map((rs) => rs.find((x) => x.p === r.p)).filter((x) => isNum(x?.v));
+    const rest = moved(r) - lines.reduce((a, x) => a + moved(x), 0);
+    return { p: r.p, v: lines.length && Math.abs(rest) >= 1 ? rest : null }; // under $1 is float noise
+  });
+};
 function costsCard() {
   // SG&A is the one combined line some companies file instead of marketing and G&A; the export
   // blanks it where either of those has a value, so no cost is stacked twice (decision 310).
@@ -1384,7 +1396,8 @@ function costsCard() {
       const { first, shown } = finWindow([total, ...parts.map(([m]) => series(m, state.v, rng))]);
       if (!first) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       const [tot, ...partRows] = shown;
-      const bars = [...parts.map(([, name], i) => [name, partRows[i], palette[i]]), ["Other costs", otherCosts(tot, partRows), "grey"]];
+      const bars = [...parts.map(([, name], i) => [name, partRows[i], palette[i]]), ["Other costs", otherCosts(asReported(tot), partRows.map(asReported)), "grey"],
+        ["Excluded, line not given", unplacedCosts(tot, partRows), "red"]];
       const traces = bars.map(([name, rs, color]) => {
         return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
           marker: { color: css(color) }, hovertemplate: `${name} %{y:,.0f} $M<extra></extra>` };
@@ -1398,7 +1411,7 @@ function costsCard() {
       const mk = basisMarkers(total, first);
       // Five long names do not fit one row, and Plotly then lays them out one per row (a
       // scrolling column in a compact card); fixed half-width entries wrap two to a row.
-      finPlot(el, traces, "$M", { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "stack", xaxis: finCategoryAxis(), shapes: mk.shapes, annotations: mk.annotations,
+      finPlot(el, traces, "$M", { showlegend: true, legend: { orientation: "h", y: -0.18, traceorder: "normal", entrywidth: 0.5, entrywidthmode: "fraction" }, barmode: "relative", xaxis: finCategoryAxis(), shapes: mk.shapes, annotations: mk.annotations,
         ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines

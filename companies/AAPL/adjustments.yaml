@@ -43,6 +43,8 @@
   amount_after_tax_musd: 1619
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: 1950}
+  cost_lines_source: "10-Q 0000320193-26-000020: products gross margin rose on 'a different mix of products and tariff refunds'"
   provenance: "[derived] Q3 FY2026 earnings release (Jul 30, 2026): EPS $2.02 'includes $0.11 favorable impact from tariff refunds', gross margin 50.1% incl. ~2 pts; x diluted shares 14,714.676M (10-Q 0000320193-26-000020); pre-tax at FY2026's 17.0% rate"
   notes: "Amounts derived from the rounded EPS effect (+/-5%); pre-tax [est]."
   decided: 2026-12-12
@@ -56,6 +58,8 @@
   amount_after_tax_musd: 732
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: 882}
+  cost_lines_source: "10-K 0000320193-26-000026: products gross margin rose on 'product mix and tariff refunds'"
   provenance: "[derived] Q4 FY2026 earnings release (8-K 0000320193-26-000024, Nov 2, 2026): EPS $2.10 incl. $0.05 from tariff refunds, gross margin incl. about 1 pt; x Q4 diluted shares 14,630.318M (same 8-K, three-month column); pre-tax at FY2026's 17.0% rate"
   notes: "Amounts derived from the rounded EPS effect (+/-10%); pre-tax [est]."
   decided: 2026-12-12

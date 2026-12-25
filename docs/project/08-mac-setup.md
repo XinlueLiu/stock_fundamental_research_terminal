@@ -162,7 +162,7 @@ How I like to work:
   the site in the browser (console clean, light and dark), commit on v0.9, and paste the
   docs/project/07-code-guidelines.md review checklist.
 
-Open items worth knowing (docs/project/05-open-items.md): the WBD fee's 19% tax rate is an
+Open items worth knowing (docs/project/05-open-items.md): the WBD fee's 23% tax rate is an
 estimate awaiting the 10-K tax note; scenario EPS paths and probabilities are my pending
 inputs (MSFT bear / bull too); the MSFT server-life margin chart waits for my OK on the
 method; candidate site work includes the debt maturity ladder and parsing shareholder

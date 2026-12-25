@@ -2853,6 +2853,7 @@ Each entry: the decision, why, and what would change it.
     2. Exits stay 20x, and 10.5x for TCEHY.
     3. Bear, Dec 22 close, before and after: MSFT -4.9 to -3.2% a year, GOOGL -11.3 to -3.9%, AMZN
        -19.9 to -15.2%, META -13.5 to -19.7%, TCEHY -2.7 to +2.2%.
+       (TCEHY corrected Dec 25, 2026: the share count starts from 9.15B, not 9.20B. Bear -2.6 to +2.3%, Base 12.2%, Bull 24.2%.)
     4. Size exceptions: MSFT, GOOGL, META and TCEHY fall more than their worst year on record
        because depreciation on what is already built keeps rising. At a constant depreciation share
        the falls are 8 to 19%. META's profit is 55% above its low in 2031 but slips 5% that year.
@@ -3094,3 +3095,11 @@ Each entry: the decision, why, and what would change it.
     - Buybacks are the statement of changes in equity, the one line printed every quarter. The years differ from cash paid by
       0.1% in 2024 and 2025 and by 2.8% in 2023.
     - The EPS check now also uses a filed dilution effect on profit where there are no preferred dividends.
+
+317. **An excluded one-off moves the cost line that holds it, or is named** (2026-12-25; for every company; for Lue's review).
+    Excluding an item in operating income lowered total costs but no cost line, so the bars passed the total.
+    - `cost_lines` in adjustments.yaml gives the item's amount by cost line, with `cost_lines_source`. It is entered only as read
+      in a filing. The line, gross profit and gross margin then follow in that view.
+    - An item with no line given moves no line. The costs chart draws it as "Excluded, line not given", below zero for a charge.
+      "Other costs" stays as reported, because taking the item from there would be a guess too.
+    - Reported figures, net income, EPS, owner EPS and free cash flow do not change.

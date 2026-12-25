@@ -110,6 +110,19 @@ test("costs stack: Other costs fills the gap to the total, and only a real gap",
   assert.deepEqual(names(draw(run("costsCard()")).el), ["Cost of revenue"]);
 });
 
+test("costs stack: with a one-off excluded, the parts still add up to the total", () => {
+  // 1: the filing names the line (NFLX, Brazil). 2: it does not, a charge. 3: a gain. 4: part named (META).
+  const moved = (pairs) => pairs.map(([v, was], i) => ({ p: `2025Q${i + 1}`, v, k: "as_first_filed", ...(was !== undefined && { was }) }));
+  run("DATA = d", { d: { cost_of_revenue: moved([[40e6, 60e6], [60e6], [60e6], [55e6, 60e6]]),
+    g_and_a: moved([[30e6], [30e6], [30e6], [30e6]]), total_costs: moved([[80e6, 100e6], [80e6, 100e6], [120e6, 100e6], [80e6, 100e6]]) } });
+  const { el } = draw(run("costsCard()")), y = Object.fromEntries(el.plotted.map((t) => [t.name, [...t.y]]));
+  assert.deepEqual(y["Other costs"], [10, 10, 10, 10]); // never absorbs the item
+  assert.deepEqual(y["Excluded, line not given"], [null, -20, 20, -15]);
+  const bars = el.plotted.filter((t) => t.type === "bar");
+  y.Total.forEach((total, i) => assert.equal(bars.reduce((a, t) => a + (t.y[i] || 0), 0), total));
+  assert.equal(el.layout.barmode, "relative"); // a negative part goes below zero, not over the bars
+});
+
 test("an empty card gives the company's reason, alone or after the pointer to Annual", () => {
   const why = "GE gives stock pay once a year, in its 10-K.";
   run("DATA = d; D = { bases: {}, series: {}, blank_reasons: { sbc: why } }", { why, d: { sbc: rows([null]), revenue: rows([null]) } });
@@ -229,7 +242,7 @@ test("cost stack and cash vs debt keep all traces on the same monetary scale", (
     cash: rows([500e6]), total_debt: rows([5e9]),
   } });
   const costs = draw(run("costsCard()")).el;
-  assert.equal(costs.layout.barmode, "stack");
+  assert.equal(costs.layout.barmode, "relative");
   assert.equal(costs.layout.yaxis.ticksuffix, "B");
   assert.deepEqual([...costs.plotted.map((t) => t.y[0])], [2.4, 0.5, 0.1, 3]);
   assert.deepEqual([...costs.plotted.map((t) => t.customdata[0])], [2400, 500, 100, 3000]);

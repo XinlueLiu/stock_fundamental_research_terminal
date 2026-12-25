@@ -2,39 +2,50 @@
 # line items it sits in (positive = raised them). Clean = reported - effect.
 #
 # Every letter and 10-Q from the fourth quarter of 2016 on was read for one-offs on December 25,
-# 2026. Taken out: the Warner Bros. fee, the loan fees of that deal, the 2022 restructuring and
-# the Brazilian back taxes (Lue, December 25, 2026).
+# 2026. All choices below are Lue's, December 25, 2026.
 #
-# Left in, because they come back:
+# Taken out:
+# - the Warner Bros. termination fee and the loan fees of that deal, taxed at 23% [est]: 21%
+#   federal plus state, to be settled from the FY2026 10-K's tax note
+# - the 2022 restructuring and the Brazilian back taxes
+# - the 2017 Tax Act: its cost in 2017Q4 and the corrections of 2018Q3 and 2018Q4
+# - the $220M valuation allowance on California credits (2020Q2)
+#
+# Left in, because they are part of running the business or come back:
+# - $218M of extra content cost while productions were paused (2020Q1)
 # - currency gains and losses on the euro notes and on cash (every quarter)
 # - write-offs of unreleased content ($39M in 2017Q4): a normal cost of making shows
 # - tax benefits from employees' stock options (every quarter)
 # - Brazilian non-income tax booked after 2025Q3: a running cost. The 2025 10-K says Netflix
 #   keeps accruing it; no filing gives an amount, and the 10-Q calls it not material
+# - the $66.5M benefit of 2017Q4 for foreign taxes of earlier years: the 10-K lists it apart from
+#   the Tax Act's cost
+# - California allowances booked after 2020Q2 ($250M for the year, 10-K 0001065280-21-000040): they
+#   follow each year's new credits
 #
-# Left in until Lue decides (docs/project/05-open-items.md):
-# - tax items: the 2017 Tax Act (2017Q4, 2018Q3), the 2019Q4 regulations (no amount given) and the
-#   $220M valuation allowance on California credits (2020Q2)
-# - $218M of extra content cost while productions were paused (2020Q1)
-# - legal and deal costs of the Warner Bros. bid in 2025Q4 to 2026Q3: no exact amount is filed
+# Left in, because no exact amount is filed:
+# - the 2019Q4 tax regulations
+# - legal and deal costs of the Warner Bros. bid in 2025Q4 to 2026Q3
 - id: nflx-2026q1-wbd-fee
   period: 2026Q1
   item: Warner Bros. termination fee received
   label: WBD termination fee   # name on the site's Exclude switch
   amount_pretax_musd: 2800
-  tax_rate: 0.19          # [C, est] settle from the 10-K tax note
+  # At 23% on the fee the rest of the quarter is taxed at 16.6%, near 2026Q2 (16.4%) and 2026Q3
+  # (15.1%); at 19% it would be 19.5% (10-Q: pretax income $6,547.086M, tax $1,264.295M).
+  tax_rate: 0.23          # [est] 21% federal plus state; settle from the FY2026 10-K tax note
   in_line_items: [net_income, operating_cash_flow]
   exclude_from: [owner_eps, net_income, eps_diluted, fcf, fcf_yield, sbc_adj_fcf_yield, ttm]   # net income and EPS added 2026-12-04 (Lue)
-  provenance: "[filed] Q1 2026 10-Q; tax rate [C, est]"
+  provenance: "[filed] 10-Q 0001065280-26-000138: 'a $2.8 billion termination fee', in interest and other income; tax rate [est]"
   decided: 2026-06-11
-  tags: [filed, C, est]
-  settle: "Read the 10-K income-tax note for the fee's tax treatment; Q1 2026 10-Q effective rate was 19%"
+  tags: [filed, est]
+  settle: "Read the FY2026 10-K income-tax note for the fee's tax treatment"
 - id: nflx-2026q1-wbd-loan-fees
   period: 2026Q1
   item: "Loan fees of the ended Warner Bros. deal, written off"
   label: WBD loan fees
   amount_pretax_musd: -85
-  tax_rate: 0.19          # [est] the quarter's effective tax rate, 19% (same 10-Q)
+  tax_rate: 0.23          # [est] as the fee: 21% federal plus state
   in_line_items: [net_income]   # interest expense, below operating income; not cash
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] 10-Q 0001065280-26-000138, interest expense: 'approximately $85 million recognized in connection with the termination of financing arrangements associated with the WBD transaction'; tax rate [est]"
@@ -45,7 +56,7 @@
   item: "Loan fees of the Warner Bros. deal"
   label: WBD loan fees
   amount_pretax_musd: -60
-  tax_rate: 0.14          # [est] the year's effective tax rate, 14% (same 10-K)
+  tax_rate: 0.23          # [est] as the fee: 21% federal plus state
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
   provenance: "[filed] 10-K 0001065280-26-000034, interest expense: 'approximately $60 million related to financing arrangements entered into in connection with the WBD transaction', all after the deal of December 4, 2025; tax rate [est]"
@@ -74,6 +85,52 @@
   tax_rate: 0.18          # [est] the quarter's effective tax rate, 18%; no filing says whether the charge is deductible
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -619}
+  cost_lines_source: "10-Q 0001065280-25-000406, cost of revenues: 'an increase in other cost of revenues, driven primarily by the accrual of a loss of $619 million'"
   provenance: "[filed] 10-Q 0001065280-25-000406, Note 8: 'cumulative loss recognized as an operating expense in the current period ... was approximately $619 million'; letter 8-K 0001065280-25-000404 Ex. 99.1: 'booked as a cost of revenue', 'approximately 20% of which is for the year 2025 with the remainder related to 2022-2024'; tax rate [est]. Decided by Lue, 2026-12-25"
   decided: 2026-12-25
   tags: [filed, est]
+- id: nflx-2017q4-tax-act
+  period: 2017Q4
+  item: "2017 Tax Act: deferred taxes remeasured ($46.9M) and tax on foreign earnings ($32.2M)"
+  label: 2017 Tax Act
+  amount_pretax_musd: 0   # a tax item: it sits in the tax line only
+  amount_after_tax_musd: -79.077
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001065280-18-000069, tax rate table: 'Tax Cuts and Jobs Act of 2017' 79,077 (thousands); 'recorded $79.1 million as additional income tax expense in the fourth quarter of 2017'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: nflx-2018q3-tax-act
+  period: 2018Q3
+  item: "2017 Tax Act: correction of the first estimate, a benefit"
+  label: 2017 Tax Act
+  amount_pretax_musd: 0   # a tax item: it sits in the tax line only
+  amount_after_tax_musd: 37.6
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001065280-18-000538: 'During the third quarter of 2018, we recorded a total provisional benefit of $37.6 million'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: nflx-2018q4-tax-act
+  period: 2018Q4
+  item: "2017 Tax Act: last correction, a benefit"
+  label: 2017 Tax Act
+  amount_pretax_musd: 0   # a tax item: it sits in the tax line only
+  amount_after_tax_musd: 33.916
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001065280-19-000043: 'an additional SAB 118 tax benefit of $34 million in the fourth quarter of 2018'; tax rate table for the year (71,516, thousands) less the third quarter's $37.6M"
+  decided: 2026-12-25
+  tags: [filed]
+- id: nflx-2020q2-california-allowance
+  period: 2020Q2
+  item: "Valuation allowance on California research credits, after a law limited their use"
+  label: California tax credits
+  amount_pretax_musd: 0   # a tax item: it sits in the tax line only
+  amount_after_tax_musd: -220
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001065280-20-000309: 'the Company has recorded a valuation allowance of $220 million'; letter 8-K 0001065280-20-000306 Ex. 99.1: '$220m non-cash valuation allowance for deferred tax assets'"
+  decided: 2026-12-25
+  tags: [filed]

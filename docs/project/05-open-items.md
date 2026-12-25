@@ -147,17 +147,20 @@ Lue reopens them:
   fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`; FCF differs by definition, DATA_NOTES); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
-- **NFLX** (data check done Dec 25, 2026; [12](12-data-review-log.md)), for Lue: (1) One-offs left in: tax items of 2017 to 2020, $218M of
-  paused productions (2020Q1), Warner Bros. legal and deal costs (no exact amount). (2) The $2.8B fee is taxed at 19% in
-  `adjustments.yaml` and 23% in the case script; which? Its tax also stays in free cash flow without the fee. (3) Cash after stock
-  pay is under the report's 75% sign (73% as reported): add it to thesis.yaml? (4) Excluding a one-off lowers total costs but not
-  the cost line it sits in, at every company.
+- **NFLX** (data check done Dec 25, 2026; [12](12-data-review-log.md)): the one-offs are decided (Lue, Dec 25; header of
+  `adjustments.yaml`). Settle the Warner Bros. fee's 23% tax [est] from the FY2026 10-K. For Lue: (1) The tax on the fee stays in
+  free cash flow without the fee. (2) Cash after stock pay is under the report's 75% sign (73% as reported): add it to thesis.yaml?
+  (3) The $66.5M foreign tax credit of 2017Q4 was booked beside the Tax Act's cost and stays in. Taking it out too gives owner
+  EPS of about $0.044 for the quarter, not $0.059.
+- **Costs chart, one-offs with no line given** (decision 317): 684 of the 701 operating one-offs still show as "Excluded, line not given".
+  Placed: AAPL 2, AMZN 4, META 10 (one in part), NFLX 1. Not placed: AVGO 95, AXON 98, CDNS 37, INTC 52, ISRG 43, MA 34, NFLX 1,
+  QCOM 87, ROAD 3, SAFRY 6, SNPS 48, SPGI 42, V 61, WM 77. Place each company's at its review, from its filings.
 - **R7 questions for later reviews** (Dec 25, 2026): a fourth quarter's costs do not add up at CDNS (2019, 2020), INTC (2018), MLM (2017, 2021,
   2024), MSFT (2017), QCOM (2026) and VMC (2025). Not read yet.
-- **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)), for Lue: (1) The case script starts from 9.20B shares;
-  Tencent prints 9.156B for nine months. With 9.15B every case's EPS is about 0.6% higher. Change it at the next rescoring?
-  (2) Warning signs T1 and T2 can now be read by the terminal; both were past their line in Q3 2026 (T1 needs a second
-  quarter). Add them to thesis.yaml? (3) Capital spending and free cash flow are now on cash paid (decision 316).
+- **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)): the cases now start from 9.15B shares (Lue, Dec 25). For Lue:
+  warning signs T1 (8% against 10%, first quarter) and T2 (RMB15.2B against RMB13B) are approved and drawn on Operations, but not in the
+  tripwire table, which would call both "fired". Smallest change: an optional `needs:` text on a tripwire, shown with the status
+  "first sign" in place of "fired"; T5 and T8 would use it too. OK to build?
   At each results: type the quarter from the HKEX announcement, not the press release. T6 and T7 are read by hand.
 
 - **TSM** (data check done Dec 25, 2026; [12](12-data-review-log.md)): (1) The survival sum

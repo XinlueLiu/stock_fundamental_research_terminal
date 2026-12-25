@@ -3,6 +3,22 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: TCEHY share count and warning signs, costs chart, NFLX and SNPS one-offs (`v0.10`, decision 317)
+
+- Asked: five jobs approved by Lue.
+- TCEHY cases start from 9.15B diluted shares (was 9.20B). At $44.58: Bear 2.2% a year (2.1%), Base 12.1% (12.0%), Bull 24.1% (23.9%).
+  scenarios.yaml and the December 24 report are corrected, with a dated note. The survival sum and the multiple script do not move.
+- TCEHY warning signs T1 and T2: written in thesis.yaml and drawn on Operations (new chart, loss on new AI products). Not in the
+  tripwire table, which knows only "ok" and "fired" (05).
+- Costs chart: `cost_lines` places a one-off in its cost line (17 items at AAPL, AMZN, META and NFLX, each read in its filing);
+  the rest are drawn as "Excluded, line not given". A comparison of 4.78 million stored values at all 32 companies shows that only
+  cost lines and gross profit moved, in the views with an item excluded.
+- NFLX: the Warner Bros. fee and loan fees are taxed at 23%; the 2017 Tax Act and the 2020 California allowance are taken out. Owner EPS
+  2026Q1 $0.744 (was $0.718), FY2020 $0.658 (0.609), FY2018 $0.252 (0.268), FY2017 $0.143 (0.125). No case moves.
+- SNPS: the bridge loan's cost, 2024Q1 to 2025Q3, is taken out. FY2024 owner EPS $10.19 (was $10.01), FY2025 $6.82 ($6.60). FY2026 has
+  none, so no case moves.
+- Left: 05.
+
 ## 2026-12-25: NFLX data check (`v0.10`)
 
 - Asked: the full data review of NFLX as the control case, a root cause for each error, and the Brazilian tax charge taken out (Lue).

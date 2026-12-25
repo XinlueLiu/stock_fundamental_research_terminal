@@ -7,7 +7,12 @@ item's view removes only that item. Owner EPS removes one-offs in every view.
 
 from __future__ import annotations
 
-from terminal.judgment.adjustments import Adjustment
+from pathlib import Path
+
+import pytest
+
+from terminal.company import load_company
+from terminal.judgment.adjustments import COST_LINES, Adjustment
 from terminal.normalize.build import V, _apply, in_view, item_view
 from tests.test_phase2 import market_home  # noqa: F401  (shared fixture)
 
@@ -65,7 +70,7 @@ def test_build_stores_one_view_per_item(market_home):  # noqa: F811
     assert len(owner) == 1
     # net income and EPS lose the fee and regain the deal's loan fees, after tax; owner EPS is
     # not changed a second time
-    fee_at, loans_at = 2.8e9 * (1 - 0.19), 85e6 * (1 - 0.19)
+    fee_at, loans_at = 2.8e9 * (1 - 0.23), 85e6 * (1 - 0.23)
     ni_f, ni_l = val(fee, "net_income", "2026Q1"), val(loans, "net_income", "2026Q1")
     ni_r, ni_c = val("reported", "net_income", "2026Q1"), val("clean", "net_income", "2026Q1")
     assert abs((ni_r - ni_f) - fee_at) < 1 and abs((ni_l - ni_r) - loans_at) < 1
@@ -74,3 +79,74 @@ def test_build_stores_one_view_per_item(market_home):  # noqa: F811
     eps_r, eps_c = val("reported", "eps_diluted", "2026Q1"), val("clean", "eps_diluted", "2026Q1")
     assert abs((eps_r - eps_c) - (fee_at - loans_at) / sh) < 1e-9
     assert abs(owner.pop() - eps_c) < 1e-9  # owner EPS = clean EPS, once
+
+
+def _operating(musd: float, **kw) -> Adjustment:
+    both = ["operating_income", "net_income"]
+    return Adjustment(
+        id="item",
+        period="2025Q3",
+        item="item",
+        amount_pretax_musd=musd,
+        tax_rate=0.2,
+        in_line_items=both,
+        exclude_from=both,
+        provenance="test",
+        **kw,
+    )
+
+
+def test_an_operating_item_moves_the_cost_lines_its_filing_names():
+    split = _operating(
+        -100, cost_lines={"cost_of_revenue": 10, "g_and_a": -80}, cost_lines_source="x"
+    )
+    cost = V(500e6, "filed")
+    clean = {m: _apply(cost, m, [split], "clean").value for m in ("cost_of_revenue", "g_and_a")}
+    assert clean == {"cost_of_revenue": 510e6, "g_and_a": 420e6}  # a credit back in, a charge out
+    assert _apply(cost, "cost_of_revenue", [split], "reported").value == 500e6
+    assert _apply(cost, "marketing", [split], "clean").value == 500e6  # $30M is placed nowhere
+    assert _apply(cost, "cost_of_revenue", [_operating(-100)], "clean").value == 500e6
+
+
+@pytest.mark.parametrize(
+    ("lines", "source", "message"),
+    [
+        ({"cost_of_revenue": -100}, None, "cost_lines_source"),
+        ({"interest": -100}, "x", "not a cost line"),
+        ({"cost_of_revenue": -101}, "x", "add to -101 of -100"),
+        ({"cost_of_revenue": 100}, "x", "add to 100 of -100"),
+    ],
+)
+def test_cost_lines_need_a_source_and_fit_the_item(lines, source, message):
+    with pytest.raises(ValueError, match=message):
+        _operating(-100, cost_lines=lines, cost_lines_source=source)
+
+
+def test_excluding_brazil_moves_cost_of_revenue_and_gross_profit(market_home):  # noqa: F811
+    """NFLX 2025Q3: the total and its line fall by the same $619M, so the bars reach the total."""
+    _, ctx = market_home
+    rows = ctx.conn.execute(
+        "SELECT view, metric, value FROM quarters WHERE ticker='NFLX' AND fiscal_period='2025Q3' "
+        "AND view IN ('reported', 'clean', 'x:nflx-2025q3-brazil-tax')"
+    )
+    v = {(r[0], r[1]): r[2] for r in rows}
+    for view in ("clean", "x:nflx-2025q3-brazil-tax"):
+        moved = {
+            m: v[view, m] - v["reported", m]
+            for m in COST_LINES | {"total_costs", "gross_profit"}
+            if v["reported", m] is not None
+        }
+        changed = {m: x for m, x in moved.items() if x}
+        assert changed == {"total_costs": -619e6, "cost_of_revenue": -619e6, "gross_profit": 619e6}
+
+
+def test_metas_restructuring_lines_add_to_the_filed_charge():
+    """Split by the 10-K and 10-Q tables: 2023's lines are printed, and Q4 is the rest."""
+    root = Path(__file__).resolve().parents[1] / "companies"
+    items = [a for a in load_company(root / "META").adjustments if "restructuring" in a.id]
+    year = [a.cost_lines for a in items if a.period.startswith("2023")]
+    assert {m: -sum(x[m] for x in year) for m in year[0]} == {
+        "cost_of_revenue": -47, "tech_dev": 1994, "marketing": 703, "g_and_a": 802,
+    }  # fmt: skip
+    for a in items:
+        assert sum(a.cost_lines.values()) == a.amount_pretax_musd, a.id

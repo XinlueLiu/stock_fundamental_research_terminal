@@ -574,6 +574,8 @@
   tax_rate: 0.21           # [L] the AMZN audit (Oct 29, 2026, section 2: 'Tax rate 21%'); Amazon files no non-GAAP rate
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {tech_dev: 48}
+  cost_lines_source: "10-Q 0001018724-26-000026: the six months' $599 million 'recorded within Technology and infrastructure'"
   provenance: "[filed] 10-Q 0001018724-26-000026 ('net unrealized gains of $551 million in Q2 2026 and $599 million for the six months'): Q1 = 599 - 551"
   decided: 2026-12-11
   tags: [filed]
@@ -586,6 +588,8 @@
   tax_rate: 0.21           # [L] the AMZN audit (Oct 29, 2026, section 2: 'Tax rate 21%'); Amazon files no non-GAAP rate
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {tech_dev: 551}
+  cost_lines_source: "10-Q 0001018724-26-000026: 'recorded within Technology and infrastructure'"
   provenance: "[filed] 10-Q 0001018724-26-000026 ('net unrealized gains of $551 million in Q2 2026 ... recorded within Technology and infrastructure')"
   decided: 2026-12-11
   tags: [filed]
@@ -598,6 +602,8 @@
   tax_rate: 0.21           # [L] the AMZN audit (Oct 29, 2026, section 2: 'Tax rate 21%'); Amazon files no non-GAAP rate
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: 640}
+  cost_lines_source: "10-Q 0001018724-26-000026: 'primarily recorded as a reduction to Cost of sales'; the rest is not given"
   provenance: "[filed] 10-Q 0001018724-26-000026 ('we received approximately $640 million of tariff refunds ... recorded as a reduction to Cost of sales')"
   decided: 2026-12-11
   tags: [filed]
@@ -610,6 +616,8 @@
   tax_rate: 0.21           # [L] the AMZN audit (Oct 29, 2026, section 2: 'Tax rate 21%'); Amazon files no non-GAAP rate
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {tech_dev: 91}
+  cost_lines_source: "10-Q 0001018724-26-000040: 'recorded within Technology and infrastructure'"
   provenance: "[filed] 10-Q 0001018724-26-000040 ('net unrealized gains of $91 million in Q3 2026 and $690 million for the nine months')"
   decided: 2026-12-11
   tags: [filed]

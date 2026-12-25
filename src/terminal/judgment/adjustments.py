@@ -11,13 +11,17 @@ FCF ex-SBC and both per-share series lose the fee, while operating cash flow kee
 Cash-flow line items carry the pre-tax amount; net income carries the after-tax amount:
 `amount_after_tax_musd` when the company files it (Microsoft's OpenAI line states only the
 net income effect), else the pre-tax amount times (1 - tax_rate).
+
+An item in operating income also sits in one or more cost lines. Where a filing says which,
+`cost_lines` gives the amounts, and those lines (with gross profit) follow in the clean view.
+Where none does, only the total moves, and the site's costs chart names the difference.
 """
 
 from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # metric -> the metrics it is computed from (one level).
 DEPENDS_ON: dict[str, list[str]] = {
@@ -30,6 +34,9 @@ DEPENDS_ON: dict[str, list[str]] = {
 }
 
 AFTER_TAX_LINE_ITEMS = {"net_income"}
+
+# The cost lines an operating item can be filed in (the parts of the site's costs chart).
+COST_LINES = {"cost_of_revenue", "sga", "marketing", "tech_dev", "g_and_a", "personnel"}
 
 
 def ancestors(metric: str) -> set[str]:
@@ -60,6 +67,25 @@ class Adjustment(BaseModel):
     # the escrowed shares counted as dilutive). Per-share removals skip that part so it is
     # not taken off twice, and eps_rebuild takes it off net income to rebuild diluted EPS.
     in_diluted_eps_musd: float | None = None
+    # Cost line -> its part of amount_pretax_musd (same sign: a charge is negative), only as
+    # read in the filing that cost_lines_source names. What the filing does not place is left out.
+    cost_lines: dict[str, float] = Field(default_factory=dict)
+    cost_lines_source: str | None = None
+
+    @model_validator(mode="after")
+    def _cost_lines_fit(self) -> Adjustment:
+        if not self.cost_lines:
+            return self
+        if unknown := set(self.cost_lines) - COST_LINES:
+            raise ValueError(f"adjustment {self.id}: not a cost line: {sorted(unknown)}")
+        if not self.cost_lines_source:
+            raise ValueError(f"adjustment {self.id}: cost_lines needs cost_lines_source")
+        if "operating_income" not in set(self.in_line_items) & set(self.exclude_from):
+            raise ValueError(f"adjustment {self.id}: cost_lines needs operating_income excluded")
+        placed, whole = sum(self.cost_lines.values()), self.amount_pretax_musd
+        if placed * whole < 0 or abs(placed) > abs(whole) + 1e-6:
+            raise ValueError(f"adjustment {self.id}: cost_lines add to {placed:g} of {whole:g}")
+        return self
 
     def effect_usd(self, metric: str) -> float | None:
         """The amount this adjustment removes directly from `metric`'s clean value, in USD.
@@ -67,6 +93,8 @@ class Adjustment(BaseModel):
         Returns None when the metric is not excluded, when no input carries the item, or
         when a parent metric is itself excluded (the parent's clean value already carries
         the removal, so applying it again would double count)."""
+        if metric in self.cost_lines:
+            return -self.cost_lines[metric] * 1e6  # a charge lowers income by raising the cost
         if metric not in self.exclude_from:
             return None
         strict = ancestors(metric) - {metric}

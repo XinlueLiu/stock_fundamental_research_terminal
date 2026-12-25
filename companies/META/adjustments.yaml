@@ -67,6 +67,8 @@
   amount_after_tax_musd: -3025
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -2400}
+  cost_lines_source: "8-K Ex. 99.1 0001628280-26-050596: 'general and administrative expenses include $2.40 billion of charges related to legal proceedings'; the $1.18B of severance is in several lines, amounts not given"
   provenance: "[filed] Q2 2026 8-K Ex. 99.1 (0001628280-26-050596, Jul 29 2026): costs and expenses include $2.40B legal and $1.18B severance (SeveranceCosts1 $1,180M in the 10-Q XBRL); after tax [derived] at the quarter's 15.5% effective rate"
   notes: "After-tax amount derived ($3,025M, $1.18 a share on 2,566M shares); Meta states no tax effect."
   decided: 2026-12-12
@@ -80,6 +82,8 @@
   amount_after_tax_musd: -9186
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -9890}
+  cost_lines_source: "8-K Ex. 99.1 0001628280-26-066700: 'general and administrative expenses include a $9.89 billion charge'"
   provenance: "[filed] Q3 2026 8-K Ex. 99.1 (0001628280-26-066700, Oct 21 2026): $9.89B charge in costs and expenses; excluding it operating income $22.88B, diluted EPS $7.40 (+$3.57), tax rate 17%; after tax [derived] $3.57 x 2,573M diluted shares"
   notes: "After-tax derived from the rounded EPS effect (+/- $13M). The charge sits in Family of Apps (FoA $17,117M + Reality Labs -$4,129M = $12,988M total)."
   decided: 2026-12-12
@@ -104,6 +108,8 @@
   amount_after_tax_musd: -3000
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -3000}
+  cost_lines_source: "10-Q 0001326801-19-000037, general and administrative: 'mostly due to a $3.0 billion legal accrual'"
   provenance: "[filed] Q1 2019 10-Q (0001326801-19-000037): 'recorded an accrual of $3.0 billion'; the accrual 'is not expected to be tax-deductible'"
   decided: 2026-12-14
   tags: [filed]
@@ -115,6 +121,8 @@
   amount_after_tax_musd: -2000
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -2000}
+  cost_lines_source: "10-Q 0001326801-19-000055, general and administrative: 'legal accruals ... of which $2.0 billion was recorded in the second quarter'"
   provenance: "[filed] Q2 2019 10-Q (0001326801-19-000055): '$5.0 billion legal accruals recorded in 2019 related to the FTC settlement which is not expected to be tax-deductible', less Q1's $3.0B"
   decided: 2026-12-14
   tags: [filed, derived]
@@ -126,6 +134,8 @@
   amount_after_tax_musd: -324
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -33, tech_dev: -231, marketing: -74, g_and_a: -75}
+  cost_lines_source: "10-Q 0001326801-22-000108: '$33 million is included in cost of revenue, $231 million in research and development, $74 million in marketing and sales, and $75 million in general and administrative'"
   provenance: "[filed] Q3 2022 10-Q (0001326801-22-000108): 'impairment loss of $413 million'; part of 2022 restructuring $4,611M (FY2022 10-K)"
   notes: "After tax at the year's ratio from Meta's EPS effect: $1.34 x 2,702M diluted shares = $3,621M on $4,611M (78.5%)."
   decided: 2026-12-14
@@ -138,6 +148,8 @@
   amount_after_tax_musd: -3297
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -1462, tech_dev: -1488, marketing: -564, g_and_a: -684}
+  cost_lines_source: "10-K 0001326801-23-000013, restructuring table by cost line (1,495, 1,719, 638, 759), less the third quarter's"
   provenance: "[filed] FY2022 10-K (0001326801-23-000013): restructuring charges $4,611M for 2022, 'lowered ... diluted earnings per share (EPS) by $1.34'; less Q3's $413M"
   notes: "After tax: the year's $3,621M ($1.34 x 2,702M) less Q3's $324M."
   decided: 2026-12-14
@@ -150,6 +162,8 @@
   amount_after_tax_musd: -1142
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: 110, tech_dev: -804, marketing: -139, g_and_a: -311}
+  cost_lines_source: "10-Q 0001326801-23-000067, restructuring table by cost line; cost of revenue is a credit"
   provenance: "[filed] Q1 2023 10-Q (0001326801-23-000067): restructuring $1,144M, 'lowered ... diluted EPS by $0.44'; after tax $0.44 x 2,596M diluted shares"
   notes: "Meta's stated EPS effect implies almost no tax benefit (pre-tax per share is also $0.44); taken as stated."
   decided: 2026-12-14
@@ -162,6 +176,8 @@
   amount_after_tax_musd: -653
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: 42, tech_dev: -295, marketing: -261, g_and_a: -266}
+  cost_lines_source: "10-Q 0001326801-23-000093, restructuring table by cost line; cost of revenue is a credit"
   provenance: "[filed] Q2 2023 10-Q (0001326801-23-000093): restructuring $780M, 'lowered ... our diluted EPS by $0.25'; after tax $0.25 x 2,612M diluted shares"
   decided: 2026-12-14
   tags: [filed, derived]
@@ -173,6 +189,8 @@
   amount_after_tax_musd: -314
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -13, tech_dev: -158, marketing: -123, g_and_a: -86}
+  cost_lines_source: "10-Q 0001326801-23-000103, restructuring table by cost line"
   provenance: "[filed] Q3 2023 10-Q (0001326801-23-000103): restructuring $380M; after tax [est] at the quarter's 17.4% effective rate ($2,437M / $14,020M)"
   decided: 2026-12-14
   tags: [filed, derived, est]
@@ -185,6 +203,8 @@
   amount_after_tax_musd: -957
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {cost_of_revenue: -92, tech_dev: -737, marketing: -180, g_and_a: -139}
+  cost_lines_source: "10-K 0001326801-24-000012, restructuring table by cost line (-47, 1,994, 703, 802), less the three 10-Qs"
   provenance: "[filed] FY2023 10-K (0001326801-24-000012): restructuring $3,452M for 2023, less nine months $2,304M (10-Qs); after tax [est] at Q4's 16.6% effective rate ($2,790M / $16,807M, the year less nine months)"
   decided: 2026-12-14
   tags: [filed, derived, est]
