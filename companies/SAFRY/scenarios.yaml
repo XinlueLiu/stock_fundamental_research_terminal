@@ -1,84 +1,55 @@
-# companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026.md
-# Decision 302: Bear is new (December 24, 2026). scripts/safry_dec2026.py: result(name).
-# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
-# the older rerun below, not revisited under decisions 283 to 294.
+# companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026-r2.md
+# Decision 304. scripts/safry_dec2026.py: result(name). US$ per ADR (a quarter of a share) at $1.0884 a
+# euro. EPS and dividends keep full precision so rounding does not shift the 15% lines. Dividends are
+# 40% of the year before's reported profit, so each case states its own.
 #
-# Phase 4 inputs from the Dec 13, 2026 Safran rerun, §§2.3–2.7 and 3.1–3.7:
-# companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Nov9-2026.md
-# US$ per ADR (1 ADR = ¼ SAF share). Every euro figure is converted at the report's own
-# rate (header): € ÷ 4 × 1.0884 (EUR/USD Dec 10 close). No FX path.
-#
-# Price: the Dec 10 Tiingo SAFRY close is $84.42. The report's price of record is
-# €317.10, which it converts to $86.28 [derived]; the ADR's own close sits 2.2% lower,
-# so the terminal's returns read a little higher than the report's.
-#
-# Exit: 25x, Lue's exception (Dec 14: "safry give owner earnings 25x"). The report applies
-# 20x as written (§3.2): the dead-anchor cap fires on two slower quarters (organic 23.0 →
-# 17.5 → 13.4%). Both caps stay null so the engine does not cut 25x back; 20x is the
-# re-rating comparison and stays in the grid with 23x. Report at €317.10 (§3.3): base 4.6%
-# at 20x, 9.2% at 25x; weighted 4.5% at 20x, 9.1% at 25x.
-#
-# Not credited (§2.6): the €19.7B of FY31 net cash (≈ €48 a share), the report's named
-# conservatism; base 7.1% at 20x with it credited (P3, not adopted).
-source: "companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026.md (Bear). [L] Safran Phased Research, full rerun Dec 13 2026, §§2.3–2.7 and 3.1–3.7."
-as_of: 2026-12-10
-entry_price: null             # exact Dec 10 Tiingo SAFRY close $84.42 (decision 259); the report's derived ADR price is $86.28 (€317.10 ÷ 4 × 1.0884)
-treasury_10y: null            # FRED DGS10 on as_of; the report uses 4.88% (Dec 11)
-base_year: 2026               # FY26 -> FY31 (calendar years)
+# After 2028, 30% of free cash flow buys shares. The rest stays as cash and counts only through its
+# interest, as at TSM and ASML.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $83.63
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026-r2.md"
 base:
-  owner_eps: 2.93868          # [L, est] §2.3 / §2.4: FY26 clean owner EPS €10.80 ÷ 4 × 1.0884
-  # §2.4 pays 40% of reported EPS (FY26 €9.25, FY27 €11.44, then equal to clean). The
-  # engine pays 40% of the clean path, so FY26–27 dividends read slightly high.
-  dividend_payout: 0.40
-  source: "[L, est] Dec 13 Safran rerun §2.3: clean FY26 owner EPS €10.80 (no surtax; reported ~€9.25–9.60); adjusted EPS, SBC already expensed (§2.2). Conversion 0.694 from H1 2026 [filed]."
+  owner_eps: 3.041094506024096  # EUR 11.18 / 4 x 1.0884; the December 13 report had EUR 10.80
+  dividend_path: [1.078597978093266, 1.3110130537064097, 1.6960173460453154, 1.9201301736946146, 2.1430427793636104]
+  source: "[est] 2026 operating profit EUR 6.45B, the guide's midpoint, taken to adjusted EPS without the French surtax: EUR 11.18 a share."
 rules:
-  exit_multiples: [20, 23, 25]  # §3.3 grid
-  own_history_cap: null       # Lue's 25x exception; §3.2 median ~30.8x [cf, not verified] would not bind
-  dead_anchor_cap: null       # Lue's 25x exception; §3.2 applies 20x (two slower quarters)
-  re_rating_test: 20          # the report's rule exit (§3.2)
+  exit_multiples: [18, 20, 22, 25]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 22          # what the growth rule (293) would give Base
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 25]
-# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
+  line_multiples: [25, 22]
 scenarios:
   - id: bear
     label: "Airlines fly less, then recover"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 4.029279887678996
+    fy_end_owner_eps: 4.364718799938214
+    dividend_path: [1.078835940568453, 1.3124315974030298, 1.6940738701089235, 1.5380614473811105, 1.6278310625736558]
     source: >-
-      [L, est] Dec 24 report, Bear (decision 302): operating profit falls 9.9% in 2029, the average of GE's engine business in 2002 and 2010, then recovers. 20x is the re-rating test multiple below; Base keeps 25x.
+      [L, est] Dec 24 report, Bear: 2031 EPS $4.36. Profit falls 9.9% in 2029, the average of GE's engine business in 2002 and 2010, then recovers.
   - id: base
-    label: Base
+    label: "LEAP takes over from the CFM56"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 5.00664
-    source: "[L, est] Dec 13 Safran rerun §§2.4, 2.7, 3.3: base (consensus €7.42B / €8.24B, then 9/8/8%, Theon included); FY31 clean EPS €18.40 ÷ 4 × 1.0884."
+    fy_end_owner_eps: 5.772924011267304
+    source: >-
+      [L, est] Dec 24 report, Base: 2031 EPS $5.77. CFM56 repair visits fall from 2029 while LEAP services grow. 25x is an approved exception to the growth rule, which gives 22x (decision 304).
   - id: bull
-    label: Bull
+    label: "Old jets keep flying"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 5.455605
-    source: "[L, est] Dec 13 Safran rerun §§2.7, 3.3: bull (€7.60B / €8.60B, then 11/10/9%); FY31 clean EPS €20.05 ÷ 4 × 1.0884."
-  - id: mgmt_floor
-    label: Management-target floor
-    probability: null
-    exit_multiple: 25
-    fy_end_owner_eps: 4.078779
-    source: "[L, est] Dec 13 Safran rerun §§2.7, 3.3: management-target floor (2028 target mid €7.25B, then 6/5/5%); FY31 clean EPS €14.99 ÷ 4 × 1.0884. Unweighted in the report."
-  # Reference an unweighted ending EPS because eps_change applies to FY26.
-  - id: fy31_eps_minus_20
-    label: "FY31 base EPS −20%"
-    fy_end_owner_eps: 4.005312
-    source: "[L, derived] Dec 13 Safran rerun §3.5: 80% of FY31 base clean EPS €18.40 ÷ 4 × 1.0884."
-# §3.5 stresses: EPS flat at clean FY27 (€12.54) at 20x; FY31 EPS −20% at 20x; both at 17x.
+    fy_end_owner_eps: 6.729559976537318
+    dividend_path: [1.0785277747269166, 1.3547602959822131, 1.797144591932388, 2.111109677056208, 2.434809123297479]
+    source: >-
+      [L, est] Dec 24 report, Bull: 2031 EPS $6.73. CFM56 repair visits hold until 2030 and LEAP parts prices rise sooner.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
-  - {id: eps_flat, label: "EPS flat at FY2026", eps_change: 0.0}
-  - {id: eps_minus_15, label: "FY2026 EPS −15% (terminal sensitivity)", eps_change: -0.15}
-  # eps_change is measured from FY26: €12.54 / €10.80 − 1.
-  - {id: fy27_flat, label: "EPS flat at clean FY2027 (€12.54)", eps_change: 0.16111111111111098}
-  - {id: fy31_eps_minus_20, label: "FY31 base EPS −20%", scenario: fy31_eps_minus_20}
-  - {id: floor_case, label: "Management-target floor", scenario: mgmt_floor}
-stress_multiples: [17, 20, 25]
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [20, 25]

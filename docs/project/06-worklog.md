@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: GE and Safran's shared cases published (`v0.10`, decision 304)
+
+- New Bear, Base and Bull for both, from one set of engine inputs; reports GE Dec 24 and SAFRY Dec 24 r2.
+  Return a year at the Dec 18 / Dec 22 close, Bear, Base, Bull: SAFRY 2.6/1.7, 13.1/12.1, 16.5/15.6%;
+  GE -6.8/-7.2, 4.0/3.4, 8.1/7.6%.
+- Triumph (Dec 22, $570M) is in Safran's model and adds under 0.1 point to each case.
+- GE's two closes match Tiingo, and its $8.05 start is the measure the page uses ($6.14 against
+  GE's $6.13 for nine months).
+- Checks: 1,281 Python and 121 Node tests pass, Ruff clean. Only GE and SAFRY changed on the site.
+- Left: the weak points in 05; CPKC; Base and Bull of BAM, BN, CEG and BRK-B.
+
 ## 2026-12-24: GE Aerospace (GE) added, cases pending (`v0.10`)
 
 - Asked: add GE as VMC was added, without Bear / Base / Bull. `companies/GE/`: one-offs from GE's

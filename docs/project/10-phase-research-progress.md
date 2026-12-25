@@ -31,10 +31,12 @@ have December 24 reports with ordinary-recession Bears (decision 298).
 [BAM](../../companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md),
 [BN](../../companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md),
 [CEG](../../companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md),
-[BRK-B](../../companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md) and
-[SAFRY](../../companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026.md)
+[BRK-B](../../companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md)
 have December 24 reports with new Bears and survival answers (decision 302). Their Base and Bull are
-still the December 13 and 14 research; CEG has no Bull. All 30 companies now have a Bear built under
+still the December 13 and 14 research; CEG has no Bull.
+[GE](../../companies/phase_research/Group-5-Aerospace-Aftermarket/GE-Phases-1-4-Dec24-2026.md) and
+[SAFRY](../../companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026-r2.md)
+have December 24 reports with one shared set of three cases (decision 304). All 31 companies now have a Bear built under
 decisions 295 and 296.
 ASML completed a private light refresh (Phases 1–3) on December 16.
 The local `phase-research` skill reads the December 15
@@ -59,8 +61,8 @@ complete. A dash means pending; N/A means no terminal company.
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, WM, MLM, VMC, ROAD | Read | See the Dec 24 reports above for sources and estimates | Dec 24 cases on Home and Scenarios | Model and report table tie-outs |
 | [4 · Research only](research-audit/04-05.md) | CPKC | Read | — | N/A | N/A |
-| [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | — | — | — |
-| [5 · Aerospace](research-audit/04-05.md) | GE | Read | Reported history only (05) | Added Dec 24; cases pending | — |
+| [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | See the Dec 24 r2 report above | Dec 24 cases on Home and Scenarios | Model and report table tie-outs |
+| [5 · Aerospace](research-audit/04-05.md) | GE | Read | See the Dec 24 report above | Added Dec 24; cases on Home and Scenarios | Model and report table tie-outs |
 | [6 · Semiconductors and EDA](research-audit/06.md) | ASML | Read | [Q3 2026 business](research-audit/ASML.md); [TTM earnings](research-audit/ASML-earnings.md) checked directly against 6-Ks and 20-F; zero quarterly archive comparisons. Forecasts frozen. | Six tabs; Dec 17 renderer fixes distinguish USD cash and EPS from EUR charts, September TTM from FY2026 | Nine tabs in both themes, screenshots and console checked; favicon 404 only. 706 Python and 6 Node tests passed; Ruff clean. |
 | [6 · Semiconductors and EDA](research-audit/06.md) | AVGO, CDNS, INTC, QCOM, SNPS, TSM | Read | — | — | — |
 | [7 · China and attention](research-audit/07-08.md) | NFLX, TCEHY | Read | — | — | — |

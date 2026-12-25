@@ -1,8 +1,9 @@
-"""Shared arithmetic for the BAM, BN, CEG, BRK-B and SAFRY cases, December 24, 2026 (decision 302).
+"""Shared arithmetic for the BAM, BN, CEG and BRK-B cases, December 24, 2026 (decision 302).
 
 Each company's script holds its own inputs. Bear is Base until 2028, has one bad year in 2029 and
 then grows at Base's pace again. Base and Bull are the 2031 EPS published in the December 13 and 14
-reports; Base's path is rebuilt from the formulas there, and Bull has only its 2031 figure.
+reports; Base's path is rebuilt from the formulas there, and Bull has only its 2031 figure. GE and
+Safran use only grow, outcome and RENEWAL from here (decision 304).
 """
 
 from collections.abc import Callable

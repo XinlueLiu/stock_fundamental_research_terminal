@@ -1,13 +1,13 @@
-"""Could BAM, BN, CEG, BRK-B and SAFRY get through their own worst downturn? December 24, 2026.
+"""Could BAM, BN, CEG and BRK-B get through their own worst downturn? December 24, 2026.
 
-Run uv run python scripts/capital_survival_dec2026.py. US$ billions, Safran in euros. These are
-simple cash sums beside the cases (decision 302), not forecasts, and they carry no return. Each
-starts from the balance sheet of September 30, 2026 (Safran: June 30) and assumes no new borrowing,
-no share sales and no buybacks. Dividends are kept unless the name says so, and unused credit lines
-are shown separately. The script also measures how far each Bear's profit falls.
+Run uv run python scripts/capital_survival_dec2026.py. US$ billions. These are simple cash
+sums beside the cases (decision 302), not forecasts, and they carry no return. Each starts from the
+balance sheet of September 30, 2026 and assumes no new borrowing, no share sales and no buybacks.
+Dividends are kept unless the name says so, and unused credit lines are shown separately. The
+script also measures how far each Bear's profit falls.
 
-[filed] = the Q3 2026 report unless a year is given; Safran's is its half-year report, carried from
-the Dec 13 report. Nine-month figures scaled to a year are [calc]; the rest is [est].
+GE and Safran are in aero_survival_dec2026.py (decision 304). [filed] = the Q3 2026 report unless a
+year is given. Nine-month figures scaled to a year are [calc]; the rest is [est].
 """
 
 import sys
@@ -19,7 +19,6 @@ import bam_dec2026 as bam
 import bn_dec2026 as bn
 import brkb_dec2026 as brkb
 import ceg_dec2026 as ceg
-import safry_dec2026 as safry
 from mlm_dec2026 import fall
 from steady_survival_dec2026 import Sum, slowest
 
@@ -74,16 +73,6 @@ def brkb_sum():
     return Sum(brkb.BILLS, year, 3, due=45.767)
 
 
-SAFRY_FALL_2020 = 0.56  # operating profit, 55.9% in a copy of its 2020 report
-
-
-def safry_sum(no_free_cash=False):
-    free, dividends = 4.8, 1.53  # guidance and dividends paid in 2027 [Dec 13 report]
-    year = (0 if no_free_cash else free * (1 - SAFRY_FALL_2020)) - dividends
-    within_a_year, theon = 2.239, 3.65  # debt; agreed purchase [filed, mgmt]
-    return Sum(6.507, year, 2, due=within_a_year + theon)  # credit line not found
-
-
 SUMS = {
     "BAM, 2008 for three years, dividend kept": bam_sum(),
     "BAM, 2008 for three years, dividend cut to what it earns": bam_sum(cut=True),
@@ -93,8 +82,6 @@ SUMS = {
     "CEG, 2009-11 to the end of 2028": ceg_sum(),
     "CEG, and a cut to junk": ceg_sum(junk=True),
     "BRK-B, 2008-09 for three years": brkb_sum(),
-    "SAFRY, 2020 for two years": safry_sum(),
-    "SAFRY, no free cash for two years": safry_sum(no_free_cash=True),
 }
 
 
@@ -103,8 +90,6 @@ def profit(ticker):
     model = {"BN": bn, "CEG": ceg, "BRK-B": brkb}.get(ticker)
     if ticker == "BAM":
         return bam.fees(True), 2027
-    if ticker == "SAFRY":
-        return safry.operating(True), 2027
     return [model.OWNER_2026, *model.BEAR], 2026
 
 
@@ -123,8 +108,8 @@ def main():
               f"{s.due:.2f}, left {s.left:.2f}, with the credit line {s.with_line:.2f}")
     print(f"BAM: dividend cut needed {bam_dividend_cut():.0%}; not counted: "
           f"{BAM_COMMITMENTS} of commitments")
-    print("\nBear's profit (BAM: fee earnings; SAFRY: operating profit; the rest: EPS)")
-    for ticker in ("BAM", "BN", "CEG", "BRK-B", "SAFRY"):
+    print("\nBear's profit (BAM: fee earnings; the rest: EPS)")
+    for ticker in ("BAM", "BN", "CEG", "BRK-B"):
         drop, low, back, pace, when = size(ticker)
         shape = f"falls {-drop:.1%}, low {low}, 2031 {back:+.1%}" if drop else "never falls"
         print(f"{ticker}: {shape}; slowest year {when}, {pace:+.1%}")

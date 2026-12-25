@@ -1,5 +1,6 @@
 """Approved December cases (decisions 291–302): the site matches each model, selected levers
-point one way, and the reports' tables match the models. TSM and AVGO have their own files."""
+point one way, and the reports' tables match the models. TSM, AVGO, GE and SAFRY have their own
+files."""
 
 import re
 from dataclasses import replace
@@ -29,7 +30,6 @@ from scripts import mlm_dec2026 as mlm
 from scripts import nflx_dec2026 as nflx
 from scripts import qcom_dec2026 as qcom
 from scripts import road_dec2026 as road
-from scripts import safry_dec2026 as safry
 from scripts import snps_dec2026 as snps
 from scripts import spgi_dec2026 as spgi
 from scripts import steady_survival_dec2026 as steady
@@ -541,7 +541,6 @@ CAPITAL = {
     "BN": (bn, "Group-3-Brookfield/BN"),
     "CEG": (ceg, "Group-8-Standalones/CEG"),
     "BRK-B": (brkb, "Group-8-Standalones/BRKB"),
-    "SAFRY": (safry, "Group-5-Aerospace-Aftermarket/SAFRY"),
 }
 
 
@@ -587,7 +586,6 @@ def test_capital_site_cases_match_the_model(tmp_path, ticker):
         ("BN", (14, 3.61, 4.8, 4.6), (15.3, 4.00, 8.9, 8.7), (15.3, 4.74, 12.6, 12.5)),
         ("CEG", (18, 15.59, 1.2, 0.8), (19.2, 21.19, 9.0, 8.5), None),
         ("BRK-B", (17, 24.44, -0.6, -0.8), (19, 29.35, 4.0, 3.8), (19, 33.84, 6.5, 6.2)),
-        ("SAFRY", (20, 4.03, 1.0, 0.2), (25, 5.01, 10.0, 9.1), (25, 5.46, 12.0, 11.0)),
     ],
 )
 def test_capital_approved_returns(ticker, bear, base, bull):
@@ -616,7 +614,6 @@ def test_capital_bear_is_base_until_2028_and_never_above_it(ticker):
         ("BN", 2.1, 25.4, 3.4, 2029, 21.7),
         ("CEG", 11.3, 20.5, 11.7, 2030, 8.0),
         ("BRK-B", 6.2, 21.5, 17.7, 2029, 20.6),
-        ("SAFRY", 4.1, 15.8, 9.9, 2029, 12.6),
     ],
 )
 def test_capital_bears_are_ordinary_and_recover(ticker, ordinary, worst, fall, low, recovery):
@@ -695,7 +692,7 @@ def test_capital_exit_tables_match_the_models(ticker):
 
 
 def test_capital_survival_sums():
-    """Left before and with the credit line, US$ billions (Safran in euros)."""
+    """Left before and with the credit line, US$ billions."""
     left = {name: (round(s.left, 2), round(s.with_line, 2)) for name, s in capital.SUMS.items()}
     assert left == {
         "BAM, 2008 for three years, dividend kept": (-3.39, -2.04),
@@ -706,8 +703,6 @@ def test_capital_survival_sums():
         "CEG, 2009-11 to the end of 2028": (-6.40, 0.48),
         "CEG, and a cut to junk": (-10.05, -3.17),
         "BRK-B, 2008-09 for three years": (348.61, 348.61),
-        "SAFRY, 2020 for two years": (1.78, 1.78),
-        "SAFRY, no free cash for two years": (-2.44, -2.44),
     }
     assert round(capital.bam_dividend_cut(), 2) == 0.33
 
@@ -721,7 +716,6 @@ def test_capital_survival_sums():
                 "BN, and the insurer's own parent debt")),
         ("CEG", ("CEG, 2009-11 to the end of 2028", "CEG, and a cut to junk")),
         ("BRK-B", ("BRK-B, 2008-09 for three years",)),
-        ("SAFRY", ("SAFRY, 2020 for two years", "SAFRY, no free cash for two years")),
     ],
 )
 def test_capital_survival_tables_match_the_sums(ticker, names):
@@ -738,11 +732,3 @@ def test_capital_survival_tables_match_the_sums(ticker, names):
         assert _cells(report, "| Left, with the unused credit line") == pytest.approx(
             [s.with_line for s in sums], abs=0.0051
         )
-
-
-def test_safran_report_sources_the_2020_fall():
-    """Its survival sum rests on 2020: the filed profit and the link stay beside it."""
-    path = ROOT / "phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026.md"
-    text = " ".join(path.read_text(encoding="utf-8").split())
-    assert "integrated-report-2020-safran-group" in text
-    assert "operating profit fell 55.9% to €1,686M" in text

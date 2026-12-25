@@ -357,8 +357,8 @@ To start new work: check out the development branch (`v0.10` now) and commit the
   write-up's three cases at 20x from the Dec 11 close $561.00 (base FY2026 owner EPS $15.68
   [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
   segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
-- **GE (Dec 24, `v0.10`)**: GE Aerospace, the 31st company, beside SAFRY on Home; its approved
-  cases (decision 304) are packaged separately. From 2023, the first year whose quarters are
+- **GE (Dec 24, `v0.10`)**: GE Aerospace, the 31st company, beside SAFRY on Home; cases
+  published the same day (decision 304). From 2023, the first year whose quarters are
   all restated without GE HealthCare and GE Vernova; no multiple before Jul 23, 2024. One-offs from
   GE's own adjusted EPS table (owner EPS within a cent or so of it in every quarter), ten Operations charts.
   178 pass, 0 fail, 389 flag, nearly all restatements of the old GE (05).
@@ -427,7 +427,8 @@ and TCEHY (decision 300) and MA, V, CNSWF, ISRG and AXON (decision 301) got ordi
 and December 24 reports; SPGI's Bear follows the new spending path, and AAPL's and NFLX's reports
 gained a survival answer. Last, BAM, BN, CEG, BRK-B and SAFRY got ordinary-downturn Bears with lower
 exits, and BAM a yearly dividend path (decision 302). **All 30 companies now have a Bear built under
-295 and 296.** Base and Bull of those five are still the December 13 and 14 research (05). 04 lists
+295 and 296.** GE and SAFRY then got one shared set of all three cases (decision 304).
+Base and Bull of BAM, BN, CEG and BRK-B are still the December 13 and 14 research (05). 04 lists
 every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are

@@ -205,24 +205,26 @@ Lue reopens them:
   (286), the four hyperscalers (287), the seven chip companies (289–291; Bears republished
   Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
   VMC and ROAD (298). The Bears of the four, TCEHY, MA, V, CNSWF, ISRG and AXON were republished
-  on Dec 24 (300, 301), and BAM, BN, CEG, BRK-B and SAFRY got theirs last (302). All 30 companies
-  now have a Bear built under 295 and 296. Base and Bull of those last five still follow older rules,
-  so only their Bears are comparable with the others.
+  on Dec 24 (300, 301), and BAM, BN, CEG, BRK-B and SAFRY got theirs last (302). GE and SAFRY
+  then got all three cases together (304). All 31 companies now have a Bear built under 295 and 296.
+  Base and Bull of BAM, BN, CEG and BRK-B still follow older rules, so only their Bears are
+  comparable with the others.
   (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
   (3) Stakes count only when their profits are outside the earnings valued (294).
   TCEHY credits them after haircuts; GFL has a separate value for each case.
   The four US hyperscalers leave them out.
-- **BAM, BN, CEG, BRK-B and SAFRY** (decision 302), still to do:
-  - Revisit Base and Bull of all five under 283 to 294. CEG needs a Bull; the research has none.
-  - SAFRY: its own 2001-03 and 2008-10 figures are unread (its site and the press-release hosts
-    refuse the reader), so Bear is sized on GE's engines. The 56% fall in 2020 used for survival
-    comes from a copy of its 2020 report. A joint revisit with GE is under way.
+- **GE and SAFRY** (decision 304), weak points: neither files the split of engine services between
+  CFM56 and LEAP (10 points moves Base by about 1.5 points a year); the level of GE's credit-line
+  debt limit; what Safran's hedge deposits legally are; whether France's surtax ends after 2027.
+  Score the reports' signals after GE's results (about Jan 20, 2027) and Safran's (Feb 9).
+- **BAM, BN, CEG and BRK-B** (decision 302), still to do:
+  - Revisit Base and Bull of all four under 283 to 294. CEG needs a Bull; the research has none.
   - Lue wants CPKC added as a company, as VMC was. GE was added on Dec 24 (below).
   - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
     the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
-  - Survival: BRK-B yes; BN and SAFRY probably; BAM probably, if it cuts its dividend by about a
+  - Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a
     third, with $8.8B of bridge and fund commitments outside the sum; CEG probably, but only with its
     whole credit line, and $3.2B short if cut to junk.
   - Home shows a payout company's framework total (growth, multiple and trailing yield), Scenarios the
@@ -652,7 +654,7 @@ Lue reopens them:
   - Not done: thesis tripwires (listed in thesis.yaml); Lue's position and
     sizing stay out of the public repository.
 - **GE** (added Dec 24, from GE's filings; 178 pass, 0 fail, 389 flag; `verify` 1 pass, 1 flag):
-  - **Lue's choices**: (1) cases: pending on Home until the approved ones (304) are added; (2)
+  - **Lue's choices**: (1) cases: published (304); (2)
     amortization: the filed line mixes deal intangibles with software, so none is added back, as
     for VMC; (3) stock pay: the expense is tagged by year only ($325M in 2025). The 10-Qs' equity
     statement has a quarterly line, but it does not match it ($371M in 2025), so stock pay, free

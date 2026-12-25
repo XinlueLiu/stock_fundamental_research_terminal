@@ -1,0 +1,55 @@
+# companies/phase_research/Group-5-Aerospace-Aftermarket/GE-Phases-1-4-Dec24-2026.md
+# Decision 304. scripts/ge_dec2026.py: result(name). EPS and dividends keep full precision so rounding
+# does not shift the 15% lines. Dividends are 25% of each year's EPS.
+#
+# Owner EPS here is GE's own adjusted EPS, the midpoint of its 2026 guide. The page's owner EPS, built
+# from GAAP less the one-offs in adjustments.yaml, is the same measure: $6.14 against GE's $6.13 for
+# the first nine months of 2026. Both keep the amortization of older deals as a cost.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $339.44
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
+horizon_years: 5
+source: "companies/phase_research/Group-5-Aerospace-Aftermarket/GE-Phases-1-4-Dec24-2026.md"
+base:
+  owner_eps: 8.05  # [mgmt] midpoint of the 2026 guide
+  dividend_path: [2.316546766828459, 2.687492714707554, 3.1014367937959144, 3.5452157200839123, 3.954860286175897]
+  source: "[mgmt, est] Midpoint of GE's 2026 adjusted EPS guide. Stock pay is already a cost in it."
+rules:
+  exit_multiples: [18, 20, 22, 25]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 22          # what the growth rule (293) would give Base
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [25, 22]
+scenarios:
+  - id: bear
+    label: "Airlines fly less, then recover"
+    probability: null
+    exit_multiple: 20
+    fy_end_owner_eps: 11.401141234336865
+    dividend_path: [2.3178406238344156, 2.6959621816345636, 2.3923676816109727, 2.5451939021510963, 2.8502853085842164]
+    source: >-
+      [L, est] Dec 24 report, Bear: 2031 EPS $11.40. Profit falls 9.9% in 2029, the average of GE's engine business in 2002 and 2010, then recovers.
+  - id: base
+    label: "LEAP takes over from the CFM56"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 15.819441144703587
+    source: >-
+      [L, est] Dec 24 report, Base: 2031 EPS $15.82. CFM56 repair visits fall from 2029 while LEAP services grow. 25x is an approved exception to the growth rule, which gives 22x (decision 304).
+  - id: bull
+    label: "Old jets keep flying"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 19.246050479685355
+    dividend_path: [2.4264886936978787, 2.920624539732857, 3.529257385653952, 4.214484379102539, 4.811512619921339]
+    source: >-
+      [L, est] Dec 24 report, Bull: 2031 EPS $19.25. CFM56 repair visits hold until 2030 and LEAP parts prices rise sooner.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [20, 25]

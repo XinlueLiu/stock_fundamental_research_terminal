@@ -225,8 +225,11 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - Survival sums, no return: `uv run python scripts/cloud_survival_dec2026.py` for the four and TCEHY
   (decision 300; also prints how far each Bear's profit falls) and `uv run python
   scripts/steady_survival_dec2026.py` for MA, V, SPGI, CNSWF, ISRG, AXON, AAPL and NFLX (301).
-- BAM, BN, CEG, BRK-B and SAFRY cases (terminal cases, decision 302): `uv run python
-  scripts/<bam|bn|ceg|brkb|safry>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
+- GE and SAFRY cases (terminal cases, decision 304): `uv run python scripts/<ge|safry>_dec2026.py`.
+  `cfm_dec2026.py` holds what they share (CFM56 and LEAP inputs, the airline downturn, exits), so
+  change it for both. Survival sums: `uv run python scripts/aero_survival_dec2026.py`.
+- BAM, BN, CEG and BRK-B cases (terminal cases, decision 302): `uv run python
+  scripts/<bam|bn|ceg|brkb>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
   older report's formulas, and Bull has only its 2031 figure. `ordinary_bears_dec2026.py` holds the
   shared return sums, and BN reads BAM's Bear, so change BAM first. Survival sums: `uv run python
   scripts/capital_survival_dec2026.py` (also prints how far each Bear's profit falls).

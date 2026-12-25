@@ -1,7 +1,7 @@
-"""BRK-B, SAFRY and GFL scenarios from the December reruns (Lue, Dec 21), with BRK-B's and
-SAFRY's Bear from decision 302: the inputs are the reports' own, no cap cuts the chosen exits,
-the engine's case IRRs solve the cash flows at the Tiingo close on as_of, and the reports'
-published returns follow from their stated method."""
+"""BRK-B and GFL scenarios from the December reruns (Lue, Dec 21), with BRK-B's Bear from decision
+302: the inputs are the reports' own, no cap cuts the chosen exits, the engine's case IRRs solve
+the cash flows at the Tiingo close on as_of, and the reports' published returns follow from their
+stated method. SAFRY's cases are in test_aero_scenarios.py; its December 13 report stays here."""
 
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ from terminal.valuation.scenarios import load_scenarios, run
 ROOT = Path(__file__).resolve().parent.parent
 COMPANIES = ROOT / "companies"
 FRAMEWORK = load_framework(ROOT / "config" / "framework.yaml")
-SAFRY_FX = 1.0884 / 4  # report header: € per share ÷ 4 × EUR/USD = US$ per ADR
 
 
 def _pv(rate: float, exit_value: float, divs: list[float]) -> float:
@@ -76,31 +75,6 @@ def test_brkb_ex_stakes_cases_at_19x_and_bear_at_17x(monkeypatch, tmp_path):
     assert gate["owner_pe"] == pytest.approx(415.72 / 21.88)
     assert gate["peg"] == pytest.approx(415.72 / 21.88 / (cases["base"]["eps_cagr"] * 100))
     assert gate["status"] == "fail"  # PEG ≈ 3.1 vetoes, as the report's 3.9 does
-
-
-def test_safry_cases_at_lues_25x_and_bear_at_20x(monkeypatch, tmp_path):
-    sf, v, cases = _value("SAFRY", 84.42, monkeypatch, tmp_path)
-    assert sf.as_of == date(2026, 12, 10)
-    assert v["eps0"] == pytest.approx(10.80 * SAFRY_FX)
-    assert v["dividend_payout"] == 0.40 and v["non_core_per_share"] == 0
-    assert (sf.rules.own_history_cap, sf.rules.dead_anchor_cap) == (None, None)
-    # Bear: 2028's EUR 8.24B less the average of GE's 2002 and 2010 falls, 2003's recovery, then 8%;
-    # 69.4% of it plus Theon's 0.23, over 407.3M shares.
-    kept = (2060 / 2147 + 3304 / 3923) / 2
-    bear = (8.24 * kept * 2148 / 2060 * 1.08 * 0.694 + 0.23) / 0.4073
-    euros = {k: c["fy_end_owner_eps"] / SAFRY_FX for k, c in cases.items()}
-    assert euros == pytest.approx(
-        {
-            "bear": bear,
-            "base": 18.40,
-            "bull": 20.05,
-            "mgmt_floor": 14.99,
-            "fy31_eps_minus_20": 18.40 * 0.8,
-        }
-    )
-    _check_irrs(v, cases, 25, 20, 0)
-    assert round(cases["base"]["irr"], 4) == 0.0983
-    assert round(cases["bull"]["irr"], 4) == 0.1174
 
 
 def test_safry_report_returns_pay_the_prior_years_dividend():

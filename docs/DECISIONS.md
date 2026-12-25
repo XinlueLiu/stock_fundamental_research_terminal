@@ -2921,7 +2921,7 @@ Each entry: the decision, why, and what would change it.
        Counting it in full would add 0.6 points; not done, because part of it is needed (hedge
        deposits reached EUR 4.2B in 2022, customers have prepaid EUR 21B) and deals often take it.
     4. Return a year, Bear / Base / Bull, Dec 22 close: SAFRY 1.6 / 12.1 / 15.5%; GE -7.2 / 3.4 /
-       7.6%. The $570M Triumph gear deal of December 22 is to be added to Safran's model.
+       7.6%. With the $570M Triumph gear deal of December 22 SAFRY is 1.7 / 12.1 / 15.6%.
     5. Survival of another 2020: both probably, by pausing the dividend.
     6. Price rules on parts, a fleet-wide LEAP fault, losing the next narrowbody engine, GE's
        insurance and Polish bank calls and Safran's hedge reset and surtax are separate stress tests.
