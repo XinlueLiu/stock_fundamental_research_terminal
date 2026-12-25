@@ -107,6 +107,8 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `checks/` | rules (Phase 1, incl. `restatement_bridge`), market (prices/Treasury), framework_checks (3), breadth_checks (5), verify (6), report writer |
 | `reportgen.py` | Markdown research report with computed numbers filled in, judgment left to write |
 | `site/export.py` + `site/static/` | export of check-gated data to `data/site/data/<T>.js` and `data/summary.js` (the home page's one row per company, read from the same payloads); the static site (index.html, app.js, styles.css, favicon.svg); builds that leave the PC add `robots.txt` and `_headers` (noindex) |
+| `sec/statements.py` | Reads the archived statement pages (R2.htm...) of 10-K and 10-Q filers: each printed line with its label, tag and figures. The one place that shows which tag is on the statement |
+| `checks/consistency.py`, `checks/consistency_rules.py` | `terminal consistency`: the rules of 12 on the stored figures, with acceptances and the gate (decision 315). Read-only, no network; changes no figure |
 | `site/gaps.py` | `terminal gaps`: reads the built `data/site/data/<T>.js` and lists every blank or thin spot per tab with the reason the export holds for it (decision 200); computes nothing |
 | `site/publish.py` | `terminal publish`: commit the hosted build in `data/publish/` as the single commit of the orphan `publisher` branch and force-push it there only (decision 66) |
 

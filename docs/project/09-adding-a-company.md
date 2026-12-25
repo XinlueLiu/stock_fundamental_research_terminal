@@ -5,6 +5,8 @@ a session, not three. 04 "Adding a company" is the short command list; this is t
 method. The rules in 01 apply throughout: no invented numbers, never back-solve, tag every
 figure's source.
 
+The rules every figure must meet, and which of them a script checks: the table in [12](12-data-review-log.md).
+
 ## 0. What to get from Lue first
 
 - **The report** (Phases 1-4 for the company): its thesis, tripwires (T1..), leading

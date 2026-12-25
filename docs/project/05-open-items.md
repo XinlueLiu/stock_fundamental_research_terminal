@@ -2,6 +2,11 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
+**Consistency check, step B (decision 315).** Fix GE's 2023 net income and BN's 2024Q4 EPS, add the missing card notes
+(GE, BAM, ROAD, BN), and ask Lue about older one-offs at ROAD and SNPS. Then accept what is known and right, set `reviewed`,
+and remove the skip on the gate test in `tests/test_consistency.py`. The findings of the other 26 are for their own reviews;
+MSFT, INTC, AAPL, CEG and CDNS debt look wrong first.
+
 **Company review, 2026-12-20 (all 29 companies).** Every company's Operations and Financials
 tabs were reviewed and the fixes committed on `v0.9` (per-company entries in `06-worklog.md`).
 The questions the review raised for Lue and the shared site issues it left open are together

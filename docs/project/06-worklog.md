@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: One rule list and `terminal consistency` (`v0.10`, decision 315)
+
+- Asked: turn the causes found so far into one list of rules and an automatic check, and run it on all companies.
+  No company figure was changed.
+- The list of 15 rules replaces "Causes so far" in 12. The command reads the store, the archived statement pages and the
+  releases; `accepted_findings` and `reviewed` are new, unused fields of company.yaml.
+- Result: 43 findings at the six reviewed companies, 204 at the other 26. Two are real mistakes at reviewed companies: GE's 2023 net
+  income is before preferred dividends ($9,482M against $9,188M filed), and BN's 2024Q4 EPS is $0.15 against $0.17
+  released. Neither feeds a case. Sorted list: `data/review/consistency-findings.md` (not in git).
+- Code: `checks/consistency.py`, `checks/consistency_rules.py`, `sec/statements.py`, `store.connect_read_only`. Tests:
+  `tests/test_consistency.py`; the gate test is skipped until step B.
+- Left (05): step B.
+
 ## 2026-12-25: BAM Q3 2026 one-offs, two standing rules (`v0.10`)
 
 - Entered at Lue's word: $140M goodwill write-down and $88M gain on Oaktree stakes sold to BWS (Q3 2026 10-Q).

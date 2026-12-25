@@ -3068,3 +3068,15 @@ Each entry: the decision, why, and what would change it.
     first and the two blank fourth quarters fill. Stock pay is the note's total, because the cash flow line of most
     10-Qs left out the employee purchase plan. Where a tag contradicts the printed table (private and public work in the
     10-Ks), the table is typed. `current_portion_lt` in a typed US report now stores debt due within a year.
+
+315. **One rule list, checked by script where it can be** (Lue asked for one framework, 2026-12-25; from the reviews of GE, BAM, BN, TSM,
+    SNPS and ROAD). The causes A to O and decisions 309 to 314 become 15 rules (12). `terminal consistency` checks 12 of
+    them, two fully and ten in part; three need a person with the filing.
+    - It only reads. A finding is a question: company, rule, period, our value, the other value and where it stands.
+    - Each rule says what it could not check, so a clean run is not read as a finished review.
+    - A finding is explained in company.yaml (`accepted_findings`) with a reason and its filing, for named periods. An
+      explanation that matches nothing is reported.
+    - **The gate:** a company marked `reviewed` may have no unexplained finding. The test is written but skipped until the
+      findings of the six reviewed companies are settled (step B). No company is marked and nothing is accepted yet.
+    - Tried and dropped: a tag for the sold business's depreciation in companyfacts (no company has one; the filings' notes
+      are read instead), and jumps in every KPI (growth and seasons drowned the real ones; now steady lines only).

@@ -69,3 +69,10 @@ environment; to run on your machine).
 
 The golden tests also run in pytest (`tests/test_golden.py`) against a frozen copy of the
 SEC response in `tests/fixtures/sec/`, so they are hermetic and run on every change.
+
+## `terminal consistency` (decision 315)
+
+Separate from `terminal check`: it writes no `checks_log`, and its findings are questions for a person, not failures. The rules
+and what each one can check are in [project/12](project/12-data-review-log.md). Limits chosen for reading, not truth: figures
+match within $1M or 0.3%; "Other costs" from 3% of the total; one-offs from 2% of the period's pre-tax income; cash and debt
+lines from 5% of cash plus debt; a KPI step of 30% in a line that usually moves 5% or less a quarter.

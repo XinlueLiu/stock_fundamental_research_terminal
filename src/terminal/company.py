@@ -256,6 +256,18 @@ class ProfileHeadcount(_Cited):
     value: int = Field(gt=0)  # as_of: the date the count is at, not the document's date
 
 
+class AcceptedFinding(BaseModel):
+    """A `terminal consistency` finding a person has read and explained (decision 315). It stays
+    quiet for `periods` only, so the same cause in a new quarter is reported again; "all" is for
+    a cause that lies in how the company reports and cannot change by itself."""
+
+    model_config = ConfigDict(extra="forbid")
+    rule: str = Field(pattern=r"^R\d+$")
+    item: str  # as the finding names it: a metric, a chart trace, a kind of one-off
+    periods: list[str] | Literal["all"]
+    reason: str = Field(min_length=1)  # with the filing that shows it
+
+
 class ManualProfile(BaseModel):
     """company.yaml `profile`, entered by you [L]. Website and description are only here;
     the cited facts are a fallback the Company tab shows when EDGAR (submissions, Form 4,
@@ -370,6 +382,10 @@ class CompanyConfig(BaseModel):
     # missing D&A part leaves EBITDA blank (decision 247; GOOGL first: 2025Q4 intangible
     # amortization not filed).
     ebitda_build: bool = False
+    # The day this company's figures were last read against its filings under every framework rule
+    # (docs/project/12); such a company may have no unexplained consistency finding.
+    reviewed: date | None = None
+    accepted_findings: list[AcceptedFinding] = Field(default_factory=list)
     kpis: list[KpiDefinition] = Field(default_factory=list)
     # Profile facts not in any filing, each [L] with where you got it.
     profile: ManualProfile = Field(default_factory=ManualProfile)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import sys
 from enum import StrEnum
@@ -1306,6 +1307,38 @@ def gaps(
     name = f"gaps-{ticker.upper()}.md" if ticker else "gaps-latest.md"
     (p.reports / name).write_text(text, encoding="utf-8")
     typer.echo(text)
+
+
+@app.command()
+def consistency(
+    ticker: str = typer.Argument(None, help="One company; default: every company."),
+    gate: bool = typer.Option(
+        False, "--gate", help="Exit 1 when a reviewed company has an unexplained finding."
+    ),
+):
+    """The framework's rules on every figure (decision 315): what a person should compare with the
+    filing, and what each rule could not check. Reads only: no figure changes, no network.
+    Writes data/reports/consistency-latest.md (one company: consistency-<T>.md)."""
+    from terminal.checks import consistency as cs
+    from terminal.company import load_company
+    from terminal.store import connect_read_only
+
+    p = paths()
+    found = sorted(x.name for x in p.companies.iterdir() if (x / "company.yaml").is_file())
+    results, reviewed = {}, {}
+    for t in [ticker.upper()] if ticker else found:
+        company = load_company(p.company_dir(t))
+        with contextlib.closing(connect_read_only(p.db)) as conn:
+            results[t] = cs.run(cs.Data(conn, company, p))
+        reviewed[t] = company.config.reviewed
+    p.reports.mkdir(parents=True, exist_ok=True)
+    path = p.reports / f"consistency-{ticker.upper() if ticker else 'latest'}.md"
+    path.write_text(cs.report(results, reviewed), encoding="utf-8")
+    typer.echo(cs.table(results, reviewed))
+    typer.echo(f"Details, and what was not checked: {path}")
+    if gate and (failed := cs.gate(results, reviewed)):
+        typer.echo("Gate: " + "; ".join(failed), err=True)
+        raise typer.Exit(1)
 
 
 @app.command()

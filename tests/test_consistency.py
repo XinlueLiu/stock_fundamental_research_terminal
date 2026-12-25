@@ -1,0 +1,328 @@
+"""`terminal consistency` (decision 315): each rule catches the mistake it comes from, on small
+made-up figures, and stays quiet once the figure is right."""
+
+from __future__ import annotations
+
+import json
+from contextlib import closing
+from datetime import date
+
+import pytest
+
+from terminal.checks import consistency as cs
+from terminal.checks import consistency_rules as rules
+from terminal.company import AcceptedFinding, Company, CompanyConfig, ThesisFile, load_company
+from terminal.config import Paths
+from terminal.sec.statements import BALANCE, CASH_FLOW, Column, Line, Statement, parse_page
+from terminal.store import connect, connect_read_only
+from tests.conftest import ROOT
+
+M = 1e6
+SPAN = {
+    "2025Q1": ("2025-01-01", "2025-03-31"),
+    "2025Q2": ("2025-04-01", "2025-06-30"),
+    "2025Q3": ("2025-07-01", "2025-09-30"),
+    "2025Q4": ("2025-10-01", "2025-12-31"),
+    "2025FY": ("2025-01-01", "2025-12-31"),
+}
+PER_SHARE = {"eps_diluted", "diluted_shares"}
+
+
+@pytest.fixture
+def make(tmp_path):
+    """make(figures, statements=…, facts=…, **config) -> the data a rule reads. Figures are
+    {period: {metric: $ millions}}; EPS and share counts are as they are."""
+
+    def build(figures, statements=(), facts=(), adjustments=(), **config):
+        conn = connect(tmp_path / "t.db")
+        for p, metrics in figures.items():
+            start, end = SPAN[p]
+            for m, v in metrics.items():
+                v, ref = v if isinstance(v, tuple) else (v, "Tag#a-1")
+                value = v if m in PER_SHARE or v is None else v * M
+                conn.execute(
+                    """INSERT INTO quarters (ticker, metric, view, period_type, fiscal_period,
+                       start, "end", value, unit, status, concept, input_refs)
+                       VALUES ('TST', ?, 'reported', ?, ?, ?, ?, ?, 'USD', 'filed', ?, ?)""",
+                    (m, p[4:].rstrip("1234"), p, start, end, value, f"Tag{m}", json.dumps([ref])),
+                )
+        for i, (concept, start, end, v, form, frame) in enumerate(facts):
+            accession = "a-6k" if form == "6-K" else f"a-{i}"
+            conn.execute(
+                """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+                   accession, filed, frame, is_original, is_latest)
+                   VALUES ('TST', 'us-gaap', ?, 'USD', ?, ?, ?, ?, ?, '2026-01-30', ?, 1, 1)""",
+                (concept, start, end, v * M, form, accession, frame),
+            )
+        base = {"cik": "1", "fiscal_year_end": "12-31", "coverage_start": "2025Q1"}
+        cfg = CompanyConfig(ticker="TST", name="Test", history_start=2025, **base, **config)
+        company = Company(
+            config=cfg, adjustments=list(adjustments), manual_kpis=[], thesis=ThesisFile()
+        )
+        d = cs.Data(conn, company, Paths(tmp_path))
+        d.statements = list(statements)  # in place of the archive's pages
+        return d
+
+    return build
+
+
+def page(kind, end, months, *lines):
+    printed = tuple(Line(concept, label, (v * M,)) for concept, label, v in lines)
+    return Statement(kind, "a-1", "10-Q", "2026-01-30", (Column(months, end),), printed)
+
+
+# ---- R1 -----------------------------------------------------------------------------------------
+def test_net_income_before_outside_owners_share_is_found(make):
+    """BAM: $2,999M over the diluted shares is not the EPS of $1.64."""
+    share = {"diluted_shares": 1_613 * M, "eps_diluted": 1.64}
+    got = rules.net_income_gives_eps(make({"2025Q3": {"net_income": 2_999, **share}})).findings
+    assert [(f.item, f.periods, f.ours) for f in got] == [("net_income", ("2025Q3",), 2_999 * M)]
+    assert got[0].other == pytest.approx(1.64 * 1_613 * M)
+
+
+def test_net_income_to_common_is_quiet(make):
+    row = {"net_income": 2_645, "diluted_shares": 1_613 * M, "eps_diluted": 1.64}
+    assert not rules.net_income_gives_eps(make({"2025Q3": row})).findings
+
+
+# ---- R2 -----------------------------------------------------------------------------------------
+def _release(d, eps):
+    row = f"<tr><td>Diluted earnings per share</td><td>{eps}</td></tr>"
+    folder = d.paths.sec_cache / "archives" / "1" / "r-1"
+    folder.mkdir(parents=True)
+    (folder / "ex.htm").write_text(f"<table>{row}</table>")
+    d.conn.execute(
+        """INSERT INTO earnings_releases VALUES
+           ('TST', 'r-1', '6-K', '2026-01-20', '2026-01-20', '2025Q4', 'results', 'ex.htm')"""
+    )
+
+
+@pytest.mark.parametrize(("ours", "found"), [(1.10, True), (1.25, False)])
+def test_a_fourth_quarter_unlike_its_release_is_found(make, ours, found):
+    """TSM: the year on one accounting basis less nine months on another."""
+    d = make({"2025Q4": {"eps_diluted": ours}})
+    _release(d, 1.25)
+    got = rules.release_and_basis(d).findings
+    assert [(f.item, f.other) for f in got] == ([("eps_diluted", 1.25)] if found else [])
+
+
+def test_no_release_reads_as_not_checked(make):
+    got = rules.release_and_basis(make({"2025Q4": {"eps_diluted": 1.0}}))
+    assert got.checked.startswith("not checked") and not got.findings
+
+
+def test_typed_quarters_under_a_tagged_year_need_a_release(make):
+    d = make(
+        {"2025Q1": {"net_income": 10}, "2025FY": {"net_income": 50}},
+        facts=[("Tagnet_income", *SPAN["2025Q1"], 10, "6-K", "typed")],
+    )
+    assert [f.item for f in rules.release_and_basis(d).findings] == ["net_income basis"]
+
+
+# ---- R3, R4 -------------------------------------------------------------------------------------
+SHEET = page(
+    BALANCE,
+    date(2025, 9, 30),
+    None,
+    ("DebtSecuritiesHeld", "Debt securities", 700),
+    ("Assets", "Total assets", 9_000),
+    ("LineOfCredit", "Corporate borrowings", 251),
+    ("x:Subsidiary", "Borrowings of subsidiaries", 845),
+    ("x:FundBorrowings", "Borrowings of consolidated funds", 600),
+    ("x:Interest", "Accrued interest on debt", 9),
+)
+
+
+@pytest.mark.parametrize(("ours", "found"), [(0, True), (251, True), (1_696, False)])
+def test_debt_must_be_every_borrowing_line(make, ours, found):
+    """BAM: debt read as zero, then as the first tag found."""
+    d = make({"2025Q3": {"total_debt": ours}}, [SHEET])
+    got = rules.debt_is_every_borrowing_line(d).findings
+    assert [f.other for f in got] == ([1_696 * M] if found else [])
+
+
+def test_long_term_line_with_a_current_part_from_a_note_is_quiet(make):
+    sheet = page(BALANCE, date(2025, 9, 30), None, ("LongTermDebt", "Long-term debt", 900))
+    figures = {"total_debt": 1_000, "long_term_debt": 900, "short_term_debt": 100}
+    assert not rules.debt_is_every_borrowing_line(make({"2025Q3": figures}, [sheet])).findings
+
+
+def test_debt_of_consolidated_funds_is_put_to_a_person(make):
+    d = make({"2025Q3": {"cash": 657, "total_debt": 1_696}}, [SHEET])
+    assert [f.item for f in rules.cash_and_debt_scope(d).findings] == ["x:FundBorrowings"]
+
+
+# ---- R5 -----------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("ours", "found"), [(82.4, True), (79.1, False)])
+def test_depreciation_must_be_the_printed_line(make, ours, found):
+    """ROAD: the standard tag stayed in a note after the statement moved to ROAD's own."""
+    line = ("x:DepreciationNet", "Depreciation, depletion and amortization", 79.1)
+    d = make(
+        {"2025FY": {"depreciation_amortization": ours}},
+        [page(CASH_FLOW, date(2025, 12, 31), 12, line)],
+    )
+    got = rules.cash_flow_is_the_printed_line(d).findings
+    assert [f.item for f in got] == (["depreciation_amortization"] if found else [])
+    assert not found or "x:DepreciationNet" in got[0].source
+
+
+def test_a_depreciation_line_left_out_is_named(make):
+    lines = [("D", "Depreciation", 60), ("A", "Amortization of intangible assets", 40)]
+    d = make(
+        {"2025Q1": {"depreciation_amortization": 60}},
+        [page(CASH_FLOW, date(2025, 3, 31), 3, *lines)],
+    )
+    (got,) = rules.cash_flow_is_the_printed_line(d).findings
+    assert (got.other, got.detail) == (100 * M, "leaves out a printed line")
+
+
+# ---- R6 -----------------------------------------------------------------------------------------
+def test_a_sold_business_is_put_to_a_person(make):
+    """SNPS: EBITDA added back the depreciation of a business its profit no longer held."""
+    figures = {"2025FY": {"net_income": 100, "ebitda": 200, "depreciation_amortization": 50}}
+    sold = (rules.DISCONTINUED, *SPAN["2025FY"], 30, "10-K", None)
+    assert [f.item for f in rules.sold_business_is_out(make(figures, facts=[sold])).findings] == [
+        "ebitda"
+    ]
+
+
+def test_no_sale_no_question(make):
+    assert not rules.sold_business_is_out(make({"2025FY": {"net_income": 100}})).findings
+
+
+# ---- R7, R8 -------------------------------------------------------------------------------------
+def test_an_undrawn_cost_is_found_until_a_card_note_names_it(make):
+    """GE: SG&A was read by nothing."""
+    figures = {"2025Q1": {"total_costs": 100, "cost_of_revenue": 80}}
+    (got,) = rules.costs_reach_the_total(make(figures)).findings
+    assert (got.ours, got.other) == (100 * M, 80 * M)
+
+
+def test_a_card_note_explains_the_other_costs(make):
+    figures = {"2025Q1": {"total_costs": 100, "cost_of_revenue": 80}}
+    d = make(figures, card_notes={"total_costs": "The rest is fuel tax."})
+    assert not rules.costs_reach_the_total(d).findings
+
+
+def test_a_hole_inside_a_line_is_found(make):
+    figures = {p: {"revenue": 10, "cash": 5} for p in ("2025Q1", "2025Q2", "2025Q3")}
+    figures["2025Q2"]["cash"] = None
+    got = [f for f in rules.blanks_have_a_reason(make(figures)).findings if f.item == "cash"]
+    assert [f.periods for f in got] == [("2025Q2",)]
+
+
+# ---- R9 -----------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("size", "found"), [(140, True), (1, False)])
+def test_a_large_write_down_not_entered_is_found(make, size, found):
+    fact = ("GoodwillImpairmentLoss", *SPAN["2025Q3"], size, "10-Q", None)
+    d = make({"2025Q3": {"pretax_income": 1_000}}, facts=[fact])
+    assert [f.item for f in rules.one_offs_are_entered(d).findings] == (
+        ["impairment"] if found else []
+    )
+
+
+# ---- R10 ----------------------------------------------------------------------------------------
+def test_a_negative_part_and_a_sum_off_the_whole_are_found():
+    quarters = [f"202{y}Q{q}" for y in range(3) for q in range(1, 5)]
+    parts = {"Private": dict.fromkeys(quarters, 40.0), "Public": dict.fromkeys(quarters, 60.0)}
+    assert not rules._stack_findings({"id": "mix"}, parts, {})
+    parts["Private"]["2022Q4"] = -4.0
+    got = rules._stack_findings({"id": "mix"}, parts, {})
+    assert [(f.item, f.periods) for f in got] == [
+        ("mix: Private", ("2022Q4",)),
+        ("mix", ("2022Q4",)),
+    ]
+
+
+def test_a_steady_line_that_steps_is_found_and_a_lumpy_one_is_not():
+    """BAM: fee-bearing capital under a new definition, joined to the old."""
+    quarters = [f"202{y}Q{q}" for y in range(3) for q in range(1, 5)]
+    steady = {p: 100.0 + i for i, p in enumerate(quarters)}
+    step = {p: v * (1.5 if p >= "2022Q1" else 1) for p, v in steady.items()}
+    lumpy = {p: 100.0 * (1.4 if i % 2 else 1) for i, p in enumerate(quarters)}
+    assert not rules._jumps("k", steady, set()) and not rules._jumps("k", lumpy, set())
+    assert [f.periods for f in rules._jumps("k", step, set())] == [("2022Q1",)]
+    assert not rules._jumps("k", step, {"2022Q1"})  # a known acquisition closed that quarter
+
+
+# ---- R12 ----------------------------------------------------------------------------------------
+def test_a_6k_figure_among_10q_figures_is_found(make):
+    """BAM: June 2024 came from the 6-K of the company that held 25% of the business."""
+    facts = [
+        ("Assets", None, "2025-03-31", 10, "10-Q", None),
+        ("Assets", None, "2025-06-30", 1, "6-K", None),
+    ]
+    figures = {"2025Q1": {"cash": (10, "Cash#a-0")}, "2025Q2": {"cash": (1, "Cash#a-6k")}}
+    got = rules.filings_are_one_business(make(figures, facts=facts)).findings
+    assert [(f.item, f.periods, f.source) for f in got] == [("cash", ("2025Q2",), "a-6k")]
+
+
+# ---- acceptances, the gate, the report ----------------------------------------------------------
+FOUND = cs.Finding("R3", "total_debt", ("2025Q2", "2025Q3"), "why", 1.0, 2.0)
+
+
+def _accepts(**kw):
+    return AcceptedFinding(rule="R3", item="total_debt", reason="10-Q: no recourse", **kw)
+
+
+def test_an_acceptance_covers_its_periods_only():
+    out = cs.accept([FOUND], [_accepts(periods=["2025Q2"])])
+    assert [(f.periods, f.accepted) for f in out] == [
+        (("2025Q2",), "10-Q: no recourse"),
+        (("2025Q3",), None),
+    ]
+
+
+def test_an_acceptance_that_matches_nothing_is_a_finding():
+    (stale,) = cs.accept([], [_accepts(periods="all")])
+    assert stale.rule == cs.STALE
+    *_, gone = cs.accept([FOUND], [_accepts(periods=["2025Q2", "2025Q3", "2025Q4"])])
+    assert (gone.rule, gone.periods) == (cs.STALE, ("2025Q4",))
+
+
+def test_the_gate_is_for_reviewed_companies_with_something_unexplained():
+    loud, quiet = {"R3": cs.Outcome("", [FOUND])}, {"R3": cs.Outcome("", [])}
+    results = {"AAA": loud, "BBB": loud, "CCC": quiet}
+    reviewed = {"AAA": date(2026, 1, 1), "BBB": None, "CCC": date(2026, 1, 1)}
+    assert cs.gate(results, reviewed) == ["AAA: 1 unexplained"]
+
+
+def test_the_report_says_what_was_not_checked():
+    text = cs.report({"AAA": {"R2": cs.Outcome("not checked: no release on disk")}}, {})
+    assert "| · |" in text and "Never checked here: R13" in text
+
+
+def test_every_rule_a_script_can_check_has_a_function():
+    assert set(rules.CHECKS) == {r.id for r in cs.RULES.values() if r.how != cs.READ}
+
+
+def test_the_store_opened_for_reading_refuses_a_write(tmp_path):
+    connect(tmp_path / "t.db").close()
+    with pytest.raises(Exception, match="readonly"):
+        connect_read_only(tmp_path / "t.db").execute("DELETE FROM quarters")
+
+
+# ---- the printed page ---------------------------------------------------------------------------
+def test_a_footnote_cell_is_not_a_figure():
+    """V, INTC and CEG print a footnote cell before the figures, which shifted every column."""
+    html = """<table><tr><th class="tl" colspan="2">CASH FLOWS - USD ($)<br> $ in Millions</th>
+      <th class="th" colspan="2">9 Months Ended</th></tr>
+      <tr><th class="th">Sep. 30, 2026</th><th class="th">Sep. 30, 2025</th></tr>
+      <tr><td class="pl"><a onclick="Show.showAR( this, 'defref_us-gaap_Depreciation', window );">
+      Depreciation</a></td><td class="th"><sup>[1]</sup></td><td class="nump">12</td>
+      <td class="num">(7)</td></tr></table>""".replace("CASH FLOWS", "CASH FLOW")
+    kind, columns, lines = parse_page(html)
+    assert (kind, [c.months for c in columns]) == (CASH_FLOW, [9, 9])
+    assert lines == (Line("Depreciation", "Depreciation", (12 * M, -7 * M)),)
+
+
+@pytest.mark.skip(reason="step B: the findings of the six reviewed companies wait for Lue")
+def test_reviewed_companies_have_no_unexplained_finding():
+    paths = Paths(ROOT)
+    results, reviewed = {}, {}
+    for folder in sorted(x for x in paths.companies.iterdir() if (x / "company.yaml").is_file()):
+        company = load_company(folder)
+        with closing(connect_read_only(paths.db)) as conn:
+            results[folder.name] = cs.run(cs.Data(conn, company, paths))
+        reviewed[folder.name] = company.config.reviewed
+    assert cs.gate(results, reviewed) == []

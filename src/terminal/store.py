@@ -313,3 +313,10 @@ def connect(db_path: Path) -> sqlite3.Connection:
     _migrate(conn)
     conn.executescript(SCHEMA)
     return conn
+
+
+def connect_read_only(db_path: Path) -> sqlite3.Connection:
+    """The store for a command that only reads: SQLite refuses any write, and no migration runs."""
+    conn = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    return conn

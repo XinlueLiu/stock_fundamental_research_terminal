@@ -6,6 +6,7 @@ rebuilds the site and commits. Rules from 01 apply throughout: every number come
 filing or a typed source with its citation; never back-solve; ask before a dependency.
 
 **Read [12-data-review-log.md](12-data-review-log.md) first:** what earlier reviews got wrong, and why.
+Its rule table is the list to review against; start from `terminal consistency <T>`.
 
 ## Scope
 

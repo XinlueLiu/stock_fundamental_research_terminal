@@ -10,13 +10,13 @@ caught it. After all 32, this file decides what to change in the framework (Phas
 - Read this file before starting the next company: look for the same causes there first.
 - Write the entry before the company's commit. Keep it short. The filing decides, never Qualtrim.
 - The step-by-step checklist is [11](11-company-review.md); this file holds what it missed.
-- Name the cause by its letter below; add a letter when a new kind turns up.
+- Name the cause by its letter and rule below; add a letter when a new kind turns up, and give it a rule.
 
 ## Steps for each company
 
 One fresh agent per company; it edits, the lead reviews and commits. Nothing else runs in the repo.
 
-1. **Read** this file's causes, the company's company.yaml, kpis.yaml and latest report, and 05's lines on it.
+1. **Read** this file's rules, run `terminal consistency <T>`, and read the company's company.yaml, kpis.yaml and latest report, and 05's lines on it.
 2. **Our side.** List every blank on every tab and view (`terminal gaps`, the site, `null_reason`). Tie the
    latest quarter and year to the printed statements: revenue, operating income, net income to
    holders (over diluted shares it gives EPS), operating cash flow, capital spending, cash, each
@@ -59,32 +59,41 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 
 ## After all 32: the test (Lue, December 25, 2026)
 
-1. Turn the causes below into framework rules and automatic checks.
+1. Turn the causes into framework rules and automatic checks. Started: the rules below (decision 315).
 2. Choose a company we do not have. Do its phase research and add it with official sources only, without
    opening Qualtrim. Commit that version, so the result cannot be adjusted afterwards.
 3. Only then compare it with Qualtrim, and log every difference here with its cause.
 4. Pass: every difference is a definition or Qualtrim's error. If one is ours, fix the framework first,
    then the number, and test again with another company.
 
-## Causes so far
+## The rules
 
-| | Cause | Seen at | Check to add to the framework |
-|---|---|---|---|
-| A | A printed line is not read by any metric, and nothing says so | GE and 13 others: SG&A | Compare the parts of the costs chart with the total; look at any gap over 3%. Done: "Other costs" shows it |
-| B | A subtotal is not printed, and we stopped at "not reported" | GE: operating income, so EBITDA | Before leaving a blank, ask whether the printed lines give it. Rebuild it a second way (from pre-tax profit) |
-| C | A figure is given only once a year, in a note | GE: stock pay | Search the 10-K notes before calling a line missing; say "yearly only" on the card |
-| D | A blank has no reason | GE and 11 others | A test now requires a reason for every empty Financials card |
-| E | A code path never tested for a kind of company | CNSWF, SAFRY, TCEHY: nightly filings step | Run each nightly step once for each kind of filer: 10-Q, foreign, not on EDGAR |
-| F | The default tag is a neighbouring line, not the one we mean | BAM: net income, debt | Net income over diluted shares must give the filed EPS; debt must equal the balance sheet's borrowing lines |
-| G | A missing tag is read as zero | BAM: debt | Allow zero only when the balance sheet has no borrowing line and the notes no loan |
-| H | An older filing describes another entity | BAM: June 2024 balance sheet | After a spin-off or merger, list which filings are the same business; compare cash with the cash flow statement |
-| I | A KPI's definition changes and old and new are joined | BAM: fee-bearing capital | At every release, compare its year-ago figure with the one we stored; a difference starts a new series |
-| J | A definition change is applied to lines it did not touch, so good history is dropped | BN: distributable earnings before 2025 | Compare every line old against new; drop only the lines that differ |
-| K | Cash and debt come from different sets of entities | BN: group cash against its own debt; BAM: funds' debt without their cash | For each borrowing line, ask who owes it and whether their cash is counted |
-| L | The year and the quarters follow different accounting rules, so the fourth quarter is wrong | TSM: profit, tax and EPS of 2021-2024 | The fourth quarter worked out must give the EPS in the company's own Q4 release, every year |
-| M | A check quoted from memory as if read | TSM: "as TSMC released" for four Q4 EPS figures (they proved right) | A citation must be a page opened in that review, and the report lists anything not read directly |
-| N | A cash flow line covers more businesses than the income line it is added to | SNPS: EBITDA of 2022-2024 | After a business is sold, ask of each cash flow line whether that business is still in it (the discontinued-operations note) |
-| O | The XBRL tag contradicts the printed table: labels swapped, or last year's figure under this year | ROAD: private and public work in every 10-K; depreciation of FY2023 | A part may not be negative or larger than the whole; compare year-only tags once with the printed table |
+One list for every company (decision 315). Letters are the causes that the entries below cite. `terminal consistency [T]`
+checks what a script can. **Part** means it checks only what the last column says; **read** means it checks nothing. A
+clean run is therefore not a finished review: the part and read rules still need the filing.
+
+| Rule | In plain words | Causes, decisions | Seen at | Who checks |
+|---|---|---|---|---|
+| R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown | F | BAM, BN, GE | Automatic |
+| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L; 309.4, 312 | TSM, SNPS, BN | Part: Q4 revenue, net income and EPS where the release is on disk |
+| R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan | F, G | BAM, TSM | Part: printed lines; for foreign filers, tags only |
+| R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
+| R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
+| R6 | After a sale, every line added together leaves the sold business out. A change that did not touch a line does not blank it | J, N; 313 | SNPS, BN | Part: flags the periods; the note must be read |
+| R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card | A; 310.1, 310.5 | GE and 13 others | Automatic |
+| R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank | B, C, D; 309.5, 310.2 to 310.4 | GE, ROAD, SNPS | Part: finds the blanks; whether the reason is true needs the filing |
+| R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in | | BAM, SNPS | Part: tagged items over 2% of pre-tax income |
+| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole | I, J, O | BAM, BN, ROAD | Part: sums, restated tags and steps in steady lines |
+| R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
+| R12 | Every filing used describes the same business | H | BAM, ROAD | Part: 6-K figures among 10-Q ones |
+| R13 | Every page cited was opened in that review; the report lists what was not | M | TSM | Read |
+| R14 | Each nightly step has run for each kind of filer: 10-Q, foreign, not on EDGAR | E | CNSWF, SAFRY, TCEHY | Read |
+| R15 | Official sources only; every KPI tests the story, drives a case or feeds a warning sign; guidance is logged against results | 309.1 to 309.3, 309.6, 309.7 | all | Read |
+
+**Accepting a finding.** `accepted_findings` in company.yaml: rule, item, periods (a list or `all`) and a reason with its
+filing. It covers those periods only, and one that no longer matches is itself reported. `reviewed: <date>` marks a company
+read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
+Never accept a finding to make the gate pass.
 
 ## GE (December 24, 2026): done
 
