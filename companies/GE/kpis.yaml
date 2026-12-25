@@ -30,6 +30,15 @@ charts:
     explain:
       text: "Overhauls are where an engine earns most of its lifetime profit. Growth was 12% in Q3 2026, after 35% and 25% in the first two quarters."
       how: ["As printed in the 10-Qs, and in the text of the Q4 2025 release.", "Not printed for Q4 2024 alone. Before 2024 GE gave growth in the number of visits, a different measure."]
+  - id: adj_operating_profit
+    title: Adjusted operating profit
+    sub: "GE's own measure (non-GAAP). GE files no operating income, so Financials shows none."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: manual:adj_operating_profit, name: Adjusted operating profit, kind: bar, color: accent}
+    explain:
+      text: "Q3 2026: $2.99B, up 30% from $2.30B a year earlier. It leaves out run-off insurance, separation and restructuring costs, pension income and gains on stakes, so it is not comparable with another company's operating income."
+      how: ["As printed in each quarter's release; 2023 and Q1 2024 from the next year's prior-year columns.", "2023Q1 is six months less the second quarter."]
   - id: segment_sales
     title: Sales by segment
     sub: "Commercial Engines & Services and Defense & Propulsion Technologies (stacked), before sales between them."
