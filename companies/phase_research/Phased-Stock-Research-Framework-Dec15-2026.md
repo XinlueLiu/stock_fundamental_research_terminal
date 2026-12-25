@@ -233,6 +233,7 @@ Each scored **1–5**, with a one-line reason and its evidence.
 ## 6.2 How to score it
 
 - **Sources (M2).** The latest proxy statement read in full (pay metrics, ownership table, related-party transactions), plus insider trades, guidance history and call transcripts. Without the proxy, areas 3, 4 and 6 are marked **"not scored."**
+- **Forecast log (M7, decision 309).** Every management forecast used in a case goes in one table: date, source, what was said, the result, and delivered ÷ promised. Add the result when it is filed. It is the evidence for area 1, and it sets how much of a new forecast Base may count, with the share shown.
 - **Overall score (M3).** Show both figures:
   - **Simple** = sum of the seven ÷ 7.
   - **Weighted** = capital allocation, incentives and governance counted twice, ÷ 10. This is the one to use for serial acquirers and any name whose return depends mainly on future management decisions.

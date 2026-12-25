@@ -3011,6 +3011,9 @@ Each entry: the decision, why, and what would change it.
        used site for all companies, marked [mgmt]. Filings rank higher for reported results, and a
        forecast stays a forecast. A number that drives a case is checked for mishearing.
 
-    Written into the phased framework (Part 4 rules 8 to 10; Phase 1 steps 16 and 17; Phase 2 steps 7, 8
+    7. Management's forecasts are logged against results. The record feeds the management score's
+       say-do area and how much of a new forecast Base counts, as at BAM (308: half).
+
+    Written into the phased framework (Part 4 rules 8 to 10; M7 in Part 6; Phase 1 steps 16 and 17; Phase 2 steps 7, 8
     and 11). A last check against Qualtrim, company by company, starts when Lue says so. The trial on GE
     found two gaps of ours, stock pay and SG&A, neither fixed yet; its KPIs matched.
