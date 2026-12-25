@@ -1,7 +1,7 @@
 # companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026-r2.md
 # Decision 307. scripts/ceg_dec2026.py: result(name). EPS and dividends keep full precision so rounding
 # does not shift the 15% lines. The dividend is $1.71 in 2026 and grows 10% a year in every case, the
-# company's target, so the three paths are the same.
+# company's target, so one path serves all three.
 #
 # Owner EPS here is adjusted operating EPS less stock pay after tax: the guide's midpoint of $12.65 less
 # $0.88 [est]. The page's own owner EPS is the company's adjusted operating EPS before stock pay
@@ -32,7 +32,6 @@ scenarios:
     probability: null
     exit_multiple: 18
     fy_end_owner_eps: 14.236162055884012
-    dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
     source: >-
       [L, est] Dec 24 report (r2), Bear: 2031 EPS $14.24. Profit before tax falls 12.1% in 2029, close to the 11.4% of the plants' former owner in 2010, stays about flat in 2030, then recovers. Debt is renewed at 7.6%.
   - id: base
@@ -40,7 +39,6 @@ scenarios:
     probability: null
     exit_multiple: 20
     fy_end_owner_eps: 20.435154414499976
-    dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
     source: >-
       [L, est] Dec 24 report (r2), Base: 2031 EPS $20.44. Contracts signed in 2026 start in 2029 to 2032 and power rises with inflation. 20x is one step below the growth rule's 22x: the company does not set its prices and the tax credit ends in 2032 (decision 307).
   - id: bull
@@ -48,7 +46,6 @@ scenarios:
     probability: null
     exit_multiple: 22
     fy_end_owner_eps: 27.997516385133107
-    dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
     source: >-
       [L, est] Dec 24 report (r2), Bull: 2031 EPS $28.00. Another 35 TWh is under contract by 2031 and power stays tight. 22x is one step below the growth rule's 25x, for the same reasons as Base (decision 307).
 # Terminal shocks to 2026 owner EPS, separate from the report's cases.
