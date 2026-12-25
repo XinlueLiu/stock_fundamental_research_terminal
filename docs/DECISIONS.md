@@ -2942,3 +2942,22 @@ Each entry: the decision, why, and what would change it.
     6. Survival of 2007-09 again: probably, with the credit line or a dividend pause.
     7. The UP-NS merger, the end of the trade pact, CN and UP taking the Canada-Mexico route, and a full
        2009 are separate stress tests.
+
+306. **Berkshire is valued in two parts, and gets three new cases** (approved by Lue, 2026-12-24;
+    replaces its Bear of 302 and its December 14 Base and Bull).
+    1. The operating businesses (railroad, utilities, factories, services, shops, underwriting) get a
+       multiple. Cash, bonds and shares are added at market value, after 21% tax on share gains and
+       less the parent's own debt. Interest, dividends and the Kraft Heinz and Occidental profit share
+       leave EPS, so nothing counts twice.
+    2. Reason: about half the price is investments. The old way put 19x on interest, which valued a
+       dollar of cash at about 51 cents at Base's 2031 bill rate, and counted some holdings twice.
+       Other companies' spare cash still counts only through interest (289, 304): theirs is small
+       beside the business or partly needed. This is an exception for Berkshire, not a new rule.
+    3. Bear: an ordinary 2029 recession, lower bill rates, and owned shares fall 25%. Base: a normal
+       insurance year and $27B a year on deals and buybacks. Bull: the railroad closes its cost gap
+       and larger deals put the cash to work.
+    4. Exits on the businesses 15/19/22x. 19x is the growth rule's answer at 7% EPS growth. Bear moves
+       from 17x to 15x because 17x was set for profit that included interest.
+    5. Return a year, Bear / Base / Bull, Dec 24 close ($587.84): 1.9 / 6.3 / 10.9%; 15% prices $321, $396
+       and $490. The report shows two checks beside them: 17x, and cash at 70 cents a dollar.
+    6. Survival of 2008-09 again: yes.
