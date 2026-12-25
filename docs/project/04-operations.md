@@ -228,6 +228,9 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - GE and SAFRY cases (terminal cases, decision 304): `uv run python scripts/<ge|safry>_dec2026.py`.
   `cfm_dec2026.py` holds what they share (CFM56 and LEAP inputs, the airline downturn, exits), so
   change it for both. Survival sums: `uv run python scripts/aero_survival_dec2026.py`.
+- CP cases (terminal cases, decision 305): `uv run python scripts/cp_dec2026.py`, built in C$ and
+  divided by C$1.4339 per US$; it also prints the stress tests and what moves Base. Survival sums:
+  `uv run python scripts/cp_survival_dec2026.py`.
 - BAM, BN, CEG and BRK-B cases (terminal cases, decision 302): `uv run python
   scripts/<bam|bn|ceg|brkb>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
   older report's formulas, and Bull has only its 2031 figure. `ordinary_bears_dec2026.py` holds the

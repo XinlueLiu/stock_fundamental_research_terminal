@@ -3,6 +3,21 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Canadian Pacific Kansas City's cases published (`v0.10`, decision 305)
+
+- New Bear, Base and Bull: `scripts/cp_dec2026.py`, `scripts/cp_survival_dec2026.py`, the CPKC Dec 24
+  report and `companies/CP/scenarios.yaml`. Return a year at the Dec 18 / Dec 24 close: Bear
+  0.2/-0.9%, Base 11.1/9.9%, Bull 17.0/15.7%. Base at 22x is 8.4/7.2%.
+- 305 quotes 7.4% for Base at 22x: that run also buys shares back at 22x prices. The site and the report's
+  table keep the 25x path's EPS and change only the exit, which gives 7.2%.
+- Currency: C$ EPS and dividends are divided by one rate, C$1.4339. The page uses each quarter's average
+  rate, so its FY2026 owner EPS should read about 3% above the $3.53 in scenarios.yaml.
+- Found on the way: errors in the Dec 12 report, listed in the new one (debt, nine-month EPS, the
+  November loan, the Mexican concession, CN's agreement with UP).
+- Checks: 1,298 Python and 122 Node tests pass, Ruff clean; `check CP` 590 pass, 0 fail, 59 flag. Only CP,
+  the manifest and the summary changed on the site. 20 page views (500 and 1400 px, light and dark) are clean.
+- Left: the weak points and what to score in 05.
+
 ## 2026-12-24: Canadian Pacific Kansas City (CP) added, cases pending (`v0.10`)
 
 - Asked: add CP as GE and VMC were added, without Bear / Base / Bull. `companies/CP/`: 107 one-offs

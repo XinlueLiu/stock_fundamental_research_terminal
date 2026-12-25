@@ -358,7 +358,7 @@ To start new work: check out the development branch (`v0.10` now) and commit the
   [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
   segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
 - **CP (Dec 24, `v0.10`)**: Canadian Pacific Kansas City, the 32nd company, with the
-  infrastructure names on Home; cases pending. A US GAAP filer in C$, translated as GFL is. Quarters
+  infrastructure names on Home; cases published the same day (decision 305). A US GAAP filer in C$, translated as GFL is. Quarters
   from 2017 and the year 2016 (2018 restated operating income; the 2016 quarters never were). KCS is an
   acquisition break on Apr 14, 2023 and a share step on Dec 14, 2021. 107 one-offs, CP's own list, put
   owner EPS within a cent of its core adjusted EPS in all 39 quarters. Ten Operations charts.
@@ -433,7 +433,8 @@ and TCEHY (decision 300) and MA, V, CNSWF, ISRG and AXON (decision 301) got ordi
 and December 24 reports; SPGI's Bear follows the new spending path, and AAPL's and NFLX's reports
 gained a survival answer. Last, BAM, BN, CEG, BRK-B and SAFRY got ordinary-downturn Bears with lower
 exits, and BAM a yearly dividend path (decision 302). **All 30 companies now have a Bear built under
-295 and 296.** GE and SAFRY then got one shared set of all three cases (decision 304).
+295 and 296.** GE and SAFRY then got one shared set of all three cases (decision 304), and
+CP its first cases under the shared rules (decision 305).
 Base and Bull of BAM, BN, CEG and BRK-B are still the December 13 and 14 research (05). 04 lists
 every model script.
 

@@ -206,7 +206,7 @@ Lue reopens them:
   Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
   VMC and ROAD (298). The Bears of the four, TCEHY, MA, V, CNSWF, ISRG and AXON were republished
   on Dec 24 (300, 301), and BAM, BN, CEG, BRK-B and SAFRY got theirs last (302). GE and SAFRY
-  then got all three cases together (304). All 31 companies now have a Bear built under 295 and 296.
+  then got all three cases together (304), and CP its first (305). All 32 companies now have a Bear built under 295 and 296.
   Base and Bull of BAM, BN, CEG and BRK-B still follow older rules, so only their Bears are
   comparable with the others.
   (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
@@ -221,7 +221,6 @@ Lue reopens them:
   Score the reports' signals after GE's results (about Jan 20, 2027) and Safran's (Feb 9).
 - **BAM, BN, CEG and BRK-B** (decision 302), still to do:
   - Revisit Base and Bull of all four under 283 to 294. CEG needs a Bull; the research has none.
-  - CP and GE were added as companies on Dec 24 (below); CP's cases are still to come.
   - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
     the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
   - Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a
@@ -655,7 +654,7 @@ Lue reopens them:
     sizing stay out of the public repository.
 - **CP** (added Dec 24, from CP's filings and Lue's Phases 1-4 report; 590 pass, 0 fail, 59 flag;
   `verify` 1 pass):
-  - **Lue's choices**: (1) Bear, Base and Bull: pending on Home; (2) settled Dec 24: the correlation
+  - **Lue's choices**: (1) settled Dec 24: Bear, Base and Bull are published (305); (2) settled Dec 24: the correlation
     group is `trade-sensitive`; (3) settled Dec 24: UP-NS advocacy (C$44M in nine months of 2026,
     about C$0.04 a share) stays out of owner EPS, as CP does;
     (4) stock pay moves with the share price and is mostly settled in cash, so free cash flow already
@@ -671,8 +670,18 @@ Lue reopens them:
     quarters are the next year's prior-year columns.
   - One 6-K (0001193125-15-348360, Oct 20, 2015) answers 504 on every try; each run names it. It is
     outside the built history.
-  - CP states adjusted net debt of 3.2x EBITDA at Q3 2026; the report estimates about 2.9x, against
-    its 3x line (W4). CP adds pension deficits and leases. Which one the line means is Lue's.
+  - CP states adjusted net debt of 3.2x EBITDA at Q3 2026, already above the older report's 3x line
+    (W4), whose 2.9x was an estimate. The cases hold 3.1x. Where the line belongs is Lue's.
+  - **Weak points of the cases (305):** revenue per ton-mile before fuel and currency rose only 0.6%
+    in 2025 and 0.3% in nine months of 2026, while Base uses 2% (both prices and costs at their recent
+    pace: 7.6% a year instead of 9.9%); Base's 25x is an exception (22x gives 7.2%); Bull ends at an
+    operating ratio of 53.1, against a best quarter of 55.3 since 2021; the sizes of the merger and
+    trade stress tests are guesses. Not read: the credit line's own debt limit, the KCS savings booked
+    so far and the 2023 investor day targets.
+  - **Score at the Q4 2026 results (about Jan 27, 2027):** 2026 core EPS against C$5.06; Q4 core
+    operating ratio below 60 (the model has 59.0); Q4 ton-miles up about 6.4%; net debt near 3.1x
+    EBITDA; the 2027 outlook against 3% more ton-miles, C$2.7B of capital spending and C$5.70 of EPS;
+    revenue per ton-mile before fuel and currency against 1.5%. The UP-NS ruling is due about August 2027.
   - Next print (about Jan 27, 2027): the quarter's one-offs come from the 10-K text, a few weeks after
     the release; then its rows in manual_kpis.yaml.
   - No Qualtrim crosscheck file yet (needs Lue's account).

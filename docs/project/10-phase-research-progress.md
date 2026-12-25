@@ -36,7 +36,9 @@ have December 24 reports with new Bears and survival answers (decision 302). The
 still the December 13 and 14 research; CEG has no Bull.
 [GE](../../companies/phase_research/Group-5-Aerospace-Aftermarket/GE-Phases-1-4-Dec24-2026.md) and
 [SAFRY](../../companies/phase_research/Group-5-Aerospace-Aftermarket/SAFRY-Phases-1-4-Dec24-2026-r2.md)
-have December 24 reports with one shared set of three cases (decision 304). All 31 companies now have a Bear built under
+have December 24 reports with one shared set of three cases (decision 304).
+[CP](../../companies/phase_research/Group-4-Physical-Infrastructure/CPKC-Phases-1-4-Dec24-2026.md)
+has a December 24 report with its first cases (decision 305). All 32 companies now have a Bear built under
 decisions 295 and 296.
 ASML completed a private light refresh (Phases 1–3) on December 16.
 The local `phase-research` skill reads the December 15
@@ -60,7 +62,7 @@ complete. A dash means pending; N/A means no terminal company.
 | [2 · Payments and benchmarks](research-audit/01-03.md) | MA, SPGI, V | Read | — | — | — |
 | [3 · Brookfield](research-audit/01-03.md) | BAM, BN | Read | — | — | — |
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, WM, MLM, VMC, ROAD | Read | See the Dec 24 reports above for sources and estimates | Dec 24 cases on Home and Scenarios | Model and report table tie-outs |
-| [4 · Infrastructure](research-audit/04-05.md) | CP (files named CPKC) | Read | Reported history only (05) | Added Dec 24; cases pending | — |
+| [4 · Infrastructure](research-audit/04-05.md) | CP (files named CPKC) | Read | See the Dec 24 report above | Added Dec 24; cases on Home and Scenarios | Model and report table tie-outs |
 | [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | See the Dec 24 r2 report above | Dec 24 cases on Home and Scenarios | Model and report table tie-outs |
 | [5 · Aerospace](research-audit/04-05.md) | GE | Read | See the Dec 24 report above | Added Dec 24; cases on Home and Scenarios | Model and report table tie-outs |
 | [6 · Semiconductors and EDA](research-audit/06.md) | ASML | Read | [Q3 2026 business](research-audit/ASML.md); [TTM earnings](research-audit/ASML-earnings.md) checked directly against 6-Ks and 20-F; zero quarterly archive comparisons. Forecasts frozen. | Six tabs; Dec 17 renderer fixes distinguish USD cash and EPS from EUR charts, September TTM from FY2026 | Nine tabs in both themes, screenshots and console checked; favicon 404 only. 706 Python and 6 Node tests passed; Ruff clean. |

@@ -1,0 +1,56 @@
+# companies/phase_research/Group-4-Physical-Infrastructure/CPKC-Phases-1-4-Dec24-2026.md
+# Decision 305. scripts/cp_dec2026.py: result(name). EPS and dividends keep full precision so rounding
+# does not shift the 15% lines. Dividends are 21% of each year's EPS.
+#
+# CP reports in C$. The model's C$ EPS and dividends are divided by one rate, C$1.4339 per US$ (Bank
+# of Canada, December 24, 2026). The page translates each quarter at that quarter's average rate, so
+# its own FY2026 owner EPS should read about 3% higher, near $3.62, from the same C$5.06: currency only.
+# Returns use the 2031 EPS and the dividends, not the 2026 figure.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $88.42
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
+horizon_years: 5
+source: "companies/phase_research/Group-4-Physical-Infrastructure/CPKC-Phases-1-4-Dec24-2026.md"
+base:
+  owner_eps: 3.5275496811964904  # C$5.06 [filed nine months, est Q4]
+  dividend_path: [0.8341577227359606, 0.9185104435861265, 1.0072838149304277, 1.0998442611797024, 1.2041695862227368]
+  source: "[filed, est] CP's core EPS for 2026: C$3.57 filed for nine months plus an estimated Q4, at C$1.4339 per US$. Stock pay is already a cost in it."
+rules:
+  exit_multiples: [18, 20, 22, 25]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 22          # what the growth rule (293) gives Base
+  target_return: 0.15
+  trim_spread: 0.03
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [25, 22]
+scenarios:
+  - id: bear
+    label: "A freight recession, then recovery"
+    probability: null
+    exit_multiple: 18
+    fy_end_owner_eps: 4.72138427945653
+    dividend_path: [0.8348992771709591, 0.9231564024015875, 0.7600177720142514, 0.851503746825942, 0.9914906986858714]
+    source: >-
+      [L, est] Dec 24 report, Bear: 2031 EPS $4.72 (C$6.77). Freight falls 60% as far as in 2009, so profit drops 17.6% in 2029, then recovers. Debt is renewed at 7.6%.
+  - id: base
+    label: "A little more freight each year"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 5.734140886774938
+    source: >-
+      [L, est] Dec 24 report, Base: 2031 EPS $5.73 (C$8.22). Freight grows about 3% and prices 2% a year. 25x is an approved exception to the growth rule, which gives 22x (decision 305).
+  - id: bull
+    label: "Trade settles, Mexico route fills"
+    probability: null
+    exit_multiple: 25
+    fy_end_owner_eps: 7.423004063175494
+    dividend_path: [0.8663106851887414, 1.0123891759091357, 1.1759436249764694, 1.3595871963757042, 1.5588308532668536]
+    source: >-
+      [L, est] Dec 24 report, Bull: 2031 EPS $7.42 (C$10.64). Freight grows about 4.7% and prices 3% a year, with other costs up 2.5% a year at flat volume.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
+stress:
+  - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [20, 25]
