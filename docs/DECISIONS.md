@@ -2976,3 +2976,23 @@ Each entry: the decision, why, and what would change it.
     5. The model's 2029 "base" EPS is $10.26 against the company's $11.40 to $11.90. The gap is left open,
        not tuned, until the February 2027 outlook.
     6. Survival: probably, only with its bank lines; $0.5B is left with them after a cut to junk.
+
+308. **BAM and BN get three new cases each, on one BAM path** (approved by Lue, 2026-12-24; replaces their
+    Bears of 302 and their December 13 Base and Bull).
+    1. BAM's fees are built by strategy. Carried interest is half of management's figure, because
+       Brookfield's last two three-year forecasts delivered 49% and 50%. Exits 20/22/25x: EPS before
+       carried interest grows about 12% in Base and almost 15% in Bull (293).
+    2. BN is a sum of parts: its BAM stake at BAM's exit, the insurer, listed stakes, property, funds and
+       carried interest, less debt. The exits of 12.9/15.0/17.2x come out of that sum. The growth rule
+       alone would allow 22x, too much for insurance and property.
+    3. BN's leftover cash counts only through its interest, as at Safran (304): 4% at 15x is 60 cents a
+       dollar. In full, Base returns 11.0% at the Dec 24 close; at nothing, 8.1%. Berkshire (306) stays
+       the only company whose cash counts in full; its cash exists today.
+    4. In Bear the insurer's gains fall with carried interest: $229M of its $519M Q3 profit was gains on
+       real assets.
+    5. Return a year, Bear / Base / Bull, Dec 22 close: BAM ($51.29) 7.4 / 11.3 / 18.1%, 15% price of Base $44;
+       BN ($41.69) 4.9 / 10.4 / 18.8%, $34.
+    6. Survival: BAM probably, by cutting its dividend about a third, and no if more than about 15% of its
+       $8.8B of funding promises came due; BN probably, with loan limits unpublished.
+
+    With this, all 32 companies follow 283 to 296. Cases now change only under rule 5 of 295.
