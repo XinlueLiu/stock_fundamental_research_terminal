@@ -33,6 +33,18 @@ One fresh agent per company; it edits, the lead reviews and commits. Nothing els
    unchanged, the changed cards looked at once in the browser.
 8. **Write** the entry below, 05, 06. Report under 300 words.
 
+### The lead's part (Lue, December 25, 2026)
+
+1. Start one fresh agent per company, in the order in [05](05-open-items.md), pointing it to the steps above.
+   It reads this log first, so it looks for mistakes already seen.
+2. When it reports, read the diff and check at least one changed number against the filing.
+3. If a corrected number affects a Bear, Base or Bull case, stop and ask Lue before changing the case.
+4. Commit that company on its own, update the progress line in 05, then start the next with a fresh agent.
+5. Give Lue a short summary: what was wrong, what changed, whether a case is affected, commits to push.
+
+Lue may compact the lead's chat while an agent runs. To pick up again: this file, the progress line in 05,
+`git log` and `git status` (uncommitted files belong to the company in progress).
+
 ## After all 32: the test (Lue, December 25, 2026)
 
 1. Turn the causes below into framework rules and automatic checks.
