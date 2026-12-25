@@ -5,6 +5,8 @@ One agent reviews one company; the lead reads its report and diff, checks one nu
 rebuilds the site and commits. Rules from 01 apply throughout: every number comes from a
 filing or a typed source with its citation; never back-solve; ask before a dependency.
 
+**Read [12-data-review-log.md](12-data-review-log.md) first:** what earlier reviews got wrong, and why.
+
 ## Scope
 
 - Edit only `companies/<T>/` (kpis.yaml, company.yaml, manual_kpis.yaml) and, for a text

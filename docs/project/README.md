@@ -17,6 +17,7 @@ in order. Everything here is kept current (see "Keeping this folder current" bel
 | [09-adding-a-company.md](09-adding-a-company.md) | The method for adding a company (from MSFT): inputs, sources, traps, chart patterns, checks |
 | [10-phase-research-progress.md](10-phase-research-progress.md) | The phase-research tracker: each company's status, next run, open questions |
 | [11-company-review.md](11-company-review.md) | The per-company review checklist for the Operations and Financials tabs (one agent per company) |
+| [12-data-review-log.md](12-data-review-log.md) | What each company's data check found, why it was missed, and what to change in the framework. Read before each review |
 
 Deeper reference, kept alongside the code (read when you touch that area):
 
