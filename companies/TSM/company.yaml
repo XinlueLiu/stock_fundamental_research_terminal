@@ -24,23 +24,25 @@ coverage_start: 2021Q1     # the first quarter in filed_quarters.yaml
 # Fiscal years from 2016 (Lue, 2026-12-21: a common 2016 start, decision 262). FY2016-FY2020
 # are the 20-F years only (ifrs-full XBRL in NT$; TSMC's 6-Ks carry none and the quarters are
 # typed from 2021), so those quarters stay blank (quarter_sum flags "FY or a quarter
-# missing"). Diluted weighted-average shares (AdjustedWeightedAverageShares) are tagged for
-# FY2017 and FY2020 only in those 20-Fs, so FY2016, FY2018 and FY2019 diluted shares stay
-# blank; diluted EPS is filed for every year. Stock pay is not tagged before 2019 (05).
+# missing"). Profit, tax and share counts come from TSMC's annual statements (typed; `typed_first`).
+# Stock pay is not tagged before 2019 (05).
 history_start: 2016
 
 # No stock splits inside the history (the ADR ratio has been 5 since 1997) [filed].
 splits: []
 
-# None yet. The IFRS default candidates (normalize/concepts.py) are the concepts TSMC's
-# quarterly statements use, as typed in filed_quarters.yaml. Not yet checked against the
-# 20-F's own XBRL (the cloud cannot reach data.sec.gov): `uv run terminal onboard TSM` shows
-# what each metric used, and a 20-F concept that differs goes here (05).
+# None: the IFRS default candidates (normalize/concepts.py) are the concepts TSMC uses.
 concept_overrides: {}
 
 fact_exclusions: []
 
 bases: {}
+
+# Two accounting bases (Dec 25, 2026): the 20-F and a 6-K of October 18, 2021 follow the IASB's
+# IFRS; TSMC's quarters, releases and guidance follow Taiwan's. Fourth quarters came out as one
+# less the other (2024Q4 EPS NT$13.88; TSMC released NT$14.45:
+# https://investor.tsmc.com/english/quarterly-results/2024/q4, Earnings Release).
+typed_first: "TSMC's quarters follow Taiwan's IFRS and its 20-F the IASB's, which books the tax on undistributed earnings in another year; one basis throughout, the one of its releases (NT$45.25 a share for 2024, against NT$44.67 in the 20-F)"
 
 # Depreciation and amortization are two lines in TSMC's cash flow statement (decision 102).
 concept_sums:
@@ -52,12 +54,26 @@ concept_sums:
     # depreciation NT$414,187.7M both, amortization NT$8,207.2M vs 8,207,169K; FY2024
     # NT$653,610.5M vs 653,610,486K and NT$9,186.1M vs 9,186,149K; decision 122).
     or_concepts: ["DepreciationExpense", "AmortisationExpense"]
+  # Debt is four lines of the balance sheet; the IFRS defaults take only the first one found.
+  short_term_debt:
+    concepts: ["ShorttermBorrowings", "CurrentPortionOfLongtermBorrowings"]
+    reason: "short-term loans + long-term liabilities due within a year (bonds and bank loans), e.g. Sep 30, 2026: none and NT$213,198,411K (TSMC 2026Q3 reviewed consolidated statements)"
+    # the 2022-2024 year-ends tag no short-term loans: TSMC had none
+    or_concepts: ["CurrentPortionOfLongtermBorrowings"]
+  long_term_debt:
+    concepts: ["NoncurrentPortionOfNoncurrentBondsIssued", "LongtermBorrowings"]
+    reason: "bonds payable + long-term bank loans, e.g. Sep 30, 2026: NT$770,315,125K and NT$48,065,708K (TSMC 2026Q3 reviewed consolidated statements)"
+    # The 2016-2019 year-ends tag bonds only: no long-term bank loans, but for NT$22M in 2016.
+    or_concepts: ["NoncurrentPortionOfNoncurrentBondsIssued"]
 
 # TSMC's quarterly statements print no cover-page share count, so the typed quarters left
 # market cap, EV and every price multiple blank from 2026Q3 (decision 218, as ASML in 216).
 market_cap_shares:
   basis: diluted
   reason: "TSMC's quarterly reports carry no cover-page share count; diluted weighted-average shares from its reviewed consolidated statements, e.g. 25,931,952 thousand in Q3 2026 (25,932,370 thousand issued at Sep 30, 2026, capital stock note), / 5 per ADR"
+
+card_notes:
+  cash_debt: "Cash leaves out marketable securities. TSMC counts both: NT$4,017B at September 30, 2026, against NT$3,622B of cash."
 
 kpis: []
 

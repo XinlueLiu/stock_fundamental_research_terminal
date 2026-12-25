@@ -95,17 +95,20 @@ def store_facts(
     return {"seen": len(rows), "new": after - before, "total": after}
 
 
-def _refresh_flags(conn: sqlite3.Connection, ticker: str) -> None:
-    # Ordering inside one key: filed date, then accession, then id (stable tie-break).
+def _refresh_flags(conn: sqlite3.Connection, ticker: str, first_frame: str | None = None) -> None:
+    # Ordering inside one key: rows of `first_frame` before all others when it is given, then
+    # filed date, then accession, then id (stable tie-break).
     conn.execute("UPDATE facts SET is_original=0, is_latest=0 WHERE ticker=?", (ticker,))
     conn.execute(
         """
         WITH ranked AS (
           SELECT id,
             ROW_NUMBER() OVER (PARTITION BY concept, unit, IFNULL(start,''), "end"
-                               ORDER BY filed ASC, accession ASC, id ASC) AS r_first,
+                               ORDER BY IFNULL(frame = ?, 0) DESC, filed ASC,
+                                        accession ASC, id ASC) AS r_first,
             ROW_NUMBER() OVER (PARTITION BY concept, unit, IFNULL(start,''), "end"
-                               ORDER BY filed DESC, accession DESC, id DESC) AS r_last
+                               ORDER BY IFNULL(frame = ?, 0) DESC, filed DESC,
+                                        accession DESC, id DESC) AS r_last
           FROM facts WHERE ticker=? AND form IN ({forms})
         )
         UPDATE facts SET
@@ -113,7 +116,7 @@ def _refresh_flags(conn: sqlite3.Connection, ticker: str) -> None:
           is_latest   = IFNULL((SELECT r_last  = 1 FROM ranked WHERE ranked.id = facts.id), 0)
         WHERE ticker=?
         """.format(forms=",".join("?" * len(PERIODIC_FORMS))),
-        (ticker, *PERIODIC_FORMS, ticker),
+        (first_frame, first_frame, ticker, *PERIODIC_FORMS, ticker),
     )
 
 

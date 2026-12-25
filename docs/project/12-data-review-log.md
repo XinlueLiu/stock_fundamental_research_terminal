@@ -32,7 +32,8 @@ One fresh agent per company; it edits, the lead reviews and commits. Nothing els
    effect; the lead takes it to Lue. Never change a case on the way.
 7. **Checks:** `terminal check <T>`, pytest, node, Ruff, one full `terminal site` at the end, other companies
    unchanged, the changed cards looked at once in the browser.
-8. **Write** the entry below, 05, 06. Report under 300 words.
+8. **Write** the entry below, 05, 06. Report under 300 words. List any figure or claim not read directly in
+   the named document.
 
 ### The lead's part (Lue, December 25, 2026)
 
@@ -70,6 +71,8 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | I | A KPI's definition changes and old and new are joined | BAM: fee-bearing capital | At every release, compare its year-ago figure with the one we stored; a difference starts a new series |
 | J | A definition change is applied to lines it did not touch, so good history is dropped | BN: distributable earnings before 2025 | Compare every line old against new; drop only the lines that differ |
 | K | Cash and debt come from different sets of entities | BN: group cash against its own debt; BAM: funds' debt without their cash | For each borrowing line, ask who owes it and whether their cash is counted |
+| L | The year and the quarters follow different accounting rules, so the fourth quarter is wrong | TSM: profit, tax and EPS of 2021-2024 | The fourth quarter worked out must give the EPS in the company's own Q4 release, every year |
+| M | A check quoted from memory as if read | TSM: "as TSMC released" for four Q4 EPS figures (they proved right) | A citation must be a page opened in that review, and the report lists anything not read directly |
 
 ## GE (December 24, 2026): done
 
@@ -137,3 +140,36 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
   received, BN's own cash and credit lines. Skipped: net capital value per share (management's own
   estimate) and revenue by segment (whole businesses).
 - **Readings:** `companies/BN/crosscheck/qualtrim-2026-12-25.yaml`.
+
+## TSM (December 25, 2026): done
+
+| Item | Before | Now, with source | Cause |
+|---|---|---|---|
+| Debt | $24.2B in 2026Q3: bonds and nothing else | $32.4B (NT$1,031.6B): bonds, bank loans and NT$213.2B due within a year (6-K balance sheet). Every period | F, G |
+| Net income, Q4 of 2021-2024 | NT$162.0B, 272.3B, 252.0B, 359.8B | NT$166.2B, 295.9B, 238.7B, 374.7B (annual statements less nine months) | L |
+| EPS, same quarters | NT$6.25, 10.50, 9.72, 13.88 | NT$6.41, 11.41, 9.21, 14.45, as TSMC released | L, M |
+| Net income by year | 20-F basis: 2024 NT$1,158.4B | NT$1,173.3B, EPS NT$45.25. Tax, equity and current liabilities too, 2016-2024 | L |
+| Q4 platform and node shares | Rounded to whole percent | Exact, from the revenue note | C |
+| Revenue by customer headquarters | Blank in every Q4 | Filled, same note | C |
+
+- **Why it survived:** each year tied to the 20-F and each quarter to the 6-K. Nothing checked that the
+  worked-out fourth quarter gave the EPS TSMC had released. A test now does for 2021-2025. The debt note in
+  company.yaml listed the borrowing lines, but the rule took the first tag it found.
+- **Printed in TSMC's Q4 earnings releases** (net income NT$B, EPS NT$): 2021 166.23, 6.41; 2022 295.90, 11.41;
+  2023 238.71, 9.21; 2024 374.68, 14.45; 2025 505.74, 19.50. All equal ours. Releases: [2021](https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2022-01/fe51d434f0c82c3451fc0716c3f311ef149e4454/4Q21EarningsRelease.pdf), [2022](https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2023-01/1a8d67b6664e51d49cbbbd2b16fcd2ec36b3acab/4Q22EarningsRelease.pdf), [2023](https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2024-01/b65d7a92d8dc9da3f66817946d941401fa4b2cda/4Q23EarningsRelease.pdf), [2024](https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2025-01/cc4e1dec3474f69109d5455fbf8939c3e3cd5a71/4Q24EarningsRelease.pdf), [2025](https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-01/3e49621566a3ca53bdf8aee2586929b666c17fd6/4Q25EarningsRelease.pdf).
+- **Not read directly:** Q4 share counts, capital spending since January and growth rates are worked out. FY2018's
+  filing date is approximate. The Q3 2024 capital budget, "slightly higher than US$30 billion", is typed as 30.
+- **Still blank:** quarters before 2021 (no typed reports) and stock pay before 2019 (not tagged).
+- **Cases:** no input changed; net cash of $94.0B was built from the full balance sheet. The survival sum used
+  the wrong debt: about $20.3B is left, not $28.5B. Listed for Lue in 05.
+- **Small moves:** EV/EBITDA 15.4x (was 15.3x), return on capital 54.7% (was 58.1%), median daily P/E since
+  February 2022 26.2x (was 26.8x).
+- **Differences that are Qualtrim's:** one exchange rate for all history; Q4 net income mixes the two bases in
+  2021, 2022, 2024 and 2025 (2025Q4 NT$485.5B; TSMC released NT$505.7B); debt is the long-term part only; cash
+  adds marketable securities; EBITDA adds other income; free cash flow in 2023Q4 and 2026Q3 matches no
+  printed figure; SG&A is in untranslated NT$.
+- **KPIs:** 12 charts (were 8). Qualtrim's four were there. Added: revenue growth and gross margin
+  against guidance, growth of the capital budget, wafer shipments with revenue per wafer. TSMC guides in
+  US$, so those two show percent (decision 260). Skipped:
+  monthly revenue (the quarter follows within days) and the largest customers (once a year).
+- **Readings:** `companies/TSM/crosscheck/qualtrim-2026-12-25.yaml`, in NT$.

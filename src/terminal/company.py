@@ -311,6 +311,10 @@ class CompanyConfig(BaseModel):
     # metric -> {concepts, reason}: the metric is the sum of lines tagged separately (CDNS
     # amortization: operating expenses + cost of revenue); blank when a part is missing.
     concept_sums: dict[str, ConceptSum] = Field(default_factory=dict)
+    # Why a figure typed in filed_quarters.yaml wins over the SEC data for the same line and
+    # period (decision 312): the two follow different accounting rules, and a fourth quarter
+    # is the year less nine months. None: the figure filed last wins.
+    typed_first: str | None = None
     # Operating income worked out from the filed cost lines, where none is printed (decision
     # 310). A tagged operating income always wins. None: it stays blank.
     operating_income_from_costs: OperatingIncomeFromCosts | None = None

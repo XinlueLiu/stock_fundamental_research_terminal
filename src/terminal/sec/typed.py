@@ -224,8 +224,12 @@ def store_typed_facts(
     currency: str,
     fiscal_year_end: str,
     taxonomy: str = "ifrs-full",
+    typed_first: bool = False,
 ) -> int:
-    """Replace this company's typed facts with the file's. Returns the number of facts."""
+    """Replace this company's typed facts with the file's. Returns the number of facts.
+
+    With `typed_first` a typed figure wins over an EDGAR one for the same line and period,
+    whenever either was filed (company.yaml `typed_first`; decision 312)."""
     conn.execute("DELETE FROM facts WHERE ticker=? AND frame=?", (ticker, TYPED))
     rows = []
     if path.is_file():
@@ -238,6 +242,6 @@ def store_typed_facts(
             fy, fp, frame) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         rows,
     )
-    _refresh_flags(conn, ticker)
+    _refresh_flags(conn, ticker, TYPED if typed_first else None)
     conn.commit()
     return len(rows)

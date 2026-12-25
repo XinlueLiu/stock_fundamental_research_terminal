@@ -46,28 +46,29 @@ section.
   TSMC's 2022 reports restated H1 2021 cost of revenue (Q1 -64,211K, Q2 +37,317K); both
   vintages are typed. Revenue mix from each report's revenue note; 2021 from the 2022
   reports' prior-year columns, 2024Q1 from the Chinese edition, 2024Q2/Q3 and 2025Q1 from
-  the next year's prior-year columns. Q4 mix: the quarterly management reports, rounded %.
+  the next year's prior-year columns. Q4 mix: the annual statements' revenue note less nine months.
+- Two accounting bases (decision 312): the 20-F and the 6-K of Oct 18, 2021 follow the IASB's IFRS,
+  TSMC's quarters and releases Taiwan's. Tax, profit, equity, current liabilities and (slightly) total
+  assets differ; revenue, operating income and cash flow do not. Years 2016-2024 are typed on Taiwan's
+  basis from TSMC's annual statements (investor.tsmc.com).
+- Debt is four printed lines: short-term loans, long-term liabilities due within a year, bonds payable,
+  long-term bank loans. `concept_sums` adds them. TSMC had no long-term bank loans in 2017-2019, and
+  NT$22M in 2016. Its management report's "long-term interest-bearing debts" leaves out the current part.
+- Guidance against results: the Guidance table on TSMC's quarterly results pages; capital spending
+  budgets from the call transcripts on the same pages; wafer shipments from the management reports.
 - Depreciation: TSMC tags depreciation and amortization separately; `concept_sums` adds
   them.
 - Rates: FRED DEXTAUS (Fed H.10 noon buying rate, NT$ per US$, daily). TSMC's own US$
   figures use its own rate, so they differ slightly from ours (decision 109).
-- Qualtrim (read 2026-12-12 in Lue's browser, read only, Insights chart data): every TSM
-  US$ figure is translated at one rate, NT$33.06 per US$ for every quarter back to 1997
-  (revenue / Qualtrim revenue = 33.059-33.060 in all 23 quarters 2021Q1-2026Q3), not each
-  quarter's rate. So its US$ history is low by up to 18% (2021, rate ~28) and high when
-  the rate was above 33. In NT$ revenue, net income and EPS match ours in every Q1-Q3
-  quarter. Free cash flow in NT$ is within NT$3.5B except 2023Q4 (Qualtrim's 2023 is
-  NT$55B above TSMC's full year) and 2026Q3 (NT$34B above, its nine months NT$30B above
-  TSMC's nine-month statement); ours ties to TSMC's statements. Node and platform mix
-  match every quarter (within rounding). Qualtrim has SBC (~US$5-14M a quarter, which we
-  leave untyped), Q4 geography in the management report's regions, and platform revenue
-  in NT$ amounts. No crosscheck file: `verify` would compare its flat-rate US$ figures.
+- Qualtrim (read Dec 12 and Dec 25, 2026) turns all history into US$ at one rate, 33.06 then 32.989 NT$
+  per US$, so its US$ history is low by up to 18% (2021). In NT$ its revenue, R&D and platform shares equal
+  ours. Its errors and definitions: the header of `companies/TSM/crosscheck/qualtrim-2026-12-25.yaml`.
 - Revenue by region (chart `report_regions`, typed 2026-12-12): the Net Revenue by Geography
   table of TSMC's quarterly management reports (North America, Asia Pacific, China, Japan,
   EMEA; "customers based in" each), whole percents, every quarter 2021Q1-2026Q3 from the 1Q
   and 3Q reports' current and previous-quarter columns. The 11 quarters that also appear in a
   year-ago column agree with it; every quarter adds to 100. Kept apart from the revenue
-  note's headquarters split (`geo_*`, Q1-Q3 only): the report has no Taiwan line, so the
+  note's headquarters split (`geo_*`): the report has no Taiwan line, so the
   regions do not line up. 2026Q3 matches Qualtrim (79/10/5/3/3).
 
 ## Prices and Treasury
@@ -495,7 +496,7 @@ keeps a company's first-filed numbers in most places but not all; the difference
 - Qualtrim slips: V SBC 2023Q2-Q3 (214 and 184; the 10-Qs say 223 and 191, which Qualtrim
   shows again for 2025Q3-Q4); MA SBC 2016Q1-Q3 (10/31/25 against 32/42/36); SNPS EPS 2019Q1.
 - Cash. Qualtrim's cash includes investment securities for V (not stored).
-- TSM: no reading file, Qualtrim translates all history at one rate (above).
+- TSM: the reading file holds Qualtrim's figures turned back into NT$ (above).
 
 
 ## Qualtrim cross-check, Dec 12 additions (2026-12-13)
@@ -522,7 +523,8 @@ MLM, BRK-B, INTC, QCOM, CEG, AXON, CNSWF (`crosscheck/qualtrim-2026-12-13.yaml`)
   2025Q4 (1.4%) and 2026Q1 (0.6%); CNSWF 2026Q1 (1.4%, though Constellation reports in US$);
   SAFRY H1 2026 (revenue, profit, dividends and buybacks all 2.0% high) and H2 2025 (revenue
   and profit 0.75% low).
-  With TSM's flat-rate history, this is why ASML, GFL, TCEHY and SAFRY have no reading file.
+  With TSM's flat-rate history, this is why ASML, GFL, TCEHY and SAFRY have no reading file yet (one in the filing currency
+  now works: `quarters_reported_currency`).
 - ASML (native EUR, 2023Q1-2026Q3): revenue, net income, EPS, dividends and buybacks match
   every quarter; FCF is EUR7-25M apart in nine quarters (cause not settled); SBC: Qualtrim
   shows 35 vs 49 in 2025Q2 and 0 (a blank) in 2026Q2-Q3.

@@ -32,33 +32,45 @@ GEO = ["geo_us", "geo_china", "geo_taiwan", "geo_japan", "geo_emea", "geo_other"
 QUARTERS = [f"{y}Q{q}" for y in range(2021, 2027) for q in (1, 2, 3, 4)][:-1]  # to 2026Q3
 
 
-def _tol(period: str) -> float:
-    # Q1-Q3 come from NT$ amounts (2 decimals each); Q4 from whole percents TSMC rounded
-    return 0.05 if not period.endswith("Q4") else 3.0
-
-
 @pytest.mark.parametrize("period", QUARTERS)
 def test_platform_and_node_shares_add_to_100(period):
     got = BY[period]
     for group in (PLATFORM, NODES):
         assert set(group) <= set(got), f"{period}: missing {set(group) - set(got)}"
-        assert sum(got[m]["value"] for m in group) == pytest.approx(100, abs=_tol(period))
+        assert sum(got[m]["value"] for m in group) == pytest.approx(100, abs=0.05)
     adv = sum(got[m]["value"] for m in ("node_2nm", "node_3nm", "node_5nm", "node_7nm"))
     assert got["node_advanced"]["value"] == pytest.approx(adv, abs=0.05)
 
 
-@pytest.mark.parametrize("period", [p for p in QUARTERS if not p.endswith("Q4")])
+@pytest.mark.parametrize("period", QUARTERS)
 def test_geography_shares_add_to_100_and_are_derived(period):
     got = BY[period]
     assert sum(got[m]["value"] for m in GEO) == pytest.approx(100, abs=0.05)
     assert {got[m]["status"] for m in PLATFORM + NODES + GEO} == {"derived"}
 
 
-def test_fourth_quarters_are_marked_as_rounded_with_how_to_settle():
-    for p in [q for q in QUARTERS if q.endswith("Q4")]:
-        assert not any(m in BY[p] for m in GEO), "Q4 geography uses other regions: left out"
-        for m in PLATFORM + NODES:
-            assert BY[p][m]["status"] == "stated" and BY[p][m].get("settle")
+def test_a_fourth_quarter_is_the_year_less_nine_months():
+    """2025, high performance computing, NT$ thousands (revenue notes of the 2025 annual and
+    Q3 statements); TSMC's management report rounds the same quarter to 55%."""
+    hpc, revenue = 2_192_931_014 - 1_612_970_845, 3_809_054_272 - 2_762_963_851
+    assert BY["2025Q4"]["mix_hpc"]["value"] == pytest.approx(100 * hpc / revenue, abs=0.005)
+
+
+def test_guidance_ranges_and_the_capex_budget():
+    """Each quarter from 2021 has its guided ranges; spending adds up within the year only."""
+    for p in [*QUARTERS, "2026Q4"]:
+        for m in ("revenue_guide", "gm_guide"):
+            assert BY[p][f"{m}_low"]["value"] < BY[p][f"{m}_high"]["value"], (p, m)
+    for p in QUARTERS:
+        assert BY[p]["revenue_usd"]["value"] >= BY[p]["revenue_guide_low"]["value"], p
+        assert ("capex_guide_low" in BY[p]) == (p != "2021Q2" and not p.endswith("Q4")), p
+    spent = [BY[f"2025Q{q}"]["capex_usd_ytd"]["value"] for q in (1, 2, 3, 4)]
+    assert spent == sorted(spent)
+    assert spent[-1] == pytest.approx(10.06 + 9.63 + 9.70 + 11.51)  # management reports
+    assert BY["2026Q1"]["capex_usd_ytd"]["value"] == 11.10
+    # charted as growth (decision 260): the 2026 budget of US$60B-64B on 2025's US$40.90B
+    assert BY["2026Q3"]["capex_growth_guide_low"]["value"] == pytest.approx(46.7, abs=0.05)
+    assert BY["2026Q4"]["revenue_growth_guide_high"]["value"] == pytest.approx(61.0, abs=0.05)
 
 
 REGIONS = [

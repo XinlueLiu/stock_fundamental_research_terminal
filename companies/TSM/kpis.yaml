@@ -5,14 +5,13 @@
 # - core: the quarters built from filed_quarters.yaml (decision 110), in NT$ as filed (the
 #   Operations tab stays in the reporting currency, decision 260; Financials translates to
 #   US$, decision 109);
-# - manual: the revenue mix in manual_kpis.yaml, typed from the revenue note of TSMC's reviewed
-#   quarterly statements (Q1-Q3, exact) and, for fourth quarters, the management reports'
-#   rounded percentages (the 20-F's revenue note is not read yet, 05); and revenue by region
-#   as the management reports state it, every quarter (rounded to whole percent).
+# - manual: the revenue mix in manual_kpis.yaml, from the revenue note of TSMC's quarterly and
+#   annual statements (fourth quarter = the year less nine months); revenue by region as the
+#   management reports state it (rounded to whole percent); wafer shipments, and guidance
+#   against results, from TSMC's quarterly results pages and calls.
 # Shares are computed in NT$, so they carry no exchange-rate effect.
-# Proposed and built Dec 12, 2026 (Lue asked for all charts for the earlier companies). Not
-# yet built: wafer shipments, the US$ revenue guide vs actual, monthly revenue and the top-10
-# customer share; each needs another typed source (05).
+# Not taken: monthly revenue (a month is not a quarter, and the quarter follows within days) and
+# the largest customers' shares (yearly only, in the annual report's customer note).
 ignore_dims: []
 member_aliases: {}
 metrics: {}
@@ -33,7 +32,7 @@ charts:
       - {series: manual:mix_other_platforms, name: Others, kind: bar, color: grey}
     explain:
       text: "What TSMC's customers build with its chips. High performance computing (AI accelerators, server and PC processors) went from about a third of revenue in 2021 to about two thirds in 2026; smartphones, once the largest, are now about a fifth. The AI build-out is the business."
-      how: ["Q1-Q3 of each year: revenue by platform ÷ net revenue, from the revenue note of TSMC's reviewed quarterly consolidated statements (NT$, exact).", "Fourth quarters: the platform percentages in TSMC's quarterly management report, which TSMC rounds to whole percent."]
+      how: ["Revenue by platform ÷ net revenue, from the revenue note of TSMC's consolidated statements (NT$).", "Fourth quarters: the year less the first nine months."]
   - id: node_mix
     title: Revenue by technology node
     sub: "Share of wafer revenue by process node (bars, stacked); 7nm and below together (line)."
@@ -50,24 +49,21 @@ charts:
       - {series: manual:node_advanced, name: 7nm and below, kind: line, color: orange}
     explain:
       text: "How fast customers move to the newest processes, where TSMC has no real competitor and prices highest. Each new node (3nm from 2023, 2nm from 2026) takes share within a few quarters; 28nm and older, where rivals compete, keeps shrinking."
-      how: ["Q1-Q3: wafer revenue by resolution ÷ wafer revenue (excludes other revenue such as packaging and masks), from the revenue note of the reviewed quarterly statements. 10-20nm adds the 10nm, 16nm and 20nm lines.", "Fourth quarters: the management report's percentages (rounded to whole percent)."]
+      how: ["Q1-Q3: wafer revenue by resolution ÷ wafer revenue (excludes other revenue such as packaging and masks), from the revenue note of TSMC's consolidated statements. 10-20nm adds the 10nm, 16nm and 20nm lines.", "Fourth quarters: the year less the first nine months."]
   - id: customer_regions
     title: Revenue by customer headquarters
-    sub: "Share of net revenue by where customers are headquartered (lines); first three quarters of each year."
+    sub: "Share of net revenue by where customers are headquartered (lines)."
     y: {suffix: "%", decimals: 0}
-    # bridge: q4 draws a faint dashed Q3 -> Q1 connector over the missing fourth quarter (Lue,
-    # Dec 20, extending decision 245 beyond GOOGL). The Q4 management report uses other regions,
-    # so no Q4 headquarters split is typed; the connector is a trend line, not a value.
     traces:
-      - {series: manual:geo_us, name: United States, kind: line, color: accent, bridge: q4}
-      - {series: manual:geo_china, name: China, kind: line, color: red, bridge: q4}
-      - {series: manual:geo_taiwan, name: Taiwan, kind: line, color: teal, bridge: q4}
-      - {series: manual:geo_japan, name: Japan, kind: line, color: violet, bridge: q4}
-      - {series: manual:geo_emea, name: "Europe, Middle East and Africa", kind: line, color: green, bridge: q4}
-      - {series: manual:geo_other, name: Others, kind: line, color: grey, bridge: q4}
+      - {series: manual:geo_us, name: United States, kind: line, color: accent}
+      - {series: manual:geo_china, name: China, kind: line, color: red}
+      - {series: manual:geo_taiwan, name: Taiwan, kind: line, color: teal}
+      - {series: manual:geo_japan, name: Japan, kind: line, color: violet}
+      - {series: manual:geo_emea, name: "Europe, Middle East and Africa", kind: line, color: green}
+      - {series: manual:geo_other, name: Others, kind: line, color: grey}
     explain:
       text: "Who buys: mostly US chip designers (Nvidia, Apple, AMD, Broadcom, Qualcomm). China's share shows the effect of US export controls. It is where the customer is headquartered, not where the chips are shipped."
-      how: ["Revenue by geography ÷ net revenue, from the revenue note of the reviewed quarterly statements (Q1-Q3).", "Fourth quarters are blank: the management report uses different regions (North America, Asia Pacific), so the two are not mixed. A faint dashed line joins each Q3 to the next Q1 as a trend only, with no Q4 value."]
+      how: ["Revenue by geography ÷ net revenue, from the revenue note of TSMC's consolidated statements.", "Fourth quarters: the year less the first nine months."]
   - id: report_regions
     title: Revenue by region
     sub: "Share of net revenue by region, as TSMC's quarterly report states it (bars, stacked); every quarter."
@@ -80,7 +76,7 @@ charts:
       - {series: manual:region_japan, name: Japan, kind: bar, color: violet}
       - {series: manual:region_emea, name: "Europe, Middle East and Africa", kind: bar, color: green}
     explain:
-      text: "The same question as the chart above, in the regions TSMC uses when it reports each quarter, so fourth quarters are included. North America went from about two thirds of revenue in 2021 to almost four fifths in 2026; China fell from 16% in Q2 2024 to 5%."
+      text: "The same question as the chart above, in the regions TSMC uses when it reports each quarter. North America went from about two thirds of revenue in 2021 to almost four fifths in 2026; China fell from 16% in Q2 2024 to 5%."
       how: ["The Net Revenue by Geography table of TSMC's quarterly management reports, which rounds to whole percent, so a quarter can add to 99 or 101 (all of these add to 100).", "The report calls them customers based in each region; it has no Taiwan line, so the five regions do not line up with the headquarters split above."]
   - id: revenue_margins
     title: Revenue and margins
@@ -93,7 +89,54 @@ charts:
       - {ratio: [core:operating_income, core:revenue], scale: 100, name: Operating margin, kind: line, color: teal, axis: y2}
     explain:
       text: "TSMC's pricing power shows in its margins: gross margin went from about 53% in early 2024 to about 66% in 2026 on price increases and full factories, while new overseas fabs and each new node dilute it for a while. Management's long-term floor is 56%."
-      how: ["Net revenue, gross profit and operating income from the reviewed quarterly statements (filed_quarters.yaml); fourth quarters = the 20-F year less nine months.", "Revenue in NT$ as filed, not translated, so the bars show the business without currency moves."]
+      how: ["Net revenue, gross profit and operating income from the reviewed quarterly statements (filed_quarters.yaml); fourth quarters = the year less nine months.", "Revenue in NT$ as filed, not translated, so the bars show the business without currency moves."]
+  - id: revenue_guide
+    title: "Revenue growth: guided vs actual"
+    sub: "Growth over the year-ago quarter in US$, as TSMC's guidance implied (band) and as reported (dots)."
+    y: {suffix: "%", decimals: 1}
+    focus: Actual
+    traces:
+      - {series: manual:revenue_growth_guide_low, name: Guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:revenue_growth_guide_high, name: Guide high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: manual:revenue_growth_usd, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Does TSMC deliver what it says? From 2021 to Q3 2026 no quarter came in below the range, and about half came in above it. A first miss would be news about demand."
+      how: ["Guide: the US$ revenue range given with the quarter before [mgmt] ÷ US$ revenue a year earlier. TSMC guides revenue in US$ only.", "Actual: TSMC's own US$ net revenue ÷ the year before. Both from the Guidance table on its quarterly results pages."]
+  - id: margin_guide
+    title: "Gross margin: guided vs actual"
+    sub: "The range TSMC guided for each quarter (band) and what it reported (dots)."
+    y: {suffix: "%", decimals: 1}
+    focus: Actual
+    traces:
+      - {series: manual:gm_guide_low, name: Guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:gm_guide_high, name: Guide high, kind: line, color: grey, dash: dot, fill: true}
+      - {ratio: [core:gross_profit, core:revenue], scale: 100, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Gross margin shows prices, how full the factories are and what new nodes and overseas plants cost. The range for the coming quarter is the earliest sign of a turn."
+      how: ["Guide: the range given with the quarter before [mgmt], from the Guidance table on TSMC's quarterly results pages.", "Actual: gross profit ÷ net revenue. TSMC guides at an assumed exchange rate, so a weaker NT$ lifts the result."]
+  - id: capex_guide
+    title: "Capital spending growth: budget vs so far"
+    sub: "The year's budget against last year's spending (dots, low and high), and spending since January against the same months a year earlier (bars). In US$."
+    y: {suffix: "%", decimals: 0}
+    focus: Budget high
+    traces:
+      - {series: manual:capex_growth_ytd, name: Spent since January, kind: bar, color: grey}
+      - {series: manual:capex_growth_guide_low, name: Budget low, kind: dots, color: teal}
+      - {series: manual:capex_growth_guide_high, name: Budget high, kind: dots, color: accent}
+    explain:
+      text: "TSMC sets its budget by the demand it sees years ahead, so a change during the year says more than the spending itself. It cut the budget in 2022, from US$40-44B to US$36B, and raised it in 2026, from US$52-56B to US$60-64B."
+      how: ["Budget: the US$ range on that quarter's earnings call [mgmt] ÷ the capital spending of the year before. 'Around US$36B' is drawn as one point, and so is Q3 2024's 'slightly higher than US$30B', at US$30B. Fourth-quarter calls give the next year's budget, so those are blank.", "Spent: capital expenditures in US$ from the management reports, added up from the first quarter."]
+  - id: wafer_shipments
+    title: Wafer shipments
+    sub: "Wafers shipped, in thousands of 12-inch equivalents (bars); net revenue per wafer in NT$ thousand (line, right)."
+    y: {suffix: "K", decimals: 0}
+    y2: {div: 1.0e+6, prefix: "NT$", suffix: "K", decimals: 0}
+    traces:
+      - {series: manual:wafer_shipments, name: Wafers shipped, kind: bar, color: accent}
+      - {ratio: [core:revenue, manual:wafer_shipments], name: Net revenue per wafer, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Splits growth into more wafers and more money per wafer. Since 2021 most of it is the second: newer nodes, higher prices and more packaging. Shipments fell about a quarter from 2022 to 2023, the last downturn."
+      how: ["Shipments: TSMC's quarterly management reports.", "Net revenue per wafer = net revenue ÷ shipments. It includes packaging, masks and other revenue, so it is above the price of a wafer."]
   - id: capex_depreciation
     title: Capex vs depreciation
     sub: "Purchases of property, plant and equipment and depreciation and amortization in NT$ (bars); capex ÷ D&A (line, right)."

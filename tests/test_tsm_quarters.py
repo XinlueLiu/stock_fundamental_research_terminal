@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from terminal.company import Company, CompanyConfig, ThesisFile
+from terminal.company import Company, CompanyConfig, ThesisFile, load_company
 from terminal.normalize.build import Builder, FactIndex
 from terminal.sec.typed import CONCEPTS, rows_of, store_typed_facts
 from terminal.store import connect
@@ -179,12 +179,84 @@ def test_the_typed_2025_year_gives_the_q4_tsmc_released():
         assert fy[k] >= nine[k], k
 
 
+# Fourth quarter as printed in TSMC's earnings releases, read Dec 25, 2026: net income (NT$
+# billions), diluted EPS (NT$) and the release, under RELEASES. The management reports agree.
+RELEASES = "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/"
+PRINTED = {
+    2021: (
+        166.23,
+        6.41,
+        "2022-01/fe51d434f0c82c3451fc0716c3f311ef149e4454/4Q21EarningsRelease.pdf",
+    ),
+    2022: (
+        295.90,
+        11.41,
+        "2023-01/1a8d67b6664e51d49cbbbd2b16fcd2ec36b3acab/4Q22EarningsRelease.pdf",
+    ),
+    2023: (
+        238.71,
+        9.21,
+        "2024-01/b65d7a92d8dc9da3f66817946d941401fa4b2cda/4Q23EarningsRelease.pdf",
+    ),
+    2024: (
+        374.68,
+        14.45,
+        "2025-01/cc4e1dec3474f69109d5455fbf8939c3e3cd5a71/4Q24EarningsRelease.pdf",
+    ),
+    2025: (
+        505.74,
+        19.50,
+        "2026-01/3e49621566a3ca53bdf8aee2586929b666c17fd6/4Q25EarningsRelease.pdf",
+    ),
+}
+
+
+@pytest.mark.parametrize("year", list(PRINTED))
+def test_fourth_quarter_is_the_one_tsmc_released(year):
+    """Year and nine months are on one accounting basis (decision 312)."""
+    net_income, eps, _ = PRINTED[year]
+    fy, nine = YEARS[f"{year}FY"]["year_to_date"], BY[f"{year}Q3"]["year_to_date"]
+    shares = 4 * fy["diluted_shares"] - 3 * nine["diluted_shares"]
+    q4 = fy["ni_parent"] - nine["ni_parent"]
+    assert q4 / 1e6 == pytest.approx(net_income, abs=0.006)
+    assert q4 / shares == pytest.approx(eps, abs=0.006)
+
+
+def test_a_typed_figure_wins_over_a_later_filing_only_with_typed_first(tmp_path):
+    conn = connect(tmp_path / "t.db")
+    f = tmp_path / "filed_quarters.yaml"
+    year_2024 = {"period": "2024FY", "end": "2024-12-31", "form": "20-F", "filed": "2025-02-15"}
+    f.write_text(yaml.safe_dump({"reports": [year_2024 | {"year_to_date": {"pretax_income": 7}}]}))
+    conn.execute(
+        """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+           accession, filed) VALUES ('TSM', 'ifrs-full', 'ProfitLossBeforeTax', 'TWD',
+           '2024-01-01', '2024-12-31', 5, '20-F', 'a', '2025-04-17')"""
+    )
+    concept = "ProfitLossBeforeTax"
+    year = (date(2024, 1, 1), date(2024, 12, 31))
+    for typed_first, want in ((False, 5), (True, 7), (False, 5)):
+        store_typed_facts(conn, "TSM", f, "TWD", "12-31", typed_first=typed_first)
+        assert FactIndex(conn, "TSM").get(concept, "TWD", *year).value == want
+
+
+def test_debt_is_every_borrowing_line_of_the_balance_sheet(tmp_path):
+    """Sep 30, 2026 (6-K 0001046179-26-000801, NT$ thousands): due within a year 213,198,411,
+    bonds 770,315,125, bank loans 48,065,708."""
+    conn = connect(tmp_path / "t.db")
+    store_typed_facts(conn, "TSM", FILE, "TWD", "12-31", typed_first=True)
+    res = Builder(FactIndex(conn, "TSM"), load_company(FILE.parent)).build()
+    debt = res.values[("reported", "2026Q3", "total_debt")].value
+    assert debt == (213_198_411 + 770_315_125 + 48_065_708) * 1000
+
+
 @pytest.mark.parametrize("year", [2021, 2022, 2023, 2024])
 def test_typed_year_lines_are_at_least_the_nine_months(year):
     """2021-2024: the lines companyfacts lacks (marketing, G&A, depreciation, amortization,
     treasury purchases) as the year; each is at least the nine months, Q4 within reason."""
     fy, nine = YEARS[f"{year}FY"]["year_to_date"], BY[f"{year}Q3"]["year_to_date"]
     for k, v in fy.items():
+        if k == "diluted_shares":  # an average, not an amount that adds up
+            continue
         assert v >= nine.get(k, 0), (year, k)
         if nine.get(k):
             assert (v - nine[k]) / (nine[k] / 3) < 2, (year, k)  # Q4 under twice a quarter

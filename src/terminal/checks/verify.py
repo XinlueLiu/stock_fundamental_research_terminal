@@ -417,7 +417,8 @@ def load_crosschecks(company_dir: Path) -> list[dict]:
 def _ours(conn, ticker, spec: str) -> dict[str, float]:
     """A series name like `quarters.revenue`, or a sum `quarters.a+quarters.b` (periods
     where every part has a value), or `a|b`: the first with a value for a period (e.g. the
-    XBRL figure, then the recast 8-K transcription in manual_inputs for earlier quarters)."""
+    XBRL figure, then the recast 8-K transcription in manual_inputs for earlier quarters).
+    `quarters_reported_currency.revenue` is the figure in the filing currency (NT$ for TSMC)."""
     if "|" in spec:
         out: dict = {}
         for alt in reversed(spec.split("|")):
@@ -428,6 +429,15 @@ def _ours(conn, ticker, spec: str) -> dict[str, float]:
         table, metric = part.strip().split(".", 1)
         if table == "quarters":
             vals = {fp: r["value"] for fp, r in _quarters(conn, ticker, metric).items()}
+        elif table == "quarters_reported_currency":
+            vals = {
+                r["fiscal_period"]: r["value"]
+                for r in conn.execute(
+                    "SELECT fiscal_period, value FROM quarters_reported_currency"
+                    " WHERE ticker=? AND metric=?",
+                    (ticker, metric),
+                )
+            }
         elif table == "filing_kpis":
             vals = {
                 r["fiscal_period"]: r["value"]

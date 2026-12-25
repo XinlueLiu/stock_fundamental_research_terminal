@@ -3043,3 +3043,11 @@ Each entry: the decision, why, and what would change it.
       ($31M) already is and the 10-Q says there is no recourse. Borrowings of subsidiaries ($845M, Oaktree)
       stay, because that cash is counted. Debt $4,311M, was $5,987M.
     - No case changes.
+
+312. **One accounting basis per company** (TSM data check, 2026-12-25; the rule for any 20-F or 40-F filer).
+    A fourth quarter is the year less nine months, so both must follow the same accounting rules. TSMC's
+    20-F uses the IASB's IFRS; its quarters, releases and guidance use Taiwan's, which books the tax on
+    undistributed earnings in another year. The terminal uses the basis of the quarters: years 2016-2024
+    are typed from TSMC's own annual statements, and `typed_first` in company.yaml (with the reason) makes a
+    typed figure win over the SEC data for the same line and period. Off by default, so no other company
+    changes. FY2024 net income reads NT$1,173.3B (20-F: NT$1,158.4B).

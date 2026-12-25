@@ -97,13 +97,13 @@ def test_cnswf_presentation_basis_changes_only_labels(tmp_path):
     assert labelled_zone["top"] > 0
 
 
-def test_tsm_headquarters_chart_bridges_q4_only_where_never_typed():
+def test_tsm_headquarters_chart_needs_no_bridge_now_every_q4_is_typed():
     spec = yaml.safe_load((COMPANIES / "TSM" / "kpis.yaml").read_text())
     chart = next(c for c in spec["charts"] if c["id"] == "customer_regions")
-    geo = [t for t in chart["traces"] if t["series"].startswith("manual:geo_")]
-    assert len(geo) == 6 and all(t.get("bridge") == "q4" for t in geo)
+    assert len(chart["traces"]) == 6 and not any("bridge" in t for t in chart["traces"])
     typed = yaml.safe_load((COMPANIES / "TSM" / "manual_kpis.yaml").read_text())
-    assert not [k for k in typed if k["metric"].startswith("geo_") and k["period"].endswith("Q4")]
+    q4 = [k for k in typed if k["metric"].startswith("geo_") and k["period"].endswith("Q4")]
+    assert len(q4) == 6 * 5  # six regions, 2021 to 2025
 
 
 # ---- decision 259: one case set, placeholders, research-only weights, close on as_of ------

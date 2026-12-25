@@ -5,19 +5,113 @@
 #
 # Units as printed: NT$ thousands (`scale: 1000`), EPS in NT$, shares in thousands.
 # Outflows (capex, dividends, treasury purchases) are positive amounts. A dash in the report
-# is 0. `filed` is an estimate (mid-month after the quarter): TSMC's board approves the
-# statements about six weeks after the quarter ends. tests/test_tsm_quarters.py cross-foots
+# is 0. `filed` is the SEC filing date of the 6-K holding the statements (list and dates from
+# EDGAR). FY2018's is approximate: that 6-K was too large to open and was picked by its date and
+# size. 2021Q3 was read in the 2022Q3 report, so it has that report's date (the original was
+# filed on 2021-11-12). FY2019 and FY2021 were read in the next year's report but carry the
+# original's date; the balance sheets in TSMC's summary of the original match. tests/test_tsm_quarters.py cross-foots
 # every report (quarters add to the year-to-date, EPS = net income / shares).
 # SBC is the separately stated "Share-based compensation" cash-flow adjustment, not
 # total expense in the share-based payment note or employee cash bonuses. The 6-K
 # statement accessions are cited on the inputs. Q2/Q3 are cumulative, as filed.
 # FY2021–24 use the rounded NT$ million 20-F facts in companyfacts; FY2025 is typed from
 # the audited cash-flow table in NT$ thousands (the 20-F confirms NT$1,246.1 million).
+# Accounting basis: these are TSMC's statements under Taiwan's IFRS, the basis of its quarters,
+# its releases and its guidance. The 20-F's years follow the IASB's IFRS, which books the tax on
+# undistributed earnings in another year (2024: NT$1,158.4B profit against NT$1,173.3B). The two
+# must not be subtracted, so a line typed here wins over the 20-F's (company.yaml `typed_first`).
 scale: 1000
 reports:
+  # ---- Years before the typed quarters: only the lines that differ between the 20-F and TSMC's
+  # own statements (tax, profit, equity, current liabilities, total assets), and the share count ----
+  - period: 2016FY
+    form: 20-F
+    end: 2016-12-31
+    filed: 2017-02-23
+    source: https://www.sec.gov/Archives/edgar/data/1046179/000119312517052874/d348943d6k.htm
+    annual_note: >-
+      TSMC's annual consolidated statements (2016 report)
+    instant:
+      total_assets: 1886455302
+      current_liabilities: 318239273
+      equity_parent: 1389248261
+    year_to_date:
+      pretax_income: 385959380
+      income_tax: 51621144
+      ni_parent: 334247180
+      diluted_eps: 12.89
+      diluted_shares: 25930380
+  - period: 2017FY
+    form: 20-F
+    end: 2017-12-31
+    filed: 2018-02-26
+    source: https://investor.tsmc.com/sites/ir/financial-report/2017/2017Q4-E-consolidated.pdf
+    annual_note: >-
+      TSMC's annual consolidated statements (2017 report)
+    instant:
+      total_assets: 1991861643
+      current_liabilities: 358706680
+      equity_parent: 1522057533
+    year_to_date:
+      pretax_income: 396133030
+      income_tax: 52986182
+      ni_parent: 343111476
+      diluted_eps: 13.23
+      diluted_shares: 25930380
+  - period: 2018FY
+    form: 20-F
+    end: 2018-12-31
+    filed: 2019-03-04  # approximate: 6-K 0001193125-19-061581, not opened (see top)
+    source: https://investor.tsmc.com/sites/ir/financial-report/2018/2018Q4-E-consolidated.pdf
+    annual_note: >-
+      TSMC's annual consolidated statements (2018 report)
+    instant:
+      total_assets: 2090128038
+      current_liabilities: 340542586
+      equity_parent: 1676817665
+    year_to_date:
+      pretax_income: 397510263
+      income_tax: 46325857
+      ni_parent: 351130884
+      diluted_eps: 13.54
+      diluted_shares: 25930380
+  - period: 2019FY
+    form: 20-F
+    end: 2019-12-31
+    filed: 2020-02-27
+    source: https://investor.tsmc.com/sites/ir/financial-report/2020/TSMC%202020Q4%20%E8%8B%B1%E6%96%87%E5%90%88%E4%BD%B5.pdf
+    annual_note: >-
+      TSMC's annual consolidated statements (2020 report, prior-year column)
+    instant:
+      total_assets: 2264805032
+      current_liabilities: 590735701
+      equity_parent: 1621410124
+    year_to_date:
+      pretax_income: 389845336
+      income_tax: 44501527
+      ni_parent: 345263668
+      diluted_eps: 13.32
+      diluted_shares: 25930380
+  - period: 2020FY
+    form: 20-F
+    end: 2020-12-31
+    filed: 2021-02-26
+    source: https://investor.tsmc.com/sites/ir/financial-report/2020/TSMC%202020Q4%20%E8%8B%B1%E6%96%87%E5%90%88%E4%BD%B5.pdf
+    annual_note: >-
+      TSMC's annual consolidated statements (2020 report)
+    instant:
+      total_assets: 2760711405
+      current_liabilities: 617151048
+      equity_parent: 1849657256
+    year_to_date:
+      pretax_income: 584777180
+      income_tax: 66619098
+      ni_parent: 517885387
+      diluted_eps: 19.97
+      diluted_shares: 25930380
   - period: 2021Q1
     end: 2021-03-31
-    filed: 2021-05-15
+    filed: 2021-05-14
     source: https://investor.tsmc.com/sites/ir/financial-report/2021/TSMC%202021Q1%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 664727857
@@ -50,7 +144,7 @@ reports:
       treasury_purchase: 0
   - period: 2021Q2
     end: 2021-06-30
-    filed: 2021-08-15
+    filed: 2021-08-13
     source: https://www.tsmc.com/sites/ir/financial-report/2021/TSMC%202021Q2%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 747982082
@@ -95,7 +189,7 @@ reports:
       treasury_purchase: 0
   - period: 2021Q3
     end: 2021-09-30
-    filed: 2022-11-15
+    filed: 2022-11-14
     source: https://www.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q3%20Consolidated%20Financial%20Statements_E.pdf
     note: comparative columns of the Q3 2022 report; the Q3 2021 report itself was not reachable (its unaudited NT$-million summary matches)
     instant:
@@ -142,12 +236,21 @@ reports:
   - period: 2021FY
     form: 20-F
     end: 2021-12-31
-    filed: 2022-02-15
+    filed: 2022-02-25
     source: https://www.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q4%20Consolidated%20Financial%20Statements_E.pdf
     annual_note: >-
-      only the lines companyfacts lacks for 2021 (the 20-F's other lines are in SEC XBRL),
+      the lines companyfacts lacks, and those the 20-F states on another basis, for 2021 (the 20-F's other lines are in SEC XBRL),
       from TSMC's 2022Q4 consolidated statements, prior-year column
+    instant:
+      total_assets: 3725503455
+      current_liabilities: 739503358
+      equity_parent: 2168286553
     year_to_date:
+      pretax_income: 663126314
+      income_tax: 66053180
+      ni_parent: 596540013
+      diluted_eps: 23.01
+      diluted_shares: 25930380
       marketing: 7558591
       ga: 36929588
       depreciation: 414187700
@@ -155,7 +258,7 @@ reports:
       treasury_purchase: 0
   - period: 2022Q1
     end: 2022-03-31
-    filed: 2022-05-15
+    filed: 2022-05-13
     source: https://investor.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q1%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 1151589646
@@ -188,7 +291,7 @@ reports:
       treasury_purchase: 871566
   - period: 2022Q2
     end: 2022-06-30
-    filed: 2022-08-15
+    filed: 2022-08-12
     source: https://investor.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q2%20Consolidated%20Financial%20Statements_E_0.pdf
     instant:
       cash: 1253189197
@@ -233,7 +336,7 @@ reports:
       treasury_purchase: 871566
   - period: 2022Q3
     end: 2022-09-30
-    filed: 2022-11-15
+    filed: 2022-11-14
     source: https://www.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q3%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 1296012784
@@ -279,12 +382,21 @@ reports:
   - period: 2022FY
     form: 20-F
     end: 2022-12-31
-    filed: 2023-02-15
+    filed: 2023-02-24
     source: https://www.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q4%20Consolidated%20Financial%20Statements_E.pdf
     annual_note: >-
-      only the lines companyfacts lacks for 2022 (the 20-F's other lines are in SEC XBRL),
+      the lines companyfacts lacks, and those the 20-F states on another basis, for 2022 (the 20-F's other lines are in SEC XBRL),
       from TSMC's 2022Q4 consolidated statements, current-year column
+    instant:
+      total_assets: 4964778878
+      current_liabilities: 944226817
+      equity_parent: 2945653195
     year_to_date:
+      pretax_income: 1144190718
+      income_tax: 127290203
+      ni_parent: 1016530249
+      diluted_eps: 39.2
+      diluted_shares: 25929383
       marketing: 9920446
       ga: 53524898
       depreciation: 428498179
@@ -292,7 +404,7 @@ reports:
       treasury_purchase: 871566
   - period: 2023Q1
     end: 2023-03-31
-    filed: 2023-05-15
+    filed: 2023-05-12
     source: https://www.tsmc.com/sites/ir/financial-report/2023/TSMC%202023Q1%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 1385232810
@@ -325,7 +437,7 @@ reports:
       treasury_purchase: 0
   - period: 2023Q2
     end: 2023-06-30
-    filed: 2023-08-15
+    filed: 2023-08-14
     source: https://investor.tsmc.com/sites/ir/financial-report/2023/TSMC%202023Q2%20Consolidated%20Financial%20Statements_E_0.pdf
     instant:
       cash: 1276723984
@@ -370,7 +482,7 @@ reports:
       treasury_purchase: 0
   - period: 2023Q3
     end: 2023-09-30
-    filed: 2023-11-15
+    filed: 2023-11-14
     source: https://www.tsmc.com/sites/ir/financial-report/2023/TSMC%202023Q3%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 1311806535
@@ -416,12 +528,21 @@ reports:
   - period: 2023FY
     form: 20-F
     end: 2023-12-31
-    filed: 2024-02-15
+    filed: 2024-02-29
     source: https://www.sec.gov/Archives/edgar/data/1046179/000104617925000019/tsmc2024q4consolidatedfina.htm
     annual_note: >-
-      only the lines companyfacts lacks for 2023 (the 20-F's other lines are in SEC XBRL),
+      the lines companyfacts lacks, and those the 20-F states on another basis, for 2023 (the 20-F's other lines are in SEC XBRL),
       from TSMC's 2024Q4 consolidated statements, prior-year column
+    instant:
+      total_assets: 5532371215
+      current_liabilities: 913583316
+      equity_parent: 3458913627
     year_to_date:
+      pretax_income: 979171324
+      income_tax: 141403807
+      ni_parent: 838497664
+      diluted_eps: 32.34
+      diluted_shares: 25929267
       marketing: 10590705
       ga: 60872841
       depreciation: 522932671
@@ -467,7 +588,7 @@ reports:
       treasury_purchase: 0
   - period: 2024Q2
     end: 2024-06-30
-    filed: 2024-08-15
+    filed: 2024-08-14
     source: https://sec.gov/Archives/edgar/data/1046179/000104617924000094/tsmc2024q2consolidatdfinan.htm
     accession: 0001046179-24-000094
     shares_note: diluted shares from TSMC 2025Q2 report, EPS note
@@ -514,7 +635,7 @@ reports:
       treasury_purchase: 3089177
   - period: 2024Q3
     end: 2024-09-30
-    filed: 2024-11-15
+    filed: 2024-11-14
     source: https://www.sec.gov/Archives/edgar/data/1046179/000104617924000126/tsmc2024q3consolidatedfina.htm
     accession: 0001046179-24-000126
     shares_note: diluted shares from TSMC 2025Q3 report, EPS note
@@ -562,12 +683,21 @@ reports:
   - period: 2024FY
     form: 20-F
     end: 2024-12-31
-    filed: 2025-02-15
+    filed: 2025-02-27
     source: https://www.sec.gov/Archives/edgar/data/1046179/000104617925000019/tsmc2024q4consolidatedfina.htm
     annual_note: >-
-      only the lines companyfacts lacks for 2024 (the 20-F's other lines are in SEC XBRL),
+      the lines companyfacts lacks, and those the 20-F states on another basis, for 2024 (the 20-F's other lines are in SEC XBRL),
       from TSMC's 2024Q4 consolidated statements, current-year column
+    instant:
+      total_assets: 6691938000
+      current_liabilities: 1264524964
+      equity_parent: 4288545167
     year_to_date:
+      pretax_income: 1405838635
+      income_tax: 233406876
+      ni_parent: 1173267703
+      diluted_eps: 45.25
+      diluted_shares: 25929645
       marketing: 13143524
       ga: 83744968
       depreciation: 653610486
@@ -610,7 +740,7 @@ reports:
       treasury_purchase: 0
   - period: 2025Q2
     end: 2025-06-30
-    filed: 2025-08-15
+    filed: 2025-08-14
     source: https://investor.tsmc.com/sites/ir/financial-report/2025/TSMC%202025Q2%20Consolidated%20Financial%20Statements_E_4.pdf
     instant:
       cash: 2364524340
@@ -655,7 +785,7 @@ reports:
       treasury_purchase: 0
   - period: 2025Q3
     end: 2025-09-30
-    filed: 2025-11-15
+    filed: 2025-11-14
     source: https://investor.tsmc.com/sites/ir/financial-report/2025/TSMC%202025Q3%20Consolidated%20Financial%20Statements_E_0_2.pdf
     instant:
       cash: 2470759384
@@ -701,7 +831,7 @@ reports:
   - period: 2025FY
     form: 20-F
     end: 2025-12-31
-    filed: 2026-02-15
+    filed: 2026-02-26
     source: https://investor.tsmc.com/sites/ir/financial-report/2025/TSMC%202025Q4%20Consolidated%20Financial%20Statements_E_0.pdf
     annual_note: >-
       the audited 2025 statements; companyfacts carries no 2025 figures from the 2025 20-F
@@ -772,7 +902,7 @@ reports:
       treasury_purchase: 0
   - period: 2026Q2
     end: 2026-06-30
-    filed: 2026-08-15
+    filed: 2026-08-14
     source: https://investor.tsmc.com/sites/ir/financial-report/2026/TSMC%202026Q2%20Consolidated%20Financial%20Statements_E_0.pdf
     instant:
       cash: 3134218213
@@ -817,7 +947,7 @@ reports:
       treasury_purchase: 0
   - period: 2026Q3
     end: 2026-09-30
-    filed: 2026-11-15
+    filed: 2026-11-13
     source: https://investor.tsmc.com/sites/ir/financial-report/2026/TSMC%202026Q3%20Consolidated%20Financial%20Statements_E.pdf
     instant:
       cash: 3621893991
@@ -870,7 +1000,7 @@ reports:
   - period: 2021Q1
     comparative_of: 2022Q1
     end: 2021-03-31
-    filed: 2022-05-15
+    filed: 2022-05-13
     accession: "typed:TSM:2022Q1:prior-year"
     source: https://investor.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q1%20Consolidated%20Financial%20Statements_E.pdf
     three_months:
@@ -878,7 +1008,7 @@ reports:
   - period: 2021Q2
     comparative_of: 2022Q2
     end: 2021-06-30
-    filed: 2022-08-15
+    filed: 2022-08-12
     accession: "typed:TSM:2022Q2:prior-year"
     source: https://investor.tsmc.com/sites/ir/financial-report/2022/TSMC%202022Q2%20Consolidated%20Financial%20Statements_E_0.pdf
     three_months:

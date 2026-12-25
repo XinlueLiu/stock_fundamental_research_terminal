@@ -106,6 +106,7 @@ def build(ctx: Context) -> dict:
         cfg.currency,
         cfg.fiscal_year_end,
         cfg.taxonomy,
+        typed_first=bool(cfg.typed_first),
     )
     idx = FactIndex(ctx.conn, ctx.ticker, cfg.fact_exclusions)
     result = Builder(idx, ctx.company).build()

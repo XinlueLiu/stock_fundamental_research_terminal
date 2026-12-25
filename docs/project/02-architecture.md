@@ -120,6 +120,10 @@ marketing or G&A has a value for the same period and view, the one place that ru
 (metric to sentence, known metrics only) shows on an empty Financials card. `card_notes` (metric, `cash_debt`
 or `margins`, to one sentence) shows under a card's title where the figure needs a warning (`finSub` in app.js).
 
+**Two accounting bases (decision 312).** `typed_first` in company.yaml (a reason) puts typed facts ahead of
+SEC facts when `is_original` and `is_latest` are set (`facts._refresh_flags`), so every reader agrees.
+`crosscheck/` files can compare in the filing currency: `ours: quarters_reported_currency.<metric>`.
+
 **Opt-in metrics.** `concepts.OPT_IN` (now `personnel`, Compensation) have no default concept: the site and
 `terminal gaps` leave them out unless `concept_overrides` names one. The filing tie-out in
 `checks/verify.py` reads a metric's own `concept_overrides` before the default tags.

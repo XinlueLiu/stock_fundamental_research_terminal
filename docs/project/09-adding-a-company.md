@@ -195,6 +195,9 @@ target.
   company's reviewed quarterly statements, three-month and year-to-date columns, with a
   `comparative_of` entry for any prior-year figure a later report restated. The checks tie
   them to the 20-F years. See companies/TSM.
+- Check that the quarters and the 20-F follow the same accounting rules: the fourth quarter worked out
+  must give the EPS the company released. If not, type the years from the statements that match the
+  quarters and set `typed_first` (decision 312).
 
 ## 3e. A company with nothing on EDGAR (decision 121)
 

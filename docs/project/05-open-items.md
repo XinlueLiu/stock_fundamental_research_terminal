@@ -165,20 +165,12 @@ Lue reopens them:
     payments; both are named. (3) stays open: the Q3 2026 filing prints 9,125M weighted
     diluted shares against the derived 9,156.8M, and switching needs the filed numerator.
 
-- **TSM, on Lue's Mac (Dec 12)**: (0) Dec 14, decision 218: market cap from the diluted count
-  (the typed 2026Q3 had no cover shares); rerun `run / check TSM` and the gap report, expecting
-  market cap, EV and the multiples filled at 2026Q3; (1) companyfacts has no 2025 figures from the 2025 20-F,
-  so FY2025 is typed (decision 110); when SEC adds them, the typed year can go (they should
-  match); rerun `run / check TSM` and confirm 2025Q4 fills; (1b) SBC is done (Dec 20): typed from the cash-flow adjustment in
-  each 6-K, 23 quarters plus FY2025 from the audited 6-K, so FCF less SBC fills as well; (2) the VIS gain's tax (12%) is an estimate until the
-  2026 20-F; (3) Q4 revenue mix is the management report's rounded percentages: replace with
-  the 20-F note; (4) charts not built: wafer shipments, guidance vs actual, monthly revenue,
-  top customers (each needs a source chosen with Lue); (5) no crosscheck file (Qualtrim
-  needs Lue's browser); (6) `correlation_group` not set; (7) reviewed Dec 20: SBC now fills
-  every quarter and fiscal year; node mix and R&D focus the combined 7nm-and-below share and
-  the intensity ratio; the two geography labels read in full. The 13 flags after that run are
-  harmless: 3 `quarter_sum` buybacks for FY2021, FY2023 and FY2025 (no quarter-by-quarter
-  buybacks tagged in every period) and 10 restatements of typed 2021 prior-year figures.
+- **TSM** (data check done Dec 25, 2026; [12](12-data-review-log.md)): (1) **for Lue:** the survival sum in
+  `scripts/chips_survival_dec2026.py` and the Dec 24 report repays $24.2B of debt; all of TSMC's debt is
+  $32.4B, so about $20.3B is left, not $28.5B (TSMC still survives). Not changed. The same table calls $113.7B
+  "cash and investments"; it is cash only ($126.1B with marketable securities). (2) The VIS gain's tax (12%) is
+  an estimate until the 2026 20-F. (3) `correlation_group` is not set. (4) The next 20-F's year must be typed
+  from TSMC's annual statements, not left to the SEC data (decision 312).
 
 - **MSFT charts**: isolate server depreciation for a counterfactual FY2023
   four- vs six-year life. The FY27 change concerns buildings, not servers
@@ -231,7 +223,7 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN.** Order from Lue (Dec 25): TSM, SNPS,
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM.** Order from Lue (Dec 25): SNPS,
     ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
@@ -1214,10 +1206,7 @@ Chart reading and shared definitions:
     `pressrelease_020422.htm`). Q3 and Q4 FY2024 buybacks are tagged only as an extension
     concept (`road:`), so those quarters and their TTM are blank. The write-up's
     transformative acquisition expenses are kept as a cost; confirm.
-21. **TSM**: Q4 revenue mix is the management report's rounded percentages (replace with
-    the 20-F note); the VIS gain's tax (12%) is an estimate until the 2026 20-F; wafer
-    shipments, guidance vs actual, monthly revenue and top customers are not charted
-    (each needs a chosen source).
+21. **TSM**: done Dec 25, 2026; what is left is in the TSM item above.
 22. **TCEHY**: the Q3 2026 filing prints 9,125M weighted diluted shares against the
     derived 9,156.8M; switching needs the filed numerator.
 23. **V**: correlation group still null (the write-up reads V alongside MA; e.g.

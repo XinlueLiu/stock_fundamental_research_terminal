@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: TSM data check (`v0.10`, decisions 310, 312)
+
+- Fixed from TSMC's statements: debt (every borrowing line), and Q4 profit, tax and EPS of 2021-2024, which
+  mixed two accounting bases. Q4 revenue shares are exact now. Old and new figures and causes: 12.
+- Operations: 12 charts (were 8): guidance against results, the capital budget, wafer shipments.
+- Code: `typed_first` in company.yaml (decision 312); cross-checks in the filing currency. Tests in
+  `tests/test_tsm_quarters.py`, `tests/test_tsm_mix.py`.
+- The cases did not change. Left for Lue: the debt in the survival sum (05).
+- Later the same day: Q4 profit and EPS of 2021-2025 read in TSMC's earnings releases (all equal ours), and
+  estimated filing dates replaced by SEC filing dates. Cause M and a line in step 8 added to 12.
+- Checks: TSM 0 fails; the other 31 site files are unchanged.
+
 ## 2026-12-25: BN data check (`v0.10`, decision 310)
 
 - Fixed from the filings: net income (after preferred dividends), costs. Filled: stock pay, dividends, buybacks.
