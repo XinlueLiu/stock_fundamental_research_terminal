@@ -75,7 +75,7 @@ def test_every_chart_series_has_values():
     for c in cfg.charts:
         for t in c["traces"]:
             for ref in [t.get("series"), *(t.get("ratio") or []), *(t.get("diff") or [])]:
-                if ref and ref != "core:total_debt":  # the balance sheet's corporate borrowings
+                if ref and ref not in ("core:total_debt", "core:cash"):  # BN's own, typed
                     assert ref.startswith("manual:"), f"{c['id']}: {ref}"
                     assert ref.split(":", 1)[1] in manual, f"{c['id']}: {ref}"
 

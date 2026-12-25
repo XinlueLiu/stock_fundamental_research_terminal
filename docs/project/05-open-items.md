@@ -417,8 +417,9 @@ Lue reopens them:
   against $3,184M; GFL -$15M against -$25M (US$). Decide at each company's turn. Owner EPS starts from
   EPS, so it is not affected.
 - **BN after its data check** (Dec 25; findings in 12), for Lue:
-  - Net cash and enterprise value set the whole group's cash ($14.2B) against BN's own debt ($16.1B). BN itself
-    has $2.1B of cash and financial assets. The card says so; choose whether the engine should use BN's own.
+  - BN's own cash (decision 311) includes its share of BAM's cash: $1.1B of $2,395M in 2026Q2, not stated for
+    2026Q3. BAM's debt is not in BN's debt, so the two still differ by that share. Kept as BN
+    prints it: taking the share out would need a guess for the latest quarter. Look again when BN states it.
   - Annuity sales were $3.8B in 2026Q3 (2025Q3: $5.0B). Base needs $4B or more a quarter; the warning sign
     is two quarters below $3B. No line is drawn on the chart yet.
   - The exclusion of direct costs before 2020 (company.yaml) is for Lue's review.

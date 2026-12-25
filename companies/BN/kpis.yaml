@@ -156,11 +156,27 @@ charts:
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     stack: true
     traces:
-      - {series: manual:corp_cash, name: Cash and financial assets, kind: bar, color: green}
+      - {series: core:cash, name: Cash and financial assets, kind: bar, color: green}
       - {series: manual:corp_undrawn, name: Unused credit lines, kind: bar, color: grey}
     explain:
-      text: "The cushion in the survival test. The Cash vs debt card on Financials shows the whole group's cash, which is mostly inside the businesses."
+      text: "The cushion in the survival test. The cash is the same figure as on the Cash vs debt card (Financials)."
       how: ["Core liquidity table, corporate column, in BN's interim and annual reports. Cash and financial assets are net of related liabilities."]
 
 # The company's wording for a standard term (the boxes on the other tabs).
-glossary: {}
+glossary:
+  cash:
+    term: "Cash and financial assets"
+    text: "What BN itself holds in cash and financial assets. Cash inside the businesses it manages is left out."
+    how: &own_cash ["\"Cash and financial assets, net\", the corporate column of the core liquidity table in BN's reports, net of related liabilities ($2,148M in Q3 2026; the whole group's cash is $14,238M).", "It includes BN's share of the cash of BAM, its listed manager: $1.1B of $2,395M in June 2026. The September report gives no such amount.", "Starts in December 2022, when BN listed part of the manager; before, the line covered a different set of companies."]
+  net_cash:
+    term: "Net cash (debt)"
+    text: "BN's own cash and financial assets minus BN's own debt. Negative means more debt than cash."
+    how: ["Cash and financial assets − corporate borrowings (Q3 2026: $2,148M − $16,056M).", "Both are BN's own: the debt and the cash of the businesses it manages are left out."]
+  cash_debt:
+    term: "Cash vs debt"
+    text: "What BN itself holds in cash and financial assets, beside what BN itself must repay."
+    how: *own_cash
+  enterprise_value:
+    term: "Enterprise value"
+    text: "What buying BN would cost: its shares, plus its own debt, minus its own cash and financial assets."
+    how: "Market cap + corporate borrowings − cash and financial assets of BN itself."

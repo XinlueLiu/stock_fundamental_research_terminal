@@ -42,7 +42,17 @@
 #   capex: investing "Acquisitions: Property, plant and equipment"; treasury_purchase: "Common
 #   shares repurchased". These are the lines BN's half-year XBRL tags under the same concepts
 #   (Q2 2025: 6M 5,571 - Q1 2,815 = 2,756, as companyfacts has it).
-# - cash: "Cash and cash equivalents"; total_assets: "Total assets".
+# - corporate_cash: "Cash and financial assets, net", the corporate column of the core liquidity table
+#   (MD&A Part 4), BN's own. This is the cash the terminal uses, because the debt is BN's own too
+#   (decision 311). It includes financial assets, is net of related liabilities, and from Dec 31, 2022
+#   includes BN's share of the cash of its listed manager, BAM: $2.4B of the $2,893M then, $2.0B of
+#   $2,013M at Dec 2023, $0.3B at
+#   Dec 2024, $1.2B of $2,712M at Dec 2025, $1.1B of $2,395M at Jun 2026. The Q3 2026 report gives no
+#   such amount, but repeats Dec 2025 unchanged. The line is printed from 2016 ($1,207M, 2,255,
+#   2,275, 2,181, 4,456, 3,522 for 2016-2021), when BN owned the whole manager; those years are not
+#   typed, as the line then covered another group of companies.
+# - cash: the group's "Cash and cash equivalents" (balance sheet), kept but not used;
+#   total_assets: "Total assets".
 # - short_term_loans and lt_bank_loans: corporate borrowings only, note 6 b) "Current and
 #   non-current portion of account balances", Corporate Borrowings column, "Current portion"
 #   and "Non-current portion" (the split BN's half-year XBRL tags as ShorttermBorrowings and
@@ -70,6 +80,7 @@ reports:
   accession: 0001001085-23-000013
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000013/a2023-q1exinterimreportxbn.htm
   instant:
+    corporate_cash: 2783
     cash: 13049
     total_assets: 456742
     short_term_loans: 973
@@ -96,6 +107,7 @@ reports:
   accession: 0001001085-23-000018
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000018/bn-20230630.htm
   instant:
+    corporate_cash: 2516
     equity_parent: 40498
   three_months:
     sbc: 29
@@ -107,6 +119,7 @@ reports:
   accession: 0001001085-23-000023
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000023/a2023-q3interimreportxbn.htm
   instant:
+    corporate_cash: 1522
     cash: 12087
     total_assets: 475815
     short_term_loans: 1634
@@ -157,6 +170,7 @@ reports:
   accession: 0001001085-24-000013
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000013/a2024-q1interimreportbn.htm
   instant:
+    corporate_cash: 3328
     cash: 11742
     total_assets: 491855
     short_term_loans: 1537
@@ -183,6 +197,7 @@ reports:
   accession: 0001001085-24-000017
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000017/bn-20240630.htm
   instant:
+    corporate_cash: 2629
     equity_parent: 41232
   three_months:
     sbc: 27
@@ -194,6 +209,7 @@ reports:
   accession: 0001001085-24-000045
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000045/a2024-q3interimreportbn.htm
   instant:
+    corporate_cash: 2368
     cash: 11824
     total_assets: 508144
     short_term_loans: 2499
@@ -242,6 +258,7 @@ reports:
   accession: 0001001085-25-000014
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000014/a2025-q1bninterimreport.htm
   instant:
+    corporate_cash: 2123
     cash: 12437
     total_assets: 491577
     short_term_loans: 1739
@@ -268,6 +285,7 @@ reports:
   accession: 0001001085-25-000022
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000022/bn-20250630.htm
   instant:
+    corporate_cash: 2350
     equity_parent: 42493
   three_months:
     sbc: 27
@@ -279,6 +297,7 @@ reports:
   accession: 0001001085-25-000026
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000026/a2025-q3bninterimreport.htm
   instant:
+    corporate_cash: 2278
     cash: 16682
     total_assets: 514586
     short_term_loans: 2098
@@ -330,6 +349,7 @@ reports:
   accession: 0001001085-26-000015
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000015/a2026-q1bninterimreport.htm
   instant:
+    corporate_cash: 2240
     cash: 15030
     total_assets: 519613
     short_term_loans: 859
@@ -356,6 +376,7 @@ reports:
   accession: 0001001085-26-000021
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000021/bn-20260630.htm
   instant:
+    corporate_cash: 2395
     cash: 14885
     total_assets: 525515
     short_term_loans: 352
@@ -394,6 +415,7 @@ reports:
   accession: 0001001085-26-000030
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000030/a2026-q3bninterimreport.htm
   instant:
+    corporate_cash: 2148
     cash: 14238
     total_assets: 552878
     short_term_loans: 351
@@ -474,6 +496,8 @@ reports:
   filed: '2023-03-24'
   accession: 0001001085-23-000009
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000009/a2022-q4exannualreportxbn.htm
+  instant:
+    corporate_cash: 2893
   year_to_date:
     treasury_purchase: 686
     sbc: 62
@@ -482,6 +506,8 @@ reports:
   filed: '2024-03-19'
   accession: 0001001085-24-000010
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000010/a2023-q4annualreportbn.htm
+  instant:
+    corporate_cash: 2013
   year_to_date:
     treasury_purchase: 624
     sbc: 108
@@ -490,6 +516,8 @@ reports:
   filed: '2025-03-24'
   accession: 0001001085-25-000009
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000009/a2024-q4annualreportbn.htm
+  instant:
+    corporate_cash: 2863
   year_to_date:
     treasury_purchase: 1001
     sbc: 109
@@ -498,6 +526,8 @@ reports:
   filed: '2026-03-18'
   accession: 0001001085-26-000008
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000008/a2025-q4bnannualreport.htm
+  instant:
+    corporate_cash: 2712
   year_to_date:
     treasury_purchase: 1009
     sbc: 110

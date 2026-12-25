@@ -29,6 +29,9 @@ TYPED = "typed"
 # file key -> (IFRS concept, unit kind)
 CONCEPTS: dict[str, tuple[str, str]] = {
     "cash": ("CashAndCashEquivalents", "money"),
+    # the parent's own cash and financial assets, beside its own debt (Brookfield; decision 311). No
+    # ifrs-full element: the name stands in for the company's line, read through concept_overrides
+    "corporate_cash": ("CorporateCashAndFinancialAssetsNet", "money"),
     "current_assets": ("CurrentAssets", "money"),
     "total_assets": ("Assets", "money"),
     "short_term_loans": ("ShorttermBorrowings", "money"),

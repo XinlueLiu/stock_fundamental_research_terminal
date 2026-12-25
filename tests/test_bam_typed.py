@@ -25,5 +25,5 @@ def test_rows_are_us_gaap_instants_under_the_filings_accessions():
 
 
 def test_debt_is_read_from_the_tagged_lines_not_typed():
-    # decision 232's three lines are concept_sums since Dec 25, 2026 (test_bam_filings.py)
+    # the borrowing lines are concept_sums since Dec 25, 2026 (test_bam_filings.py)
     assert all(set(r["instant"]) == {"equity"} for r in DOC["reports"])

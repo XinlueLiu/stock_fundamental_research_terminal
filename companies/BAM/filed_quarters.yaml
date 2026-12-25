@@ -9,8 +9,8 @@
 #   Class A treasury shares plus additional paid-in capital, retained earnings and AOCI
 #   (Sep 30, 2026: 11,810 - 1,762 - 622 = 9,426 = 9,165 - 1,120 + 321 + 884 + 176). The
 #   redeemable non-controlling interests sit outside equity and stay out.
-# Debt was typed here too until Dec 25, 2026; it now comes from the tags of the three
-# borrowing lines (company.yaml concept_sums), $2,940M and $5,987M as typed.
+# Debt was typed here too until Dec 25, 2026; it now comes from the tags of the
+# borrowing lines (company.yaml concept_sums), without the consolidated funds' (decision 311).
 # US$ millions as printed (`scale: 1000000`).
 scale: 1000000
 reports:

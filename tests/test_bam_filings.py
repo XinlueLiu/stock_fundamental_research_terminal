@@ -1,5 +1,6 @@
 """BAM's figures against its own statements (data check of Dec 25, 2026): net income is the common
-stockholders' share, debt the three borrowing lines, operating income worked out from the printed
+stockholders' share, debt the borrowing lines without the
+consolidated funds' (decision 311), operating income worked out from the printed
 costs, and nothing from BAM Ltd's 2024 filings as the 25% holder."""
 
 from datetime import date
@@ -74,9 +75,9 @@ def test_the_build_matches_the_statements():
     }  # fmt: skip
     debt = {k: v for k, v in get("total_debt").items() if k.endswith(("Q1", "Q2", "Q3", "Q4"))}
     assert debt == {
-        "2024Q1": None, "2024Q2": None, "2024Q3": None, "2024Q4": 251, "2025Q1": 639,
-        "2025Q2": 1250, "2025Q3": 1939, "2025Q4": 2940, "2026Q1": 2929, "2026Q2": 4055,
-        "2026Q3": 5987,
+        "2024Q1": None, "2024Q2": None, "2024Q3": None, "2024Q4": 0, "2025Q1": 235,
+        "2025Q2": 743, "2025Q3": 1486, "2025Q4": 2478, "2026Q1": 2478, "2026Q2": 3466,
+        "2026Q3": 4311,
     }  # fmt: skip
     cash = get("cash")  # the business's, not the 25% holder's $10M; without the funds' $51M
     assert (cash["2024Q2"], cash["2026Q1"]) == (1931, 1045)

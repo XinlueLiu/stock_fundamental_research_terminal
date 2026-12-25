@@ -866,7 +866,7 @@ filings and releases, each typed figure labelled with its document, Qualtrim onl
 cross-check. CEG annual stock pay from the expense note (decision 231; 2023+ quarters not
 filed anywhere, still blank); BAM common equity from 2025Q4 and debt at 2025Q4 and 2026Q3
 from the balance sheets (decision 232; debt is the three borrowing lines, $5,987M at Sep 30,
-2026, the same as Qualtrim's $5.99B); CNSWF operating income as revenue less total
+2026, the same as Qualtrim's $5.99B; since decision 311 without the funds' line, $4,311M); CNSWF operating income as revenue less total
 expenses (decision 233; SBC still blank, no line in any release); TCEHY D&A from EBITDA,
 operating profit and other gains (decision 234; quarterly operating cash flow still blank,
 only in the HKEX PDFs). GFL (decision 235): quarters 2024Q1-2026Q3 typed from the 6-K
@@ -942,13 +942,24 @@ same full typed ledger from its quarterly reports (05).
   reclassification already handled for cost of revenue. QCOM 2023Q3 is $618M tagged, $616M by difference.
 - BRK-B tags SG&A for one segment group only, so it has none.
 
+## BN: whose cash and debt (2026-12-25, decision 311)
+
+- **Cash** is "Cash and financial assets, net", the corporate column of the core liquidity table in the MD&A:
+  $2,148M in 2026Q3. The group's $14,238M stays typed but unused. Debt is corporate borrowings, so net debt
+  is $13,908M. Another $266.0B is owed by managed entities, "virtually none" with recourse to BN.
+- **It starts in Dec 2022.** Earlier reports print the line (2016-2021: $1,207M, 2,255, 2,275, 2,181, 4,456,
+  3,522), but BN then owned the whole manager. Cash, net cash and enterprise value are blank before.
+- **It includes BN's share of BAM's cash**, as BN states: $2.4B of $2,893M in 2022, $2.0B of $2,013M in 2023,
+  $0.3B of $2,863M in 2024, $1.2B of $2,712M in 2025, $1.1B of $2,395M in 2026Q2. The Q3 2026 report gives no amount.
+
 ## BAM: what its lines mean (2026-12-25; replaces the BAM notes above)
 
 - **Net income** is the common stockholders' line, which gives the filed EPS: $2,645M in 2026Q3, years
   $2,168M and $2,485M. BAM's `NetIncomeLoss` tag is the line before outside owners ($2,999M). The Q1 2025
   10-Q uses a tag of its own, `bam:NetIncomeAttributableToTheCommonStockholders`.
-- **Debt** is the balance sheet's borrowing lines: corporate, subsidiaries (from Oaktree) and consolidated
-  funds, $5,987M at Sep 30, 2026. The `LongTermDebt` tag is a note total before unamortized costs. For
+- **Debt** is corporate borrowings plus those of subsidiaries (from Oaktree): $4,311M at Sep 30, 2026. The
+  consolidated funds' borrowings ($1,676M) and cash ($31M) are both left out (decision 311): "there is no
+  recourse to the Company for the consolidated VIEs' liabilities" (Q3 2026 10-Q). The `LongTermDebt` tag is a note total before unamortized costs. For
   2024Q1-Q3 it stays blank: no borrowing line is printed, yet $202M was drawn from BN at Jun 30, 2024, so
   zero would be wrong.
 - **Operating income** is revenue less every printed cost, including the staff's share of carried interest:

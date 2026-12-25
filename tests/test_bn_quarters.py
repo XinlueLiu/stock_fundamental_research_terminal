@@ -52,9 +52,12 @@ def test_only_the_own_report_carries_a_filing_accession():
             assert r["accession"].replace("-", "") in r["source"], p
         if p.endswith("Q2") and p != "2026Q2":
             assert set(r["three_months"]) == set(r["year_to_date"]) == {"sbc"}, p
-            assert set(r["instant"]) == {"equity_parent"}, p
+            assert set(r["instant"]) == {"equity_parent", "corporate_cash"}, p
         if p.endswith("FY"):
-            assert "instant" not in r and "three_months" not in r, p
+            assert "three_months" not in r, p
+            # BN's own cash at Dec 31; before 2022 the line covered another group of companies
+            own = {"corporate_cash"} if int(p[:4]) >= 2022 else set()
+            assert set(r.get("instant") or {}) == own, p
             assert set(r["year_to_date"]) <= {"treasury_purchase", "sbc", "ni_common"}, p
 
 
@@ -162,4 +165,8 @@ def test_the_build_reads_the_quarters_on_the_post_split_basis(store):
     assert built[("2025Q1", "diluted_shares")].value == pytest.approx(1543.5e6 * 1.5)
     assert built[("2025Q1", "eps_diluted")].value == pytest.approx(0.02 / 1.5, abs=0.005)
     assert built[("2026Q3", "stockholders_equity")].value == pytest.approx(42991e6)
+    # BN's own cash beside BN's own debt, never the group's $14,238M (decision 311)
+    assert built[("2026Q3", "cash")].value == pytest.approx(2148e6)
+    assert built[("2025Q4", "cash")].value == pytest.approx(2712e6)
+    assert built[("2026Q3", "net_cash")].value == pytest.approx((2148 - 16056) * 1e6)
     assert built[("2026Q3", "shares_outstanding")].value == pytest.approx(2346.9e6)

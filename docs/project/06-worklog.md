@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: BN and BAM, cash and debt of the same company (`v0.10`, decision 311)
+
+- BN: cash is BN's own, typed from the core liquidity table from Dec 2022 (`corporate_cash`). BAM: debt without the
+  consolidated funds' borrowings. Notes on both cards say what is left out. Old and new figures: 12.
+- Audited all 531 rows typed in the two data checks against their documents: none wrong.
+- The cases and survival inputs did not change. BN's enterprise value history now starts in Dec 2022.
+- Tests in `tests/test_bam_filings.py`, `tests/test_bn_quarters.py`. BN and BAM 0 fails; the other companies'
+  site files are unchanged. Left for Lue: BN's share of BAM's cash inside BN's line (05).
+
 ## 2026-12-25: TSM data check (`v0.10`, decisions 310, 312)
 
 - Fixed from TSMC's statements: debt (every borrowing line), and Q4 profit, tax and EPS of 2021-2024, which

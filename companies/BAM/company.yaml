@@ -76,15 +76,21 @@ concept_overrides:
     - "PaymentsForRepurchaseOfCommonStock"
     - "PaymentsForRepurchaseOfEquity"
 
-# Debt is the balance sheet's borrowing lines added up (decision 232). Borrowings of
-# subsidiaries appear with Oaktree (first column: Dec 31, 2025, zero); before, there were two
-# lines. The LongTermDebt tag of the 2026 10-Qs is the debt note's total, before unamortized
-# costs ($2,951M and $4,084M against $2,929M and $4,055M on the balance sheet).
+# Debt is corporate borrowings plus borrowings of subsidiaries (Oaktree, from July 31, 2026), whose
+# cash is in BAM's cash line. Borrowings of consolidated funds are left out in every period, as the
+# funds' cash is a line of its own that is not counted (decision 311, changes 232): $1,676M and
+# $31M at Sep 30, 2026. The 10-Q (0001628280-26-071827, variable interest entities note): "there is no
+# recourse to the Company for the consolidated VIEs' liabilities". The subsidiaries' line is first
+# printed in that 10-Q; before, corporate borrowings stand alone. The LongTermDebt tag of the 2026 10-Qs
+# is the debt note's total, before unamortized costs and with the funds' borrowings.
 concept_sums:
   long_term_debt:
-    concepts: ["LineOfCredit", "bam:SubsidiaryBorrowings", "bam:FundBorrowings"]
-    or_concepts: ["LineOfCredit", "bam:FundBorrowings"]
-    reason: "balance sheet, Q3 2026 (10-Q 0001628280-26-071827): corporate borrowings $3,466M + borrowings of subsidiaries $845M + borrowings of consolidated funds $1,676M = $5,987M"
+    concepts: ["LineOfCredit", "bam:SubsidiaryBorrowings"]
+    or_concepts: ["LineOfCredit"]
+    reason: "balance sheet, Q3 2026 (10-Q 0001628280-26-071827): corporate borrowings $3,466M + borrowings of subsidiaries $845M = $4,311M"
+
+card_notes:
+  cash_debt: "BAM's own. Left out: $1.7B borrowed by funds BAM consolidates (September 30, 2026). The funds owe it, and lenders have no recourse to BAM."
 
 # BAM prints no operating income, but every cost line (decision 310). Q3 2026: 2,149 - 513 -
 # 157 - 75 - 87 = $1,317M. Carried interest compensation is the staff's share of the carried

@@ -143,11 +143,19 @@ charts:
     traces:
       - {series: manual:corp_borrowings, name: Corporate borrowings, kind: bar, color: grey}
     explain:
-      text: "Debt at BAM itself: none at the end of 2024, $2.5B at the end of 2025 and $3.5B from Q2 2026. Total debt on the Financials tab adds the borrowings of subsidiaries (Oaktree) and of the funds BAM consolidates."
+      text: "Debt at BAM itself: none at the end of 2024, $2.5B at the end of 2025 and $3.5B from Q2 2026. Total debt on the Financials tab adds the borrowings of subsidiaries (Oaktree); what the funds BAM consolidates borrow is left out."
       how: ["Corporate borrowings from the balance sheet in BAM's quarterly releases."]
 
 # The company's wording for a standard term (the boxes on the other tabs).
 glossary:
+  cash:
+    term: "Cash"
+    text: "BAM's cash at the latest quarter end, with its subsidiaries' (Oaktree). The cash of the funds it consolidates is left out."
+    how: "\"Cash and cash equivalents\" on the balance sheet. The funds' cash is a separate line ($31M in Q3 2026)."
+  total_debt:
+    term: "Total debt"
+    text: "What BAM and its subsidiaries have borrowed. What the funds it consolidates borrow is left out: the funds owe it, not BAM."
+    how: ["Corporate borrowings + borrowings of subsidiaries on the balance sheet (Q3 2026: $3,466M + $845M).", "Left out: borrowings of consolidated funds, $1,676M. The 10-Q: \"there is no recourse to the Company for the consolidated VIEs' liabilities\"."]
   operating_income:
     term: "Operating income"
     text: "Profit from running the business, before interest and taxes. BAM prints no such line, so it is worked out from the costs it does print. It includes gains and losses on carried interest that are not yet cash, so it swings with them."

@@ -94,6 +94,10 @@ concept_overrides:
   sga: []
   # Common dividends; the cash flow line adds the preferred ones ($719M against $552M in 2025).
   dividends: ["DividendsPaid"]
+  # BN's own cash and financial assets, typed from the core liquidity table, because the debt is BN's own
+  # (decision 311). Never the group's cash ($14,238M in Q3 2026), most of it inside businesses whose
+  # debt is left out. Starts Dec 2022 (filed_quarters.yaml); before, cash and net cash are blank.
+  cash: ["CorporateCashAndFinancialAssetsNet"]
 
 blank_reasons:
   operating_income: &whole "BN prints none, and a worked-out figure would mislead: outside owners hold most of the businesses in its accounts. See distributable earnings (DE) in Operations."
@@ -104,7 +108,7 @@ card_notes:
   fcf: "Whole businesses, including the outside owners' share. It is not cash BN can spend."
   sbc: "BN's own share, as it adds it back in distributable earnings."
   total_costs: "Direct costs of whole businesses: wages, overhead and depreciation included."
-  cash_debt: "Debt is BN's own. Cash is the whole group's: BN itself holds far less (Operations)."
+  cash_debt: "BN's own. Cash includes financial assets and BN's share of BAM's cash. At September 30, 2026, entities BN manages owed another $266.0B; virtually none of it can be claimed from BN."
   margins: "Gross is after wages, overhead and depreciation. Net is BN's share of the profit over all revenue."
 
 # The 2019 40-F (0001001085-20-000009) tags its prior-year column of the EPS note on 2017's

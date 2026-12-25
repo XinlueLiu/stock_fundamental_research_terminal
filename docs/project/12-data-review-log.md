@@ -102,6 +102,11 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | Free cash flow, 2024Q2 | Blank: a wrong half-year capex was left out, with nothing in its place | $393M: capex is nine months less Q1 and Q3 | B |
 | Fee-bearing capital | $672B to $682B looked like growth | $695B to $682B on one definition, a fall (recast workbook) | I |
 
+- **Changed the same day (decision 311):** debt leaves out what consolidated funds owe, as their cash is already
+  out. 2024Q4 $0 (was $251M); 2025 by quarter $235M, $743M, $1,486M, $2,478M; 2026 $2,478M, $3,466M, $4,311M
+  (was $5,987M). Net debt $3,654M (was $5,330M), EV/EBITDA 20.2x (20.6x), net debt / operating income 0.9x
+  (1.3x), return on capital 26.6% (23.6%).
+- **Typed rows audited:** 172 against the documents they cite: 170 confirmed, 2 worked out, 0 wrong.
 - **Why net income survived our checks:** the EPS check had its own net income to common, so it passed, and
   05 called the difference from Qualtrim "a definition". A difference may be called that only after the
   filing line behind each figure is named.
@@ -127,6 +132,10 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | DE and its parts | From 2025Q1 | From 2023Q1. The 2026 revision changed no DE line | J |
 | Operating income, EBITDA | Blank, no reason | Still blank, with a reason on the card | D |
 
+- **Changed the same day (decision 311):** cash is BN's own, $2,148M in 2026Q3 (was the group's $14,238M), so net
+  debt is $13,908M (was $1,818M) and enterprise value $111.0B (was $98.9B). It starts in Dec 2022.
+- **Typed rows audited:** 359 against the documents they cite: 343 confirmed, 16 worked out, 0 wrong. The two Q4
+  annuity sales start from yearly totals read in the insurer's annual report, not its 20-F (too large to open).
 - **Why operating income stays blank:** revenue less costs would give $4,457M in 2026Q3, but outside owners
   hold most of those businesses and the insurer is left out. EV/EBITDA would read about 3.5x and look cheap.
 - **Debt was right:** $16,056M is what BN itself owes. Another $266.0B has no claim on BN.
