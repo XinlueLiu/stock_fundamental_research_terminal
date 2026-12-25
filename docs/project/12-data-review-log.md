@@ -78,6 +78,7 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | L | The year and the quarters follow different accounting rules, so the fourth quarter is wrong | TSM: profit, tax and EPS of 2021-2024 | The fourth quarter worked out must give the EPS in the company's own Q4 release, every year |
 | M | A check quoted from memory as if read | TSM: "as TSMC released" for four Q4 EPS figures (they proved right) | A citation must be a page opened in that review, and the report lists anything not read directly |
 | N | A cash flow line covers more businesses than the income line it is added to | SNPS: EBITDA of 2022-2024 | After a business is sold, ask of each cash flow line whether that business is still in it (the discontinued-operations note) |
+| O | The XBRL tag contradicts the printed table: labels swapped, or last year's figure under this year | ROAD: private and public work in every 10-K; depreciation of FY2023 | A part may not be negative or larger than the whole; compare year-only tags once with the printed table |
 
 ## GE (December 24, 2026): done
 
@@ -217,3 +218,37 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   Left out: its "recurring revenue", which is in no filing or release read; use of AI agents, not disclosed.
 - **Not read directly:** fourth quarters of KPIs are worked out from the year; product groups from shares filed to 0.1 point.
 - **Readings:** `companies/SNPS/crosscheck/qualtrim-2026-12-25.yaml` (replaces December 7).
+
+## ROAD (December 25, 2026): done
+
+| Item | Before | Now, with source | Cause |
+|---|---|---|---|
+| Depreciation and amortization | FY2023 $82.4M, FY2024 $94.8M, FY2025 $144.0M, FY2026 $169.9M; Q4 of 2023 and 2024 blank | $79.1M, $92.9M, $148.3M, $178.3M (cash flow statement); Q4 $21.3M and $25.5M | F |
+| EBITDA, same years | $164.3M, $206.0M, $368.8M, $470.9M; the two Q4s blank | $161.0M, $204.2M, $373.1M, $479.3M; Q4 $66.1M and $71.2M | F |
+| Stock pay by quarter, FY2024-FY2026 | Without the employee purchase plan in most quarters, so Q4 took the whole year of it | The stock pay note's total, for example 2025Q4 $10.6M. Years unchanged | F |
+| Buybacks | Blank | 2024Q3 $5.3M, 2024Q4 $4.7M, FY2018 $2.6M, 2019Q4 $0.6M | F |
+| October 2017 to March 2018 | Balance sheet, EPS and stock pay blank | Filled, partly from the IPO prospectus (page F-38) | H |
+| Pretax income 2023Q4 | Blank | $41.2M (Q4 release) | L |
+| Adjusted EBITDA, Q4 of FY2018-FY2021, FY2025, FY2026 | Mostly blank | Year less nine months, from ROAD's tables; 2026Q4 $154.9M | B |
+| Organic and acquired growth | 11 quarters, "no longer disclosed" from FY2026 | 28 quarters: every 10-Q gives it in dollars | C |
+
+- **Why it survived:** ROAD moved the cash flow line to its own tag in FY2023, and the standard tag stayed in use for a
+  rounded figure in the property note. Decision 216 then accepted the blank Q4s as "untagged". The growth split was looked
+  for in the releases only.
+- **Still blank:** intangible amortization by quarter (yearly only); the growth split of Q4 FY2019 and Q4 FY2023, where ROAD's
+  nine months ($34.9M and $91.0M acquired) do not match its three quarters ($45.5M and $113.5M); signed contracts for March
+  and June 2023; Piotroski (Lone Star, clears with FY2027).
+- **Cases and survival:** no input changed. The script's 35.5% private share, debt and loan limits match the 10-K.
+- **For Lue, two warning signs in Q4 FY2026:** organic growth was 4.8% (worked out; the sign is 5%, the year was 6.9%), and the
+  adjusted EBITDA margin was 14.1%, down from 17.1%. ROAD blames wet weather in July and diesel prices.
+- **Guidance:** FY2026 adjusted EBITDA of $523.5M missed the August range of $559-569M; the first range was $520-540M.
+- **KPIs:** 13 charts (were 6). Added: private and public work, full-year sales and adjusted EBITDA against guidance, debt against
+  the lenders' limit, interest, costs ROAD adds back, equipment spending. Extended: backlog, growth, margins. Qualtrim has
+  no KPIs for ROAD.
+- **ROAD changed adjusted EBITDA in FY2024** (it stopped adding back most fees to its main owner, about $0.4M a quarter):
+  FY2023 is on the new basis, earlier years are not. The chart says so (cause I).
+- **Private share, Q4 FY2025:** worked out from the three quarters, because the nine months printed (39.0%) do not match them (38.1%).
+- **Differences that are Qualtrim's:** EPS 2024Q4 -$0.75 against $0.56 filed; EBITDA 2026Q2 $32.8M against $83.7M; debt without
+  the part due within a year; stock pay without the purchase plan; cash 2025Q4 with restricted cash.
+- **Not read directly:** every fourth quarter marked "derived" is worked out. Two releases were read at sec.gov, not from the archive.
+- **Readings:** `companies/ROAD/crosscheck/qualtrim-2026-12-25.yaml` (December 13 stays).

@@ -1,0 +1,48 @@
+# Figures no XBRL carries, typed from ROAD's own SEC filings, in $ thousands as printed.
+# `filed` is the filing's date; `form: QR` marks a document that is no 10-Q.
+scale: 1000
+reports:
+  # Balance sheet of December 31, 2017: only in the IPO prospectus (424B4), page F-38. ROAD's first
+  # 10-Q covers March 2018 and compares it with September 2017.
+  - period: 2018Q1
+    end: 2017-12-31
+    accession: 0001193125-18-152793
+    filed: 2018-05-04
+    form: QR
+    instant:
+      cash: 30219
+      current_assets: 157311
+      total_assets: 315925
+      current_liabilities: 101522
+      current_portion_lt: 10000
+      long_term_debt: 39655
+      equity: 163177
+  # Three months ended March 2018: the adjusted EBITDA table of the first 10-Q. The same $604K is
+  # the six months' stock pay, so October-December 2017 had none.
+  - period: 2018Q2
+    end: 2018-03-31
+    accession: 0001193125-18-183327
+    filed: 2018-06-04
+    form: 10-Q
+    three_months: {sbc: 604}
+  # No purchase of its own shares in either cash flow statement.
+  - period: 2019Q1
+    end: 2018-12-31
+    accession: 0001718227-19-000008
+    filed: 2019-02-14
+    form: 10-Q
+    three_months: {treasury_purchase: 0}
+  - period: 2019Q2
+    end: 2019-03-31
+    accession: 0001718227-19-000029
+    filed: 2019-05-14
+    form: 10-Q
+    three_months: {treasury_purchase: 0}
+  # Fourth quarter of fiscal 2023, from the earnings release (Ex. 99.1). The FY2023 10-Qs tag pretax
+  # income after the joint venture and the 10-K before it, so the year less nine months has no one tag.
+  - period: 2023Q4
+    end: 2023-09-30
+    accession: 0001718227-23-000079
+    filed: 2023-11-29
+    form: QR
+    three_months: {pretax_income: 41163}

@@ -21,12 +21,33 @@ history_start: 2018
 splits: []
 
 # Metric -> ordered candidate XBRL concepts, only where the defaults pick the wrong one
-# (the onboarding report, `terminal onboard ROAD`, shows what each metric used). None set:
+# (the onboarding report, `terminal onboard ROAD`, shows what each metric used).
 # AmortizationOfIntangibleAssets is acquired intangibles only (customer relationships, trade
 # names; FY2026 10-K intangible assets note: $8.4M FY2026, $5.0M FY2025, $2.2M FY2024) and is
 # tagged for fiscal years only, so owner_eps_full has an amortization add-back for years and
 # none for quarters (DATA_NOTES).
-concept_overrides: {}
+concept_overrides:
+  # The cash flow line "Depreciation, depletion, accretion and amortization" has ROAD's own tag
+  # since the FY2023 10-K ($178,344K in FY2026). The us-gaap tag has since held the property
+  # note's rounded depreciation ($169.9M), which leaves out amortization of bought intangibles.
+  depreciation_amortization: ["road:DepreciationDepletionAccretionAndAmortization", "DepreciationDepletionAndAmortization"]
+  # The stock pay note's total: equity awards, awards settled in cash and the employee purchase
+  # plan. The 10-Q cash flow line left the purchase plan out in most quarters of FY2024-FY2026
+  # and the 10-K put it back, so a whole year of it landed in one quarter.
+  sbc: ["AllocatedShareBasedCompensationExpense", "ShareBasedCompensation"]
+  # "Payment of treasury stock purchase obligation" (FY2018-FY2019) is cash paid for its own
+  # shares; the Q3 FY2024 10-Q reused that tag for "Purchase of treasury stock".
+  buybacks: ["PaymentsForRepurchaseOfCommonStock", "road:PaymentsOfTreasuryStockPurchaseObligation"]
+  # No restricted cash in FY2018, and only this tag carries the line for its first quarters.
+  cash: ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
+  # One printed line, "Basic and diluted", for Oct-Dec 2017 (10-Q 0001718227-19-000008).
+  eps_diluted: ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"]
+  diluted_shares: ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"]
+
+# One line under two tags, so a quarter may be a year-to-date difference across them.
+same_line_concepts:
+  depreciation_amortization: "the same line of the cash flow statement: nine months of FY2023 are $57,769K under the us-gaap tag (10-Q 0001718227-23-000055), the year $79,100K under ROAD's own (10-K 0001718227-23-000081)"
+  buybacks: "'Purchase of treasury stock' in the cash flow statement: $6,605K for nine months of FY2024 (10-Q 0001718227-24-000061), $11,312K for the year (10-K 0001718227-24-000102)"
 
 # Pretax income as ROAD states its effective tax rate: before tax but after the joint
 # venture's earnings (decision 138). ROAD tags only "before income taxes and earnings from
@@ -58,39 +79,37 @@ rounding_tolerances:
   depreciation:
     unit_usd: 100000
     reason: "us-gaap:Depreciation filed in $0.1M: Apr-Jun 2019 $7.8M vs nine months $22.1M less six months $14.2M = $7.9M [filed]"
+  # ROAD's own three quarters do not add up: the purchase plan is 157 + 221 + 54 = 432, its nine
+  # months 380 ($ thousands, 10-Qs of FY2024). Each quarter shows the figure printed for it.
+  sbc:
+    usd: 52500
+    reason: "stock pay note, nine months of FY2024: $10,586K printed, the three quarters printed add to $10,638K (10-Q 0001718227-24-000061)"
 
-# The latest annual D&A tags for FY2023 and FY2024 ($68.9M, $80.0M) are the depreciation
-# note's figures a year early (depreciation FY2022 $68.9M, FY2023 $80.0M), not the cash flow
-# line: the FY2024 results release prints "Depreciation, depletion, accretion and
-# amortization" $79,100K for FY2023 and $92,920K for FY2024, and Q1-Q3 FY2023 add to $57.8M,
-# which left Q4 FY2023 at $11.1M and Q4 FY2024 at $12.4M against $21.3M and $25.5M in the
-# release. Round nine went back to the figures as first filed (decision 214), but every stored
-# filing of those years carries the same figure, so both are now left out whole (decision
-# 215): the year then falls back to depreciation plus intangible amortization where both are
-# tagged, else stays blank, and Q4 with it. A wrong Q4 is worse than a blank one.
 fact_exclusions:
   - concept: DepreciationDepletionAndAmortization
     start: 2022-10-01
     end: 2023-09-30
     value: 68900000
     reason: >-
-      FY2024 results release (Nov 21, 2024), cash flows and Adjusted EBITDA reconciliation:
-      depreciation, depletion, accretion and amortization $79,100K for fiscal 2023, Q4
-      $21,331K; $68.9M is fiscal 2022 depreciation (us-gaap:Depreciation 2021-10-01..2022-09-30).
-      Every stored filing of this year carries $68.9M (the earliest is the FY2025 10-K,
-      0001628280-25-053871), so the whole fact is left out (Q4 2023 was $11.1M)
-    decided: "Claude, 2026-12-14, gap report round ten (round nine kept the first filed, which is the same figure); for Lue's review"
-  - concept: DepreciationDepletionAndAmortization
-    start: 2023-10-01
-    end: 2024-09-30
-    value: 80000000
+      FY2025 10-K 0001628280-25-053871: this is fiscal 2022's depreciation, tagged a year late (the FY2022
+      10-K gives $68.9M for 2022). The cash flow statement prints $79,100K for fiscal 2023
+    decided: "Claude, 2026-12-14 (decision 215); reason updated in the ROAD data review, 2026-12-25"
+  - concept: AllocatedShareBasedCompensationExpense
+    start: 2018-10-01
+    end: 2019-09-30
+    value: 400000
+    reason: "FY2019 10-K 0001718227-19-000098: one part of the year's stock pay; the cash flow statement prints $957K"
+    decided: "ROAD data review, 2026-12-25"
+  - concept: GeneralAndAdministrativeExpense
+    start: 2022-10-01
+    end: 2023-09-30
+    value: 126505000
+    first_filed: true
     reason: >-
-      FY2024 results release (Nov 21, 2024), cash flows and Adjusted EBITDA reconciliation:
-      depreciation, depletion, accretion and amortization $92,920K for fiscal 2024, Q4
-      $25,452K; $80.0M is fiscal 2023 depreciation (us-gaap:Depreciation 2022-10-01..2023-09-30).
-      Every stored filing of this year carries $80.0M (FY2025 10-K 0001628280-25-053871 and
-      FY2026 10-K 0001628280-26-075744), so the whole fact is left out (Q4 2024 was $12.4M)
-    decided: "Claude, 2026-12-14, gap report round ten (round nine kept the first filed, which is the same figure); for Lue's review"
+      FY2025 10-K 0001628280-25-053871 moved $442K of deal costs out of FY2023 to a line of their own; the
+      FY2023 quarters were never filed that way. The year keeps the $126,947K first filed, so Q4 is the
+      $33,002K of the Q4 FY2023 release (8-K 0001718227-23-000079), not $32,560K
+    decided: "ROAD data review, 2026-12-25"
 
 # Lone Star Paving (Texas): ROAD's largest acquisition, paid with cash, a new term loan and
 # Class A shares (8-K Items 2.01, 2.03, 3.02; the write-up puts it at 8.1x EBITDA [L]).

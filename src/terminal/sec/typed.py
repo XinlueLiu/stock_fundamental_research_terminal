@@ -123,6 +123,7 @@ US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
     "total_assets": ("Assets", "money"),
     "current_liabilities": ("LiabilitiesCurrent", "money"),
     "long_term_debt": ("LongTermDebtNoncurrent", "money"),
+    "current_portion_lt": ("LongTermDebtCurrent", "money"),
     "equity": ("StockholdersEquity", "money"),
     "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "money"),
     "cost_of_revenue": ("CostOfGoodsAndServicesSold", "money"),

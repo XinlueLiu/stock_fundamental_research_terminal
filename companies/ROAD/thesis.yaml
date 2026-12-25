@@ -1,9 +1,9 @@
 # Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml. Lue's position and
 # sizing are kept out of this public repository.
 # The write-up's tripwires, to enter as rules once the Operations charts have run (05):
-#   T1 organic growth below 5% (Operations: revenue growth, organic line)
+#   T1 organic growth below 5% (Operations: organic vs acquired growth, organic bar)
 #   T2 debt above 3.0x adjusted EBITDA with no paydown plan (debt and cash chart; the
-#      covenant maximum is 4.25x net leverage, 3.75x from Sep 30, 2027 [L, not rechecked])
+#      covenant maximum is 4.75x net leverage, 4.50x from Dec 2026, 4.00x from Jun 2028 [filed])
 #   T3 adjusted EBITDA margin down vs a year earlier, outside weather (margins chart)
 #   T4 stock pay above 15% of TTM free cash flow (stock pay chart)
 #   T5 an acquisition above 10x EBITDA

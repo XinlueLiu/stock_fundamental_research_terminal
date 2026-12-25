@@ -3062,3 +3062,9 @@ Each entry: the decision, why, and what would change it.
       quarter, that quarter is blank with the reason.
     - `filed_from` and `filed_before` on a KPI (kpis.yaml): read only filings on one side of a restatement. With
       `filed_from`, a first quarter filed only before it is the restated half-year less the second quarter.
+
+314. **Take the printed line, whichever tag carries it** (ROAD data check, 2026-12-25; replaces decision 216 for ROAD).
+    ROAD moved its cash flow line for depreciation and amortization to a tag of its own in FY2023, so company.yaml lists that tag
+    first and the two blank fourth quarters fill. Stock pay is the note's total, because the cash flow line of most
+    10-Qs left out the employee purchase plan. Where a tag contradicts the printed table (private and public work in the
+    10-Ks), the table is typed. `current_portion_lt` in a typed US report now stores debt due within a year.

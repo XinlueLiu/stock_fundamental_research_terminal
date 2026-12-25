@@ -14,7 +14,7 @@ report. Every company: **0 check fails, 0 verify fails**. So every "rerun on the
 owner EPS (decision 208: no `differs` line), the Dec 14 Qualtrim reruns (AMZN, MLM, SNPS,
 QCOM, AXON, AVGO, META), TCEHY's FCF fails (decision 162), QCOM's two tax-rate fails, and
 the first runs of INTC, GFL, CEG and AXON. TSM's market cap, EV and multiples fill at
-2026Q3. ROAD 2023Q4 and 2024Q4 D&A stay blank by decision 216 (round ten is closed).
+2026Q3. ROAD 2023Q4 and 2024Q4 D&A are filled since decision 314.
 CNSWF's flags are 9 restatements (later reports revise earlier typed figures; the latest
 is used) and 15 Qualtrim cross-check lines (no history before 2024, FCF definition), no
 action. The per-company bullets below still carry their old rerun wording; prune them as
@@ -78,8 +78,7 @@ basis, labelled; SAFRY in half years; SAFRY's eight charts built; CNSWF scenario
 Lue pastes research. Typed from reports where stated (never estimated): TCEHY D&A and
 operating cash flow, CNSWF operating income and SBC, BN quarters (40-F filer, no
 quarterly XBRL; GFL's quarters are typed, decision 235; TSM has no cover shares; ASML's market cap uses diluted shares from
-decision 216). Round eleven (decision 216): SAFRY SBC stays blank (net of tax only), ROAD
-2023Q4/2024Q4 D&A stays blank (release figure, untagged); SPGI 2026Q3 FCF/SBC stays blank until the
+decision 216). Round eleven (decision 216): SAFRY SBC stays blank (net of tax only); SPGI 2026Q3 FCF/SBC stays blank until the
 Q2 2027 10-Q restates H1 2026 on continuing operations (decision 217).
 
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
@@ -129,7 +128,7 @@ Lue reopens them:
   rerun `terminal run AVGO` and verify, expecting 0 fails and no `differs` line; AVGO 2022Q4 diluted EPS is blank by design; open choice for Lue: whether buybacks
   should count shares withheld for employees' taxes, as Qualtrim does (AVGO, MLM);
   (2) unsettled small FCF differences: ISRG 2021Q4-2022Q1, BRK-B 2022Q4, INTC 2020Q4-2021Q4,
-  ROAD SBC in three quarters; (3) terminal blanks seen beside Qualtrim, for the gap-report
+  (ROAD SBC settled Dec 25); (3) terminal blanks seen beside Qualtrim, for the gap-report
   work: SPGI 2026Q3 and MLM 2024Q3 cash flow, CEG 2026Q3 and SBC, GFL quarters, TCEHY
   operating cash flow; (4) no reading file for ASML, GFL, TCEHY or SAFRY (Qualtrim's native
   series carry conversion artifacts; DATA_NOTES has the comparison).
@@ -221,8 +220,8 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS.** Order from Lue (Dec 25):
-    ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD.** Order from Lue (Dec 25):
+    TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
@@ -596,12 +595,8 @@ Lue reopens them:
     sizing stay out of the public repository.
 - **ROAD** (added Dec 12, cloud, from Lue's Nov 7 Phases 1-4 + 3.5 write-up; Lue's Dec 12
   Mac run: 416 pass, 4 fail, 52 flag; the fails fixed by decisions 119, 138, 139):
-  - Re-run on the Mac: `terminal run ROAD` (refills the release exhibits), then
-    `terminal textscan ROAD 'Project backlog'`; expect far more than the 9 documents of Dec 12. Check that
-    the tax-rate fails are gone and whether Jul-Sep 2023 pretax is blank (decision 138).
-  - Run on Lue's Mac: `terminal run ROAD`, `onboard`, `check`, `verify` (crosscheck file
-    `qualtrim-2026-12-13.yaml`, Dec 13). Early quarters: FY2018 Q1-Q2 come only from the
-    FY2019 10-Q comparatives; if the onboarding report shows gaps, move history_start to 2019.
+  - Data check done Dec 25 (12, decision 314). For Lue: Q4 FY2026 crossed two warning signs (organic growth 4.8% against
+    5%, worked out; adjusted EBITDA margin 14.1%, from 17.1%). Read the Q1 FY2027 10-Q for both.
   - Owner EPS: the terminal's owner_eps_full is the write-up's measure (GAAP + after-tax
     amortization + after-tax Lone Star financing fees). Amortization is tagged for fiscal
     years only, so quarters carry no add-back. Compare 2026FY owner_eps_full with the
@@ -611,13 +606,7 @@ Lue reopens them:
   - Lue's choices: correlation group settled (`us-construction`, 297);
     transformative acquisition expenses ($21.8M FY2025, $15.4M FY2026) kept as a cost as in
      the write-up (ROAD's own adjusted figures add them back); Lone Star as a basis break
-     (FY2025 growth blank in the filed series; organic growth from the releases stands in).
-  - Operations charts (built Dec 12 with the company, not yet run): after `terminal archive
-    ROAD` and `run ROAD`, test each text pattern with `terminal textscan ROAD` on every
-    release (backlog, growth mix, acquired revenue, existing markets, adjusted EBITDA); the
-    wording was read only in FY2025-FY2026 releases, and the adjusted EBITDA sentence not at
-    all. `terminal survey ROAD --match Revenue` for revenue by customer type or product line
-    (not charted yet). RPO has no fact for Mar and Jun 2023.
+     (FY2025 growth blank in the filed series; organic growth from the 10-Qs stands in).
   - Not done: thesis tripwires (T1-T4 read the Operations charts; T5-T8 are events);
     Lue's position and sizing stay out of the public repository.
 - **MLM** (added Dec 12, cloud, from Lue's Nov 29 Phases 1-4 + 3.5 write-up):
@@ -1201,8 +1190,7 @@ Chart reading and shared definitions:
     read core metrics from the archived instance when companyfacts lags (code change)?
 20. **ROAD**: nine releases (Dec 2018 to Feb 2022) are not archived because their names do
     not match the Exhibit 99 pattern (`earningsrelease-q12019.htm`,
-    `pressrelease_020422.htm`). Q3 and Q4 FY2024 buybacks are tagged only as an extension
-    concept (`road:`), so those quarters and their TTM are blank. The write-up's
+    `pressrelease_020422.htm`). Two were read by hand (Dec 25). The write-up's
     transformative acquisition expenses are kept as a cost; confirm.
 21. **TSM**: done Dec 25, 2026; what is left is in the TSM item above.
 22. **TCEHY**: the Q3 2026 filing prints 9,125M weighted diluted shares against the
