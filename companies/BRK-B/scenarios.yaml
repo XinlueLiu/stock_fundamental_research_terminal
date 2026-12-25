@@ -1,70 +1,68 @@
-# companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md
-# Decision 302: Bear is new (December 24, 2026). scripts/brkb_dec2026.py: result(name).
-# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
-# the older rerun below, not revisited under decisions 283 to 294.
+# companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026-r2.md
+# Decision 306. scripts/brkb_dec2026.py: result(name). EPS and investments keep full precision so
+# rounding does not shift the 15% lines.
 #
-# Phase 4 inputs from the Dec 14, 2026 BRK.B rerun, §§2.2–2.3 and 3.1–3.7:
-# companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4.md
-# US$ per class B share, on the report's ex-stakes basis (the framework's special case,
-# §3.3): exit = 19.0x FY31 owner EPS ex-stakes + $145 a share of equity stakes at book,
-# held flat (decision 125). No dividend.
+# Two parts: a multiple on the operating businesses' EPS, plus investments a share (cash, bonds and
+# shares at market value, after 21% tax on share gains, less the parent's own debt). Interest,
+# dividends and the Kraft Heinz and Occidental profit share are not in this EPS, so nothing is counted
+# twice. Other companies' spare cash counts only through interest; this is an exception for Berkshire.
 #
-# Gate: the engine reads (price − $145) / $21.88 = 19.0x at $560.72 and PEG on base
-# growth (~6.0%) ≈ 3.1. The report's gate uses the consolidated owner P/E, $560.72 /
-# $23.78 = 23.6x, and PEG 3.9 (§3.6); both veto on PEG.
+# $15.02 is not the owner EPS on the Financials tab. That one keeps Berkshire's own operating earnings,
+# interest and dividends included, as filed; its last four quarters are checked in tests/test_brkb.py.
 #
-# Retired: the Dec 12 consolidated cross-check case (FY31 $27.3 at 22x, decision 190).
-# It is on the consolidated basis, while every exit here adds the $145 stakes, so it
-# cannot sit beside these cases without counting the stakes twice. The report's
-# look-through cross-check (6.9%, §3.3) stays in the report (Lue, Dec 12: not built).
-#
-# The filings-based TTM base ($21.81 to 2026Q3, decisions 186, 189 and 219) is kept in
-# tests/test_brkb.py; the report's FY26E below includes an estimated Q4 and replaces it.
-source: "companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026.md (Bear). [L] BRK.B Phased Research, full rerun Dec 14 2026, §§2.2–2.3 and 3.1–3.7."
-as_of: 2026-12-11
-entry_price: null             # exact Dec 11 Tiingo close $560.72 (decision 259); matches the report's price of record
-treasury_10y: null            # FRED DGS10 on as_of; the report cites 4.88% [3P]
-base_year: 2026
+# The investments grow. The base figure is today's: September 30 balances, an estimated fourth quarter
+# and share prices of December 22, the day the model starts from. Each case states its own for 2031.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $576.17
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026-r2.md"
+presentation_basis:
+  per_share: Business EPS
+  multiple: Business P/E
 base:
-  owner_eps: 21.88
-  dividend_payout: 0.0        # §3.3: no dividend
-  non_core_per_share: 145     # [L, derived] §3.3 / "What changed": equity stakes net of deferred tax, (335.5 − 21% × 227.1 + 20.7) ÷ 2,128M, at book, held flat
-  source: "[L, est] Dec 14 BRK.B rerun §2.2: FY26E owner EPS ex-stakes $21.88 = operating earnings 9M $37.0B + Q4 est $12.5B ($23.26) − after-tax FX gain $0.11 + after-tax acquired-intangible amortization ~$1.34B ($0.63, a carried schedule) − after-tax dividends from the stakes ~$4.0B est ($1.9). Includes the estimated Q4 and the $1.34B amortization."
+  owner_eps: 15.020731423247149
+  dividend_payout: 0.0        # Berkshire pays none
+  non_core_per_share: 313.77900023397035
+  non_core_grows: true
+  source: "Business EPS of $15.02 is 2026 profit of the railroad, utilities, factories, services, shops and underwriting: nine months filed, the fourth quarter estimated. The owner EPS on Financials is higher because it also holds interest, dividends and the profit share of Kraft Heinz and Occidental."
 rules:
-  exit_multiples: [17, 19, 22, 25]  # §3.3 grid
-  own_history_cap: null       # §3.2: the Oct ~22x reconstructed median expired (R6), not verified; 19.0x current binds
-  dead_anchor_cap: null       # §3.2: not triggered; 19.0x already below 20x
-  re_rating_test: 17          # §3.5: 19x → 17x
+  exit_multiples: [15, 17, 19, 22]  # sensitivity grid only
+  own_history_cap: null
+  dead_anchor_cap: null
+  re_rating_test: 17          # decision 306: shown beside Base
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.08, 0.10, 0.12, 0.15]
-  line_multiples: [17, 19]    # §3.7 lines are at 19x
-# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
+  line_multiples: [19, 17]
 scenarios:
   - id: bear
-    label: "Recession with lower bill rates"
+    label: "A recession, and shares fall"
     probability: null
-    exit_multiple: 17
-    fy_end_owner_eps: 24.436009495168204
+    exit_multiple: 15
+    fy_end_owner_eps: 18.49581719658999
+    non_core_per_share: 367.6311327313766
     source: >-
-      [L, est] Dec 24 report, Bear (decision 302): insuring, the railroad and the makers and shops fall in 2029 as in its own ordinary bad years, and bills pay 2 points less for two years. 17x, plus $145 of stakes, is the re-rating test multiple below.
+      [L, est] Dec 24 report, Bear: business EPS $18.50 and investments $368 a share in 2031. In 2029 the businesses fall as in Berkshire's ordinary bad years, bills pay 2 points less and the shares it owns lose 25%. Both then recover.
   - id: base
-    label: Base
+    label: "Steady businesses, cash grows"
     probability: null
     exit_multiple: 19
-    fy_end_owner_eps: 29.35
-    source: "[L, est] Dec 14 BRK.B rerun §2.3: Base, ops growth 5%, buybacks 1.0% a year; FY31 owner EPS ex-stakes $29.35."
+    fy_end_owner_eps: 19.70223326683178
+    non_core_per_share: 422.7885851944024
+    source: >-
+      [L, est] Dec 24 report, Base: business EPS $19.70 and investments $423 a share in 2031. Insurance returns to a normal year and $27B a year goes to deals, buybacks and shares. 19x is the growth rule's answer (293).
   - id: bull
-    label: Bull
+    label: "The cash is put to work"
     probability: null
-    exit_multiple: 19
-    fy_end_owner_eps: 33.84
-    source: "[L, est] Dec 14 BRK.B rerun §2.3: Bull, ops growth 7.5%, buybacks 1.5% a year; FY31 owner EPS ex-stakes $33.84."
-# §3.5 stresses: EPS flat at FY27 at 17x; EPS −15% at 19x; both (−15%, 17x). The report's
-# FY27 is FY26 grown one year at the base CAGR: $21.88 × ($29.35 / $21.88)^(1/5).
+    exit_multiple: 22
+    fy_end_owner_eps: 25.69886785260303
+    non_core_per_share: 420.8255984346517
+    source: >-
+      [L, est] Dec 24 report, Bull: business EPS $25.70 and investments $421 a share in 2031. The railroad closes its cost gap, car insurance stays very profitable and $22B a year of deals earn 7%.
+# Terminal shocks to 2026 business EPS, separate from the report's cases. They keep Base's investments.
 stress:
-  - {id: eps_flat, label: "EPS flat at FY2026", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
-  - {id: fy27_flat, label: "EPS flat at FY2027 (one year of base growth)", eps_change: 0.06050362556031086}
+  - {id: eps_flat, label: "Business EPS flat", eps_change: 0.0}
+  - {id: eps_minus_15, label: "Business EPS −15%", eps_change: -0.15}
 stress_multiples: [17, 19]

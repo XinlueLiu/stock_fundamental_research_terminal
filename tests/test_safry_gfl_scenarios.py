@@ -1,7 +1,7 @@
-"""BRK-B and GFL scenarios from the December reruns (Lue, Dec 21), with BRK-B's Bear from decision
-302: the inputs are the reports' own, no cap cuts the chosen exits, the engine's case IRRs solve
-the cash flows at the Tiingo close on as_of, and the reports' published returns follow from their
-stated method. SAFRY's cases are in test_aero_scenarios.py; its December 13 report stays here."""
+"""GFL's cases from the site file, and the returns of SAFRY's December 13 report: the inputs are the
+reports' own, no cap cuts the chosen exits and the engine's case IRRs solve the cash flows at the
+Tiingo close on as_of. SAFRY's cases are in test_aero_scenarios.py, BRK-B's in
+test_brkb_scenarios.py."""
 
 from __future__ import annotations
 
@@ -37,44 +37,6 @@ def _value(ticker, close, monkeypatch, tmp_path):
         v = run(conn, load_company(COMPANIES / ticker), sf, FRAMEWORK)
     assert v["entry_price"] == close and v["entry_source"] == f"close {sf.as_of}"
     return sf, v, {s["id"]: s for s in v["scenarios"]}
-
-
-def _check_irrs(v, cases, multiple, bear_multiple, stakes):
-    """Every valued case at `multiple`, Bear at its own, uncapped and unweighted; extras
-    without an exit only feed a stress."""
-    for c in cases.values():
-        assert c["probability"] is None, c["id"]
-        if c["exit_multiple"] is None:
-            assert c["irr"] is None, c["id"]
-            continue
-        expected = bear_multiple if c["id"] == "bear" else multiple
-        assert c["applied_multiple"] == expected and c["cap"] == "", c["id"]
-        exit_value = expected * c["fy_end_owner_eps"] + stakes
-        assert _pv(c["irr"], exit_value, c["dividends"]) == pytest.approx(v["entry_price"])
-    assert v["weighted_irr"] is None and v["probability_note"] == "No probabilities in research"
-
-
-def test_brkb_ex_stakes_cases_at_19x_and_bear_at_17x(monkeypatch, tmp_path):
-    sf, v, cases = _value("BRK-B", 560.72, monkeypatch, tmp_path)
-    assert sf.as_of == date(2026, 12, 11) and sf.entry_price is None
-    assert (v["eps0"], v["non_core_per_share"], v["dividend_payout"]) == (21.88, 145, 0.0)
-    assert (sf.rules.own_history_cap, sf.rules.dead_anchor_cap) == (None, None)
-    assert {k: c["fy_end_owner_eps"] for k, c in cases.items()} == {
-        "bear": 24.436009495168204,
-        "base": 29.35,
-        "bull": 33.84,
-    }
-    assert v["missing_cases"] == []
-    _check_irrs(v, cases, 19, 17, 145)
-    # no dividend: IRR = (19 x FY31 + 145) / 560.72, to the fifth root; report §3.3 rounds
-    # Base and Bull to 4.6% / 7.0%. Bear is 17 x $24.44 + 145.
-    got = {k: round(c["irr"], 4) for k, c in cases.items()}
-    assert got == {"bear": -0.0001, "base": 0.0462, "bull": 0.0704}
-    # the engine's gate reads the price less the stakes (≈19.0x); the report's uses 23.6x
-    gate = v["today"]["gate"]
-    assert gate["owner_pe"] == pytest.approx(415.72 / 21.88)
-    assert gate["peg"] == pytest.approx(415.72 / 21.88 / (cases["base"]["eps_cagr"] * 100))
-    assert gate["status"] == "fail"  # PEG ≈ 3.1 vetoes, as the report's 3.9 does
 
 
 def test_safry_report_returns_pay_the_prior_years_dividend():

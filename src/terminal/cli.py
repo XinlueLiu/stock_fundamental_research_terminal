@@ -673,10 +673,11 @@ def value(ticker: str):
         if s["irr"] is not None:
             stated = s.get("exit_price")
             stakes = s["non_core_per_share"]
+            outside = "investments" if "non_core_today_per_share" in v else "stakes"
             echo(
                 f"  {s['label']}: "
                 + (f"${stated:g} a share" if stated else f"{s['applied_multiple']:g}x")
-                + (f" + ${stakes:.2f} a share in stakes" if stakes and not stated else "")
+                + (f" + ${stakes:.2f} a share in {outside}" if stakes and not stated else "")
                 + (f" ({s['cap']})" if s["cap"] else "")
                 + f" -> IRR {_pct(s['irr'])}; one tier lower {_pct(s['re_rating_irr'])}"
                 + (f"; p={s['probability']:g}" if s["probability"] is not None else "")
@@ -716,6 +717,7 @@ def value(ticker: str):
         cash_irr = td.get("return_basis") == "cash_flow_irr"
         label = "cash-flow IRR" if cash_irr else f"expected {n}-year return"
         case_nc = {s["id"]: s["non_core_per_share"] for s in v["scenarios"]}
+        outside = "investments" if "non_core_today_per_share" in v else "stakes"
         echo(f"\nAt today's price ${td['price']:,.2f} ({td['date']}): {label}")
         for r in td["scenarios"]:
             if r["total"] is None:
@@ -724,7 +726,7 @@ def value(ticker: str):
             if r.get("exit_price") is not None:
                 echo(f"  {r['label']}: {_pct(r['total'])}; value then ${r['exit_price']:g} a share")
                 continue
-            effect = "multiple + stakes effect" if cash_irr and case_nc[r["id"]] else "effect"
+            effect = f"multiple + {outside} effect" if cash_irr and case_nc[r["id"]] else "effect"
             echo(
                 f"  {r['label']:5} {_pct(r['total'])} = {measure} growth {_pct(r['eps_growth'])}, "
                 f"multiple {current} -> {r['exit_multiple']:g}x "

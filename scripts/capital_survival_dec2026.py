@@ -1,4 +1,4 @@
-"""Could BAM, BN, CEG and BRK-B get through their own worst downturn? December 24, 2026.
+"""Could BAM, BN and CEG get through their own worst downturn? December 24, 2026.
 
 Run uv run python scripts/capital_survival_dec2026.py. US$ billions. These are simple cash
 sums beside the cases (decision 302), not forecasts, and they carry no return. Each starts from the
@@ -6,7 +6,8 @@ balance sheet of September 30, 2026 and assumes no new borrowing, no share sales
 Dividends are kept unless the name says so, and unused credit lines are shown separately. The
 script also measures how far each Bear's profit falls.
 
-GE and Safran are in aero_survival_dec2026.py (decision 304). [filed] = the Q3 2026 report unless a
+Berkshire is in brkb_survival_dec2026.py (decision 306), GE and Safran in aero_survival_dec2026.py
+(decision 304). [filed] = the Q3 2026 report unless a
 year is given. Nine-month figures scaled to a year are [calc]; the rest is [est].
 """
 
@@ -17,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # when imported as scr
 
 import bam_dec2026 as bam
 import bn_dec2026 as bn
-import brkb_dec2026 as brkb
 import ceg_dec2026 as ceg
 from mlm_dec2026 import fall
 from steady_survival_dec2026 import Sum, slowest
@@ -66,13 +66,6 @@ def ceg_sum(junk=False):
     return Sum(0.603, year, 2.25, short_loans + notes + spending + collateral, line=4.787 + 2.092)
 
 
-def brkb_sum():
-    operating, spending = 33.9 * TO_YEAR, 16.1 * TO_YEAR  # [filed]
-    year = operating * 7.569 / 9.639 - spending  # profit from operations, 2008-09 [filed]
-    # All debt outside the railroad and the utilities, as if due at once [filed]
-    return Sum(brkb.BILLS, year, 3, due=45.767)
-
-
 SUMS = {
     "BAM, 2008 for three years, dividend kept": bam_sum(),
     "BAM, 2008 for three years, dividend cut to what it earns": bam_sum(cut=True),
@@ -81,13 +74,12 @@ SUMS = {
     "BN, and the insurer's own parent debt": bn_sum(promise=True, insurer=True),
     "CEG, 2009-11 to the end of 2028": ceg_sum(),
     "CEG, and a cut to junk": ceg_sum(junk=True),
-    "BRK-B, 2008-09 for three years": brkb_sum(),
 }
 
 
 def profit(ticker):
     """The measure each filed record uses, 2026-31 or 2027-31, Bear."""
-    model = {"BN": bn, "CEG": ceg, "BRK-B": brkb}.get(ticker)
+    model = {"BN": bn, "CEG": ceg}.get(ticker)
     if ticker == "BAM":
         return bam.fees(True), 2027
     return [model.OWNER_2026, *model.BEAR], 2026
@@ -109,7 +101,7 @@ def main():
     print(f"BAM: dividend cut needed {bam_dividend_cut():.0%}; not counted: "
           f"{BAM_COMMITMENTS} of commitments")
     print("\nBear's profit (BAM: fee earnings; the rest: EPS)")
-    for ticker in ("BAM", "BN", "CEG", "BRK-B"):
+    for ticker in ("BAM", "BN", "CEG"):
         drop, low, back, pace, when = size(ticker)
         shape = f"falls {-drop:.1%}, low {low}, 2031 {back:+.1%}" if drop else "never falls"
         print(f"{ticker}: {shape}; slowest year {when}, {pace:+.1%}")

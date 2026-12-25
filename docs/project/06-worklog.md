@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Berkshire's cases published in two parts (`v0.10`, decision 306)
+
+- New Bear, Base and Bull: `scripts/brkb_dec2026.py`, `scripts/brkb_survival_dec2026.py`,
+  `scripts/brkb_multiple_history.py`, the BRKB Dec 24 r2 report and `companies/BRK-B/scenarios.yaml`.
+  Return a year at the Dec 18 / 22 / 24 close: Bear 2.3/2.0/1.9%, Base 6.7/6.4/6.3%, Bull
+  11.3/11.0/10.9%. Before, at Dec 18: -0.6, 4.0 and 6.5%. 15% price at Base's exit: $349 to $396.
+- Home at Dec 18: Base 4.0 to 6.7%, status "sell most" to "trim". The gate still fails on growth.
+- Investments grow from $313.78 a share today to each case's own in 2031. New opt-in
+  `base.non_core_grows` (engine, Scenarios, `terminal value`): today's multiple and the gate use today's
+  figure, the exit uses 2031's, and Your scenario follows the same growth for other holding periods.
+- Proven error fixed: the Q3 2026 currency loss after tax is $343M as filed, not our estimate of $354M
+  (decision 219). The 10-Q's three quarters add up to its nine months. Q3 owner EPS goes from $6.099 to $6.094
+  and the last four quarters from $21.552 to $21.547.
+- Checks: 1,303 Python and 122 Node tests pass, Ruff clean; `check BRK-B` 407 pass, 0 fail, 91 flag. Only
+  BRK-B, the manifest and the summary changed on the site; the other 31 company files are byte-identical.
+- Left: the weak points in 05; Base and Bull of BAM, BN and CEG.
+
 ## 2026-12-24: Canadian Pacific Kansas City's cases published (`v0.10`, decision 305)
 
 - New Bear, Base and Bull: `scripts/cp_dec2026.py`, `scripts/cp_survival_dec2026.py`, the CPKC Dec 24

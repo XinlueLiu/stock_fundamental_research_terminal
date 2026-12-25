@@ -1792,11 +1792,26 @@ function weightedNote(V) {
   const parts = splitCases(V.scenarios).flat().filter((s) => s.probability > 0).map((s) => `${s.case ?? s.label} ${fmtPct(s.probability, 0, false)}`);
   return `Probability-weighted return: ${fmtPct(W)} / yr (${parts.join(" · ")}, from the research).`;
 }
-// A case's value a share outside owner EPS, held flat (decision 125). The engine exports the
+// A case's value a share outside owner EPS at the exit (decision 125). The engine exports the
 // resolved per-case value once on each scenario row; this only reads it (decision 294).
 function scenarioNC(V, s) {
   if (isNum(s?.non_core_per_share)) return s.non_core_per_share;
   return isNum(V.non_core_per_share) ? V.non_core_per_share : 0;
+}
+// Berkshire's investments grow from today's figure to each case's own at the exit (decision 306);
+// the engine exports today's figure only then. Everyone else's stakes are held flat.
+const ncGrows = (V) => isNum(V.non_core_today_per_share);
+const ncWord = (V) => (ncGrows(V) ? "investments" : "stakes");
+// The base case's value after `years`: flat, or on the constant growth that reaches it at the horizon.
+function baseNcAt(V, baseNc, years) {
+  const now = V.non_core_today_per_share;
+  return ncGrows(V) && now > 0 && baseNc > 0 ? now * Math.pow(baseNc / now, years / V.horizon) : baseNc;
+}
+function ncNote(V, baseNc) {
+  if (!ncGrows(V)) return null;
+  const m = V.presentation_basis?.multiple ?? "P/E", e = V.presentation_basis?.per_share ?? "EPS";
+  return h("p", { class: "sub" }, `Price then = ${m} × ${e} + investments a share. Investments are $${fmtN(V.non_core_today_per_share)} a share today `
+    + `and grow to each case's own figure by FY${V.end_year}. Your scenario, the price lines, the growth grid and the stress cases use Base's $${fmtN(baseNc)}. ${V.eps0_source}`);
 }
 function renderScenarios() {
   const root = $("#tab-scenarios"), V = D.scenarios; root.replaceChildren();
@@ -1857,7 +1872,8 @@ function renderScenarios() {
   };
   const myEps = isNum(mine.eps0) ? mine.eps0 * Math.pow(1 + mine.growth, mine.years) : null;
   const myDivs = divPath(mine.eps0, myEps, mine.years);
-  const myP5 = isNum(myEps) ? myEps * mine.pe + baseNc : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs);
+  const myNc = baseNcAt(V, baseNc, mine.years);
+  const myP5 = isNum(myEps) ? myEps * mine.pe + myNc : null, myR = annual(mine.price, mine.pe, myEps, mine.years, mine.eps0, myDivs, myNc);
   const maxPrice = isNum(myP5) ? pvAt(myP5, mine.target, myDivs, mine.years) : null;
 
   const tile = (label, r, g, m, extra, cls = "tile", exitPrice = null) => h("div", { class: cls },
@@ -1869,7 +1885,7 @@ function renderScenarios() {
   const caseTile = (c) => c.missing
     ? h("div", { class: "tile placeholder" }, h("div", { class: "tlab" }, c.label), h("div", { class: "tval" }, c.note))
     : tile(caseName(c), c.r, c.g, c.m, [
-      hasStakes && !isNum(c.exitPrice) ? h("div", { class: "tsub" }, `Stakes $${fmtN(c.nc)} a share`) : null,
+      hasStakes && !isNum(c.exitPrice) ? h("div", { class: "tsub" }, ncGrows(V) ? `Investments then $${fmtN(c.nc)} a share` : `Stakes $${fmtN(c.nc)} a share`) : null,
       c.excluded ? h("div", { class: "tsub" }, "Excluded from weighting in research") : null,
     ], "tile", c.exitPrice);
   // The heading's price and horizon hold for the case tiles; say so on yours when it differs.
@@ -1886,6 +1902,7 @@ function renderScenarios() {
   ].join("");
   root.append(h("div", { class: "card" }, h("h3", {}, `If you buy at $${fmtN(price)} (${asOf}) and hold ${n} years`),
     h("p", { class: "sub" }, dividendText ? `Returns include dividends: ${dividendText} (${V.dividend_source}).${pathNote}` : "No dividends: the return is the price change alone."),
+    ncNote(V, baseNc),
     h("div", { class: "tiles" }, ...top.map(caseTile), tile("Your scenario", myR, mine.growth, mine.pe, myOwn, "tile mine")),
     h("p", { class: "sub", style: "margin-top:10px" }, weightedNote(V)),
     others.length ? h("details", { class: "details others" }, h("summary", {}, `Other cases (${others.length})`),
@@ -1931,7 +1948,7 @@ function scenarioDetails(V, price, annual, pvAt, base, baseNc, hasStakes, growth
   if (TD) {
     // Full row: its six numeric columns do not wrap, and in a third of the page they ran into the next card.
     const cashIrr = TD.return_basis === "cash_flow_irr";
-    const priceEffect = cashIrr && hasStakes ? "Multiple + stakes effect / yr" : `${multiple} effect / yr`;
+    const priceEffect = cashIrr && hasStakes ? `Multiple + ${ncWord(V)} effect / yr` : `${multiple} effect / yr`;
     grid.append(wideTableCard(cashIrr ? "Cash-flow IRR breakdown" : "Return breakdown",
       table(["Case", `${growth} / yr`, `${multiple} today → exit`, priceEffect, cashIrr ? "Dividend effect" : "Dividend", "Total / yr"], splitCases(TD.scenarios).flat().map((r) => r.no_exit ? [h("b", {}, caseName(r)), "", h("span", { class: "note" }, "No exit (stress reference)"), "", "", ""]
         : isNum(r.exit_price) ? [h("b", {}, caseName(r)), "—", h("span", { class: "note" }, `Value then $${fmtN(r.exit_price)}`), "—", "—", h("b", {}, fmtPct(r.total))] : [h("b", {}, caseName(r)), fmtPct(r.eps_growth),

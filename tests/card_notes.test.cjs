@@ -215,6 +215,21 @@ test("Scenarios uses the configured basis throughout and preserves calculator re
     assert.match(text(scenarios), /FY2031 normalized FCFA2S\/share.*Projected normalized FCFA2S\/share/);
     assert.doesNotMatch(text(scenarios), /EPS|P\/E|PEG/);
     assert.deepEqual(outputs(), defaultValues);
+    assert.doesNotMatch(text(scenarios), /[Ii]nvestments/);
+
+    // Investments that grow (decision 306): today's figure, each case's own at the exit, and
+    // Your scenario part of the way there when it holds for fewer years.
+    d.scenarios.non_core_per_share = base.non_core_per_share = 800;
+    d.scenarios.non_core_today_per_share = 200;
+    d.scenarios.today.return_basis = "cash_flow_irr";
+    d.scenarios.eps0_source = "What the figure holds.";
+    run("renderScenarios()");
+    assert.match(text(scenarios), /Investments are \$200\.00 a share today and grow .*Base's \$800\.00\. What the figure holds\./);
+    assert.match(text(scenarios), /Investments then \$800\.00 a share/);
+    assert.match(text(scenarios), /Multiple \+ investments effect \/ yr/);
+    assert.doesNotMatch(text(scenarios), /[Ss]takes|held flat/);
+    const at = (years) => run("baseNcAt(D.scenarios, 800, years)", { years });
+    assert.deepEqual([0, d.scenarios.horizon / 2, d.scenarios.horizon].map((y) => Math.round(at(y))), [200, 400, 800]);
   } finally {
     run("chartCard = original", { original });
   }

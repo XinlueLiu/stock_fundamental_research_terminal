@@ -105,10 +105,13 @@ class Base(BaseModel):
     dividend_payout: float | None = None
     dividend_per_share: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     dividend_path: CashPath | None = None  # when the dividend and owner EPS grow apart
-    # Value per share outside owner EPS, held flat to the exit (Tencent's listed and unlisted
-    # stakes after haircuts; decision 125): the exit price is multiple x owner EPS plus this,
-    # and today's multiple is (price - this) / owner EPS. None or 0: no change.
+    # Value per share outside owner EPS, held flat to the exit unless non_core_grows (Tencent's
+    # listed and unlisted stakes after haircuts; decision 125): the exit price is multiple x owner
+    # EPS plus this, and today's multiple is (price - this) / owner EPS. None or 0: no change.
     non_core_per_share: float | None = None
+    # True when that value grows: base.non_core_per_share is then today's figure, used for today's
+    # multiple and the gate, and every case states its own at the exit (BRK-B, decision 306).
+    non_core_grows: bool = Field(default=False, strict=True)
     source: str | None = None
 
     @model_validator(mode="after")
@@ -173,6 +176,14 @@ class ScenarioFile(BaseModel):
                 raise ValueError(
                     f"{name}: dividend_path has {len(path)} values for {self.horizon_years} years"
                 )
+        return self
+
+    @model_validator(mode="after")
+    def _growing_non_core_is_stated(self) -> Self:
+        if self.base.non_core_grows and any(
+            x.non_core_per_share is None for x in (self.base, *self.scenarios)
+        ):
+            raise ValueError("non_core_grows needs non_core_per_share in base and in every case")
         return self
 
     def cash_dividends(self, scenario: Scenario | None = None) -> list[float] | None:
@@ -348,8 +359,9 @@ def expected_return(price, eps0, eps_n, multiple, n, dividend_yield=0.0) -> dict
     }
 
 
-def cash_return(price, eps0, scenario, n, non_core, total) -> dict | None:
-    """Whole-share IRR with a breakdown that includes the effect of holding stakes flat."""
+def cash_return(price, eps0, scenario, n, non_core, total, non_core_today=None) -> dict | None:
+    """Whole-share IRR with a breakdown that includes the effect of the stakes. They are held flat
+    unless `non_core_today` gives a different value now."""
     if total is None:
         return None
     eps_n, multiple = scenario["fy_end_owner_eps"], scenario["applied_multiple"]
@@ -357,6 +369,7 @@ def cash_return(price, eps0, scenario, n, non_core, total) -> dict | None:
     # The whole cash-flow IRR can be available without a price-only CAGR.
     exit_price = multiple * eps_n + non_core if multiple is not None and eps_n is not None else None
     price_growth = irr(price, exit_price, n)
+    core = price - (non_core if non_core_today is None else non_core_today)
     return {
         "total": total,
         "eps_growth": growth,
@@ -364,7 +377,7 @@ def cash_return(price, eps0, scenario, n, non_core, total) -> dict | None:
         "multiple_effect": (
             price_growth - growth if price_growth is not None and growth is not None else None
         ),
-        "current_multiple": (price - non_core) / eps0 if price and eps0 and eps0 > 0 else None,
+        "current_multiple": core / eps0 if price and eps0 and eps0 > 0 else None,
         "exit_multiple": multiple,
     }
 
@@ -437,7 +450,8 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, base_nc, w=None) -
     d, price = px[-1]
     # The gate uses Base's core price, but returns use the whole price (decisions 125, 265).
     base = next((s for s in scen if s["id"] == "base"), None)
-    core_price = price - base_nc
+    today_nc = sf.base.non_core_per_share if sf.base.non_core_grows else None
+    core_price = price - (base_nc if today_nc is None else today_nc)
     n = sf.horizon_years
     # each case's IRR bought at today's close, as the Scenarios tiles show it
     now = {
@@ -473,7 +487,7 @@ def today_view(conn, ticker, store, eps0, scen, sf, rules_fw, base_nc, w=None) -
     for s in scen:
         case_nc = s["non_core_per_share"]
         if cash_basis:
-            er = cash_return(price, eps0, s, n, case_nc, now[s["id"]])
+            er = cash_return(price, eps0, s, n, case_nc, now[s["id"]], today_nc)
         else:
             er = expected_return(
                 core_price, eps0, s["fy_end_owner_eps"], s["applied_multiple"], n, dy
@@ -752,7 +766,8 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
     base = next((s for s in scen if s["id"] == "base"), None)
     base_case_nc = base["non_core_per_share"] if base else default_nc
     if any(s["non_core_per_share"] for s in scen):
-        notes.append("exit price = multiple x owner EPS + each case's stakes per share held flat")
+        held = "at the exit" if sf.base.non_core_grows else "held flat"
+        notes.append(f"exit price = multiple x owner EPS + each case's stakes per share {held}")
     lines = {}
     if base and base["fy_end_owner_eps"] and tsy is not None:
         for m in sf.rules.line_multiples:
@@ -831,6 +846,7 @@ def run(conn: sqlite3.Connection, company: Company, sf: ScenarioFile, rules_fw: 
         **({"dividend_path": sf.base.dividend_path} if sf.base.dividend_path is not None else {}),
         "dividend_source": payout_src,
         "non_core_per_share": base_case_nc,
+        **({"non_core_today_per_share": default_nc} if sf.base.non_core_grows else {}),
         "trend_status": trend.get("status"),
         "rules": sf.rules.model_dump(),
         "scenarios": scen,

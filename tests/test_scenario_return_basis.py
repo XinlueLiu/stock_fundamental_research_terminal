@@ -1,4 +1,4 @@
-"""One return basis per company at today's price: with stakes held flat or a fixed cash
+"""One return basis per company at today's price: with stakes or a fixed cash
 dividend, the breakdown total and the hold/trim/sell status are the whole-share IRR the tiles
 show; a payout model without stakes keeps the framework's growth x multiple + yield total.
 The gate keeps the price less stakes. A case without an exit is marked, not left blank."""
@@ -51,30 +51,23 @@ def _file(base: dict, extra=()) -> ScenarioFile:
     )
 
 
-def test_brkb_status_reads_the_tile_return(tmp_path):
-    """BRK-B at $576.17 (Dec 18): the base tile is (19 x $29.35 + $145) / $576.17 to the fifth
-    root, 4.05%, below the 4.99% sell-most line. The price-less-stakes total read 5.28% and
-    gave "trim"."""
+def test_brkb_reads_todays_investments_today_and_each_cases_own_at_the_exit(tmp_path):
+    """Its investments grow (decision 306): the tile adds the 2031 figure to the exit, while today's
+    multiple and the gate take today's figure off the price."""
     sf = load_scenarios(ROOT / "companies" / "BRK-B")
-    v = _run(tmp_path, "BRK-B", sf, 560.72, 576.17)
-    td = v["today"]
-    rows = {r["id"]: r for r in td["scenarios"]}
-    tile = ((19 * 29.35 + 145) / 576.17) ** (1 / 5) - 1
-    assert rows["base"]["total"] == pytest.approx(tile)
-    for r in rows.values():
-        multiple, eps = {
-            "bear": (17, 24.436009495168204), "base": (19, 29.35), "bull": (19, 33.84)
-        }[r["id"]]
-        exit_value = multiple * eps + 145
+    td = _run(tmp_path, "BRK-B", sf, 560.72, 576.17)["today"]
+    now = (576.17 - sf.base.non_core_per_share) / sf.base.owner_eps
+    for r, s in zip(td["scenarios"], sf.scenarios, strict=True):
+        exit_value = s.exit_multiple * s.fy_end_owner_eps + s.non_core_per_share
         assert r["total"] == pytest.approx(irr(576.17, exit_value, 5))
-        # growth and the multiple-plus-stakes effect add to the price return (no dividend)
+        assert r["current_multiple"] == pytest.approx(now)
+        # growth and the multiple-plus-investments effect add to the price return (no dividend)
         assert r["eps_growth"] + r["multiple_effect"] + r["dividend_effect"] == pytest.approx(
             r["total"]
         )
     assert td["return_basis"] == "cash_flow_irr"
-    assert td["status"] == "sell most" and td["lines"]["sell_most"] == pytest.approx(0.0499)
-    # the gate keeps the price less the stakes
-    assert td["gate"]["owner_pe"] == pytest.approx((576.17 - 145) / 21.88)
+    assert td["status"] == "trim" and td["lines"]["sell_most"] == pytest.approx(0.0499)
+    assert td["gate"]["owner_pe"] == pytest.approx(now)
 
 
 @pytest.mark.parametrize(

@@ -206,7 +206,8 @@ target.
   a three-month period inside an annual-only year counts as a quarter end, and Q4 is typed
   from the annual release's fourth-quarter column (decision 124). See companies/TCEHY.
 - Stakes or other assets valued apart from the multiple: `base.non_core_per_share` in
-  scenarios.yaml (decision 125); keep the owner EPS used free of their profit.
+  scenarios.yaml (decision 125); keep the owner EPS used free of their profit. If they grow,
+  add `base.non_core_grows: true` and give every case its own exit value (decision 306).
 
 ## 4. Chart patterns (all in kpis.yaml, no code)
 

@@ -123,7 +123,9 @@ growth grid and "Your scenario" use the base one, and the page says so. Cash-flo
 discounts dividends and the exit (`EPS × multiple + non-core value`) at the whole-share
 entry price. The engine resolves `non_core_per_share` once per case: a missing or null
 override inherits `base.non_core_per_share`; zero does not. Scenarios reads the resolved
-figure; Home reads the engine's latest-close breakdown. Stated cash or stakes use the
+figure; Home reads the engine's latest-close breakdown. That value is held flat unless
+`base.non_core_grows` is true (decision 306: BRK-B). The base figure is then today's, used for
+today's multiple and the gate, every case must state its own at the exit, and the page shows both. Stated cash or stakes use the
 whole-share IRR for that breakdown and sell-side status. A payout without stakes retains
 the growth, multiple and trailing-yield breakdown. The current multiple subtracts the
 case's stakes. The gate, growth sensitivity, stress and Technicals buy zone use Base's

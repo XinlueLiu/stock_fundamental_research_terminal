@@ -1,6 +1,6 @@
 """Approved December cases (decisions 291–302): the site matches each model, selected levers
-point one way, and the reports' tables match the models. TSM, AVGO, GE and SAFRY have their own
-files."""
+point one way, and the reports' tables match the models. TSM, AVGO, GE, SAFRY, CP and
+BRK-B have their own files."""
 
 import re
 from dataclasses import replace
@@ -15,7 +15,6 @@ from scripts import avgo_dec2026 as avgo
 from scripts import axon_dec2026 as axon
 from scripts import bam_dec2026 as bam
 from scripts import bn_dec2026 as bn
-from scripts import brkb_dec2026 as brkb
 from scripts import capital_survival_dec2026 as capital
 from scripts import cdns_dec2026 as cdns
 from scripts import ceg_dec2026 as ceg
@@ -540,7 +539,6 @@ CAPITAL = {
     "BAM": (bam, "Group-3-Brookfield/BAM"),
     "BN": (bn, "Group-3-Brookfield/BN"),
     "CEG": (ceg, "Group-8-Standalones/CEG"),
-    "BRK-B": (brkb, "Group-8-Standalones/BRKB"),
 }
 
 
@@ -585,7 +583,6 @@ def test_capital_site_cases_match_the_model(tmp_path, ticker):
         ("BAM", (20, 3.04, 8.3, 7.9), (22, 3.39, 12.6, 12.1), (22, 3.90, 15.4, 15.0)),
         ("BN", (14, 3.61, 4.8, 4.6), (15.3, 4.00, 8.9, 8.7), (15.3, 4.74, 12.6, 12.5)),
         ("CEG", (18, 15.59, 1.2, 0.8), (19.2, 21.19, 9.0, 8.5), None),
-        ("BRK-B", (17, 24.44, -0.6, -0.8), (19, 29.35, 4.0, 3.8), (19, 33.84, 6.5, 6.2)),
     ],
 )
 def test_capital_approved_returns(ticker, bear, base, bull):
@@ -613,7 +610,6 @@ def test_capital_bear_is_base_until_2028_and_never_above_it(ticker):
     [
         ("BN", 2.1, 25.4, 3.4, 2029, 21.7),
         ("CEG", 11.3, 20.5, 11.7, 2030, 8.0),
-        ("BRK-B", 6.2, 21.5, 17.7, 2029, 20.6),
     ],
 )
 def test_capital_bears_are_ordinary_and_recover(ticker, ordinary, worst, fall, low, recovery):
@@ -702,7 +698,6 @@ def test_capital_survival_sums():
         "BN, and the insurer's own parent debt": (0.48, 3.74),
         "CEG, 2009-11 to the end of 2028": (-6.40, 0.48),
         "CEG, and a cut to junk": (-10.05, -3.17),
-        "BRK-B, 2008-09 for three years": (348.61, 348.61),
     }
     assert round(capital.bam_dividend_cut(), 2) == 0.33
 
@@ -715,7 +710,6 @@ def test_capital_survival_sums():
         ("BN", ("BN, 2008 for three years", "BN, and the $2.0B promised to the insurer",
                 "BN, and the insurer's own parent debt")),
         ("CEG", ("CEG, 2009-11 to the end of 2028", "CEG, and a cut to junk")),
-        ("BRK-B", ("BRK-B, 2008-09 for three years",)),
     ],
 )
 def test_capital_survival_tables_match_the_sums(ticker, names):

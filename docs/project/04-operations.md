@@ -231,8 +231,13 @@ Use the `phase-research` skill for a full run or light refresh. Check
 - CP cases (terminal cases, decision 305): `uv run python scripts/cp_dec2026.py`, built in C$ and
   divided by C$1.4339 per US$; it also prints the stress tests and what moves Base. Survival sums:
   `uv run python scripts/cp_survival_dec2026.py`.
-- BAM, BN, CEG and BRK-B cases (terminal cases, decision 302): `uv run python
-  scripts/<bam|bn|ceg|brkb>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
+- BRK-B cases (terminal cases, decision 306): `uv run python scripts/brkb_dec2026.py`; it also prints
+  what the price pays for each part, the checks beside Base and the stress tests. Survival sums:
+  `scripts/brkb_survival_dec2026.py`. What buyers paid before: `scripts/brkb_multiple_history.py`.
+  Its investments grow, so scenarios.yaml says `base.non_core_grows: true`: the base figure is today's
+  and each case states its own at the exit. Update today's figure at each 10-Q.
+- BAM, BN and CEG cases (terminal cases, decision 302): `uv run python
+  scripts/<bam|bn|ceg>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
   older report's formulas, and Bull has only its 2031 figure. `ordinary_bears_dec2026.py` holds the
   shared return sums, and BN reads BAM's Bear, so change BAM first. Survival sums: `uv run python
   scripts/capital_survival_dec2026.py` (also prints how far each Bear's profit falls).

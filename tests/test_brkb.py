@@ -137,9 +137,9 @@ def test_one_offs_are_the_filed_lines():
         by_q[p].pop("fx", None)  # FX on non-USD debt: test_fx_one_offs_are_in_the_filings
         by_q[p].pop("amortization", None)  # test_amortization_is_in_the_filings
         assert by_q[p] == ({"impairment": -10900} if p == "2020Q2" else {}), p
-    # the filings' TTM owner EPS (decision 186; the scenarios now use the Dec 14 rerun's FY26E,
-    # tests/test_brkb_safry_gfl_scenarios.py): each quarter's operating earnings over its own
-    # average equivalent class B shares as the build reads them (Lue's Mac run, Dec 12 2026)
+    # the filings' TTM owner EPS (decision 186; the scenarios use the operating businesses'
+    # profit instead, tests/test_brkb_scenarios.py): each quarter's operating earnings over its
+    # own average equivalent class B shares as the build reads them (Lue's Mac run, Dec 12 2026)
     shares = {"2025Q4": 2157.335, "2026Q1": 2157.186, "2026Q2": 2154.664, "2026Q3": 2139.557}
     ops = {p: sum(QUARTERS[p][1][k] for k in OPERATING) for p in shares}
     assert sum(ops.values()) == 47234
@@ -148,7 +148,7 @@ def test_one_offs_are_the_filed_lines():
     # quarter of it over each quarter's shares
     amort = sum(531 / 4 / shares[p] for p in shares)
     # less the trailing four quarters' FX gains on non-USD debt, after tax (decision 219)
-    fx = {"2025Q4": 617, "2026Q1": 249, "2026Q2": 326, "2026Q3": -354}
+    fx = {"2025Q4": 617, "2026Q1": 249, "2026Q2": 326, "2026Q3": -343}
     fx_ps = sum(fx[p] / shares[p] for p in shares)
     assert eps + amort - fx_ps == pytest.approx(21.81, abs=0.005)
 
@@ -196,19 +196,16 @@ FX_DERIVED = {
     "2024Q3": -98 - 1043,
     "2024Q4": 1151 - (-98),
     "2025Q4": -642 - (-713 - 877 + 331),
-    # XBRL pre-tax Q3 (fx5.txt) at the first six months' after-tax / pre-tax ratio (decision 219)
-    "2026Q3": round(-459 * (249 + 326) / 745),
 }
 
 
 def test_fx_one_offs_are_in_the_filings():
-    texts = _texts("fx.txt", "fx2.txt", "amortization.txt")
+    texts = _texts("fx.txt", "fx2.txt", "fx6.txt", "amortization.txt")
     fx = {a.period: a for a in load_company(DIR).adjustments if a.id.endswith("-fx")}
     assert sorted(fx) == [f"{y}Q{q}" for y in range(2018, 2027) for q in (1, 2, 3, 4)][:-1]
-    # fx5.txt: filed, accession, start, end, $M, dims (the XBRL print, Lue's Mac, Dec 14 2026)
-    xbrl = (DIR / "sources" / "fx5.txt").read_text()
-    assert "0001193125-26-452412 2026-07-01 2026-09-30 -459 " in xbrl
-    assert "0001193125-26-341032 2026-01-01 2026-06-30 745 " in xbrl
+    # The three quarters of 2026 add up to the nine months in the same table (fx6.txt).
+    assert "(343 ) 331 232 (1,259 )" in texts["0001193125-26-452412"]
+    assert sum(fx[f"2026Q{q}"].amount_after_tax_musd for q in (1, 2, 3)) == 232
     for p, a in fx.items():
         v = int(a.amount_after_tax_musd)
         assert a.exclude_from == ["owner_eps", "net_income", "eps_diluted", "ttm"], p

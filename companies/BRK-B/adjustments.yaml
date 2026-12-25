@@ -962,12 +962,12 @@
   item: "Foreign currency exchange rate gains (losses) on Berkshire and BHFC non-U.S. Dollar debt, after tax"
   label: FX on non-USD debt
   amount_pretax_musd: 0
-  amount_after_tax_musd: -354
+  amount_after_tax_musd: -343
   in_line_items: [net_income]
   exclude_from: [owner_eps, net_income, eps_diluted, ttm]
-  provenance: "[derived] Berkshire 0001193125-26-452412: XBRL ForeignCurrencyTransactionGainLossBeforeTax (Berkshire and BHFC senior notes), Q3 2026 pre-tax $(459)M (sources/fx5.txt), after tax at the first six months' own ratio, $575M after tax / $745M pre-tax (0001193125-26-341032); the 10-Q's text states no figure; filed 2026-11-09"
-  decided: 2026-12-14
-  tags: [filed, derived]
+  provenance: "[filed] Berkshire 0001193125-26-452412: quarter column, Other earnings table (sources/fx6.txt); filed 2026-11-09. Replaces the estimate of $(354)M (decision 219)"
+  decided: 2026-12-24
+  tags: [filed]
 
 # ---- Acquisition accounting expenses, after tax (decision 188) ----
 # Mostly amortization of intangibles from past acquisitions, which the write-up's owner EPS

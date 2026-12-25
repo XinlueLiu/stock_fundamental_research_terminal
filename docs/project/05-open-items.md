@@ -206,9 +206,9 @@ Lue reopens them:
   Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
   VMC and ROAD (298). The Bears of the four, TCEHY, MA, V, CNSWF, ISRG and AXON were republished
   on Dec 24 (300, 301), and BAM, BN, CEG, BRK-B and SAFRY got theirs last (302). GE and SAFRY
-  then got all three cases together (304), and CP its first (305). All 32 companies now have a Bear built under 295 and 296.
-  Base and Bull of BAM, BN, CEG and BRK-B still follow older rules, so only their Bears are
-  comparable with the others.
+  then got all three cases together (304), and CP its first (305). BRK-B got all three again, in two parts (306). All 32 companies now
+  have a Bear built under 295 and 296. Base and Bull of BAM, BN and CEG still follow older rules, so
+  only their Bears are comparable with the others.
   (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
@@ -219,11 +219,17 @@ Lue reopens them:
   CFM56 and LEAP (10 points moves Base by about 1.5 points a year); the level of GE's credit-line
   debt limit; what Safran's hedge deposits legally are; whether France's surtax ends after 2027.
   Score the reports' signals after GE's results (about Jan 20, 2027) and Safran's (Feb 9).
-- **BAM, BN, CEG and BRK-B** (decision 302), still to do:
-  - Revisit Base and Bull of all four under 283 to 294. CEG needs a Bull; the research has none.
+- **BRK-B** (decision 306), weak points: 19x equals today's price, but buyers paid 7.6x, 16.7x and 13.4x
+  at the three earlier dates checked; cash is counted in full although customers' insurance money helps
+  fund it (70 cents a dollar takes Base from 6.4 to 4.6%); OxyChem earns about 2%, not the 6% used for
+  new deals. Not worked out: 2026's tariff refunds, the utilities' wind tax credits, Taylor Morrison's
+  own filings. Score the report's signals after the Q4 results and the letter (late February 2027), and
+  then replace the estimated fourth quarter and today's investments ($313.78 a share).
+- **BAM, BN and CEG** (decision 302), still to do:
+  - Revisit Base and Bull of all three under 283 to 294. CEG needs a Bull; the research has none.
   - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
     the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
-  - Survival: BRK-B yes; BN probably; BAM probably, if it cuts its dividend by about a
+  - Survival: BN probably; BAM probably, if it cuts its dividend by about a
     third, with $8.8B of bridge and fund commitments outside the sum; CEG probably, but only with its
     whole credit line, and $3.2B short if cut to junk.
   - Home shows a payout company's framework total (growth, multiple and trailing yield), Scenarios the
@@ -846,10 +852,10 @@ Lue reopens them:
      from 2018Q4. If a line is missing, its member or axis prefix is wrong (the survey prints
      none).
   2. **Owner EPS steps** (decisions 187-190, 219): done. FX on non-USD debt placed 2018Q1-2026Q3
-     (2026Q3 from the XBRL pre-tax figure, after tax at 2026's own ratio), acquisition
+     (2026Q3 is the filed $(343)M since Dec 24; it was an estimate of $(354)M), acquisition
      amortization 2022Q1-2024Q4; base $21.81 = operating $21.95 + amortization $0.25 (Lue:
-     filings) - trailing FX gains $0.39. When Q4 2026 is filed, roll the four quarters (and
-     FY2031 = base x 1.046^5). Left: the annual-only goodwill impairments (2018 $3.0B, 2019
+     filings) - trailing FX gains $0.39. This is the filed measure of the Financials tab; the cases
+     no longer use it (306). When Q4 2026 is filed, roll the four quarters. Left: the annual-only goodwill impairments (2018 $3.0B, 2019
      $435M, 2021 $259M, 2022 $157M), FY2017 FX ($(655)M) and FY2021 amortization ($(690)M):
      no quarter is stated, so they are not placed; Lue's call whether to place them in Q4.
   3. **Operations charts**: built (decisions 186-187) Treasury Bills, stocks and float, and
@@ -857,13 +863,8 @@ Lue reopens them:
   4. **Lue's choices, decided Dec 12**: look-through valuation stays in the write-up, the
      engine's consolidated case is the cross-check; correlation group `brookfield` with BN
      and BAM; ticker BRK-B.
-  5. scenarios.yaml: base owner EPS $21.81 (decision 186: each quarter over its own class B
-     shares; decision 189: FY2024 amortization $0.25; decision 219: less FX $0.39), so $21.81;
-     FY2031 $27.3 (decision 190, Lue: the write-up's ~4.6% a year from the base). Entry
-     $560.72 (Dec 11 close; Tiingo matches): 1.4% at 22x, 4.0% at 25x; EPS flat at 22x -3.1%.
-     Tripwires R1-R4 read the new Operations charts. Since the write-up (market coverage,
-     not inputs): Buffett's death announced Dec 2, 2026; California suit against
-     subsidiaries; buybacks resumed in Q3 2026 (~$9.6B).
+  5. scenarios.yaml: replaced by the two-part cases of decision 306 (see the BRK-B weak points above).
+     Tripwires R1-R4 read the Operations charts.
 - **ASML** ([Q3 2026 business audit](research-audit/ASML.md), Dec 16; decision 128):
   - **Business:** High-NA EUV production throughput and cost per good wafer remain open.
     Check MATCH Act status and any new China restrictions on equipment sales or servicing.
@@ -1339,9 +1340,8 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
     dividends and grow them separately read lower: QCOM Bull 15.6% vs 14.8%, SAFRY
     (prior-year dividend paid in May) ~0.2 pt. BAM now states its yearly dividends (302), before tax.
     An after-tax dividend model would be an engine-wide decision.
-  - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI, SNPS and BRK-B
-    reports use FY27 or consolidated figures (BRK-B engine 19.0x vs report 23.6x; both veto
-    on PEG).
+  - Gate basis: the engine uses FY0 P/E and FY0-31 growth where MA, V, SPGI and SNPS
+    reports use FY27 or consolidated figures.
   - Conditional caps to check by hand at the next print: BAM 20x (Feb 2: fee-related earnings
     growth below 14.6%).
     The engine's dead-anchor test reads the terminal tripwire, not these triggers.

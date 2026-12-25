@@ -434,8 +434,9 @@ and December 24 reports; SPGI's Bear follows the new spending path, and AAPL's a
 gained a survival answer. Last, BAM, BN, CEG, BRK-B and SAFRY got ordinary-downturn Bears with lower
 exits, and BAM a yearly dividend path (decision 302). **All 30 companies now have a Bear built under
 295 and 296.** GE and SAFRY then got one shared set of all three cases (decision 304), and
-CP its first cases under the shared rules (decision 305).
-Base and Bull of BAM, BN, CEG and BRK-B are still the December 13 and 14 research (05). 04 lists
+CP its first cases under the shared rules (decision 305). BRK-B followed with three new cases valued in
+two parts, the operating businesses and the investments (decision 306).
+Base and Bull of BAM, BN and CEG are still the December 13 and 14 research (05). 04 lists
 every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are
