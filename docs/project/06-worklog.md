@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: SNPS Q4 FY2026 one-offs (`v0.10`)
+
+- Entered under the existing policy (approved by Lue): restructuring $149.3M and acquisition and divestiture costs
+  $5.5M, taxed at 18%. The 10-K less nine months equals the Q4 release. Q4 had no divestiture gain and no
+  discontinued operations.
+- Owner EPS: Q4 $3.213 (was $2.554), FY2026 $11.123 (was $10.464); trailing P/E 43.2x (was 46.0x) at $480.88.
+  The earlier $11.17 estimate matches also leaving out a $9.7M loss on strategic investments; the policy keeps it in.
+- `scenarios.yaml`, `scripts/snps_dec2026.py` and the Dec 24 report use $11.123. Bear, Base and Bull returns, prices
+  and exits did not move. What did: EPS growth from 2026, the PEG, the two EPS stress rows and the split of
+  each return between growth and multiple. The Dec 23 report keeps the old figure.
+
 ## 2026-12-25: ROAD data check (`v0.10`, decision 314)
 
 - Corrected depreciation and EBITDA of FY2023-FY2026 and quarterly stock pay; filled Q4 depreciation of 2023 and 2024,

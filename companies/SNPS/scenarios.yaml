@@ -8,8 +8,8 @@ base_year: 2026               # fiscal years to October: FY26 -> FY31
 horizon_years: 5
 source: "companies/phase_research/Group-6-Semis-and-EDA/SNPS-Phases-1-4-Dec24-2026.md"
 base:
-  owner_eps: 10.464           # terminal owner EPS, FY2026 (decision 248); still has Q4 one-offs
-  source: "[derived] FY2026 10-K 0000883241-26-000027: $2.653 + $2.408 + $2.849 + $2.554. No dividend."
+  owner_eps: 11.123           # terminal owner EPS, FY2026 (decision 248), without one-offs (adjustments.yaml)
+  source: "[derived] FY2026 10-K 0000883241-26-000027: $2.653 + $2.408 + $2.849 + $3.213. No dividend."
 rules:
   exit_multiples: [15, 20, 25]  # sensitivity grid only
   own_history_cap: null

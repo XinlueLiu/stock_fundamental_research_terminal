@@ -261,8 +261,8 @@ Lue reopens them:
   SNPS late February. If the China export bill (S. 6088) is signed, decide whether it enters the
   cases: ASML's Base falls to 5.5% if €7B a year is lost; the bill is unsigned and in no case.
   Weakest inputs: what AI does to design software, ASML's memory sales after 2028, QCOM's
-  data-centre margin, INTC's 2027 spending. SNPS's 2026 EPS of $10.46 still has Q4 one-offs
-  (about $11.17 without); returns do not use it. Bear exits keep ASML 20×, QCOM 12× and INTC $20
+  data-centre margin, INTC's 2027 spending. SNPS's 2026 EPS is $11.12 without
+  one-offs; returns do not use it. Bear exits keep ASML 20×, QCOM 12× and INTC $20
   a share; SNPS and CDNS move to 18×, with AI taking engineers' work or licences as separate
   stress tests at 15×. China falls are their own tests. Approved exceptions: QCOM's Bear falls
   62% against a worst of 50%, because the lost customer worth 22% of sales leaves first; INTC
@@ -320,15 +320,13 @@ Lue reopens them:
     owner EPS is blank for those quarters.
   - The gate / owner P/E use the TTM base (as SNPS); the report uses FY2027 owner EPS $7.87.
 - **SNPS Operations review**: the charts start at FY2023 Q1; earlier product mix and revenue by type
-  would need a separate series. Open: markers for the businesses sold; FY2026 Q4 owner-EPS
-  adjustments under the existing policy (restructuring alone is $149.2M before tax); whether the buybacks
+  would need a separate series. Open: markers for the businesses sold; whether the buybacks
   chart should show cash paid ($1,300M in FY2026) or shares received ($1,150M, shown, with a note).
-- **SNPS**: `scenarios.yaml` FY0 is the filed FY2026 owner EPS $10.464 (10-K filed Dec 17)
-  at the Dec 17 close $474.32 (45.3x); the Dec 7 report's FY2031 cases are unchanged (Lue,
+- **SNPS**: `scenarios.yaml` FY0 is the filed FY2026 owner EPS $11.123, without one-offs since
+  Dec 25 (was $10.464), 43.2x at the Dec 18 close $480.88; the Dec 7 report's FY2031 cases are unchanged (Lue,
   Dec 20; decision 248). The gate and owner P/E use that FY2026 base where the report uses
   FY2027 owner EPS $14.92 (31.8x at $474.32): the engine has one FY0 for both the IRR and
-  the gate; a forward base for the gate would be a new field (Lue's call). FY2026 Q4 owner
-  EPS has no one-offs entered yet, so FY0 may move. Whether time-based revenue holds any Ansys (its growth stays blocked across
+  the gate; a forward base for the gate would be a new field (Lue's call). Whether time-based revenue holds any Ansys (its growth stays blocked across
   the acquisition until the 10-K says); Q3 FY2026 buyback price (~$735) reflects the $1B
   ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table's NULL-start
   duplicates are fixed (Dec 12, `restatements_uniq`).
@@ -1204,8 +1202,7 @@ Chart reading and shared definitions:
 25. **SPGI**: the Q3 2026 10-Q discloses $2.6B cash paid for ASR shares
     where the quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
     The remaining choices (correlation group, itemized one-offs) are in the SPGI section.
-26. **SNPS**: disposition-specific basis markers; whether the FY2026 Q4 owner-EPS
-    adjustments follow the existing policy; whether the buybacks chart reflects cash paid
+26. **SNPS**: disposition-specific basis markers; whether the buybacks chart reflects cash paid
     for the ASR or the delivered-share amount; whether the gate uses a forward base
     (currently the engine uses one FY0 for both IRR and gate); whether time-based revenue
     holds any Ansys (growth stays blocked until the 10-K says). The Q3 FY2026 buyback price

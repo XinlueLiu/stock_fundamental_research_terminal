@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 
 NAMES = ("Bear", "Base", "Bull")
 PRICE, LATEST = 480.88, 422.10  # Dec 18 and Dec 22, 2026 closes
-OWNER_2026 = 10.464  # companies/SNPS/scenarios.yaml
+OWNER_2026 = 11.123  # companies/SNPS/scenarios.yaml
 YEARS = range(2027, 2032)
 SALES = 9.774  # filed
 IP, ANSYS = 1.858, 3.032  # filed segment; filed 31.0% of sales, quarterly tags add to 3.032

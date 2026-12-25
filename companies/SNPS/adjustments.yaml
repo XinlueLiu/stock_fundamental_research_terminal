@@ -136,6 +136,17 @@
   provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-Q 0000883241-26-000025"
   decided: 2026-12-07
   tags: [filed]
+- id: snps-2026q4-acq-costs
+  period: 2026Q4
+  item: "Acquisition/divestiture-related expenses"
+  label: Acquisition and divestiture costs
+  amount_pretax_musd: -5.5
+  tax_rate: 0.18           # release 0001193125-26-491035: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL snps:BusinessAcquisitionAndDivestitureRelatedExpenses (segment reconciliation), 10-K 0000883241-26-000027 (FY2026 67.571) minus 9M (62.091, 10-Q 0000883241-26-000025); the Q4 release 0001193125-26-491035 prints 5,480 thousand"
+  decided: 2026-12-25
+  tags: [filed]
 # ---- restructuring (fiscal 2026 plan), operating expenses ----
 - id: snps-2026q1-restructuring
   period: 2026Q1
@@ -169,6 +180,17 @@
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
   provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-Q 0000883241-26-000025"
   decided: 2026-12-07
+  tags: [filed]
+- id: snps-2026q4-restructuring
+  period: 2026Q4
+  item: "Restructuring charges"
+  label: Restructuring
+  amount_pretax_musd: -149.3
+  tax_rate: 0.18           # release 0001193125-26-491035: 'three-year normalized non-GAAP tax rate of 18.0%' (from fiscal 2026)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] XBRL us-gaap:RestructuringCharges, 10-K 0000883241-26-000027 (FY2026 385.592) minus 9M (236.340, 10-Q 0000883241-26-000025); the Q4 release 0001193125-26-491035 prints 149,252 thousand"
+  decided: 2026-12-25
   tags: [filed]
 # ---- gains on divestitures and sales, other income (expense), net ----
 - id: snps-2025q2-building

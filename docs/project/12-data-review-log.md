@@ -206,8 +206,8 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
 
 - **Still blank:** depreciation and EBITDA of 2023Q1-Q2 (the sold business's share is given for the half-year only);
   current assets and liabilities of 2023Q1-Q3 and 2024Q1 (its assets were moved between lines); dividends (none paid).
-- **Cases and survival:** no input changed. FY2026's one-offs in Q4 are still not entered, so owner EPS of $10.46 may
-  move; that is an open item for Lue (05), not changed here.
+- **Cases and survival:** no input changed. Later the same day Q4 FY2026's one-offs were entered: restructuring
+  $149.3M and deal costs $5.5M, at 18%. FY2026 owner EPS is $11.12 (was $10.46); no case return moved.
 - **Worth knowing:** Q4 FY2024 depreciation includes a $53.5M write-down, which EBITDA adds back.
 - **Differences that are Qualtrim's:** 2023Q1 and Q4 revenue, R&D and SG&A hold the sold business; EPS 2019Q1 is $0.82
   against $1.01 filed; debt leaves out short-term debt; cash adds short-term investments; EBITDA adds interest

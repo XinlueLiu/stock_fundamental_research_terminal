@@ -34,7 +34,7 @@ more.
 
 At the December 22 close, $422.10, the returns are −9.5% / 9.9% / 16.6%.
 
-EPS is $10.46 in 2026, after stock pay and before acquisition amortization. **It is cheaper than
+EPS is $11.12 in 2026, after stock pay and before acquisition amortization and one-offs. **It is cheaper than
 Cadence for the same moat,** but AI decides the answer, and the backlog does not yet show faster
 growth.
 
@@ -207,8 +207,10 @@ Next reading: Q1 fiscal 2027 results, late February 2027.
   December 21 and was unsigned on December 23. It never names design software, but its ban on
   supplying certain Chinese chip plants could include it.
 * The 2027 split between design software, Ansys and IP is an estimate.
-* 2026 EPS of $10.46 still includes Q4 one-offs; without them it is about $11.17. The returns do
-  not depend on it.
+* 2026 EPS of $11.12 leaves out one-offs in all four quarters. The returns do not depend on it.
+  Corrected December 25: the first version gave $10.46, which still had Q4's $149.3M of restructuring
+  and $5.5M of deal costs, and put the figure without them at about $11.17. That matches also leaving
+  out a $9.7M loss on strategic investments, which our policy keeps in [filed, calc].
 * About $21 a share of net cash builds up by 2031 and is not credited.
 
 ## Sources
