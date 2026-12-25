@@ -561,12 +561,15 @@ def sold_business_is_out(d: Data) -> Outcome:
 # ---- R7: the costs chart (GE and 13 others: SG&A read by nothing) -------------------------------
 COST_PARTS = ("cost_of_revenue", "marketing", "g_and_a", "tech_dev", "personnel")
 COST_GAP = 0.03
+COST_YEAR_END = 0.01  # a fourth quarter this far off after three that add up (NFLX)
 
 
 def costs_reach_the_total(d: Data) -> Outcome:
     """The parts the costs chart draws against its total. A card note on the costs is the
-    explanation the reader sees, so a gap it covers is quiet."""
-    hits, n = [], 0
+    explanation the reader sees, so a gap it covers is quiet. A smaller gap in the fourth
+    quarter alone means the year is read from another figure (NFLX: the 10-K tags a note's
+    research expense as the 10-Qs tag the printed line)."""
+    hits, n, apart = [], 0, {}
     for p in d.quarters + d.years:
         total = d.value(p, "total_costs")
         parts = {m: v for m in COST_PARTS if (v := d.value(p, m)) is not None}
@@ -576,12 +579,17 @@ def costs_reach_the_total(d: Data) -> Outcome:
             continue
         n += 1
         drawn = sum(parts.values())
+        apart[p] = abs(total - drawn) / total
+        year = [apart.get(f"{p[:4]}Q{q}", 1) for q in (1, 2, 3)]
         if drawn - total > COST_GAP * total:
             why = "is less than the lines drawn: a gain, or a cost counted twice"
-            hits.append(Finding("R7", "total_costs", (p,), why, total, drawn, " + ".join(parts)))
         elif total - drawn > COST_GAP * total and not d.cfg.card_notes.get("total_costs"):
             why = 'leaves over 3% as "Other costs", with no card note that says what they are'
-            hits.append(Finding("R7", "total_costs", (p,), why, total, drawn, " + ".join(parts)))
+        elif p.endswith("Q4") and max(year) <= COST_YEAR_END < apart[p]:
+            why = "is not the lines drawn, but was in the first three quarters: a wrong tag?"
+        else:
+            continue
+        hits.append(Finding("R7", "total_costs", (p,), why, total, drawn, " + ".join(parts)))
     return Outcome(
         f"{n} periods with a cost split" if n else "not checked: no cost split", grouped(hits)
     )
@@ -814,11 +822,19 @@ def _typed_twice(d: Data) -> list[Finding]:
     ]
 
 
+def _follows(before: str, p: str) -> bool:
+    """Whether p is the quarter (or half year) right after `before`."""
+    n = 2 if "H" in p else 4
+    return int(p[:4]) * n + int(p[5]) - int(before[:4]) * n - int(before[5]) == 1
+
+
 def jumps(name: str, pts: dict[str, float], known: set[str]) -> list[Finding]:
     """A steady line (usually under 5% a quarter) that steps by over 30% and stays there: a new
-    definition does that, a good quarter does not. A line that always moves is left to a person."""
+    definition does that, a good quarter does not. A line that always moves is left to a person,
+    and a move across a hole is a longer one, not a step (NFLX: a year apart)."""
     ps, out = sorted(pts), []
-    moves = {b: pts[b] / pts[a] - 1 for a, b in zip(ps, ps[1:], strict=False) if pts[a] > 0}
+    pairs = zip(ps, ps[1:], strict=False)
+    moves = {b: pts[b] / pts[a] - 1 for a, b in pairs if pts[a] > 0 and _follows(a, b)}
     if len(moves) < 6:
         return []
     usual = sorted(map(abs, moves.values()))[len(moves) // 2]

@@ -103,22 +103,25 @@ charts:
     stack: true
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
     traces:
-      - {series: kpi:revenue_ucan, name: UCAN, kind: bar, color: accent}
-      - {series: kpi:revenue_emea, name: EMEA, kind: bar, color: orange}
-      - {series: kpi:revenue_latam, name: LATAM, kind: bar, color: green}
-      - {series: kpi:revenue_apac, name: APAC, kind: bar, color: grey}
+      - {series: [kpi:revenue_ucan, manual:revenue_ucan_2018], name: UCAN, kind: bar, color: accent}
+      - {series: [kpi:revenue_emea, manual:revenue_emea_2018], name: EMEA, kind: bar, color: orange}
+      - {series: [kpi:revenue_latam, manual:revenue_latam_2018], name: LATAM, kind: bar, color: green}
+      - {series: [kpi:revenue_apac, manual:revenue_apac_2018], name: APAC, kind: bar, color: grey}
     explain:
       text: "Streaming revenue in Netflix's four regions: UCAN (US and Canada), EMEA (Europe, Middle East and Africa), LATAM (Latin America), APAC (Asia-Pacific)."
-      how: "From each 10-Q / 10-K's own XBRL. Filings give no Q4 figure, so Q4 = full year − first nine months."
+      how:
+        - "From each 10-Q / 10-K's own XBRL. Filings give no Q4 figure, so Q4 = full year − first nine months."
+        - "2017 and 2018: the table Netflix filed in December 2019, when it began to report these regions."
+        - "The regions add up to total revenue, less DVD rental until that business closed in 2023."
   - id: region_growth
     title: Region growth, year over year
     sub: Each quarter against the same quarter a year earlier.
     y: {suffix: "%", decimals: 1}
     traces:
-      - {series: kpi:revenue_ucan, transform: yoy, name: UCAN, kind: line, color: accent}
-      - {series: kpi:revenue_emea, transform: yoy, name: EMEA, kind: line, color: orange}
-      - {series: kpi:revenue_latam, transform: yoy, name: LATAM, kind: line, color: green}
-      - {series: kpi:revenue_apac, transform: yoy, name: APAC, kind: line, color: grey}
+      - {series: [kpi:revenue_ucan, manual:revenue_ucan_2018], transform: yoy, name: UCAN, kind: line, color: accent}
+      - {series: [kpi:revenue_emea, manual:revenue_emea_2018], transform: yoy, name: EMEA, kind: line, color: orange}
+      - {series: [kpi:revenue_latam, manual:revenue_latam_2018], transform: yoy, name: LATAM, kind: line, color: green}
+      - {series: [kpi:revenue_apac, manual:revenue_apac_2018], transform: yoy, name: APAC, kind: line, color: grey}
     explain:
       text: "Each region's quarterly revenue against the same quarter a year earlier."
       how: "Growth = this quarter's region revenue ÷ the same quarter a year earlier − 1."
@@ -144,26 +147,137 @@ charts:
       how: "Cash paid for content ÷ content amortization, per quarter."
   - id: obligations
     title: Content obligations
-    sub: "Total content obligations at quarter end: content liabilities on the balance sheet (current, non-current) plus obligations not yet on it."
+    sub: "Content Netflix has agreed to pay for, at quarter end: on the balance sheet (current, non-current) and not yet on it."
     stack: true
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
     traces:
-      - {series: kpi:content_liabilities_current, name: Current liabilities, kind: bar, color: orange}
-      - {series: kpi:content_liabilities_noncurrent, name: Non-current liabilities, kind: bar, color: green}
-      - {series: kpi:content_obligations_off_bs, name: Not on balance sheet, kind: bar, color: grey}
-      - {series: kpi:content_obligations, name: Total, kind: line, color: red}
+      - {series: [kpi:content_liabilities_current, manual:content_obligations_current_2016], name: Current liabilities, kind: bar, color: orange}
+      - {series: [kpi:content_liabilities_noncurrent, manual:content_obligations_noncurrent_2016], name: Non-current liabilities, kind: bar, color: green}
+      - {series: [kpi:content_obligations_off_bs, manual:content_obligations_off_bs_2016], name: Not on balance sheet, kind: bar, color: grey}
+      - {series: [kpi:content_obligations, manual:content_obligations_total_2016], name: Total, kind: line, color: red}
     explain:
       text: "Content Netflix has agreed to pay for: part already on the balance sheet as liabilities, the rest not yet."
-      how: "Current + non-current content liabilities + obligations not on the balance sheet, as filed."
+      how:
+        - "Current + non-current content liabilities + obligations not on the balance sheet, as filed. Netflix rounds the part not on it to $0.1B, so the bars can miss the total slightly."
+        - "It leaves out titles not yet known, which Netflix expects to be significant."
   - id: memberships
     title: Paid memberships
-    sub: At quarter end, as tagged in the filings. Netflix stopped reporting this each quarter after 2024.
+    sub: "At quarter end. Netflix stopped reporting this each quarter after 2024."
     y: {div: 1.0e+6, suffix: "M", decimals: 2}
     traces:
-      - {series: kpi:paid_memberships, name: Memberships, kind: bar, color: green}
+      - {series: [kpi:paid_memberships, manual:paid_memberships_2018], name: Memberships, kind: bar, color: green}
     explain:
-      text: "Paying memberships at quarter end."
-      how: "As tagged in the filings; Netflix stopped reporting it each quarter after 2024."
+      text: "Paying memberships at quarter end. The only count since then is 'over 325M', in the January 2026 letter."
+      how: "The four regions added up, as tagged in the filings; 2017 and 2018 from the table filed in December 2019."
+  - id: region_fx
+    title: Region growth without currency swings
+    sub: "Revenue growth over a year at last year's exchange rates, without hedging gains and losses."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:fx_neutral_growth_ucan, name: UCAN, kind: line, color: accent}
+      - {series: manual:fx_neutral_growth_emea, name: EMEA, kind: line, color: orange}
+      - {series: manual:fx_neutral_growth_latam, name: LATAM, kind: line, color: green}
+      - {series: manual:fx_neutral_growth_apac, name: APAC, kind: line, color: grey}
+    explain:
+      text: "More members and higher prices, without the help or harm of the dollar. A slowdown shows here first."
+      how: ["The regional tables of the shareholder letters, in whole percent. Netflix prints them for revenue from 2024 on.", "Latin America's growth in 2024 is mostly price rises in Argentina, where inflation was high."]
+  - id: viewing
+    title: "Hours viewed: growth"
+    sub: "Each half year against the same half a year earlier, shown in the half's last quarter."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:view_hours_growth, name: Growth, kind: dots, color: accent}
+    explain:
+      text: "Whether members watch more. If hours stop growing while prices rise, cancellations may follow."
+      how: ["Shareholder letters [mgmt], in whole percent: over 95 billion hours in the first half of 2025, more than 97 billion in the first half of 2026.", "From 2027 Netflix reports this once a year, in the first quarter."]
+  - id: ads
+    title: Ad sales, whole year
+    sub: "Netflix's forecast for the year before each quarter (line), and the year's result (dot, in the fourth quarter)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:ad_revenue_guide, name: Forecast, kind: line, color: grey, dash: dot}
+      - {series: manual:ad_revenue_year, name: "Year's ad sales", kind: dots, color: accent}
+    explain:
+      text: "Ads are Netflix's second business. In October 2026 it cut the year's forecast from about $3B to about $2.7B."
+      how: ["Shareholder letters [mgmt]. 2025 is 'over $1.5 billion', more than 2.5 times 2024.", "The January 2026 forecast is 'roughly double' 2025, drawn as $3B.", "Netflix files no quarterly ad sales."]
+  - id: cash_after_sbc
+    title: "Cash after stock pay, % of net income"
+    sub: "Free cash flow less stock pay, as a share of net income, over the last twelve months."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - ratio:
+          - {series: core:fcf_ex_sbc, transform: ttm}
+          - {series: core:net_income, transform: ttm}
+        scale: 100
+        name: Share
+        kind: line
+        color: accent
+    explain:
+      text: "How much of the profit arrives as cash once stock pay counts as a cost. It is below 100% while Netflix pays more for content than it expenses."
+      how: ["(Free cash flow − stock pay) ÷ net income, each over four quarters, as filed.", "The $2.8B Warner Bros. fee is in both from 2026Q1, which lifts the share.", "2020 and early 2021 were high because productions stopped."]
+  - id: revenue_guide
+    title: "Revenue: forecast vs actual"
+    sub: "Netflix's forecast one quarter earlier (line) and what it reported (dots)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: manual:revenue_guide, name: Forecast, kind: line, color: grey, dash: dot}
+      - {series: core:revenue, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Netflix gives one number, its own internal forecast, not a cautious range. Misses in both directions are normal."
+      how: "Forecast: last column of the results table in the letter a quarter earlier [mgmt]. Actual: as filed."
+  - id: margin_guide
+    title: "Operating margin: forecast vs actual"
+    sub: "Netflix's forecast one quarter earlier (line) and what it reported (dots)."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:margin_guide, name: Forecast, kind: line, color: grey, dash: dot}
+      - {ratio: [core:operating_income, core:revenue], scale: 100, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Whether costs land where Netflix expects. In 2025Q3 the margin missed because of $619M of Brazilian back taxes."
+      how: "Forecast: the letter a quarter earlier [mgmt]. Actual: operating income ÷ revenue, as filed."
+  - id: eps_guide
+    title: "EPS: forecast vs actual"
+    sub: "Diluted EPS, forecast one quarter earlier (line) and reported (dots), after the 10-for-1 split."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: manual:eps_guide, name: Forecast, kind: line, color: grey, dash: dot}
+      - {series: core:eps_diluted, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "EPS swings more than the margin: currency gains and losses on euro notes and one-time items are in it, and not in the forecast."
+      how: ["Forecast: the letter a quarter earlier [mgmt], divided by 10 before the November 2025 split.", "2026Q1 holds the Warner Bros. fee."]
+  - id: year_margin
+    title: Full-year operating margin target
+    sub: "The target for the year before each quarter (band), and the year's result (dot, in the fourth quarter)."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {series: manual:year_margin_guide_low, name: Target low, kind: line, color: grey, dash: dot}
+      - {series: manual:year_margin_guide_high, name: Target high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: manual:year_margin, name: "Year's margin", kind: dots, color: accent}
+    explain:
+      text: "The number Netflix manages the business by. Rising through the year means profit runs ahead of plan."
+      how: ["Shareholder letters [mgmt]. From 2022 the target uses the exchange rates of January 1, so the reported margin can differ. The 2022 target left out $150M of restructuring; on its own terms Netflix made 20%.", "Year's margin: operating income ÷ revenue, as filed."]
+  - id: year_fcf
+    title: Full-year free cash flow forecast
+    sub: "The forecast for the year before each quarter (band), and the year's result (dot, in the fourth quarter)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:year_fcf_guide_low, name: Forecast low, kind: line, color: grey, dash: dot}
+      - {series: manual:year_fcf_guide_high, name: Forecast high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: manual:year_fcf, name: "Year's free cash flow", kind: dots, color: accent}
+    explain:
+      text: "In 2026 the forecast rose from $11B to $12.5B on the Warner Bros. fee, then fell to $12.0B for a property purchase expected in the fourth quarter."
+      how: ["Shareholder letters [mgmt], on Netflix's own definition. 'Break even' is drawn as $0 and 'at least $3B' as $3B.", "Early 2022: only 'positive', so nothing is drawn."]
+  - id: year_revenue
+    title: Full-year revenue forecast
+    sub: "The forecast for the year before each quarter (band), and the year's result (dot, in the fourth quarter)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:year_revenue_guide_low, name: Forecast low, kind: line, color: grey, dash: dot}
+      - {series: manual:year_revenue_guide_high, name: Forecast high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: manual:year_revenue, name: "Year's revenue", kind: dots, color: accent}
+    explain:
+      text: "What Netflix expects to sell in the whole year. The next reading is the 2027 forecast, due in January."
+      how: "Shareholder letters [mgmt]. Netflix has given a revenue number for the whole year since January 2025."
 
 # Netflix's wording for shared terms (the site's glossary.js holds the general one).
 glossary:

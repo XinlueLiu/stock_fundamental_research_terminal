@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: NFLX data check (`v0.10`)
+
+- Asked: the full data review of NFLX as the control case, a root cause for each error, and the Brazilian tax charge taken out (Lue).
+- Wrong: technology and development, 2015Q4 to 2019Q4, read from a note's figure. Everything reported from 2023 on was right.
+- Entered: the Brazil charge, the Warner Bros. loan fees and the 2022 restructuring. FY2025 owner EPS is $2.66 (was $2.53). No case moved.
+- Operations: 16 charts (were 6). `manual_kpis.yaml` has 382 values. New trace option `transform: ttm` (`metrics/operations.py`).
+- Rules: R7 reports a fourth quarter whose costs do not add up; R10 compares neighbouring quarters only (`checks/consistency_rules.py`).
+- Tests that assumed the fee was Netflix's only one-off now cover all of them.
+- Left for Lue (05). Root causes: 12.
+
 ## 2026-12-25: TCEHY data check (`v0.10`, decision 316)
 
 - Asked: the full data review of TCEHY under rules R1 to R15.

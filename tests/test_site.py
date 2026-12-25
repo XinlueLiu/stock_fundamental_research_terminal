@@ -57,8 +57,8 @@ def test_export_writes_self_contained_site(market_home, tmp_path):
     # the WBD fee off must give the golden clean value
     rep = next(r for r in d["series"]["fcf_ex_sbc_per_share"]["reported.ttm"] if r["p"] == "2026Q3")
     assert not any(k.startswith("clean.") for k in d["series"]["fcf_ex_sbc_per_share"])
-    (wbd,) = d["adjustments"]
-    assert wbd["id"] == "nflx-2026q1-wbd-fee" and wbd["label"] == "WBD termination fee"
+    (wbd,) = (a for a in d["adjustments"] if a["id"] == "nflx-2026q1-wbd-fee")
+    assert wbd["label"] == "WBD termination fee"
     eff = wbd["effects"]["fcf_ex_sbc_per_share"]["ttm"]["2026Q3"]
     assert abs(rep["v"] - eff - 1.8861) < 5e-5
     assert wbd["effects"]["fcf"]["quarterly"] == {"2026Q1": 2.8e9}  # one quarter only
@@ -122,21 +122,22 @@ def test_adjustment_rank_uses_pit_dates_and_export_hold_keys(market_home, held_p
         assert ttm[held_period] is None
     if held_period == "2025Q4":
         assert ttm["2026Q1"] > 0
-    (item,) = d["adjustments"]
-    moves = []
-    for period in periods:
-        reported = ttm.get(period)
-        if reported is None or reported <= 0:
-            continue
-        excl = reported - item["bases"].get(period, {}).get("ttm_eps_diluted", 0)
-        if excl > 0:
-            moves.append(abs(reported / excl - 1))
-    (rank,) = d["adjustment_rank"]
-    assert rank == {
-        "label": item["label"],
-        "pe_change": pytest.approx(max(moves)),
-        "material": max(moves) > 0.05,
-    }
+    ranked = {}  # one switch per label: the entries under it move the P/E together
+    for label in {a["label"] for a in d["adjustments"]}:
+        items = [a for a in d["adjustments"] if a["label"] == label]
+        moves = []
+        for period in periods:
+            reported = ttm.get(period)
+            if reported is None or reported <= 0:
+                continue
+            out = sum(a["bases"].get(period, {}).get("ttm_eps_diluted", 0) for a in items)
+            if reported - out > 0:
+                moves.append(abs(reported / (reported - out) - 1))
+        ranked[label] = max(moves)
+    assert d["adjustment_rank"] == [
+        {"label": label, "pe_change": pytest.approx(move), "material": move > 0.05}
+        for label, move in sorted(ranked.items(), key=lambda x: -x[1])
+    ]
 
 
 @pytest.fixture

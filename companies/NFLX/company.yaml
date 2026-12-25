@@ -27,6 +27,37 @@ concept_overrides:
   capex: [PaymentsToAcquirePropertyPlantAndEquipment]
   short_term_debt: [ShortTermBorrowings]
   long_term_debt: [LongTermDebtNoncurrent]
+  # "Technology and development" as printed on the statement of operations: Netflix's own tag
+  # in the 10-Ks for 2015 to 2019, us-gaap from the 2020 10-Q on. Those 10-Ks use the us-gaap
+  # tag for another figure, the research and development expense in the accounting policy note
+  # (2019: $1,673M against $1,545.1M printed).
+  tech_dev: ["nflx:TechnologyandDevelopmentExpense", "ResearchAndDevelopmentExpense"]
+
+# One line under two tags, so a quarter may be a year-to-date difference across them.
+same_line_concepts:
+  tech_dev: "both are the printed 'Technology and development' line: the 10-Qs carry it under the us-gaap tag, the 10-Ks to 2019 under Netflix's own"
+
+# Why a Financials card is empty, and what a card leaves out (shown under its title).
+blank_reasons:
+  dividends: "None to show: Netflix has never paid a dividend (10-K, Item 5). It buys back shares instead."
+
+card_notes:
+  total_costs: "Netflix moved some costs between these lines in 2018 and restated back to 2016 only, so 2015 is on the old split."
+  ebitda: "Content amortization ($4.2B in Q3 2026) stays a cost here: it is the cost of the shows."
+  fcf: "Until Q3 2021 Netflix also took off other assets and acquisitions, so its own figure was lower: -$859M in Q3 2018 against -$730M here."
+  cash_debt: "Debt is the notes after issue costs; $15.3B is to be repaid at September 30, 2026. Cash leaves out $29M of short-term investments."
+  buybacks: "Cash paid. The 1% excise tax is paid later and is not in it."
+
+# `terminal consistency` findings read against the filings and explained (decision 315).
+accepted_findings:
+  - rule: R10
+    item: "obligations: Non-current liabilities"
+    periods: [2021Q4]
+    reason: "same line and definition on both balance sheets: $2,301.0M (10-Q 0001065280-21-000363) and $3,094.2M (10-K 0001065280-22-000036); the cash flow statement shows content liabilities up $840M in that quarter"
+  - rule: R10
+    item: "region"
+    periods: [2017Q1, 2017Q2, 2017Q3, 2017Q4, 2018Q1, 2018Q2, 2018Q3, 2018Q4]
+    reason: "the four regions are streaming; the rest is DVD rental, $450M in 2017 and $366M in 2018 (8-K 0001065280-19-000441 Ex. 99.1), and the card says so"
 
 # Filed XBRL facts proven mis-tagged, left out of the build (the build then uses the next
 # path, e.g. fiscal year minus nine months). Each quotes the filing text that proves it.
@@ -42,8 +73,77 @@ fact_exclusions:
       fourth quarter of 2017". The total is FY (73,608) minus 9M (19,421) = (54,187)
       thousand, from the same 10-K and the Q3 10-Q.
     decided: "Lue, 2026-12-04"
+  # The us-gaap tag on the accounting policy note's "Research and development expenses", which
+  # is not the printed "Technology and development" line (see tech_dev above). Left in, the
+  # fourth quarter would be the note's year less nine months of the printed line.
+  - concept: ResearchAndDevelopmentExpense
+    start: 2015-01-01
+    end: 2015-12-31
+    value: 570000000
+    accessions: ["0001628280-17-000496", "0001065280-18-000069", "0001628280-18-000941"]
+    reason: "FY2016 10-K, note 1: research and development expenses were $570.0 million for 2015; the statement of operations prints technology and development of $650.788M"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2016-01-01
+    end: 2016-12-31
+    value: 768300000
+    accessions: ["0001628280-17-000496", "0001065280-18-000069", "0001628280-18-000941"]
+    reason: "FY2016 10-K, note 1: research and development expenses were $768.3 million for 2016; the statement of operations prints technology and development of $780.232M as restated (FY2018 10-K)"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2016-01-01
+    end: 2016-12-31
+    value: 768000000
+    accessions: ["0001065280-19-000043"]
+    reason: "FY2018 10-K, note 1: research and development expenses were $768 million for 2016; the statement of operations prints technology and development of $780.232M"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2017-01-01
+    end: 2017-12-31
+    value: 981300000
+    accessions: ["0001065280-18-000069", "0001628280-18-000941"]
+    reason: "FY2017 10-K, note 1: research and development expenses were $981.3 million for 2017; the statement of operations prints technology and development of $953.710M as restated (FY2018 10-K)"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2017-01-01
+    end: 2017-12-31
+    value: 981000000
+    accessions: ["0001065280-19-000043", "0001065280-20-000040"]
+    reason: "FY2018 10-K, note 1: research and development expenses were $981 million for 2017; the statement of operations prints technology and development of $953.710M"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2018-01-01
+    end: 2018-12-31
+    value: 1210000000
+    accessions: ["0001065280-19-000043"]
+    reason: "FY2018 10-K, note 1: research and development expenses were $1,218 million in the text, tagged 1,210 for 2018; the statement of operations prints technology and development of $1,221.814M"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2018-01-01
+    end: 2018-12-31
+    value: 1218000000
+    accessions: ["0001065280-20-000040", "0001065280-21-000040"]
+    reason: "FY2019 10-K, note 1: research and development expenses were $1,218 million for 2018; the statement of operations prints technology and development of $1,221.814M"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2019-01-01
+    end: 2019-12-31
+    value: 1673000000
+    accessions: ["0001065280-20-000040", "0001065280-21-000040"]
+    reason: "FY2019 10-K, note 1: research and development expenses were $1,673 million for 2019; the statement of operations prints technology and development of $1,545.149M"
+    decided: "company review, 2026-12-25"
+  - concept: ResearchAndDevelopmentExpense
+    start: 2020-01-01
+    end: 2020-12-31
+    value: 1984000000
+    accessions: ["0001065280-21-000040"]
+    reason: "FY2020 10-K, note 1: research and development expenses were $1,984 million for 2020; the statement of operations prints technology and development of $1,829.600M"
+    decided: "company review, 2026-12-25"
 
 # Company-specific KPIs (Phase 2+). Source "manual" means manual_kpis.yaml.
+# Read against the filings under every rule (docs/project/12).
+reviewed: 2026-12-25
+
 kpis:
   - id: company_reported_fcf
     label: Free cash flow as reported by Netflix

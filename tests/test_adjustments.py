@@ -16,7 +16,7 @@ def test_nflx_files_load():
     c = load_company(ROOT / "companies" / "NFLX")
     assert c.config.cik == "0001065280"
     assert [s.ratio for s in c.config.splits] == [7, 10]
-    assert len(c.manual_kpis) == 5
+    assert sum(k.metric == "company_reported_fcf" for k in c.manual_kpis) == 7
 
 
 def test_effect_lands_once():

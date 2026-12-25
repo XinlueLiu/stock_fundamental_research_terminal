@@ -13,6 +13,7 @@ A list of references merges them, the first with a value for a period winning (e
 XBRL figure, then the same figure transcribed from a recast 8-K for earlier quarters). A
 trace may combine them: `ratio: [a, b]` (a / b), `diff: [a, b]` (a - b), `sum: [a, ...]`.
 `transform: yoy` turns the result into growth vs the same quarter a year earlier, in %.
+`transform: ttm` adds up the last four quarters (a flow), only where all four are there.
 `scale` multiplies the result (e.g. 100 for a fraction shown in %).
 `company: <T>` reads the whole trace from another company in the terminal (a peer chart):
 its own series, growth and bases, each quarter placed on this company's quarter that ends in
@@ -43,6 +44,11 @@ class Pt:
 
 def _prev_year(fp: str) -> str:
     return f"{int(fp[:4]) - 1}{fp[4:]}"
+
+
+def _prev_quarter(fp: str) -> str:
+    fy, q = int(fp[:4]), int(fp[5])
+    return f"{fy - 1}Q4" if q == 1 else f"{fy}Q{q - 1}"
 
 
 def _is_quarter(fp: str) -> bool:
@@ -225,6 +231,8 @@ class Pool:
                     _combined_src(p[fp].src for p in parts),
                     next(iter(keys)) if len(keys) == 1 else None,
                 )
+        if t.get("transform") == "ttm":
+            pts = _twelve_months(pts)
         if t.get("transform") == "yoy":
             # Growth across a restatement or acquisition is drawn as reported and tagged
             # `across` for the hover (decision 243). `unaffected_by`: acquisitions the series
@@ -252,6 +260,22 @@ class Pool:
             }
         scale = t.get("scale", 1)
         return {fp: Pt(p.end, p.value * scale, p.src, p.key) for fp, p in pts.items()}
+
+
+def _twelve_months(pts: dict[str, Pt]) -> dict[str, Pt]:
+    """Each quarter plus the three before it, where all four are there."""
+    out = {}
+    for fp, p in pts.items():
+        if not _is_quarter(fp):
+            continue
+        span = [fp]
+        while len(span) < 4:
+            span.append(_prev_quarter(span[-1]))
+        if all(q in pts for q in span):
+            four = [pts[q] for q in span]
+            key = p.key if len({x.key for x in four}) == 1 else None
+            out[fp] = Pt(p.end, sum(x.value for x in four), "derived", key)
+    return out
 
 
 def _gaps(pool: Pool, pts: dict[str, Pt]) -> list[dict]:

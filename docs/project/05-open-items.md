@@ -38,9 +38,8 @@ Federal Reserve's H.10 download for the rates.
 
 Phase 3 (judgment):
 - Q4 2026 consensus EPS snapshot (with source and date) → FY2026 owner EPS golden 3.07.
-- Tax rate for the $161M layoff charge; the Brazil charge (period and amount); how to
-  treat the real-estate item; which period/basis the spec's FCF / net income 0.75-0.79x
-  uses.
+- Tax rate for the $161M layoff charge; how to treat the real-estate item; which
+  period/basis the spec's FCF / net income 0.75-0.79x uses.
 - NFLX tripwires and premises for `thesis.yaml`; the Nov 10 / Nov 22 decision prices for
   `decisions.yaml` if they should be logged.
 - The WBD fee tax rate is [C, est] 0.19: settle from the 10-K income-tax note.
@@ -58,8 +57,8 @@ Phase 5 (breadth, private):
   Tier 1 10-12%, Tier 2 6-8%, Tier 3 sleeve 10-15%: Lue to confirm before they are set).
 
 Phase 6 (verification):
-- Run `terminal archive NFLX` and `terminal verify NFLX` on the PC (verification is
-  internal since decision 58: results in the terminal and `data/reports/`, not on the site).
+- NFLX is archived and `terminal verify NFLX` ran on Dec 25, 2026: 0 fail (results in
+  `data/reports/`, not on the site, decision 58).
 
 Dashboard gaps (decisions 200-204 and 209-215, Dec 14). Round ten (decision 215, waiting
 on a Mac run): ROAD's FY2023 and FY2024 annual D&A now left out whole (round nine's
@@ -148,6 +147,13 @@ Lue reopens them:
   fixed by decision 160; rerun `run / check CNSWF` and look at the 10 flags; (5) Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`; FCF differs by definition, DATA_NOTES); (6) thesis,
   `correlation_group`, decisions; (7) 2023 and earlier are not typed (the history starts in
   2024; older releases can be added the same way if 10-year charts are wanted).
+- **NFLX** (data check done Dec 25, 2026; [12](12-data-review-log.md)), for Lue: (1) One-offs left in: tax items of 2017 to 2020, $218M of
+  paused productions (2020Q1), Warner Bros. legal and deal costs (no exact amount). (2) The $2.8B fee is taxed at 19% in
+  `adjustments.yaml` and 23% in the case script; which? Its tax also stays in free cash flow without the fee. (3) Cash after stock
+  pay is under the report's 75% sign (73% as reported): add it to thesis.yaml? (4) Excluding a one-off lowers total costs but not
+  the cost line it sits in, at every company.
+- **R7 questions for later reviews** (Dec 25, 2026): a fourth quarter's costs do not add up at CDNS (2019, 2020), INTC (2018), MLM (2017, 2021,
+  2024), MSFT (2017), QCOM (2026) and VMC (2025). Not read yet.
 - **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)), for Lue: (1) The case script starts from 9.20B shares;
   Tencent prints 9.156B for nine months. With 9.15B every case's EPS is about 0.6% higher. Change it at the next rescoring?
   (2) Warning signs T1 and T2 can now be read by the terminal; both were past their line in Q3 2026 (T1 needs a second
@@ -210,8 +216,8 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY.** Order from Lue (Dec 25):
-    NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX.** Order from Lue (Dec 25):
+    MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
@@ -1069,7 +1075,8 @@ Business (Phase 1):
     (debt + equity - cash), yearly.
 14. **Price-gouging screen** [partly Lue]: price vs volume (for NFLX: revenue per member vs
     members). Members stopped being reported in 2025, so the screen must say "not
-    observable" from then; Lue decides what replaces it.
+    observable" from then; Lue decides what replaces it (region growth without currency
+    swings is on the Operations tab since Dec 25, 2026).
 15. **Geographic concentration** [now]: region shares of revenue (regions already in
     Operations).
 16. **Admiration flag and Gate Zero** [Lue]: fields in thesis.yaml (NFLX is an

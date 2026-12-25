@@ -1,5 +1,22 @@
 # One-time items excluded from the clean view. Sign: amount is the item's effect on the
 # line items it sits in (positive = raised them). Clean = reported - effect.
+#
+# Every letter and 10-Q from the fourth quarter of 2016 on was read for one-offs on December 25,
+# 2026. Taken out: the Warner Bros. fee, the loan fees of that deal, the 2022 restructuring and
+# the Brazilian back taxes (Lue, December 25, 2026).
+#
+# Left in, because they come back:
+# - currency gains and losses on the euro notes and on cash (every quarter)
+# - write-offs of unreleased content ($39M in 2017Q4): a normal cost of making shows
+# - tax benefits from employees' stock options (every quarter)
+# - Brazilian non-income tax booked after 2025Q3: a running cost. The 2025 10-K says Netflix
+#   keeps accruing it; no filing gives an amount, and the 10-Q calls it not material
+#
+# Left in until Lue decides (docs/project/05-open-items.md):
+# - tax items: the 2017 Tax Act (2017Q4, 2018Q3), the 2019Q4 regulations (no amount given) and the
+#   $220M valuation allowance on California credits (2020Q2)
+# - $218M of extra content cost while productions were paused (2020Q1)
+# - legal and deal costs of the Warner Bros. bid in 2025Q4 to 2026Q3: no exact amount is filed
 - id: nflx-2026q1-wbd-fee
   period: 2026Q1
   item: Warner Bros. termination fee received
@@ -12,3 +29,51 @@
   decided: 2026-06-11
   tags: [filed, C, est]
   settle: "Read the 10-K income-tax note for the fee's tax treatment; Q1 2026 10-Q effective rate was 19%"
+- id: nflx-2026q1-wbd-loan-fees
+  period: 2026Q1
+  item: "Loan fees of the ended Warner Bros. deal, written off"
+  label: WBD loan fees
+  amount_pretax_musd: -85
+  tax_rate: 0.19          # [est] the quarter's effective tax rate, 19% (same 10-Q)
+  in_line_items: [net_income]   # interest expense, below operating income; not cash
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001065280-26-000138, interest expense: 'approximately $85 million recognized in connection with the termination of financing arrangements associated with the WBD transaction'; tax rate [est]"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: nflx-2025q4-wbd-loan-fees
+  period: 2025Q4
+  item: "Loan fees of the Warner Bros. deal"
+  label: WBD loan fees
+  amount_pretax_musd: -60
+  tax_rate: 0.14          # [est] the year's effective tax rate, 14% (same 10-K)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001065280-26-000034, interest expense: 'approximately $60 million related to financing arrangements entered into in connection with the WBD transaction', all after the deal of December 4, 2025; tax rate [est]"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: nflx-2022q2-restructuring
+  period: 2022Q2
+  item: "Restructuring: about $70M of severance and an $80M write-down of office leases"
+  label: 2022 restructuring
+  amount_pretax_musd: -150
+  tax_rate: 0.11          # [est] the quarter's effective tax rate, 11% (10-Q 0001065280-22-000257)
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] letter 8-K 0001065280-22-000256 Ex. 99.1: 'approximately $70 million of severance costs and an $80m non-cash impairment of certain real estate leases'; Netflix leaves it out of its 2022 margin target; tax rate [est]"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: nflx-2025q3-brazil-tax
+  period: 2025Q3
+  item: "Brazilian non-income tax for 2022 to 2025Q3, booked at once"
+  label: Brazil back taxes
+  # Booked in cost of revenues ("other cost of revenues"). The filings give one rounded figure.
+  # About 20% of it (some $124M) is for 2025 and the rest (some $495M) for 2022 to 2024; the whole
+  # charge comes out of 2025Q3 only, as Lue decided. Netflix paid $729M of deposits in 2026Q1
+  # (10-Q 0001065280-26-000138); that cash stays in free cash flow.
+  amount_pretax_musd: -619
+  tax_rate: 0.18          # [est] the quarter's effective tax rate, 18%; no filing says whether the charge is deductible
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001065280-25-000406, Note 8: 'cumulative loss recognized as an operating expense in the current period ... was approximately $619 million'; letter 8-K 0001065280-25-000404 Ex. 99.1: 'booked as a cost of revenue', 'approximately 20% of which is for the year 2025 with the remainder related to 2022-2024'; tax rate [est]. Decided by Lue, 2026-12-25"
+  decided: 2026-12-25
+  tags: [filed, est]

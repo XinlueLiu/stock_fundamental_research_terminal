@@ -80,7 +80,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
 | R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
 | R6 | After a sale, every line added together leaves the sold business out. A change that did not touch a line does not blank it | J, N; 313 | SNPS, BN | Part: flags the periods; the note must be read |
-| R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card | A; 310.1, 310.5 | GE and 13 others | Automatic |
+| R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
 | R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in | | BAM, SNPS | Part: tagged items over 2% of pre-tax income |
 | R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole | I, J, O | BAM, BN, ROAD | Part: sums, restated tags and steps in steady lines |
@@ -95,24 +95,24 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
-**Status of the seven reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+**Status of the eight reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
 n = nothing to check.
 
-| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY |
-|---|---|---|---|---|---|---|---|
-| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ |
-| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ |
-| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ |
-| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period |
-| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none |
-| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ | n |
-| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures |
-| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF |
-| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX |
+|---|---|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ | n | n |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
@@ -346,3 +346,49 @@ Read: all HKEX results announcements 2022-2026Q3, interim reports 2023-2026, ann
   reports, BAM from 10-Qs and 10-Ks; GE, SNPS and ROAD use SEC data. BN's releases are used only for its own earnings
   measure and fourth quarters. No share count is worked back from EPS.
 - **Readings:** `companies/TCEHY/crosscheck/qualtrim-2026-12-25.yaml`, in RMB.
+
+## NFLX (December 25, 2026): done
+
+Read: every shareholder letter from Q4 2016 to Q3 2026 and every 10-Q and 10-K from FY2016 on. Netflix was the control case: a simple
+business, so a mistake here is more likely ours than Netflix's.
+
+**2023 to 2026Q3: every reported figure was right.** 360 figures equal the shareholder letters; 399 stored filed values and 215 KPI
+values were found by script in the document each one cites. Not compared one by one with a printed figure: 357 worked-out values (such as
+fourth-quarter cash flow, margins and trailing sums) and 23 worked-out KPI values. The one wrong line is older, 2015 to 2019.
+
+**Root causes** (Lue asked for this table)
+
+| What | Old and new | Kind | Where it went wrong | Why no check caught it | Others at risk | What catches it now |
+|---|---|---|---|---|---|---|
+| Technology and development, 2015Q4 to 2019Q4 | Q4: 2015 $100.1M → $180.9M, 2016 141.1 → 205.9, 2017 201.6 → 247.1, 2018 328.0 → 331.8, 2019 537.2 → 409.4. Years: 570 → 650.8, 768 → 780.2, 981 → 953.7, 1,218 → 1,221.8, 1,673 → 1,545.1. Q1 to Q3 of 2016 and 2017 fall by $17M to $25M | **Wrong number** (cause F) | Source tag, then the Q4 sum. The 10-Ks to 2019 put `ResearchAndDevelopmentExpense` on a note's R&D figure and Netflix's own tag on the printed line; the 10-Qs use the first for the printed line. Q4 was the note's year less nine months of the line. In the first version since December 4 (db763b0) | R7 is from December 25 and allowed 3%: it saw 2015Q4 (4.6%) and missed the other four years (0.1% to 2.8%). The filing check compared the value with the same tag | Scan of 3,120 worked-out fourth quarters at 33 companies: no other case of a rounded year less exact months. R7 now asks about CDNS, INTC, MLM, MSFT, QCOM and VMC | R7: fourth quarter over 1% off after three that add up. It finds the old NFLX data |
+| Owner EPS, four one-offs | 2022Q2 $0.32 → $0.35, 2025Q3 0.59 → 0.707, 2025Q4 0.560 → 0.572, 2026Q1 0.702 → 0.718. FY2022 0.995 → 1.025, FY2025 2.530 → 2.659 | **Missing entries**; filed EPS was right | `adjustments.yaml` held only the $2.8B fee, from December 4 | R9 reads tagged items only; these four are in the text, not tagged | Any company whose one-offs are in the text. No script can list them | Step 4 of the review: read every quarter's results |
+| Regions and memberships of 2017-18, content obligations of 2016Q1 to Q3 | Blank → filled | Blanks | KPI source: only tagged figures were read | R8 finds a hole inside a line, not a line that starts late | Any company with older KPIs outside its tags | Read, R8 |
+| Forecasts, ads, hours viewed, growth without currency, cash after stock pay | No chart → 10 charts | Missing KPIs | KPIs were chosen before R15 | R15 is read by a person | - | R15 |
+| Steps in content obligations | 2016Q4, 2021Q4 | Not an error | The check compared quarters a year apart as if they were neighbours | - | - | R10 now compares neighbours only |
+
+- **Brazil (Lue, December 25: a one-time cost).** "Approximately $619 million" in cost of revenue, 2025Q3 (10-Q note 8 and the letter). About
+  20% (some $124M) is for 2025, the rest (some $495M) for 2022 to 2024. All of it leaves 2025Q3. No filing says whether it is
+  deductible, so the tax is the quarter's 18% rate [est]: owner EPS $0.707; with no tax benefit $0.733. The trailing year to 2025Q3 goes
+  from $2.397 to $2.514 and to 2026Q2 from $2.653 to $2.798; to 2026Q3 the quarter has dropped out ($2.933 to $2.961, loan fees only).
+  Later Brazilian tax stays in as a running cost; Netflix gives no amount.
+- **Other one-offs entered:** loan fees of the Warner Bros. deal, $60M (2025Q4) and $85M (2026Q1), and the $150M restructuring of 2022Q2, taxed at
+  each quarter's rate [est]. The $2.8B fee is confirmed: 2026Q1, other income, in cash that quarter.
+- **Left in, for Lue:** tax items (2017 Tax Act, 2019Q4, the $220M California allowance of 2020Q2), $218M of paused productions (2020Q1), and
+  the Warner Bros. legal and deal costs, which have no exact amount.
+- **Cases and survival: nothing moves.** The base is 2026 owner EPS, $3.13; the script already took out the loan fees, and its 2025 margin
+  "without Brazil", 30.9%, equals ours now. The report's history of multiples used the old owner EPS: 2026 median 28.6x (was 30.2x), since 2022
+  about 0.5x lower, low still 15.1x. The Bear's 15x rests on that low.
+- **For Lue:** the fee is taxed at 19% in `adjustments.yaml` and 23% in the case script. Free cash flow without the fee takes out all $2.8B
+  in 2026Q1 but leaves in the tax paid on it later, so the trailing $8.58B is about $0.5B to $0.6B too low.
+- **Warning signs, still text:** cash after stock pay was 73% of net income over twelve months as reported (the sign is 75%). Without the fee it is
+  about 64% on our figures and 68% in the report. The 2026 ad forecast fell from about $3B to about $2.7B. Hours viewed grew 2%.
+- **Fourth-quarter share counts** are worked out from the year and nine months; the letters' differ by 0.06% at most. The frozen test values use
+  ours, so they stay and are named here.
+- **KPIs:** 16 charts (were 6). Revenue per member by region was not added: Netflix stopped giving it after 2024.
+- **When one-offs are excluded,** the total in "Costs and expenses" drops but the cost lines do not, so the bars pass the total (2025Q3 by $619M).
+  This is so at every company with a one-off in operating income.
+- **Differences that are Qualtrim's:** EBITDA adds content amortization back; cash includes short-term investments; debt leaves out leases or the
+  part due within a year; costs of 2016 to 2018 as first filed; memberships repeated after 2024Q4; free cash flow to 2019Q2 less DVD purchases.
+- **Read by hand from sec.gov, not in the archive:** 38 figures of 2017-18 (8-K 0001065280-19-000441; the regions tie to the yearly totals) and 12
+  of 2016 (10-Q balance sheets, and SEC data for the totals). The 2015 letters were not read.
+- **Readings:** `companies/NFLX/crosscheck/qualtrim-2026-12-25.yaml` (December 4 stays).

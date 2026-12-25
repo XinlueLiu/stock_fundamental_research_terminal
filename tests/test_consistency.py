@@ -225,6 +225,19 @@ def test_a_card_note_explains_the_other_costs(make):
     assert not rules.costs_reach_the_total(d).findings
 
 
+def test_a_fourth_quarter_off_after_three_that_add_up_is_found(make):
+    """NFLX: a note's research expense stood for the year of the printed line."""
+    figures = {f"2025Q{q}": {"total_costs": 1000, "cost_of_revenue": 1000} for q in (1, 2, 3)}
+    figures["2025Q4"] = {"total_costs": 1000, "cost_of_revenue": 980}
+    (got,) = rules.costs_reach_the_total(make(figures)).findings
+    assert got.periods == ("2025Q4",)
+
+
+def test_small_other_costs_in_every_quarter_are_not_worth_a_note(make):
+    figures = {f"2025Q{q}": {"total_costs": 1000, "cost_of_revenue": 980} for q in (1, 2, 3, 4)}
+    assert not rules.costs_reach_the_total(make(figures)).findings
+
+
 def test_a_hole_inside_a_line_is_found(make):
     figures = {p: {"revenue": 10, "cash": 5} for p in ("2025Q1", "2025Q2", "2025Q3")}
     figures["2025Q2"]["cash"] = None
@@ -264,6 +277,8 @@ def test_a_steady_line_that_steps_is_found_and_a_lumpy_one_is_not():
     assert not rules.jumps("k", steady, set()) and not rules.jumps("k", lumpy, set())
     assert [f.periods for f in rules.jumps("k", step, set())] == [("2022Q1",)]
     assert not rules.jumps("k", step, {"2022Q1"})  # a known acquisition closed that quarter
+    hole = {p: v for p, v in step.items() if p != "2021Q4"}
+    assert not rules.jumps("k", hole, set())  # the last quarter before it is not the one before
 
 
 # ---- R12 ----------------------------------------------------------------------------------------

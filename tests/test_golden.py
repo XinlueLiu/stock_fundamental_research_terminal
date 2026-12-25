@@ -79,7 +79,7 @@ def test_all_checks_pass(nflx):
 
 def test_company_reported_fcf_matches(nflx):
     rows = [r for r in nflx["results"] if r.check == "company_reported_fcf"]
-    assert len(rows) == 5 and all(r.status == "pass" for r in rows)
+    assert len(rows) == 7 and all(r.status == "pass" for r in rows)
 
 
 def test_qualtrim_convention_b(nflx):

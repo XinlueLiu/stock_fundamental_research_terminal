@@ -54,7 +54,8 @@ def test_fact_exclusion_falls_back_to_fy_minus_9m(nflx):
     )
     assert q4.value == pytest.approx(-73_608_000 - -19_421_000) and q4.status == "derived"
     rows = [r for r in nflx["results"] if r.check == "verify_fact_exclusion"]
-    assert [r.status for r in rows] == ["pass"] and "79.1 million" in rows[0].detail
+    assert rows and all(r.status == "pass" for r in rows)
+    assert sum("79.1 million" in r.detail for r in rows) == 1
     nv = [n for n in pipeline.framework_view(ctx)["not_verified"] if n["kind"] == "exclusion"]
     assert nv and "IncomeTaxExpenseBenefit" in nv[0]["item"]
 

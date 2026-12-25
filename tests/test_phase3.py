@@ -27,11 +27,13 @@ def test_owner_eps_removes_fee_after_tax(nflx):
     ctx = nflx["ctx"]
     q1 = _value(ctx, "owner_eps", "2026Q1")
     shares = _value(ctx, "diluted_shares", "2026Q1").value
-    assert q1.value == pytest.approx(1.23 - 2800e6 * (1 - 0.19) / shares)
+    # the fee out, and the $85M of loan fees of the same deal back in, both at 19% tax
+    out = (2800e6 - 85e6) * (1 - 0.19)
+    assert q1.value == pytest.approx(1.23 - out / shares)
     assert "adj:nflx-2026q1-wbd-fee" in q1.refs
     assert _value(ctx, "owner_eps", "2026Q2").value == 0.80  # no one-off: owner = GAAP
     oni = _value(ctx, "owner_net_income", "2026Q1").value
-    assert oni == pytest.approx(_value(ctx, "net_income", "2026Q1").value - 2268e6)
+    assert oni == pytest.approx(_value(ctx, "net_income", "2026Q1").value - out)
 
 
 def test_owner_eps_same_in_both_views(nflx):
@@ -73,7 +75,10 @@ def test_open_year_needs_consensus(nflx):
     oy = fw.owner_eps_year(nflx["ctx"].conn, nflx["ctx"].company, 2026)
     assert oy.owner_eps is None and oy.missing == ["2026Q4"]
     full = fw.owner_eps_year(nflx["ctx"].conn, nflx["ctx"].company, 2025)
-    assert full.owner_eps == pytest.approx(full.reported_eps)  # no 2025 one-offs logged
+    # 2025: Brazilian back taxes ($619M, 18% tax) and WBD loan fees ($60M, 14%) are added back
+    shares = {q: _value(nflx["ctx"], "diluted_shares", f"2025{q}").value for q in ("Q3", "Q4")}
+    added = 619e6 * 0.82 / shares["Q3"] + 60e6 * 0.86 / shares["Q4"]
+    assert full.owner_eps == pytest.approx(full.reported_eps + added)
 
 
 @pytest.fixture
