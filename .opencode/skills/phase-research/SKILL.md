@@ -64,9 +64,10 @@ cash-flow or earnings bridge and the valuation before accepting the result.
 ## Order of work
 
 1. **Phase 1 — Business.** No price, market cap or multiples. Key-debate register, moat
-   direction, management score, tier. If price was already visible, say so.
+   direction, management score, tier, company story and KPI list. If price was already visible, say so.
 2. **Phase 2 — Earnings.** Tie-outs, GAAP to non-GAAP to owner EPS bridge, base year,
-   forecast, consensus, peer forensic check.
+   guidance (no analyst estimates, decision 309), forecast, Bear/Base/Bull stories,
+   peer forensic check.
 3. **Phase 3 — Valuation.** Price enters here. Exit multiple, IRR band, 15% entry, gate,
    spread, sensitivity, reverse DCF, re-rating and stress tests.
 4. **Phase 3.5, if authorized:** evidence, constraints and expiry.

@@ -2996,3 +2996,17 @@ Each entry: the decision, why, and what would change it.
        $8.8B of funding promises came due; BN probably, with loan limits unpublished.
 
     With this, all 32 companies follow 283 to 296. Cases now change only under rule 5 of 295.
+
+309. **Research stands on official sources alone** (Lue, 2026-12-24). Lue plans to cancel Qualtrim, so
+    the method must give correct data without it, for these companies and new ones.
+    1. Analyst estimates are replaced by company guidance and our own cases.
+    2. Every company has a plain-words story and a Bear, Base and Bull, each a story before a number.
+    3. A KPI is kept only when it tests the story, drives a case or feeds a warning sign. One left out
+       gets a line saying why.
+    4. The latest quarter and year are checked in both the filing and the earnings release.
+    5. Every blank is marked: not disclosed, can be worked out, or our gap. A chart that leaves out a
+       filed line says so.
+
+    Written into the phased framework (Part 4 rules 8 to 10; Phase 1 steps 16 and 17; Phase 2 steps 7, 8
+    and 11). A last check against Qualtrim, company by company, starts when Lue says so. The trial on GE
+    found two gaps of ours, stock pay and SG&A, neither fixed yet; its KPIs matched.

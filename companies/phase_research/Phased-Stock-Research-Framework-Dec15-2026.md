@@ -1,7 +1,7 @@
 # Phased Stock Research Framework
 
 **Compiled:** December 15, 2026
-**Status:** Current state. All amendments adopted through Nov 22, 2026 are folded in; superseded rules are removed. No later framework amendment was found in the project.
+**Status:** Current state. All amendments adopted through Nov 22, 2026 are folded in; superseded rules are removed. Amended Dec 24, 2026 (decision 309): official sources only, no analyst estimates, a company story with three cases, and a KPI list chosen from that story.
 
 **What this is.** One file holding the full method: the phased research protocol, valuation rules, management score, technical map, position management and tripwires. It can be loaded as standing instructions in any AI assistant.
 
@@ -169,6 +169,9 @@ Not every number can be [filed]. The point is that the kind of number is always 
 5. **Tie-outs before saving:** quarters sum to the year; trailing-twelve-month figures reconcile; the earnings bridge reconciles to guidance; cash sources and uses reconcile to the change in cash; the debt bridge closes.
 6. **"Not verified" section:** what was read by extraction rather than line by line, what was carried, which estimates carry weight, what is aggregator-sourced, and when each item settles.
 7. **Check data-tool screens against filings.** Screens have shown wrong SBC, debt and growth figures.
+8. **Official sources only.** Every company figure comes from a filing, an earnings release or the company's own site. A paid data site may help find an error; it never supplies a number, and the work must be complete without one.
+9. **Two official readings.** For the latest quarter and year, check revenue, net income, EPS, operating cash flow, capital spending, cash and debt in both the filing and the earnings release. A difference is explained by definition (continuing or total, restated or as first filed) or fixed, never tuned away.
+10. **Every blank has a reason.** Look in the statements, the notes, the equity statement, the release and the supplement before writing "not reported". Then mark it: not disclosed (name the documents checked), can be worked out (show the formula and label it), or our gap (fix it). A chart that leaves out a filed line must say so.
 
 ---
 
@@ -406,7 +409,9 @@ Then the **Bottom line** (verdict, two or three numbers that matter, action stat
 13. **AI and agent exposure,** where relevant.
 14. **Classification for sizing:** GICS sector; correlation group; look-through weight in index funds.
 15. **Liquidity:** average daily value traded of at least $20M on the listing actually traded. Note OTC and ADR mechanics.
-16. **Question list** for the next session.
+16. **The company story,** in plain words and without numbers: how it makes money, why customers stay, what makes it grow, what could break it. A few sentences a non-accountant can follow.
+17. **KPI list,** chosen from the story. List every operating figure the company itself publishes (release, supplement, 10-Q, 10-K, call). Keep one only when it tests the story, drives a case or feeds a warning sign. For each kept KPI: what it tests, source, first period and any change of definition. For each one left out: one line why.
+18. **Question list** for the next session.
 
 ## Phase 2 — Earnings reconstruction
 
@@ -416,11 +421,11 @@ Then the **Bottom line** (verdict, two or three numbers that matter, action stat
 4. **Base-year statement:** depressed or clean; which year anchors.
 5. **Capex versus depreciation,** and anything that flatters free cash flow (finance leases, deferred taxes, working capital).
 6. **Forecast table,** FY+1 to FY+5: revenue, margin, tax rate, non-GAAP EPS, adjustments, **owner EPS**, growth, share count, free cash flow. State the CAGR and, if there is a step, the rate after it.
-7. **Consensus snapshot:** FY1 and FY2, date, source, analyst count, next to own owner EPS with the gap explained.
-8. **Revision direction:** same-year consensus raised or cut over the last two to four quarters. A chain of cuts on a cheap name is a dead-anchor warning.
+7. **Company guidance** next to own owner EPS, on one definition, with the gap explained: date, source, range, and how earlier guidance turned out. Where the company gives none, say so. Analyst estimates are not used (decision 309).
+8. **Guidance direction:** same-year guidance raised, held or cut over the last two to four quarters. A chain of cuts on a cheap name is a dead-anchor warning.
 9. **Management targets** against guidance, haircut applied.
 10. **Financing and dilution:** share-count trend, buybacks, issuance, dividend, debt by type and rate, maturities, leverage and covenant, interest burden, fixed versus floating.
-11. **Correlated scenarios with sources and uses:** bear, base, bull, with exit-year owner EPS and CAGR.
+11. **Bear, Base and Bull for every company:** each one a short story first, then the drivers it moves, then exit-year owner EPS and CAGR with sources and uses. Name the KPI that would show each story coming true. Bear is an ordinary bad stretch, Base the honest best guess, Bull a good outcome the company can reach; worse events are separate stress tests.
 12. **Peer forensic check (required for every name):**
     - **Name the closest 1–2 peers;** read each one's latest 10-K or annual report and last call.
     - **Definitions:** compare how each defines its key metrics. Where they differ, recompute the company's ratio on the peer's stricter basis and record the gap.
@@ -609,7 +614,7 @@ A lower average cost is never a reason to add. New capital goes in at about 1% a
 3. Write the dated evidence that ends doubt mode each way.
 4. It lasts at most two earnings cycles, then returns to normal sizing or goes to a Layer 4 exit decision.
 
-**Each earnings cycle:** score every tripwire; update consensus and revision direction; test for deceleration (20x cap); re-derive all bands.
+**Each earnings cycle:** score every tripwire; update guidance and its direction, and the KPI readings; test for deceleration (20x cap); re-derive all bands.
 
 ## 10.4 When to sell
 
@@ -681,7 +686,7 @@ A leg is **working** (verifiable evidence now), **unproven** (neither supports n
 
 | Rule | Content |
 |---|---|
-| **Dead anchor** | Bands come from current guidance and consensus only, expire at the next report, and cap decelerating businesses at the lower of 20x or the current multiple |
+| **Dead anchor** | Bands come from current guidance and own cases only, expire at the next report, and cap decelerating businesses at the lower of 20x or the current multiple |
 | **Gate Zero** | No capital before a specified report, regardless of price |
 | **48-hour rule** | No trade within 48 hours of a report or of the urge to act |
 | **Pre-registration** | Legs, tripwires, scorecards and reversal data are written before the data arrives |
