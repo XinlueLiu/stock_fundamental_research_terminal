@@ -132,7 +132,7 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         b = bars[d]
         k = b.close / c if c else 1.0
         prices.append([d.isoformat(), _r(c, 4), _r(b.open / k, 4) if b.open else None])
-    h = valuation.history(conn, t) if adj else []
+    h = valuation.history(conn, t, start=ctx.company.config.multiples_start) if adj else []
     vkeys = {b.fiscal_period: _keystr(b.key) for b in valuation.quarter_bases(conn, t)}
     hist = {
         "reported": {
@@ -476,7 +476,7 @@ HOME_GROUPS = (
         "Infrastructure & Capital Allocators",
         ("GFL", "MLM", "VMC", "ROAD", "WM", "BN", "BAM", "CEG", "BRK-B"),
     ),
-    ("Aerospace & Aftermarket", ("SAFRY",)),
+    ("Aerospace & Aftermarket", ("GE", "SAFRY")),
 )
 SUMMARY_CASES = ("bear", "base", "bull")  # the Scenarios tab's top tiles; other cases left out
 

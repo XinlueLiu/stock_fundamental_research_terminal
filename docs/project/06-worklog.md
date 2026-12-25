@@ -3,6 +3,23 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: GE Aerospace (GE) added, cases pending (`v0.10`)
+
+- Asked: add GE as VMC was added, without Bear / Base / Bull. `companies/GE/`: one-offs from GE's
+  adjusted EPS table for 15 quarters, ten Operations charts, history from 2023. Home lists it
+  beside SAFRY as pending.
+- Owner EPS is within 1.1 cents of GE's adjusted EPS in every quarter; the first nine months of
+  2026 come to $6.14, against $6.13. Stock pay is deducted once, inside GE's figure.
+- GE recast its segments in January 2026: 2025Q1-Q3 come from the 2026 releases and 10-Qs, and
+  2025Q4 stays blank, because only the old segments were printed.
+- Shared code: `archive` finds an Exhibit 99 named only by ticker and quarter
+  ("ge3q2026earningsrelease.htm"; GE and SPGI); a restatement can start the multiples at its first
+  filing (02); `owner_eps_rebuild` leaves a one-off inside the EPS numerator in, as owner EPS does.
+- Checks: 178 pass, 0 fail, 389 flag. 1,272 Python and 121 Node tests pass, Ruff clean. The other
+  30 company files on the site are byte-identical.
+- 40 page views (Home and nine tabs, 500 and 1400 px, light and dark) without errors or cut-off labels.
+- Left: Lue's choices and the gaps (05), the cases (304), CPKC.
+
 ## 2026-12-24: Bears for BAM, BN, CEG, BRK-B and SAFRY, and BAM's dividend (`v0.10`, decision 302)
 
 - New ordinary-downturn Bears, lower Bear exits and December 24 reports for the five. All 30 companies

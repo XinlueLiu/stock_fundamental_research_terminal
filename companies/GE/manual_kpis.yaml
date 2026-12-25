@@ -1,0 +1,266 @@
+# Values not in XBRL under one definition, each with source and date (fields as in
+# companies/NFLX/manual_kpis.yaml). Read on Dec 24, 2026. A new quarter is added from its 10-Q and
+# release.
+#
+# Which printing. GE recast its segments in January 2026 (engineering and supply chain into
+# Commercial Engines & Services, CES; aeroderivative engines out of it to Defense & Propulsion
+# Technologies, DPT). 2025Q1-Q3 are the recast figures, from the prior-year columns of the 2026
+# 10-Qs. 2023 and 2024 were not recast by quarter and stay as in the 2024 and 2025 filings, so
+# growth into 2025 crosses the change (CES 2025Q3: $8,521M recast, $8,880M before).
+#
+# 2025Q4 is blank for segment sales, profit, orders and commercial engine deliveries: only the old
+# segments were printed (CES $9,468M, profit $2,273M, orders $22,842M). The recast fourth quarter
+# should come with the FY2026 results in January 2027. LEAP deliveries were not touched.
+#
+# 2023Q1 is six months less the second quarter. Fourth quarters of a table the 10-K gives for the
+# year only (LEAP and commercial deliveries, equipment and services) are the year less nine months.
+
+- {metric: ces_sales, period: 2023Q1, value: 5232, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year columns, six months less the quarter)", source_date: 2024-07-23}
+- {metric: ces_sales, period: 2023Q2, value: 5737, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: ces_sales, period: 2023Q3, value: 6457, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: ces_sales, period: 2023Q4, value: 6429, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: ces_sales, period: 2024Q1, value: 6095, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: ces_sales, period: 2024Q2, value: 6132, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: ces_sales, period: 2024Q3, value: 7003, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: ces_sales, period: 2024Q4, value: 7650, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: ces_sales, period: 2025Q1, value: 6663, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: ces_sales, period: 2025Q2, value: 7646, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: ces_sales, period: 2025Q3, value: 8521, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99 (prior-year column)", source_date: 2026-10-20}
+- {metric: ces_sales, period: 2026Q1, value: 8920, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: ces_sales, period: 2026Q2, value: 9731, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: ces_sales, period: 2026Q3, value: 10342, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+- {metric: ces_profit, period: 2023Q1, value: 1214, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year columns, six months less the quarter)", source_date: 2024-07-23}
+- {metric: ces_profit, period: 2023Q2, value: 1389, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: ces_profit, period: 2023Q3, value: 1545, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: ces_profit, period: 2023Q4, value: 1495, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: ces_profit, period: 2024Q1, value: 1419, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: ces_profit, period: 2024Q2, value: 1679, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: ces_profit, period: 2024Q3, value: 1799, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: ces_profit, period: 2024Q4, value: 2158, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: ces_profit, period: 2025Q1, value: 1910, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: ces_profit, period: 2025Q2, value: 2208, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: ces_profit, period: 2025Q3, value: 2384, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99 (prior-year column)", source_date: 2026-10-20}
+- {metric: ces_profit, period: 2026Q1, value: 2356, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: ces_profit, period: 2026Q2, value: 2657, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: ces_profit, period: 2026Q3, value: 2887, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+- {metric: ces_orders, period: 2023Q1, value: 6194, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year columns, six months less the quarter)", source_date: 2024-07-23}
+- {metric: ces_orders, period: 2023Q2, value: 6653, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: ces_orders, period: 2023Q3, value: 7603, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: ces_orders, period: 2023Q4, value: 8642, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: ces_orders, period: 2024Q1, value: 8315, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: ces_orders, period: 2024Q2, value: 9152, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: ces_orders, period: 2024Q3, value: 9799, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: ces_orders, period: 2024Q4, value: 12947, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: ces_orders, period: 2025Q1, value: 8988, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: ces_orders, period: 2025Q2, value: 10985, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: ces_orders, period: 2025Q3, value: 9645, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99 (prior-year column)", source_date: 2026-10-20}
+- {metric: ces_orders, period: 2026Q1, value: 17331, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: ces_orders, period: 2026Q2, value: 12932, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: ces_orders, period: 2026Q3, value: 15265, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+- {metric: dpt_sales, period: 2023Q1, value: 1966, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year columns, six months less the quarter)", source_date: 2024-07-23}
+- {metric: dpt_sales, period: 2023Q2, value: 2375, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: dpt_sales, period: 2023Q3, value: 2205, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: dpt_sales, period: 2023Q4, value: 2416, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: dpt_sales, period: 2024Q1, value: 2312, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: dpt_sales, period: 2024Q2, value: 2401, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: dpt_sales, period: 2024Q3, value: 2243, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: dpt_sales, period: 2024Q4, value: 2523, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: dpt_sales, period: 2025Q1, value: 2698, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: dpt_sales, period: 2025Q2, value: 2978, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: dpt_sales, period: 2025Q3, value: 3251, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99 (prior-year column)", source_date: 2026-10-20}
+- {metric: dpt_sales, period: 2026Q1, value: 3214, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: dpt_sales, period: 2026Q2, value: 3443, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: dpt_sales, period: 2026Q3, value: 3469, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+- {metric: dpt_profit, period: 2023Q1, value: 201, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year columns, six months less the quarter)", source_date: 2024-07-23}
+- {metric: dpt_profit, period: 2023Q2, value: 201, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: dpt_profit, period: 2023Q3, value: 269, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: dpt_profit, period: 2023Q4, value: 237, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: dpt_profit, period: 2024Q1, value: 256, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: dpt_profit, period: 2024Q2, value: 344, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: dpt_profit, period: 2024Q3, value: 220, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: dpt_profit, period: 2024Q4, value: 241, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: dpt_profit, period: 2025Q1, value: 325, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: dpt_profit, period: 2025Q2, value: 403, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: dpt_profit, period: 2025Q3, value: 440, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99 (prior-year column)", source_date: 2026-10-20}
+- {metric: dpt_profit, period: 2026Q1, value: 379, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: dpt_profit, period: 2026Q2, value: 475, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: dpt_profit, period: 2026Q3, value: 475, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+- {metric: dpt_orders, period: 2023Q1, value: 2266, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year columns, six months less the quarter)", source_date: 2024-07-23}
+- {metric: dpt_orders, period: 2023Q2, value: 3092, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: dpt_orders, period: 2023Q3, value: 2548, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: dpt_orders, period: 2023Q4, value: 2319, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: dpt_orders, period: 2024Q1, value: 3029, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: dpt_orders, period: 2024Q2, value: 2334, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: dpt_orders, period: 2024Q3, value: 3044, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: dpt_orders, period: 2024Q4, value: 2840, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: dpt_orders, period: 2025Q1, value: 3693, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: dpt_orders, period: 2025Q2, value: 3679, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: dpt_orders, period: 2025Q3, value: 3607, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99 (prior-year column)", source_date: 2026-10-20}
+- {metric: dpt_orders, period: 2026Q1, value: 6174, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: dpt_orders, period: 2026Q2, value: 4138, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: dpt_orders, period: 2026Q3, value: 4269, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+- {metric: ces_equipment, period: 2023Q1, value: 1299, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23, notes: "six months less the second quarter"}
+- {metric: ces_equipment, period: 2023Q2, value: 1607, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23}
+- {metric: ces_equipment, period: 2023Q3, value: 1604, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200 (prior-year column)", source_date: 2024-10-22}
+- {metric: ces_equipment, period: 2023Q4, value: 1659, unit: USD_millions, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03, notes: "year 6,169 less nine months 4,510 (10-Q 0000040545-24-000200)"}
+- {metric: ces_equipment, period: 2024Q1, value: 1706, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062 (prior-year column)", source_date: 2025-04-22}
+- {metric: ces_equipment, period: 2024Q2, value: 1427, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176", source_date: 2024-07-23}
+- {metric: ces_equipment, period: 2024Q3, value: 1686, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200", source_date: 2024-10-22}
+- {metric: ces_equipment, period: 2024Q4, value: 2287, unit: USD_millions, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03, notes: "year 7,106 less nine months 4,819 (10-Q 0000040545-24-000200)"}
+- {metric: ces_equipment, period: 2025Q1, value: 1749, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027 (prior-year column)", source_date: 2026-04-21}
+- {metric: ces_equipment, period: 2025Q2, value: 1765, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049 (prior-year column)", source_date: 2026-07-16}
+- {metric: ces_equipment, period: 2025Q3, value: 1892, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064 (prior-year column)", source_date: 2026-10-20}
+- {metric: ces_equipment, period: 2026Q1, value: 2102, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21}
+- {metric: ces_equipment, period: 2026Q2, value: 2297, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16}
+- {metric: ces_equipment, period: 2026Q3, value: 2607, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20}
+
+- {metric: ces_services, period: 2023Q1, value: 3933, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23, notes: "six months less the second quarter"}
+- {metric: ces_services, period: 2023Q2, value: 4130, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23}
+- {metric: ces_services, period: 2023Q3, value: 4853, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200 (prior-year column)", source_date: 2024-10-22}
+- {metric: ces_services, period: 2023Q4, value: 4770, unit: USD_millions, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03, notes: "year 17,686 less nine months 12,916 (10-Q 0000040545-24-000200)"}
+- {metric: ces_services, period: 2024Q1, value: 4390, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062 (prior-year column)", source_date: 2025-04-22}
+- {metric: ces_services, period: 2024Q2, value: 4705, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176", source_date: 2024-07-23}
+- {metric: ces_services, period: 2024Q3, value: 5317, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200", source_date: 2024-10-22}
+- {metric: ces_services, period: 2024Q4, value: 5363, unit: USD_millions, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03, notes: "year 19,775 less nine months 14,412 (10-Q 0000040545-24-000200)"}
+- {metric: ces_services, period: 2025Q1, value: 4915, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027 (prior-year column)", source_date: 2026-04-21}
+- {metric: ces_services, period: 2025Q2, value: 5881, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049 (prior-year column)", source_date: 2026-07-16}
+- {metric: ces_services, period: 2025Q3, value: 6629, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064 (prior-year column)", source_date: 2026-10-20}
+- {metric: ces_services, period: 2026Q1, value: 6817, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21}
+- {metric: ces_services, period: 2026Q2, value: 7434, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16}
+- {metric: ces_services, period: 2026Q3, value: 7735, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20}
+
+- {metric: leap_deliveries, period: 2023Q1, value: 366, unit: units, status: derived, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23, notes: "engines; six months less the second quarter"}
+- {metric: leap_deliveries, period: 2023Q2, value: 419, unit: units, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23, notes: "engines"}
+- {metric: leap_deliveries, period: 2023Q3, value: 389, unit: units, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200 (prior-year column)", source_date: 2024-10-22, notes: "engines"}
+- {metric: leap_deliveries, period: 2023Q4, value: 396, unit: units, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015 (prior-year column)", source_date: 2025-02-03, notes: "engines; the year less nine months: 1,570 less 1,174"}
+- {metric: leap_deliveries, period: 2024Q1, value: 367, unit: units, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062 (prior-year column)", source_date: 2025-04-22, notes: "engines"}
+- {metric: leap_deliveries, period: 2024Q2, value: 297, unit: units, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176", source_date: 2024-07-23, notes: "engines"}
+- {metric: leap_deliveries, period: 2024Q3, value: 365, unit: units, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200", source_date: 2024-10-22, notes: "engines"}
+- {metric: leap_deliveries, period: 2024Q4, value: 378, unit: units, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03, notes: "engines; the year less nine months: 1,407 less 1,029"}
+- {metric: leap_deliveries, period: 2025Q1, value: 319, unit: units, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027 (prior-year column)", source_date: 2026-04-21, notes: "engines"}
+- {metric: leap_deliveries, period: 2025Q2, value: 410, unit: units, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049 (prior-year column)", source_date: 2026-07-16, notes: "engines"}
+- {metric: leap_deliveries, period: 2025Q3, value: 511, unit: units, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064 (prior-year column)", source_date: 2026-10-20, notes: "engines"}
+- {metric: leap_deliveries, period: 2025Q4, value: 562, unit: units, status: derived, source_class: M, source: "GE FY2025 10-K 0000040545-26-000008", source_date: 2026-01-29, notes: "engines; the year less nine months: 1,802 less 1,240"}
+- {metric: leap_deliveries, period: 2026Q1, value: 520, unit: units, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21, notes: "engines"}
+- {metric: leap_deliveries, period: 2026Q2, value: 510, unit: units, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16, notes: "engines"}
+- {metric: leap_deliveries, period: 2026Q3, value: 535, unit: units, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20, notes: "engines"}
+
+- {metric: commercial_deliveries, period: 2023Q1, value: 481, unit: units, status: derived, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23, notes: "engines; six months less the second quarter"}
+- {metric: commercial_deliveries, period: 2023Q2, value: 543, unit: units, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176 (prior-year column)", source_date: 2024-07-23, notes: "engines"}
+- {metric: commercial_deliveries, period: 2023Q3, value: 520, unit: units, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200 (prior-year column)", source_date: 2024-10-22, notes: "engines"}
+- {metric: commercial_deliveries, period: 2023Q4, value: 531, unit: units, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015 (prior-year column)", source_date: 2025-02-03, notes: "engines; the year less nine months: 2,075 less 1,544"}
+- {metric: commercial_deliveries, period: 2024Q1, value: 489, unit: units, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062 (prior-year column)", source_date: 2025-04-22, notes: "engines"}
+- {metric: commercial_deliveries, period: 2024Q2, value: 402, unit: units, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176", source_date: 2024-07-23, notes: "engines"}
+- {metric: commercial_deliveries, period: 2024Q3, value: 501, unit: units, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200", source_date: 2024-10-22, notes: "engines"}
+- {metric: commercial_deliveries, period: 2024Q4, value: 519, unit: units, status: derived, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03, notes: "engines; the year less nine months: 1,911 less 1,392"}
+- {metric: commercial_deliveries, period: 2025Q1, value: 426, unit: units, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027 (prior-year column)", source_date: 2026-04-21, notes: "engines"}
+- {metric: commercial_deliveries, period: 2025Q2, value: 525, unit: units, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049 (prior-year column)", source_date: 2026-07-16, notes: "engines"}
+- {metric: commercial_deliveries, period: 2025Q3, value: 641, unit: units, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064 (prior-year column)", source_date: 2026-10-20, notes: "engines"}
+- {metric: commercial_deliveries, period: 2026Q1, value: 640, unit: units, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21, notes: "engines"}
+- {metric: commercial_deliveries, period: 2026Q2, value: 659, unit: units, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16, notes: "engines"}
+- {metric: commercial_deliveries, period: 2026Q3, value: 690, unit: units, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20, notes: "engines"}
+
+- {metric: rpo_equipment, period: 2023Q4, value: 16247, unit: USD_millions, status: filed, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015 (prior-year column)", source_date: 2025-02-03}
+- {metric: rpo_equipment, period: 2024Q2, value: 19191, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176", source_date: 2024-07-23}
+- {metric: rpo_equipment, period: 2024Q3, value: 19210, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200", source_date: 2024-10-22}
+- {metric: rpo_equipment, period: 2024Q4, value: 22509, unit: USD_millions, status: filed, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03}
+- {metric: rpo_equipment, period: 2025Q1, value: 23306, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062", source_date: 2025-04-22}
+- {metric: rpo_equipment, period: 2025Q2, value: 24389, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2025 10-Q 0000040545-25-000111", source_date: 2025-07-21}
+- {metric: rpo_equipment, period: 2025Q3, value: 25284, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2025 10-Q 0000040545-25-000132", source_date: 2025-10-21}
+- {metric: rpo_equipment, period: 2025Q4, value: 27534, unit: USD_millions, status: filed, source_class: M, source: "GE FY2025 10-K 0000040545-26-000008", source_date: 2026-01-29}
+- {metric: rpo_equipment, period: 2026Q1, value: 31390, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21}
+- {metric: rpo_equipment, period: 2026Q2, value: 32085, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16}
+- {metric: rpo_equipment, period: 2026Q3, value: 33337, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20}
+- {metric: rpo_services, period: 2023Q4, value: 137756, unit: USD_millions, status: filed, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015 (prior-year column)", source_date: 2025-02-03}
+- {metric: rpo_services, period: 2024Q2, value: 140574, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 10-Q 0000040545-24-000176", source_date: 2024-07-23}
+- {metric: rpo_services, period: 2024Q3, value: 146879, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 10-Q 0000040545-24-000200", source_date: 2024-10-22}
+- {metric: rpo_services, period: 2024Q4, value: 149127, unit: USD_millions, status: filed, source_class: M, source: "GE FY2024 10-K 0000040545-25-000015", source_date: 2025-02-03}
+- {metric: rpo_services, period: 2025Q1, value: 149293, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062", source_date: 2025-04-22}
+- {metric: rpo_services, period: 2025Q2, value: 150008, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2025 10-Q 0000040545-25-000111", source_date: 2025-07-21}
+- {metric: rpo_services, period: 2025Q3, value: 151001, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2025 10-Q 0000040545-25-000132", source_date: 2025-10-21}
+- {metric: rpo_services, period: 2025Q4, value: 163029, unit: USD_millions, status: filed, source_class: M, source: "GE FY2025 10-K 0000040545-26-000008", source_date: 2026-01-29}
+- {metric: rpo_services, period: 2026Q1, value: 179909, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21}
+- {metric: rpo_services, period: 2026Q2, value: 178705, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16}
+- {metric: rpo_services, period: 2026Q3, value: 178747, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20}
+
+# Internal shop visit revenue growth, as printed from the Q1 2025 10-Q on. Before it GE gave growth
+# in the number of visits, another measure, so 2023 is blank. 2024Q4 was never printed alone.
+- {metric: shop_visit_growth, period: 2024Q1, value: 21, unit: pct, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062 (prior-year column)", source_date: 2025-04-22}
+- {metric: shop_visit_growth, period: 2024Q2, value: 26, unit: pct, status: filed, source_class: M, source: "GE Q2 2025 10-Q 0000040545-25-000111 (prior-year column)", source_date: 2025-07-21}
+- {metric: shop_visit_growth, period: 2024Q3, value: 12, unit: pct, status: filed, source_class: M, source: "GE Q3 2025 10-Q 0000040545-25-000132 (prior-year column)", source_date: 2025-10-21}
+- {metric: shop_visit_growth, period: 2025Q1, value: 11, unit: pct, status: filed, source_class: M, source: "GE Q1 2025 10-Q 0000040545-25-000062", source_date: 2025-04-22}
+- {metric: shop_visit_growth, period: 2025Q2, value: 22, unit: pct, status: filed, source_class: M, source: "GE Q2 2025 10-Q 0000040545-25-000111", source_date: 2025-07-21}
+- {metric: shop_visit_growth, period: 2025Q3, value: 33, unit: pct, status: filed, source_class: M, source: "GE Q3 2025 10-Q 0000040545-25-000132", source_date: 2025-10-21}
+- {metric: shop_visit_growth, period: 2026Q1, value: 35, unit: pct, status: filed, source_class: M, source: "GE Q1 2026 10-Q 0000040545-26-000027", source_date: 2026-04-21}
+- {metric: shop_visit_growth, period: 2026Q2, value: 25, unit: pct, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049", source_date: 2026-07-16}
+- {metric: shop_visit_growth, period: 2026Q3, value: 12, unit: pct, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064", source_date: 2026-10-20}
+- {metric: shop_visit_growth, period: 2025Q4, value: 30, unit: pct, status: filed, source_class: M, source: "GE Q4 2025 release, 8-K 0000040545-26-000005 Ex. 99", source_date: 2026-01-22, notes: "'internal shop visit revenue up 30%'"}
+
+# GE's adjusted EPS, operating profit and free cash flow (non-GAAP) as printed in each release;
+# 2023Q1 EPS is worked out (year $2.95 is GE's own; six months $1.37 less $0.74).
+# Free cash flow as redefined in the Q3 2025 release; before 2024Q3 it was not reprinted.
+- {metric: adj_eps, period: 2023Q1, value: 0.63, unit: USD, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23, notes: "six months less the second quarter"}
+- {metric: adj_eps, period: 2023Q2, value: 0.74, unit: USD, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: adj_eps, period: 2023Q3, value: 0.92, unit: USD, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: adj_eps, period: 2023Q4, value: 0.65, unit: USD, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: adj_eps, period: 2024Q1, value: 0.93, unit: USD, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: adj_eps, period: 2024Q2, value: 1.2, unit: USD, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: adj_eps, period: 2024Q3, value: 1.15, unit: USD, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: adj_eps, period: 2024Q4, value: 1.32, unit: USD, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: adj_eps, period: 2025Q1, value: 1.49, unit: USD, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99", source_date: 2025-04-22}
+- {metric: adj_eps, period: 2025Q2, value: 1.66, unit: USD, status: filed, source_class: M, source: "GE Q2 2025 release, 8-K 0000040545-25-000108 Ex. 99", source_date: 2025-07-17}
+- {metric: adj_eps, period: 2025Q3, value: 1.66, unit: USD, status: filed, source_class: M, source: "GE Q3 2025 release, 8-K 0000040545-25-000131 Ex. 99", source_date: 2025-10-21}
+- {metric: adj_eps, period: 2025Q4, value: 1.57, unit: USD, status: filed, source_class: M, source: "GE Q4 2025 release, 8-K 0000040545-26-000005 Ex. 99", source_date: 2026-01-22}
+- {metric: adj_eps, period: 2026Q1, value: 1.86, unit: USD, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: adj_eps, period: 2026Q2, value: 2.02, unit: USD, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: adj_eps, period: 2026Q3, value: 2.25, unit: USD, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+- {metric: adj_operating_profit, period: 2023Q1, value: 1247, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23, notes: "six months less the second quarter"}
+- {metric: adj_operating_profit, period: 2023Q2, value: 1385, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: adj_operating_profit, period: 2023Q3, value: 1594, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: adj_operating_profit, period: 2023Q4, value: 1335, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: adj_operating_profit, period: 2024Q1, value: 1550, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: adj_operating_profit, period: 2024Q2, value: 1897, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: adj_operating_profit, period: 2024Q3, value: 1818, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: adj_operating_profit, period: 2024Q4, value: 1988, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: adj_operating_profit, period: 2025Q1, value: 2146, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99", source_date: 2025-04-22}
+- {metric: adj_operating_profit, period: 2025Q2, value: 2337, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2025 release, 8-K 0000040545-25-000108 Ex. 99", source_date: 2025-07-17}
+- {metric: adj_operating_profit, period: 2025Q3, value: 2299, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2025 release, 8-K 0000040545-25-000131 Ex. 99", source_date: 2025-10-21}
+- {metric: adj_operating_profit, period: 2025Q4, value: 2273, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2025 release, 8-K 0000040545-26-000005 Ex. 99", source_date: 2026-01-22}
+- {metric: adj_operating_profit, period: 2026Q1, value: 2528, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: adj_operating_profit, period: 2026Q2, value: 2746, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: adj_operating_profit, period: 2026Q3, value: 2988, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+- {metric: adj_revenue, period: 2023Q1, value: 7045, unit: USD_millions, status: derived, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23, notes: "six months less the second quarter"}
+- {metric: adj_revenue, period: 2023Q2, value: 7907, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99 (prior-year column)", source_date: 2024-07-23}
+- {metric: adj_revenue, period: 2023Q3, value: 8461, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99 (prior-year column)", source_date: 2024-10-22}
+- {metric: adj_revenue, period: 2023Q4, value: 8547, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99 (prior-year column)", source_date: 2025-01-23}
+- {metric: adj_revenue, period: 2024Q1, value: 8076, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99 (prior-year column)", source_date: 2025-04-22}
+- {metric: adj_revenue, period: 2024Q2, value: 8223, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2024 release, 8-K 0000040545-24-000174 Ex. 99", source_date: 2024-07-23}
+- {metric: adj_revenue, period: 2024Q3, value: 8943, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2024 release, 8-K 0000040545-24-000199 Ex. 99", source_date: 2024-10-22}
+- {metric: adj_revenue, period: 2024Q4, value: 9879, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2024 release, 8-K 0000040545-25-000009 Ex. 99", source_date: 2025-01-23}
+- {metric: adj_revenue, period: 2025Q1, value: 9001, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2025 release, 8-K 0000040545-25-000061 Ex. 99", source_date: 2025-04-22}
+- {metric: adj_revenue, period: 2025Q2, value: 10151, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2025 release, 8-K 0000040545-25-000108 Ex. 99", source_date: 2025-07-17}
+- {metric: adj_revenue, period: 2025Q3, value: 11305, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2025 release, 8-K 0000040545-25-000131 Ex. 99", source_date: 2025-10-21}
+- {metric: adj_revenue, period: 2025Q4, value: 11865, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2025 release, 8-K 0000040545-26-000005 Ex. 99", source_date: 2026-01-22}
+- {metric: adj_revenue, period: 2026Q1, value: 11614, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: adj_revenue, period: 2026Q2, value: 12634, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: adj_revenue, period: 2026Q3, value: 13285, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+- {metric: ge_fcf, period: 2024Q3, value: 1820, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2025 release, 8-K 0000040545-25-000131 Ex. 99 (prior-year column)", source_date: 2025-10-21}
+- {metric: ge_fcf, period: 2024Q4, value: 1529, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2025 release, 8-K 0000040545-26-000005 Ex. 99 (prior-year column)", source_date: 2026-01-22}
+- {metric: ge_fcf, period: 2025Q1, value: 1451, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99 (prior-year column)", source_date: 2026-04-21}
+- {metric: ge_fcf, period: 2025Q2, value: 2120, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99 (prior-year column)", source_date: 2026-07-16}
+- {metric: ge_fcf, period: 2025Q3, value: 2362, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2025 release, 8-K 0000040545-25-000131 Ex. 99", source_date: 2025-10-21}
+- {metric: ge_fcf, period: 2025Q4, value: 1760, unit: USD_millions, status: filed, source_class: M, source: "GE Q4 2025 release, 8-K 0000040545-26-000005 Ex. 99", source_date: 2026-01-22}
+- {metric: ge_fcf, period: 2026Q1, value: 1658, unit: USD_millions, status: filed, source_class: M, source: "GE Q1 2026 release, 8-K 0000040545-26-000026 Ex. 99", source_date: 2026-04-21}
+- {metric: ge_fcf, period: 2026Q2, value: 3027, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 release, 8-K 0000040545-26-000047 Ex. 99", source_date: 2026-07-16}
+- {metric: ge_fcf, period: 2026Q3, value: 2042, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 release, 8-K 0000040545-26-000063 Ex. 99", source_date: 2026-10-20}
+
+# Time deposits longer than three months: cash GE counts as liquidity but files inside "All other
+# current assets", with no tag for the balance. First bought in 2026.
+- {metric: time_deposits, period: 2026Q2, value: 1000, unit: USD_millions, status: filed, source_class: M, source: "GE Q2 2026 10-Q 0000040545-26-000049 (liquidity discussion, to $0.1B)", source_date: 2026-07-16}
+- {metric: time_deposits, period: 2026Q3, value: 1500, unit: USD_millions, status: filed, source_class: M, source: "GE Q3 2026 10-Q 0000040545-26-000064 (liquidity discussion, to $0.1B)", source_date: 2026-10-20}

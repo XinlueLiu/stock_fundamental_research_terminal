@@ -87,10 +87,10 @@ def test_home_groups_cover_every_current_company_once_without_stale_tickers():
         "Payments & Benchmarks": "MA SPGI V",
         "Software, Subscriptions & Devices": "CNSWF NFLX AAPL ISRG AXON",
         "Infrastructure & Capital Allocators": "GFL MLM VMC ROAD WM BN BAM CEG BRK-B",
-        "Aerospace & Aftermarket": "SAFRY",
+        "Aerospace & Aftermarket": "GE SAFRY",
     }
     assigned = [t for _, tickers in HOME_GROUPS for t in tickers]
-    assert len(assigned) == len(set(assigned)) == 30
+    assert len(assigned) == len(set(assigned)) == 31
     assert sorted(assigned) == sorted(load_company(p).config.ticker for p in _companies())
     for n, (name, tickers) in enumerate(expected.items(), 1):
         for ticker in tickers.split():

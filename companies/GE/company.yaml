@@ -1,0 +1,96 @@
+# Identity and per-company configuration. Drafted by `terminal add GE` on 2026-12-24 from SEC
+# data and completed from GE's filings the same day; edit by hand.
+#
+# GE Aerospace is the registrant General Electric Company after two spin-offs: GE HealthCare
+# (January 2023) and GE Vernova (April 2024). Its filings before July 2024 describe another
+# company, so nothing before 2023 is built (see `bases`).
+ticker: GE
+name: General Electric Company (GE Aerospace)
+cik: "0000040545"
+fiscal_year_end: "12-31"   # [filed] SEC submissions index
+currency: USD
+taxonomy: us-gaap
+tier: 2                    # [L] Lue, GE Phases 1-4 report, Dec 13 2026: Tier 2
+correlation_group: aerospace aftermarket   # [L] same report: SAFRY, GE, HONA
+research_group: Group-5-Aerospace-Aftermarket   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
+coverage_start: 2023Q1     # no golden window: the rules check the whole history
+history_start: 2023        # the first year with every quarter restated without GE Vernova (bases)
+
+splits:
+  - ratio: 0.125           # 1-for-8 reverse split: eight shares became one
+    effective: 2021-07-30  # after the close; split-adjusted trading began Aug 2, 2021
+    source: "[filed] 8-K 0001206774-21-001925 (Jul 30, 2021), Item 3.03: 1-for-8 reverse stock split"
+
+# Spin-offs paid in shares. As for BN and as for dividends, prices are not adjusted for them: the
+# falls of January 2023 and April 2024 on the price chart are value handed to holders, not losses.
+# No multiple mixes the two: they start with the first filing on today's basis (`bases`).
+price_distributions:
+  - ex_date: 2023-01-04
+    factor: 1.281
+    source: "[filed] 8-K 0001193125-23-001157 (Jan 4, 2023): GE HealthCare separation, one share for every three GE shares"
+  - ex_date: 2024-04-02
+    factor: 1.253
+    source: "[filed] 8-K 0001193125-24-084038 (Apr 2, 2024): GE Vernova separation, one share for every four GE shares"
+
+concept_overrides:
+  # GE's statement gives the cash flow of the continuing businesses its own line; the default tag
+  # adds discontinued operations (nine months 2026: $7,329M against $7,170M).
+  operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+  # The balance sheet line is "Cash, cash equivalents and restricted cash". It leaves out the
+  # run-off insurance cash (in All other assets) and Bank BPH's ($732M, discontinued). Time
+  # deposits over three months ($1,500M at Q3 2026) are in All other current assets, not here.
+  cash: ["CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
+  # Debt is GE's "Total borrowings" (Note 10): Q3 2026 $2,335M + $16,991M = $19,326M.
+  short_term_debt: ["DebtCurrent"]
+  long_term_debt: ["LongTermDebtAndCapitalLeaseObligations"]
+  dividends: ["PaymentsOfOrdinaryDividends"]
+  # Note 7's amortization ($357M in 2025) covers customer relationships, patents and technology,
+  # capitalized software and trademarks together; no quarter splits it. GE's adjusted EPS bears
+  # all of it, so none is added back: owner_eps_full is blank, as for VMC, until Lue settles it.
+  intangible_amortization: []
+
+concept_sums:
+  # Total revenue holds insurance revenue, so its cost is counted too.
+  cost_of_revenue:
+    concepts:
+      - "us-gaap:CostOfGoodsAndServicesSold[srt:ProductOrServiceAxis=us-gaap:ProductMember]"
+      - "us-gaap:CostOfGoodsAndServicesSold[srt:ProductOrServiceAxis=us-gaap:ServiceMember]"
+      - "ge:InvestmentContractsInsuranceLossesInsuranceAnnuityBenefitsAndOther"
+    reason: "statement of operations, Q3 2026 (10-Q 0000040545-26-000064): cost of equipment sold $3,951M + cost of services sold $5,145M + insurance losses, annuity benefits and other costs $1,020M"
+  depreciation_amortization:
+    concepts: ["DepreciationAmortizationAndAccretionNet", "AmortizationOfIntangibleAssets"]
+    reason: "two lines of the cash flow statement, nine months 2026: property, plant and equipment $679M and intangible assets $282M (10-Q 0000040545-26-000064)"
+
+fact_exclusions: []
+
+rounding_tolerances:
+  default:
+    unit_usd: 1000000
+    reason: "filed in whole $ millions; 'Certain columns and rows may not add due to the use of rounded numbers' (10-Q 0000040545-26-000064, Note 1) [filed]"
+  cost_of_revenue:
+    unit_usd: 3000000
+    reason: "the sum of three lines (concept_sums), each filed in whole $ millions, so each can be $1M apart: 2025Q2 $7,547M tagged against $7,544M from six months less the first quarter"
+
+# The Q2 2024 10-Q is the first filing with GE Vernova in discontinued operations; GE HealthCare
+# already was. It and the next four filings restate every quarter of 2023, and the FY2024 10-K the
+# year 2022. No filing gives the quarters of 2022 or any earlier year on this basis (the Q1 2024
+# 10-Q, for the last quarter before the spin-off, still includes GE Vernova). 2022 is not built:
+# its one-offs are printed for the year only, so its owner EPS could not be cleaned like the rest.
+bases:
+  restatements:
+    - id: continuing_ops
+      label: "Continuing operations (GE HealthCare and GE Vernova spun off; earlier periods restated)"
+      first_filing: 2024-07-23
+      annual_from: 2022
+      quarterly_from: 2023Q1
+      reason: "10-Q 0000040545-24-000176 (Q2 2024), Note 2: the historical results of GE Vernova are reported in discontinued operations for all periods presented"
+      # Balance sheets of 2023Q1-Q3 and 2024Q1 exist only with GE Vernova's cash and debt inside,
+      # so they stay blank rather than being taken as first filed.
+      balance_first_filed: false
+      # Until Apr 2, 2024 the share price held GE Vernova, which these figures leave out.
+      multiples_from_here: true
+
+kpis: []
+
+# Shown on the Company tab, entered by hand [L].
+profile: {}

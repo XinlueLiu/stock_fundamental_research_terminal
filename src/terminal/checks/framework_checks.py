@@ -21,7 +21,10 @@ from terminal.sec.facts import PERIODIC_FORMS
 
 
 def owner_eps_rebuild(
-    conn: sqlite3.Connection, ticker: str, rounding: dict[str, dict] | None = None
+    conn: sqlite3.Connection,
+    ticker: str,
+    rounding: dict[str, dict] | None = None,
+    in_diluted_eps: dict[str, float] | None = None,
 ) -> list[CheckResult]:
     """Where a one-off is removed, owner net income / diluted shares must equal owner EPS
     (the two are computed along different paths: per-share subtraction vs dollars).
@@ -29,9 +32,13 @@ def owner_eps_rebuild(
     Owner EPS starts from the filed EPS and owner net income from filed net income, so the
     two differ by whatever eps_rebuild allows: where company.yaml says net income or diluted
     shares are filed rounded, the same rounding is allowed here (decision 180: Martin
-    Marietta's 2024 net income in whole millions over 62.0M shares, filed to 0.1M)."""
+    Marietta's 2024 net income in whole millions over 62.0M shares, filed to 0.1M).
+
+    `in_diluted_eps`: the one-offs inside a tagged numerator's claim (decision 156), which
+    owner EPS puts back, so they are not taken off here (GE's 2023 preferred redemption)."""
     store = Store(conn, ticker)
     rounding = rounding or {}
+    in_diluted_eps = in_diluted_eps or {}
     oni = {p.fiscal_period: p for p in store.series("owner_net_income")}
     sh = {p.fiscal_period: p.value for p in store.series("diluted_shares")}
     ni = {p.fiscal_period: p.value for p in store.series("net_income")}
@@ -51,7 +58,9 @@ def owner_eps_rebuild(
         num = nums.get(key)
         if num is None and p.fiscal_period in derived:
             num = dnums.get(key)
-        claim = ni[p.fiscal_period] - num if num is not None and ni.get(p.fiscal_period) else 0.0
+        claim = 0.0
+        if num is not None and ni.get(p.fiscal_period):
+            claim = ni[p.fiscal_period] - num - in_diluted_eps.get(p.fiscal_period, 0.0)
         rebuilt = (n.value - claim) / s
         t = _tolerance(rounding, "net_income", p.fiscal_period)
         extra = t["usd"] / s if t else 0.0

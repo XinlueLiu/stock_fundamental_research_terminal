@@ -357,6 +357,11 @@ To start new work: check out the development branch (`v0.10` now) and commit the
   write-up's three cases at 20x from the Dec 11 close $561.00 (base FY2026 owner EPS $15.68
   [L]), nine Operations charts (shipments, price and profit per ton, mix-adjusted price,
   segments, adjusted EBITDA, debt, shares, EPS). Not run yet (05).
+- **GE (Dec 24, `v0.10`)**: GE Aerospace, the 31st company, beside SAFRY on Home; its approved
+  cases (decision 304) are packaged separately. From 2023, the first year whose quarters are
+  all restated without GE HealthCare and GE Vernova; no multiple before Jul 23, 2024. One-offs from
+  GE's own adjusted EPS table (owner EPS within a cent or so of it in every quarter), ten Operations charts.
+  178 pass, 0 fail, 389 flag, nearly all restatements of the old GE (05).
 - **VMC (Dec 24, `v0.10`)**: Vulcan Materials, the 30th company, beside MLM on Home; cases
   published the same day (decision 298). company.yaml (from 2016; U.S. Concrete and three later sales as breaks), 95
   one-offs from every release reconciliation 2016Q1-2026Q3 (clean EPS within a cent of the

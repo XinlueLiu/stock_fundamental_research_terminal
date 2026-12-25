@@ -94,15 +94,15 @@ def statement_reports(filing_summary: bytes) -> list[str]:
 # "x" before "ex": "meta-09302026xexhibit991.htm", "amzn-20220331xex991.htm" (META, AMZN,
 # AVGO, AXON, NFLX, WM, review Dec 20).
 EX99 = re.compile(r"(?:^|[_\-.\dx]|\dd)ex(?:hibit|x)?[-_]?99", re.I)
+# An Exhibit 99 named by ticker and quarter, with no number: "ge3q2026earningsrelease.htm" (GE
+# since Q2 2021, SPGI). Used only when no document carries the exhibit number.
+RELEASE = re.compile(r"^[a-z]+[1-4]q\d{4}earningsrelease", re.I)
 
 
 def letter_docs(names: list[str], primary: str) -> list[str]:
     """Exhibit 99 documents of an earnings 8-K (shareholder letter, press release)."""
-    return [
-        n
-        for n in names
-        if n != primary and n.lower().endswith((".htm", ".html", ".pdf")) and EX99.search(n)
-    ]
+    docs = [n for n in names if n != primary and n.lower().endswith((".htm", ".html", ".pdf"))]
+    return [n for n in docs if EX99.search(n)] or [n for n in docs if RELEASE.search(n)]
 
 
 def documents(client: SecClient, cik: str, f: dict) -> list[tuple[str, str]]:

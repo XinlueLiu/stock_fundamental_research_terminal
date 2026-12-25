@@ -1,0 +1,117 @@
+# Operating metrics for GE Aerospace, from manual_kpis.yaml. Fields as in docs/examples/kpis.yaml.
+#
+# Nothing is read from segment XBRL: the FY2025 10-K carries the old segments and the 2026 10-Qs
+# the recast ones, so a fourth quarter worked out from them (year less nine months) would mix the
+# two (CES 2025Q4 would be $10,484M; GE printed $9,468M on the old segments).
+ignore_dims: []
+member_aliases: {}
+metrics: {}
+derived: {}
+text_metrics: []
+
+# ---- the Operations tab ---------------------------------------------------------------
+charts:
+  - id: engine_deliveries
+    title: Engine deliveries
+    sub: "Commercial engines delivered in the quarter; LEAP is part of the total."
+    y: {decimals: 0}
+    traces:
+      - {series: manual:commercial_deliveries, name: All commercial engines, kind: bar, color: accent}
+      - {series: manual:leap_deliveries, name: LEAP, kind: bar, color: orange}
+    explain:
+      text: "New engines are sold at thin margins but bring decades of parts and shop visits. LEAP powers the Airbus A320neo family and the Boeing 737 MAX and is made with Safran. Q3 2026: 535 LEAP engines of 690, from 511 of 641 a year earlier."
+      how: ["Units from the 10-Q and 10-K; the fourth quarter is the year less nine months.", "The commercial total was recast for 2025 when aeroderivative engines moved to the defense segment. The recast Q4 2025 is not filed, so it is blank; LEAP did not change."]
+  - id: shop_visits
+    title: Internal shop visit revenue growth
+    sub: "Growth in revenue from engines overhauled in GE's own shops, vs a year earlier, as GE states it."
+    y: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:shop_visit_growth, name: Shop visit revenue growth, kind: bar, color: accent}
+    explain:
+      text: "Overhauls are where an engine earns most of its lifetime profit. Growth was 12% in Q3 2026, after 35% and 25% in the first two quarters."
+      how: ["As printed in the 10-Qs, and in the text of the Q4 2025 release.", "Not printed for Q4 2024 alone. Before 2024 GE gave growth in the number of visits, a different measure."]
+  - id: segment_sales
+    title: Sales by segment
+    sub: "Commercial Engines & Services and Defense & Propulsion Technologies (stacked), before sales between them."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:ces_sales, name: Commercial Engines & Services, kind: bar, color: accent}
+      - {series: manual:dpt_sales, name: Defense & Propulsion, kind: bar, color: teal}
+    explain:
+      text: "Q3 2026: commercial $10.3B, up 21%; defense and propulsion $3.5B, up 7%. The stack differs from total revenue by sales between the two and by insurance and other revenue."
+      how: ["Segment tables of the releases; 2023 from the next year's prior-year columns.", "GE recast its segments in January 2026. 2025 is the recast figure, 2023-2024 are not: growth into 2025 crosses the change (commercial Q3 2025 is $8.5B recast, $8.9B before).", "Q4 2025 was printed only on the old segments (commercial $9.5B, defense $2.8B), so it is blank."]
+  - id: segment_margin
+    title: Operating margin by segment
+    sub: "Segment operating profit as a share of segment sales."
+    y: {suffix: "%", decimals: 1}
+    traces:
+      - {ratio: [manual:ces_profit, manual:ces_sales], scale: 100, name: Commercial Engines & Services, kind: line, color: accent}
+      - {ratio: [manual:dpt_profit, manual:dpt_sales], scale: 100, name: Defense & Propulsion, kind: line, color: teal}
+    explain:
+      text: "Commercial margin was 27.9% in Q3 2026, from 28.0% a year earlier: more new engines, sold at thin margins, held it back. Defense and propulsion made 13.7%, from 13.5%."
+      how: ["Segment operating profit divided by segment sales, both as printed.", "2025 is on the recast segments; the recast Q4 2025 is not filed."]
+  - id: services_equipment
+    title: Commercial services and equipment
+    sub: "Commercial Engines & Services sales: services (parts and overhauls) and equipment (new engines)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:ces_services, name: Services, kind: bar, color: accent}
+      - {series: manual:ces_equipment, name: Equipment, kind: bar, color: orange}
+    explain:
+      text: "Services were 75% of commercial sales in Q3 2026: $7.7B, up 17%, after 26% in Q2. Equipment was $2.6B, up 38%."
+      how: ["Segment note of the 10-Q and 10-K; the fourth quarters of 2023 and 2024 are the year less nine months.", "2025 is on the recast segments; the recast Q4 2025 is not filed."]
+  - id: orders
+    title: Orders by segment
+    sub: "New orders received in the quarter (stacked), before orders between segments."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:ces_orders, name: Commercial Engines & Services, kind: bar, color: accent}
+      - {series: manual:dpt_orders, name: Defense & Propulsion, kind: bar, color: teal}
+    explain:
+      text: "Orders move in large steps with airline deals. Q3 2026: commercial $15.3B, up 58%, with new-engine orders more than tripling; defense and propulsion $4.3B, up 18%."
+      how: ["Segment tables of the releases; 2025 on the recast segments.", "Q4 2025 was printed only on the old segments (commercial $22.8B, defense $4.6B), so it is blank."]
+  - id: rpo
+    title: Remaining performance obligation
+    sub: "Contracted work not yet delivered: services and equipment (stacked), at each quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:rpo_services, name: Services, kind: bar, color: accent}
+      - {series: manual:rpo_equipment, name: Equipment, kind: bar, color: orange}
+    explain:
+      text: "$212.1B at Q3 2026, 11% more than at the end of 2025. Services are mostly long-term overhaul contracts, worked off over many years; orders the customer can cancel without a large penalty are left out."
+      how: ["As printed in the 10-Q and 10-K, for the whole company.", "The first three quarters of 2023 and Q1 2024 were filed only with GE Vernova's contracts inside, so they are blank."]
+  - id: adjusted_eps
+    title: GE's adjusted EPS
+    sub: "Adjusted diluted earnings per share as GE states it."
+    y: {prefix: "$", decimals: 2}
+    traces:
+      - {series: manual:adj_eps, name: Adjusted EPS, kind: bar, color: accent}
+    explain:
+      text: "From continuing operations, without run-off insurance, tax equity, pension income, gains on stakes, restructuring and separation costs. Stock pay is already deducted, so owner EPS follows it within a cent. The first nine months of 2026 came to $6.13, from $4.80."
+      how: ["As printed in each release; 2023 from the 2024 releases, on today's basis.", "Q1 2023 is worked out: six months $1.37 less $0.74."]
+  - id: free_cash_flow
+    title: GE's free cash flow
+    sub: "Free cash flow as GE states it."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
+    traces:
+      - {series: manual:ge_fcf, name: GE's free cash flow, kind: bar, color: accent}
+    explain:
+      text: "GE leaves out separation and some restructuring payments, so it is higher than the Financials tab's figure, which is operating cash flow less capital spending ($1.87B in Q3 2026, against GE's $2.04B)."
+      how: ["As printed in each release. GE changed its definition in Q3 2025 and reprinted quarters back to Q3 2024; earlier ones are on the old definition and are left out."]
+  - id: debt
+    title: Debt and cash
+    sub: "Total borrowings (red), cash and time deposits (stacked) at each quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: core:total_debt, name: Total borrowings, kind: line, color: red}
+      - {series: core:cash, name: Cash, kind: bar, color: accent}
+      - {series: manual:time_deposits, name: Time deposits, kind: bar, color: teal}
+    stack: true
+    explain:
+      text: "At Q3 2026 GE owed $19.3B against $8.8B of cash and $1.5B of time deposits longer than three months, which the balance sheet files under other current assets. Net debt on the Financials tab counts cash only."
+      how: ["Total borrowings = short-term plus long-term borrowings, as in GE's borrowings note.", "Cash includes restricted cash. It leaves out the cash of the run-off insurance business and of Bank BPH ($0.7B, discontinued).", "Time deposits are GE's rounded figures from the 10-Q text; the first were bought in 2026."]
+glossary: {}

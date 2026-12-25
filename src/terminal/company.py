@@ -137,6 +137,9 @@ class Restatement(BaseModel):
     # old balance sheets) are taken as first filed, labelled so (MLM, SNPS; decision 229).
     # False: they are blank ("no value on the <id> basis").
     balance_first_filed: bool = False
+    # True: no multiple before `first_filing`. The restated figures leave out a business the
+    # older share price still held (GE before the GE Vernova spin-off), so the two never match.
+    multiples_from_here: bool = False
 
 
 class Acquisition(BaseModel):
@@ -336,6 +339,12 @@ class CompanyConfig(BaseModel):
         """The folder's words as written: "Semis-and-EDA" -> "Semis and EDA"."""
         m = RESEARCH_GROUP.fullmatch(self.research_group or "")
         return m[2].replace("-", " ") if m else None
+
+    @property
+    def multiples_start(self) -> date | None:
+        """The first day a historical multiple is shown; None: as soon as figures allow."""
+        rs = self.bases.restatements if self.bases else []
+        return max((r.first_filing for r in rs if r.multiples_from_here), default=None)
 
     @property
     def coverage_start_year(self) -> int:

@@ -92,7 +92,7 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 | `judgment/` | adjustments (clean view), manual KPIs, estimates, news, thesis (tripwires, premises, not-verified list), position (card, tranches, debates, calendar) |
 | `metrics/series.py`, `growth.py` | quarterly/TTM/annual views, per-share conventions (a)/(b), growth and ranges; a TTM or growth rate that would mix bases is NULL "basis break" (decision 99) |
 | `metrics/basis.py` | the comparability key: which restatement covers a period, the acquisition footprint (none / partial / full), key combination and equality; used by every growth, valuation and site path |
-| `metrics/valuation.py` | point-in-time multiples and the valuation snapshot |
+| `metrics/valuation.py` | point-in-time multiples and the valuation snapshot; `multiples_from_here: true` on a restatement in company.yaml starts them at its first filing (GE: the older price still held GE Vernova) |
 | `metrics/framework.py` | Phase 3: owner EPS (and after SBC), quality gates (incl. return on capital, liquidity), spread rule, buybacks, trend tripwire |
 | `metrics/profile.py` | profile, beta, Piotroski |
 | `metrics/kpis.py` | Phase 6: operating KPIs from archived XBRL, as listed in `companies/<T>/kpis.yaml` (decision 87); `times` turns a filed share into dollars (decision 100) |

@@ -172,7 +172,7 @@ def check(ctx: Context) -> tuple[str, list[rules.CheckResult], Path]:
         (framework(ctx).get("verification") or {}).get("tolerance", 0.005),
     )
     results += framework_checks.owner_eps_rebuild(
-        ctx.conn, ctx.ticker, ctx.company.config.rounding_tolerances
+        ctx.conn, ctx.ticker, ctx.company.config.rounding_tolerances, in_diluted_eps(ctx.company)
     )
     results += framework_checks.buyback_price_range(ctx.conn, ctx.ticker)
     results += framework_checks.tax_rate_tieout(
@@ -301,7 +301,13 @@ def framework_view(ctx: Context) -> dict:
         else [],
         "gates": fw.quality_gates(ctx.conn, ctx.company, rules_, price),
         "spread": fw.spread_rule(
-            valuation.history(ctx.conn, ctx.ticker, clean=True) if px else [], ctx.company, rules_
+            valuation.history(
+                ctx.conn, ctx.ticker, clean=True, start=ctx.company.config.multiples_start
+            )
+            if px
+            else [],
+            ctx.company,
+            rules_,
         ),
         "buybacks": fw.buybacks(ctx.conn, ctx.ticker),
         "trend": fw.trend_tripwire(ctx.conn, ctx.ticker, rules_),

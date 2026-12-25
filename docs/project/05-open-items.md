@@ -219,7 +219,7 @@ Lue reopens them:
   - SAFRY: its own 2001-03 and 2008-10 figures are unread (its site and the press-release hosts
     refuse the reader), so Bear is sized on GE's engines. The 56% fall in 2020 used for survival
     comes from a copy of its 2020 report. A joint revisit with GE is under way.
-  - Lue wants GE and CPKC added as companies, as VMC was.
+  - Lue wants CPKC added as a company, as VMC was. GE was added on Dec 24 (below).
   - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
     the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
   - Survival: BRK-B yes; BN and SAFRY probably; BAM probably, if it cuts its dividend by about a
@@ -651,6 +651,27 @@ Lue reopens them:
     (manual_kpis.yaml). Cash gross profit per ton is printed only from Q3 2026.
   - Not done: thesis tripwires (listed in thesis.yaml); Lue's position and
     sizing stay out of the public repository.
+- **GE** (added Dec 24, from GE's filings; 178 pass, 0 fail, 389 flag; `verify` 1 pass, 1 flag):
+  - **Lue's choices**: (1) cases: pending on Home until the approved ones (304) are added; (2)
+    amortization: the filed line mixes deal intangibles with software, so none is added back, as
+    for VMC; (3) stock pay: the expense is tagged by year only ($325M in 2025). The 10-Qs' equity
+    statement has a quarterly line, but it does not match it ($371M in 2025), so stock pay, free
+    cash flow after stock pay, the spread rule and that gate are blank. Use that line, or leave blank?
+    (4) whether the report's tripwires (comments in thesis.yaml) go live.
+  - Tier 2, the group `aerospace aftermarket` and the research folder come from the Dec 13 report.
+  - Blank because GE does not file it: operating income (so EBITDA, operating margin and return
+    on capital); balance sheets of 2023Q1-Q3 and 2024Q1 without GE Vernova; cash flows of 2023Q1 and
+    Q2 apart; diluted shares, so owner EPS, of 2023Q1 and the year 2023 (GE's own figures are on
+    the Operations tab); shop visit revenue growth of 2023 and 2024Q4.
+  - Prices are not adjusted for the two spin-offs (`price_distributions`), so the price chart
+    falls in January 2023 and April 2024 by what holders received.
+  - Cash on the Financials tab leaves out time deposits ($1.5B at Q3 2026), whose balance is not
+    tagged; the Operations debt chart adds them.
+  - Next print (January 2027): 2025Q4 segment sales, profit, orders and commercial deliveries on
+    the recast segments, blank now; then the quarter's rows in adjustments.yaml and manual_kpis.yaml.
+  - No Qualtrim crosscheck file yet (needs Lue's account).
+- **SPGI**: 19 earnings releases, named like GE's, were never archived. The next `terminal archive
+  SPGI` downloads them. SPGI reads nothing from release text, so no figure should move.
 - **VMC** (added Dec 24, from Vulcan's filings and Lue's Phases 1-4 write-up; 669 pass, 0 fail,
   63 flag; `verify` 1 pass):
   - **Lue's choices**: (1) the three `fact_exclusions` in company.yaml; (2) whether the write-up's
@@ -1079,8 +1100,8 @@ stop-losses (framework "deliberately not adopted").
 
 ## D. Phase research (v0.6, Dec 15)
 
-Track research questions in `10-phase-research-progress.md`. CPKC and GE remain
-research-only unless Lue requests onboarding. The decision layer in A stays deferred.
+Track research questions in `10-phase-research-progress.md`. CPKC remains
+research-only until it is added. The decision layer in A stays deferred.
 
 ## E. Company review, December 2026 (29 companies)
 

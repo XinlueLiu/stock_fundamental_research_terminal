@@ -138,6 +138,11 @@ def test_statement_reports_and_letters():
     wk = ["meta-09302026xexhibit991.htm", "fb-12312016xex991.htm", "axon-20240506xex99d1.htm"]
     assert ar.letter_docs(wk + ["meta-20261029.htm", "meta-x10q.htm"], "meta-20261029.htm") == wk
     assert ar.letter_docs(["meta-20240331xex101.htm", "box99.htm"], "x.htm") == []
+    # GE's own name for it, read only when nothing carries the exhibit number
+    ge = ["ge-20261020.htm", "ge3q2026earningsrelease.htm", "R1.htm"]
+    assert ar.letter_docs(ge, "ge-20261020.htm") == ["ge3q2026earningsrelease.htm"]
+    both = ["x-ex991.htm", "ge3q2026earningsrelease.htm"]
+    assert ar.letter_docs(both, "x.htm") == ["x-ex991.htm"]
 
 
 def test_archive_downloads_once_and_verifies(client, conn, tmp_path):

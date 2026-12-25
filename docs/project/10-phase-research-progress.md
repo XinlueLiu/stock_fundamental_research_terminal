@@ -60,7 +60,7 @@ complete. A dash means pending; N/A means no terminal company.
 | [4 · Infrastructure](research-audit/04-05.md) | GFL, WM, MLM, VMC, ROAD | Read | See the Dec 24 reports above for sources and estimates | Dec 24 cases on Home and Scenarios | Model and report table tie-outs |
 | [4 · Research only](research-audit/04-05.md) | CPKC | Read | — | N/A | N/A |
 | [5 · Aerospace](research-audit/04-05.md) | SAFRY | Read | — | — | — |
-| [5 · Research only](research-audit/04-05.md) | GE | Read | — | N/A | N/A |
+| [5 · Aerospace](research-audit/04-05.md) | GE | Read | Reported history only (05) | Added Dec 24; cases pending | — |
 | [6 · Semiconductors and EDA](research-audit/06.md) | ASML | Read | [Q3 2026 business](research-audit/ASML.md); [TTM earnings](research-audit/ASML-earnings.md) checked directly against 6-Ks and 20-F; zero quarterly archive comparisons. Forecasts frozen. | Six tabs; Dec 17 renderer fixes distinguish USD cash and EPS from EUR charts, September TTM from FY2026 | Nine tabs in both themes, screenshots and console checked; favicon 404 only. 706 Python and 6 Node tests passed; Ruff clean. |
 | [6 · Semiconductors and EDA](research-audit/06.md) | AVGO, CDNS, INTC, QCOM, SNPS, TSM | Read | — | — | — |
 | [7 · China and attention](research-audit/07-08.md) | NFLX, TCEHY | Read | — | — | — |

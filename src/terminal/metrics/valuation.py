@@ -154,15 +154,17 @@ def snapshot(
     return out
 
 
-def history(conn: sqlite3.Connection, ticker: str, clean: bool = False) -> list[dict]:
-    """Daily point-in-time multiples over the whole price history."""
+def history(
+    conn: sqlite3.Connection, ticker: str, clean: bool = False, start: date | None = None
+) -> list[dict]:
+    """Daily point-in-time multiples over the price history, from `start` when given."""
     prices = adjusted(conn, ticker)
     bases = [(b.filed, b) for b in quarter_bases(conn, ticker, clean)]
     tre = load_treasury(conn)
     out = []
     for d, px in prices:
         b = _asof(bases, d)
-        if b is None:
+        if b is None or (start and d < start):
             continue
         m = multiples(px, b.values, _asof(tre, d))
         m["date"] = d
