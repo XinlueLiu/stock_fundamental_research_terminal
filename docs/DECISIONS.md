@@ -2925,3 +2925,20 @@ Each entry: the decision, why, and what would change it.
     5. Survival of another 2020: both probably, by pausing the dividend.
     6. Price rules on parts, a fleet-wide LEAP fault, losing the next narrowbody engine, GE's
        insurance and Polish bank calls and Safran's hedge reset and surtax are separate stress tests.
+
+305. **CPKC gets its first cases under the shared rules** (approved by Lue, 2026-12-24; replaces the
+    December 12 research cases).
+    1. Bear is an ordinary freight recession in 2029: 60% of each line's 2009 fall, so profit falls
+       17.6%, between CP's ordinary fall (13.5%) and its worst (22.5%). Base has about 3% more freight
+       and 2% more price a year. Bull has the trade rules settled and the Canada-Mexico route filling.
+    2. Exits 18/25/25x. Base at 25x is Lue's choice and an exception to 293, whose growth rule gives
+       22x (2031 EPS grows about 10%). Reason: a new Class I railroad is close to impossible to build
+       or buy. MLM and VMC, also hard to copy, stay at 22x. The report shows the 22x return beside it.
+    3. Bull's costs before fuel rise 2.5% a year at flat volume, not the draft's 1.5%: prices that rise
+       3% a year go with dearer wages and materials. Its operating ratio ends at 53.1, not 51.6; the
+       best quarter since 2021 was 55.3.
+    4. Return a year, Bear / Base / Bull, Dec 24 close ($93.21): -0.9 / 9.9 / 15.7%. Base at 22x: 7.4%.
+    5. EPS is CP's core EPS: KCS purchase accounting and UP-NS advocacy are out, the pension credit is in.
+    6. Survival of 2007-09 again: probably, with the credit line or a dividend pause.
+    7. The UP-NS merger, the end of the trade pact, CN and UP taking the Canada-Mexico route, and a full
+       2009 are separate stress tests.
