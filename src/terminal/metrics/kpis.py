@@ -45,6 +45,19 @@ class Spec(BaseModel):
     # belong to another one (AXON's software segment before its 2025 recast), and a fourth
     # quarter derived across the two would mix them.
     first: str | None = None
+    # Read only filings from this date on, or before it: the two sides of a restatement, when a
+    # quarter was filed on both and the later one is not always repeated (SNPS: revenue with and
+    # without the business sold in 2024). With `filed_from`, a first quarter filed only before is
+    # worked out: the restated half-year less the second quarter.
+    filed_from: date | None = None
+    filed_before: date | None = None
+
+    def reads(self, filed: str) -> bool:
+        """Whether this metric reads a filing made on `filed` (ISO date)."""
+        day = date.fromisoformat(filed)
+        return (self.filed_from is None or day >= self.filed_from) and (
+            self.filed_before is None or day < self.filed_before
+        )
 
     @property
     def dim_key(self) -> tuple[tuple[str, str], ...]:
@@ -93,6 +106,7 @@ class ResearchEvidence(BaseModel):
 class KpiConfig(BaseModel):
     """companies/<T>/kpis.yaml: the XBRL part. (`charts` is read by the site export.)"""
 
+    # (axis, member) pairs that do not split a figure; member "*" is any member of the axis
     ignore_dims: list[tuple[str, str]] = Field(default_factory=list)
     member_aliases: dict[str, str] = Field(default_factory=dict)
     metrics: dict[str, Spec] = Field(default_factory=dict)
@@ -125,7 +139,11 @@ def load_config(company_dir: Path) -> KpiConfig | None:
 def _dims(f: Fact, cfg: KpiConfig) -> tuple[tuple[str, str], ...]:
     ignore = {tuple(x) for x in cfg.ignore_dims}
     return tuple(
-        sorted((a, cfg.member_aliases.get(m, m)) for a, m in f.dims if (a, m) not in ignore)
+        sorted(
+            (a, cfg.member_aliases.get(m, m))
+            for a, m in f.dims
+            if (a, m) not in ignore and (a, "*") not in ignore
+        )
     )
 
 
@@ -156,8 +174,9 @@ def collect(docs: list[tuple[str, str, list[Fact]]], cfg: KpiConfig) -> dict[str
     out: dict[str, dict[tuple, Obs]] = {m: {} for m in cfg.metrics}
     for acc, filed, facts in docs:
         best: dict[tuple, tuple] = {}
+        specs = [(m, spec) for m, spec in cfg.metrics.items() if spec.reads(filed)]
         for f in facts:
-            for m, spec in cfg.metrics.items():
+            for m, spec in specs:
                 rank = _match(f, spec, cfg)
                 if rank is None:
                     continue
@@ -253,6 +272,8 @@ def derive(
                 ),
                 None,
             )
+            if pair is None and spec.filed_from is not None and fp.endswith("Q1"):
+                pair = _half_less_second(series, s, e)
             if pair is None:
                 continue
             ytd, before = pair
@@ -290,6 +311,18 @@ def derive(
                 }
             )
     return rows
+
+
+def _half_less_second(series: dict[tuple, Obs], start: date, end: date) -> tuple[Obs, Obs] | None:
+    """The half-year that starts at `start` and its second quarter, which starts the day after
+    `end`: their difference is the first quarter."""
+    from datetime import timedelta
+
+    q2 = end + timedelta(days=1)
+    return next(
+        ((o, series[(q2, e)]) for (s, e), o in series.items() if s == start and (q2, e) in series),
+        None,
+    )
 
 
 def _recast(o: Obs) -> bool:

@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: SNPS data check (`v0.10`, decision 313)
+
+- Filled free cash flow for 2016Q1-2018Q3 and 2023Q1-Q2, corrected EBITDA of 2022-2024 and six Q4 EPS figures.
+  Old and new figures and causes: 12.
+- Operations: 11 charts (were 7), with guidance against results, regions, and the backlog due within a year.
+- Code: `unchanged_lines`, `discontinued_da`, and `filed_from` / `filed_before` for KPIs (decision 313). Tests in
+  `tests/test_balance_first_filed.py` and `tests/test_snps_kpis.py`. SNPS 0 fails; the other companies' site
+  files are unchanged. Cases and survival inputs did not change. Left: FY2026 Q4 one-offs (05).
+
 ## 2026-12-25: BN and BAM, cash and debt of the same company (`v0.10`, decision 311)
 
 - BN: cash is BN's own, typed from the core liquidity table from Dec 2022 (`corporate_cash`). BAM: debt without the

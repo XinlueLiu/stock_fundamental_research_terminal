@@ -1,0 +1,41 @@
+# Fourth quarters typed from the earnings release (EX-99.1, statements of income, three-month
+# column). A 10-K gives no fourth quarter, so its diluted shares are worked out as four times the
+# year less three times nine months. In these six the EPS that gives is off by a cent or more:
+# $1.65, $1.25, $0.98, $2.25 and $7.13 against $1.66, $1.26, $0.99, $2.26 and $7.14 printed. Q4 FY2017 was a
+# loss, so options do not dilute: $0.80 a share on 150,448k shares, not $0.77. The other fourth
+# quarters round to the printed EPS.
+# Shares in thousands as printed (`scale: 1000`). `filed` is the 8-K's filing date;
+# `form: QR` is a quarterly report that is no 10-Q (the fact store reads no 8-K).
+scale: 1000
+form: QR
+reports:
+  - period: 2017Q4
+    end: 2017-10-31
+    accession: 0001193125-17-355729
+    filed: 2017-11-29
+    three_months: {diluted_eps: -0.80, diluted_shares: 150448}
+  - period: 2018Q4
+    end: 2018-10-31
+    accession: 0001193125-18-343886
+    filed: 2018-12-06
+    three_months: {diluted_eps: 1.66, diluted_shares: 153038}
+  - period: 2020Q4
+    end: 2020-10-31
+    accession: 0001193125-20-308415
+    filed: 2020-12-02
+    three_months: {diluted_eps: 1.26, diluted_shares: 156825}
+  - period: 2022Q4
+    end: 2022-10-31
+    accession: 0001193125-22-295428
+    filed: 2022-11-30
+    three_months: {diluted_eps: 0.99, diluted_shares: 155749}
+  - period: 2023Q4
+    end: 2023-10-31
+    accession: 0001193125-23-285209
+    filed: 2023-11-29
+    three_months: {diluted_eps: 2.26, diluted_shares: 154845}
+  - period: 2024Q4
+    end: 2024-10-31
+    accession: 0001193125-24-270723
+    filed: 2024-12-04
+    three_months: {diluted_eps: 7.14, diluted_shares: 155991}

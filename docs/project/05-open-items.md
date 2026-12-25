@@ -221,12 +221,12 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM.** Order from Lue (Dec 25): SNPS,
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS.** Order from Lue (Dec 25):
     ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
-    GOOGL, ISRG, SAFRY, SNPS, TCEHY.
+    GOOGL, ISRG, SAFRY, TCEHY.
   - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
 - **CEG** (decision 307), weak points: 2029 EPS of $10.26 against the company's $11.40 to $11.90; contract
   prices are not filed; power prices after 2027; whether the loan limit of 3.5 times from 2022 still
@@ -320,11 +320,10 @@ Lue reopens them:
   - Amortization blank 2017 Q1-2018 Q2 (the cost-of-revenue line is not tagged then), so
     owner EPS is blank for those quarters.
   - The gate / owner P/E use the TTM base (as SNPS); the report uses FY2027 owner EPS $7.87.
-- **SNPS Operations review**: Earlier EDA, product mix and revenue-by-type history would
-  need consistent filing vintages or a separate historical series; the current charts
-  start at FY2023 Q2. Open: disposition-specific basis markers; FY2026 Q4 owner-EPS
-  adjustments under the existing policy; whether the buybacks chart should reflect cash
-  paid for the ASR or the delivered-share amount.
+- **SNPS Operations review**: the charts start at FY2023 Q1; earlier product mix and revenue by type
+  would need a separate series. Open: markers for the businesses sold; FY2026 Q4 owner-EPS
+  adjustments under the existing policy (restructuring alone is $149.2M before tax); whether the buybacks
+  chart should show cash paid ($1,300M in FY2026) or shares received ($1,150M, shown, with a note).
 - **SNPS**: `scenarios.yaml` FY0 is the filed FY2026 owner EPS $10.464 (10-K filed Dec 17)
   at the Dec 17 close $474.32 (45.3x); the Dec 7 report's FY2031 cases are unchanged (Lue,
   Dec 20; decision 248). The gate and owner P/E use that FY2026 base where the report uses

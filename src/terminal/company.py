@@ -138,6 +138,15 @@ class Bridge(BaseModel):
     source: str  # the note and line that states the figure
 
 
+class DiscontinuedAmount(BaseModel):
+    """The sold business's share of a cash flow line for one period, from the
+    discontinued-operations note; `usd: null` where the note gives none for that period."""
+
+    model_config = ConfigDict(extra="forbid")
+    usd: float | None
+    source: str
+
+
 class Restatement(BaseModel):
     """A change of accounting basis (a disposal restated as continuing operations, a
     segment recast). Periods before `annual_from` / `quarterly_from` stay as first filed;
@@ -161,9 +170,24 @@ class Restatement(BaseModel):
     # old balance sheets) are taken as first filed, labelled so (MLM, SNPS; decision 229).
     # False: they are blank ("no value on the <id> basis").
     balance_first_filed: bool = False
+    # Metrics the restatement did not touch: a disposal moves income statement lines, while the
+    # cash flow statement stays the whole company's and net income, EPS, total assets and equity
+    # stay as they were. A period no later filing repeats then takes the value first filed.
+    # Check first that the periods filed both ways are equal (SNPS).
+    unchanged_lines: list[str] = Field(default_factory=list)
+    # period -> depreciation and amortization of the sold business. It is inside the cash flow
+    # line but not inside restated operating income, so it comes off D&A before EBITDA (SNPS).
+    discontinued_da: dict[str, DiscontinuedAmount] = Field(default_factory=dict)
     # True: no multiple before `first_filing`. The restated figures leave out a business the
     # older share price still held (GE before the GE Vernova spin-off), so the two never match.
     multiples_from_here: bool = False
+
+    @field_validator("unchanged_lines")
+    @classmethod
+    def _known_lines(cls, v: list[str]) -> list[str]:
+        if unknown := sorted(set(v) - set(UNITS)):
+            raise ValueError(f"unchanged_lines: unknown metric {', '.join(unknown)}")
+        return v
 
 
 class Acquisition(BaseModel):

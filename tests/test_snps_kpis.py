@@ -48,7 +48,8 @@ def _revenue_facts(span, total, eda_share, ip_share, types):
     ]
 
 
-def test_snps_revenue_charts_start_with_continuing_direct_quarters():
+def test_snps_first_quarter_of_fy2023_is_the_restated_half_less_the_second():
+    """Filed directly only with the business sold in 2024 (0000883241-24-000013)."""
     cfg = load_config(SNPS)
     q1 = (date(2022, 11, 1), date(2023, 1, 31))
     q2 = (date(2023, 2, 1), date(2023, 4, 30))
@@ -72,6 +73,11 @@ def test_snps_revenue_charts_start_with_continuing_direct_quarters():
     assert values == pytest.approx(
         {
             ("2023Q1", "revenue_total"): 1361340000,
+            ("2023Q1", "eda_revenue"): 2496241000 * 0.711 - 900336472,
+            ("2023Q1", "design_ip_revenue"): 2496241000 * 0.272 - 334627160,
+            ("2023Q1", "time_based_revenue"): 1408135000 - 717845000,
+            ("2023Q1", "upfront_revenue"): 665978000 - 335009000,
+            ("2023Q1", "maintenance_service_revenue"): 422128000 - 209890000,
             ("2023Q2", "revenue_total"): 1262744000,
             ("2023Q2", "eda_revenue"): 900336472,
             ("2023Q2", "design_ip_revenue"): 334627160,
@@ -89,6 +95,27 @@ def test_snps_product_group_stack_no_longer_includes_legacy_ip():
         "kpi:eda_revenue",
         "kpi:ansys_revenue",
         "kpi:design_ip_revenue",
+        "kpi:other_product_revenue",
     ]
     assert "ip_si_revenue" not in cfg.metrics
     assert cfg.metrics["ansys_revenue"].first is None
+
+
+def test_snps_backlog_never_joins_the_two_sides_of_the_sale():
+    """The Q1 FY2024 10-Q still has Software Integrity; the October 2023 balance was filed on
+    both sides ($8.6B, then $8.1B)."""
+    cfg = load_config(SNPS)
+    rpo = "us-gaap:RevenueRemainingPerformanceObligation"
+    year_end, q1 = date(2023, 10, 31), date(2024, 1, 31)
+    docs = [
+        ("0000883241-23-000019", "2023-12-12", [Fact(rpo, 8.6e9, "USD", None, year_end, ())]),
+        ("0000883241-24-000013", "2024-02-23", [Fact(rpo, 8.2e9, "USD", None, q1, ())]),
+        ("0000883241-24-000024", "2024-12-19", [Fact(rpo, 8.1e9, "USD", None, year_end, ())]),
+    ]
+    periods = [("2023Q4", date(2023, 8, 1), year_end), ("2024Q1", date(2023, 11, 1), q1)]
+    rows = derive(collect(docs, cfg), periods, cfg)
+    assert {(r["metric"], r["fiscal_period"]): r["value"] for r in rows} == {
+        ("backlog", "2023Q4"): 8.1e9,
+        ("backlog_with_sig", "2023Q4"): 8.6e9,
+        ("backlog_with_sig", "2024Q1"): 8.2e9,
+    }

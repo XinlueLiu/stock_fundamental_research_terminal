@@ -77,6 +77,7 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | K | Cash and debt come from different sets of entities | BN: group cash against its own debt; BAM: funds' debt without their cash | For each borrowing line, ask who owes it and whether their cash is counted |
 | L | The year and the quarters follow different accounting rules, so the fourth quarter is wrong | TSM: profit, tax and EPS of 2021-2024 | The fourth quarter worked out must give the EPS in the company's own Q4 release, every year |
 | M | A check quoted from memory as if read | TSM: "as TSMC released" for four Q4 EPS figures (they proved right) | A citation must be a page opened in that review, and the report lists anything not read directly |
+| N | A cash flow line covers more businesses than the income line it is added to | SNPS: EBITDA of 2022-2024 | After a business is sold, ask of each cash flow line whether that business is still in it (the discontinued-operations note) |
 
 ## GE (December 24, 2026): done
 
@@ -186,3 +187,33 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
   US$, so those two show percent (decision 260). Skipped:
   monthly revenue (the quarter follows within days) and the largest customers (once a year).
 - **Readings:** `companies/TSM/crosscheck/qualtrim-2026-12-25.yaml`, in NT$.
+
+## SNPS (December 25, 2026): done
+
+Synopsys sold Software Integrity in 2024 and restated its income statement without it, but never its cash flow.
+
+| Item | Before | Now, with source | Cause |
+|---|---|---|---|
+| Cash flow, capex, stock pay, buybacks, 2023Q1-Q2 | Blank | Operating cash flow $114.8M and $702.9M, free cash flow $71.3M and $655.1M (10-Qs, as first filed; the later filings repeat the same half-year) | J |
+| Operating and free cash flow, 2016Q1 to 2018Q3 | Blank | $586.6M in FY2016, $634.6M in FY2017. Same line, older tag | F |
+| EBITDA | FY2023 $1,520.4M, FY2024 $1,650.8M | $1,468.4M and $1,634.5M: the sold business's depreciation comes off (Note 3) | N |
+| EPS 2023Q1; assets and equity 2023Q1-Q3, 2024Q1 | Blank | $1.75; as filed | J |
+| Q4 EPS | 2017 -$0.77, 2018 $1.65, 2020 $1.25, 2022 $0.98, 2023 $2.25, 2024 $7.13 | -$0.80, $1.66, $1.26, $0.99, $2.26, $7.14 (Q4 releases) | L |
+| Buybacks in quarters with none | Blank, 2026Q2 too | $0; 2026Q2 $262.5M | D |
+| China revenue 2023Q1 | $197.8M, with the sold business | $191.5M | I |
+| Backlog before 2024Q2 | Joined to the new series | Its own dashed line; October 2023 is $8.1B without the business, $8.6B with it | I |
+
+- **Still blank:** depreciation and EBITDA of 2023Q1-Q2 (the sold business's share is given for the half-year only);
+  current assets and liabilities of 2023Q1-Q3 and 2024Q1 (its assets were moved between lines); dividends (none paid).
+- **Cases and survival:** no input changed. FY2026's one-offs in Q4 are still not entered, so owner EPS of $10.46 may
+  move; that is an open item for Lue (05), not changed here.
+- **Worth knowing:** Q4 FY2024 depreciation includes a $53.5M write-down, which EBITDA adds back.
+- **Differences that are Qualtrim's:** 2023Q1 and Q4 revenue, R&D and SG&A hold the sold business; EPS 2019Q1 is $0.82
+  against $1.01 filed; debt leaves out short-term debt; cash adds short-term investments; EBITDA adds interest
+  income and gains; 2024Q4 free cash flow uses older capex.
+- **KPIs:** 11 charts (were 7). Added: revenue by region, growth without Ansys, quarterly sales against guidance, the
+  full-year guide. Extended: the backlog due within 12 months and the part not yet assigned, the "Other" product
+  group, both segments' margin. Qualtrim's segment margins, product groups, types and regions match.
+  Left out: its "recurring revenue", which is in no filing or release read; use of AI agents, not disclosed.
+- **Not read directly:** fourth quarters of KPIs are worked out from the year; product groups from shares filed to 0.1 point.
+- **Readings:** `companies/SNPS/crosscheck/qualtrim-2026-12-25.yaml` (replaces December 7).

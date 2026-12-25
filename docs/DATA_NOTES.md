@@ -129,9 +129,8 @@ section.
   quarters remain first filed, so `quarter_sum` flags 2022FY "basis break" for every
   additive metric instead of comparing. FY2023 revenue is the restated $5,318,014,000 and
   its quarters are restated: 2023Q1 = restated H1 - restated Q2 = $1,233,497,000; 2023Q4 =
-  FY - 9M = $1,467,383,000. The restating 10-Q has no restated 3-month cash flow, so the
-  restated 2023Q1 cash-flow lines cannot be derived and the 2023FY cash-flow `quarter_sum`
-  rows read "FY or a quarter missing; not checked".
+  FY - 9M = $1,467,383,000. The cash flow statement was never
+  restated, so its 2023Q1-Q2 lines are as first filed (decision 313).
 - **TTM gap.** TTM 2023Q1-Q3 is NULL "basis break": each window mixes first-filed 2022
   quarters with restated 2023 quarters. The site line has a three-quarter gap; the dashed
   marker at 2023Q4 is the first TTM wholly on the new basis.

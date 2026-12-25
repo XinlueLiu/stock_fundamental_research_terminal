@@ -4,7 +4,9 @@ blank, as for every other line of a restated period."""
 
 from __future__ import annotations
 
-from terminal.company import Company, CompanyConfig, ThesisFile
+import pytest
+
+from terminal.company import Company, CompanyConfig, Restatement, ThesisFile
 from terminal.normalize.build import Builder, FactIndex
 from terminal.sec.facts import store_facts
 from terminal.store import connect
@@ -19,12 +21,17 @@ BALANCE = {
     ],
     "LongTermDebtNoncurrent": [row(None, "2023-03-31", 500_000_000, "q1old", "2023-05-10")],
     "Assets": [row(None, "2023-03-31", 900_000_000, "q1old", "2023-05-10")],
+    "DepreciationDepletionAndAmortization": [
+        row("2023-01-01", "2023-03-31", 10_000_000, "q1old", "2023-05-10")
+    ],
 }
 
 
-def _built(tmp_path, first_filed: bool):
+def _built(tmp_path, first_filed: bool, **restatement):
     b = bases()
-    b.restatements[0].balance_first_filed = first_filed
+    b.restatements[0] = Restatement.model_validate(
+        b.restatements[0].model_dump() | {"balance_first_filed": first_filed} | restatement
+    )
     cfg = CompanyConfig(
         ticker="TST",
         name="Test",
@@ -65,3 +72,42 @@ def test_balance_first_filed_takes_cash_and_debt_as_first_filed(tmp_path):
     # other lines of the period keep the basis rule
     assert v(res, "2023Q1", "total_assets").value is None
     assert v(res, "2023Q2", "cash").value == 60_000_000
+
+
+def test_unchanged_lines_take_the_first_filed_value(tmp_path):
+    """A disposal does not move total assets or the cash flow statement (SNPS)."""
+    res = _built(tmp_path, True, unchanged_lines=["total_assets", "depreciation_amortization"])
+    assert v(res, "2023Q1", "total_assets").value == 900_000_000
+    assert v(res, "2023Q1", "depreciation_amortization").value == 10_000_000
+    assert v(res, "2023Q1", "operating_income").value is None  # not listed: still blank
+
+
+def test_discontinued_da_comes_off_the_cash_flow_line(tmp_path):
+    lines = ["depreciation_amortization"]
+    known = {"2023Q1": {"usd": 3_000_000, "source": "Note 3"}}
+    da = v(
+        _built(tmp_path, True, unchanged_lines=lines, discontinued_da=known),
+        "2023Q1",
+        "depreciation_amortization",
+    )
+    assert da.value == 7_000_000 and "Note 3" in da.formula
+
+
+def test_unknown_discontinued_da_leaves_the_quarter_blank_with_its_reason(tmp_path):
+    unknown = {"2023Q1": {"usd": None, "source": "half-year only"}}
+    da = v(
+        _built(
+            tmp_path,
+            True,
+            unchanged_lines=["depreciation_amortization"],
+            discontinued_da=unknown,
+        ),
+        "2023Q1",
+        "depreciation_amortization",
+    )
+    assert da.value is None and da.null_reason == "half-year only"
+
+
+def test_unchanged_lines_must_be_known_metrics(tmp_path):
+    with pytest.raises(ValueError, match="unknown metric"):
+        _built(tmp_path, True, unchanged_lines=["cashflow"])

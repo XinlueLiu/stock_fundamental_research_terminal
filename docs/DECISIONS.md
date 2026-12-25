@@ -3051,3 +3051,14 @@ Each entry: the decision, why, and what would change it.
     are typed from TSMC's own annual statements, and `typed_first` in company.yaml (with the reason) makes a
     typed figure win over the SEC data for the same line and period. Off by default, so no other company
     changes. FY2024 net income reads NT$1,173.3B (20-F: NT$1,158.4B).
+
+313. **A sold business and the lines its sale does not touch** (SNPS data check, 2026-12-25). Three settings, all off
+    by default, so no other company changes.
+    - `unchanged_lines` on a restatement (company.yaml): lines the restatement left as they were, which then take the
+      value first filed when no later filing repeats it. A sale restates the income statement; Synopsys's cash flow
+      statement still covers the whole company. Check first that every period filed both ways is equal.
+    - `discontinued_da`: the sold business's depreciation, from its note, comes off the cash flow line, so EBITDA adds
+      back the depreciation of the business whose operating income it starts from. Where the note gives none for a
+      quarter, that quarter is blank with the reason.
+    - `filed_from` and `filed_before` on a KPI (kpis.yaml): read only filings on one side of a restatement. With
+      `filed_from`, a first quarter filed only before it is the restated half-year less the second quarter.

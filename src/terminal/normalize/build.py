@@ -288,12 +288,38 @@ class Builder:
             out[a.id] = "none" if end < a.closed else "partial" if start < a.closed else "full"
         return out
 
-    def _usable(self, f: Fact | None, restatement: Restatement | None) -> bool:
+    def _usable(
+        self, f: Fact | None, restatement: Restatement | None, metric: str | None = None
+    ) -> bool:
         """A restated period may only use facts last filed on/after the restatement's first
-        filing; an earlier vintage is on the old basis and is ignored."""
+        filing; an earlier vintage is on the old basis and is ignored, unless the restatement
+        left the line as it was (`unchanged_lines`)."""
         if f is None:
             return False
-        return restatement is None or f.filed >= restatement.first_filing
+        return (
+            restatement is None
+            or f.filed >= restatement.first_filing
+            or metric in restatement.unchanged_lines
+        )
+
+    def _continuing_da(self, filed: dict[str, V], fp: str, rest: Restatement | None) -> None:
+        """Take the sold business's D&A out of the cash flow line (`discontinued_da`), so that
+        EBITDA adds back the D&A of the business whose operating income it starts from."""
+        sold = rest.discontinued_da.get(fp) if rest else None
+        whole = filed["depreciation_amortization"]
+        if sold is None or whole.value is None:
+            return
+        if sold.usd is None:
+            filed["depreciation_amortization"] = V.null(sold.source)
+            return
+        filed["depreciation_amortization"] = V(
+            whole.value - sold.usd,
+            "derived",
+            whole.concept,
+            f"{whole.concept} [{whole.formula or 'as filed'}] less discontinued operations "
+            f"{sold.usd / 1e6:,.3f}M ({sold.source})",
+            whole.refs,
+        )
 
     # ---- helpers -------------------------------------------------------------------
     def _adjusted(
@@ -420,8 +446,9 @@ class Builder:
 
         def get(concept: str, start: date | None, end: date) -> Fact | None:
             f = self.idx.get(concept, unit, start, end)
-            return f if self._usable(f, restatement) else None
+            return f if self._usable(f, restatement, mdef.name) else None
 
+        unchanged = restatement is not None and mdef.name in restatement.unchanged_lines
         basis_reason = f"no value on the {restatement.id} basis" if restatement else None
         if mdef.statement == "cover":
             return self._cover(mdef, cands, filing_accn)
@@ -563,7 +590,7 @@ class Builder:
                 )
         if (
             self._zero_words(mdef) is not None
-            and not basis_reason
+            and (not basis_reason or unchanged)
             and self.cfg.taxonomy == "us-gaap"
             and not any(get(c, fy.start, q.end) or get(c, q.start, q.end) for c in cands)
         ):
@@ -635,7 +662,7 @@ class Builder:
             or ytd is None
             or q.q == 1
             or prev_end is None
-            or restatement is not None
+            or (restatement is not None and mdef.name not in restatement.unchanged_lines)
             or any(get(c, fy.start, prev_end) for c in cands)
             or self._flow_not_none(mdef, fy.start, prev_end) is not None
         ):
@@ -810,7 +837,7 @@ class Builder:
         cands = cands or self.cands(mdef.name)
         for c in cands:
             f = self.idx.get(c, self.unit(mdef), fy.start, fy.end)
-            if self._usable(f, restatement):
+            if self._usable(f, restatement, mdef.name):
                 return self._filed(mdef, f, restatement)
         if restatement:
             return V.null(f"no value on the {restatement.id} basis")
@@ -859,6 +886,7 @@ class Builder:
                 self._operating_income_from_costs(
                     filed, partial(self._quarter_line, fy, q, prev_end, accn, rest, next_q)
                 )
+                self._continuing_da(filed, q.label, rest)
                 reported_q[q.label] = filed
                 periods[q.label] = PeriodInfo(
                     "Q",
@@ -905,6 +933,7 @@ class Builder:
                     self._operating_income_from_costs(
                         filed_fy, partial(self._year_line, fy, fy_rest)
                     )
+                    self._continuing_da(filed_fy, fp, fy_rest)
                     out = derive(filed_fy, self._adjs_fy(fy.label), view, amort_rate)
                     # per-share values (convention a) and the after-SBC amounts, whose
                     # tax rate is each quarter's own, are the sum of the four quarters.
