@@ -6,6 +6,8 @@ arithmetic (marked as such); the spec's own numbers live in tests/golden/nflx.ya
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import yaml
 from typer.testing import CliRunner
@@ -27,7 +29,7 @@ def test_owner_eps_removes_fee_after_tax(nflx):
     ctx = nflx["ctx"]
     q1 = _value(ctx, "owner_eps", "2026Q1")
     shares = _value(ctx, "diluted_shares", "2026Q1").value
-    # the fee out, and the $85M of loan fees of the same deal back in, both at 19% tax
+    # the fee out, and the $85M of loan fees of the same deal back in, both at 23% tax
     out = (2800e6 - 85e6) * (1 - 0.23)
     assert q1.value == pytest.approx(1.23 - out / shares)
     assert "adj:nflx-2026q1-wbd-fee" in q1.refs
@@ -164,6 +166,34 @@ def test_tripwires_and_contradiction(judged):
     assert r["sbc-high"].status == "ok"
     p = th.premises(judged.company, list(r.values()))
     assert p[0]["contradiction"] == ["rev-slow"]
+
+
+def test_a_second_condition_makes_a_first_sign_that_never_counts_as_fired(judged):
+    """Decision 318: `needs` turns "fired" into "first sign" and leaves "ok" alone; a premise
+    is contradicted by a fired tripwire only."""
+    slow, high = judged.company.thesis.tripwires
+    slow.needs = high.needs = "a second quarter in a row"
+    r = {x.id: x for x in th.tripwires(judged.conn, judged.company)}
+    assert (r["rev-slow"].status, r["sbc-high"].status) == ("first sign", "ok")
+    assert r["rev-slow"].needs == "a second quarter in a row"
+    assert th.premises(judged.company, list(r.values()))[0]["contradiction"] == []
+    assert "it also needs a second quarter in a row" in th.newsletter_block(
+        judged.company, list(r.values())
+    )
+    slow.metric = "no_such_metric"
+    assert th.tripwires(judged.conn, judged.company)[0].status == "no data"
+
+
+def test_tcehy_ai_loss_is_the_gap_between_tencents_two_profits():
+    """T2 reads a derived row: one for every quarter with a profit before new AI products."""
+    path = Path(__file__).parents[1] / "companies/TCEHY/manual_kpis.yaml"
+    rows = yaml.safe_load(path.read_text())
+    by = {(r["metric"], r["period"]): r["value"] for r in rows}
+    quarters = [q for m, q in by if m == "nonifrs_operating_income_ex_ai"]
+    assert quarters
+    for q in quarters:
+        gap = by["nonifrs_operating_income_ex_ai", q] - by["nonifrs_operating_income", q] / 1000
+        assert by["ai_products_loss", q] == pytest.approx(gap, abs=1e-6)
 
 
 def test_manual_prefix_reads_the_typed_figure_over_a_built_series(judged):

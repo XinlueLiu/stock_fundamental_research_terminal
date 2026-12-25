@@ -1517,7 +1517,7 @@ function renderValuation() {
 // ---- framework ---------------------------------------------------------------------------
 const table = (heads, rows, numeric = []) => h("table", {}, h("thead", {}, h("tr", {}, heads.map((x, i) => h("th", { class: numeric.includes(i) ? "n" : "" }, x)))),
   h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { class: numeric.includes(i) ? "n" : "" }, c))))));
-const wideTableCard = (title, contents) => h("div", { class: "card wide-table" }, h("h3", {}, title),
+const wideTableCard = (title, contents, key) => h("div", { class: "card wide-table" }, h("h3", {}, term(title, key)),
   h("div", { class: "table-overflow", tabindex: "0", role: "region", "aria-label": title }, contents));
 const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 
@@ -1695,6 +1695,12 @@ function renderResearch(tab, r) {
 // status on screen; how each is computed in hovers and closed sections. Sections of the
 // decision layer (tripwires, premises, decision log) show only once they have entries.
 const GATE_TEXT = { pass: "pass", fail: "fail", report: "no limit", "n/a": "n/a" };
+// A first sign (decision 318) says what it still needs before it is fired.
+// The zero-width space lets a long metric name wrap at "_", so the other columns keep their room.
+const tripwireRow = (r) => [pill(r.status),
+  r.status === "first sign" ? [r.text, h("div", { class: "note" }, `Still needs ${r.needs}.`)] : r.text,
+  fmtUnit(r.reading, r.unit), `${r.metric.replace(/^manual:/, "").replaceAll("_", "_\u200b")} ${r.comparison} ${fmtUnit(r.threshold, r.unit)}`,
+  r.period || "—", r.next_read || "—"];
 function renderFramework() {
   const root = $("#tab-framework"), F = D.framework; root.replaceChildren();
   const fmtGate = (g) => (g.id === "liquidity" ? fmtMoney : g.id === "return_on_capital" || g.id.includes("pct") ? (x) => fmtPct(x, 1, false) : (x) => fmtN(x, 2));
@@ -1791,8 +1797,7 @@ function renderFramework() {
   // 5. Decision-layer sections, only with entries.
   // Full row: six columns do not fit a third of the page.
   if (F.tripwires.length) grid.append(wideTableCard("Tripwires",
-    table(["", "Tripwire", "Reading", "Rule", "Period", "Next read"], F.tripwires.map((r) => [pill(r.status), r.text, fmtUnit(r.reading, r.unit),
-      `${r.metric.replace(/^manual:/, "")} ${r.comparison} ${fmtUnit(r.threshold, r.unit)}`, r.period || "—", r.next_read || "—"]), [2])));
+    table(["", "Tripwire", "Reading", "Rule", "Period", "Next read"], F.tripwires.map(tripwireRow), [2]), "tripwires"));
   if (F.premises.length) grid.append(h("div", { class: "card" }, h("h3", {}, "Premises"),
     h("ul", {}, F.premises.map((p) => h("li", {}, h("b", {}, p.id), ` [${p.status}]: ${p.text}`,
       p.contradiction.length ? h("span", { class: "warn" }, ` ⚠ contradicted by ${p.contradiction.join(", ")}`) : "")))));

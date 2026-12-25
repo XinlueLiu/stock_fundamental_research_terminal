@@ -605,6 +605,7 @@ def framework(ticker: str):
             echo(
                 f"  {r.status.upper():7} {r.id}: {r.metric} {val} {r.comparison} {r.threshold:g}"
                 f" ({r.period or 'n/a'}); next read {r.next_read or '—'}"
+                + (f"; still needs {r.needs}" if r.status == "first sign" else "")
             )
     for p in f["premises"]:
         flag = f"  CONTRADICTED by {', '.join(p['contradiction'])}" if p["contradiction"] else ""

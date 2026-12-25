@@ -311,8 +311,9 @@ tr.held td { color: var(--red); }
 .wide-table table { min-width: 36rem; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); }
 .pill.pass, .pill.ok, .pill.filed { color: var(--green); }
+.pill.first { white-space: nowrap; }
 .pill.fail, .pill.fired { color: var(--red); }
-.pill.flag, .pill.est, .pill.report { color: var(--orange); }
+.pill.flag, .pill.est, .pill.report, .pill.first { color: var(--orange); }
 input.search { background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: inherit; width: 260px; max-width: 100%; }
 
 dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink);

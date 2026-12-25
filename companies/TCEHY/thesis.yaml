@@ -1,23 +1,20 @@
 # Thesis file (decision layer); fields as in companies/NFLX/thesis.yaml.
 #
 # Tripwires from Lue's Tencent Phases doc (Nov 2026), where a stored figure can read them.
-# Approved by Lue on Dec 25, 2026, read by hand and drawn as red lines on the Operations charts:
-#   T1 operating profit growth before new AI products below 10% for two quarters in a row
-#      (Q3 2026: 8%, the first reading; Q2 was 19%). It needs a second quarter.
-#   T2 loss on new AI products above RMB13B a quarter with no AI revenue measure reported by the
-#      2026 results in March 2027 (Q3 2026: RMB15.2B). It needs those results.
-# They are not listed below because the page knows only "ok" and "fired", and "fired" would be
-# false for both today.
+# T1 and T2 were approved by Lue on Dec 25, 2026. T1, T2, T5 and T8 have a second condition that
+# one reading cannot show. `needs` names it, and the page then says "first sign", not "fired"
+# (decision 318). At each results, check it: when it is met too, remove `needs` and the rule fires.
+# T1, T2, T4, T5 and T8 read Tencent's own figures from its releases (`manual:`, manual_kpis.yaml): its
+# net cash counts term deposits and other treasury products, unlike the built net_cash (cash less
+# debt, in US$).
 # Not machine-readable, so kept as text for the review: T6 a US investment prohibition
 # (immediate); T7 RASA passes or the Commerce rule is final (immediate review).
-# T5 and T8 are "two quarters in a row"; the terminal reads
-# the latest quarter, so a fire here is the first leg. T4, T5 and T8 read Tencent's own
-# figures from its releases (`manual:`, manual_kpis.yaml): its net cash counts term deposits
-# and other treasury products, unlike the built net_cash (cash less debt, in US$).
 premises: []
 debates: []
 tripwires:
+  - {id: t1-core-profit-growth, text: "T1: operating profit growth before new AI products below 10% (two quarters)", metric: "manual:nonifrs_operating_income_ex_ai_yoy", comparison: "<", threshold: 10, needs: "a second quarter in a row below 10%", next_read: "FY2026 results, mid-March 2027"}
+  - {id: t2-ai-loss, text: "T2: loss on new AI products above RMB13B a quarter, with no AI revenue measure reported by the 2026 results", metric: "manual:ai_products_loss", comparison: ">", threshold: 13, needs: "the 2026 results (March 2027) to give no AI revenue measure", next_read: "FY2026 results, mid-March 2027"}
   - {id: t3-share-count, text: "T3: diluted share count rising year on year", metric: diluted_shares_yoy, comparison: ">", threshold: 0, next_read: "FY2026 results, mid-March 2027"}
   - {id: t4-net-debt, text: "T4: net cash turns to net debt (Tencent's net cash below zero)", metric: "manual:net_cash", comparison: "<", threshold: 0, next_read: "FY2026 results, mid-March 2027"}
-  - {id: t5-ads-growth, text: "T5: marketing services (ads) growth below 12% (two quarters)", metric: "manual:marketing_services_yoy", comparison: "<", threshold: 12, next_read: "FY2026 results, mid-March 2027"}
-  - {id: t8-domestic-games, text: "T8: domestic games growth below 5% (two quarters)", metric: "manual:domestic_games_yoy", comparison: "<", threshold: 5, next_read: "FY2026 results, mid-March 2027"}
+  - {id: t5-ads-growth, text: "T5: marketing services (ads) growth below 12% (two quarters)", metric: "manual:marketing_services_yoy", comparison: "<", threshold: 12, needs: "a second quarter in a row below 12%", next_read: "FY2026 results, mid-March 2027"}
+  - {id: t8-domestic-games, text: "T8: domestic games growth below 5% (two quarters)", metric: "manual:domestic_games_yoy", comparison: "<", threshold: 5, needs: "a second quarter in a row below 5%", next_read: "FY2026 results, mid-March 2027"}

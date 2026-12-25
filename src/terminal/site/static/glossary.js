@@ -95,6 +95,8 @@ window.GLOSSARY = {
     how: "Each row shows the value and the limit; hover a row for how it is measured." },
   growth_trend: { term: "Growth trend", text: "Whether growth is slowing. \"Slowing\" means several quarters in a row of slower year-over-year growth, adding up to a set number of points (Tripwire A).",
     how: "Year-over-year growth of each quarter; hover the tile for the readings and the rule." },
+  tripwires: { term: "Tripwires", text: "Warning signs set in advance. \"Fired\" means the rule is met. \"First sign\" means the latest figure crossed the line, but the rule also needs something else, such as a second quarter in a row.",
+    how: "Each row compares the latest reading with its limit. A first sign does not count as fired." },
   fcf_to_net_income: { term: "FCF / net income", text: "Whether profit turns into cash: free cash flow should be at least as large as net income.",
     how: "Free cash flow without one-off items ÷ owner net income, last four quarters." },
   return_on_capital: { term: "Return on capital", text: "After-tax operating profit on the money tied up in the business. High and steady suggests a moat.",

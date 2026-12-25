@@ -3103,3 +3103,10 @@ Each entry: the decision, why, and what would change it.
     - An item with no line given moves no line. The costs chart draws it as "Excluded, line not given", below zero for a charge.
       "Other costs" stays as reported, because taking the item from there would be a guess too.
     - Reported figures, net income, EPS, owner EPS and free cash flow do not change.
+
+318. **A tripwire with a second condition shows "first sign", not "fired"** (2026-12-25; for every company; for Lue's review).
+    One reading cannot show "two quarters in a row" or "and no such measure by March".
+    - `needs:` on a tripwire in thesis.yaml names what is still missing. When the reading crosses the line, the status is
+      "first sign" and the table shows that text. It never counts as fired, so it contradicts no premise.
+    - It is checked by hand at each results. When the second condition is met too, `needs` is removed and the rule fires.
+    - Without `needs` nothing changes. No threshold changed.

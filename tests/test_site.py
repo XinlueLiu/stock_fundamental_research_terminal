@@ -122,8 +122,10 @@ def test_adjustment_rank_uses_pit_dates_and_export_hold_keys(market_home, held_p
         assert ttm[held_period] is None
     if held_period == "2025Q4":
         assert ttm["2026Q1"] > 0
-    ranked = {}  # one switch per label: the entries under it move the P/E together
-    for label in {a["label"] for a in d["adjustments"]}:
+    # One switch per label: the entries under it move the P/E together. Equal moves (tax items
+    # older than five years: 0) keep the order of the entries.
+    ranked = {}
+    for label in dict.fromkeys(a["label"] for a in d["adjustments"]):
         items = [a for a in d["adjustments"] if a["label"] == label]
         moves = []
         for period in periods:

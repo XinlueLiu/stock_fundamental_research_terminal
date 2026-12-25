@@ -466,7 +466,10 @@ class CompanyConfig(BaseModel):
 class Tripwire(BaseModel):
     """A company tripwire: fires when the latest reading of `metric` crosses `threshold`.
     `metric` is a stored metric (quarters table), optionally with a suffix: `_yoy` (growth
-    vs the same quarter a year earlier, in %) or `_ttm`. A manual KPI works too."""
+    vs the same quarter a year earlier, in %) or `_ttm`. A manual KPI works too.
+    `needs` names a second condition the latest reading cannot show ("a second quarter in a
+    row"): the rule then reads "first sign", not "fired" (decision 318). Once the second
+    condition is met, remove `needs` and it fires."""
 
     id: str
     text: str
@@ -475,6 +478,7 @@ class Tripwire(BaseModel):
     threshold: float
     view: str = "reported"
     next_read: str | None = None
+    needs: str | None = None
 
 
 class Premise(BaseModel):

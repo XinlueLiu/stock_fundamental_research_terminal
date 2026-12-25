@@ -96,6 +96,7 @@ def render(
         a(
             f"- Tripwire {t['id']}: {t['status']} (reading {t.get('reading')}, "
             f"{t['comparison']} {t['threshold']})"
+            + (f"; still needs {t['needs']}" if t["status"] == "first sign" else "")
         )
     for pr in fw.get("premises") or []:
         a(

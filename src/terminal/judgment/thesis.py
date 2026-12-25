@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from terminal.company import Company, Decision
+from terminal.company import Company, Decision, Tripwire
 from terminal.metrics import basis
 from terminal.metrics.series import Store, ttm
 
@@ -26,8 +26,9 @@ class TripwireReading:
     threshold: float
     reading: float | None
     period: str | None
-    status: str  # fired | ok | no data
+    status: str  # fired | first sign | ok | no data
     next_read: str | None
+    needs: str | None = None  # what a first sign still needs before it is fired
 
 
 def _reading(conn: sqlite3.Connection, ticker: str, metric: str, view: str):
@@ -60,18 +61,34 @@ def _manual(conn: sqlite3.Connection, ticker: str, metric: str):
     return (row["value"], row["fiscal_period"]) if row else (None, None)
 
 
+def _status(t: Tripwire, value: float | None) -> str:
+    """The one place a status is decided: every reader that acts on a tripwire tests for
+    "fired", so a first sign never counts as one."""
+    if value is None:
+        return "no data"
+    if not OPS[t.comparison](value, t.threshold):
+        return "ok"
+    return "first sign" if t.needs else "fired"
+
+
 def tripwires(conn: sqlite3.Connection, company: Company) -> list[TripwireReading]:
     out = []
     for t in company.thesis.tripwires:
         if t.comparison not in OPS:
             raise ValueError(f"tripwire {t.id}: comparison must be one of {sorted(OPS)}")
         val, fp = _reading(conn, company.config.ticker, t.metric, t.view)
-        status = (
-            "no data" if val is None else ("fired" if OPS[t.comparison](val, t.threshold) else "ok")
-        )
         out.append(
             TripwireReading(
-                t.id, t.text, t.metric, t.comparison, t.threshold, val, fp, status, t.next_read
+                t.id,
+                t.text,
+                t.metric,
+                t.comparison,
+                t.threshold,
+                val,
+                fp,
+                _status(t, val),
+                t.next_read,
+                t.needs,
             )
         )
     return out
@@ -152,8 +169,10 @@ def newsletter_block(company: Company, readings: list[TripwireReading]) -> str:
         base = (
             f"latest {r.reading:,.2f} ({r.period})" if r.reading is not None else "no reading yet"
         )
+        needs = f"; a first sign only, it also needs {r.needs}" if r.needs else ""
         lines.append(
-            f"  - {r.text}{single}: breach when {r.metric} {r.comparison} {r.threshold:g}; {base}"
+            f"  - {r.text}{single}: breach when {r.metric} {r.comparison} {r.threshold:g}"
+            f"{needs}; {base}"
         )
     return "\n".join(lines)
 

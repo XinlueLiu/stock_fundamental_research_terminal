@@ -135,6 +135,8 @@ target.
 - **Fiscal labels.** Periods use the company's fiscal year (MSFT 2027Q1 = Jul-Sep 2026).
 - **Fourth quarters** of flow metrics come from the 10-K as year minus nine months; text
   metrics for Q4 often exist only on the call.
+- **Tripwires with a second condition** ("two quarters", "and no such figure by March"): give the entry in thesis.yaml a
+  `needs:` text, so one reading shows "first sign", not "fired". Remove it when that condition is met too (decision 318).
 - **One-offs in operating income**: give `cost_lines` and `cost_lines_source` where a filing says which cost line
   holds the item, and leave them out where none does (decision 317).
 - **One-offs below operating income** (investment marks): adjustments.yaml with the

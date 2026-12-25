@@ -157,11 +157,10 @@ Lue reopens them:
   QCOM 87, ROAD 3, SAFRY 6, SNPS 48, SPGI 42, V 61, WM 77. Place each company's at its review, from its filings.
 - **R7 questions for later reviews** (Dec 25, 2026): a fourth quarter's costs do not add up at CDNS (2019, 2020), INTC (2018), MLM (2017, 2021,
   2024), MSFT (2017), QCOM (2026) and VMC (2025). Not read yet.
-- **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)): the cases now start from 9.15B shares (Lue, Dec 25). For Lue:
-  warning signs T1 (8% against 10%, first quarter) and T2 (RMB15.2B against RMB13B) are approved and drawn on Operations, but not in the
-  tripwire table, which would call both "fired". Smallest change: an optional `needs:` text on a tripwire, shown with the status
-  "first sign" in place of "fired"; T5 and T8 would use it too. OK to build?
-  At each results: type the quarter from the HKEX announcement, not the press release. T6 and T7 are read by hand.
+- **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)): the cases now start from 9.15B shares (Lue, Dec 25). Warning signs
+  T1 (8% against 10%) and T2 (RMB15.2B against RMB13B) show "first sign" in the tripwire table (decision 318). In March 2027: remove
+  T1's `needs` if growth is below 10% again, and T2's if the 2026 results give no AI revenue measure; the rule then fires.
+  At each results: type the quarter from the HKEX announcement, not the press release, with the derived `ai_products_loss`. T6 and T7 are read by hand.
 
 - **TSM** (data check done Dec 25, 2026; [12](12-data-review-log.md)): (1) The survival sum
   now repays all $32.4B of debt (Lue: yes, Dec 25): $20.3B is left, was $28.5B; TSMC still survives. (2) The VIS gain's tax (12%) is

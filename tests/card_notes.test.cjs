@@ -281,3 +281,16 @@ test("tripwire readings and thresholds read in their own unit", () => {
   assert.equal(f(37, null), "37.00");
   assert.equal(f(null, "pct"), "—");
 });
+
+test("a first sign shows what it still needs; a fired tripwire reads as before", () => {
+  const r = { text: "T2: loss above RMB13B", metric: "manual:ai_products_loss", comparison: ">", threshold: 13,
+    reading: 15.227, unit: "CNY_billions", period: "2026Q3", next_read: null, needs: "the 2026 results" };
+  const row = (status) => run("tripwireRow(r)", { r: { ...r, status } });
+  const [pill, text, ...rest] = row("first sign");
+  assert.equal(pill.className, "pill first");
+  assert.equal(pill.text, "first sign");
+  assert.equal(text[0], r.text);
+  assert.equal(text[1].text, "Still needs the 2026 results.");
+  assert.deepEqual([...rest], ["RMB 15.2B", "ai_\u200bproducts_\u200bloss > RMB 13B", "2026Q3", "—"]);
+  for (const status of ["fired", "ok", "no data"]) assert.equal(row(status)[1], r.text);
+});

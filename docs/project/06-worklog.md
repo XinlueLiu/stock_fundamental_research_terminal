@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: tripwires show "first sign" when a second condition is open (`v0.10`, decision 318)
+
+- Asked: show T1 and T2 in TCEHY's tripwire table without a false "fired".
+- Optional `needs:` on a tripwire. The status is decided in one place (`_status` in `judgment/thesis.py`); the table, the report, the
+  command line and the newsletter export show what is still missing. A first sign contradicts no premise.
+- TCEHY: T1 and T2 are in the table as first signs; T5 and T8 carry `needs` and stay ok; T4 stays fired. T2 reads three
+  derived rows, `ai_products_loss`, which a test ties to Tencent's two printed profits.
+- No other company has a live tripwire. The two-quarter rules at AVGO, AXON, BRK-B, CP, GE, INTC, MLM, SPGI, V, VMC and WM are comments;
+  give them `needs:` if they go live.
+
 ## 2026-12-25: TCEHY share count and warning signs, costs chart, NFLX and SNPS one-offs (`v0.10`, decision 317)
 
 - Asked: five jobs approved by Lue.
