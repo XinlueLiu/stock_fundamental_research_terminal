@@ -2,16 +2,17 @@
 # turned on with Lue's OK the same day (09, step 2). tests/test_bn_de.py builds every chart on
 # a store that has BN's 40-F years only.
 #
-# BN files a 40-F and furnishes its quarters on 6-K (XBRL for the half year only), and its earnings measure,
-# distributable earnings (DE), is not in XBRL at all, so no `kpi:` series here. The charts
-# read manual_kpis.yaml: DE and its parts as BN's quarterly releases state them, 2025Q1 to
-# 2026Q3 on BN's 2026 basis (Q4 2025 derived from the releases' LTM columns; decision 116).
-# Earlier quarters are on BN's old basis and are left out rather than mixed.
+# BN's own earnings measure, distributable earnings (DE), is not in XBRL, so the charts read
+# manual_kpis.yaml, one basis from 2023Q1 (see its header). The case is a sum of parts
+# (scripts/bn_dec2026.py), and each part has a chart where BN prints it every quarter.
 # Tripwire lines are Lue's (the Nov 12 scorecard in the BN Phases 1-4 report): N1 DE before
 # realizations per share up at least 8% a year, N9 Wealth Solutions DE up at least 10%, N6
-# realized carry LTM at least $400M.
-# Drafted Dec 12, 2026. Not drafted (05): BWS gross spread (N2), buybacks (N8), real-estate
-# marks (N7), corporate plus BWS debt coverage (N4); each needs another typed source.
+# realized carry LTM at least $400M. The warning signs of the Dec 24 report have no line yet (Lue's).
+# Left out (decision 309, Dec 25, 2026): net capital value per share (management's own estimate of
+# worth, used nowhere in the case); revenue by segment (whole businesses, mostly other owners');
+# invested insurance assets (total insurance assets tell the same); total DE per share (one stake sale
+# added $963M in 2024Q2; carry has its own chart); buybacks and dividends (Financials cards); real
+# estate's net operating income (before its debt; the chart shows the cash it pays BN).
 ignore_dims: []
 member_aliases: {}
 metrics: {}
@@ -29,7 +30,7 @@ charts:
       - {series: manual:de_br_ps, transform: yoy, name: Growth vs a year earlier, kind: line, color: orange, axis: y2}
     explain:
       text: "BN's recurring cash earnings per share, before carried interest and gains on selling assets. It is the number the valuation compounds; Lue's check is growth of at least 8% a year."
-      how: ["As stated in BN's quarterly press releases (furnished on 6-K), on BN's 2026 basis; 2025 from the 2026 releases' prior-year columns.", "Q4 2025: the Q3 2026 release's LTM figure less Q1-Q3 2026 (rounded per-share figures, so plus or minus one cent)."]
+      how: ["As stated in BN's quarterly press releases (furnished on 6-K).", "2023Q1-2024Q2 are divided by 1.5 for the 3-for-2 split of October 2025."]
   - id: de_by_engine
     title: DE by business
     focus: DE before realizations   # the total after corporate costs; the stacked bars' sum leaves them out
@@ -45,6 +46,44 @@ charts:
     explain:
       text: "Where BN's cash earnings come from: its share of the asset manager (BAM), the insurer (Wealth Solutions) and the operating businesses (infrastructure, renewables, private equity, real estate), less corporate interest and costs. The insurer is the part BN expects to grow fastest."
       how: ["Segment lines of the distributable earnings table in BN's quarterly releases. The total is their sum (asset management + wealth solutions + operating businesses + corporate costs, which include preferred dividends).", "Corporate costs are drawn as a line because a negative bar in a stack misreads."]
+  - id: asset_management
+    title: "Asset management: BAM and direct investments"
+    sub: "What BN receives from its stake in BAM, and from its own money in BAM's funds."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:de_bam, name: BAM, kind: bar, color: accent}
+      - {series: manual:de_direct, name: Direct investments, kind: bar, color: grey}
+    explain:
+      text: "BAM is about 55% of the value in Base, and Base needs this part to grow. Direct investments are expected to shrink slowly."
+      how: ["Distributions from BAM and from asset management direct investments, in the reconciliation of net income to distributable earnings (BN's interim and annual reports).", "Fourth quarters: the year less nine months."]
+  - id: operating_businesses
+    title: "Operating businesses: cash paid to BN"
+    sub: "Each business (bars, stacked) and small other items (line)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {series: manual:de_bip, name: Infrastructure (BIP), kind: bar, color: accent}
+      - {series: manual:de_bep, name: Energy (BEP), kind: bar, color: teal}
+      - {series: manual:de_bbuc, name: Private equity (BBUC), kind: bar, color: violet}
+      - {series: manual:de_bpg, name: Property (BPG), kind: bar, color: grey}
+      - {series: manual:de_ob_other, name: Other, kind: line, color: orange}
+    explain:
+      text: "BIP and BEP pay steadily. Property is the uncertain part: BN decides how much it pays, and it swings."
+      how: ["Lines of the distributable earnings table in BN's quarterly releases. They add to operating businesses."]
+  - id: listed_stakes
+    title: Listed stakes at market value
+    sub: "Quoted value of the shares and units BN owns, at quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:mv_bam, name: BAM, kind: bar, color: accent}
+      - {series: manual:mv_bip, name: BIP, kind: bar, color: teal}
+      - {series: manual:mv_bep, name: BEP, kind: bar, color: green}
+      - {series: manual:mv_bbuc, name: BBUC, kind: bar, color: violet}
+    explain:
+      text: "The part of BN with a market price. The BAM shares alone were worth more than half of BN's own market value in September 2026. The loan BN took against part of them is not taken off."
+      how: ["Listed securities table in the liquidity section of BN's interim and annual reports.", "Starts in 2025Q2, the first report that lists BAM there."]
   - id: wealth_solutions
     title: Wealth Solutions DE
     sub: "The insurer's distributable earnings (bars) and growth vs a year earlier (line, right; red: 10%, N9)."
@@ -57,6 +96,28 @@ charts:
     explain:
       text: "Brookfield Wealth Solutions, the annuity and life insurer. BN's plan needs it to compound fast; Lue's base case assumes 12% a year, with a check of at least 10%."
       how: ["Wealth solutions line of the distributable earnings table in BN's quarterly releases."]
+  - id: insurer_gains
+    title: "Insurer: profit from gains on real assets"
+    sub: "The insurer's distributable earnings before outside owners, split into gains on real assets and everything else."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    stack: true
+    traces:
+      - {diff: [manual:ws_de_gross, manual:ws_gains], name: Everything else, kind: bar, color: teal}
+      - {series: manual:ws_gains, name: Gains on real assets, kind: bar, color: orange}
+    explain:
+      text: "Gains are partly on paper and fall when few assets are sold. The rest is the steadier profit. Two flat quarters of it are a warning sign in our case."
+      how: ["Wealth Solutions table in BN's interim and annual reports. Everything else = distributable earnings, gross, less realized and unrealized gains on real asset strategies.", "2025Q4: the year less the three quarters."]
+  - id: insurer_growth
+    title: "Insurer: assets and annuity sales"
+    sub: "Total insurance assets at quarter end (bars) and gross annuity sales in the quarter (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:ws_assets, name: Insurance assets, kind: bar, color: teal}
+      - {series: manual:ws_sales, name: Annuity sales, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Assets jumped in 2026Q2 because Just Group was bought. Sales show growth without purchases: Base needs $4B or more a quarter, and two quarters below $3B are a warning sign."
+      how: ["Assets: BN's interim and annual reports, mostly rounded to $1B. Before 2025 BN gave only 'over' figures.", "Sales: total gross annuity sales in the reports of Brookfield Wealth Solutions. Fourth quarters are the year less nine months."]
   - id: carry
     title: Realized carried interest
     focus: Last twelve months   # one quarter's carry is lumpy
@@ -68,18 +129,38 @@ charts:
       - {series: manual:carry_ltm, name: Last twelve months, kind: line, color: orange}
     explain:
       text: "Performance fees BN keeps when its older funds sell assets above their hurdle. Lumpy, and about a tenth of BN's earnings; BN's guide of $5B over three years needs about $420M a quarter."
-      how: ["Realized carried interest, net, from the distributable earnings table in BN's quarterly releases; LTM as the releases state it (Q4 2025 derived)."]
+      how: ["Realized carried interest, net, from the distributable earnings table in BN's quarterly releases; LTM as the releases state it."]
+  - id: carry_unrealized
+    title: Carried interest not yet received
+    sub: "Built up in the funds, BN's share after costs, at quarter end."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: manual:carry_unrealized, name: Unrealized carried interest, kind: bar, color: accent}
+    explain:
+      text: "The source of future carried interest. BN gets it only when the funds sell, and it falls if their assets lose value. It is not on the balance sheet."
+      how: ["Accumulated unrealized carried interest, end of period, net, in the asset management section of BN's interim and annual reports."]
   - id: corporate_debt
-    title: Corporate borrowings vs DE
+    title: BN's own debt vs DE
     sub: "Corporate borrowings at quarter end (bars) and borrowings ÷ DE before realizations over the last twelve months (line, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "x", decimals: 1}
     traces:
-      - {series: manual:corp_borrowings, name: Corporate borrowings, kind: bar, color: grey}
-      - {ratio: [manual:corp_borrowings, manual:de_br_ltm], name: Borrowings ÷ LTM DE, kind: line, color: orange, axis: y2}
+      - {series: core:total_debt, name: Corporate borrowings, kind: bar, color: grey}
+      - {ratio: [core:total_debt, manual:de_br_ltm], name: Borrowings ÷ LTM DE, kind: line, color: orange, axis: y2}
     explain:
-      text: "Debt at the BN parent itself, not at the businesses it owns. It rose $1.8B in the first nine months of 2026, $1.3B of it in Q3."
-      how: ["Corporate borrowings from the balance sheet in BN's quarterly releases.", "Ratio: borrowings ÷ DE before realizations over the last twelve months. Only from Q4 2025 so far (earlier quarter ends not typed yet, 05)."]
+      text: "Debt that BN itself must repay. The businesses and buildings it owns owe another $266B (September 2026), and those lenders have no claim on BN."
+      how: ["Corporate borrowings on the balance sheet (note 6).", "Ratio: borrowings ÷ DE before realizations over the last twelve months."]
+  - id: corporate_liquidity
+    title: BN's own cash and credit lines
+    sub: "What BN itself can draw on at quarter end, without the businesses it owns."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:corp_cash, name: Cash and financial assets, kind: bar, color: green}
+      - {series: manual:corp_undrawn, name: Unused credit lines, kind: bar, color: grey}
+    explain:
+      text: "The cushion in the survival test. The Cash vs debt card on Financials shows the whole group's cash, which is mostly inside the businesses."
+      how: ["Core liquidity table, corporate column, in BN's interim and annual reports. Cash and financial assets are net of related liabilities."]
 
 # The company's wording for a standard term (the boxes on the other tabs).
 glossary: {}

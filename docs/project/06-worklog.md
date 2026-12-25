@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: BN data check (`v0.10`, decision 310)
+
+- Fixed from the filings: net income (after preferred dividends), costs. Filled: stock pay, dividends, buybacks.
+  Operating income and EBITDA stay blank, now with a reason. Old and new figures, causes and Qualtrim's
+  errors: 12. Line meanings: DATA_NOTES.
+- Operations: 12 charts (were 5), DE from 2023Q1; each part of BN's sum of the parts has one.
+- The cases did not change. 2025 owner EPS reads $0.489 (was $0.507), as filed ($0.49); trailing P/E 41.1x (was 40.4x).
+- Code: typed keys `ni_common`, `direct_costs`, `common_dividends`; `card_notes`, a sentence under a card's
+  title. Tests in `tests/test_bn_quarters.py`, `tests/test_bn_de.py`, `tests/test_sga_and_blanks.py`.
+- Checks: BN 0 fails. Left for Lue: which cash belongs in BN's net cash (05).
+
 ## 2026-12-25: BAM data check (`v0.10`, decision 310)
 
 - Fixed from the filings: net income, debt, 2024 cash. Filled: operating income, EBITDA, pay, 2024Q2 free cash

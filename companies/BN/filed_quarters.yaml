@@ -16,9 +16,21 @@
 #
 # Lines and where they come from (statement and note names as BN prints them):
 # - revenue: "Revenues"; income_tax: "Income taxes" (consolidated statements of operations).
-#   Direct costs are not typed: BN's 40-F tags CostOfSales for a narrower figure ($28,351M in
-#   2025 against direct costs far larger), so they would not tie to the year.
+# - direct_costs: "Direct costs", the statement's one operating cost line beside corporate costs
+#   ($23M in Q3 2026). Since the 2021 annual report it holds wages, overhead and depreciation;
+#   the 40-F tags the line OperatingExpense, which gives the years and half years.
 # - ni_parent: "Net income attributable to: Shareholders" (preferred holders included).
+# - ni_common: note 12, "Net income available to shareholders", after preferred dividends: the
+#   figure behind EPS ($1,263M in Q3 2026) and the one shown as net income.
+# - common_dividends: MD&A Part 2, common equity table, "Common dividends", year to date only
+#   ($480M in nine months of 2026). It equals the cash flow statement's distributions to common
+#   and preferred shareholders ($608M) less preferred dividends ($128M).
+# - sbc: "Add back: equity-based compensation costs" in the MD&A's reconciliation of net income to
+#   distributable earnings (Glossary): stock pay settled in shares, at BN's share. The notes give
+#   only the year, for the whole group ($120M settled in shares and $197M in cash for 2025).
+# - Years (2016FY to 2025FY): lines the 40-F's XBRL lacks, from each annual report furnished on
+#   6-K: "Common shares repurchased" and stock pay (from 2022; the 2022 report restated 2021 from
+#   $119M to $36M, so earlier years are on another basis). 2016 net income to common likewise.
 # - preferred_dividends, dilutive_effect_on_profit, diluted_shares: note 12, "Earnings Per
 #   Share": "Preferred share dividends", "Dilutive impact of exchangeable shares" (typed only
 #   where printed as a number, not "—") and "Class A and Class B shares and share equivalents".
@@ -74,6 +86,10 @@ reports:
     depreciation_amortization: 2188
     capex: 1552
     treasury_purchase: 272
+    direct_costs: 19820
+    ni_common: 79
+    sbc: 27
+    common_dividends: 110
 - period: 2023Q2
   end: '2023-06-30'
   filed: '2023-08-14'
@@ -81,6 +97,10 @@ reports:
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000018/bn-20230630.htm
   instant:
     equity_parent: 40498
+  three_months:
+    sbc: 29
+  year_to_date:
+    sbc: 56
 - period: 2023Q3
   end: '2023-09-30'
   filed: '2023-11-14'
@@ -104,6 +124,9 @@ reports:
     depreciation_amortization: 2246
     capex: 2158
     treasury_purchase: 218
+    direct_costs: 21088
+    ni_common: 189
+    sbc: 26
   year_to_date:
     revenue: 71406
     income_tax: 924
@@ -116,6 +139,10 @@ reports:
     depreciation_amortization: 6648
     capex: 5361
     treasury_purchase: 526
+    direct_costs: 60814
+    ni_common: 308
+    sbc: 82
+    common_dividends: 329
 - period: 2023Q4
   end: '2023-12-31'
   filed: '2024-05-14'
@@ -146,6 +173,10 @@ reports:
     depreciation_amortization: 2475
     capex: 2901
     treasury_purchase: 502
+    direct_costs: 19046
+    ni_common: 60
+    sbc: 28
+    common_dividends: 124
 - period: 2024Q2
   end: '2024-06-30'
   filed: '2024-08-12'
@@ -153,6 +184,10 @@ reports:
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000017/bn-20240630.htm
   instant:
     equity_parent: 41232
+  three_months:
+    sbc: 27
+  year_to_date:
+    sbc: 55
 - period: 2024Q3
   end: '2024-09-30'
   filed: '2024-11-14'
@@ -175,6 +210,9 @@ reports:
     depreciation_amortization: 2410
     capex: 2725
     treasury_purchase: 79
+    direct_costs: 15344
+    ni_common: 21
+    sbc: 28
   year_to_date:
     revenue: 66580
     income_tax: 723
@@ -186,6 +224,10 @@ reports:
     depreciation_amortization: 7320
     capex: 8011
     treasury_purchase: 865
+    direct_costs: 53542
+    ni_common: 82
+    sbc: 83
+    common_dividends: 372
 - period: 2024Q4
   end: '2024-12-31'
   filed: '2025-05-13'
@@ -216,6 +258,10 @@ reports:
     depreciation_amortization: 2455
     capex: 2815
     treasury_purchase: 569
+    direct_costs: 13450
+    ni_common: 33
+    sbc: 26
+    common_dividends: 138
 - period: 2025Q2
   end: '2025-06-30'
   filed: '2025-08-12'
@@ -223,6 +269,10 @@ reports:
   source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000022/bn-20250630.htm
   instant:
     equity_parent: 42493
+  three_months:
+    sbc: 27
+  year_to_date:
+    sbc: 53
 - period: 2025Q3
   end: '2025-09-30'
   filed: '2025-11-17'
@@ -246,6 +296,9 @@ reports:
     depreciation_amortization: 2691
     capex: 3938
     treasury_purchase: 42
+    direct_costs: 14632
+    ni_common: 177
+    sbc: 28
   year_to_date:
     revenue: 54944
     income_tax: 1021
@@ -258,6 +311,10 @@ reports:
     depreciation_amortization: 7680
     capex: 9509
     treasury_purchase: 905
+    direct_costs: 41997
+    ni_common: 440
+    sbc: 81
+    common_dividends: 414
 - period: 2025Q4
   end: '2025-12-31'
   filed: '2026-05-15'
@@ -289,6 +346,10 @@ reports:
     depreciation_amortization: 2631
     capex: 5904
     treasury_purchase: 438
+    direct_costs: 14138
+    ni_common: 58
+    sbc: 31
+    common_dividends: 160
 - period: 2026Q2
   end: '2026-06-30'
   filed: '2026-08-17'
@@ -308,6 +369,9 @@ reports:
     dilutive_effect_on_profit: 4
     diluted_eps: 0.14
     diluted_shares: 2352.7
+    direct_costs: 14939
+    ni_common: 322
+    sbc: 30
   year_to_date:
     revenue: 37986
     income_tax: 734
@@ -320,6 +384,10 @@ reports:
     depreciation_amortization: 5342
     capex: 9575
     treasury_purchase: 549
+    direct_costs: 29077
+    ni_common: 380
+    sbc: 61
+    common_dividends: 320
 - period: 2026Q3
   end: '2026-09-30'
   filed: '2026-11-16'
@@ -339,6 +407,9 @@ reports:
     dilutive_effect_on_profit: 4
     diluted_eps: 0.54
     diluted_shares: 2346.9
+    direct_costs: 16211
+    ni_common: 1263
+    sbc: 29
   year_to_date:
     revenue: 58677
     income_tax: 1147
@@ -351,3 +422,82 @@ reports:
     depreciation_amortization: 8089
     capex: 13490
     treasury_purchase: 808
+    direct_costs: 45288
+    ni_common: 1643
+    sbc: 90
+    common_dividends: 480
+- period: 2016FY
+  end: '2016-12-31'
+  filed: '2017-03-31'
+  accession: 0001628280-17-003230
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000162828017003230/a2016-annualex991.htm
+  year_to_date:
+    treasury_purchase: 148
+    ni_common: 1518
+- period: 2017FY
+  end: '2017-12-31'
+  filed: '2018-03-30'
+  accession: 0001001085-18-000008
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108518000008/bam2017ex991.htm
+  year_to_date:
+    treasury_purchase: 124
+- period: 2018FY
+  end: '2018-12-31'
+  filed: '2019-03-26'
+  accession: 0001001085-19-000006
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108519000006/a2018-40xfex991annualreport.htm
+  year_to_date:
+    treasury_purchase: 389
+- period: 2019FY
+  end: '2019-12-31'
+  filed: '2020-03-27'
+  accession: 0001001085-20-000011
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108520000011/a2019-40xfex991annualreport.htm
+  year_to_date:
+    treasury_purchase: 267
+- period: 2020FY
+  end: '2020-12-31'
+  filed: '2021-03-24'
+  accession: 0001001085-21-000009
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108521000009/a2020-40xfex991annualreport.htm
+  year_to_date:
+    treasury_purchase: 419
+- period: 2021FY
+  end: '2021-12-31'
+  filed: '2022-03-31'
+  accession: 0001001085-22-000010
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108522000010/a2021-40xfex991annualreport.htm
+  year_to_date:
+    treasury_purchase: 368
+- period: 2022FY
+  end: '2022-12-31'
+  filed: '2023-03-24'
+  accession: 0001001085-23-000009
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108523000009/a2022-q4exannualreportxbn.htm
+  year_to_date:
+    treasury_purchase: 686
+    sbc: 62
+- period: 2023FY
+  end: '2023-12-31'
+  filed: '2024-03-19'
+  accession: 0001001085-24-000010
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108524000010/a2023-q4annualreportbn.htm
+  year_to_date:
+    treasury_purchase: 624
+    sbc: 108
+- period: 2024FY
+  end: '2024-12-31'
+  filed: '2025-03-24'
+  accession: 0001001085-25-000009
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108525000009/a2024-q4annualreportbn.htm
+  year_to_date:
+    treasury_purchase: 1001
+    sbc: 109
+- period: 2025FY
+  end: '2025-12-31'
+  filed: '2026-03-18'
+  accession: 0001001085-26-000008
+  source: https://www.sec.gov/Archives/edgar/data/1001085/000100108526000008/a2025-q4bnannualreport.htm
+  year_to_date:
+    treasury_purchase: 1009
+    sbc: 110

@@ -231,11 +231,11 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM.** Order from Lue (Dec 25): BN, TSM, SNPS,
+  - **Progress** (started Dec 24): **done: GE, BAM, BN.** Order from Lue (Dec 25): TSM, SNPS,
     ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
-  - Still with an empty Financials card: BN, BRK-B, CEG, CNSWF, GFL,
+  - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
     GOOGL, ISRG, SAFRY, SNPS, TCEHY.
   - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
 - **CEG** (decision 307), weak points: 2029 EPS of $10.26 against the company's $11.40 to $11.90; contract
@@ -420,12 +420,16 @@ Lue reopens them:
   - No tripwire lines on the charts yet (Lue's).
   - 2025 operating cash flow: BAM's filings differ by $7M (9M less Q3 $650M vs H1 $643M);
     excused for 2025Q3 and 2025FY only. Revisit if the FY2026 10-K restates 2025.
-- **BN, GFL, INTC net income** is before preferred dividends and similar payments, which their EPS takes
-  off, the mismatch fixed at BAM. Q3 2026: BN $1,305M against about $1,267M behind EPS; INTC $3,320M
+- **GFL, INTC net income** is before preferred dividends and similar payments, which their EPS takes
+  off, the mismatch fixed at BAM and BN. Q3 2026: INTC $3,320M
   against $3,184M; GFL -$15M against -$25M (US$). Decide at each company's turn. Owner EPS starts from
   EPS, so it is not affected.
-- **BN buybacks 2023Q2** will read $36M instead of blank at BN's next build ($526M nine months less $272M
-  less $218M, as filed): the new second-quarter rule in 09.
+- **BN after its data check** (Dec 25; findings in 12), for Lue:
+  - Net cash and enterprise value set the whole group's cash ($14.2B) against BN's own debt ($16.1B). BN itself
+    has $2.1B of cash and financial assets. The card says so; choose whether the engine should use BN's own.
+  - Annuity sales were $3.8B in 2026Q3 (2025Q3: $5.0B). Base needs $4B or more a quarter; the warning sign
+    is two quarters below $3B. No line is drawn on the chart yet.
+  - The exclusion of direct costs before 2020 (company.yaml) is for Lue's review.
 - **META** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 report; first run on Lue's Mac
   Dec 12: check 534 pass / 70 fail / 103 flag, verify 6 pass / 25 flag / 0 fail):
   - Rerun on Lue's Mac after the rounding fix and the charts: `terminal run META`, `check`
@@ -513,7 +517,7 @@ Lue reopens them:
     costs; Wealth Solutions DE with growth and the 10% line (N9); realized carry, quarter
     and LTM, with the $400M line (N6); corporate borrowings and borrowings / LTM DE. Not
     drawn: BWS gross spread (N2), buybacks (N8), real-estate marks (N7), debt coverage
-    (N4); corporate borrowings before Dec 2025.
+    (N4). (Dec 25: 12 charts now, from 2023Q1 where filed.)
   - Exit multiple: the rule gives 15.6x (no ten-year median; $41.62 on $2.67). The report's
     17x ("Lue's choice; evidence thin") predates the rule: Lue to record it as an exception
     or keep 15.6x. At $41.62 the base returns about 9.5% a year with dividends at 15.6x and
@@ -532,8 +536,8 @@ Lue reopens them:
     10-K / 10-Q, US GAAP from Q1 2027. The terminal reads one CIK per company: decide how to
     join the two histories when the first 10-K arrives, and treat 2027 as a new basis.
   - Quarters: typed from the 6-K interim reports, 2023Q1-2026Q3 (decision 249). Buybacks are
-    blank in Q4 (no full-year figure in the 40-F) and 2023Q2. The derived 2024Q4 diluted
-    shares (2,577M: restated year less nine months) look high; check against the 2024 40-F.
+    filled for years and Q4 (Dec 25). The derived 2024Q4 diluted shares (2,577M) look high, though
+    the year (2,376.8M) is as the 2025 annual report prints it; it only sets that quarter's derived EPS.
   - Entry $41.62 is the Dec 11 close from market coverage; check against Tiingo after
     `terminal run BN`. history_start 2023 (the 2021 and 2022 spin-offs) for Lue to confirm.
   - Not done: thesis and the report's other scorecard items (N3-N5, N7, N8).
@@ -1246,7 +1250,7 @@ Fixed in the review wrap-up (worklog 2026-12-20):
   figures (TCEHY buybacks).
 
 Left open:
-- **Empty Financials cards with no reason yet** (decision 310): BN, BRK-B, CNSWF, GFL and SAFRY,
+- **Empty Financials cards with no reason yet** (decision 310): BRK-B, CNSWF, GFL and SAFRY,
   listed in `TO_REVIEW` in `tests/test_sga_and_blanks.py`. Give each a `blank_reasons` text or fill it.
 - **Double-click reset vs click-to-expand** (question 6).
 - **Half-year edge cases**: TTM at H1 could use the FY row; SAFRY's diluted-shares card

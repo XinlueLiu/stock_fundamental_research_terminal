@@ -1,7 +1,6 @@
 """BN's distributable earnings (companies/BN/manual_kpis.yaml, decision 116): the segments add
-to DE before realizations each quarter, the derived Q4 2025 agrees with every 2026 release's
-LTM, every chart series has values and draws through 2026Q3, and every company
-file loads."""
+to DE before realizations each quarter, the quarters add to every release's LTM, every
+chart series has values and draws through 2026Q3, and every company file loads."""
 
 from __future__ import annotations
 
@@ -24,7 +23,7 @@ BY: dict[str, dict[str, dict]] = defaultdict(dict)
 for k in DE:
     BY[k["period"]][k["metric"]] = k
 
-QUARTERS = ["2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2", "2026Q3"]
+QUARTERS = [f"{y}Q{q}" for y in range(2023, 2027) for q in (1, 2, 3, 4)][:15]
 SEGMENTS = ["de_am", "de_ws", "de_ob", "de_corp"]
 
 
@@ -38,23 +37,31 @@ def test_segments_add_to_de_before_realizations(period):
     assert sum(_v(period, m) for m in SEGMENTS) == pytest.approx(_v(period, "de_br"), abs=2)
 
 
+@pytest.mark.parametrize("period", QUARTERS)
+def test_parts_add_to_their_segment(period):
+    parts = ["de_bip", "de_bep", "de_bbuc", "de_bpg", "de_ob_other"]
+    assert sum(_v(period, m) for m in parts) == pytest.approx(_v(period, "de_ob"), abs=2)
+    assert _v(period, "de_bam") + _v(period, "de_direct") == pytest.approx(
+        _v(period, "de_am"), abs=2
+    )
+
+
 @pytest.mark.parametrize(
     ("ltm_period", "segment_ltms"),
     [
-        # the Q1, Q2 and Q3 2026 releases' LTM columns: each implies the same Q4 2025
+        # the Q1, Q2 and Q3 2026 releases' LTM columns: 2025 as printed then still adds up
         ("2026Q1", {"de_am": 2848, "de_ws": 1671, "de_ob": 1536, "de_corp": -577, "carry": 528}),
         ("2026Q2", {"de_am": 2938, "de_ws": 1760, "de_ob": 1547, "de_corp": -593, "carry": 520}),
         ("2026Q3", {"de_am": 3006, "de_ws": 1851, "de_ob": 1648, "de_corp": -690, "carry": 588}),
     ],
 )
-def test_derived_q4_2025_agrees_with_each_release(ltm_period, segment_ltms):
+def test_quarters_add_to_each_2026_release(ltm_period, segment_ltms):
     window = QUARTERS[QUARTERS.index(ltm_period) - 3 : QUARTERS.index(ltm_period) + 1]
     for m, ltm in segment_ltms.items():
         assert sum(_v(p, m) for p in window) == pytest.approx(ltm, abs=0.5), (ltm_period, m)
-    assert BY["2025Q4"]["de_br"]["status"] == "derived"
 
 
-@pytest.mark.parametrize("period", ["2025Q4", "2026Q1", "2026Q2", "2026Q3"])
+@pytest.mark.parametrize("period", QUARTERS[3:])
 def test_ltm_columns_match_the_quarters(period):
     window = QUARTERS[QUARTERS.index(period) - 3 : QUARTERS.index(period) + 1]
     assert sum(_v(p, "de_br") for p in window) == pytest.approx(_v(period, "de_br_ltm"), abs=2)
@@ -67,8 +74,8 @@ def test_every_chart_series_has_values():
     manual = {k["metric"] for k in DE}
     for c in cfg.charts:
         for t in c["traces"]:
-            for ref in [t.get("series")] + list(t.get("ratio") or []):
-                if ref:
+            for ref in [t.get("series"), *(t.get("ratio") or []), *(t.get("diff") or [])]:
+                if ref and ref != "core:total_debt":  # the balance sheet's corporate borrowings
                     assert ref.startswith("manual:"), f"{c['id']}: {ref}"
                     assert ref.split(":", 1)[1] in manual, f"{c['id']}: {ref}"
 
@@ -92,38 +99,45 @@ def test_company_files_load():
     assert sf is not None and round(sf.base.owner_eps, 2) == 2.72  # with carry
 
 
-def _store_with_2025_only(tmp_path):
-    """A store as a build from companyfacts leaves it: the 40-F years only (2025 last), so
-    no periods for 2026 (BN's 6-K quarters are not typed)."""
+def _store_to_2025(tmp_path):
+    """A store as a build from companyfacts leaves it: periods to 2025 only (the last 40-F),
+    so none for 2026 (as if BN's 6-K quarters were not typed)."""
     conn = store.connect(tmp_path / "t.db")
     load_manual_inputs(conn, load_company(DIR))
-    for q, end in enumerate(["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31"], 1):
-        conn.execute(
-            """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", basis)
-               VALUES ('BN', ?, 'Q', ?, ?, 'filed')""",
-            (f"2025Q{q}", end[:8] + "01", end),
-        )
+    for y in (2023, 2024, 2025):
+        for q, end in enumerate(["03-31", "06-30", "09-30", "12-31"], 1):
+            conn.execute(
+                """INSERT INTO periods (ticker, fiscal_period, period_type, start, "end", basis)
+                   VALUES ('BN', ?, 'Q', ?, ?, 'filed')""",
+                (f"{y}Q{q}", f"{y}-{end[:3]}01", f"{y}-{end}"),
+            )
     return conn
 
 
 def test_charts_reach_the_last_released_quarter(tmp_path):
-    conn = _store_with_2025_only(tmp_path)
+    conn = _store_to_2025(tmp_path)
     charts = {c["id"]: c for c in operations.charts(conn, "BN", load_config(DIR))}
     assert set(charts) == {
         "de_per_share",
         "de_by_engine",
+        "asset_management",
+        "operating_businesses",
+        "listed_stakes",
         "wealth_solutions",
+        "insurer_gains",
+        "insurer_growth",
         "carry",
-        "corporate_debt",
+        "carry_unrealized",
+        "corporate_liquidity",
     }
     bars, growth = charts["de_per_share"]["traces"]
     assert [p["p"] for p in bars["points"]] == QUARTERS
     assert bars["points"][-1]["end"] == "2026-09-30"
-    assert [p["p"] for p in growth["points"]] == ["2026Q1", "2026Q2", "2026Q3"]
+    assert [p["p"] for p in growth["points"]] == QUARTERS[4:]
 
 
 def test_an_estimate_does_not_add_quarters(tmp_path):
-    conn = _store_with_2025_only(tmp_path)
+    conn = _store_to_2025(tmp_path)
     conn.execute(
         """INSERT INTO manual_inputs (ticker, metric, fiscal_period, value, unit, status,
            source_class, source, source_date)

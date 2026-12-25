@@ -111,6 +111,15 @@ def _config(**extra) -> CompanyConfig:
     return CompanyConfig.model_validate(doc | extra)
 
 
+def test_card_notes_name_known_cards_and_say_something():
+    notes = {"revenue": "The whole group's.", "cash_debt": "Debt is its own."}
+    assert _config(card_notes=notes).card_notes == notes
+    with pytest.raises(ValueError, match="unknown card stock_pay"):
+        _config(card_notes={"stock_pay": "note"})
+    with pytest.raises(ValueError, match="no text for sbc"):
+        _config(card_notes={"sbc": " "})
+
+
 def test_blank_reasons_name_known_metrics_and_say_something():
     assert "10-K" in _config().blank_reasons["sbc"]
     with pytest.raises(ValueError, match="unknown metric stock_pay"):
@@ -121,7 +130,6 @@ def test_blank_reasons_name_known_metrics_and_say_something():
 
 # Cards still empty without a reason, to review company by company (05). Only ever shorten it.
 TO_REVIEW = {
-    "BN": {"operating_income", "ebitda", "sbc", "fcf_ex_sbc"},
     "BRK-B": {"operating_income", "ebitda", "total_debt"},
     "CNSWF": {"sbc", "fcf_ex_sbc"},
     "GFL": {"ebitda"},

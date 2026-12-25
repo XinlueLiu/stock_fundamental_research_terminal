@@ -67,6 +67,7 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 | G | A missing tag is read as zero | BAM: debt | Allow zero only when the balance sheet has no borrowing line and the notes no loan |
 | H | An older filing describes another entity | BAM: June 2024 balance sheet | After a spin-off or merger, list which filings are the same business; compare cash with the cash flow statement |
 | I | A KPI's definition changes and old and new are joined | BAM: fee-bearing capital | At every release, compare its year-ago figure with the one we stored; a difference starts a new series |
+| J | A definition change is applied to lines it did not touch, so good history is dropped | BN: distributable earnings before 2025 | Compare every line old against new; drop only the lines that differ |
 
 ## GE (December 24, 2026): done
 
@@ -107,3 +108,30 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
   capital deployed, fee revenues by source. Skipped: capital raised by strategy, and carried interest received
   (one quarter only).
 - **Readings:** `companies/BAM/crosscheck/qualtrim-2026-12-25.yaml`.
+
+## BN (December 25, 2026): done
+
+| Item | Before | Now, with source | Cause |
+|---|---|---|---|
+| Net income | $1,305M in 2026Q3, before preferred dividends; all quarters and years | $1,263M, "Net income available to shareholders" (6-K, note 12), which gives EPS of $0.54. 2025: $1,140M, was $1,307M | F |
+| Cost of revenue | Years only, a narrower note line ($28,351M in 2025), so gross margin read 62% | "Direct costs": $16,211M in 2026Q3, $56,973M in 2025. Margin 24% in 2025, after wages, overhead and depreciation. Starts in 2020: earlier costs left depreciation out | F |
+| SG&A | $5,131M in 2025, beside the costs | Not shown apart: it sits inside direct costs | F |
+| Stock pay, FCF ex-SBC | Blank | $29M in 2026Q3, BN's share, from its reconciliation of distributable earnings (DE); years from 2022 | C |
+| Dividends | Blank | $160M in 2026Q3, common only (6-K, MD&A) | A |
+| Buybacks | Blank for years, each Q4 and 2023Q2 | $1,009M in 2025 (annual report), $36M in 2023Q2 | A |
+| DE and its parts | From 2025Q1 | From 2023Q1. The 2026 revision changed no DE line | J |
+| Operating income, EBITDA | Blank, no reason | Still blank, with a reason on the card | D |
+
+- **Why operating income stays blank:** revenue less costs would give $4,457M in 2026Q3, but outside owners
+  hold most of those businesses and the insurer is left out. EV/EBITDA would read about 3.5x and look cheap.
+- **Debt was right:** $16,056M is what BN itself owes. Another $266.0B has no claim on BN.
+- **New notes under card titles** (`card_notes`) say which figures are the whole group's.
+- **The cases did not change:** no input in scenarios.yaml or `scripts/bn_dec2026.py` moved.
+- **Differences that are Qualtrim's:** debt is the whole group's; net income is before preferred dividends;
+  2025Q4 revenue is $21,184M against $20,156M filed; 2025Q4 cash flow, dividends and buybacks are 0; 2026
+  figures are up to 3% under the filings; cash changes definition between quarters.
+- **KPIs:** 12 charts (were 5). Added: BAM and direct investments, operating businesses with property, listed
+  stakes at market value, the insurer's gains, its assets and annuity sales, carried interest not yet
+  received, BN's own cash and credit lines. Skipped: net capital value per share (management's own
+  estimate) and revenue by segment (whole businesses).
+- **Readings:** `companies/BN/crosscheck/qualtrim-2026-12-25.yaml`.

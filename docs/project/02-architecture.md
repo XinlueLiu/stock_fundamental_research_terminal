@@ -117,7 +117,8 @@ marketing or G&A has a value for the same period and view, the one place that ru
 `operating_income_from_costs` in company.yaml works out operating income where none is tagged
 (`Builder._operating_income_from_costs`): status `derived`, the formula names every line, and the
 `decumulation` check compares it with pre-tax income less the non-operating lines. `blank_reasons`
-(metric to sentence, known metrics only) shows on an empty Financials card.
+(metric to sentence, known metrics only) shows on an empty Financials card. `card_notes` (metric, `cash_debt`
+or `margins`, to one sentence) shows under a card's title where the figure needs a warning (`finSub` in app.js).
 
 **Opt-in metrics.** `concepts.OPT_IN` (now `personnel`, Compensation) have no default concept: the site and
 `terminal gaps` leave them out unless `concept_overrides` names one. The filing tie-out in

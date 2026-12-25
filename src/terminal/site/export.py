@@ -171,6 +171,7 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         "financials": _financials(cfg, series),  # EBITDA Build view and blank reason (decision 247)
         # why a Financials card is empty (company.yaml, decision 310)
         **({"blank_reasons": cfg.blank_reasons} if cfg.blank_reasons else {}),
+        **({"card_notes": cfg.card_notes} if cfg.card_notes else {}),
         "labels": {m: label(m) for m in metrics},
         "units": {m: UNITS[m] for m in metrics},
         "per_share": sorted(PER_SHARE),

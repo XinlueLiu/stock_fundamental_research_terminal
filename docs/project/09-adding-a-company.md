@@ -41,6 +41,7 @@ check TICKER` has 0 fails:
 | No operating income printed, but every operating cost is | `operating_income_from_costs`: `costs`, `if_printed` (lines shown only in some periods), `nonoperating_costs`, `nonoperating_income`, `reason`. `cost_of_revenue: false` where the statement has no such line | GE, BAM (decision 310) |
 | Pay is printed as a cost line of its own | `concept_overrides: {personnel: [...]}` adds a Compensation part to the costs chart; never where pay sits inside other lines | BAM |
 | Net income over diluted shares does not give the filed EPS | `concept_overrides: {net_income: [...]}` with the line the EPS note uses | BAM: `NetIncomeLoss` was before outside owners' share |
+| A figure is right but would mislead (whole businesses, mostly other owners') | `card_notes: {revenue: "Whole businesses, including the outside owners' share."}`, one plain sentence | BN |
 | A Financials card stays empty | `blank_reasons: {sbc: "GE gives stock pay once a year, in its 10-K."}`, short and plain; a test requires it | GE (decision 310) |
 | A split in the history | `splits` with the 8-K | none |
 

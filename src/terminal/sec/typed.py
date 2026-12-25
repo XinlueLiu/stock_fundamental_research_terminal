@@ -42,6 +42,8 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "equity_parent": ("EquityAttributableToOwnersOfParent", "money"),
     "revenue": ("Revenue", "money"),
     "cost_of_revenue": ("CostOfSales", "money"),
+    # one line for all operating costs (Brookfield's "Direct costs"), as its 40-F tags it
+    "direct_costs": ("OperatingExpense", "money"),
     "rd": ("ResearchAndDevelopmentExpense", "money"),
     "ga": ("AdministrativeExpense", "money"),
     "marketing": ("SellingExpense", "money"),
@@ -51,6 +53,8 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "pretax_income": ("ProfitLossBeforeTax", "money"),
     "income_tax": ("IncomeTaxExpenseContinuingOperations", "money"),
     "ni_parent": ("ProfitLossAttributableToOwnersOfParent", "money"),
+    # what is left of it after preferred dividends, the figure behind EPS (Brookfield)
+    "ni_common": ("ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity", "money"),
     "diluted_eps": ("DilutedEarningsLossPerShare", "per_share"),
     "diluted_shares": ("AdjustedWeightedAverageShares", "shares"),
     # what comes off profit to the parent before diluted EPS (GFL's "Amounts attributable to
@@ -79,6 +83,8 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     # Depreciation and amortisation as one line (Safran's cash flow statement; decision 123).
     "depreciation_amortization": ("AdjustmentsForDepreciationAndAmortisationExpense", "money"),
     "dividends_paid": ("DividendsPaidClassifiedAsFinancingActivities", "money"),
+    # common dividends alone, where the cash flow line includes preferred ones (Brookfield)
+    "common_dividends": ("DividendsPaid", "money"),
     "treasury_purchase": ("PaymentsToAcquireOrRedeemEntitysShares", "money"),
     # Equity lines, for a company that prints no "attributable to owners" total (Constellation;
     # decision 121): company.yaml concept_sums adds them up for stockholders_equity.

@@ -317,6 +317,10 @@ class CompanyConfig(BaseModel):
     # metric -> why its Financials card is empty, in a short plain sentence shown on the card
     # (decision 310). Not shown where the card has values.
     blank_reasons: dict[str, str] = Field(default_factory=dict)
+    # Financials card -> one plain sentence under its title, where the figure would mislead
+    # without it (BN: whole businesses, most of them owned by others). Keyed by metric, or by
+    # "cash_debt" and "margins" for the two cards that show several.
+    card_notes: dict[str, str] = Field(default_factory=dict)
     # Why a debt line with no undimensioned tag is not zero for this company (decision 210):
     # its balance sheet tags debt only by business or entity, so decision 203's zero does
     # not apply. None: decision 203 applies.
@@ -350,6 +354,15 @@ class CompanyConfig(BaseModel):
             raise ValueError(f"blank_reasons: unknown metric {', '.join(unknown)}")
         if empty := sorted(m for m, why in v.items() if not why.strip()):
             raise ValueError(f"blank_reasons: no text for {', '.join(empty)}")
+        return v
+
+    @field_validator("card_notes")
+    @classmethod
+    def _known_cards(cls, v: dict[str, str]) -> dict[str, str]:
+        if unknown := sorted(set(v) - set(UNITS) - {"cash_debt", "margins"}):
+            raise ValueError(f"card_notes: unknown card {', '.join(unknown)}")
+        if empty := sorted(m for m, text in v.items() if not text.strip()):
+            raise ValueError(f"card_notes: no text for {', '.join(empty)}")
         return v
 
     @model_validator(mode="after")

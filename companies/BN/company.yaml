@@ -84,10 +84,28 @@ price_distributions:
     factor: 1.237
     source: "[filed] 6-K 0001193125-22-302324 (filed 2022-12-12, Ex. 99.1: 'completion of the public listing and distribution of a 25% interest in the Corporation's asset management business, through the Manager')"
 
-# None yet. BN's 40-F XBRL has not been read here (the cloud session cannot reach data.sec.gov):
-# `uv run terminal onboard BN` shows what each IFRS metric used; a BN concept that differs from
-# the defaults goes here (05). BN tags many lines with its own extension concepts.
-concept_overrides: {}
+concept_overrides:
+  # Net income after preferred dividends, the line EPS is built on (Q3 2026: $1,263M over 2,346.9M
+  # shares = $0.54). Profit attributable to shareholders ($1,305M) still holds $42M of them.
+  net_income: ["ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity"]
+  # The statement's one operating cost line, "Direct costs". CostOfSales and SG&A are parts of it
+  # from a yearly note ($28,351M and $5,131M of $56,973M in 2025), so they are not shown beside it.
+  cost_of_revenue: ["OperatingExpense"]
+  sga: []
+  # Common dividends; the cash flow line adds the preferred ones ($719M against $552M in 2025).
+  dividends: ["DividendsPaid"]
+
+blank_reasons:
+  operating_income: &whole "BN prints none, and a worked-out figure would mislead: outside owners hold most of the businesses in its accounts. See distributable earnings (DE) in Operations."
+  ebitda: *whole
+
+card_notes:
+  revenue: "Whole businesses, including the outside owners' share. The insurer is not in it."
+  fcf: "Whole businesses, including the outside owners' share. It is not cash BN can spend."
+  sbc: "BN's own share, as it adds it back in distributable earnings."
+  total_costs: "Direct costs of whole businesses: wages, overhead and depreciation included."
+  cash_debt: "Debt is BN's own. Cash is the whole group's: BN itself holds far less (Operations)."
+  margins: "Gross is after wages, overhead and depreciation. Net is BN's share of the profit over all revenue."
 
 # The 2019 40-F (0001001085-20-000009) tags its prior-year column of the EPS note on 2017's
 # dates, with 2018's figures: profit to ordinary holders $3,328M and diluted shares 977.4M,
@@ -110,6 +128,64 @@ fact_exclusions:
     accessions: ["0001001085-20-000009 (40-F 2019)"]
     reason: *bn2017
     decided: "Claude, 2026-12-21 (history from 2016, decision 270: eps_rebuild 2017FY)"
+
+  # Direct costs before the 2021 annual report left depreciation out; it then moved inside the
+  # line (2020: $47,386M as first filed, $53,177M = + $5,791M in the 2021 40-F). The older years
+  # and half years were never re-filed, so costs start in 2020 rather than join two definitions.
+  - concept: OperatingExpense
+    start: 2017-01-01
+    end: 2017-12-31
+    value: 32388000000
+    reason: &bncosts "direct costs without depreciation and amortization, a line of its own until the 2020 annual report; the 2021 40-F (0001001085-22-000008) moved it inside: 2020 $53,177M = $47,386M + $5,791M"
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2018-01-01
+    end: 2018-12-31
+    value: 45519000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2019-01-01
+    end: 2019-12-31
+    value: 52728000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2018-01-01
+    end: 2018-06-30
+    value: 20872000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2018-04-01
+    end: 2018-06-30
+    value: 10781000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2019-01-01
+    end: 2019-06-30
+    value: 24970000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2019-04-01
+    end: 2019-06-30
+    value: 13385000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2020-01-01
+    end: 2020-06-30
+    value: 22155000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
+  - concept: OperatingExpense
+    start: 2020-04-01
+    end: 2020-06-30
+    value: 9446000000
+    reason: *bncosts
+    decided: "Claude, 2026-12-25, BN data check; for Lue's review"
 
 bases:
   # The distribution of 25% of the asset management business (BAM) to BN's shareholders: BN

@@ -1,0 +1,93 @@
+# Cross-check values read from Qualtrim Insights for BN, on Lue's session (read only): the chart data
+# the page itself loads, read on Dec 25, 2026 (data to Q3 2026). No number in the terminal is taken
+# from here. Every difference was traced to the filings; the filings win. The Dec 12 reading is kept.
+#
+# Ours was wrong or blank, now fixed from the filings: net income (before preferred dividends), costs (a
+# narrower note line), dividends, stock pay, buybacks in 2023Q2 and each Q4, DE before 2025.
+#
+# Theirs:
+# - net income: before preferred dividends, so $42M a quarter above the line EPS is built on.
+# - 2026 income and cash flow figures are up to 3% under the 6-Ks, by no single factor (2026Q3: revenue
+#   $20,312M for $20,691M, net income $1,283M for $1,305M; fcf and buybacks too): no filing prints them.
+# - revenue 2025Q4 $21,184M: the 40-F's $75,100M less the nine months of the Q3 report leaves $20,156M.
+# - eps_diluted: net income over their own share count, unrounded; the reports print whole cents.
+# - fcf: up to $29M from operating cash flow less "Property, plant and equipment" additions as printed
+#   (2023Q2: 406 - 1,651 = -$1,245M; theirs -$1,264M). 2025Q4 is 0: missing.
+# - dividends: common and preferred together (2025Q3 $178M; ours $138M, common only). 2025Q4 is 0: missing.
+# - buybacks: 2025Q3 $35M and 2023Q1 $294M against $42M and $272M in the cash flow statement; 2025Q4 missing.
+# - sbc: only 2025Q2 and Q3, and both equal ours (BN's add-back in distributable earnings).
+# - cash: cash and cash equivalents in 2025Q1, Q4 and 2026Q1-Q2; a wider sum in the other quarters
+#   (2026Q3 $20,144M; the balance sheet has $14,238M).
+# - total_debt: the group's debt, mostly without recourse to BN ($245,994M in 2026Q3); ours is what BN
+#   itself owes ($16,056M). Both are right for what they measure; ours is the one the case uses.
+# - ebitda: the whole group's, no rule found; ours is blank with a reason (company.yaml).
+#
+# KPIs: DE by business and DE per share agree in every quarter from 2024. Not taken: net capital value per
+# share (management's own estimate) and revenue by segment (whole businesses). See kpis.yaml.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/BN
+read_on: 2026-12-25
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2023Q1: 23297, 2023Q2: 23668, 2023Q3: 24441, 2023Q4: 24518, 2024Q1: 22907, 2024Q2: 23050, 2024Q3: 20623, 2024Q4: 19426, 2025Q1: 17944, 2025Q2: 18083, 2025Q3: 18917, 2025Q4: 21184, 2026Q1: 18395, 2026Q2: 19279, 2026Q3: 20312}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    note: "Theirs is before preferred dividends; ours is after them, the line EPS is built on."
+    values: {2023Q1: 120, 2023Q2: 81, 2023Q3: 230, 2023Q4: 699, 2024Q1: 102, 2024Q2: 43, 2024Q3: 64, 2024Q4: 432, 2025Q1: 73, 2025Q2: 272, 2025Q3: 219, 2025Q4: 743, 2026Q1: 101, 2026Q2: 355, 2026Q3: 1283}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    values: {2023Q1: 0.0333, 2023Q2: 0.0171, 2023Q3: 0.0763, 2023Q4: 0.28, 2024Q1: 0.0267, 2024Q2: 0.0005, 2024Q3: 0.0091, 2024Q4: 0.1733, 2025Q1: 0.0142, 2025Q2: 0.0988, 2025Q3: 0.0752, 2025Q4: 0.3, 2026Q1: 0.0425, 2026Q2: 0.14, 2026Q3: 0.54}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    values: {2023Q1: -434, 2023Q2: -1264, 2023Q3: 1269, 2023Q4: -1225, 2024Q1: -2571, 2024Q2: -1694, 2024Q3: 665, 2024Q4: -25, 2025Q1: -1118, 2025Q2: -750, 2025Q3: -919, 2025Q4: 0, 2026Q1: -5600, 2026Q2: -1777, 2026Q3: -2180}
+  sbc:
+    ours: quarters.sbc
+    scale: 1e6
+    values: {2025Q2: 27, 2025Q3: 28}
+  dividends:
+    ours: quarters.dividends
+    scale: 1e6
+    note: "Theirs adds preferred dividends; ours is common dividends."
+    values: {2023Q1: 151, 2023Q2: 151, 2023Q3: 150, 2023Q4: 150, 2024Q1: 166, 2024Q2: 166, 2024Q3: 167, 2024Q4: 164, 2025Q1: 177, 2025Q2: 183, 2025Q3: 178, 2025Q4: 0, 2026Q1: 201, 2026Q2: 197, 2026Q3: 202}
+  buybacks:
+    ours: quarters.buybacks
+    scale: 1e6
+    values: {2023Q1: 294, 2023Q2: 36, 2023Q3: 216, 2023Q4: 101, 2024Q1: 500, 2024Q2: 286, 2024Q3: 79, 2024Q4: 136, 2025Q1: 567, 2025Q2: 294, 2025Q3: 35, 2025Q4: 0, 2026Q1: 432, 2026Q2: 110, 2026Q3: 255}
+  cash:
+    ours: quarters.cash
+    scale: 1e6
+    note: "Theirs changes definition between quarters; ours is cash and cash equivalents."
+    values: {2023Q1: 21317, 2023Q2: 21056, 2023Q3: 17126, 2023Q4: 16892, 2024Q1: 16825, 2024Q2: 18203, 2024Q3: 18199, 2024Q4: 20183, 2025Q1: 12437, 2025Q2: 22853, 2025Q3: 25391, 2025Q4: 16242, 2026Q1: 15079, 2026Q2: 14885, 2026Q3: 20144}
+  total_debt:
+    ours: quarters.total_debt
+    scale: 1e6
+    note: "Theirs is the group with debt that has no recourse to BN; ours is corporate borrowings."
+    values: {2023Q1: 173481, 2023Q2: 174676, 2023Q3: 177344, 2023Q4: 176108, 2024Q1: 234293, 2024Q2: 208472, 2024Q3: 210420, 2024Q4: 183521, 2025Q1: 247479, 2025Q2: 209720, 2025Q3: 215506, 2025Q4: 263420, 2026Q1: 233996, 2026Q2: 264982, 2026Q3: 245994}
+  de_asset_management:
+    ours: manual_inputs.de_am
+    scale: 1e6
+    values: {2024Q1: 621, 2024Q2: 636, 2024Q3: 694, 2024Q4: 694, 2025Q1: 684, 2025Q2: 650, 2025Q3: 687, 2025Q4: 746, 2026Q1: 765, 2026Q2: 740, 2026Q3: 755}
+  de_wealth_solutions:
+    ours: manual_inputs.de_ws
+    scale: 1e6
+    values: {2024Q1: 273, 2024Q2: 292, 2024Q3: 364, 2024Q4: 421, 2025Q1: 430, 2025Q2: 391, 2025Q3: 420, 2025Q4: 430, 2026Q1: 430, 2026Q2: 480, 2026Q3: 511}
+  de_operating_businesses:
+    ours: manual_inputs.de_ob
+    scale: 1e6
+    values: {2024Q1: 337, 2024Q2: 371, 2024Q3: 356, 2024Q4: 562, 2025Q1: 426, 2025Q2: 350, 2025Q3: 366, 2025Q4: 460, 2026Q1: 360, 2026Q2: 361, 2026Q3: 467}
+  de_corporate:
+    ours: manual_inputs.de_corp
+    scale: 1e6
+    values: {2024Q1: -230, 2024Q2: -186, 2024Q3: -155, 2024Q4: -179, 2025Q1: -239, 2025Q2: -138, 2025Q3: -140, 2025Q4: -137, 2026Q1: -162, 2026Q2: -154, 2026Q3: -237}
+  de_before_realizations_per_share:
+    ours: manual_inputs.de_br_ps
+    scale: 1
+    values: {2024Q1: 0.42, 2024Q2: 0.47, 2024Q3: 0.53, 2024Q4: 0.63, 2025Q1: 0.55, 2025Q2: 0.53, 2025Q3: 0.56, 2025Q4: 0.63, 2026Q1: 0.59, 2026Q2: 0.61, 2026Q3: 0.64}
+  carry_unrealized:
+    ours: manual_inputs.carry_unrealized
+    scale: 1e6
+    values: {2025Q1: 7059, 2025Q2: 6745, 2025Q3: 6474, 2025Q4: 6369, 2026Q1: 6420, 2026Q2: 6778, 2026Q3: 7320}

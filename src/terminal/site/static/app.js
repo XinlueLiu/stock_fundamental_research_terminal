@@ -1231,6 +1231,8 @@ const finEmpty = (metric, text = "Not reported") => {
   const why = D.blank_reasons?.[metric];
   return h("div", { class: "empty" }, text, why && h("div", { class: "why" }, why));
 };
+// The sentence company.yaml puts under a card's title (card_notes), by the card's term.
+const finSub = (term) => D.card_notes?.[term];
 const ebitdaGapLine = (gap) => `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`;
 function drawFin(el, rng, metric, title, color) {
   const rows = series(metric, state.v, rng);
@@ -1256,7 +1258,7 @@ function drawFin(el, rng, metric, title, color) {
 function finCard(metric, title, color) {
   if (metric === "ebitda" && D.financials?.ebitda_build) return ebitdaCard(title);
   return chartCard({
-    id: `fin:${metric}`, title, term: metric,
+    id: `fin:${metric}`, title, term: metric, sub: finSub(metric),
     draw: (el, rng) => drawFin(el, rng, metric, title, color),
   });
 }
@@ -1269,7 +1271,7 @@ function ebitdaCard(title) {
     "aria-pressed": id === ebitdaMode ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); ebitdaMode = id; refresh(); } }, label)));
   return chartCard({
-    id: "fin:ebitda", title, term: "ebitda", extra: segEl,
+    id: "fin:ebitda", title, term: "ebitda", sub: finSub("ebitda"), extra: segEl,
     draw: (el, rng) => (ebitdaMode === "build" ? drawEbitdaBuild(el, rng) : drawFin(el, rng, "ebitda", title, "accent")),
   });
 }
@@ -1311,7 +1313,7 @@ function toggleCard(key) {
   segEl.replaceChildren(...modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
   return chartCard({
-    id: `toggle:${key}`, title: T.title, term: T.term, extra: segEl,
+    id: `toggle:${key}`, title: T.title, term: T.term, sub: finSub(T.term), extra: segEl,
     draw: (el, rng) => {
       const metrics = mode[2], groups = metrics.map((m) => series(m, state.v, rng)), [rows0] = groups;
       const { first, shown } = finWindow(groups);
@@ -1330,7 +1332,7 @@ function toggleCard(key) {
 function multiCard(title, metrics, kind, pctOf, termKey) {
   const palette = ["accent", "orange", "green", "violet", "red"];
   return chartCard({
-    id: `multi:${title}`, title, term: termKey,
+    id: `multi:${title}`, title, term: termKey, sub: finSub(termKey),
     draw: (el, rng) => {
       const base = pctOf ? Object.fromEntries(series(pctOf, state.v, rng).map((r) => [r.p, r.v])) : null;
       const names = Object.values(metrics);
@@ -1376,7 +1378,7 @@ function costsCard() {
   // cost of revenue (concept_overrides `personnel`, BAM).
   const palette = ["accent", "orange", "teal", "green", "violet", "accent"];
   return chartCard({
-    id: "fin:costs", title: "Costs and expenses", term: "total_costs",
+    id: "fin:costs", title: "Costs and expenses", term: "total_costs", sub: finSub("total_costs"),
     draw: (el, rng) => {
       const total = series("total_costs", state.v, rng);
       const { first, shown } = finWindow([total, ...parts.map(([m]) => series(m, state.v, rng))]);
@@ -1400,7 +1402,7 @@ function costsCard() {
         ...(mk.shapes.length && { margin: { t: 32 } }) });
       addCagrRow(el, metricCagrSpans("total_costs"));
       // Total costs is revenue less operating income; without it the stack is only the lines
-      // the company tags (BN: cost of revenue and SG&A).
+      // the company tags (BN: direct costs).
       setNotes(el, "costs", [!hasTot && "No total: no operating income is filed, so these bars may not be all costs."]);
     },
   });

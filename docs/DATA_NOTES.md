@@ -272,16 +272,18 @@ section.
 - History from 2016 (decision 270): 2016-22 are 40-F years; the half-year 6-K XBRL adds Q1
   and Q2 for 2017-22. Equity before 2023 is tagged only with a dimension, and 2016 diluted
   shares are untagged (blank).
-- Distributable earnings: in Q1 2026 BN revised its 2025 figures (returns on capital as the
-  basis for FFO from direct investments). The 2025 quarters are taken from the 2026
-  releases' prior-year columns; the 2025 releases are on the old basis and are not mixed in.
+- (Dec 25) Distributable earnings are one basis from 2023Q1. The Q1 2026 revision (FFO from direct
+  investments) changed only lines above DE: every 2025 DE line is the same in the 2025 and 2026
+  releases. Quarters come from the next year's prior-year column where there is one.
+- (Dec 25) Line meanings: net income is "Net income available to shareholders", after preferred
+  dividends. Cost of revenue is "Direct costs", which holds wages, overhead and, since the 2021 40-F,
+  depreciation (2020: $47,386M first filed, $53,177M refiled), so it starts in 2020. Dividends are common
+  only. Stock pay is the equity-based add-back in the DE reconciliation, BN's share; the notes give
+  only the year ($120M settled in shares for 2025). Debt is corporate borrowings.
 - Diluted EPS divides profit attributable to ordinary equity holders
   (`ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity`): H1 2023 $119M against
   $189M attributable to shareholders, the gap being preferred share dividends (decision 118).
-  Qualtrim's 2024 quarters are on the old basis too.
-- Q4 2025 is not in any 2026 release as a quarter: it is each 2026 release's LTM column less
-  the 2026 quarters, and the Q1, Q2 and Q3 releases all give the same figure. Per share it
-  is $0.63 from rounded figures (+/- $0.01).
+- Q4 2025 is read from the Q4 2025 release ($0.63 a share); the 2026 releases' LTM columns agree.
 - Diluted EPS (IFRS) is small and erratic beside DE ($0.54 vs $0.64 DE before realizations in
   Q3 2026, $0.03 vs $0.59 in Q1); Qualtrim's quarterly net income differs slightly from the
   releases for Q2 and Q3 2026.
@@ -800,7 +802,7 @@ statements and releases (WebFetch; the filings' own figures, not an aggregator):
   full condensed statements (statement of operations without an operating income line,
   financial position, cash flows), so the ledger can be typed from the releases (05).
 - **BN** reports in US$ (no FX); its Q3 2026 distributable earnings segments add to the
-  total. Its quarters other than the half-year are not typed (05).
+  total. Its quarters are typed from the 6-Ks (decision 249).
 - FX series directions in company.yaml are right: DEXTAUS, DEXCHUS and DEXCAUS are units per
   US$; DEXUSEU is US$ per euro, inverted (decision 123). Flows at the period average,
   balances at the period-end rate, per-share x shares per ADR (normalize/fx.py).
@@ -933,7 +935,7 @@ same full typed ledger from its quarterly reports (05).
 
 - The site drops the combined line where marketing or G&A has a value for the same period and view; the
   database keeps it as filed.
-- BN's comes from the direct costs note (years only), beside the cost of sales already shown.
+- BN's is not shown (Dec 25): it is a yearly note line inside the direct costs already shown.
 - SPGI 2019Q2 is six months less Q1, $380M, not the $387M tagged: the other side of the $7M
   reclassification already handled for cost of revenue. QCOM 2023Q3 is $618M tagged, $616M by difference.
 - BRK-B tags SG&A for one segment group only, so it has none.
