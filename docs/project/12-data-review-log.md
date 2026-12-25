@@ -35,6 +35,10 @@ One fresh agent per company; it edits, the lead reviews and commits. Nothing els
 8. **Write** the entry below, 05, 06. Report under 300 words. List any figure or claim not read directly in
    the named document.
 
+**Disk space.** The database is 2.6 GB, and a full disk stopped SNPS's review for 52 minutes without an error
+(December 25). Do not copy it: export the few rows needed for a before and after comparison to a small file.
+Check `df -h .` first, and delete your own large temporary files and stop your helper servers at the end.
+
 ### The lead's part (Lue, December 25, 2026)
 
 1. Start one fresh agent per company, in the order in [05](05-open-items.md), pointing it to the steps above.
