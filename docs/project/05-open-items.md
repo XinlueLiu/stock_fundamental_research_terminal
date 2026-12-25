@@ -655,10 +655,9 @@ Lue reopens them:
     sizing stay out of the public repository.
 - **CP** (added Dec 24, from CP's filings and Lue's Phases 1-4 report; 590 pass, 0 fail, 59 flag;
   `verify` 1 pass):
-  - **Lue's choices**: (1) Bear, Base and Bull: pending on Home; (2) the correlation group: the report
-    says "trade-sensitive; loose link to the road/infrastructure group", entered as `trade-sensitive`;
-    (3) UP-NS advocacy (C$44M in nine months of 2026) is left out of owner EPS, as CP does. The
-    report asks whether it should count (F1); it would take about C$0.04 a share off the nine months;
+  - **Lue's choices**: (1) Bear, Base and Bull: pending on Home; (2) settled Dec 24: the correlation
+    group is `trade-sensitive`; (3) settled Dec 24: UP-NS advocacy (C$44M in nine months of 2026,
+    about C$0.04 a share) stays out of owner EPS, as CP does;
     (4) stock pay moves with the share price and is mostly settled in cash, so free cash flow already
     bears the cash part. FCF after stock pay takes the whole expense off again, as for every
     company; (5) whether the report's tripwires (comments in thesis.yaml) go live.

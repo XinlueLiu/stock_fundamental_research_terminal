@@ -13,7 +13,7 @@ fx_series: DEXCAUS         # FRED daily noon buying rate, C$ per US$
 adr_ratio: 1               # [filed] the NYSE and TSX lines are the same common shares
 taxonomy: us-gaap
 tier: 2                    # [L] Lue, CPKC Phases 1-4 report, Dec 12 2026, section 1.8: Tier 2
-correlation_group: trade-sensitive   # [L] same report: "trade-sensitive; loose link to the road/infrastructure group" (Lue to confirm)
+correlation_group: trade-sensitive   # [L] same report: "trade-sensitive; loose link to the road/infrastructure group"; confirmed by Lue, Dec 24 2026
 research_group: Group-4-Physical-Infrastructure   # [L] Lue's folder under companies/phase_research/ for its Phases 1-4 report
 coverage_start: 2017Q1     # no golden window: the rules check the whole history
 history_start: 2016
