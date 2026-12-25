@@ -395,7 +395,8 @@ def filings(
     from terminal.sec import form4, sixk
 
     if not ctx.company.config.sec_filer:
-        return {**_NO_SEC, "filings": 0, "form4_docs": 0, "insider_lines": 0, "headcount": None}
+        nothing = {"filings": 0, "form4_docs": 0, "insider_lines": 0, "headcount": None}
+        return {**_NO_SEC, **nothing, "earnings_6k": 0, "unread_6k": []}
     client = client or SecClient(ctx.paths.sec_cache, sec_user_agent())
     cik = ctx.company.config.cik
     payload = fl.fetch_submissions(client, cik, refresh=refresh_index)
