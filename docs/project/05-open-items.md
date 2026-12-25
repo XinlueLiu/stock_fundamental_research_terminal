@@ -399,8 +399,9 @@ Lue reopens them:
     (no quarterly amount stated). Lue to decide whether either is an adjustment.
   - short_term_debt reads term debt only, without commercial paper ($1,997M).
 - **BAM** (data checked Dec 25, 2026; [12](12-data-review-log.md)):
-  - **Q3 2026 one-offs, Lue to decide:** a $140M goodwill impairment and an $88M gain on selling Oaktree
-    interests to BWS are in net income and not entered as adjustments; nor is unrealized carry ($604M).
+  - Q3 2026's $140M goodwill write-down and $88M gain on Oaktree stakes sold to BWS are entered as one-offs
+    (Lue, Dec 25). Tax and outside owners' share are not stated; replace if the 10-K gives them.
+    Unrealized carry ($604M) stays in: it recurs.
   - The $2.0B Oaktree gain is on BAM's own 74% ($3.9B to $5.9B, Q3 2026 10-Q). Its tax is not stated;
     replace the figure if the 10-K gives it.
   - No tripwire lines on the charts yet (Lue's).

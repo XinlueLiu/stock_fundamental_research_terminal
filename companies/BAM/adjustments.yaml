@@ -1,12 +1,12 @@
 # One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
 #
-# BAM's GAAP EPS is far from owner EPS, and only one item of the gap is a one-off. Lue's owner
+# BAM's GAAP EPS is far from owner EPS, and only three items of the gap are one-offs. Lue's owner
 # EPS for BAM (Phases 1-4, Nov 9 2026) is distributable earnings (DE) less after-tax stock pay,
 # a non-GAAP figure from BAM's earnings release that no XBRL fact carries. GAAP net income also
 # moves with unrealized carried interest (Q3 2026 $604M before its compensation), equity-
 # method income in place of the FRE share, and amortization of intangibles (larger since
-# Oaktree). Those are recurring and are not entered here; whether to treat unrealized carry as
-# a mark (as GOOGL's equity-security marks, decision 106) is open for Lue (05). The scenarios
+# Oaktree). Those are recurring and are not entered here; unrealized carry stays
+# in, because it comes and goes every quarter (Lue, Dec 25 2026). The scenarios
 # use the report's DE basis directly.
 #
 # 1. Oaktree remeasurement gain (Q3 2026). On consolidating Oaktree (July 31, 2026) BAM
@@ -18,6 +18,10 @@
 #    25, 2026). It was BAM's holding, so the whole gain is taken against the common stockholders'
 #    net income. Neither document states the tax on it, so after tax is the stated $2.0B [est];
 #    Q3's effective rate was 9.9% ($331M on $3,330M), which would put it near $1.8B.
+# 2. Goodwill impairment and 3. gain on Oaktree corporate investments sold to BWS (Q3 2026; Lue,
+#    Dec 25 2026). Both are stated once, in the 10-Q's results discussion, as consequences of the
+#    Oaktree deal. Neither the tax nor any outside owners' share is stated, so the whole amount
+#    is taken after tax [est], as for the Oaktree gain.
 - id: bam-2026q3-oaktree-remeasurement
   period: 2026Q3
   item: Gain on remeasuring the previously held Oaktree interest at consolidation
@@ -31,3 +35,29 @@
   decided: 2026-12-12
   tags: [filed, est]
   settle: "Replace with the gain and its tax from the Oaktree note of the 2026 10-K (February 2027)."
+- id: bam-2026q3-goodwill-impairment
+  period: 2026Q3
+  item: Goodwill written down when Oaktree was integrated
+  label: Goodwill write-down
+  amount_pretax_musd: -140
+  amount_after_tax_musd: -140
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-26-071827, results of operations, three months ended September 30, 2026: 'the impairment of $140 million of goodwill within certain operating groups as a result of the integration of Oaktree'"
+  notes: "In other income (expenses), net, below operating income. Ties to goodwill: $236M at December 2025 plus $1,771M from Oaktree less $140M is $1,867M, against $1,868M filed."
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace with the tax and any outside owners' share if the 2026 10-K (February 2027) gives them."
+- id: bam-2026q3-oaktree-investments-sale
+  period: 2026Q3
+  item: Gain on Oaktree corporate investments sold to BWS
+  label: Gain on Oaktree stakes sold to BWS
+  amount_pretax_musd: 88
+  amount_after_tax_musd: 88
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-26-071827, results of operations, three months ended September 30, 2026: 'an approximate $88 million gain on the disposition of Oaktree corporate investments to BWS as part of the Oaktree Acquisition was recognized in share of income from equity method investments'"
+  notes: "In share of income from equity method investments, below operating income."
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace with the tax and any outside owners' share if the 2026 10-K (February 2027) gives them."

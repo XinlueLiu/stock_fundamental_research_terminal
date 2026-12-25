@@ -3,6 +3,13 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: BAM Q3 2026 one-offs, two standing rules (`v0.10`)
+
+- Entered at Lue's word: $140M goodwill write-down and $88M gain on Oaktree stakes sold to BWS (Q3 2026 10-Q).
+  Owner EPS of 2026Q3 is $0.432 (was $0.400). After-tax amounts equal the pre-tax ones [est]: the 10-Q states neither
+  the tax nor outside owners' share. The cases use distributable earnings and did not change.
+- Review steps (12): clear one-offs are entered without asking; a new cause is checked at every finished company.
+
 ## 2026-12-25: SNPS Q4 FY2026 one-offs (`v0.10`)
 
 - Entered under the existing policy (approved by Lue): restructuring $149.3M and acquisition and divestiture costs

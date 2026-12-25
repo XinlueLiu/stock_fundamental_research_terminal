@@ -27,6 +27,10 @@ One fresh agent per company; it edits, the lead reviews and commits. Nothing els
    EBITDA, free cash flow, stock pay, SG&A, cash, debt, dividends, buybacks and every KPI chart.
    Compare by script; look only at differences over 1%, and name the filing line behind each.
 4. **Fix** from official sources (309, 310): a rule or tag, not a typed number, wherever one exists.
+   **One-offs:** read every quarter's results text and non-GAAP table for write-downs, gains or losses on sales,
+   restructuring and deal costs that are missing from `adjustments.yaml`. Enter the clear ones that fit the
+   company's approved policy without asking, and list them in the report. Ask on unclear ones, such as a
+   "one-time" cost that returns every year (Lue, December 25, 2026).
 5. **KPIs:** keep one only if it tests the story, drives a case or feeds a warning sign (309).
 6. **Cases:** does any corrected figure feed the case script or scenarios.yaml? If so, stop and report the
    effect; the lead takes it to Lue. Never change a case on the way.
@@ -46,7 +50,9 @@ Check `df -h .` first, and delete your own large temporary files and stop your h
 2. When it reports, read the diff and check at least one changed number against the filing.
 3. If a corrected number affects a Bear, Base or Bull case, stop and ask Lue before changing the case.
 4. Commit that company on its own, update the progress line in 05, then start the next with a fresh agent.
-5. Give Lue a short summary: what was wrong, what changed, whether a case is affected, commits to push.
+5. If the review found a new cause, add it below, automate it where possible, and check every finished company
+   for it before starting the next (Lue, December 25, 2026).
+6. Give Lue a short summary: what was wrong, what changed, whether a case is affected, commits to push.
 
 Lue may compact the lead's chat while an agent runs. To pick up again: this file, the progress line in 05,
 `git log` and `git status` (uncommitted files belong to the company in progress).
@@ -123,6 +129,8 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
 - **KPIs:** Qualtrim's nine were all there. Added: capital by strategy, BN's insurer against everyone else,
   capital deployed, fee revenues by source. Skipped: capital raised by strategy, and carried interest received
   (one quarter only).
+- **One-offs entered later the same day (Lue):** Q3 2026's $140M goodwill write-down and $88M gain on Oaktree stakes
+  sold to BWS. Owner EPS of the quarter is $0.43 (was $0.40). Tax and outside owners' share are not stated.
 - **Readings:** `companies/BAM/crosscheck/qualtrim-2026-12-25.yaml`.
 
 ## BN (December 25, 2026): done
