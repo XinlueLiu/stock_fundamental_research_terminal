@@ -80,6 +80,9 @@ rounding_tolerances:
   default:
     unit_usd: 1000000
     reason: "filed in whole millions: FY2026 10-K 0000804328-26-000128 and 8-K Ex. 99.1 0000804328-26-000127, revenue $43,120M [filed]"
+  sga:
+    usd: 2500000
+    reason: "filed in whole millions, and one quarter is $2M apart as first filed: Q3 FY2023 three months $618M, nine months $1,854M less six months $1,238M = $616M (10-Qs 0000804328-23-000043, -23-000023) [filed]"
 
 # No rate needed: with intangible_amortization blank there is no after-tax add-back (decision
 # 100), and every one-off carries its after-tax amount (adjustments.yaml). For reference, QCOM

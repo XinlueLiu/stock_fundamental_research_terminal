@@ -38,6 +38,8 @@ check TICKER` has 0 fails:
 | A company files every dollar figure in whole millions, so YTD differences and quarter sums miss by $1M | `rounding_tolerances: {default: {unit_usd: 1000000, reason}}`, and a metric filed coarser gets its own `unit_usd` | META: depreciation in tens of millions (decision 119) |
 | A company changed the precision it files at (thousands, then millions) | `rounding_tolerances: {default: {unit_usd_from: {"2015Q1": 1000, "2024Q1": 1000000}, reason}}`, the first period at each unit | MLM: thousands, $0.1M, whole millions (decision 168) |
 | A metric missing that is a sum of two others | a fallback in `normalize/build.py derive` | D&A = depreciation + amortization (decision 95) |
+| No operating income printed, but every operating cost is | `operating_income_from_costs`: `costs`, `if_printed` (lines shown only in some periods), `nonoperating_costs`, `nonoperating_income`, `reason` | GE (decision 310) |
+| A Financials card stays empty | `blank_reasons: {sbc: "GE gives stock pay once a year, in its 10-K."}`, short and plain; a test requires it | GE (decision 310) |
 | A split in the history | `splits` with the 8-K | none |
 
 Check the latest quarter and year in two official places, the filing and the earnings release

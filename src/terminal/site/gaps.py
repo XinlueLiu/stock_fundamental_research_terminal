@@ -54,6 +54,7 @@ FIN_OPTIONAL = (
     "marketing",
     "tech_dev",
     "g_and_a",
+    "sga",
     "total_costs",
     "owner_eps_full",
     "sbc_after_tax_per_share",
@@ -223,6 +224,17 @@ def financials(d: dict) -> list[Gap]:
             kind = "blank" if core else "info"
             out.append(Gap("financials", m, kind, "empty: " + ", ".join(empty), reasons))
     return out
+
+
+def unexplained_blanks(d: dict) -> list[str]:
+    """Core metrics whose Financials card is empty in every view with no `blank_reasons` text
+    in company.yaml (decision 310)."""
+    return [
+        m
+        for m in FIN_CORE
+        if not any(_num(r["v"]) for v in VIEWS for r in _rows(d, m, v))
+        and m not in d.get("blank_reasons", {})
+    ]
 
 
 def operations(d: dict, configured: list[str] | None = None) -> list[Gap]:

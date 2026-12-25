@@ -1226,6 +1226,11 @@ function finWindow(groups) {
   }).sort()[0];
   return { first, shown: groups.map((rows) => rows.filter((r) => r.p >= first)) };
 }
+// An empty Financials card, with the reason company.yaml gives for the blank (decision 310).
+const finEmpty = (metric, text = "Not reported") => {
+  const why = D.blank_reasons?.[metric];
+  return h("div", { class: "empty" }, text, why && h("div", { class: "why" }, why));
+};
 const ebitdaGapLine = (gap) => `EBITDA is blank where a part is not filed (latest: ${gap.period} ${gap.missing}).`;
 function drawFin(el, rng, metric, title, color) {
   const rows = series(metric, state.v, rng);
@@ -1236,7 +1241,7 @@ function drawFin(el, rng, metric, title, color) {
     const annual = series(metric, "annual", "All").some((r) => isNum(r.v));
     // A quarterly card that does not show the gap quarter cannot name it (decision 247).
     const namesPeriod = gap && (state.v !== "quarterly" || rows.some((r) => r.p === gap.period));
-    el.replaceChildren(h("div", { class: "empty" },
+    el.replaceChildren(finEmpty(metric,
       state.v !== "annual" && annual ? "Not reported in this view; see Annual"
         : gap ? `Not reported: ${namesPeriod ? `${gap.period} ` : ""}${gap.missing} not filed`
         : "Not reported"));
@@ -1301,7 +1306,7 @@ function toggleCard(key) {
   const mode = modes.find((m) => m[0] === toggleMode[key]) || modes[0];
   // No mode has numbers in this view (BN's TTM: a half-year filer read as quarters).
   if (!mode) return chartCard({ id: `toggle:${key}`, title: T.title, term: T.term,
-    draw: (el) => el.replaceChildren(h("div", { class: "empty" }, "Not reported")) });
+    draw: (el) => el.replaceChildren(finEmpty(T.modes[0][2][0])) });
   const segEl = h("div", { class: "seg small", style: "flex-wrap:wrap;margin:4px 0 6px" });
   segEl.replaceChildren(...modes.map(([id, label]) => h("button", { "aria-pressed": id === mode[0] ? "true" : "false",
     onclick: (e) => { e.stopPropagation(); toggleMode[key] = id; refresh(); } }, label)));
@@ -1351,12 +1356,14 @@ function multiCard(title, metrics, kind, pctOf, termKey) {
 }
 // A shorter first trace must not put early periods from another trace at the end.
 const finCategoryAxis = () => ({ ...CAT(), categoryorder: "category ascending" });
-// The four filed cost lines stacked, with the total (revenue - operating income, derived) as
+// The filed cost lines stacked, with the total (revenue - operating income, derived) as
 // a tick over each bar; the CAGR band is the total's. In 11 quarters of 2015-2019 the filed
 // parts do not add up to the derived total (DATA_NOTES), so the tick can sit off the stack.
 function costsCard() {
-  const parts = [["cost_of_revenue", "Cost of revenue"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"]];
-  const palette = ["accent", "teal", "green", "violet"];
+  // SG&A is the one combined line some companies file instead of marketing and G&A; the export
+  // blanks it where either of those has a value, so no cost is stacked twice (decision 310).
+  const parts = [["cost_of_revenue", "Cost of revenue"], ["sga", "SG&A"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"]];
+  const palette = ["accent", "orange", "teal", "green", "violet"];
   return chartCard({
     id: "fin:costs", title: "Costs and expenses", term: "total_costs",
     draw: (el, rng) => {

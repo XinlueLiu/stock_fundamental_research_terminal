@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from terminal.judgment.adjustments import Adjustment
 from terminal.judgment.estimates import EstimateSnapshot
 from terminal.judgment.kpis import ManualKpi
+from terminal.normalize.concepts import UNITS
 
 # A research-group folder name: "Group-<number>-<Words-joined-by-hyphens>".
 RESEARCH_GROUP = re.compile(r"^Group-(\d+)-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)$")
@@ -91,6 +92,27 @@ class ConceptSum(BaseModel):
     # The same total as an earlier presentation printed it (decision 122): used for a period
     # where a part of `concepts` is missing and every part of these is filed.
     or_concepts: list[str] = Field(default_factory=list)
+
+
+class OperatingIncomeFromCosts(BaseModel):
+    """Operating income for a company that prints none but prints every operating cost line
+    (decision 310, GE): revenue less cost_of_revenue less `costs`. `if_printed` names operating
+    lines the statement shows only in some periods (a goodwill impairment); an untagged one
+    counts as none.
+
+    `nonoperating_costs` and `nonoperating_income` are the statement's other lines before tax.
+    They rebuild the same figure from pre-tax income, and the `decumulation` check compares the
+    two every quarter, so a cost line GE adds later fails the check instead of being missed."""
+
+    model_config = ConfigDict(extra="forbid")
+    costs: list[str] = Field(min_length=1)
+    if_printed: list[str] = Field(default_factory=list)
+    nonoperating_costs: list[str] = Field(min_length=1)
+    nonoperating_income: list[str] = Field(default_factory=list)
+    reason: str
+
+    def concepts(self) -> list[str]:
+        return self.costs + self.if_printed + self.nonoperating_costs + self.nonoperating_income
 
 
 class MarketCapShares(BaseModel):
@@ -287,6 +309,12 @@ class CompanyConfig(BaseModel):
     # metric -> {concepts, reason}: the metric is the sum of lines tagged separately (CDNS
     # amortization: operating expenses + cost of revenue); blank when a part is missing.
     concept_sums: dict[str, ConceptSum] = Field(default_factory=dict)
+    # Operating income worked out from the filed cost lines, where none is printed (decision
+    # 310). A tagged operating income always wins. None: it stays blank.
+    operating_income_from_costs: OperatingIncomeFromCosts | None = None
+    # metric -> why its Financials card is empty, in a short plain sentence shown on the card
+    # (decision 310). Not shown where the card has values.
+    blank_reasons: dict[str, str] = Field(default_factory=dict)
     # Why a debt line with no undimensioned tag is not zero for this company (decision 210):
     # its balance sheet tags debt only by business or entity, so decision 203's zero does
     # not apply. None: decision 203 applies.
@@ -312,6 +340,15 @@ class CompanyConfig(BaseModel):
     # Profile facts not in any filing, each [L] with where you got it.
     profile: ManualProfile = Field(default_factory=ManualProfile)
     overlaps: list[Overlap] = Field(default_factory=list)  # correlation with other holdings
+
+    @field_validator("blank_reasons")
+    @classmethod
+    def _known_metrics(cls, v: dict[str, str]) -> dict[str, str]:
+        if unknown := sorted(set(v) - set(UNITS)):
+            raise ValueError(f"blank_reasons: unknown metric {', '.join(unknown)}")
+        if empty := sorted(m for m, why in v.items() if not why.strip()):
+            raise ValueError(f"blank_reasons: no text for {', '.join(empty)}")
+        return v
 
     @model_validator(mode="after")
     def _foreign_filer(self) -> CompanyConfig:
@@ -356,11 +393,14 @@ class CompanyConfig(BaseModel):
 
     def archive_concepts(self) -> list[str]:
         """Every concept the build reads beyond companyfacts' own list: the candidates in
-        concept_overrides and the parts in concept_sums (decision 204). A part tagged by
+        concept_overrides, the parts in concept_sums (decision 204) and the cost lines of
+        operating_income_from_costs (decision 310). A part tagged by
         share class lives only in the filing's XBRL, like an override (decision 117)."""
         names = [c for cands in self.concept_overrides.values() for c in cands]
         for parts in self.concept_sums.values():
             names += parts.concepts + parts.or_concepts
+        if self.operating_income_from_costs:
+            names += self.operating_income_from_costs.concepts()
         return list(dict.fromkeys(names))
 
 

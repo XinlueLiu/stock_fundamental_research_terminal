@@ -1,0 +1,47 @@
+# Cross-check values read from Qualtrim Insights for GE, on Lue's session (read only): the chart data
+# the page itself loads, read on Dec 24, 2026 (data to Q3 2026). No number in the terminal is taken
+# from here. Every difference was traced to the filings; the filings win.
+#
+# - revenue: 2023Q1 and Q4 still hold GE Vernova. 2025Q3 is $12,221M; the 10-Q prints $12,181M.
+# - fcf: 2026 is $45M to $63M a quarter lower. Nine months: $7,170M in total less $1,002M, against
+#   $7,329M from continuing businesses less $1,002M here (GE's own starting point).
+# - sga: matches from 2025Q3. Earlier quarters are not the filed line (2025Q1 $1,577M against $876M).
+# - ebitda: 2026Q3 is 2,805 + 231 + 336 = $3,372M; ours is 2,427 + 336 = $2,763M.
+#   Over 2025 the two differ by $6M ($7,264M and $7,270M), so the quarters differ by timing.
+# - eps_diluted: the 10-Qs print $1.70 (2024Q3) and $1.89 (2025Q2), as here. 2025Q4 is the filed year
+#   of $8.14 less three quarters, $2.40; Qualtrim has $2.381.
+# - Cash held investment securities until 2025Q3; its debt is long-term borrowings only.
+#
+# KPIs: Qualtrim has four, and all are on our Operations tab: remaining performance obligation, sales by
+# segment, commercial margin and LEAP deliveries. LEAP, the backlog and 2023-24 sales match in every
+# period we show; 2025 segment figures differ because ours are recast and Qualtrim's mix the two bases.
+# Nothing to add. We also show orders, shop visits, services against equipment and adjusted profit.
+source: Qualtrim Insights, https://www.qualtrim.com/app/insights/GE
+read_on: 2026-12-24
+series:
+  revenue:
+    ours: quarters.revenue
+    scale: 1e6
+    values: {2023Q1: 14485, 2023Q2: 8754, 2023Q3: 9302, 2023Q4: 19423, 2024Q1: 8955, 2024Q2: 9093, 2024Q3: 9842, 2024Q4: 10811, 2025Q1: 9934, 2025Q2: 11022, 2025Q3: 12221, 2025Q4: 12717, 2026Q1: 12392, 2026Q2: 13349, 2026Q3: 14118}
+  net_income:
+    ours: quarters.net_income
+    scale: 1e6
+    values: {2023Q1: 7506, 2023Q2: 33, 2023Q3: 352, 2023Q4: 1592, 2024Q1: 1539, 2024Q2: 1266, 2024Q3: 1852, 2024Q4: 1899, 2025Q1: 1978, 2025Q2: 2028, 2025Q3: 2157, 2025Q4: 2540, 2026Q1: 1904, 2026Q2: 2370, 2026Q3: 2288}
+  eps_diluted:
+    ours: quarters.eps_diluted
+    scale: 1
+    values: {2023Q1: 6.709, 2023Q2: -0.023, 2023Q3: 0.237, 2023Q4: 1.447, 2024Q1: 1.395, 2024Q2: 1.151, 2024Q3: 1.687, 2024Q4: 1.75, 2025Q1: 1.835, 2025Q2: 1.901, 2025Q3: 2.022, 2025Q4: 2.381, 2026Q1: 1.815, 2026Q2: 2.26, 2026Q3: 2.2}
+  fcf:
+    ours: quarters.fcf
+    scale: 1e6
+    note: "Qualtrim uses total operating cash flow; ours is the continuing businesses' line."
+    values: {2023Q1: -558, 2023Q2: 121, 2023Q3: 1421, 2023Q4: 2611, 2024Q1: 571, 2024Q2: 835, 2024Q3: 1242, 2024Q4: 1030, 2025Q1: 1301, 2025Q2: 1919, 2025Q3: 2194, 2025Q4: 1850, 2026Q1: 1492, 2026Q2: 2860, 2026Q3: 1816}
+  sga:
+    ours: quarters.sga
+    scale: 1e6
+    values: {2023Q1: 2826, 2023Q2: 1648, 2023Q3: 1711, 2023Q4: 3281, 2024Q1: 1653, 2024Q2: 1591, 2024Q3: 2044, 2024Q4: 1059, 2025Q1: 1577, 2025Q2: 1718, 2025Q3: 1195, 2025Q4: 997, 2026Q1: 1084, 2026Q2: 1131, 2026Q3: 1114}
+  ebitda:
+    ours: quarters.ebitda
+    scale: 1e6
+    note: "Qualtrim's is pre-tax income plus interest and D&A, so it holds other income and gains; ours is operating income plus D&A."
+    values: {2023Q1: 7268, 2023Q2: 1829, 2023Q3: 895, 2023Q4: 2839, 2024Q1: 2540, 2024Q2: 1978, 2024Q3: 2457, 2024Q4: 2815, 2025Q1: 2754, 2025Q2: 2858, 2025Q3: 3043, 2025Q4: 3408, 2026Q1: 2740, 2026Q2: 3329, 2026Q3: 3372}

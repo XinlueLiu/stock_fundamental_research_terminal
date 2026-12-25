@@ -66,6 +66,11 @@ def test_quarters_add_up_to_year_to_date_and_the_year():
 
 
 def test_operating_income_is_revenue_less_costs_and_sga():
+    for r in DOC["reports"]:  # all four lines as printed (SG&A since decision 310)
+        for b in ("three_months", "year_to_date"):
+            if x := r.get(b):
+                left = x["revenue"] - x["cost_of_revenue"] - x["sga"]
+                assert left == pytest.approx(x["operating_income"], abs=0.05), (r["period"], b)
     # 2026Q3: 2,155.3 - 1,728.7 - 277.2 SG&A
     assert BY["2026Q3"]["three_months"]["operating_income"] == pytest.approx(149.4)
     assert BY["2024FY"]["year_to_date"]["operating_income"] == pytest.approx(264.3)

@@ -74,6 +74,16 @@ fact_exclusions:
       basis (the 2020 10-Qs recast it again, to $473M). Q2 is six months less Q1 as filed,
       $459M, carrying the change, the AAPL precedent (decision 112).
     decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
+  - concept: SellingGeneralAndAdministrativeExpense
+    start: 2019-04-01
+    end: 2019-06-30
+    value: 387000000
+    accessions: ["0000064040-19-000162 (10-Q Q2 2019)"]
+    reason: >-
+      The other side of the $7M reclassification above: six-month selling and general $755M is
+      Q1 $375M less $7M plus Q2 $387M. Q2 is six months less Q1 as filed, $380M, so cost and
+      SG&A add to the filed total and the quarters to the year ($1,517M).
+    decided: "Claude, 2026-12-24, with the SG&A line (decision 310); for Lue's review"
   - concept: EffectiveIncomeTaxRateContinuingOperations
     start: 2020-04-01
     end: 2020-06-30

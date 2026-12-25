@@ -32,12 +32,12 @@ charts:
       how: ["As printed in the 10-Qs, and in the text of the Q4 2025 release.", "Not printed for Q4 2024 alone. Before 2024 GE gave growth in the number of visits, a different measure."]
   - id: adj_operating_profit
     title: Adjusted operating profit
-    sub: "GE's own measure (non-GAAP). GE files no operating income, so Financials shows none."
+    sub: "GE's own measure (non-GAAP). Financials shows operating income worked out from GE's filed cost lines, a different figure."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 2}
     traces:
       - {series: manual:adj_operating_profit, name: Adjusted operating profit, kind: bar, color: accent}
     explain:
-      text: "Q3 2026: $2.99B, up 30% from $2.30B a year earlier. It leaves out run-off insurance, separation and restructuring costs, pension income and gains on stakes, so it is not comparable with another company's operating income."
+      text: "Q3 2026: $2.99B, up 30% from $2.30B a year earlier. It leaves out run-off insurance, separation and restructuring costs, pension income and gains on stakes, so it is not comparable with another company's operating income. Worked out from the filed lines, which keep insurance and separation costs in, operating income was $2.43B."
       how: ["As printed in each quarter's release; 2023 and Q1 2024 from the next year's prior-year columns.", "2023Q1 is six months less the second quarter."]
   - id: segment_sales
     title: Sales by segment
@@ -123,4 +123,8 @@ charts:
     explain:
       text: "At Q3 2026 GE owed $19.3B against $8.8B of cash and $1.5B of time deposits longer than three months, which the balance sheet files under other current assets. Net debt on the Financials tab counts cash only."
       how: ["Total borrowings = short-term plus long-term borrowings, as in GE's borrowings note.", "Cash includes restricted cash. It leaves out the cash of the run-off insurance business and of Bank BPH ($0.7B, discontinued).", "Time deposits are GE's rounded figures from the 10-Q text; the first were bought in 2026."]
-glossary: {}
+glossary:
+  operating_income:
+    term: "Operating income"
+    text: "Profit from running the business, before interest and taxes. GE prints no such line, so it is worked out from the costs it does print."
+    how: ["Revenue − cost of equipment and services − insurance losses − SG&A − separation costs − research and development (Q3 2026: $14,118M − $11,691M = $2,427M).", "Left out: interest, pension income and other income. The $251M goodwill write-down of Q3 2024 is counted as a cost.", "GE's own adjusted operating profit is on the Operations tab."]

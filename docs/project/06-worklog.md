@@ -3,6 +3,20 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Blanks filled from filed lines (`v0.10`, decision 310)
+
+- New metric `sga`, its own part of the costs chart at 14 companies; quarters typed from the releases for
+  GFL (all) and ASML (from 2024Q4). Never beside marketing or G&A for the same period.
+- GE: operating income worked out for 15 quarters and 3 years, within $2M of pre-tax income rebuilt. New on
+  its tabs: EBITDA, total costs, operating margin 18.1%, EV/EBITDA 35.5x, return on capital 29.4% and net
+  debt / operating income 1.1x (both gates pass). Stock pay and FCF ex-SBC by year. Piotroski, owner EPS
+  and the cases did not change.
+- `blank_reasons` in company.yaml shows why a card is empty; a test lists the six companies still to review.
+- Filed oddities handled: SPGI 2019Q2 (exclusion) and QCOM 2023Q3 ($2M tolerance).
+- Checks: 0 fails at the 14 companies; 1,326 Python and 124 Node tests pass, Ruff clean. The other 18
+  company files on the site are byte-identical. Costs, stock pay and operating income cards viewed in light and dark.
+- Left: question 5 and the empty cards in 05.
+
 ## 2026-12-24: Constellation, BAM and BN published; all 32 companies done (`v0.10`, decisions 307-309)
 
 - New Bear, Base and Bull for CEG, BAM and BN: scripts, survival sums, r2 reports, scenarios and tests.

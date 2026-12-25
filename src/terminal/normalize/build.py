@@ -13,6 +13,7 @@ import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
+from functools import partial
 
 from terminal.company import Acquisition, Company, ConceptSum, Restatement, Split
 from terminal.judgment.adjustments import Adjustment
@@ -722,6 +723,35 @@ class Builder:
             num.refs + sh.refs,
         )
 
+    def _operating_income_from_costs(self, filed: dict[str, V], line: Callable[[str], V]) -> None:
+        """company.yaml operating_income_from_costs (decision 310): where no operating income is
+        tagged, revenue less cost of revenue less the operating cost lines. `line` gives one
+        concept's value for the period. `alt` is the same figure from the other end, pre-tax
+        income with the non-operating lines taken back out; without it nothing vouches that
+        every cost line was counted, so the period stays blank."""
+        rule = self.cfg.operating_income_from_costs
+        if rule is None or filed["operating_income"].value is not None:
+            return
+        plus = {"revenue": filed["revenue"]}
+        less = {"cost_of_revenue": filed["cost_of_revenue"], **{c: line(c) for c in rule.costs}}
+        less |= {c: v for c in rule.if_printed if (v := line(c)).value is not None}
+        check_plus = {"pretax_income": filed["pretax_income"]}
+        check_plus |= {c: line(c) for c in rule.nonoperating_costs}
+        check_less = {c: line(c) for c in rule.nonoperating_income}
+        parts = plus | less | check_plus | check_less
+        if missing := [c for c, v in parts.items() if v.value is None]:
+            filed["operating_income"] = V.null(f"input missing: {', '.join(missing)}")
+            return
+        total = lambda vs: sum(v.value for v in vs.values())  # noqa: E731
+        filed["operating_income"] = V(
+            total(plus) - total(less),
+            "derived",
+            None,
+            f"revenue - {' - '.join(less)} (no operating income is printed; decision 310)",
+            [r for v in (plus | less).values() for r in v.refs],
+            alt=total(check_plus) - total(check_less),
+        )
+
     def filing_for(self, fy: FiscalYear, q: Quarter) -> str | None:
         """Accession of the 10-Q/10-K that first reported the period ending q.end: the
         earliest original filing among the anchors (year-to-date cash flow, revenue and net
@@ -779,6 +809,14 @@ class Builder:
             return V.null(f"{missing}; {why}")
         return V.null(missing)
 
+    def _quarter_line(self, fy, q, prev_end, accn, rest, next_q, concept: str) -> V:
+        """One statement line for a quarter, built as operating income itself would be."""
+        mdef = FILED_METRICS["operating_income"]
+        return self.quarter_value(mdef, fy, q, prev_end, accn, rest, next_q, (concept,))
+
+    def _year_line(self, fy: FiscalYear, rest: Restatement | None, concept: str) -> V:
+        return self.fy_value(FILED_METRICS["operating_income"], fy, None, rest, (concept,))
+
     # ---- build ---------------------------------------------------------------------
     def build(self) -> BuildResult:
         years = [fy for fy in self.calendar() if fy.label >= self.cfg.history_start_year]
@@ -800,6 +838,9 @@ class Builder:
                 }
                 self._market_cap_shares(filed)
                 self._eps_to_common(filed, fy, q, prev_end, rest)
+                self._operating_income_from_costs(
+                    filed, partial(self._quarter_line, fy, q, prev_end, accn, rest, next_q)
+                )
                 reported_q[q.label] = filed
                 periods[q.label] = PeriodInfo(
                     "Q",
@@ -843,6 +884,9 @@ class Builder:
                         m: self.fy_value(d, fy, reported_q[qs[-1].label][m], fy_rest)
                         for m, d in FILED_METRICS.items()
                     }
+                    self._operating_income_from_costs(
+                        filed_fy, partial(self._year_line, fy, fy_rest)
+                    )
                     out = derive(filed_fy, self._adjs_fy(fy.label), view, amort_rate)
                     # per-share values (convention a) and the after-SBC amounts, whose
                     # tax rate is each quarter's own, are the sum of the four quarters.

@@ -14,6 +14,8 @@
 # Outflows (capex, dividends, treasury purchases) are positive amounts. `filed` is the date
 # ASML published that quarter's results. `pretax_income` includes the Q3 2026 gain on
 # equity investments (EUR509.7M, the Mistral AI revaluation; adjustments.yaml).
+# `sga` is "Selling, general and administrative costs" (decision 310), typed from 2024Q4, the
+# first quarter in the statements archived here; earlier quarters are blank, the years filed.
 # tests/test_asml_quarters.py ties the quarters to the 20-F years and checks EPS and the
 # cash flow lines.
 scale: 1000000
@@ -216,6 +218,7 @@ reports:
     revenue: 9262.8
     cost_of_revenue: 4473.0
     rd: 1116.0
+    sga: 318.4
     operating_income: 3355.4
     pretax_income: 3361.7
     income_tax: 723.8
@@ -244,6 +247,7 @@ reports:
     revenue: 7741.5
     cost_of_revenue: 3561.8
     rd: 1161.1
+    sga: 280.7
     operating_income: 2737.9
     pretax_income: 2787.1
     income_tax: 465.1
@@ -272,6 +276,7 @@ reports:
     revenue: 7691.7
     cost_of_revenue: 3562.2
     rd: 1166.7
+    sga: 298.7
     operating_income: 2664.1
     pretax_income: 2688.9
     income_tax: 487.4
@@ -300,6 +305,7 @@ reports:
     revenue: 7516.0
     cost_of_revenue: 3635.7
     rd: 1108.7
+    sga: 303.2
     operating_income: 2468.4
     pretax_income: 2487.8
     income_tax: 442.2
@@ -321,6 +327,7 @@ reports:
     revenue: 9718.1
     cost_of_revenue: 4649.5
     rd: 1262.3
+    sga: 375.2
     operating_income: 3431.1
     pretax_income: 3442.3
     income_tax: 618.7
@@ -350,6 +357,7 @@ reports:
     revenue: 8766.9
     cost_of_revenue: 4121.9
     rd: 1184.9
+    sga: 302.3
     operating_income: 3157.8
     pretax_income: 3198.7
     income_tax: 546.6
@@ -379,6 +387,7 @@ reports:
     revenue: 9326.5
     cost_of_revenue: 4291.1
     rd: 1276.6
+    sga: 302.7
     operating_income: 3456.1
     pretax_income: 3486.1
     income_tax: 609.6
@@ -408,6 +417,7 @@ reports:
     revenue: 11662.0
     cost_of_revenue: 4962.2
     rd: 1174.4
+    sga: 352.6
     operating_income: 5172.8
     pretax_income: 5750.7
     income_tax: 925.0

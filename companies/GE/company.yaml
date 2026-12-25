@@ -48,6 +48,11 @@ concept_overrides:
   # capitalized software and trademarks together; no quarter splits it. GE's adjusted EPS bears
   # all of it, so none is added back: owner_eps_full is blank, as for VMC, until Lue settles it.
   intangible_amortization: []
+  # Stock pay: the cash flow statement has no line for it. The 10-K's share-based compensation
+  # note gives the pre-tax expense for the year ($192M / $286M / $325M for 2023-2025); no 10-Q
+  # does, so quarters and TTM stay blank, as for CEG (decisions 231 and 310). The equity
+  # statement's quarterly credit is another measure ($371M in 2025).
+  sbc: [ShareBasedCompensation, AllocatedShareBasedCompensationExpense]
 
 concept_sums:
   # Total revenue holds insurance revenue, so its cost is counted too.
@@ -61,12 +66,34 @@ concept_sums:
     concepts: ["DepreciationAmortizationAndAccretionNet", "AmortizationOfIntangibleAssets"]
     reason: "two lines of the cash flow statement, nine months 2026: property, plant and equipment $679M and intangible assets $282M (10-Q 0000040545-26-000064)"
 
+# GE prints no operating income, but every operating cost line (decision 310). Q3 2026:
+# 14,118 - (3,951 + 5,145 + 1,020) - 1,114 - 3 - 458 = $2,427M. Left out as not operating:
+# interest, non-operating benefit cost (pension income) and other income. Debt extinguishment
+# costs, not operating either, are zero in every year built ($465M in 2022, before the history).
+operating_income_from_costs:
+  costs:
+    - SellingGeneralAndAdministrativeExpense
+    - RestructuringAndRelatedCostIncurredCost   # "Separation costs"
+    - ResearchAndDevelopmentExpense
+  # Operating: US GAAP puts a goodwill impairment inside operating income. $251M in 2024Q3
+  # only; the line is not on the statements of the other quarters.
+  if_printed: [GoodwillImpairmentLoss]
+  nonoperating_costs: ["ge:InterestAndOtherFinancialCharges", "ge:BenefitCostIncomeNonoperating"]
+  nonoperating_income: [NonoperatingIncomeExpense]
+  reason: "statement of operations, 10-Q 0000040545-26-000064: costs and expenses are listed without an operating income subtotal"
+
+blank_reasons:
+  sbc: "GE gives stock pay once a year, in its 10-K."
+
 fact_exclusions: []
 
 rounding_tolerances:
   default:
     unit_usd: 1000000
     reason: "filed in whole $ millions; 'Certain columns and rows may not add due to the use of rounded numbers' (10-Q 0000040545-26-000064, Note 1) [filed]"
+  operating_income:
+    usd: 3000000
+    reason: "worked out from lines filed in whole $ millions (operating_income_from_costs), and compared with pre-tax income less four more such lines: at most $2M apart in 2023Q1-2026Q3"
   cost_of_revenue:
     unit_usd: 3000000
     reason: "the sum of three lines (concept_sums), each filed in whole $ millions, so each can be $1M apart: 2025Q2 $7,547M tagged against $7,544M from six months less the first quarter"

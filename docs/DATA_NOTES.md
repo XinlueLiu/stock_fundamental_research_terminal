@@ -821,8 +821,8 @@ Each open blank was then looked up in SEC companyfacts in Lue's Chrome. Qualtrim
 - Definitions, not errors: Qualtrim's cash includes short-term investments (AAPL about 2x,
   GOOGL 5x, MSFT 8x ours); its debt is long-term only for QCOM and leaves leases out
   elsewhere; its EBITDA is not operating income plus D&A (AXON EV/EBITDA 175x ours vs 68x);
-  SG&A lines differ where a company splits marketing and G&A (AAPL files one SG&A line, so
-  marketing and G&A are blank by design); TCEHY, TSM and ASML are converted at Qualtrim's
+  SG&A lines differ where a company splits marketing and G&A (AAPL's one SG&A line is its own
+  part since decision 310, until the split it gives from FY2025); TCEHY, TSM and ASML are converted at Qualtrim's
   own rates (TCEHY about 7%, TSM 6%, ASML 7% in recent quarters).
 - Already settled earlier (decisions 205-217, the Dec 12-13 notes above): AVGO buybacks and
   preferred dividends, AVGO 2022Q4 EPS, AXON's re-filed years, MA capitalized software, META
@@ -913,3 +913,27 @@ same full typed ledger from its quarterly reports (05).
   shares at $57.28). Both inputs are as filed; the flag stays.
 - FY2016 is annual only (decision 270): the FY2018 10-K restates the year for ASC 606
   (revenue $91,154M, diluted EPS $2.56), but its quarters exist only as first filed.
+
+## GE (2026-12-24, decision 310)
+
+- **Operating income is worked out**: revenue less cost of sales (equipment, services, insurance losses),
+  SG&A, separation costs and R&D. 2026Q3: 14,118 - 10,116 - 1,114 - 3 - 458 = $2,427M. Years: $3,775M,
+  $5,499M and $8,568M for 2023-2025.
+- **Operating or not**: the $251M goodwill impairment of 2024Q3 is operating, as US GAAP places it, so it also
+  lowers that quarter's EBITDA. Interest, non-operating benefit cost and other income are not. Debt
+  extinguishment costs, not operating either, are zero from 2023.
+- **Cross-check**: pre-tax income plus interest and non-operating benefit cost, less other income, gives the
+  same figure within $2M in all 15 quarters. `terminal check` repeats it, so a new cost line fails there.
+- It keeps run-off insurance and separation costs in, so it is not GE's adjusted operating profit
+  ($2.99B in 2026Q3; Operations tab). EBITDA starts in 2023Q3: no earlier D&A is filed on this basis.
+- **Stock pay** is the 10-K note's expense, by year only: $192M, $286M and $325M. FCF ex-SBC follows for those
+  years. Owner EPS does not change; adjusted EPS already bears stock pay.
+
+## SG&A as one line (2026-12-24, decision 310)
+
+- The site drops the combined line where marketing or G&A has a value for the same period and view; the
+  database keeps it as filed.
+- BN's comes from the direct costs note (years only), beside the cost of sales already shown.
+- SPGI 2019Q2 is six months less Q1, $380M, not the $387M tagged: the other side of the $7M
+  reclassification already handled for cost of revenue. QCOM 2023Q3 is $618M tagged, $616M by difference.
+- BRK-B tags SG&A for one segment group only, so it has none.

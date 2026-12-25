@@ -35,6 +35,7 @@ TIEOUT = {
     "marketing": ("us-gaap:MarketingExpense", "flow"),
     "tech_dev": ("us-gaap:ResearchAndDevelopmentExpense", "flow"),
     "g_and_a": ("us-gaap:GeneralAndAdministrativeExpense", "flow"),
+    "sga": ("us-gaap:SellingGeneralAndAdministrativeExpense", "flow"),
     "eps_diluted": ("us-gaap:EarningsPerShareDiluted", "flow"),
     "cash": ("us-gaap:CashAndCashEquivalentsAtCarryingValue", "instant"),
     "total_assets": ("us-gaap:Assets", "instant"),

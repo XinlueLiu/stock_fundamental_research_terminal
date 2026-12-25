@@ -31,8 +31,10 @@ splits:
 # - revenue: "Revenues" (FY2016-FY2018, 10-K of Nov 2018) and
 #   "RevenueFromContractWithCustomerExcludingAssessedTax" (FY2017 on) hold the same annual
 #   values in the overlap ($229,234M FY2017, $265,595M FY2018), so ASC 606 did not restate.
-# - SG&A: Apple files one line, SellingGeneralAndAdministrativeExpense, which neither
-#   marketing nor g_and_a reads; it is left out rather than shown under either name (05).
+# - SG&A: Apple prints one line, SellingGeneralAndAdministrativeExpense, read as `sga`
+#   (decision 310). A note also splits it into selling and marketing, and general and
+#   administrative: by quarter from FY2025, by year from FY2023. Where the split has a value the
+#   site shows it instead of the combined line.
 # - short_term_debt: no ShortTermBorrowings, so the default reads LongTermDebtCurrent (term
 #   debt only); commercial paper ($1,997M at Sep 26, 2026, CommercialPaper) is not in it (05).
 concept_overrides: {}

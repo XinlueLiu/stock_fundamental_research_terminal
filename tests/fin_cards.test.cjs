@@ -79,6 +79,26 @@ test("costs stack: untagged lines and an empty Total stay out; a card note says 
   assert.equal(draw(run("costsCard()")).el.text, "Not reported");
 });
 
+test("costs stack: one SG&A part, and a history that switches to the split shows each once", () => {
+  // The export blanks sga where marketing or G&A has a value (decision 310).
+  run("DATA = d", { d: { cost_of_revenue: rows([50e6, 50e6]), sga: rows([7e6, null]), marketing: rows([null, 5e6]),
+    g_and_a: rows([null, 3e6]), total_costs: rows([57e6, 58e6]) } });
+  const { el } = draw(run("costsCard()"));
+  assert.deepEqual([...el.plotted.map((t) => t.name)], ["Cost of revenue", "SG&A", "Marketing", "General & admin", "Total"]);
+  assert.equal(new Set(el.plotted.map((t) => t.marker.color)).size, 5);
+  run("DATA = d", { d: { cost_of_revenue: rows([50e6]), sga: rows([7e6]), total_costs: rows([57e6]) } });
+  assert.deepEqual([...draw(run("costsCard()")).el.plotted.map((t) => t.name)], ["Cost of revenue", "SG&A", "Total"]);
+});
+
+test("an empty card gives the company's reason, alone or after the pointer to Annual", () => {
+  const why = "GE gives stock pay once a year, in its 10-K.";
+  run("DATA = d; D = { bases: {}, series: {}, blank_reasons: { sbc: why } }", { why, d: { sbc: rows([null]), revenue: rows([null]) } });
+  const { el } = draw(run('finCard("sbc", "Stock-based compensation", "violet")'));
+  assert.equal(el.text, `Not reported ${why}`);
+  assert.equal(el.children[0].children[1].className, "why");
+  assert.equal(draw(run('finCard("revenue", "Revenue", "accent")')).el.text, "Not reported");
+});
+
 test("toggle and multi-line cards with no numbers in the view read Not reported", () => {
   run("DATA = d; D = { bases: {}, series: {} }", { d: { revenue: rows([null, null]), net_income: rows([null, null]) } });
   assert.equal(draw(run('multiCard("Margins (%)", { net_income: "Net" }, "line", "revenue", "margins")')).el.text, "Not reported");

@@ -125,6 +125,7 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
     series: dict = {}
     for m in metrics:
         series[m] = {f"reported.{v}": _series(store, held, m, v, False, "a") for v in VIEW_KEYS}
+    sga_once(series)
     adj = adjusted(conn, t)
     bars = {b.date: b for b in load_bars(conn, t)}
     prices = []
@@ -167,6 +168,8 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         "sec_filer": cfg.sec_filer,  # footer: SEC XBRL vs company reports (decision 121)
         "bases": _bases(cfg),
         "financials": _financials(cfg, series),  # EBITDA Build view and blank reason (decision 247)
+        # why a Financials card is empty (company.yaml, decision 310)
+        **({"blank_reasons": cfg.blank_reasons} if cfg.blank_reasons else {}),
         "labels": {m: label(m) for m in metrics},
         "units": {m: UNITS[m] for m in metrics},
         "per_share": sorted(PER_SHARE),
@@ -192,6 +195,26 @@ def company_data(ctx: pipeline.Context, *, include_adjustment_rank: bool = True)
         **_phase6(ctx, series),
         "technicals": _technicals(ctx),
     }
+
+
+SGA_PARTS = ("marketing", "g_and_a")
+
+
+def sga_once(series: dict) -> None:
+    """Blank the combined SG&A line wherever marketing or G&A has a value for the same period
+    and view (decision 310), so the costs stack never counts a cost twice. The database keeps
+    the filed line. Done per view, not in the build: when a company starts to split the line
+    mid-year (Apple, FY2025), a TTM window that has no split total yet keeps the combined one."""
+    for view, rows in series.get("sga", {}).items():
+        split = {
+            r["p"]: m
+            for m in SGA_PARTS
+            for r in series.get(m, {}).get(view, [])
+            if r["v"] is not None
+        }
+        for r in rows:
+            if r["v"] is not None and r["p"] in split:
+                r.update(v=None, yoy=None, null=f"filed split: {split[r['p']]} is shown instead")
 
 
 def _bases(cfg) -> dict | None:

@@ -198,6 +198,16 @@ FILED_METRICS: dict[str, MetricDef] = {
             "income",
             ("GeneralAndAdministrativeExpense",),
         ),
+        # One combined line, never split (decision 310). It is kept as filed here; the site
+        # leaves it out of a period that also has marketing or G&A (export.sga_once).
+        MetricDef(
+            "sga",
+            "Selling, general & administrative",
+            "duration",
+            "USD",
+            "income",
+            ("SellingGeneralAndAdministrativeExpense",),
+        ),
         MetricDef(
             "depreciation_amortization",
             "Depreciation and amortization",
@@ -351,6 +361,7 @@ IFRS_CANDIDATES: dict[str, tuple[str, ...]] = {
     "marketing": ("SellingExpense", "DistributionCosts"),
     "tech_dev": ("ResearchAndDevelopmentExpense",),
     "g_and_a": ("AdministrativeExpense",),
+    "sga": ("SellingGeneralAndAdministrativeExpense",),
     "depreciation_amortization": (
         "AdjustmentsForDepreciationAndAmortisationExpense",
         "DepreciationAndAmortisationExpense",

@@ -229,12 +229,11 @@ Lue reopens them:
     Qualtrim has and we lack. The filing decides, never Qualtrim. Commit after each company.
   - Qualtrim's page data can be read without opening each chart: `/api/insights/<T>/chart-flex/<metric>/quarter`
     and `/api/insights/<T>/kpi-charts-flexible?range=quarter`, fetched from its signed-in page.
-  - Trial on GE, nothing changed yet. Our gaps: stock pay is blank (10-K note $286M and $325M for 2024
-    and 2025; the equity statement gives quarters, $63M in 2026Q3, a different measure that needs its own
-    label), and SG&A is filed every quarter ($1,114M in 2026Q3) but silently missing from the costs chart.
-    SG&A may also be missing at AVGO, AXON, INTC, ISRG, MLM, QCOM, SPGI, VMC and WM. Its KPIs matched.
+  - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
+    from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): GE in progress; none finished. Readings: `companies/<T>/crosscheck/`.
+  - **Progress** (started Dec 24): **done: GE.** Lue asked to pause here; next is BAM or another empty-card company.
+    ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Start with the companies that have an empty Financials card: BAM, BN, BRK-B, CEG, CNSWF, GE, GFL,
     GOOGL, ISRG, SAFRY, SNPS, TCEHY.
   - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
@@ -411,8 +410,7 @@ Lue reopens them:
   - Not entered: the TCJA rate-reconciliation lines (FY2018 +$1,515M, FY2020 -$582M, FY2022
     +$542M; no quarter split) and the FY2025 State Aid escrow payout in operating cash flow
     (no quarterly amount stated). Lue to decide whether either is an adjustment.
-  - SG&A: Apple files one line (SellingGeneralAndAdministrativeExpense), which no metric
-    reads; short_term_debt reads term debt only, without commercial paper ($1,997M).
+  - short_term_debt reads term debt only, without commercial paper ($1,997M).
 - **BAM** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac: `terminal add BAM`, `run`, `onboard`, then fix company.yaml until
     `terminal check BAM` has 0 fails; `terminal verify BAM` against
@@ -1172,10 +1170,11 @@ Chart reading and shared definitions:
    from filed diluted EPS plus per-share items ($5.47 as released for MLM, versus $5.46
    from owner net income ÷ diluted shares). CEG still charts its separately reported
    adjusted operating EPS alongside GAAP and owner EPS; its owner comparison uses the ratio.
-5. **Combined SG&A is missing from the Costs stack** where the company tags only
-   `SellingGeneralAndAdministrativeExpense` (ASML, AVGO, AXON, BN, GFL, INTC, ISRG, MLM,
-   QCOM, SPGI, WM; QCOM and SPGI were flagged in the review). Add it in the G&A slot, give it
-   its own line, or leave it out?
+5. ~~Combined SG&A is missing from the Costs stack~~: done, its own part (decision 310) at AAPL,
+   ASML, AVGO, AXON, BN (years), GE, GFL, INTC, ISRG, MLM, QCOM, SPGI, VMC and WM. Still open:
+   - Costs not drawn, over 3% of the total in the latest quarter: WM (depreciation $792M), ISRG
+     (settlement $450M), MLM (deal costs $84M), AVGO (amortization and restructuring $555M). Add parts?
+   - ASML's SG&A for 2023Q1-2024Q3 is not typed: those statements are not in the local archive.
 6. **Double-click reset vs click-to-expand**: clicking a card opens the dialog, so a
    double-click does not reset zoom in the grid (inside the dialog it does); grid and card
    also differ. Decide the interaction, or turn double-click reset off in cards (07 says one
@@ -1262,7 +1261,8 @@ Fixed in the review wrap-up (worklog 2026-12-20):
   figures (TCEHY buybacks).
 
 Left open:
-- **Combined SG&A** missing from the Costs stack (question 5).
+- **Empty Financials cards with no reason yet** (decision 310): BAM, BN, BRK-B, CNSWF, GFL and SAFRY,
+  listed in `TO_REVIEW` in `tests/test_sga_and_blanks.py`. Give each a `blank_reasons` text or fill it.
 - **Double-click reset vs click-to-expand** (question 6).
 - **Half-year edge cases**: TTM at H1 could use the FY row; SAFRY's diluted-shares card
   starts at 2024H1 while other cards start 2024H2 (question 15).

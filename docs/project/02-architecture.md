@@ -112,6 +112,13 @@ buttons. `presentation: cards` brings back the older card; no company uses it.
 
 (`src/terminal/dashboard/` only holds stale `__pycache__` from the removed Streamlit app.)
 
+**Filling blanks (decision 310).** `sga` is the combined SG&A line. `export.sga_once` blanks it wherever
+marketing or G&A has a value for the same period and view, the one place that rule lives.
+`operating_income_from_costs` in company.yaml works out operating income where none is tagged
+(`Builder._operating_income_from_costs`): status `derived`, the formula names every line, and the
+`decumulation` check compares it with pre-tax income less the non-operating lines. `blank_reasons`
+(metric to sentence, known metrics only) shows on an empty Financials card.
+
 **Scenario dividends.** `base.dividend_per_share` is fixed annual cash in the same currency
 and share unit as EPS and price, paid at each year-end. It is mutually exclusive with
 `base.dividend_payout`; omitting both retains the filing-derived payout. A third choice,

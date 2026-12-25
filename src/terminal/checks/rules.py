@@ -37,7 +37,7 @@ class CheckResult:
 
 def _q(conn, ticker, view="reported", ptype=None):
     sql = """SELECT q.metric, q.fiscal_period, q.period_type, q.value, q.status, q.alt_value,
-                    q.alt_original_ok, q.start, q."end", q.formula, p.basis
+                    q.alt_original_ok, q.start, q."end", q.concept, q.formula, p.basis
              FROM quarters q LEFT JOIN periods p
                ON p.ticker = q.ticker AND p.fiscal_period = q.fiscal_period
              WHERE q.ticker=? AND q.view=?"""
@@ -268,7 +268,14 @@ def decumulation(
         # tagged quarter are three rounded figures
         rt = _tolerance(rounding, m, fp, figures=3)
         ok = abs(r["alt_value"] - r["value"]) < (rt["usd"] if rt else 0.5)  # else exact, in dollars
-        detail = "YTD-derived quarter vs tagged 3-month value, " + (
+        # An operating income with no concept of its own is worked out from the cost lines
+        # (decision 310); every other row here is a tagged quarter.
+        what = (
+            "rebuilt from pre-tax income vs revenue less the operating cost lines, "
+            if m == "operating_income" and r["concept"] is None
+            else "YTD-derived quarter vs tagged 3-month value, "
+        )
+        detail = what + (
             f"tolerance ${rt['usd'] / 1e6:,.1f}M: {rt['reason']}" if rt else "exact"
         )
         status = "pass" if ok else "fail"

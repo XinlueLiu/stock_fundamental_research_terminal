@@ -45,6 +45,8 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "rd": ("ResearchAndDevelopmentExpense", "money"),
     "ga": ("AdministrativeExpense", "money"),
     "marketing": ("SellingExpense", "money"),
+    # one combined line (GFL; decision 310)
+    "sga": ("SellingGeneralAndAdministrativeExpense", "money"),
     "operating_income": ("ProfitLossFromOperatingActivities", "money"),
     "pretax_income": ("ProfitLossBeforeTax", "money"),
     "income_tax": ("IncomeTaxExpenseContinuingOperations", "money"),
@@ -116,6 +118,7 @@ US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
     "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "money"),
     "cost_of_revenue": ("CostOfGoodsAndServicesSold", "money"),
     "rd": ("ResearchAndDevelopmentExpense", "money"),
+    "sga": ("SellingGeneralAndAdministrativeExpense", "money"),
     "operating_income": ("OperatingIncomeLoss", "money"),
     "pretax_income": (
         "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLoss"
