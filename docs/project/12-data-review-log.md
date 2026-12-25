@@ -12,6 +12,15 @@ caught it. After all 32, this file decides what to change in the framework (Phas
 - The step-by-step checklist is [11](11-company-review.md); this file holds what it missed.
 - Name the cause by its letter below; add a letter when a new kind turns up.
 
+## After all 32: the test (Lue, December 25, 2026)
+
+1. Turn the causes below into framework rules and automatic checks.
+2. Choose a company we do not have. Do its phase research and add it with official sources only, without
+   opening Qualtrim. Commit that version, so the result cannot be adjusted afterwards.
+3. Only then compare it with Qualtrim, and log every difference here with its cause.
+4. Pass: every difference is a definition or Qualtrim's error. If one is ours, fix the framework first,
+   then the number, and test again with another company.
+
 ## Causes so far
 
 | | Cause | Seen at | Check to add to the framework |
