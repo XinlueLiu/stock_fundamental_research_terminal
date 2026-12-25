@@ -48,7 +48,9 @@ def tsm_sum():
     depreciation, spending = 45, 55  # [est]; spending as in Bear
     dividends = 28.3  # $5.45 an ADR on 5,186M ADRs [filed, calc]
     year = tsm.OPERATING * (1 - worst) * (1 - tsm.TAX) + depreciation - spending - dividends
-    cash, all_debt = 113.7, 24.2  # Q3 2026 [filed]; no credit line counted
+    # Q3 2026 [filed]: cash alone, without $12.4B of marketable securities; bonds, bank loans and
+    # what is due within a year. No credit line counted.
+    cash, all_debt = 113.7, 32.4
     return Sum(cash, (year,) * 3, due=all_debt)
 
 

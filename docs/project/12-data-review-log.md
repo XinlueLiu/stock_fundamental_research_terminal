@@ -170,7 +170,7 @@ Lue may compact the lead's chat while an agent runs. To pick up again: this file
   filing date is approximate. The Q3 2024 capital budget, "slightly higher than US$30 billion", is typed as 30.
 - **Still blank:** quarters before 2021 (no typed reports) and stock pay before 2019 (not tagged).
 - **Cases:** no input changed; net cash of $94.0B was built from the full balance sheet. The survival sum used
-  the wrong debt: about $20.3B is left, not $28.5B. Listed for Lue in 05.
+  the wrong debt: corrected (Lue: yes), $20.3B is left, not $28.5B.
 - **Small moves:** EV/EBITDA 15.4x (was 15.3x), return on capital 54.7% (was 58.1%), median daily P/E since
   February 2022 26.2x (was 26.8x).
 - **Differences that are Qualtrim's:** one exchange rate for all history; Q4 net income mixes the two bases in

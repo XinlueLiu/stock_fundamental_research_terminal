@@ -151,13 +151,14 @@ rebuilt.
 
 | US$ billions | |
 |---|---:|
-| Cash and investments, September 30 [filed] | 113.7 |
+| Cash, September 30, without $12.4B of marketable securities [filed] | 113.7 |
 | Cash used over three years, after $55B a year of spending and $28B of dividends [est] | −61.0 |
-| All debt repaid [filed] | −24.2 |
-| **Left** | **28.5** |
+| All debt repaid: bonds, bank loans and what is due within a year [filed] | −32.4 |
+| **Left** | **20.3** |
 
 TSMC would not need to sell shares, borrow or cut its dividend. No loan limit was looked for,
-because all debt is repaid in the sum.
+because all debt is repaid in the sum. Corrected December 25: the first version counted only the
+long-term bonds ($24.2B) and left $28.5B.
 
 ## The exit multiple
 

@@ -323,7 +323,7 @@ def test_eda_stress_exit_also_prices_buybacks(model):
 
 
 def test_chip_survival_sums_include_the_alternative_cases():
-    assert round(chips.tsm_sum().left, 1) == 28.5
+    assert round(chips.tsm_sum().left, 1) == 20.3
     assert round(chips.asml_sum().left, 1) == 6.9
     assert round(chips.asml_sum(refund=9.3).left, 1) == 3.3
     assert round(chips.avgo_sum(0.85).left, 1) == 31.8

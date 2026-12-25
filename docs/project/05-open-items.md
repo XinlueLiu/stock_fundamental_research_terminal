@@ -165,10 +165,8 @@ Lue reopens them:
     payments; both are named. (3) stays open: the Q3 2026 filing prints 9,125M weighted
     diluted shares against the derived 9,156.8M, and switching needs the filed numerator.
 
-- **TSM** (data check done Dec 25, 2026; [12](12-data-review-log.md)): (1) **for Lue:** the survival sum in
-  `scripts/chips_survival_dec2026.py` and the Dec 24 report repays $24.2B of debt; all of TSMC's debt is
-  $32.4B, so about $20.3B is left, not $28.5B (TSMC still survives). Not changed. The same table calls $113.7B
-  "cash and investments"; it is cash only ($126.1B with marketable securities). (2) The VIS gain's tax (12%) is
+- **TSM** (data check done Dec 25, 2026; [12](12-data-review-log.md)): (1) The survival sum
+  now repays all $32.4B of debt (Lue: yes, Dec 25): $20.3B is left, was $28.5B; TSMC still survives. (2) The VIS gain's tax (12%) is
   an estimate until the 2026 20-F. (3) `correlation_group` is not set. (4) The next 20-F's year must be typed
   from TSMC's annual statements, not left to the SEC data (decision 312).
 
