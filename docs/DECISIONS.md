@@ -3028,3 +3028,6 @@ Each entry: the decision, why, and what would change it.
     3. Stock pay filed only in the 10-K note is shown for the year (as at CEG). The equity statement's
        quarterly credit is another measure ($371M against $325M at GE in 2025) and does not fill it.
     4. A card that stays empty says why, from a reason kept in company.yaml.
+    5. The costs chart adds an "Other costs" part (Lue: yes), the total less the lines drawn, so the bars
+       reach the total. Gaps under 0.5% are rounding and get none; nor does a company that files no
+       cost split, or a period where a gain leaves the lines above the total.

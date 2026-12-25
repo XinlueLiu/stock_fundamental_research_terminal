@@ -3,6 +3,11 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Other costs in the costs chart (`v0.10`, decision 310)
+
+- "Other costs" (grey) is the total less the drawn lines: WM $819M, ISRG $450M, AVGO $555M, MLM $80M in the
+  latest quarter; also AMZN, CDNS, MA, SNPS, V and others. `otherCosts` in app.js; no data changed.
+
 ## 2026-12-24: Blanks filled from filed lines (`v0.10`, decision 310)
 
 - New metric `sga`, its own part of the costs chart at 14 companies; quarters typed from the releases for

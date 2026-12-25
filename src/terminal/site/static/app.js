@@ -1359,6 +1359,15 @@ const finCategoryAxis = () => ({ ...CAT(), categoryorder: "category ascending" }
 // The filed cost lines stacked, with the total (revenue - operating income, derived) as
 // a tick over each bar; the CAGR band is the total's. In 11 quarters of 2015-2019 the filed
 // parts do not add up to the derived total (DATA_NOTES), so the tick can sit off the stack.
+// What the total holds beyond the drawn lines, per period (decision 310). Blank for a rounding
+// gap, where no line is drawn at all (CP: the total alone says it), and where the lines pass the
+// total because a gain was booked against costs.
+const OTHER_COSTS_MIN = 0.005;
+const otherCosts = (tot, partRows) => tot.map((r) => {
+  const drawn = partRows.map((rs) => rs.find((x) => x.p === r.p)?.v).filter(isNum);
+  const rest = isNum(r.v) && drawn.length ? r.v - drawn.reduce((a, b) => a + b, 0) : null;
+  return { p: r.p, v: rest > OTHER_COSTS_MIN * Math.abs(r.v) ? rest : null };
+});
 function costsCard() {
   // SG&A is the one combined line some companies file instead of marketing and G&A; the export
   // blanks it where either of those has a value, so no cost is stacked twice (decision 310).
@@ -1371,10 +1380,10 @@ function costsCard() {
       const { first, shown } = finWindow([total, ...parts.map(([m]) => series(m, state.v, rng))]);
       if (!first) { el.replaceChildren(h("div", { class: "empty" }, "Not reported")); return; }
       const [tot, ...partRows] = shown;
-      const traces = parts.map(([, name], i) => {
-        const rs = partRows[i];
+      const bars = [...parts.map(([, name], i) => [name, partRows[i], palette[i]]), ["Other costs", otherCosts(tot, partRows), "grey"]];
+      const traces = bars.map(([name, rs, color]) => {
         return { type: "bar", name, x: rs.map((r) => r.p), y: rs.map((r) => (isNum(r.v) ? r.v / 1e6 : null)),
-          marker: { color: css(palette[i]) }, hovertemplate: `${name} %{y:,.0f} $M<extra></extra>` };
+          marker: { color: css(color) }, hovertemplate: `${name} %{y:,.0f} $M<extra></extra>` };
       });
       const hasTot = tot.some((r) => isNum(r.v));
       // Lines the company does not tag stay out of the legend.

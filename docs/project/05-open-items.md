@@ -1172,8 +1172,9 @@ Chart reading and shared definitions:
    adjusted operating EPS alongside GAAP and owner EPS; its owner comparison uses the ratio.
 5. ~~Combined SG&A is missing from the Costs stack~~: done, its own part (decision 310) at AAPL,
    ASML, AVGO, AXON, BN (years), GE, GFL, INTC, ISRG, MLM, QCOM, SPGI, VMC and WM. Still open:
-   - Costs not drawn, over 3% of the total in the latest quarter: WM (depreciation $792M), ISRG
-     (settlement $450M), MLM (deal costs $84M), AVGO (amortization and restructuring $555M). Add parts?
+   - Done too: "Other costs" fills the gap to the total (decision 310, rule 5).
+   - Look at the largest "Other costs" at each company's turn: Visa's is 74% of the year's costs
+     (pay, network and processing, and more), Amazon's 18%, Mastercard's 19%.
    - ASML's SG&A for 2023Q1-2024Q3 is not typed: those statements are not in the local archive.
 6. **Double-click reset vs click-to-expand**: clicking a card opens the dialog, so a
    double-click does not reset zoom in the grid (inside the dialog it does); grid and card

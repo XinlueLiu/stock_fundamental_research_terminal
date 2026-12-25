@@ -73,7 +73,7 @@ test("costs stack: untagged lines and an empty Total stay out; a card note says 
   assert.equal(wrap.afterItems, undefined); // nothing under the plot
   run("DATA = d", { d: { g_and_a: rows([60e6, 65e6, 75e6]), total_costs: rows([900e6, 950e6, 990e6]) } });
   const full = draw(run("costsCard()"));
-  assert.deepEqual([...full.el.plotted.map((t) => t.name)], ["General & admin", "Total"]);
+  assert.deepEqual([...full.el.plotted.map((t) => t.name)], ["General & admin", "Other costs", "Total"]);
   assert.deepEqual(notes(full.el), []);
   run("DATA = d", { d: {} });
   assert.equal(draw(run("costsCard()")).el.text, "Not reported");
@@ -88,6 +88,17 @@ test("costs stack: one SG&A part, and a history that switches to the split shows
   assert.equal(new Set(el.plotted.map((t) => t.marker.color)).size, 5);
   run("DATA = d", { d: { cost_of_revenue: rows([50e6]), sga: rows([7e6]), total_costs: rows([57e6]) } });
   assert.deepEqual([...draw(run("costsCard()")).el.plotted.map((t) => t.name)], ["Cost of revenue", "SG&A", "Total"]);
+});
+
+test("costs stack: Other costs fills the gap to the total, and only a real gap", () => {
+  const names = (el) => [...el.plotted.map((t) => t.name)];
+  // A gap; a rounding difference; lines above the total (a gain); a period with no line at all.
+  run("DATA = d", { d: { cost_of_revenue: rows([60e6, 99.8e6, 110e6, null]), total_costs: rows([100e6, 100e6, 100e6, 100e6]) } });
+  const { el } = draw(run("costsCard()"));
+  assert.deepEqual(names(el), ["Cost of revenue", "Other costs", "Total"]);
+  assert.deepEqual([...el.plotted[1].y], [40, null, null, null]);
+  run("DATA = d", { d: { cost_of_revenue: rows([60e6]), total_costs: rows([null]) } });
+  assert.deepEqual(names(draw(run("costsCard()")).el), ["Cost of revenue"]);
 });
 
 test("an empty card gives the company's reason, alone or after the pointer to Annual", () => {
@@ -211,8 +222,8 @@ test("cost stack and cash vs debt keep all traces on the same monetary scale", (
   const costs = draw(run("costsCard()")).el;
   assert.equal(costs.layout.barmode, "stack");
   assert.equal(costs.layout.yaxis.ticksuffix, "B");
-  assert.deepEqual([...costs.plotted.map((t) => t.y[0])], [2.4, 0.5, 3]);
-  assert.deepEqual([...costs.plotted.map((t) => t.customdata[0])], [2400, 500, 3000]);
+  assert.deepEqual([...costs.plotted.map((t) => t.y[0])], [2.4, 0.5, 0.1, 3]);
+  assert.deepEqual([...costs.plotted.map((t) => t.customdata[0])], [2400, 500, 100, 3000]);
   assert.match(costs.plotted.at(-1).hovertemplate, /%\{customdata:,.0f\} \$M · %\{text\}/);
 
   const cashDebt = draw(run('multiCard("Cash vs debt", { cash: "Cash", total_debt: "Total debt" }, "bar", null, "cash_debt")')).el;
