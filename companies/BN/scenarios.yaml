@@ -1,75 +1,60 @@
-# companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md
-# Decision 302: Bear is new (December 24, 2026). scripts/bn_dec2026.py: result(name).
-# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
-# the older rerun below, not revisited under decisions 283 to 294.
+# companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026-r2.md
+# Decision 308. scripts/bn_dec2026.py: result(name). It reads scripts/bam_dec2026.py, so both companies
+# share one BAM path. EPS and dividends keep full precision. The dividend is $0.28 in 2026 and grows 10%
+# a year in every case, so one path serves all three.
 #
-# Phase 4 inputs from the Dec 13, 2026 BN rerun, §§2.2, 2.4, 2.7 and 3.2–3.3:
-# companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Nov9-2026.md
-# US$ per BN share. Owner EPS is distributable earnings (DE) less after-tax stock pay
-# ($0.05 [est]), including realized carry (decision 116), not IFRS EPS. Supersedes the Nov 9
-# cases ($4.07 base, $3.75 ex legacy carry) and the trailing-quarter base ($2.67).
+# The exit multiples are results, not choices. Each is the sum of BN's parts in 2031 divided by 2031
+# EPS, to two decimals (12.9140, 14.9819 and 17.2358 before rounding), because the page
+# prints them as stored. That moves a return by less than 0.01 points. If an EPS or a part changes,
+# run the script and update both numbers of the case.
 #
-# Dividends: the engine pays 10.3% of each year's owner EPS before tax (decision 111). §2.4
-# grows the $0.28 by 10% a year to $0.45 and §3.3 taxes dividends at 28%, so the report's
-# returns run slightly below the engine's on the same endpoints.
-source: "companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md (Bear). [L] BN Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
-as_of: 2026-12-11
-entry_price: null             # Tiingo Dec 11 close $41.62 (decision 259); matches the report's [3P] quote
-treasury_10y: null            # FRED DGS10 on as_of (4.88%); the report uses 5.01% (Dec 8)
-base_year: 2026               # FY26 -> FY31 (Dec 2026 -> Dec 2031)
+# Owner EPS here is BN's distributable earnings with carried interest, less $0.05 of stock pay: $2.72
+# for 2026 with an estimated Q4. The page's own owner EPS is IFRS net income ($0.71 for nine months
+# of 2026), which takes off depreciation and moves with property values. The two are not comparable
+# (decision 116). Returns use the 2031 EPS and the dividends, not the 2026 figure.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $41.35
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026-r2.md"
 base:
-  owner_eps: 2.72             # §2.2: FY26E DE before realizations $2.46 + carry $730M / 2,352M shares, less $0.05 stock pay
-  dividend_payout: 0.103      # [derived] $0.07 a quarter x 4 = $0.28 (§2.4) / $2.72
-  source: "[derived, est] Dec 13 BN rerun §2.2: FY26E owner EPS incl. carry $2.72 (9M filed plus Q4E); ex-carry $2.41."
+  owner_eps: 2.7246598639455786  # $6.526B on 2,352M shares, less $0.05
+  dividend_path: [0.30800000000000005, 0.3388000000000001, 0.3726800000000001, 0.40994800000000015, 0.4509428000000002]
+  source: "[filed, est] BN's 2026 distributable earnings with carried interest, after stock pay: nine months filed plus an estimated Q4."
 rules:
-  exit_multiples: [14, 15.3, 17, 20]   # §3.3 incl.-carry grid
-  # §3.2: no clean 10-year median (2022 BAM spin); [3P, cf] ~17.1x on DE before realizations
-  # binds only the ex-carry basis. The incl.-carry exit is the 15.3x current multiple (D1).
+  exit_multiples: [12, 14, 15, 17, 20]  # sensitivity grid only
   own_history_cap: null
-  dead_anchor_cap: null       # §3.2: not triggered (one deceleration)
-  re_rating_test: 14          # §3.5
+  dead_anchor_cap: null
+  re_rating_test: 14          # the report's check for Bear on a plain multiple
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [15.3, 17]  # §3.8 lines at 15.3x, 17x shown as the sensitivity
-# Bull is the report's management-like path (decision 248).
-# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
+  line_multiples: [15, 14]    # Base's sum of the parts is 14.98x
 scenarios:
   - id: bear
-    label: "Rates rise again, asset sales dry up"
+    label: "Rates rise again; exit from parts"
     probability: null
-    exit_multiple: 14
-    fy_end_owner_eps: 3.6066007416510777
+    exit_multiple: 12.91
+    fy_end_owner_eps: 3.947700436882494
     source: >-
-      [L, est] Dec 24 report, Bear (decision 302): the same rate rise as BAM's Bear, which feeds this one. Carried interest falls 44%, the operating businesses pay out 4.7% less in 2029 and insurance grows 5%. 14x is the re-rating test multiple below.
+      [L, est] Dec 24 report r2, Bear: 2031 EPS $3.95. BAM grows slowly, carried interest and the insurer's gains fall 44% in 2029, and debt is renewed at 7.6%. The 12.91x is a result: the parts are worth $50.98 a share in 2031, divided by that EPS.
   - id: base
-    label: Base
+    label: "BAM near its record; exit from parts"
     probability: null
-    exit_multiple: 15.3
-    fy_end_owner_eps: 4.00
-    source: "[L, est] Dec 13 BN rerun §§2.4, 2.7: Base incl. carry (BAM 12.5%, WS 12%, carry $0.80–1.00B); §3.3 8.6% at 15.3x."
+    exit_multiple: 14.98
+    fy_end_owner_eps: 4.409486141289488
+    source: >-
+      [L, est] Dec 24 report r2, Base: 2031 EPS $4.41. BAM follows its own Base, the insurer grows 10% a year, and carried interest is half of management's figure. Leftover cash counts only through its interest. The 14.98x is a result: the parts are worth $66.06 a share in 2031, divided by that EPS.
   - id: bull
-    label: "Management-like"
+    label: "BAM near its plan; exit from parts"
     probability: null
-    exit_multiple: 15.3
-    fy_end_owner_eps: 4.74
-    source: "[L, est] Dec 13 BN rerun §2.7: Management-like (BAM 14%, WS 18%, carry $1.2–1.7B); §3.3 12.2% at 15.3x."
-  - id: history_anchored
-    label: History-anchored
-    probability: null
-    exit_multiple: 15.3
-    fy_end_owner_eps: 3.49
-    source: "[L, est] Dec 13 BN rerun §2.7: History-anchored (BAM 10%, WS 8%, carry $0.6B); §3.3 5.7% at 15.3x. Not weighted."
-  # Ex-carry basis at its own exit (§3.2: the 17.1x median binds below the 17.2x current
-  # multiple). The engine's dividend path still starts from the incl.-carry $2.72.
-  - id: ex_carry
-    label: "Base, ex-carry"
-    probability: null
-    exit_multiple: 17.1
-    fy_end_owner_eps: 3.57
-    source: "[L, est] Dec 13 BN rerun §§2.4, 2.7: Base owner EPS ex-carry FY31 $3.57 (FY26E $2.41); §3.3 8.5% at 17.1x. Not weighted."
+    exit_multiple: 17.24
+    fy_end_owner_eps: 5.5699096301200175
+    source: >-
+      [L, est] Dec 24 report r2, Bull: 2031 EPS $5.57. BAM follows its own Bull, the insurer doubles in five years, and old funds sell well. The 17.24x is a result: the parts are worth $96.00 a share in 2031, divided by that EPS.
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [12, 14, 15.3]   # §3.5 stresses at 12x, 14x and 15.3x
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [14, 15]

@@ -89,7 +89,7 @@ def test_company_files_load():
     ]
     assert len(co.manual_kpis) == len(DE)
     sf = load_scenarios(DIR)
-    assert sf is not None and sf.base.owner_eps == 2.72  # Dec 13 rerun, FY26E incl. carry
+    assert sf is not None and round(sf.base.owner_eps, 2) == 2.72  # with carry
 
 
 def _store_with_2025_only(tmp_path):

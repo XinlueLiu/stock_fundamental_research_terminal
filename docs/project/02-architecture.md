@@ -118,7 +118,7 @@ and share unit as EPS and price, paid at each year-end. It is mutually exclusive
 `base.dividend_path`, states one cash amount for each year (decision 302: BAM, whose dividend
 and EPS grow apart). Only one of the three may be given, and a path needs exactly
 `horizon_years` values. With a base path, a case may state its own `dividend_path` (BAM's Bear
-pays what it earns); every other case, the stress rows, the price lines, the reverse DCF, the
+holds it flat in 2029); every other case, the stress rows, the price lines, the reverse DCF, the
 growth grid and "Your scenario" use the base one, and the page says so. Cash-flow IRR
 discounts dividends and the exit (`EPS × multiple + non-core value`) at the whole-share
 entry price. The engine resolves `non_core_per_share` once per case: a missing or null

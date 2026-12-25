@@ -19,7 +19,6 @@ from terminal.store import connect
 from terminal.valuation.scenarios import (
     CASES,
     NO_PROBABILITIES,
-    NOT_IN_RESEARCH,
     Scenario,
     ScenarioFile,
     ScenarioPresentationBasis,
@@ -147,19 +146,9 @@ def test_every_company_lists_its_cases_bear_base_bull_first():
         assert ids[: len(top)] == [i for i in CASES if i in top], p.parent.name
 
 
-def test_missing_standard_cases_are_placeholders_without_numbers():
-    expected = {
-        "CEG": ["bull"],
-    }
-    got = {}
+def test_every_company_has_bear_base_and_bull():
     for p in sorted(COMPANIES.glob("*/scenarios.yaml")):
-        miss = missing_cases(load_scenarios(p.parent).scenarios)
-        assert all(
-            m == {"id": m["id"], "label": CASES[m["id"]], "note": NOT_IN_RESEARCH} for m in miss
-        )
-        if miss:
-            got[p.parent.name] = [m["id"] for m in miss]
-    assert got == expected
+        assert missing_cases(load_scenarios(p.parent).scenarios) == [], p.parent.name
 
 
 def test_placeholders_stay_out_of_cases_and_weighting(tmp_path):

@@ -236,11 +236,12 @@ Use the `phase-research` skill for a full run or light refresh. Check
   `scripts/brkb_survival_dec2026.py`. What buyers paid before: `scripts/brkb_multiple_history.py`.
   Its investments grow, so scenarios.yaml says `base.non_core_grows: true`: the base figure is today's
   and each case states its own at the exit. Update today's figure at each 10-Q.
-- BAM, BN and CEG cases (terminal cases, decision 302): `uv run python
-  scripts/<bam|bn|ceg>_dec2026.py`. Only Bear is modelled; Base's path is rebuilt from the
-  older report's formulas, and Bull has only its 2031 figure. `ordinary_bears_dec2026.py` holds the
-  shared return sums, and BN reads BAM's Bear, so change BAM first. Survival sums: `uv run python
-  scripts/capital_survival_dec2026.py` (also prints how far each Bear's profit falls).
+- CEG cases (terminal cases, decision 307): `uv run python scripts/ceg_dec2026.py`; survival sums in
+  `scripts/ceg_survival_dec2026.py`.
+- BAM and BN cases (terminal cases, decision 308): `uv run python scripts/bam_dec2026.py`, then
+  `scripts/bn_dec2026.py`, which reads it, so change BAM first. BN's exits are results of a sum of
+  parts: after any change copy EPS, exit and value together into scenarios.yaml. Survival sums:
+  `scripts/brook_survival_dec2026.py`. `ordinary_bears_dec2026.py` now holds only shared sums.
 - TCEHY cases on the same rules (terminal cases, decisions 285, 286 and 300): `uv run python
   scripts/tcehy_dec2026.py`, in RMB; the site divides by 6.7088.
   `scripts/tcehy_multiple_dec2026.py` prints the multiple history (Mac only: local prices).

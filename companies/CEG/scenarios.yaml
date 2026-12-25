@@ -1,79 +1,58 @@
-# companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md
-# Decision 302: Bear is new (December 24, 2026). scripts/ceg_dec2026.py: result(name).
-# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
-# the older rerun below, not revisited under decisions 283 to 294.
+# companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026-r2.md
+# Decision 307. scripts/ceg_dec2026.py: result(name). EPS and dividends keep full precision so rounding
+# does not shift the 15% lines. The dividend is $1.71 in 2026 and grows 10% a year in every case, the
+# company's target, so the three paths are the same.
 #
-# Phase 4 inputs from the Dec 14, 2026 CEG rerun, §§2.2–2.3 and 3.2–3.3:
-# companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Nov-2026.md
-# Owner EPS is the report's: adjusted operating EPS less after-tax stock pay ($0.88 [carried]).
-# The terminal never deducts stock pay again (decision 100), so its own owner EPS reads higher
-# by that line (05). Supersedes the Nov 4 cases and 22x exit.
-#
-# Dividends: the engine pays 14.5% of each year's owner EPS (decision 111). §3.3 grows the
-# $1.71 by 10% a year ($1.88 -> $2.75), a little below the base path's 12.5%, so the
-# engine's base dividends read slightly higher.
-source: "companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md (Bear). [L] CEG Phased Research, full rerun Dec 14 2026, §§2.2–2.3, 3.2–3.3."
-as_of: 2026-12-11
-entry_price: null             # Tiingo Dec 11 close $225.93 (decision 259); matches the report's [3P] quote
-treasury_10y: null            # FRED DGS10 on as_of (4.88%, as the report)
-base_year: 2026               # FY26 -> FY31 (calendar years)
+# Owner EPS here is adjusted operating EPS less stock pay after tax: the guide's midpoint of $12.65 less
+# $0.88 [est]. The page's own owner EPS is the company's adjusted operating EPS before stock pay
+# (decision 100; adjustments.yaml), so FY2026 should read about $0.88 higher there, near $12.65, and
+# its multiples lower. Returns use the 2031 EPS and the dividends, not the 2026 figure.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $273.67
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026-r2.md"
 base:
-  owner_eps: 11.77            # §2.2: 2026 guide midpoint $12.65 [mgmt] less $0.88 after-tax SBC [carried]; replace with the filed FY2026 figure after the Feb 2027 release
-  dividend_payout: 0.145      # [derived] $1.71 annual dividend (§2.5 [mgmt pattern]) / $11.77
-  source: "[L/derived] Dec 14 CEG rerun §2.2: owner EPS FY26 $11.77 = adjusted EPS guide midpoint $12.65 − $0.88 after-tax SBC. Without the second stock-pay deduction (decision 100): $12.65."
+  owner_eps: 11.77  # $12.65 [mgmt] less $0.88 [est]
+  dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
+  source: "[mgmt, est] Midpoint of the 2026 adjusted operating EPS guide, $12.65, less an estimated $0.88 of stock pay after tax ($286M filed for 2025)."
 rules:
-  exit_multiples: [18, 19.2, 20, 22, 25]   # §3.3 grid
-  # §3.2: spun off in 2022, so short-history 20/22/25x with 22x base, capped at the 19.2x
-  # current multiple on the research date (D1). Caps below are off, so 19.2x is applied as is.
+  exit_multiples: [18, 20, 22, 25]  # sensitivity grid only
   own_history_cap: null
-  dead_anchor_cap: null       # §3.2: growth accelerating
-  re_rating_test: 18          # §3.5
+  dead_anchor_cap: null
+  re_rating_test: 18          # Bear's exit; the growth rule (293) alone would give Base 22x
   target_return: 0.15
   trim_spread: 0.03
-  required_returns: [0.10, 0.12, 0.15]
-  line_multiples: [19.2, 22]  # §3.7 lines at 19.2x; 22x is the uncapped short-history base
-# The research gives no Bull (decision 259).
-# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
+  required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
+  line_multiples: [20, 22]
 scenarios:
   - id: bear
-    label: "Weak power prices, slower contracts"
+    label: "Power gets cheap, then recovers"
     probability: null
     exit_multiple: 18
-    fy_end_owner_eps: 15.592486522205537
+    fy_end_owner_eps: 14.236162055884012
+    dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
     source: >-
-      [L, est] Dec 24 report, Bear (decision 302): profit falls 11.4% in 2029, as at Exelon Generation in 2010, stays flat in 2030 and grows 9% in 2031. Renewed debt costs more. 18x is the re-rating test multiple below.
+      [L, est] Dec 24 report (r2), Bear: 2031 EPS $14.24. Profit before tax falls 12.1% in 2029, close to the 11.4% of the plants' former owner in 2010, stays about flat in 2030, then recovers. Debt is renewed at 7.6%.
   - id: base
-    label: Base
+    label: "Signed contracts start on time"
     probability: null
-    exit_multiple: 19.2
-    fy_end_owner_eps: 21.19
-    source: "[L, est] Dec 14 CEG rerun §2.3: consensus to FY28 ($12.75 / $16.36), then 9% (90% of management's 10%); §3.3 13.3% at 19.2x."
-  - id: haircut
-    label: "Haircut base"
+    exit_multiple: 20
+    fy_end_owner_eps: 20.435154414499976
+    dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
+    source: >-
+      [L, est] Dec 24 report (r2), Base: 2031 EPS $20.44. Contracts signed in 2026 start in 2029 to 2032 and power rises with inflation. 20x is one step below the growth rule's 22x: the company does not set its prices and the tax credit ends in 2032 (decision 307).
+  - id: bull
+    label: "Customers keep signing"
     probability: null
-    exit_multiple: 19.2
-    fy_end_owner_eps: 17.32
-    source: "[L, carried] Dec 14 CEG rerun §2.3: haircut base, carried from Nov 4; §3.3 8.9% at 19.2x, weighted 30%."
-  - id: bear_enhanced
-    label: "Bear, enhanced −1/3"
-    probability: null
-    exit_multiple: 19.2
-    fy_end_owner_eps: 15.55
-    source: "[L, carried] Dec 14 CEG rerun §2.3: enhanced earnings cut by a third, carried from Nov 4; §3.3 6.6% at 19.2x. Not weighted."
-  - id: mgmt_path
-    label: "Management slide-22 path"
-    probability: null
-    exit_multiple: 19.2
-    fy_end_owner_eps: 18.58
-    source: "[L, carried] Dec 14 CEG rerun §2.3: management slide-22 path, carried from Nov 4; §3.3 10.4% at 19.2x. Not weighted."
-  - id: nov4_base
-    label: "Nov 4 base, then 10%"
-    probability: null
-    exit_multiple: 19.2
-    fy_end_owner_eps: 21.77
-    source: "[L, est] Dec 14 CEG rerun §2.3: base path with management's unhaircut 10% after FY28; §3.3 13.9% at 19.2x. Not weighted."
+    exit_multiple: 22
+    fy_end_owner_eps: 27.997516385133107
+    dividend_path: [1.881, 2.0691, 2.2760100000000008, 2.5036110000000007, 2.753972100000001]
+    source: >-
+      [L, est] Dec 24 report (r2), Bull: 2031 EPS $28.00. Another 35 TWh is under contract by 2031 and power stays tight. 22x is one step below the growth rule's 25x, for the same reasons as Base (decision 307).
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [18, 19.2]   # §3.5 stresses at 18x and 19.2x
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [18, 20]

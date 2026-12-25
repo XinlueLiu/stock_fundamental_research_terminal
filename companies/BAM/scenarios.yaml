@@ -1,74 +1,58 @@
-# companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md
-# Decision 302: Bear is new (December 24, 2026) and so are the dividends. scripts/bam_dec2026.py: result(name).
-# Its EPS keeps full precision so rounding does not shift the 15% lines. The rest of this file is
-# the older rerun below, not revisited under decisions 283 to 294.
+# companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026-r2.md
+# Decision 308. scripts/bam_dec2026.py: result(name). EPS and dividends keep full precision so rounding
+# does not shift the 15% lines. Each year's dividend is the larger of last year's plus 5% (flat from 2029
+# in Bear) and 95% of EPS, from $2.01 in 2026. BN's cases read this model, so change both together.
 #
-# Phase 4 inputs from the Dec 13, 2026 BAM rerun, §§2.2, 2.4, 2.7 and 3.2–3.3:
-# companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Nov9-2026.md
-# Owner EPS is the report's basis: distributable earnings (DE) per share less after-tax stock
-# pay ($0.035), not the terminal's GAAP-based owner EPS (adjustments.yaml), which moves with
-# unrealized carry and Oaktree's consolidation. Supersedes the Nov 9 cases and $1.79 base.
-#
-# Dividends: §2.4 grows the $2.01 by 9% a year, stated below year by year (decision 302). Bear
-# states its own. §3.3 taxes dividends at 28%; the engine does not.
-source: "companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md (Bear). [L] BAM Phased Research, full rerun Dec 13 2026, §§2.2, 2.4, 2.7, 3.2–3.3."
-as_of: 2026-12-11
-entry_price: null             # Tiingo Dec 11 close $51.21 (decision 259); matches the report's [3P] quote
-treasury_10y: null            # FRED DGS10 on as_of (4.88%); the report uses 5.01% (Dec 8)
-base_year: 2026               # FY26 -> FY31 (Dec 2026 -> Dec 2031)
+# Owner EPS here is BAM's distributable earnings less the stock pay it adds back ($0.042): $1.78 for
+# 2026 with an estimated Q4. The page's own owner EPS starts from GAAP less the Oaktree gain
+# (adjustments.yaml): $1.34 for nine months, against about $1.32 here. They are near each other by
+# chance: GAAP also moves with unrealized carried interest and deal amortization, so FY2026 can differ
+# once Q4 is filed. Returns use the 2031 EPS and the dividends, not the 2026 figure.
+as_of: 2026-12-18
+entry_price: null             # Tiingo close per decision 259: $50.42
+treasury_10y: null
+base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
+source: "companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026-r2.md"
 base:
-  owner_eps: 1.77             # §2.2: FY26E DE $2,912M (9M $2,172M filed + Q4E $740M) / 1,612.7M, less $0.035 stock pay
-  dividend_path: [2.19, 2.39, 2.60, 2.84, 3.09]  # [L] §2.4, US$ a share, 2027-31; $2.01 in 2026
-  source: "[derived, est] Dec 13 BAM rerun §2.2: FY26E owner EPS $1.77 (9M filed plus Q4E); consensus DE $1.84. Growth in the report is quoted FY27→31 after the FY27 step-up."
+  owner_eps: 1.7791694673528864  # distributable earnings of $2.937B on 1,612.7M shares, less $0.042
+  dividend_path: [2.1105, 2.216025, 2.3374563623422695, 2.7123963178834765, 3.1184240755842243]
+  source: "[filed, est] BAM's 2026 distributable earnings after stock pay: nine months filed plus an estimated Q4."
 rules:
-  exit_multiples: [16, 20, 22, 25]   # §3.3 short-history grid plus 16x (§3.5 KKR-like stress)
-  own_history_cap: null       # §3.2: under four years as BAM Ltd; short-history rule 20/22/25x, base 22x
-  # §3.2 pre-registers a 20x cap if Q4 FRE growth (Feb 2 print) falls below Q3's 14.6%: a
-  # second FRE deceleration. The engine's dead-anchor test is the revenue trend tripwire, a
-  # different measure, so the cap stays off here until that print (05).
+  exit_multiples: [16, 18, 20, 22, 25]  # sensitivity grid only
+  own_history_cap: null
   dead_anchor_cap: null
-  re_rating_test: 20          # §3.5 re-rating test and the pre-registered cap
+  re_rating_test: 20          # Bear's exit, about the lowest BAM has traded at (near 21x in 2023)
   target_return: 0.15
   trim_spread: 0.03
   required_returns: [0.10, 0.12, 0.15, 0.175, 0.20]
-  line_multiples: [20, 22]    # §3.7 lines at 22x and at the 20x cap
-# Bull is the report's management-like path (decision 248).
-# No case has a probability, as in every rebuilt company; the old weights went with the old Bear.
+  line_multiples: [22, 20]
 scenarios:
   - id: bear
     label: "Rates rise again, fundraising slows"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 3.044202263758335
-    dividend_path: [1.9780098592422646, 2.2458860916475474, 2.416280400269828, 2.6938266489802527, 3.044202263758335]  # what it earns
+    fy_end_owner_eps: 2.9828167828238494
+    dividend_path: [2.1105, 2.216025, 2.216025, 2.4756560437532205, 2.833675943682657]
     source: >-
-      [L, est] Dec 24 report, Bear (decision 302): rates rise as in 2022, so fee earnings grow 6.3% in 2029 and 9.6% in 2030, as in 2023 and 2024, and carried interest falls 44%. It pays out only what it earns. 20x is the re-rating test multiple below.
+      [L, est] Dec 24 report r2, Bear: 2031 EPS $2.98. Rates rise as in 2022, so fee earnings grow only 6.3% in 2029 and 9.6% in 2030, as in 2023 and 2024, and carried interest falls 44%. The dividend is flat in 2029.
   - id: base
-    label: Base
+    label: "Bigger funds, half the promised carry"
     probability: null
     exit_multiple: 22
-    fy_end_owner_eps: 3.39
-    source: "[L, est] Dec 13 BAM rerun §§2.4, 2.7: Base (FY27 FRE $3.90B, +12.5%, 82%, carry 1/3 of guide); §3.3 11.0% at 22x."
+    fy_end_owner_eps: 3.28255165850971
+    source: >-
+      [L, est] Dec 24 report r2, Base: 2031 EPS $3.28. Fees are built by strategy and fee earnings grow about 12% a year. Carried interest is half of management's figure. 22x is what the growth rule (293) gives.
   - id: bull
-    label: "Management-like"
+    label: "Record funds, close to plan"
     probability: null
-    exit_multiple: 22
-    fy_end_owner_eps: 3.90
-    source: "[L, est] Dec 13 BAM rerun §2.7: Management-like (+14%, 84%, carry 2/3 of guide); §3.3 13.8% at 22x."
-  - id: history_anchored
-    label: History-anchored
-    probability: null
-    exit_multiple: 22
-    fy_end_owner_eps: 3.12
-    source: "[L, est] Dec 13 BAM rerun §2.7: History-anchored (+10%, 82%, base carry); §3.3 9.3% at 22x. Not weighted."
-  - id: ex_carry
-    label: Ex-carry
-    probability: null
-    exit_multiple: 22
-    fy_end_owner_eps: 3.14
-    source: "[L, est] Dec 13 BAM rerun §§2.4, 2.7: Ex-carry (base without carry); §3.3 9.4% at 22x. Not weighted."
+    exit_multiple: 25
+    fy_end_owner_eps: 3.964232200459517
+    dividend_path: [2.1105, 2.216025, 2.634328050062722, 3.165305693054277, 3.766020590436541]
+    source: >-
+      [L, est] Dec 24 report r2, Bull: 2031 EPS $3.96, just under management's $3.99. EPS before carried interest still grows almost 15% in 2031, which gives 25x (293).
+# Terminal shocks to 2026 owner EPS, separate from the report's cases.
 stress:
   - {id: eps_flat, label: "EPS flat", eps_change: 0.0}
-  - {id: eps_minus_15, label: "EPS -15%", eps_change: -0.15}
-stress_multiples: [16, 20, 22]   # §3.5 stresses at 16x, 20x and 22x
+  - {id: eps_minus_15, label: "EPS −15%", eps_change: -0.15}
+stress_multiples: [20, 22]

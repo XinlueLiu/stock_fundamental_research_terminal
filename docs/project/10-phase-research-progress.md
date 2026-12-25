@@ -28,11 +28,10 @@ path (300), and a survival answer for all eight. Base and Bull are from decision
 [WM](../../companies/phase_research/Group-4-Physical-Infrastructure/WM-Phases-1-4-Dec24-2026.md)
 and [GFL](../../companies/phase_research/Group-4-Physical-Infrastructure/GFL-Phases-1-4-Dec24-2026.md)
 have December 24 reports with ordinary-recession Bears (decision 298).
-[BAM](../../companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026.md),
-[BN](../../companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026.md),
-and [CEG](../../companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026.md)
-have December 24 reports with new Bears and survival answers (decision 302). Their Base and Bull are
-still the December 13 and 14 research; CEG has no Bull.
+[CEG](../../companies/phase_research/Group-8-Standalones/CEG-Phases-1-4-Dec24-2026-r2.md) (decision 307),
+[BAM](../../companies/phase_research/Group-3-Brookfield/BAM-Phases-1-4-Dec24-2026-r2.md) and
+[BN](../../companies/phase_research/Group-3-Brookfield/BN-Phases-1-4-Dec24-2026-r2.md) (decision 308) have
+second December 24 reports with three new cases each; BN is valued as a sum of parts.
 [BRK-B](../../companies/phase_research/Group-8-Standalones/BRKB-Phases-1-4-Dec24-2026-r2.md) has a second
 December 24 report with three new cases, valued in two parts (decision 306).
 [GE](../../companies/phase_research/Group-5-Aerospace-Aftermarket/GE-Phases-1-4-Dec24-2026.md) and

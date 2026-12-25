@@ -206,9 +206,8 @@ Lue reopens them:
   Dec 24, 299), V and SPGI (292), NFLX, CNSWF, AAPL, ISRG, AXON and MA (293), and WM, GFL, MLM,
   VMC and ROAD (298). The Bears of the four, TCEHY, MA, V, CNSWF, ISRG and AXON were republished
   on Dec 24 (300, 301), and BAM, BN, CEG, BRK-B and SAFRY got theirs last (302). GE and SAFRY
-  then got all three cases together (304), and CP its first (305). BRK-B got all three again, in two parts (306). All 32 companies now
-  have a Bear built under 295 and 296. Base and Bull of BAM, BN and CEG still follow older rules, so
-  only their Bears are comparable with the others.
+  then got all three cases together (304), and CP its first (305). BRK-B got all three again, in two parts (306). CEG (307), BAM and BN (308)
+  came last. All 32 companies now have a Bear, Base and Bull under the same rules.
   (2) AI spending: all seven chip companies are done (289 to 291; Bear 299) and compared. AVGO's 2028
   jump ($125B to $226B) is mostly not in TSM's sales, which is left alone because some of those
   chips replace Nvidia's; adding it would lift TSM's Base 1 to 2 points.
@@ -225,16 +224,29 @@ Lue reopens them:
   new deals. Not worked out: 2026's tariff refunds, the utilities' wind tax credits, Taylor Morrison's
   own filings. Score the report's signals after the Q4 results and the letter (late February 2027), and
   then replace the estimated fourth quarter and today's investments ($313.78 a share).
-- **BAM, BN and CEG** (decision 302), still to do:
-  - Revisit Base and Bull of all three under 283 to 294. CEG needs a Bull; the research has none.
-  - Loan limits: BAM's two (debt against earnings, least fee-earning capital) and CEG's are named in
-    the filings without numbers. BN's too. The dates of Calpine's project loans are also missing.
-  - Survival: BN probably; BAM probably, if it cuts its dividend by about a
-    third, with $8.8B of bridge and fund commitments outside the sum; CEG probably, but only with its
-    whole credit line, and $3.2B short if cut to junk.
-  - Home shows a payout company's framework total (growth, multiple and trailing yield), Scenarios the
-    cash-flow return. At Dec 18 Bear reads 4.1 against 4.8% for BN, 1.1 against 1.2% for CEG and 0.4
-    against 1.0% for SAFRY. This is older than 302 and applies to every payout company.
+- **Data check against Qualtrim, company by company** (Lue, Dec 24; decision 309). Waits for Lue's "go".
+  - For each company: explain or fill every blank, on every tab; compare figures; decide on each KPI
+    Qualtrim has and we lack. The filing decides, never Qualtrim. Commit after each company.
+  - Qualtrim's page data can be read without opening each chart: `/api/insights/<T>/chart-flex/<metric>/quarter`
+    and `/api/insights/<T>/kpi-charts-flexible?range=quarter`, fetched from its signed-in page.
+  - Trial on GE, nothing changed yet. Our gaps: stock pay is blank (10-K note $286M and $325M for 2024
+    and 2025; the equity statement gives quarters, $63M in 2026Q3, a different measure that needs its own
+    label), and SG&A is filed every quarter ($1,114M in 2026Q3) but silently missing from the costs chart.
+    SG&A may also be missing at AVGO, AXON, INTC, ISRG, MLM, QCOM, SPGI, VMC and WM. Its KPIs matched.
+    Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
+  - Start with the companies that have an empty Financials card: BAM, BN, BRK-B, CEG, CNSWF, GE, GFL,
+    GOOGL, ISRG, SAFRY, SNPS, TCEHY.
+  - Confirm one transcript site covers all 32, and check Brookfield's figures behind the cases.
+- **CEG** (decision 307), weak points: 2029 EPS of $10.26 against the company's $11.40 to $11.90; contract
+  prices are not filed; power prices after 2027; whether the loan limit of 3.5 times from 2022 still
+  holds. thesis.yaml still has the older price bands. Rescore after the results of about Feb 23, 2027.
+- **BAM and BN** (decision 308), weak points: BAM's capital outside the insurer grew 5.7% last year and
+  Base needs about 10% a year; the $8.8B of promises has no dates; BN's leftover cash and the prices of
+  its parts; loan limits named without numbers. Rescore after BAM's results (about Feb 2, 2027) and BN's
+  (mid-February).
+- **Home and Scenarios can differ for payout companies:**
+  Home shows the framework total (growth, multiple and trailing yield), Scenarios the cash-flow
+  return. Companies with a yearly dividend path (now BN and CEG too) match. Offered to Lue, no answer.
 - **Hyperscaler cases** (decisions 283, 284): after each earnings report, score the signals
   in the four reports and add a log row: META and MSFT about Jan 27, 2027, GOOGL and AMZN
   about Feb 3. Copy the section, with its log, into any newer report. Weakest inputs: Amazon
@@ -1347,8 +1359,6 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
     The engine's dead-anchor test reads the terminal tripwire, not these triggers.
   - MSFT: the calculator and buy zone label calendar years "FY"; the Anthropic gain in the
     base and the PEG growth basis are still open.
-  - BN: the ex-carry case pays dividends from the including-carry base (~0.1 pt); the
-    Return-breakdown dividend reads 0.0% (no filed TTM dividend).
   - CEG: replace FY26 $11.77 with the filed figure after the Feb 23 print. BRK-B: roll after
     the Q4 10-K. SAFRY: recheck at the Feb 9 FY26 results.
 - **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at

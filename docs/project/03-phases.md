@@ -436,7 +436,9 @@ exits, and BAM a yearly dividend path (decision 302). **All 30 companies now hav
 295 and 296.** GE and SAFRY then got one shared set of all three cases (decision 304), and
 CP its first cases under the shared rules (decision 305). BRK-B followed with three new cases valued in
 two parts, the operating businesses and the investments (decision 306).
-Base and Bull of BAM, BN and CEG are still the December 13 and 14 research (05). 04 lists
+CEG (decision 307), then BAM and BN on one BAM path (decision 308), got their three cases last. **All 32
+companies now have a Bear, Base and Bull under the same rules.** Decision 309 makes official sources and
+call transcripts the only inputs; the company-by-company data check waits for Lue (05). 04 lists
 every model script.
 
 The `phase-research` skill uses the Dec 15 local framework (04). Reports are

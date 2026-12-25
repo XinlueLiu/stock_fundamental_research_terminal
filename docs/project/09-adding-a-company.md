@@ -40,7 +40,13 @@ check TICKER` has 0 fails:
 | A metric missing that is a sum of two others | a fallback in `normalize/build.py derive` | D&A = depreciation + amortization (decision 95) |
 | A split in the history | `splits` with the 8-K | none |
 
-Then cross-check against a third party (Qualtrim, read-only, Lue's session): store the
+Check the latest quarter and year in two official places, the filing and the earnings release
+(decision 309), and give every blank a reason: not disclosed (documents named), can be worked out, or our
+gap. A chart that leaves out a filed line says so. KPIs come from the company's story: keep one that
+tests it, drives a case or feeds a warning sign, and note why any other was left out. Call transcripts
+count, marked [mgmt]. No analyst estimates.
+
+While Lue still has it, cross-check against a third party (Qualtrim, read-only, Lue's session): store the
 readings as `companies/TICKER/crosscheck/<source>-<date>.yaml` and run `terminal verify
 TICKER`. A difference is explained by a definition (DATA_NOTES), never tuned away.
 

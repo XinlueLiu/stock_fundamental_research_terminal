@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-24: Constellation, BAM and BN published; all 32 companies done (`v0.10`, decisions 307-309)
+
+- New Bear, Base and Bull for CEG, BAM and BN: scripts, survival sums, r2 reports, scenarios and tests.
+  Base return a year at Dec 18 / 22 / 24: CEG 9.1/8.6/8.5%, BAM 11.7/11.3/10.8%, BN 10.6/10.4/9.9%.
+- Removed what they replaced: `capital_survival_dec2026.py`, the old case classes in
+  `ordinary_bears_dec2026.py` and the decision 302 tests. A test now requires all three cases for
+  every company.
+- Framework (309): official sources and call transcripts only, no analyst estimates, a story behind
+  every case, KPIs chosen from the story, a reason for every blank. Trial data check on GE is in 05.
+- Checks: 1,313 Python tests pass, Ruff clean.
+
 ## 2026-12-24: Berkshire's cases published in two parts (`v0.10`, decision 306)
 
 - New Bear, Base and Bull: `scripts/brkb_dec2026.py`, `scripts/brkb_survival_dec2026.py`,
