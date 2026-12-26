@@ -1,19 +1,34 @@
 # One-time items excluded from the clean view (fields as in companies/NFLX/adjustments.yaml).
 #
-# Mastercard's own adjusted EPS is the owner EPS here (decision 115). Every quarter's earnings
+# Owner EPS starts from Mastercard's own adjusted EPS (decision 115). Every quarter's earnings
 # release (8-K Ex. 99.1, 2016Q1-2026Q3) reconciles GAAP to adjusted net income, and these are
 # its items, with the amounts as printed: pre-tax effect and after-tax effect on GAAP net
 # income. For each quarter GAAP net income less the items equals the release's adjusted net
-# income within $1M (checked Dec 12, 2026 for all 43 quarters).
+# income within $1M (checked Dec 12, and again by script on Dec 25, 2026), but for three quarters.
 #
-# - Litigation provisions (operating expenses): merchant and interchange cases, the 2018 EC
-#   fine. MA excludes them every year; they recur (Lue to confirm the treatment, 05).
+# Three items Mastercard kept in its adjusted EPS come out too, because tax items and investment
+# gains leave owner EPS at every company (decision 321). Owner EPS and Mastercard's adjusted EPS
+# therefore differ in: 2019Q1 ($5M gain on equity stakes), 2022Q1 ($333M tax benefit, $2.41 here
+# against $2.76) and 2023Q2 ($212M tax charge, $3.11 against $2.89).
+#
+# - Litigation provisions: merchant and interchange cases, the 2018 EC fine. A cost line of their
+#   own ("Provision for litigation"). They recur nearly every quarter; MA excludes them and so
+#   do we (decisions 115 and 292).
 # - Gains (losses) on equity investments (other income, below operating income): marks on
-#   MA's equity stakes, from 2019 when MA began excluding them.
-# - Tax items: the 2017 Tax Act charge and its later true-ups, one 2018 discrete benefit.
-#   Tax lines only, so pre-tax 0 (AAPL State Aid precedent).
-# - Restructuring (Q3 2024, Q1 2026), the 2017 Venezuela charge, the 2021 indirect tax
-#   matter and the 2022 Russia items: operating expenses.
+#   MA's equity stakes, which MA has excluded since 2019Q2.
+# - Tax items: the 2017 Tax Act charge and its later true-ups, one 2018 discrete benefit, and
+#   the valuation allowance of 2022 and 2023. Tax lines only, so pre-tax 0 (AAPL State Aid precedent).
+# - Restructuring (2024Q3, 2026Q1), the 2017 Venezuela charge and the 2021 indirect tax matter:
+#   general and administrative costs.
+# - Russia, 2022: charges in general and administrative costs ($34M, $33M) less lower rebates, a gain
+#   inside revenue ($30M, $6M). Only the net amount is taken out, so no cost line is named.
+#
+# Left in, because no amount can be placed on the quarter:
+# - 2023Q3: a $115M tax charge (valuation allowance). The same new rule let MA claim more credits for
+#   2022 and 2023, amount not given, and the quarter's tax rate fell. For Lue: leave in.
+# - Tax benefits named with no amount: 2019Q3 (court ruling), 2021Q2 (U.K. rate), 2021Q3, 2022Q3.
+# - Write-downs of small investments in 2016Q3 and 2017Q1 and a gain in 2017Q3, no amount; all other
+#   income (expense) of those quarters was -$26M, -$4M and +$11M.
 #
 # Stock pay stays a cost (MA expenses it; adjusted EPS keeps it). Amortization of acquired
 # intangibles is not added back: MA does not split it from capitalized software (company.yaml).
@@ -26,6 +41,7 @@
   amount_after_tax_musd: -78
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-16-000204, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-16-000204, non-GAAP reconciliation (GAAP net income $983M, adjusted $1,061M)"
   decided: 2026-12-12
   tags: [filed]
@@ -38,6 +54,7 @@
   amount_after_tax_musd: -7
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-17-000007, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-17-000007, non-GAAP reconciliation (GAAP net income $933M, adjusted $940M)"
   decided: 2026-12-12
   tags: [filed]
@@ -50,6 +67,7 @@
   amount_after_tax_musd: -10
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-17-000060, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-17-000060, non-GAAP reconciliation (GAAP net income $1,081M, adjusted $1,091M)"
   decided: 2026-12-12
   tags: [filed]
@@ -74,6 +92,8 @@
   amount_after_tax_musd: -108
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -167}
+  cost_lines_source: "10-K 0001141391-18-000009: 'a pre-tax charge of $167 million ... in general and administrative expenses related to the deconsolidation of our Venezuelan subsidiaries'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000005, non-GAAP reconciliation (GAAP net income $227M, adjusted $1,208M)"
   decided: 2026-12-12
   tags: [filed]
@@ -86,6 +106,7 @@
   amount_after_tax_musd: -89
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-18-000054, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000054, non-GAAP reconciliation (GAAP net income $1,492M, adjusted $1,581M)"
   decided: 2026-12-12
   tags: [filed]
@@ -98,6 +119,7 @@
   amount_after_tax_musd: -175
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-18-000109, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000109, non-GAAP reconciliation (GAAP net income $1,569M, adjusted $1,744M)"
   decided: 2026-12-12
   tags: [filed]
@@ -110,6 +132,7 @@
   amount_after_tax_musd: -22
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-18-000125, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-18-000125, non-GAAP reconciliation (GAAP net income $1,899M, adjusted $1,856M)"
   decided: 2026-12-12
   tags: [filed]
@@ -134,6 +157,7 @@
   amount_after_tax_musd: -772
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-19-000005, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000005, non-GAAP reconciliation (GAAP net income $899M, adjusted $1,611M)"
   decided: 2026-12-12
   tags: [filed]
@@ -161,6 +185,20 @@
   provenance: "[filed] 8-K Ex. 99.1 0001141391-19-000074, non-GAAP reconciliation (GAAP net income $1,862M, adjusted $1,833M)"
   decided: 2026-12-12
   tags: [filed]
+
+- id: ma-2019q1-equity-investments
+  period: 2019Q1
+  item: "Gains on equity investments"
+  label: Equity investment gains (losses)
+  amount_pretax_musd: 5
+  amount_after_tax_musd: 4
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001141391-19-000076: '$5 million of gains from the remeasurement of non-marketable equity securities'; after tax [est] at the 21% U.S. rate"
+  notes: "Mastercard began to exclude these gains in 2019Q2 and left this one in its adjusted EPS."
+  settle: "No filing states the tax on it; $1M either way does not change owner EPS by a cent."
+  decided: 2026-12-25
+  tags: [filed, est]
 
 - id: ma-2019q2-equity-investments
   period: 2019Q2
@@ -230,6 +268,7 @@
   amount_after_tax_musd: -5
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-20-000089, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000089, non-GAAP reconciliation (GAAP net income $1,693M, adjusted $1,844M)"
   decided: 2026-12-12
   tags: [filed]
@@ -254,6 +293,7 @@
   amount_after_tax_musd: -17
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-20-000163, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-20-000163, non-GAAP reconciliation (GAAP net income $1,420M, adjusted $1,370M)"
   decided: 2026-12-12
   tags: [filed]
@@ -290,6 +330,7 @@
   amount_after_tax_musd: -45
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-21-000012, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000012, non-GAAP reconciliation (GAAP net income $1,785M, adjusted $1,644M)"
   decided: 2026-12-12
   tags: [filed]
@@ -326,6 +367,7 @@
   amount_after_tax_musd: -52
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-21-000154, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000154, non-GAAP reconciliation (GAAP net income $2,066M, adjusted $1,937M)"
   decided: 2026-12-12
   tags: [filed]
@@ -350,6 +392,7 @@
   amount_after_tax_musd: -22
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-21-000180, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000180, non-GAAP reconciliation (GAAP net income $2,414M, adjusted $2,341M)"
   decided: 2026-12-12
   tags: [filed]
@@ -362,6 +405,8 @@
   amount_after_tax_musd: -64
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -82}
+  cost_lines_source: "10-Q 0001141391-21-000182, general and administrative table: 'Includes a special item related to a foreign indirect tax matter of $82 million, pre-tax'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-21-000180, non-GAAP reconciliation (GAAP net income $2,414M, adjusted $2,341M); the release states -$82M operating expenses and -$6M interest, -$69M after tax in total: the after-tax split is pro rata [derived]"
   decided: 2026-12-12
   tags: [filed, derived]
@@ -414,6 +459,19 @@
   decided: 2026-12-12
   tags: [filed]
 
+- id: ma-2022q1-tax
+  period: 2022Q1
+  item: "Release of the valuation allowance on U.S. foreign tax credits (final U.S. tax rules)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 333
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001141391-22-000088: 'a discrete tax benefit related to final U.S. tax regulations published in the current period, resulting in a valuation allowance release of $333 million'"
+  notes: "Mastercard left it in its adjusted EPS ($2.76); without it owner EPS is $2.41."
+  decided: 2026-12-25
+  tags: [filed]
+
 - id: ma-2022q2-equity-investments
   period: 2022Q2
   item: "Gains (losses) on equity investments"
@@ -434,6 +492,7 @@
   amount_after_tax_musd: -89
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-22-000148, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000148, non-GAAP reconciliation (GAAP net income $2,275M, adjusted $2,497M)"
   decided: 2026-12-12
   tags: [filed]
@@ -470,6 +529,7 @@
   amount_after_tax_musd: -162
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-22-000161, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-22-000161, non-GAAP reconciliation (GAAP net income $2,499M, adjusted $2,595M)"
   decided: 2026-12-12
   tags: [filed]
@@ -494,6 +554,7 @@
   amount_after_tax_musd: -12
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-23-000008, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000008, non-GAAP reconciliation (GAAP net income $2,525M, adjusted $2,548M)"
   decided: 2026-12-12
   tags: [filed]
@@ -518,6 +579,7 @@
   amount_after_tax_musd: -140
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-23-000057, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000057, non-GAAP reconciliation (GAAP net income $2,361M, adjusted $2,678M)"
   decided: 2026-12-12
   tags: [filed]
@@ -542,8 +604,22 @@
   amount_after_tax_musd: -15
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-23-000129, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-23-000129, non-GAAP reconciliation (GAAP net income $2,845M, adjusted $2,742M)"
   decided: 2026-12-12
+  tags: [filed]
+
+- id: ma-2023q2-tax
+  period: 2023Q2
+  item: "Valuation allowance on U.S. foreign tax credits set up again (new Brazilian tax law)"
+  label: Tax Act and discrete tax items
+  amount_pretax_musd: 0
+  amount_after_tax_musd: -212
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001141391-23-000131: 'a $212 million discrete tax expense to establish a valuation allowance associated with the U.S. foreign tax credit carryforward deferred tax asset'"
+  notes: "Mastercard left it in its adjusted EPS ($2.89); without it owner EPS is $3.11."
+  decided: 2026-12-25
   tags: [filed]
 
 - id: ma-2023q3-equity-investments
@@ -578,6 +654,7 @@
   amount_after_tax_musd: -221
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-24-000011, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000011, non-GAAP reconciliation (GAAP net income $2,791M, adjusted $2,985M)"
   decided: 2026-12-12
   tags: [filed]
@@ -602,6 +679,7 @@
   amount_after_tax_musd: -87
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-24-000085, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000085, non-GAAP reconciliation (GAAP net income $3,011M, adjusted $3,093M)"
   decided: 2026-12-12
   tags: [filed]
@@ -626,6 +704,7 @@
   amount_after_tax_musd: -73
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-24-000159, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000159, non-GAAP reconciliation (GAAP net income $3,258M, adjusted $3,341M)"
   decided: 2026-12-12
   tags: [filed]
@@ -650,6 +729,7 @@
   amount_after_tax_musd: -120
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-24-000200, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000200, non-GAAP reconciliation (GAAP net income $3,263M, adjusted $3,593M)"
   decided: 2026-12-12
   tags: [filed]
@@ -662,6 +742,8 @@
   amount_after_tax_musd: -147
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -190}
+  cost_lines_source: "10-Q 0001141391-24-000202: 'higher general and administrative expenses (including a restructuring charge in the third quarter of 2024)'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-24-000200, non-GAAP reconciliation (GAAP net income $3,263M, adjusted $3,593M)"
   decided: 2026-12-12
   tags: [filed]
@@ -686,6 +768,7 @@
   amount_after_tax_musd: -214
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-25-000003, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000003, non-GAAP reconciliation (GAAP net income $3,342M, adjusted $3,513M)"
   decided: 2026-12-12
   tags: [filed]
@@ -710,6 +793,7 @@
   amount_after_tax_musd: -102
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-25-000088, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000088, non-GAAP reconciliation (GAAP net income $3,280M, adjusted $3,406M)"
   decided: 2026-12-12
   tags: [filed]
@@ -734,6 +818,7 @@
   amount_after_tax_musd: -73
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-25-000170, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000170, non-GAAP reconciliation (GAAP net income $3,701M, adjusted $3,769M)"
   decided: 2026-12-12
   tags: [filed]
@@ -758,6 +843,7 @@
   amount_after_tax_musd: -65
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-25-000191, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-25-000191, non-GAAP reconciliation (GAAP net income $3,927M, adjusted $3,961M)"
   decided: 2026-12-12
   tags: [filed]
@@ -782,6 +868,7 @@
   amount_after_tax_musd: -117
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-26-000003, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000003, non-GAAP reconciliation (GAAP net income $4,060M, adjusted $4,278M)"
   decided: 2026-12-12
   tags: [filed]
@@ -806,6 +893,8 @@
   amount_after_tax_musd: -158
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -202}
+  cost_lines_source: "10-Q 0001141391-26-000031: 'higher general and administrative expenses (which included a restructuring charge in the first quarter of 2026)'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000029, non-GAAP reconciliation (GAAP net income $3,882M, adjusted $4,103M)"
   decided: 2026-12-12
   tags: [filed]
@@ -830,6 +919,7 @@
   amount_after_tax_musd: -59
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-26-000081, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000081, non-GAAP reconciliation (GAAP net income $4,388M, adjusted $4,453M)"
   decided: 2026-12-12
   tags: [filed]
@@ -854,6 +944,7 @@
   amount_after_tax_musd: -49
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "8-K Ex. 99.1 0001141391-26-000122, income statement line 'Provision for litigation'"
   provenance: "[filed] 8-K Ex. 99.1 0001141391-26-000122, non-GAAP reconciliation (GAAP net income $4,628M, adjusted $4,653M)"
   decided: 2026-12-12
   tags: [filed]

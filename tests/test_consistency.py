@@ -11,9 +11,17 @@ import pytest
 
 from terminal.checks import consistency as cs
 from terminal.checks import consistency_rules as rules
-from terminal.company import AcceptedFinding, Company, CompanyConfig, ThesisFile, load_company
+from terminal.company import (
+    AcceptedFinding,
+    Company,
+    CompanyConfig,
+    FactExclusion,
+    ThesisFile,
+    load_company,
+)
 from terminal.config import Paths
 from terminal.judgment.adjustments import Adjustment
+from terminal.normalize.build import FactIndex
 from terminal.sec.statements import BALANCE, CASH_FLOW, Column, Line, Statement, parse_page
 from terminal.store import connect, connect_read_only
 from tests.conftest import ROOT
@@ -357,6 +365,36 @@ def test_an_old_year_less_new_nine_months_is_found(make):
     )
     (got,) = rules._quarters_mixing_bases(d)
     assert (got.periods, got.ours, got.other) == (("2025Q4",), 207 * M, 303 * M)
+
+
+@pytest.mark.parametrize(("used", "found"), [(1094, True), (992, False)])
+def test_a_year_restated_again_after_its_nine_months_is_found(make, used, found):
+    """Mastercard 2016: year and nine months of operating cash flow were restated in 2017
+    ($4,535M and $3,543M), the year alone once more in 2019 ($4,637M)."""
+    d = make({"2025Q4": {"operating_cash_flow": used}})
+    year, nine = "2025-12-31", "2025-09-30"
+    for end, value, filed, original, latest in (
+        (year, 4484, "2026-02-15", 1, 0),
+        (nine, 3492, "2025-10-28", 1, 0),
+        (nine, 3543, "2026-10-31", 0, 1),
+        (year, 4535, "2027-02-14", 0, 0),
+        (year, 4637, "2028-02-13", 0, 1),
+    ):
+        d.conn.execute(
+            """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+               accession, filed, is_original, is_latest)
+               VALUES ('TST', 'us-gaap', 'Cfo', 'USD', '2025-01-01', ?, ?, '10-K', ?, ?, ?, ?)""",
+            (end, value * M, filed, filed, original, latest),
+        )
+    d.conn.execute(
+        """UPDATE quarters SET concept='Cfo', unit='USD',
+           formula='YTD(2025-01-01..2025-12-31) - YTD(2025-01-01..2025-09-30)'"""
+    )
+    got = [(f.periods, f.ours, f.other) for f in rules._quarters_mixing_bases(d)]
+    assert got == ([(("2025Q4",), 1094 * M, 992 * M)] if found else [])
+    keep = {"concept": "Cfo", "start": "2025-01-01", "end": year, "value": 4637 * M, "reason": "x"}
+    index = FactIndex(d.conn, "TST", [FactExclusion(**keep, as_filed_in="2027-02-14")])
+    assert index.get("Cfo", "USD", date(2025, 1, 1), date(2025, 12, 31)).value == 4535 * M
 
 
 def test_a_results_filing_without_its_release_is_counted(make):

@@ -105,6 +105,24 @@ def extract(text: str, m: TextMetric) -> tuple[dict[str, float], str] | None:
     return None
 
 
+def split_word_reading(text: str, m: TextMetric) -> tuple[dict[str, float], str] | None:
+    """What the metric reads where the page's markup splits a word ("gro wth of 11%"), if that
+    comes before the sentence `extract` found and says something else (Mastercard, 2026Q3: the
+    quarter's sentence was passed over for the year to date's). Spaces are left out of the text
+    and of the pattern; None when both readings agree."""
+    got = extract(text, m)
+    if got is None or m.anchor:
+        return None
+    at = len(re.sub(r"\s", "", text[: text.find(got[1])]))
+    tight = re.sub(r"\s", "", text)
+    for pat in m.patterns:
+        loose = re.sub(r"(?: |\\s)[?*+]?", "", pat)
+        if hit := re.search(loose, tight[:at]):
+            read = extract(hit.group(0), m.model_copy(update={"patterns": [loose]}))
+            return read if read and read[0] != got[0] else None
+    return None
+
+
 def build(
     conn: sqlite3.Connection, cache_dir: Path, ticker: str, cik: str, metrics: list[TextMetric]
 ) -> int:

@@ -3147,3 +3147,9 @@ Each entry: the decision, why, and what would change it.
     - A year as first filed never meets nine months first filed later under a renamed tag. R2 reports it; `last_filed: true` in `fact_exclusions` reads the year as last filed.
     - This replaces decision 217: Mobility's own 10-Q gives the capital spending and stock pay that were missing, so SPGI's 2026Q3 cash flow is worked out for the whole company.
     - What would change it: tagged data that carries such 8-Ks.
+323. **A quarter's figure is read from the quarter's words, and a year from the filing its quarters belong to** (MA's data review, 2026-12-25; rules R2 and R10 in 12; for Lue's review).
+    - A page can split a word ("gro wth"). A text pattern then misses the quarter's sentence and takes the year to date's. R10 reads each filing again with the spaces left out and reports a different earlier figure.
+    - Where a release prints a table of the quarter, the pattern reads the table before any sentence.
+    - A year restated twice, its nine months once, is on two bases. R2 reports it; `as_filed_in` in `fact_exclusions` names the filing whose year stands beside those nine months.
+    - After a change of presentation, look for an 8-K under Item 7.01 with old quarters on the new basis. We save results 8-Ks (Item 2.02) only.
+    - What would change it: tagged data that carries these figures by quarter.

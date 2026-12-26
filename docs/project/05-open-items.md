@@ -7,7 +7,7 @@ What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it 
   entry in `adjustments.yaml`. Read each at its review. The largest amount found:
   - Over 1% of pre-tax income: INTC (2016 and 2017,
     $2,651M in 2017), CDNS ($34.7M, 2023), GOOGL ($87M write-down, 2016Q1), QCOM ($21M, 2017Q2), ISRG ($20.4M, 2019; may be bonds).
-  - Under 1%: AVGO 2017, MA 2018 and 2019Q1, V 2016 to 2018, VMC 2019 to 2026.
+  - Under 1%: AVGO 2017, V 2016 to 2018, VMC 2019 to 2026.
   - Already out under another name: CP (Panama Canal Railway) and CEG (fair-value marks and its nuclear funds; check the match).
   - No such tag without an entry: AAPL, ASML, AXON, BRK-B, MLM, WM. Untagged gains would not show. CNSWF, GFL and SAFRY file few or no tags: read them.
 - **Gains on stakes at reviewed companies, for Lue** (decision 321; nothing changed):
@@ -19,7 +19,7 @@ What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it 
 - **A restated year to date less an older one** (R2, decision 320), for each company's review: AAPL dividends 2016Q3, operating cash flow 2016Q4 and
   2017Q2; AXON operating cash flow 2016Q4, SG&A 2022Q4, D&A 2023Q3; BRK-B D&A 2017, 2022, 2023;
   CEG amortization 2023Q4, 2024Q4; GOOGL G&A 2017Q4, buybacks 2025Q2; INTC operating income and R&D 2016Q4, SG&A 2018Q4, operating cash flow 2020Q4; ISRG capex
-  2021Q4; MA G&A 2016Q4, 2017Q4, buybacks 2024Q4; MLM dividends and stock pay 2022Q4; V operating cash flow 2017Q4; VMC SG&A 2016Q4, buybacks 2019Q4, 2020Q4.
+  2021Q4; MLM dividends and stock pay 2022Q4; V operating cash flow 2017Q4; VMC SG&A 2016Q4, buybacks 2019Q4, 2020Q4.
 - **A stack drawn without a part** (R10): CDNS regions 2017, GOOGL segments 2016 to 2019 and revenue lines
   2017Q2 to 2019Q4, ISRG revenue mix (services, four fourth quarters), MLM segments 2025Q4.
 - **A restated year less nine old months** (decision 319), a wrong fourth quarter on a chart: AAPL products 2018, AVGO 2018, 2019, 2023, 2024,
@@ -238,8 +238,8 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI.** Order from Lue (Dec 25):
-    MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI, MA.** Order from Lue (Dec 25):
+    V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
@@ -424,38 +424,18 @@ Lue reopens them:
   - The case starts from $30.70 (FY2026E). When the FY2026 10-K is out, replace its fourth-quarter estimate, and the after-tax estimates of the
     legal items if a filing gives them.
   - At each results, type the equity-stake amounts from the 10-Q's notes (`adjustments.yaml`), the guides and the promised spending (`manual_kpis.yaml`).
-- **MA** (added Dec 12, cloud, from Lue's Nov 2026 Phases 1-4 report; nothing run yet):
-  - Run on Lue's Mac (Dec 12): run 398 pass / 0 fail / 106 flags, verify against Qualtrim
-    2 pass / 79 flags / 0 fail; the Qualtrim file now has 8 series (revenue and net
-    income added Dec 12) and definitions for FCF and EBITDA, so rerun `terminal verify MA`.
-    Check that owner EPS matches MA's adjusted EPS each quarter (e.g. 2026Q3 $5.31, TTM
-    $19.71).
-  - FCF and capitalized software (Lue to decide, Qualtrim check Dec 12): MA's capex in the
-    terminal is property and equipment only, but MA also spends about $150-240M a quarter on
-    capitalized software (PaymentsToAcquireSoftware: 2023Q1-2026Q3 $242M, 153, 130, 192, 221,
-    181, 163, 155, 198, 169, 181, 178, 181, 187, 106), so MA's FCF may be about $0.7B a year
-    higher than a capex-including-software FCF. Qualtrim takes software out in 2018-2022 and
-    2026Q3 only. If Lue wants it out, it is a company.yaml change (a capex sum), then rerun.
-  - The report's double stock-pay charge and the yearly legal costs are settled for the cases
-    (decision 292). The terminal's own owner EPS still leaves legal costs out (decision 115).
-  - intangible_amortization is blank (MA's tag includes capitalized software: $760M in
-    2025), so owner_eps_full is blank. The report's ~$300M acquired part is unverified;
-    Lue to give an amount or keep it blank.
-  - Operations charts (built Dec 12 on Lue's OK, not yet run): eight charts in kpis.yaml.
-    After `terminal archive MA` and `run MA`, confirm: `terminal survey MA --match
-    PaymentNetwork` (first quarter of the two revenue categories); each text pattern with
-    `terminal textscan MA` on every release (GDV, cross-border, switched, rebates; worded
-    four ways since 2016). Payment network assessments are in the 10-Q only, so fourth
-    quarters are blank: type them from the 10-K (year − nine months) in manual_kpis if
-    wanted. Releases before 2020 give no rebate rate.
-  - Base FY2026 owner EPS $20.06 includes Q4 consensus $5.11; replace with the filed figure
-    after the Jan 28, 2027 print. Payout 0.20 from the $1.00 quarterly dividend declared
-    Dec 1, 2026.
-  - Entry $661.33 is the Dec 11 close as Qualtrim showed it; check against Tiingo after
-    `terminal run MA`. own_history_cap 35 is the report's ten-year median, not rechecked.
-    Tier 1; correlation_group: the report names none (null).
-  - Not done: thesis and the report's thesis-breakers (they read release figures; after
-    the charts); probabilities (null).
+- **MA** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
+  - **Free cash flow and capitalized software:** ours leaves software out: 2025 $17,159M, or $16,433M with it; 2026Q3 $4,865M or $4,759M. Recommended: take it off. Both are drawn on Operations.
+  - **Starting owner EPS of the cases:** $19.85 is adjusted EPS of $20.14, plus $0.31 of amortization, less $0.60 of legal and layoff costs. The page takes neither step ($20.14, +1.5%). Recommended: keep it,
+    because the 2031 figures carry the same steps. On the page's basis: Bear 1.9% a year (1.4%), Base 9.0% (8.5%), Bull 11.3% (11.0%).
+  - **2023Q3 tax charge of $115M** stays in owner EPS: the credits that came with it have no filed amount. Recommended: leave it.
+  - **Tripwires**, proposed for thesis.yaml, now empty: sales growth before currency under 7% or services under 12%, two quarters running; card spending growth under 4.5%; cross-border under 5%; payments to banks
+    up over 2.2 points in a year, or above 55% of fees in 2027; the card-routing law passes either chamber. These are the report's own lines.
+  - Correlation group is null.
+  - **At each results:** type `network_fees`, `network_rebates` and `capitalized_software` from the 10-Q (`manual_kpis.yaml`); in January also the fourth quarter's EPS and shares (`filed_quarters.yaml`), and with the
+    10-K the four kinds of fees. Read tax notes for one-offs that Mastercard's adjusted EPS keeps.
+  - After the late January results: replace Q4 consensus ($5.11) in Base's FY2026 owner EPS with the reported figure.
+  - Stays blank: amortization of bought intangibles (filed by year, with software in it).
 - **BN** (added Dec 12, cloud, from Lue's Nov 9 Phases 1-4 report; first run on Lue's Mac
   Dec 12: 16 pass, 3 fail, 2 flag; verify 6 pass, 0 fail):
   - Rerun on Lue's Mac after decision 118: `terminal run BN`, `verify`, `check`. The three
@@ -1118,7 +1098,7 @@ Chart reading and shared definitions:
     should it cover all balances?
 15. **SAFRY**: type the 2024H1 IFRS figures (prior-year column of the H1 2025 report) to
     fill TTM? Should the buybacks chart focus share count instead of buybacks growth?
-16. **MA**: rebate growth is missing 2020Q1 and 2022Q4 (wording not found in the releases).
+16. **MA**: done Dec 25: rebate growth of 2020Q1 and 2022Q4 is filled.
 17. **GOOGL**: "Free cash flow and funding" opens on total debt rather than free cash flow.
     Its release archive has no Exhibit 99 at all because the file names are
     `googexhibit991q42025.htm` (a letter before "exhibit"); widen the EX99 pattern? Q4 paid

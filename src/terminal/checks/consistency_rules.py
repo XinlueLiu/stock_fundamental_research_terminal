@@ -19,6 +19,7 @@ from terminal.checks.rules import EPS_TOL, eps_numerators, ifrs_common_shares, r
 from terminal.normalize.build import Fact, debt_concepts, split_factor
 from terminal.normalize.concepts import FILED_METRICS
 from terminal.sec.archive import docs_of, path_of
+from terminal.sec.filings import html_text
 from terminal.sec.statements import BALANCE, CASH_FLOW, Line, figure, text_of
 from terminal.sec.xbrl import parse_instance
 
@@ -230,6 +231,18 @@ def _old_year_less_new_months(whole: Fact, part: Fact, value: float) -> bool:
     )
 
 
+def _year_beside(d: Data, whole: Fact, part: Fact) -> float | None:
+    """The longer span as the first filing on or after the shorter one's last filing has it: the
+    last time both were on one basis (Mastercard's operating cash flow of 2016: $4,535M beside
+    nine months of $3,543M, both restated in 2017; the year alone was restated again, $4,637M)."""
+    row = d.conn.execute(
+        """SELECT value FROM facts WHERE ticker = ? AND concept = ? AND unit = ? AND start = ?
+           AND "end" = ? AND filed >= ? ORDER BY filed LIMIT 1""",
+        (d.ticker, whole.concept, whole.unit, str(whole.start), str(whole.end), str(part.filed)),
+    ).fetchone()
+    return row[0] if row else None
+
+
 def _quarters_mixing_bases(d: Data) -> list[Finding]:
     """A quarter worked out as one year-to-date figure less an earlier one, where a later filing
     changed the longer only: the whole change lands in that quarter (META's 2022 capex, re-filed net
@@ -263,6 +276,14 @@ def _quarters_mixing_bases(d: Data) -> list[Finding]:
             why = "a restated year to date less an earlier one as first filed: two bases"
             source = f"both as first filed; {a} to {b} restated in {whole.accession}"
             out.append(Finding("R2", m, (p,), why, r["value"], r["value"] - change, source))
+        elif (
+            part.value != part.original_value
+            and (year := _year_beside(d, whole, part)) is not None
+            and abs(whole.value - year) > 0.01 * abs(r["value"])
+        ):
+            why = "a year restated again after its earlier quarters were last filed: two bases"
+            source = f"{a} to {b} as filed beside {c} to {e}; restated in {whole.accession}"
+            out.append(Finding("R2", m, (p,), why, r["value"], year - part.value, source))
     return out
 
 
@@ -1029,6 +1050,35 @@ def jumps(name: str, pts: dict[str, float], known: set[str]) -> list[Finding]:
     return out
 
 
+def _split_words(d: Data, cfg) -> list[Finding]:
+    """A figure read from a later sentence because the page's markup splits a word in the first one
+    (textkpis.split_word_reading)."""
+    from terminal.metrics.textkpis import split_word_reading
+
+    out, texts = [], {}
+    rows = d.conn.execute(
+        """SELECT k.metric, k.fiscal_period, k.value, k.accession, a.doc, a.kind
+           FROM text_kpis k JOIN archive a ON a.ticker = k.ticker AND a.accession = k.accession
+           WHERE k.ticker = ? ORDER BY k.fiscal_period""",
+        (d.ticker,),
+    ).fetchall()
+    for r in rows:
+        path = path_of(d.paths.sec_cache, d.cfg.cik, r["accession"], r["doc"])
+        for m in cfg.text_metrics:
+            named = any(f"(?P<{r['metric']}>" in p for p in m.patterns)
+            if not named or m.docs != r["kind"] or not path.is_file():
+                continue
+            if path not in texts:
+                texts[path] = html_text(path.read_bytes())
+            read = split_word_reading(texts[path], m)
+            if read and read[0].get(r["metric"], r["value"]) != r["value"]:
+                why = "an earlier sentence, with a word split by the page's markup, says otherwise"
+                other, quote = read[0][r["metric"]], read[1][:80]
+                period = (r["fiscal_period"],)
+                out.append(Finding("R10", r["metric"], period, why, r["value"], other, quote))
+    return out
+
+
 def kpis_keep_one_definition(d: Data) -> Outcome:
     from terminal.metrics.kpis import load_config
     from terminal.metrics.operations import Pool
@@ -1043,7 +1093,7 @@ def kpis_keep_one_definition(d: Data) -> Outcome:
     known = {p for p in d.quarters for a in deals if d.span(p)[0] <= str(a.closed) <= d.span(p)[1]}
     refs = {r.partition(":")[2] for c in cfg.charts for r in chart_refs(c)}
     hits = _restated_kpis(d, refs) + _year_end_mixes_bases(d, refs) + _typed_twice(d)
-    hits += _older_axis_unread(d, cfg, refs)
+    hits += _older_axis_unread(d, cfg, refs) + _split_words(d, cfg)
     for c in cfg.charts:
         plain = [t for t in c.get("traces", []) if "transform" not in t and "company" not in t]
         points = {t["name"]: {p: x.value for p, x in pool.trace_points(t).items()} for t in plain}

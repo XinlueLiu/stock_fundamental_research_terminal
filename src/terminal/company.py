@@ -86,6 +86,16 @@ class FactExclusion(BaseModel):
     # first filed under this tag a year later, already restated: taken as first filed, the
     # year and its nine months would be on two bases (SPGI's operating cash flow of 2016).
     last_filed: bool = False
+    # An accession: the later vintage (`value`) is left out and the build reads the fact as this
+    # filing has it. For a year restated twice while its quarters were restated once (Mastercard's
+    # operating cash flow of 2016): neither the first figure nor the last is on their basis.
+    as_filed_in: str | None = None
+
+    @model_validator(mode="after")
+    def _one_vintage(self) -> FactExclusion:
+        if self.first_filed + self.last_filed + bool(self.as_filed_in) > 1:
+            raise ValueError("fact_exclusions: first_filed, last_filed or as_filed_in, not two")
+        return self
 
 
 class ConceptSum(BaseModel):

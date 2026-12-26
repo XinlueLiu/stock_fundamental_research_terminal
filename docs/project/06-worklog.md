@@ -3,6 +3,16 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: MA data check (`v0.10`)
+
+- Asked: the full data review of MA under rules R1 to R15.
+- Wrong: cross-border growth in four quarters (a split word); G&A of 2016Q4 and 2017Q4, buybacks of 2024Q4 and operating cash flow of 2016Q4 (two bases); owner EPS of 2019Q1, 2022Q1 and 2023Q2 kept tax
+  items and a gain. Marketing had no line. Old and new figures, causes and what stays blank: 12. No case was changed; the choices for Lue are in 05.
+- Operations: 14 charts. New files `filed_quarters.yaml` and `manual_kpis.yaml` (202 values).
+- Code (decision 323): `as_filed_in` in company.yaml (`company.py`, `normalize/build.py`); R2 finds a year restated twice, R10 a figure read past a split word (`checks/consistency_rules.py`, `metrics/textkpis.py`).
+- Other companies: all 31 rebuilt, no figure changed.
+- Left: V is next.
+
 ## 2026-12-25: SPGI data check (`v0.10`)
 
 - Asked: the full data review of SPGI under rules R1 to R15.

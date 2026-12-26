@@ -200,6 +200,11 @@ class FactIndex:
                         original_accession=f.accession,
                         original_filed=f.filed,
                     )
+            elif e := next((x for x in es if x.as_filed_in), None):
+                value, filed = self._as_filed(conn, ticker, f, e.as_filed_in)
+                if e.value == f.value != value:
+                    self.excluded.append((e, f))
+                    f = replace(f, value=value, accession=e.as_filed_in, filed=filed)
             elif hits := [x for x in es if x.value in (f.value, f.original_value)]:
                 self.excluded += [(x, f) for x in hits]
                 continue
@@ -214,6 +219,20 @@ class FactIndex:
                 self._instants.setdefault(f.end, []).append(f)
             else:
                 self._durations.setdefault((f.start, f.end), []).append(f)
+
+    @staticmethod
+    def _as_filed(
+        conn: sqlite3.Connection, ticker: str, f: Fact, accession: str
+    ) -> tuple[float, date]:
+        """The fact's value and filing date in one filing (company.yaml `as_filed_in`)."""
+        row = conn.execute(
+            """SELECT value, filed FROM facts WHERE ticker = ? AND concept = ? AND unit = ?
+               AND IFNULL(start, '') = ? AND "end" = ? AND accession = ?""",
+            (ticker, f.concept, f.unit, str(f.start or ""), str(f.end), accession),
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"fact_exclusions: {f.concept} to {f.end} is not in {accession}")
+        return row[0], date.fromisoformat(row[1])
 
     def get(self, concept: str, unit: str, start: date | None, end: date) -> Fact | None:
         return self._by_key.get((concept, unit, start, end))

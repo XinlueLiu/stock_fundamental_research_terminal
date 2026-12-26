@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from terminal.metrics.textkpis import TextMetric, extract
+from terminal.metrics.textkpis import TextMetric, extract, split_word_reading
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,25 +21,16 @@ def _val(metric: str, text: str) -> dict[str, float]:
     return got[0]
 
 
-def test_gdv_growth():
-    assert _val(
-        "gdv_growth", "Second-quarter gross dollar volume up 11 % and purchase volume up 9 %"
-    ) == {"gdv_growth": 11}
-    assert _val(
-        "gdv_growth", "Second-quarter gross dollar volume down 10 % and purchase volume down 9 %"
-    ) == {"gdv_growth": -10}
-    assert _val(
-        "gdv_growth",
-        "Third quarter gross dollar volume up 7% and purchase volume up 9%, on a local",
-    ) == {"gdv_growth": 7}
-    assert _val(
-        "gdv_growth",
-        "A 14 % increase in gross dollar volume, on a local currency basis, to $ 1.7 trillion.",
-    ) == {"gdv_growth": 14}
-    assert _val(
-        "gdv_growth",
-        "Gross dollar volume growth of 8%, on a local currency basis, to $1.7 trillion.",
-    ) == {"gdv_growth": 8}
+def test_the_volume_table_and_cards():
+    table = (
+        "Worldwide less United States $ 919 (17.8) % (12.5) % 623 "
+        "United States 464 (4.6) % (4.6) % 414 Worldwide 1,383 (13.7) % (10.0) % 1,036"
+    )
+    assert _val("gdv", table) == {"gdv_us": 464}
+    assert _val("gdv_rest", table) == {"gdv_rest": 919}
+    assert _val("gdv_growth_local", table) == {"gdv_growth_local": -10}
+    text = "the company's customers had issued 3.8 billion Mastercard and Maestro-branded cards."
+    assert _val("cards", text) == {"cards": 3.8}
 
 
 def test_crossborder_growth_quarter_before_year_to_date():
@@ -78,33 +69,39 @@ def test_switched_growth():
     )
 
 
-def test_rebates_growth():
-    assert _val(
-        "rebates_growth",
-        "A decrease in rebates and incentives of 10 %, or 7 % on a currency-neutral basis,",
-    ) == {"rebates_growth": -10}
-    assert _val(
-        "rebates_growth", "Rebates and incentives growth of 6%, or 4% on a currency-neutral basis"
-    ) == {"rebates_growth": 6}
-    assert _val(
-        "rebates_growth",
-        "Rebates and incentives (contra-revenue) increase of 20%, or 26% on a currency-",
-    ) == {"rebates_growth": 20}
-    # 2016-2019 releases give no rate
-    assert (
-        extract(
-            "partially offset by an increase in rebates and incentives, primarily due to new",
-            _metrics()["rebates_growth"],
-        )
-        is None
+def test_growth_without_currency():
+    row = "Net revenue $3.3 $4.1 (19)% (17)% Operating expenses"
+    assert _val("revenue_growth_neutral", row) == {"revenue_growth_neutral": -17}
+    for text, rate in (
+        ("Net revenue growth increased 13% as reported and 14% on a currency-neutral basis", 14),
+        ("Net revenue growth increased 12% both as reported and on a currency-neutral basis", 12),
+    ):
+        assert _val("revenue_growth_neutral", text) == {"revenue_growth_neutral": rate}
+    for tail, rate in (
+        ("increased 7%, or 10% on a currency-neutral basis", 10),
+        ("increased 13%, as reported and on a currency-neutral basis", 13),
+        ("increased 11%, as reported and 9% on a currency-neutral basis", 9),
+    ):
+        got = _val("network_growth_neutral", f"Payment network net revenue {tail}")
+        assert got == {"network_growth_neutral": rate}
+        got = _val("services_growth_neutral", f"services and solutions net rev enue {tail}")
+        assert got == {"services_growth_neutral": rate}
+    margin = "Adjusted operating margin 1 60.5% 59.8% 0.7 ppt"
+    assert _val("adjusted_margin", margin) == {"adjusted_margin": 60.5}
+
+
+def test_a_split_word_does_not_hide_the_quarter():
+    """The 2026Q3 release: 12%, the nine months, was read for the quarter's 11%."""
+    text = (
+        "Cross-border volume gro wth of 11% on a local currency basis. Year-to-date results: "
+        "Cross-border volume growth of 12% on a local currency basis."
     )
-    assert _val(
-        "pn_rebates_growth",
-        "Payment network rebates and incentives increased 18%, as reported and on a",
-    ) == {"pn_rebates_growth": 18}
-    assert _val(
-        "pn_growth", "Payment network net revenue increased 7%, or 10% on a currency-neutral basis"
-    ) == {"pn_growth": 7}
+    assert _val("crossborder_growth", text) == {"crossborder_growth": 11}
+    plain = r"Cross-border volume (?P<dir>growth|decline) of ?(?P<x>\d+) ?%"
+    old = TextMetric(id="x", patterns=[plain])
+    assert extract(text, old)[0] == {"x": 12}
+    assert split_word_reading(text, old)[0] == {"x": 11}
+    assert split_word_reading(text.replace("gro wth", "growth"), old) is None
 
 
 def test_assessments_table():
@@ -125,12 +122,9 @@ def test_assessments_table():
 
 
 def test_release_wordings_found_after_refill():
-    # Q1 2026 release: the drivers table only; 2022 releases: "increased 26%".
+    # Q1 2026 release: the drivers table only.
     table = (
         "Q1 2026 Key Business Drivers (YoY growth) Gross dollar volume Cross-border volume "
         "Switched transactions (local currency basis) (local currency basis) up 7% up 13% up 9%"
     )
     assert _val("crossborder_growth", table) == {"crossborder_growth": 13}
-    assert _val(
-        "rebates_growth", "Rebates and incentives (contra-revenue) increased 26%, or 29% on a"
-    ) == {"rebates_growth": 26}

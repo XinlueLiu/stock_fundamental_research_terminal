@@ -75,7 +75,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | Rule | In plain words | Causes, decisions | Seen at | Who checks |
 |---|---|---|---|---|
 | R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown. The share count is the printed one, not net income over EPS | F, P; 316 | BAM, BN, GE, TCEHY | Automatic |
-| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release. Every results filing has its release on disk | L, Q, U; 309.4, 312, 320, 322 | TSM, SNPS, BN, META, SPGI | Part: Q4 revenue, net income, EPS and share count where the release is on disk; a quarter that mixes a restated and a first-filed figure, either way round; counts results filings with no release saved |
+| R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release. Every results filing has its release on disk. A year restated twice is read as it stood beside its own nine months | L, Q, U; 309.4, 312, 320, 323, 322 | TSM, SNPS, BN, META, SPGI | Part: Q4 revenue, net income, EPS and share count where the release is on disk; a quarter that mixes a restated and a first-filed figure, either way round; counts results filings with no release saved |
 | R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan. Loans due within a year may be in the debt note alone: add up its parts | F, G | BAM, TSM, AMZN | Part: printed lines, and loans the debt note tags; for foreign filers, tags only |
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
 | R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
@@ -83,7 +83,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
 | R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in. Gains, losses and impairments on stakes in other companies are always taken out | 321 | BAM, SNPS, MSFT | Part: tagged items over 2% of pre-tax income |
-| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one. A stacked chart shows every part, and its title says what the filing measures | I, J, O, Q, R, S, T; 319, 320 | BAM, BN, ROAD, MSFT, META, AMZN | Part: sums, restated tags, steps in steady lines, fourth quarters on two bases, parts missing from a stack, and a split filed under the axis's older name. The title is read |
+| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago or the year-to-date one, though the page may split a word. After a change of presentation, look for an 8-K (Item 7.01) that prints old quarters again. A stacked chart shows every part, and its title says what the filing measures | I, J, O, Q, R, S, T, U, V; 319, 320, 323 | BAM, BN, ROAD, MSFT, META, AMZN | Part: sums, restated tags, steps in steady lines, fourth quarters on two bases, parts missing from a stack, and a split filed under the axis's older name. The title is read |
 | R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
 | R12 | Every filing used describes the same business | H | BAM, ROAD | Part: 6-K figures among 10-Q ones |
 | R13 | Every page cited was opened in that review; the report lists what was not | M | TSM | Read |
@@ -95,24 +95,24 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
-**Status of the twelve reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+**Status of the thirteen reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
 n = nothing to check.
 
-| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT | META | AMZN | SPGI |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 | ✓ every quarter from 2016Q4 | ✓ every quarter from 2016Q4 | ✓ every quarter from 2016Q4 |
-| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period | ✓ every note, latest quarter | ✓ every period | ✓ every period |
-| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 |
-| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n | n | n | ✓ |
-| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q1 |
-| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n | ✓; start 2.4% low, for Lue | n; start on another basis, for Lue |
-| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened | ✓ by script, every typed figure | ✓ by script, every typed figure | ✓ by script, every typed figure |
-| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE | as GE | as GE | as GE |
-| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT | META | AMZN | SPGI | MA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 | ✓ every quarter from 2016Q4 | ✓ every quarter from 2016Q4 | ✓ every quarter from 2016Q4 | ✓ every quarter |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period | ✓ every note, latest quarter | ✓ every period | ✓ every period | ✓ every note, latest quarter |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ every quarter |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n | n | n | ✓ | n |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q1 | ✓ from 2016Q1 |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n | ✓; start 2.4% low, for Lue | n; start on another basis, for Lue | n; start 1.5% low by its own definition, for Lue |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened | ✓ by script, every typed figure | ✓ by script, every typed figure | ✓ by script, every typed figure | ✓ by script, every typed figure |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE | as GE | as GE | as GE | as GE |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
@@ -620,3 +620,48 @@ downloaded; and S&P printed 2025 without Mobility in an 8-K/A, which our tagged 
   debt is long-term only; stock pay is 0 in 2026Q2 and Q3; cash of 2025Q4 ($1,801M) is no line of the balance sheet; EBITDA adds other income.
 - **Not read directly:** the releases of 2016Q1 to Q3 (only as year-ago columns), the footnotes of the 2022Q2 release (through the 2023Q2 one), and earnings calls.
 - **Readings:** `companies/SPGI/crosscheck/qualtrim-2026-12-25.yaml` (December 13 stays).
+
+## MA (December 25, 2026): done
+
+Read: all 43 releases (2016Q1 on), every 10-Q and 10-K from February 2017, and the 8-K of February 14, 2023. By script, and by eye where a figure differed. Calendar year.
+
+**Root causes.** One new one. **V:** the page's markup splits a word, so a text pattern passes over the quarter's sentence and takes the year to date's. The filing says "gro wth of 11%" for the
+quarter and "growth of 12%" for nine months; we showed 12%. U came back in another form: the recast quarters were in an 8-K under Item 7.01, which we do not save.
+
+| What | Old and new | Kind | Where it went wrong | Why no check caught it | Others at risk | What catches it now |
+|---|---|---|---|---|---|---|
+| Growth of cross-border volume | 2023Q4 24% → 18%, 2024Q2 18% → 17%, 2025Q4 15% → 14%, 2026Q3 12% → 11% | **Wrong number** (V) | A split word hid the quarter's sentence | R10 did not reread the text | By script, the 18 others with text figures: none | R10, new part |
+| General and administrative, fourth quarters | $M: 2016Q4 1,096 → 983, 2017Q4 1,491 → 1,364; years 3,827 → 3,714, 4,653 → 4,526 | **Two bases** (Q) | The 10-K for 2018 moved $113M and $127M from advertising; the nine months were never filed again | R2 found it on December 25 | 05 | R2; `first_filed` |
+| Buybacks, 2024Q4 | $3,389M → $3,470M; the year 10,954 → 11,035 | **Two bases** (Q) | The 10-K for 2025 moved $81M to other financing, for the year only | R2 found it | 05 | The same |
+| Operating cash flow, 2016Q4 | $1,094M → $992M; the year 4,637 → 4,535. Free cash flow 1,035 → 933 | **Two bases** (Q) | The year was restated twice, its nine months once | R2 skipped any quarter whose nine months had been restated too | By script, all 32 companies: none | R2, extended; `as_filed_in` |
+| Fourth-quarter EPS and shares | EPS by $0.01 or less (2023Q4 2.979 → 2.97); shares by 1M or 2M (2023Q4 937 → 939) | Rounding (L) | Worked out from the year and nine months | Inside R2's 1% | Any company | Typed from the releases |
+| Owner EPS | 2022Q1 $2.75 → $2.41, 2023Q2 $2.89 → $3.11, 2019Q1 $1.771 → $1.767; years 2022 10.65 → 10.30, 2023 12.27 → 12.49 | **Missing entries** (decision 321) | We followed Mastercard's adjusted EPS, which keeps these tax items and one gain | R9 reads tagged items; these are in the text only | Any company with a change in its valuation allowance | Three new rows |
+| Advertising and marketing | Inside "Other costs" → its own line, all 43 quarters | **Missing line** (B) | Another tag than the default | R7 found it | - | R7 |
+| Network and services revenue, fees by kind | Started in 2022 or 2023, no fourth quarters → complete from 2021Q1 | **Blank** (U) | The 8-K of February 14, 2023 was never read | R8 accepted the reason | Any company that changed its presentation | Read (R10) |
+
+- **The new checks on the twelve finished companies:** nothing, and nothing at the 19 still to be read. TSM, SNPS, TCEHY, NFLX and BAM have no text figures to reread. R2's new part and the split-word check find only the figures above.
+- **From 2023 on:** 375 figures were compared with the releases by script (1,054 from 2016), and 268 KPI figures with their tables. What differs is explained in the table. Not compared one by one: margins, trailing
+  sums and other worked-out values. All typed figures were checked by script against the document each cites: 111 KPI figures, 20 fourth-quarter figures and the one-offs are printed there; 91 are worked
+  out from printed figures. The 2019Q1 gain's tax ($1M) is an estimate.
+- **One-offs.** For 40 of 43 quarters owner EPS is Mastercard's adjusted EPS (net income within $1M). It differs in 2019Q1, 2022Q1 and 2023Q2, on purpose. Litigation, restructuring, Venezuela and the
+  2021 tax matter now sit in their cost line. No combined rows, no double count. For Lue: the $115M tax charge of 2023Q3, left in, because the same new rule brought credits of unknown size that quarter.
+- **Left in, no amount given:** tax benefits in 2019Q3, 2021Q2, 2021Q3 and 2022Q3; small investment write-downs in 2016Q3 and 2017Q1 and a gain in 2017Q3; $12M of gains in 2018, given for the year only.
+- **Stays blank: amortization of bought intangibles.** It is filed for years only, with software in it ($760M in 2025). So owner EPS with amortization is blank too.
+- **Break at 2018Q1:** about $30M a quarter moves from marketing to general and administrative. 2016 and 2017 cannot be restated by quarter; the card says so.
+- **Cash and debt, said on the card:** cash $10,147M leaves out customer deposits of $2,231M, restricted cash of $564M, investments of $317M and stakes of $1,671M. Debt of $23,938M is all notes. Outside it: settlement
+  obligations of $2,151M (assets $1,593M), $262M for lawsuits and operating leases of $833M (December 2025).
+- **Free cash flow and software, for Lue.** Ours leaves out capitalized software: 2025 $17,159M, or $16,433M with it. No rule settles it: Visa, SPGI and GE print one line that holds software, SNPS and CDNS leave it out.
+  Recommended: take it off, as the case does and as Visa's line does. Both are drawn; nothing was changed.
+- **KPIs:** 14 charts. New: growth without currency, card spending, fees by kind and their growth, payments to banks as a share of fees, adjusted margin, cards, free cash flow with software. Rebates: 2020Q1 (+24%) and 2022Q4 (+14%) are
+  filled. Every line of the Dec 24 report's signals has a chart. Not drawn: guidance (given on calls only), purchase transactions (the same story as switched ones), volume by five regions. Volume, cards and growth start in 2016Q4.
+- **Russia** left in March 2022 and stays in the year-ago figures until 2023Q1, so growth reads low; the charts give the figures without it. A European rule does the same to volume growth until 2017Q2.
+- **Case input, for Lue.** The start of $19.85 is adjusted EPS of $20.14 plus $0.31 of amortization less $0.60 of yearly legal and layoff costs. The page takes neither step, so its match is $20.14 (+1.5%). The 2031 figures carry
+  the same steps (costs of 3% of profit in Bear and Base, 2% in Bull). On the page's basis throughout, Bear would return 1.9% a year (1.4%), Base 9.0% (8.5%), Bull 11.3% (11.0%); 2031 EPS $34.61 ($33.88), $39.01 ($38.14), $43.23
+  ($42.68); growth a year 11.4% (11.3%), 14.1% (14.0%), 16.5% (16.5%); P/E 32.5x (33.0x). Recommended: keep it. No corrected figure feeds the case or the survival sum.
+- **Report facts:** the sales, fee, rebate and cost tables in `scripts/ma_dec2026.py` equal the filings for 2016 to 2026, as do the 81% and 101% of cash to profit, the legal costs of 2.9%, the notes due and the settlement exposure. None was wrong. The price against owner EPS since 2017 (median 36.7x, low 26.2x, high 61.9x) still holds after the owner EPS changes: 36.6x, 26.2x, 62.0x.
+  Not rechecked: figures before 2016, government grants, and statements from calls.
+- **Signals, on the report's basis:** Bull: sales, +13% (line 12.5%). None is past a Bear line. Nearest: payments to banks, 52.7% of fees in nine months, up 2.1 points (Bear over 2.2 in a year). thesis.yaml has no warning signs; proposals are in 05.
+- **Differences that are Qualtrim's:** free cash flow takes software off until 2022Q4 and in 2026Q3, not between; debt leaves out notes due within a year; cash includes investments; EBITDA includes other income; 2020Q2 buybacks of $10M (the 10-Q has none);
+  SG&A up to 5% below the printed lines; 2016 stock pay is net of tax benefits; eight growth rates of 2018 and 2019 are 1 or 2 points off.
+- **Not read directly:** earnings calls.
+- **Readings:** `companies/MA/crosscheck/qualtrim-2026-12-25.yaml` (December 12 stays).

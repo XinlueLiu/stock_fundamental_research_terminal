@@ -1,0 +1,58 @@
+# Figures typed from Mastercard's own filings (decision 249's file).
+#
+# Fourth quarters: EPS and diluted shares, the three-month column of each January release (8-K EX-99.1).
+# A 10-K gives no fourth quarter, so the build worked them out: EPS from net income, shares as four times
+# the year less three times nine months. That was up to $0.01 and 2 million shares away from the release.
+scale: 1000000
+form: QR
+reports:
+  - period: 2016Q4
+    end: 2016-12-31
+    accession: 0001141391-17-000007
+    filed: 2017-01-31
+    three_months: {diluted_eps: 0.86, diluted_shares: 1090}
+  - period: 2017Q4
+    end: 2017-12-31
+    accession: 0001141391-18-000005
+    filed: 2018-02-01
+    three_months: {diluted_eps: 0.21, diluted_shares: 1063}
+  - period: 2018Q4
+    end: 2018-12-31
+    accession: 0001141391-19-000005
+    filed: 2019-01-31
+    three_months: {diluted_eps: 0.87, diluted_shares: 1038}
+  - period: 2019Q4
+    end: 2019-12-31
+    accession: 0001141391-20-000022
+    filed: 2020-01-29
+    three_months: {diluted_eps: 2.07, diluted_shares: 1013}
+  - period: 2020Q4
+    end: 2020-12-31
+    accession: 0001141391-21-000012
+    filed: 2021-01-28
+    three_months: {diluted_eps: 1.78, diluted_shares: 1001}
+  - period: 2021Q4
+    end: 2021-12-31
+    accession: 0001141391-22-000006
+    filed: 2022-01-27
+    three_months: {diluted_eps: 2.41, diluted_shares: 986}
+  - period: 2022Q4
+    end: 2022-12-31
+    accession: 0001141391-23-000008
+    filed: 2023-01-26
+    three_months: {diluted_eps: 2.62, diluted_shares: 963}
+  - period: 2023Q4
+    end: 2023-12-31
+    accession: 0001141391-24-000011
+    filed: 2024-01-31
+    three_months: {diluted_eps: 2.97, diluted_shares: 939}
+  - period: 2024Q4
+    end: 2024-12-31
+    accession: 0001141391-25-000003
+    filed: 2025-01-30
+    three_months: {diluted_eps: 3.64, diluted_shares: 919}
+  - period: 2025Q4
+    end: 2025-12-31
+    accession: 0001141391-26-000003
+    filed: 2026-01-29
+    three_months: {diluted_eps: 4.52, diluted_shares: 898}
