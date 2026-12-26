@@ -81,6 +81,11 @@ class FactExclusion(BaseModel):
     # re-filed on a new basis after the year's 10-K, when the annual figure on that basis is
     # not filed yet (WM's 2026 accretion move, decision 136).
     first_filed: bool = False
+    # True: only the first vintage is left out (`value` is the figure first filed) and the
+    # build reads the fact as last filed, value and filing date. For a year whose quarters were
+    # first filed under this tag a year later, already restated: taken as first filed, the
+    # year and its nine months would be on two bases (SPGI's operating cash flow of 2016).
+    last_filed: bool = False
 
 
 class ConceptSum(BaseModel):
@@ -165,7 +170,11 @@ class Restatement(BaseModel):
 
     id: str
     label: str
-    first_filing: date  # filed date of the first filing on this basis
+    first_filing: date  # filed date of the first periodic report on this basis
+    # Accessions of earlier filings that already give figures on this basis: an 8-K with the past
+    # quarters recast before the first 10-Q does (SPGI's Mobility spin). Their figures come from
+    # filed_quarters.yaml.
+    recast_filings: list[str] = Field(default_factory=list)
     annual_from: int  # first fiscal year on this basis
     quarterly_from: str  # first fiscal quarter on this basis, e.g. 2023Q1
     reason: str

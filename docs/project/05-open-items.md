@@ -2,11 +2,11 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
-**Consistency check (decision 315).** The eleven reviewed companies are clean (12). Open:
-- **Gains on stakes still in owner EPS** (decision 321), the 21 companies not yet reviewed, by script only: tagged amounts in a period with no
+**Consistency check (decision 315).** The twelve reviewed companies are clean (12). Open:
+- **Gains on stakes still in owner EPS** (decision 321), the 20 companies not yet reviewed, by script only: tagged amounts in a period with no
   entry in `adjustments.yaml`. Read each at its review. The largest amount found:
   - Over 1% of pre-tax income: INTC (2016 and 2017,
-    $2,651M in 2017), CDNS ($34.7M, 2023), SPGI ($59M, 2022), GOOGL ($87M write-down, 2016Q1), QCOM ($21M, 2017Q2), ISRG ($20.4M, 2019; may be bonds).
+    $2,651M in 2017), CDNS ($34.7M, 2023), GOOGL ($87M write-down, 2016Q1), QCOM ($21M, 2017Q2), ISRG ($20.4M, 2019; may be bonds).
   - Under 1%: AVGO 2017, MA 2018 and 2019Q1, V 2016 to 2018, VMC 2019 to 2026.
   - Already out under another name: CP (Panama Canal Railway) and CEG (fair-value marks and its nuclear funds; check the match).
   - No such tag without an entry: AAPL, ASML, AXON, BRK-B, MLM, WM. Untagged gains would not show. CNSWF, GFL and SAFRY file few or no tags: read them.
@@ -23,10 +23,15 @@ What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it 
 - **A stack drawn without a part** (R10): CDNS regions 2017, GOOGL segments 2016 to 2019 and revenue lines
   2017Q2 to 2019Q4, ISRG revenue mix (services, four fourth quarters), MLM segments 2025Q4.
 - **A restated year less nine old months** (decision 319), a wrong fourth quarter on a chart: AAPL products 2018, AVGO 2018, 2019, 2023, 2024,
-  AXON 2024, GOOGL 2016 and 2021, INTC 2016 to 2024, QCOM and SPGI. Fix each at its review.
+  AXON 2024, GOOGL 2016 and 2021, INTC 2016 to 2024 and QCOM. Fix each at its review.
 - **Loans due within a year that only the debt note gives** (R3, new; by script, filings not read): AAPL (44 periods), VMC (11), INTC (7), CEG and GOOGL (5 each).
 - **Sales lines filed under the axis's older name** (R10, new; by script): CDNS 2017Q1 and Q2, ISRG 2017Q1 to 2018Q1. `axis_aliases` fills them.
-- The findings of the other 21 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
+- **Results filings with no press release saved** (R2, new; decision 322): GOOGL 44, AAPL 41, QCOM 40, INTC 39, V 32, CEG 12, ROAD 8, BAM 6, NFLX 5, AMZN 4, META 4, CP 2, MLM 2, SPGI 2 (both
+  read). Their file names are not known to `sec/archive.py`, or the filing holds no release. Add the name at each review.
+- **GE's balance sheet of March 31, 2024 without GE Vernova** is printed in the 8-K of June 21, 2024 (0000040545-24-000166): cash $15.0B, debt $20.2B, in billions. GE's company.yaml says no
+  filing restates it. For Lue: fill the quarter, or correct the reason. Not changed.
+- **AVGO's share count of buybacks, 2022Q4** (R2, the reverse case; by script): minus 3M, a year less nine months on two bases. Fix at its review.
+- The findings of the other 20 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
   counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
   ISRG 2018, MLM 2016, WM 2016 (script only).
 - The gate test reads the stored figures, so a new filing with an unexplained finding fails it until somebody reads it.
@@ -100,13 +105,11 @@ common equity from 2025Q4 typed from the balance sheets (decision 232; debt read
 231); CNSWF operating income typed as revenue less total expenses (233). Operating
 income is blank by design for BRK-B. BAM's is worked out since Dec 25, and its net income is now the
 common stockholders' $2,645M for Q3 2026; the $2,999M shown before was our error, not a definition.
-Lue's choices, settled Dec 14 (decision 215): SPGI's TTMs across 2026Q3 shown on a mixed
-basis, labelled; SAFRY in half years; SAFRY's eight charts built; CNSWF scenarios blank until
+Lue's choices, settled Dec 14 (decision 215): SPGI's trailing sums across a break are marked mixed (since Dec 25 the break is 2025Q1, decision 322); SAFRY in half years; SAFRY's eight charts built; CNSWF scenarios blank until
 Lue pastes research. Typed from reports where stated (never estimated): TCEHY D&A and
 operating cash flow, CNSWF operating income and SBC, BN quarters (40-F filer, no
 quarterly XBRL; GFL's quarters are typed, decision 235; TSM has no cover shares; ASML's market cap uses diluted shares from
-decision 216). Round eleven (decision 216): SAFRY SBC stays blank (net of tax only); SPGI 2026Q3 FCF/SBC stays blank until the
-Q2 2027 10-Q restates H1 2026 on continuing operations (decision 217).
+decision 216). Round eleven (decision 216): SAFRY SBC stays blank (net of tax only). SPGI's 2026Q3 cash flow is filled since Dec 25 (12).
 
 Framework gaps / technicals: review the Scenarios, Financials, Framework and Technicals tab
 changes. Three 2019 price disagreements between Tiingo and MarketWatch (DATA_NOTES):
@@ -156,7 +159,7 @@ Lue reopens them:
   should count shares withheld for employees' taxes, as Qualtrim does (AVGO, MLM);
   (2) unsettled small FCF differences: ISRG 2021Q4-2022Q1, BRK-B 2022Q4, INTC 2020Q4-2021Q4,
   (ROAD SBC settled Dec 25); (3) terminal blanks seen beside Qualtrim, for the gap-report
-  work: SPGI 2026Q3 and MLM 2024Q3 cash flow, CEG 2026Q3 and SBC, GFL quarters, TCEHY
+  work: MLM 2024Q3 cash flow, CEG 2026Q3 and SBC, GFL quarters, TCEHY
   operating cash flow; (4) no reading file for ASML, GFL, TCEHY or SAFRY (Qualtrim's native
   series carry conversion artifacts; DATA_NOTES has the comparison).
 
@@ -177,7 +180,7 @@ Lue reopens them:
   EPS of about $0.044 for the quarter, not $0.059.
 - **Costs chart, one-offs with no line given** (decision 317): 684 of the 701 operating one-offs still show as "Excluded, line not given".
   Placed: AAPL 2, AMZN 4, META 10 (one in part), NFLX 1. Not placed: AVGO 95, AXON 98, CDNS 37, INTC 52, ISRG 43, MA 34, NFLX 1,
-  QCOM 87, ROAD 3, SAFRY 6, SNPS 48, SPGI 42, V 61, WM 77. Place each company's at its review, from its filings.
+  QCOM 87, ROAD 3, SAFRY 6, SNPS 48, SPGI 42 (read; combined rows, no single line), V 61, WM 77. Place each company's at its review, from its filings.
 - **R7 questions for later reviews** (Dec 25, 2026): a fourth quarter's costs do not add up at CDNS (2019, 2020), INTC (2018), MLM (2017, 2021,
   2024), QCOM (2026) and VMC (2025). Not read yet.
 - **TCEHY** (data check done Dec 25, 2026; [12](12-data-review-log.md)): the cases now start from 9.15B shares (Lue, Dec 25). Warning signs
@@ -235,8 +238,8 @@ Lue reopens them:
   - Trial on GE: its gaps are filled (decision 310): stock pay by year, SG&A, and operating income worked out
     from the filed costs. Its KPIs matched.
     Qualtrim's errors: 2025Q3 revenue ($12,221M against $12,181M filed), two 2023 quarters with GE Vernova.
-  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT, META.** Order from Lue (Dec 25):
-    AMZN, SPGI, MA, V, then the rest. What each check
+  - **Progress** (started Dec 24): **done: GE, BAM, BN, TSM, SNPS, ROAD, TCEHY, NFLX, MSFT, META, AMZN, SPGI.** Order from Lue (Dec 25):
+    MA, V, then the rest. What each check
     found, and why we missed it, is in [12](12-data-review-log.md).
     ISRG's notes say its $450M settlement sits in SG&A, but the 10-Q prints it as its own line: fix at its turn. Readings: `companies/<T>/crosscheck/`.
   - Still with an empty Financials card: BRK-B, CEG, CNSWF, GFL,
@@ -645,8 +648,6 @@ Lue reopens them:
   - Next print (January 2027): 2025Q4 segment sales, profit, orders and commercial deliveries on
     the recast segments, blank now; then the quarter's rows in adjustments.yaml and manual_kpis.yaml.
   - No Qualtrim crosscheck file yet (needs Lue's account).
-- **SPGI**: 19 earnings releases, named like GE's, were never archived. The next `terminal archive
-  SPGI` downloads them. SPGI reads nothing from release text, so no figure should move.
 - **VMC** (added Dec 24, from Vulcan's filings and Lue's Phases 1-4 write-up; 669 pass, 0 fail,
   63 flag; `verify` 1 pass):
   - **Lue's choices**: (1) the three `fact_exclusions` in company.yaml; (2) whether the write-up's
@@ -751,32 +752,16 @@ Lue reopens them:
     accretion like 2026. Until then 2025 operating costs stay first filed ($15,012M with
     Q4 $3,693M, matching the Q4 release), the same basis as the FY2025 10-K.
   - Qualtrim readings stored Dec 13 (`crosscheck/qualtrim-2026-12-13.yaml`); four Qualtrim SBC quarters left out (DATA_NOTES).
-- **SPGI** (added Dec 12, cloud, from Lue's Nov 2 Phases 1-4 write-up; first Mac run Dec 12:
-  613 pass, 11 fail, 88 flag; the 11 fixed at the source, decisions 154-155; second run
-  625 pass, 2 fail: verify on the Q2 2019 cost-of-revenue quarter, fixed in decision 184):
-  - Re-run on Lue's Mac: `terminal run SPGI`, `check SPGI`; expected 0 fails (2022Q1 share
-    count now a flag). Then `onboard`, `verify` (crosscheck file `qualtrim-2026-12-13.yaml`), `survey SPGI
-    --match Revenue` to confirm the members. The 88 flags are not reviewed yet.
-    Expected: 2026Q3 TTM on a mixed basis, labelled (Lue, Dec 14; decision 215), growth
-    blank (Mobility restatement; restated Q1-Q2 2026 are not filed), both on one basis again
-     with the FY2026 10-K. 2025Q4 Ratings and Indices operating profit and margins stay
-     blank: the fiscal year and recast nine months use different bases (decision 244).
-   - Owner EPS: use Financials → Owner EPS → + amortization for the terminal
-     `owner_eps_full` series, distinct from company-adjusted EPS. 2026Q3 is blank because the
-     calculation requires missing SBC even though the amortization add-back does not.
-     The release's $4.58 is adjusted EPS from continuing operations, not a target.
-   - Consider using the Q3 2026 10-Q's $2.6B cash-paid ASR disclosure where the
-     quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
-  - Lue's choices ((1) to (3), the EPS base, the cases and the 20x cap, are settled by decision
-    292): (4) correlation
-    group (null); (5) whether to split each quarter's net one-off figure into its itemized
-    lines (restructuring, legal, merger costs, disposal gains), as for MA.
-  - Entry $459.89 is the Dec 11 close from Yahoo Finance's price history; check against Tiingo
-    after `terminal run SPGI`.
-  - Not done: thesis tripwires (Ratings non-transaction two quarters down reads the Operations
-    chart; fee cuts, Capital IQ proceeds and leverage are events or release figures);
-    Market Intelligence and Energy charts (recast and renamed, see
-    DATA_NOTES); Lue's position and sizing stay out of the public repository.
+- **SPGI** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
+  - **Starting owner EPS of the cases:** $17.36 takes off $0.47 of yearly restructuring and legal costs that the page's owner EPS leaves out ($17.83, +2.7%). No return moves by more than 0.01 points.
+    Recommended: keep it, because the 2031 figures carry the same costs.
+  - **The Dec 24 report:** index sales "grew 2% in 2022" is asset-linked fees only; index sales grew 17% (8% with IHS Markit in both years). New-debt fees grew 1.3% in 2026Q3, not 2%. The survival
+    sum's depreciation of $0.12B is printed as $0.110B: $0.4B short before the credit line instead of $0.3B, if CME sells.
+  - **Tripwires**, proposed for thesis.yaml, now empty: Ratings' yearly (non-transaction) fees fall two quarters running; index licence fees are cut (the chart to read is ETF assets against index fees);
+    Market Intelligence grows under 5.5% two quarters running; debt over 3 times profit before depreciation; proceeds from selling Capital IQ go to a large purchase.
+  - Correlation group is null.
+  - **At each results:** type the release's division table, billed issuance, ETF assets, the guide and one-offs; in February the fourth quarter's EPS and shares (`filed_quarters.yaml`).
+  - **With the 10-K for 2026** (February 2027): it restates 2024 without Mobility. Move `annual_from` in `bases` to 2024, check the typed year 2025 (tax $1,308M) against it.
 - **BRK-B** (added Dec 12, cloud, from Lue's Oct 2 / Oct 8 BRK.B Phases 1-4 write-up;
   filings read from Lue's Mac dump in companies/BRK-B/sources, decisions 158-159, 178-179):
   1. **Rerun on Lue's Mac** (after decision 186): `terminal archive BRK-B --offline` (rebuilds
@@ -1110,8 +1095,8 @@ Chart reading and shared definitions:
    lines and East/West tiers therefore star Stericycle although they hold none of it; SNPS's
    EDA chart stars Ansys for the same reason. Extend the flag to the band?
 8. **Decision 244 blanks**: a fourth quarter minus nine months is left blank where the nine
-   months were recast (GOOGL 2019Q4 Google Network, MLM 2025Q4 East/West, SPGI 2025Q4
-   Ratings and Indices operating profit; MSFT 2017Q4 is now typed from the July 2018 release). Keep blank, or show with
+   months were recast (GOOGL 2019Q4 Google Network, MLM 2025Q4 East/West;
+   SPGI's are filled since Dec 25, 2026; MSFT 2017Q4 is now typed from the July 2018 release). Keep blank, or show with
    a marker? The reverse case also exists at QCOM (only the year was recast, not the
    quarters): the end-market chart starts at FY2022 Q1.
 9. ~~META cash~~: the card now says that $71.2B of marketable securities and $13.1B of restricted cash are left out.
@@ -1156,9 +1141,7 @@ Chart reading and shared definitions:
 24. **QCOM**: the write-up's scenarios and choices are in the QCOM section; the review
     adds that the end-market chart cannot be extended back across the year-only recast
     (above), and extreme effective tax rates distort after-tax stock pay in some quarters.
-25. **SPGI**: the Q3 2026 10-Q discloses $2.6B cash paid for ASR shares
-    where the quarter's cash-flow buybacks are blank; do not add it to the nine-month total.
-    The remaining choices (correlation group, itemized one-offs) are in the SPGI section.
+25. **SPGI**: done Dec 25, 2026: the $2.6B repurchase is in 2026Q3's buybacks (12).
 26. **SNPS**: disposition-specific basis markers; whether the buybacks chart reflects cash paid
     for the ASR or the delivered-share amount; whether the gate uses a forward base
     (currently the engine uses one FY0 for both IRR and gate); whether time-based revenue
@@ -1232,8 +1215,6 @@ Left open:
 - WM: when the FY2026 10-K is filed (Feb 2027), remove the `first_filed` operating-cost
   entries (and D&A entries) from company.yaml so 2025 carries accretion; until then 2025
   costs stay first filed, matching the FY2025 10-K and Q4 release.
-- SPGI: 2026Q3 FCF and SBC stay blank until the Q2 2027 10-Q restates H1 2026 on
-  continuing operations (decision 217).
 - TSM: FY2025 typed from the audited 6-K stays until SEC companyfacts includes it; the
   13 flags (3 quarter_sum buybacks, 10 typed 2021 restatements) need no action.
 - TCEHY: quarterly buybacks filled Dec 25 from the statement of changes in equity.

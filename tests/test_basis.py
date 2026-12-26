@@ -291,3 +291,54 @@ def test_overview_yoy_crosses_a_break_marked(built):
     assert q2.values["revenue_yoy_q"] == pytest.approx(95 / 100 - 1)
     assert q2.yoy_crossed == {"revenue"}
     assert "revenue_yoy_q" not in bases_["2022Q2"].values  # nothing a year earlier
+
+
+def _revenue(tmp_path, cfg: dict, rows: list[dict]):
+    """Revenue as built from `rows` for the test company, with config fields replaced."""
+    conn = connect(tmp_path / "t.db")
+    store_facts(conn, "TST", payload({"Revenues": rows}))
+    co = company()
+    co.config = CompanyConfig.model_validate(co.config.model_dump() | cfg)
+    return Builder(FactIndex(conn, "TST", co.config.fact_exclusions), co).build()
+
+
+def test_a_recast_filing_counts_as_the_restated_basis(tmp_path):
+    """SPGI: an 8-K/A recast 2025 by quarter before the first 10-Q on the new basis."""
+    rows = facts()["facts"]["us-gaap"]["Revenues"]["units"]["USD"]
+    rows = [r for r in rows if r["accn"] not in ("h1r", "q2r", "m9r", "q3r", "fy23r")]
+    rows += [
+        row("2023-01-01", "2023-06-30", 200_000_000, "h1old", "2023-08-10"),
+        row("2023-04-01", "2023-06-30", 95_000_000, "recast8k", "2024-05-01"),
+    ]
+    one = bases().model_dump()
+    without = _revenue(tmp_path / "a", {"bases": one}, rows)
+    assert v(without, "2023Q2").value is None
+    one["restatements"][0]["recast_filings"] = ["recast8k"]
+    assert v(_revenue(tmp_path / "b", {"bases": one}, rows), "2023Q2").value == 95_000_000
+
+
+def test_last_filed_puts_a_year_on_the_basis_of_its_quarters(tmp_path):
+    """SPGI 2016: the tag's quarters were first filed a year later, restated; as first filed, the
+    fourth quarter was the old year less the new nine months."""
+    rows = [
+        row("2022-01-01", "2022-03-31", 110_000_000, "q1", "2023-05-10"),
+        row("2022-01-01", "2022-06-30", 220_000_000, "h1", "2023-08-10"),
+        row("2022-01-01", "2022-09-30", 330_000_000, "m9", "2023-11-10"),
+        row("2022-01-01", "2022-12-31", 400_000_000, "fy", "2023-02-15", "10-K"),
+        row("2022-01-01", "2022-12-31", 440_000_000, "fyr", "2024-02-15", "10-K"),
+    ]
+    old = bases().model_dump()
+    old["restatements"][0] |= {"annual_from": 2023, "bridge": []}
+    assert v(_revenue(tmp_path / "a", {"bases": old}, rows), "2022Q4").value == 70_000_000
+    out = {
+        "concept": "Revenues",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": 400_000_000,
+        "last_filed": True,
+        "accessions": ["fy"],
+        "reason": "restated",
+        "decided": "test",
+    }
+    res = _revenue(tmp_path / "b", {"bases": old, "fact_exclusions": [out]}, rows)
+    assert (v(res, "2022FY").value, v(res, "2022Q4").value) == (440_000_000, 110_000_000)

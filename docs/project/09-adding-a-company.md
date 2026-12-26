@@ -35,6 +35,8 @@ check TICKER` has 0 fails:
 | A later filing restates earlier periods, or a large acquisition closes inside the history | `bases` (restatements / acquisitions) | SNPS: continuing operations, Ansys (decision 99) |
 | A metric picked the wrong concept | `concept_overrides` | none |
 | One bad fact | `fact_exclusions` | none |
+| A tag is renamed, so a year's quarters are first filed under it a year later, already restated | `fact_exclusions` with `last_filed: true`: the build reads the year as last filed (SPGI 2016, decision 322) |
+| After a sale, the old quarters without it are printed in an 8-K before the first 10-Q | type them in `filed_quarters.yaml` and list the 8-K under `recast_filings` in `bases` (SPGI, decision 322) |
 | Later 10-Qs re-file a year's year-to-date figures on a new basis the year's 10-K does not have yet | `fact_exclusions` with `first_filed: true` (keeps the first-filed value) | WM: accretion moved into D&A in 2026 (decision 136) |
 | Quarters miss the year by a rounding | `rounding_tolerances` (cite the rounded text) | depreciation "$11.1 billion" (decision 93) |
 | A company files every dollar figure in whole millions, so YTD differences and quarter sums miss by $1M | `rounding_tolerances: {default: {unit_usd: 1000000, reason}}`, and a metric filed coarser gets its own `unit_usd` | META: depreciation in tens of millions (decision 119) |

@@ -14,8 +14,11 @@
 # lease costs, acquisition, merger and disposition costs, and gains or losses on businesses
 # sold, plus below-operating-profit items in some quarters (pension settlement charges,
 # early debt extinguishment in 2020Q3: there the after-tax figure exceeds the pre-tax one).
-# Itemized lists are in each release's footnotes; not split here (Lue to say whether he wants
-# them split, 05).
+# Itemized lists are in each release's footnotes; not split here (05).
+# Read there on Dec 25, 2026: every gain on a business sold is inside these rows (J.D. Power in 2016Q3, Standard &
+# Poor's Securities Evaluations in 2016Q4, the merger sales of 2022Q1 and Q2, Engineering Solutions' loss in 2023Q2,
+# OSTTRA in 2025Q4, Enterprise Data Management and thinkFolio in 2026Q1, the software sold to SLB in 2026Q3),
+# and so are both early repayments of notes, $57M in 2019Q4 and $279M in 2020Q3. They get no row of their own.
 #
 # Tie check (Dec 12, 2026, all 43 quarters): GAAP net income less the item plus the release's
 # after-tax deal-related amortization equals the release's adjusted net income within $1M,
@@ -26,10 +29,11 @@
 # In 2022-2023 the operating-profit table's adjusted total is pro forma, so only its GAAP
 # column and the adjustment lines are used.
 #
-# Basis: each quarter as first released. 2026Q2 is the exception the release forces: S&P
-# Global printed only pro forma adjusted figures (Mobility out), so its item is the continuing
-# business's. 2026Q3 is on the restated basis (company.yaml bases): its net income is the
-# continuing figure after the Mobility discontinued-operations entry at the end.
+# Basis: each quarter as first released, up to 2024Q4. From 2025Q1 the rows are the continuing business's, Mobility
+# left out (company.yaml bases), and Mobility's income after tax is an entry of its own at the end. The
+# deal-related amortization in each row's check includes the part inside equity-method income
+# (OSTTRA, $14M in 2025Q3), which our amortization line, the income statement's, does not hold.
+# Two of these rows end in items after operating profit: 2019Q4 and 2020Q3 (notes repaid early), 2019Q1 (pension).
 # Quarters with no item: 2018Q1.
 
 - id: spgi-2016q1-non-gaap
@@ -58,7 +62,7 @@
 
 - id: spgi-2016q3-non-gaap
   period: 2016Q3
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain. Largest: $722M gain on J.D. Power"
   label: Non-GAAP adjustments
   amount_pretax_musd: 732
   amount_after_tax_musd: 526
@@ -71,7 +75,7 @@
 
 - id: spgi-2016q4-non-gaap
   period: 2016Q4
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain. Largest: $379M of gains on businesses sold, less $54M of legal costs"
   label: Non-GAAP adjustments
   amount_pretax_musd: 293
   amount_after_tax_musd: 219
@@ -203,7 +207,7 @@
 
 - id: spgi-2019q4-non-gaap
   period: 2019Q4
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: $57M to repay notes early"
   label: Non-GAAP adjustments
   amount_pretax_musd: -19
   amount_after_tax_musd: -57
@@ -239,7 +243,7 @@
 
 - id: spgi-2020q3-non-gaap
   period: 2020Q3
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: $279M to repay notes early, below operating profit"
   label: Non-GAAP adjustments
   amount_pretax_musd: 0
   amount_after_tax_musd: -210
@@ -251,7 +255,7 @@
 
 - id: spgi-2020q4-non-gaap
   period: 2020Q4
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: $116M of lease write-downs"
   label: Non-GAAP adjustments
   amount_pretax_musd: -218
   amount_after_tax_musd: -178
@@ -311,7 +315,7 @@
 
 - id: spgi-2022q1-non-gaap
   period: 2022Q1
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain. Largest: $1,344M of gains on businesses sold for the merger, less $230M of merger costs and a $200M grant to the S&P Foundation"
   label: Non-GAAP adjustments
   amount_pretax_musd: 816
   amount_after_tax_musd: 473
@@ -324,7 +328,7 @@
 
 - id: spgi-2022q2-non-gaap
   period: 2022Q2
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain. Largest: $556M of gains on businesses sold, less $130M of merger costs"
   label: Non-GAAP adjustments
   amount_pretax_musd: 347
   amount_after_tax_musd: 221
@@ -337,7 +341,7 @@
 
 - id: spgi-2022q3-non-gaap
   period: 2022Q3
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: $144M of merger costs"
   label: Non-GAAP adjustments
   amount_pretax_musd: -184
   amount_after_tax_musd: -144
@@ -350,7 +354,7 @@
 
 - id: spgi-2022q4-non-gaap
   period: 2022Q4
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: $93M of merger costs, then severance"
   label: Non-GAAP adjustments
   amount_pretax_musd: -221
   amount_after_tax_musd: -184
@@ -375,7 +379,7 @@
 
 - id: spgi-2023q2-non-gaap
   period: 2023Q2
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: $120M loss on Engineering Solutions"
   label: Non-GAAP adjustments
   amount_pretax_musd: -246
   amount_after_tax_musd: -277
@@ -399,7 +403,7 @@
 
 - id: spgi-2023q4-non-gaap
   period: 2023Q4
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge. Largest: severance and $72M of deal costs"
   label: Non-GAAP adjustments
   amount_pretax_musd: -226
   amount_after_tax_musd: -202
@@ -459,80 +463,85 @@
 
 - id: spgi-2025q1-non-gaap
   period: 2025Q1
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge, Mobility left out"
   label: Non-GAAP adjustments
-  amount_pretax_musd: -61
+  amount_pretax_musd: -60
   amount_after_tax_musd: -42
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
-  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000122, adjusted net income and adjusted operating profit reconciliations (net income $1,090M + non-GAAP adjustments $42M + deal-related amortization $212M = adjusted $1,344M; operating profit $1,578M + $61M + $281M = $1,920M)"
-  decided: 2026-12-12
+  provenance: "[filed, calc] 8-K/A 0001104659-26-080571 (July 6, 2026) EX-99.1: $51M before tax plus the $9M service credit in it; after tax $190M of adjustments plus $7M for the credit less $155M of deal-related amortization after tax ($205M). Continuing net income $1,001M + $42M + $155M = adjusted $1,198M as printed"
+  decided: 2026-12-25
   tags: [filed]
+  notes: "Severance $24M, leadership change $9M, deal costs $8M, a lease $4M, less a $5M benefit on bought debt, after tax"
 
 - id: spgi-2025q2-non-gaap
   period: 2025Q2
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge, Mobility left out"
   label: Non-GAAP adjustments
-  amount_pretax_musd: -98
-  amount_after_tax_musd: -71
+  amount_pretax_musd: -86
+  amount_after_tax_musd: -30
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
-  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000143, adjusted net income and adjusted operating profit reconciliations (net income $1,072M + non-GAAP adjustments $71M + deal-related amortization $213M = adjusted $1,356M; operating profit $1,551M + $98M + $283M = $1,931M)"
-  decided: 2026-12-12
+  provenance: "[filed, calc] 8-K 0000064040-26-000053, nine months of 2025 without Mobility ($207M before tax, $117M after) less 2025Q3 ($61M, $45M) and 2025Q1 ($60M, $42M)"
+  decided: 2026-12-25
   tags: [filed]
+  notes: "Severance $32M, legal $23M and smaller costs after tax, less about $30M of tax the Q3 2026 10-Q moved out of continuing operations in the first half of 2025"
 
 - id: spgi-2025q3-non-gaap
   period: 2025Q3
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge, Mobility left out"
   label: Non-GAAP adjustments
-  amount_pretax_musd: -71
-  amount_after_tax_musd: -52
+  amount_pretax_musd: -61
+  amount_after_tax_musd: -45
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
-  provenance: "[filed] 8-K Ex. 99.1 0000064040-25-000163, adjusted net income and adjusted operating profit reconciliations (net income $1,176M + non-GAAP adjustments $52M + deal-related amortization $213M = adjusted $1,442M; operating profit $1,675M + $71M + $280M = $2,026M)"
-  decided: 2026-12-12
+  provenance: "[filed] 8-K 0000064040-26-000053, 2025 column without Mobility: net income from continuing operations $1,078M + $45M + deal-related amortization $157M = adjusted $1,280M; $61M in the adjusted expenses table"
+  decided: 2026-12-25
   tags: [filed]
+  notes: "Severance $13M, legal $10M, leadership change $8M, deal costs $15M and leases $5M after tax"
 
 - id: spgi-2025q4-non-gaap
   period: 2025Q4
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain, Mobility left out. Largest: $270M gain on OSTTRA, less deal and severance costs"
   label: Non-GAAP adjustments
-  amount_pretax_musd: 89
-  amount_after_tax_musd: 34
+  amount_pretax_musd: 144
+  amount_after_tax_musd: 91
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
-  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000007, adjusted net income and adjusted operating profit reconciliations (net income $1,134M + non-GAAP adjustments -$34M + deal-related amortization $199M = adjusted $1,299M; operating profit $1,674M + -$89M + $267M = $1,852M)"
-  decided: 2026-12-12
+  provenance: "[filed, calc] 8-K/A 0001104659-26-080571 (July 6, 2026) EX-99.1: $153M gain before tax less the $9M service credit; after tax $142M of deal-related amortization ($191M) less $51M of adjustments ($44M plus $7M for the credit). Continuing net income $1,105M - $91M + $142M = adjusted $1,156M as printed"
+  decided: 2026-12-25
   tags: [filed]
+  notes: "Net gain: the sale of the OSTTRA stake $187M after tax, less severance $35M, deal costs $33M, leadership change $14M and smaller costs"
 
 - id: spgi-2026q1-non-gaap
   period: 2026Q1
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain, Mobility left out. Largest: $172M gain on Enterprise Data Management and thinkFolio"
   label: Non-GAAP adjustments
-  amount_pretax_musd: 119
-  amount_after_tax_musd: 121
+  amount_pretax_musd: 154
+  amount_after_tax_musd: 155
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
-  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000019, adjusted net income and adjusted operating profit reconciliations (net income $1,395M + non-GAAP adjustments -$121M + deal-related amortization $206M = adjusted $1,479M; operating profit $2,002M + -$119M + $276M = $2,159M)"
-  decided: 2026-12-12
+  provenance: "[filed, calc] 8-K/A 0001104659-26-080571 (July 6, 2026) EX-99.1: $160M gain before tax less the $6M service credit; after tax $149M of deal-related amortization ($200M) plus $11M less $5M for the credit. Continuing net income $1,329M - $155M + $149M = adjusted $1,323M as printed"
+  decided: 2026-12-25
   tags: [filed]
+  notes: "Net gain: the sale of Enterprise Data Management and thinkFolio $168M and an OSTTRA payment $3M, less deal costs $13M and a lease $3M, after tax"
 
 - id: spgi-2026q2-non-gaap
   period: 2026Q2
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net charge, Mobility left out"
   label: Non-GAAP adjustments
-  amount_pretax_musd: -42
-  amount_after_tax_musd: -75
+  amount_pretax_musd: -48
+  amount_after_tax_musd: -78
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
-  provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000040, adjusted net income and adjusted operating profit reconciliations (net income pro forma $1,205M + non-GAAP adjustments $75M + deal-related amortization $149M = adjusted $1,429M; operating profit $1,757M + $42M + $199M = $1,998M)"
-  decided: 2026-12-12
+  provenance: "[filed, calc] 8-K 0000064040-26-000053, nine months of 2026 ($292M gain before tax, $188M after) less 2026Q3 ($186M, $111M) and 2026Q1 ($154M, $155M). Continuing net income $1,200M + $78M + deal-related amortization $150M = $1,428M, against adjusted $1,429M in 8-K 0000064040-26-000040"
+  decided: 2026-12-25
   tags: [filed]
-  notes: "the release states only pro forma figures (Mobility out): non-GAAP adjustments and deal-related amortization of the continuing business; GAAP net income here is as filed, Mobility included"
+  notes: "Severance, deal costs and $49M of tax on steps before the Mobility spin-off, less an $8M gain on a building sold"
 
 - id: spgi-2026q3-non-gaap
   period: 2026Q3
-  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain"
+  item: "Non-GAAP adjustments in the release (excluding deal-related amortization), net gain. Largest: $200M gain on software sold to SLB"
   label: Non-GAAP adjustments
   amount_pretax_musd: 186
   amount_after_tax_musd: 111
@@ -541,7 +550,7 @@
   provenance: "[filed] 8-K Ex. 99.1 0000064040-26-000053, adjusted net income and adjusted operating profit reconciliations (net income from continuing operations $1,298M + non-GAAP adjustments -$111M + deal-related amortization $149M = adjusted $1,337M; operating profit $1,956M + -$186M + $199M = $1,969M)"
   decided: 2026-12-12
   tags: [filed]
-  notes: "net gain: mostly the Fincentric (Energy) disposition gain, $200M pre-tax, $136M after tax"
+  notes: "net gain: the sale of the geoscience and petroleum engineering software (Energy) to SLB, $200M pre-tax, $136M after tax; also $15M of tax on steps before the Mobility spin-off"
 
 - id: spgi-2026q3-discontinued
   period: 2026Q3
@@ -555,3 +564,437 @@
   decided: 2026-12-12
   tags: [filed]
   notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). Mostly separation costs ($70M pre-tax in the quarter, discontinued operations note)."
+
+- id: spgi-2025q1-discontinued
+  period: 2025Q1
+  item: "Income from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: 89
+  amount_after_tax_musd: 89
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed, calc] 8-K/A 0001104659-26-080571 (July 6, 2026) EX-99.1: net income $1,090M less continuing $1,008M, which holds $7M after tax of the service credit"
+  decided: 2026-12-25
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). S&P called this first estimate preliminary."
+
+- id: spgi-2025q2-discontinued
+  period: 2025Q2
+  item: "Income from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: 59
+  amount_after_tax_musd: 59
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed, calc] 10-Q 0000064040-26-000058: nine months of 2025 $246M less Q3 $98M less Q1 $89M"
+  decided: 2026-12-25
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). It carries about $30M of tax the 10-Q moved to Mobility for the first half."
+
+- id: spgi-2025q3-discontinued
+  period: 2025Q3
+  item: "Income from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: 98
+  amount_after_tax_musd: 98
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-26-000058, discontinued operations note, three months to September 30, 2025"
+  decided: 2026-12-25
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: spgi-2025q4-discontinued
+  period: 2025Q4
+  item: "Income from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: 29
+  amount_after_tax_musd: 29
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed, calc] 8-K/A 0001104659-26-080571 (July 6, 2026) EX-99.1: net income $1,134M less continuing $1,112M, which holds $7M after tax of the service credit"
+  decided: 2026-12-25
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). Separation costs are in it."
+
+- id: spgi-2026q1-discontinued
+  period: 2026Q1
+  item: "Income from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: 66
+  amount_after_tax_musd: 66
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed, calc] 8-K/A 0001104659-26-080571 (July 6, 2026) EX-99.2, Mobility Discontinued Operations column, three months to March 31, 2026"
+  decided: 2026-12-25
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it)."
+
+- id: spgi-2026q2-discontinued
+  period: 2026Q2
+  item: "Income from discontinued operations, net of tax (Mobility)"
+  label: Discontinued operations (Mobility)
+  amount_pretax_musd: 17
+  amount_after_tax_musd: 17
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed, calc] 10-Q 0000064040-26-000058: nine months of 2026 $25M less Q3 -$58M less Q1 $66M"
+  decided: 2026-12-25
+  tags: [filed]
+  notes: "Filed net of tax; the pre-tax field repeats it (only net income carries it). Separation costs are in it."
+
+# Gains and losses on investments (decision 321): the line "Net (gain) loss from investments" in the other
+# income note, one row a quarter from 2018Q1, the first quarter printed. S&P's adjusted EPS keeps them, so none
+# is in the rows above. Tax 21% [est]. Quarters printed as nil: 2019Q1, 2021Q4 and 2026Q3.
+- id: spgi-2018q1-investments
+  period: 2018Q1
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -4
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-19-000132, year-ago column, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2018q2-investments
+  period: 2018Q2
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-19-000162, year-ago column, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2018q3-investments
+  period: 2018Q3
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -2
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-19-000189, year-ago column, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2018q4-investments
+  period: 2018Q4
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year +5 less nine months +2, a loss being positive; 10-K 0000064040-20-000055 and 10-Q 0000064040-19-000189, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2019q2-investments
+  period: 2019Q2
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -1
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-19-000162, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2019q3-investments
+  period: 2019Q3
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -16
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-19-000189, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2019q4-investments
+  period: 2019Q4
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year +19 less nine months +16, a loss being positive; 10-K 0000064040-20-000055 and 10-Q 0000064040-19-000189, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2020q1-investments
+  period: 2020Q1
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -10
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-20-000119, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2020q2-investments
+  period: 2020Q2
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 5
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-20-000144, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2020q3-investments
+  period: 2020Q3
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-20-000188, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2020q4-investments
+  period: 2020Q4
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 7
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year +1 less nine months +8, a loss being positive; 10-K 0000064040-21-000063 and 10-Q 0000064040-20-000188, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2021q1-investments
+  period: 2021Q1
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -4
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-21-000121, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2021q2-investments
+  period: 2021Q2
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 11
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-21-000155, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2021q3-investments
+  period: 2021Q3
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 11
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001628280-21-020543, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2022q1-investments
+  period: 2022Q1
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 45
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-22-000113, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2022q2-investments
+  period: 2022Q2
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -6
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-22-000143, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2022q3-investments
+  period: 2022Q3
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 30
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-22-000171, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2022q4-investments
+  period: 2022Q4
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -9
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year -59 less nine months -68, a loss being positive; 10-K 0000064040-23-000058 and 10-Q 0000064040-22-000171, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2023q1-investments
+  period: 2023Q1
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -17
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-23-000113, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2023q2-investments
+  period: 2023Q2
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 5
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-23-000159, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2023q3-investments
+  period: 2023Q3
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -1
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-23-000193, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2023q4-investments
+  period: 2023Q4
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -2
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year +15 less nine months +13, a loss being positive; 10-K 0000064040-24-000071 and 10-Q 0000064040-23-000193, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2024q1-investments
+  period: 2024Q1
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-24-000125, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2024q2-investments
+  period: 2024Q2
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-24-000150, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2024q3-investments
+  period: 2024Q3
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -7
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-24-000178, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2024q4-investments
+  period: 2024Q4
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 8
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year -1 less nine months +7, a loss being positive; 10-K 0000064040-25-000052 and 10-Q 0000064040-24-000178, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2025q1-investments
+  period: 2025Q1
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -10
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-25-000126, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2025q2-investments
+  period: 2025Q2
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 23
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-25-000147, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2025q3-investments
+  period: 2025Q3
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -3
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-25-000167, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2025q4-investments
+  period: 2025Q4
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 6
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[calc] year -14 less nine months -8, a loss being positive; 10-K 0000064040-26-000013 and 10-Q 0000064040-25-000167, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2026q1-investments
+  period: 2026Q1
+  item: "Net loss from investments"
+  label: Investment gains
+  amount_pretax_musd: -2
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-26-000024, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]
+- id: spgi-2026q2-investments
+  period: 2026Q2
+  item: "Net gain from investments"
+  label: Investment gains
+  amount_pretax_musd: 1
+  tax_rate: 0.21
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000064040-26-000045, other income table: 'Net (gain) loss from investments'"
+  decided: 2026-12-25
+  tags: [filed]

@@ -12,52 +12,66 @@
 #   both ways). The alias below joins the two.
 # - Segment operating profit (us-gaap:OperatingIncomeLoss x segment, OperatingSegments) from
 #   2016.
-# Not used: segment revenue totals. From the FY2024 10-K the OperatingSegments member carries
-# revenue from outside customers only and ReportableLegalEntities the gross figure, while the
-# older filings use OperatingSegments for the gross figure, and later 10-Ks re-file the old
-# years: a fourth quarter would mix the two (Ratings' intersegment royalty is ~$200M a year).
-# The segment totals here are the sums of the revenue types instead. Market Intelligence and
-# Energy are not charted: renamed (Platts -> Commodity Insights -> Energy), merged with IHS
-# Markit in 2022 and recast in the Q3 2026 10-Q (451 Research and Maritime & Trade moved from
-# Market Intelligence to Energy), with the recast only for the three and nine months.
+# Not used: segment revenue and profit totals in XBRL. From the FY2024 10-K the OperatingSegments
+# member carries revenue from outside customers only and ReportableLegalEntities the gross figure,
+# while the older filings use OperatingSegments for the gross figure, and later 10-Ks re-file the old
+# years: a fourth quarter would mix the two. Division sales, growth and adjusted margins come from the
+# releases and the recast 8-Ks instead (manual_kpis.yaml), each on one basis.
 ignore_dims: []
 
 member_aliases:
   "srt:ReportableLegalEntitiesMember": "us-gaap:OperatingSegmentsMember"
 
 metrics:
+  # Ratings by type. Filings move small amounts from transaction to non-transaction: about $7M a quarter in
+  # 2020 (2019 given again, 2018 only as a year), $2M in 2021 (2020 given again, 2019 only as a year). Each side
+  # is read apart, so that no fourth quarter is a year on one basis less nine months on the other.
   ratings_transaction:
+    filed_from: 2021-03-01
     concepts: &rev ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
     kind: flow
     dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:NonSubscriptionTransactionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
   ratings_non_transaction:
+    filed_from: 2021-03-01
     concepts: *rev
     kind: flow
     dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:NonTransactionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
+  ratings_transaction_2019:
+    filed_from: 2020-02-01
+    filed_before: 2021-03-01
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:NonSubscriptionTransactionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
+  ratings_non_transaction_2019:
+    filed_from: 2020-02-01
+    filed_before: 2021-03-01
+    concepts: *rev
+    kind: flow
+    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:NonTransactionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
+  # Indices by type from the filings of 2019 on, which leave out Trucost (moved to Market Intelligence).
   indices_asset_linked:
+    filed_from: 2019-02-01
     concepts: *rev
     kind: flow
     dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:AssetLinkedFeesMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
   indices_royalties:
+    filed_from: 2019-02-01
     concepts: *rev
     kind: flow
     dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:SalesUsageBasedRoyaltiesMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
   indices_subscription:
+    filed_from: 2019-02-01
     concepts: *rev
     kind: flow
     dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "srt:ProductOrServiceAxis": "spgi:SubscriptionMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
-  ratings_operating_profit:
-    concepts: ["us-gaap:OperatingIncomeLoss"]
+  # The 27% of the index business that CME owns: its share of profit, and what S&P would have to pay for it.
+  outside_owners_redeemable:
+    first: 2018Q1   # the 2017 10-Qs tag the half-year wrongly
+    concepts: ["us-gaap:NetIncomeLossAttributableToRedeemableNoncontrollingInterest"]
     kind: flow
-    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:RatingsSegmentMember"}
-  indices_operating_profit:
-    concepts: ["us-gaap:OperatingIncomeLoss"]
-    kind: flow
-    dims: {"srt:ConsolidationItemsAxis": "us-gaap:OperatingSegmentsMember", "us-gaap:StatementBusinessSegmentsAxis": "spgi:IndicesSegmentMember"}
-
-derived:
-  ratings_revenue: [[1, ratings_transaction], [1, ratings_non_transaction]]
-  indices_revenue: [[1, indices_asset_linked], [1, indices_royalties], [1, indices_subscription]]
+  cme_stake:
+    concepts: ["us-gaap:RedeemableNoncontrollingInterestEquityCarryingAmount"]
+    kind: instant
 
 text_metrics: []
 
@@ -70,13 +84,13 @@ charts:
     stack: true
     refs: [{y: 0, axis: y2, color: red}]
     traces:
-      - {series: kpi:ratings_transaction, name: Transaction, kind: bar, color: accent}
-      - {series: kpi:ratings_non_transaction, name: Non-transaction, kind: bar, color: grey}
-      - {series: kpi:ratings_transaction, transform: yoy, name: Transaction growth, kind: line, color: orange, axis: y2}
-      - {series: kpi:ratings_non_transaction, transform: yoy, name: Non-transaction growth, kind: line, color: teal, axis: y2}
+      - {series: [kpi:ratings_transaction, kpi:ratings_transaction_2019], name: Transaction, kind: bar, color: accent}
+      - {series: [kpi:ratings_non_transaction, kpi:ratings_non_transaction_2019], name: Non-transaction, kind: bar, color: grey}
+      - {series: [kpi:ratings_transaction, kpi:ratings_transaction_2019], transform: yoy, name: Transaction growth, kind: line, color: orange, axis: y2}
+      - {series: [kpi:ratings_non_transaction, kpi:ratings_non_transaction_2019], transform: yoy, name: Non-transaction growth, kind: line, color: teal, axis: y2}
     explain:
       text: "Transaction revenue follows bond and loan issuance and swings with markets; non-transaction revenue (annual surveillance fees, fees for issuers' rating programs and the royalty Market Intelligence pays for ratings data) is the recurring base. The write-up's thesis-breaker: non-transaction revenue falling for two quarters in a row."
-      how: ["Ratings revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), gross of the intersegment royalty, from the Q2 2017 comparative in the Q2 2018 10-Q (0000064040-18-000162); fourth quarters = year − nine months.", "Growth vs the same quarter a year earlier, in US dollars."]
+      how: ["Ratings revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), gross of the intersegment royalty, from the filings of 2020 on; fourth quarters = year − nine months. In 2020 S&P moved about $7M a quarter from transaction to non-transaction, and gave 2019 again but not the quarters of 2018, so the split starts in 2019. From 2020 on another $2M a quarter is moved.", "Growth vs the same quarter a year earlier, in US dollars."]
   - id: indices_mix
     title: Indices revenue by type
     sub: "Asset-linked fees, sales-usage royalties and subscription revenue (bars, stacked); asset-linked fee growth vs a year earlier (line, right)."
@@ -90,17 +104,115 @@ charts:
       - {series: kpi:indices_asset_linked, transform: yoy, name: Asset-linked growth, kind: line, color: teal, axis: y2}
     explain:
       text: "Asset-linked fees are basis points on the money in ETFs, mutual funds and other products tracking S&P Dow Jones indices, so they move with markets and fund inflows. Sales-usage royalties are mostly exchange-traded derivatives volume; subscriptions are index data. The write-up's thesis-breaker here is fee cuts on index licensing."
-      how: ["Indices revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), from the Q2 2017 comparative in the Q2 2018 10-Q (0000064040-18-000162); fourth quarters = year − nine months."]
-  - id: segment_margins
-    title: Ratings and Indices operating margin
-    sub: "Segment operating profit ÷ segment revenue (both as filed, GAAP, one-off items included)."
-    y: {suffix: "%", decimals: 0}
+      how: ["Indices revenue by type as filed in the 10-Q / 10-K revenue note (XBRL), from the 2018 column of the 2019 filings; fourth quarters = year − nine months. Those leave out Trucost, which moved to Market Intelligence."]
+  - id: billed_issuance
+    title: Debt rated for a fee
+    sub: "Billed issuance: the bonds and loans S&P charged to rate in each quarter (bars, stacked); growth of the total and of transaction revenue vs a year earlier (lines, right)."
+    y: {div: 1.0e+12, prefix: "$", suffix: "T", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
     traces:
-      - {ratio: [kpi:ratings_operating_profit, kpi:ratings_revenue], scale: 100, name: Ratings, kind: line, color: accent}
-      - {ratio: [kpi:indices_operating_profit, kpi:indices_revenue], scale: 100, name: Indices, kind: line, color: orange}
+      - {series: manual:issuance_investment_grade, name: Investment grade, kind: bar, color: accent}
+      - {series: manual:issuance_high_yield, name: High yield, kind: bar, color: orange}
+      - {series: manual:issuance_other, name: "Loans, structured and other", kind: bar, color: grey}
+      - {sum: [manual:issuance_investment_grade, manual:issuance_high_yield, manual:issuance_other], transform: yoy, name: Issuance growth, kind: line, color: teal, axis: y2}
+      - {series: [kpi:ratings_transaction, kpi:ratings_transaction_2019], transform: yoy, name: Transaction revenue growth, kind: line, color: red, axis: y2}
     explain:
-      text: "The two franchise segments. Margins here are GAAP: the release's adjusted segment margins also leave out the segment's one-off items and deal-related amortization."
-      how: ["Segment operating profit (XBRL segment note) ÷ the sum of the segment's revenue types (gross of intersegment revenue, as in the release).", "Q4 2025 is blank: the Q3 2026 10-Q (0000064040-26-000058) recast the three- and nine-month figures, but the FY2025 10-K is on the old basis. Subtracting the recast nine months from that full year would mix definitions."]
+      text: "Volume against fees. When revenue grows faster than issuance, price or mix helped; when slower, the growth came from large deals that pay less per dollar. In Q3 2026 issuance grew 8% and transaction revenue 1%."
+      how: ["Billed issuance table in each 10-Q, from the 2023 column of the 2024 filings; earlier filings do not print it. Fourth quarters = the 10-K year less nine months, in whole billions."]
+  - id: indices_assets
+    title: ETF assets and index fees
+    sub: "Money in ETFs that track S&P Dow Jones indices at each quarter end (bars); its growth and the growth of asset-linked fees vs a year earlier (lines, right)."
+    y: {div: 1.0e+12, prefix: "$", suffix: "T", decimals: 1}
+    y2: {suffix: "%", decimals: 0}
+    traces:
+      - {series: manual:etf_assets, name: ETF assets, kind: bar, color: accent}
+      - {series: manual:etf_assets, transform: yoy, name: Asset growth, kind: line, color: grey, axis: y2}
+      - {series: kpi:indices_asset_linked, transform: yoy, name: Asset-linked fee growth, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Fees growing more slowly than assets for long would be the sign of index fee cuts. Fees follow the average assets of the quarter and also cover mutual funds and other products, so one quarter's gap says little."
+      how: ["Ending AUM for ETFs, from the Indices discussion of each 10-Q and 10-K.", "From Q1 2022 it holds IHS Markit's index funds, $136B then, 5% of the total."]
+  - id: segment_sales
+    title: Revenue by division
+    sub: "Division revenue as reported, before the royalties divisions pay each other (bars, stacked), and the company's revenue (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    stack: true
+    traces:
+      - {series: manual:ratings_sales, name: Ratings, kind: bar, color: accent}
+      - {series: manual:indices_sales, name: Indices, kind: bar, color: orange}
+      - {series: manual:energy_sales, name: Energy, kind: bar, color: teal}
+      - {series: manual:market_intelligence_sales, name: Market Intelligence, kind: bar, color: grey}
+      - {series: manual:mobility_sales, name: Mobility, kind: bar, color: red}
+      - {series: manual:engineering_sales, name: Engineering Solutions, kind: bar, color: violet}
+      - {series: core:revenue, name: Total, kind: line, color: grey, dash: dot}
+    explain:
+      text: "Two breaks. IHS Markit joined on February 28, 2022. Mobility, spun off July 1, 2026, is in the bars to Q4 2024 and out from Q1 2025; from then Energy also holds $50M to $75M a quarter moved from Market Intelligence. The next chart gives growth without the breaks."
+      how: ["Segment table of each earnings release; 2018 as repeated in 2019. From Q1 2025, the figures without Mobility in the 8-K/A of July 6, 2026 and the releases after it.", "The divisions add up to revenue plus $28M to $55M a quarter that they bill each other."]
+  - id: division_growth
+    title: Revenue growth by division
+    sub: "Growth vs the same quarter a year earlier, each pair of quarters on one basis."
+    y: {suffix: "%", decimals: 0}
+    focus: Market Intelligence
+    traces:
+      - {series: manual:indices_growth, name: Indices, kind: line, color: orange}
+      - {series: manual:energy_growth, name: Energy, kind: line, color: teal}
+      - {series: manual:market_intelligence_growth, name: Market Intelligence, kind: line, color: accent}
+      - {series: manual:ratings_growth, name: Ratings, kind: line, color: grey, dash: dot}
+    explain:
+      text: "The report's signals read Indices and Market Intelligence growth. Market Intelligence is where clients cutting data seats would show first."
+      how: ["[calc] from the two columns of each release's segment table. Q1 2021 to Q1 2023 compare with IHS Markit counted in full on both sides (8-K of February 2022, release of May 2022).", "Acquisitions, sales and currency are not taken out; the next chart does that from 2025."]
+  - id: organic_growth
+    title: Growth without deals and currency
+    sub: "Organic revenue growth at constant exchange rates vs a year earlier, S&P's own measure."
+    y: {suffix: "%", decimals: 0}
+    focus: Company
+    traces:
+      - {series: manual:company_organic, name: Company, kind: bar, color: accent}
+      - {series: manual:ratings_organic, name: Ratings, kind: line, color: grey, dash: dot}
+      - {series: manual:indices_organic, name: Indices, kind: line, color: orange}
+      - {series: manual:energy_organic, name: Energy, kind: line, color: teal}
+      - {series: manual:market_intelligence_organic, name: Market Intelligence, kind: line, color: red}
+    explain:
+      text: "S&P guides on this measure. It has printed the table since the first quarter of 2025, so the chart starts there."
+      how: ["[calc] from Exhibit 7 of each release. The company's growth counts Mobility through Q1 2026 and leaves it out from Q2 2026."]
+  - id: segment_margins
+    title: Adjusted operating margin
+    sub: "Adjusted operating profit ÷ revenue, by division and for the company: without one-off items and deal amortization, stock pay in the costs."
+    y: {suffix: "%", decimals: 0}
+    focus: Company
+    traces:
+      - {series: manual:company_adj_margin, name: Company, kind: line, color: accent}
+      - {series: manual:indices_adj_margin, name: Indices, kind: line, color: orange}
+      - {series: manual:ratings_adj_margin, name: Ratings, kind: line, color: grey}
+      - {series: manual:energy_adj_margin, name: Energy, kind: line, color: teal}
+      - {series: manual:market_intelligence_adj_margin, name: Market Intelligence, kind: line, color: red}
+    explain:
+      text: "The report's margin signal is the company line. IHS Markit is counted in full from 2020, so its arrival makes no step. From Q1 2025 the figures are without Mobility, which adds about one point to the company line, and Energy and Market Intelligence are as redrawn in July 2026."
+      how: ["2020 and 2021: the merged-company tables in the 8-K of February 2022. Q1 2022: the release of May 2022. After that each release's Exhibit 5, and the 8-K/A of July 6, 2026 for Q1 2025 to Q1 2026.", "S&P's adjusted profit leaves out yearly layoff, legal and deal costs; the Financials tab shows profit with them."]
+  - id: eps_guide
+    title: "Adjusted EPS: guided vs actual"
+    sub: "At each year end: the first range S&P gave for the year (dotted), the middle of its last range, from October (dots), and the result (bars)."
+    y: {prefix: "$", decimals: 2}
+    focus: Result
+    traces:
+      - {series: manual:eps_adjusted_year, name: Result, kind: bar, color: accent}
+      - {series: manual:eps_guide_low, name: First guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:eps_guide_high, name: First guide high, kind: line, color: grey, dash: dot}
+      - {series: manual:eps_guide_last, name: October guide, kind: dots, color: red}
+    explain:
+      text: "In eight of the nine years to 2025 the result met or beat the first range; 2022, when debt issuance fell, missed it by about $2. For 2026 the first range is July's, the first without Mobility. February's $19.40 to $19.65 still counted Mobility."
+      how: ["Outlook and results sections of the earnings releases [mgmt]. The 2022 range is the merged company's, first printed in the release of May 2022 as the earlier guide."]
+  - id: cme_share
+    title: CME's share of the index business
+    sub: "Profit that goes to the outside owners of S&P Dow Jones Indices, mostly CME's 27% (bars); the carrying value of the stake S&P must buy if CME asks (line, right)."
+    y: {div: 1.0e+6, prefix: "$", suffix: "M", decimals: 0}
+    y2: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    traces:
+      - {series: kpi:outside_owners_redeemable, name: Profit to outside owners, kind: bar, color: accent}
+      - {series: kpi:cme_stake, name: Value of the stake, kind: line, color: red, axis: y2}
+    explain:
+      text: "The profit is already out of net income, EPS and owner EPS. The value is not in total debt. The report's worst-downturn sum turns on it: S&P would be about $0.3B short before its credit line if CME sold in a slump."
+      how: ["Redeemable noncontrolling interest in each 10-Q and 10-K (XBRL), carried at an estimate of fair value."]
   - id: cash_conversion
     title: Cash conversion
     sub: "Operating cash flow and net income (bars); operating cash flow ÷ net income (line, right)."
@@ -112,8 +224,8 @@ charts:
       - {series: core:net_income, name: Net income (GAAP), kind: bar, color: grey}
       - {ratio: [core:operating_cash_flow, core:net_income], scale: 100, name: Cash conversion, kind: line, color: orange, axis: y2}
     explain:
-      text: "Whether earnings turn into cash. GAAP net income carries the one-off gains (J.D. Power 2016, the 2022 merger divestitures, Fincentric 2026), which make single quarters' ratios swing."
-      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income. Q3 2026 cash flow and conversion are blank: the Q3 2026 10-Q reports nine months ex-Mobility, but the filed first half includes Mobility."]
+      text: "Whether earnings turn into cash. Net income carries one-off gains (J.D. Power in 2016, the merger sales of 2022, software sold to SLB in Q3 2026), which make single quarters swing."
+      how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income. Cash flow is the whole company, with Mobility until July 1, 2026."]
   - id: capital_return
     title: Buybacks, dividends and debt
     sub: "Buybacks and dividends paid (bars, stacked) and operating cash flow (line); total debt (line, right)."

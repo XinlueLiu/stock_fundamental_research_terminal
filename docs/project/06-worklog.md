@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: SPGI data check (`v0.10`)
+
+- Asked: the full data review of SPGI under rules R1 to R15.
+- Wrong: 2025 and early 2026 still held Mobility, spun off in July 2026; 2026Q3 had no cash flow; operating cash flow of 2016Q4; EPS and shares of 2022Q4; investment gains were in owner EPS. Old and
+  new figures, causes and what stays blank: 12. No case was changed; the choices for Lue are in 05.
+- Operations: 12 charts, now with billed issuance, ETF assets, sales, growth and margin by division, the EPS guide and CME's share. New file `filed_quarters.yaml`; `manual_kpis.yaml` has 591 values.
+- Code (decision 322): `recast_filings` and `last_filed` in company.yaml (`company.py`, `normalize/build.py`); costs of revenue, pre-tax income, depreciation and amortization can be typed under S&P's tags
+  (`sec/typed.py`); S&P's release names (`sec/archive.py`); R2 finds an old year less newer nine months and counts results filings with no release saved (`checks/consistency_rules.py`).
+- Other companies: all 31 rebuilt, no figure changed.
+- Left for Lue: 05, with one missing quarter found at GE.
+
 ## 2026-12-25: META and SNPS case starts, two META legal items (`v0.10`)
 
 - Asked: three jobs approved by Lue.

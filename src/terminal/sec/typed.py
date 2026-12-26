@@ -127,6 +127,9 @@ US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
     "equity": ("StockholdersEquity", "money"),
     "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "money"),
     "cost_of_revenue": ("CostOfGoodsAndServicesSold", "money"),
+    # the same line under the other tag a 10-Q filer may use (S&P Global), so a typed quarter
+    # and the 10-Q's year to date are one concept and the next quarter can be their difference
+    "costs_of_revenue": ("CostOfRevenue", "money"),
     "rd": ("ResearchAndDevelopmentExpense", "money"),
     "sga": ("SellingGeneralAndAdministrativeExpense", "money"),
     "operating_income": ("OperatingIncomeLoss", "money"),
@@ -135,12 +138,18 @@ US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
         "FromEquityMethodInvestments",
         "money",
     ),
+    "pretax_income_before_nci": (
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "money",
+    ),
     "income_tax": ("IncomeTaxExpenseBenefit", "money"),
     "net_income": ("NetIncomeLoss", "money"),
     "diluted_eps": ("EarningsPerShareDiluted", "per_share"),
     "diluted_shares": ("WeightedAverageNumberOfDilutedSharesOutstanding", "shares"),
     "cfo": ("NetCashProvidedByUsedInOperatingActivities", "money"),
     "depreciation_amortization": ("DepreciationDepletionAndAmortization", "money"),
+    "depreciation": ("Depreciation", "money"),
+    "amortization": ("AmortizationOfIntangibleAssets", "money"),
     "sbc": ("ShareBasedCompensation", "money"),
     "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "money"),
     "dividends_paid": ("PaymentsOfDividends", "money"),

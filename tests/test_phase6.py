@@ -127,6 +127,8 @@ def test_statement_reports_and_letters():
     # ROAD's own filings spell the exhibit out (2021 through 2026 releases).
     road = ["road-20211123.htm", "exhibit991_earnings093021.htm", "capturea03a.jpg", "R1.htm"]
     assert ar.letter_docs(road, "road-20211123.htm") == ["exhibit991_earnings093021.htm"]
+    for release in ("spgi3q2026-earningsrelease.htm", "spgi2q2020-earningsrel.htm"):  # SPGI
+        assert ar.letter_docs([release, "a.jpg"], "spgi-20261027.htm") == [release]
     assert ar.letter_docs(["exhibit991_earningspressre.htm", "exhibit101.htm"], "x.htm") == [
         "exhibit991_earningspressre.htm"
     ]

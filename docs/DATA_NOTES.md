@@ -455,10 +455,10 @@ section.
   ($347M). IEEPA tariff refunds (2026Q2-Q3) reduce cost of revenue and stay in ISRG's non-GAAP.
 ## SPGI (2026-12-12)
 
-- Mobility was spun off July 1, 2026 and is discontinued operations from the Q3 2026 10-Q,
-  which restates only the three- and nine-month comparatives. Quarters before 2026Q3 stay as
-  first filed (Mobility in); 2026Q3 is continuing operations, with Mobility's $58M loss as an
-  adjustment. Growth and TTM across the break are blank until the FY2026 10-K.
+- Mobility was spun off July 1, 2026 and is discontinued operations from the Q3 2026 10-Q, which restates
+  only the three- and nine-month comparatives. The 8-K/A of July 6, 2026 prints 2025 by quarter and 2026Q1 without
+  it, so the income statement is without Mobility from 2025Q1 (since Dec 25, 2026; decision 322). Net income,
+  cash flow, and 2024 and before are the whole company's.
 - Segment recast in the same 10-Q: 451 Research and Maritime & Trade moved from Market
   Intelligence to Energy, some Credit Analytics costs to Ratings; Q3 2025 operating profit
   Ratings $819M -> $818M, Indices $317M -> $313M. Commodity Insights was renamed Energy in

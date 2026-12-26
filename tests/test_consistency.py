@@ -335,6 +335,47 @@ def test_a_quarter_from_two_versions_of_a_line_is_found(make, nine_months_restat
     )
 
 
+def test_an_old_year_less_new_nine_months_is_found(make):
+    """SPGI 2016: the operating cash flow tag was renamed in 2017, so its nine months were first
+    filed after the year, already restated: $1,464M - $1,257M, where the year is now $1,560M."""
+    facts = [("Cfo", "2025-01-01", "2025-12-31", 1464, "10-K", None)]
+    d = make({"2025Q4": {"operating_cash_flow": 207}}, facts=facts)
+    for end, value, filed, original in (
+        ("2025-12-31", 1560, "2027-02-09", 0),
+        ("2025-09-30", 1257, "2026-10-26", 1),
+    ):
+        d.conn.execute(
+            """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+               accession, filed, is_original, is_latest)
+               VALUES ('TST', 'us-gaap', 'Cfo', 'USD', '2025-01-01', ?, ?, '10-Q', ?, ?, ?, 1)""",
+            (end, value * M, filed, filed, original),
+        )
+    d.conn.execute("UPDATE facts SET is_latest=0 WHERE value=?", (1464 * M,))
+    d.conn.execute(
+        """UPDATE quarters SET concept='Cfo', unit='USD',
+           formula='YTD(2025-01-01..2025-12-31) - YTD(2025-01-01..2025-09-30)'"""
+    )
+    (got,) = rules._quarters_mixing_bases(d)
+    assert (got.periods, got.ours, got.other) == (("2025Q4",), 207 * M, 303 * M)
+
+
+def test_a_results_filing_without_its_release_is_counted(make):
+    """SPGI: 21 releases were never saved, because their file names carry no exhibit number."""
+    d = make({"2025Q4": {"revenue": 100}})
+    for accession, items in (("r-1", "2.02,9.01"), ("r-2", "2.02,9.01"), ("r-3", "5.02")):
+        d.conn.execute(
+            """INSERT INTO filings (ticker, accession, form, filed, report_date, items,
+               primary_doc, description) VALUES ('TST', ?, '8-K', '2026-02-01', '', ?, '', '')""",
+            (accession, items),
+        )
+    d.conn.execute(
+        """INSERT INTO archive (ticker, accession, form, filed, report_date, doc, kind, sha256,
+           bytes, archived_at, complete)
+           VALUES ('TST', 'r-1', '8-K', '2026-02-01', '', 'a.htm', 'exhibit99', '', 1, '', 1)"""
+    )
+    assert rules._results_without_release(d) == 1
+
+
 @pytest.mark.parametrize(("sold_in_nine_months", "found"), [(0, False), (5, True), (None, True)])
 def test_a_line_moved_out_of_the_fourth_quarter_alone_is_quiet(make, sold_in_nine_months, found):
     """SNPS: building sales, first netted in fiscal 2024's capex, are printed apart a year later.

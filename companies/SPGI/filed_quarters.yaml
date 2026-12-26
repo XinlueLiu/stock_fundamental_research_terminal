@@ -1,0 +1,129 @@
+# Figures typed from S&P Global's own filings (decision 249's file).
+#
+# 1. Fourth quarters: EPS and diluted shares, the three-month column of each February release (8-K
+#    EX-99.1); 2016Q4 from the comparative column of the February 2018 one. A 10-K gives no fourth
+#    quarter, so the build worked shares out as four times the year less three times nine months:
+#    2022Q4 came to 326.9M against 325.2M printed (the IHS Markit shares arrived on Feb 28, 2022).
+#
+# 2. 2025 and 2026Q1 without Mobility, which left on July 1, 2026. The Q3 2026 10-Q
+#    (0000064040-26-000058) gives three and nine months of 2025 and 2026 without it. The 8-K/A of July 6,
+#    2026 (0001104659-26-080571) gives the rest: EX-99.1 "Unaudited Pro Forma Condensed Consolidated
+#    Statements of Income" by quarter for 2025, EX-99.2 for the year 2025 and 2026Q1. The second quarters
+#    follow in the build: nine months less the first and the third quarter.
+#    The quarters of 2025 in EX-99.1 include a $9M credit for services to Mobility that did not exist
+#    then (note d; tax on it $9M for the year's $35M). It is taken back out, so selling and general
+#    costs are $9M higher than printed there, operating and pre-tax income $9M lower and tax $2M lower
+#    [calc]. For 2026Q1 and the year, EX-99.2 prints the figures without the credit
+#    ("Continuing Operations (Subtotal)").
+#    2025Q3 the same way gives 1,556 of operating income, as the 10-Q prints.
+#    Tax is S&P's first estimate there ("preliminary and could change"). The 10-Q puts about $30M less tax
+#    on the first half of 2025; that lands in 2025Q2. The year's tax here is the 10-Q's nine
+#    months, $918M, plus the fourth quarter's $390M [calc]; EX-99.2 printed $1,338M.
+#
+# 3. 2026Q3 cash flow for the whole company, as every other quarter. The 10-Q's nine months are split into
+#    continuing and Mobility, the half-year is not. Mobility left on the quarter's first day, so:
+#    operating cash flow = 3,661 + 371 (discontinued) - 2,476 (half-year, Q2 10-Q) = 1,556 [calc];
+#    it includes separation costs S&P still paid. Capital spending = 93 + 12 (Mobility's half-year,
+#    Mobility Global 10-Q 0002090312-26-000014) - 65 = 40 [calc]; the same two sources agree
+#    for nine months of 2025 ($16M). Stock pay = 127 + 9 - 95 = 41 [calc], up to $4M too high:
+#    Mobility's own accounts carried $16M in nine months of 2025, S&P took out $12M.
+#    2026Q1 and Q2 stay as filed. 2025Q3 and Q4 come from the figures filed then, Mobility in: nine
+#    months of $149M and $167M (10-Q 0000064040-25-000167) less the half-year ($104M, $92M), and the year
+#    ($195M, $236M) less nine months.
+# Money and shares in millions as printed (`scale`). `form: QR` is a report that is no 10-Q.
+scale: 1000000
+form: QR
+reports:
+  - period: 2016Q4
+    end: 2016-12-31
+    accession: 0000064040-18-000055
+    filed: 2018-02-06
+    three_months: {diluted_eps: 2.05, diluted_shares: 261.6}
+  - period: 2017Q4
+    end: 2017-12-31
+    accession: 0000064040-18-000055
+    filed: 2018-02-06
+    three_months: {diluted_eps: 1.02, diluted_shares: 257.0}
+  - period: 2018Q4
+    end: 2018-12-31
+    accession: 0000064040-19-000054
+    filed: 2019-02-07
+    three_months: {diluted_eps: 2.03, diluted_shares: 251.5}
+  - period: 2019Q4
+    end: 2019-12-31
+    accession: 0000064040-20-000052
+    filed: 2020-02-06
+    three_months: {diluted_eps: 2.20, diluted_shares: 245.6}
+  - period: 2020Q4
+    end: 2020-12-31
+    accession: 0000064040-21-000059
+    filed: 2021-02-09
+    three_months: {diluted_eps: 1.88, diluted_shares: 241.7}
+  - period: 2021Q4
+    end: 2021-12-31
+    accession: 0000064040-22-000051
+    filed: 2022-02-08
+    three_months: {diluted_eps: 2.79, diluted_shares: 242.1}
+  - period: 2022Q4
+    end: 2022-12-31
+    accession: 0000064040-23-000055
+    filed: 2023-02-09
+    three_months: {diluted_eps: 1.33, diluted_shares: 325.2}
+  - period: 2023Q4
+    end: 2023-12-31
+    accession: 0000064040-24-000061
+    filed: 2024-02-08
+    three_months: {diluted_eps: 1.83, diluted_shares: 315.9}
+  - period: 2024Q4
+    end: 2024-12-31
+    accession: 0000064040-25-000046
+    filed: 2025-02-11
+    three_months: {diluted_eps: 2.85, diluted_shares: 308.9}
+  - period: 2025Q4
+    end: 2025-12-31
+    accession: 0000064040-26-000007
+    filed: 2026-02-10
+    three_months: {diluted_eps: 3.75, diluted_shares: 302.1}
+  - period: 2025Q1
+    end: 2025-03-31
+    accession: 0001104659-26-080571
+    filed: 2026-07-06
+    three_months:
+      {revenue: 3357, costs_of_revenue: 1106, sga: 572, depreciation: 21, amortization: 192,
+       operating_income: 1477, pretax_income_before_nci: 1395, income_tax: 313}
+  - period: 2025Q4
+    end: 2025-12-31
+    accession: 0001104659-26-080571
+    filed: 2026-07-06
+    three_months:
+      {revenue: 3472, costs_of_revenue: 1053, sga: 841, depreciation: 28, amortization: 190,
+       operating_income: 1629, pretax_income_before_nci: 1585, income_tax: 390}
+  - period: 2025FY
+    end: 2025-12-31
+    accession: 0001104659-26-080571
+    filed: 2026-07-06
+    year_to_date:
+      {revenue: 13589, costs_of_revenue: 4050, sga: 2873, depreciation: 96, amortization: 766,
+       operating_income: 6105, pretax_income_before_nci: 5853, income_tax: 1308}
+  - period: 2026Q1
+    end: 2026-03-31
+    accession: 0001104659-26-080571
+    filed: 2026-07-06
+    three_months:
+      {revenue: 3717, costs_of_revenue: 1099, sga: 645, depreciation: 27, amortization: 200,
+       operating_income: 1921, pretax_income_before_nci: 1827, income_tax: 389}
+  - period: 2025Q3
+    end: 2025-09-30
+    accession: 0000064040-25-000167
+    filed: 2025-10-30
+    three_months: {capex: 45, sbc: 75}
+  - period: 2025Q4
+    end: 2025-12-31
+    accession: 0000064040-26-000013
+    filed: 2026-02-11
+    three_months: {capex: 46, sbc: 69}
+  - period: 2026Q3
+    end: 2026-09-30
+    accession: 0000064040-26-000058
+    filed: 2026-10-28
+    three_months: {cfo: 1556, capex: 40, sbc: 41}

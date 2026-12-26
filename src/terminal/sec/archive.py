@@ -95,8 +95,9 @@ def statement_reports(filing_summary: bytes) -> list[str]:
 # AVGO, AXON, NFLX, WM, review Dec 20).
 EX99 = re.compile(r"(?:^|[_\-.\dx]|\dd)ex(?:hibit|x)?[-_]?99", re.I)
 # An Exhibit 99 named by ticker and quarter, with no number: "ge3q2026earningsrelease.htm" (GE
-# since Q2 2021, SPGI). Used only when no document carries the exhibit number.
-RELEASE = re.compile(r"^[a-z]+[1-4]q\d{4}earningsrelease", re.I)
+# since Q2 2021), "spgi3q2026-earningsrelease.htm" and the cut-off "spgi2q2020-earningsrel.htm"
+# (SPGI). Used only when no document carries the exhibit number.
+RELEASE = re.compile(r"^[a-z]+[1-4]q\d{4}-?earningsrel", re.I)
 
 
 def letter_docs(names: list[str], primary: str) -> list[str]:

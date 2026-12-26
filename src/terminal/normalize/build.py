@@ -191,6 +191,15 @@ class FactIndex:
                         accession=f.original_accession,
                         filed=f.original_filed,
                     )
+            elif e := next((x for x in es if x.last_filed), None):
+                if e.value == f.original_value != f.value:
+                    self.excluded.append((e, f))
+                    f = replace(
+                        f,
+                        original_value=f.value,
+                        original_accession=f.accession,
+                        original_filed=f.filed,
+                    )
             elif hits := [x for x in es if x.value in (f.value, f.original_value)]:
                 self.excluded += [(x, f) for x in hits]
                 continue
@@ -298,13 +307,14 @@ class Builder:
         self, f: Fact | None, restatement: Restatement | None, metric: str | None = None
     ) -> bool:
         """A restated period may only use facts last filed on/after the restatement's first
-        filing; an earlier vintage is on the old basis and is ignored, unless the restatement
-        left the line as it was (`unchanged_lines`)."""
+        filing or in one of its `recast_filings`; an earlier vintage is on the old basis and is
+        ignored, unless the restatement left the line as it was (`unchanged_lines`)."""
         if f is None:
             return False
         return (
             restatement is None
             or f.filed >= restatement.first_filing
+            or f.accession in restatement.recast_filings
             or metric in restatement.unchanged_lines
         )
 

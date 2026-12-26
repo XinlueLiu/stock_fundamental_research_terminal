@@ -104,6 +104,15 @@ def _releases(d: Data) -> list[tuple[str, Path]]:
     return [(f, p) for f, p in paths if p.is_file() and p.suffix.lower().startswith(".htm")]
 
 
+def _results_without_release(d: Data) -> int:
+    """Results 8-Ks (item 2.02) with no press release saved, because the file name was not known as
+    one (SPGI's "spgi3q2026-earningsrelease.htm"): nothing in them was compared."""
+    sql = """SELECT count(*) FROM filings f WHERE ticker=? AND form='8-K' AND items LIKE '%2.02%'
+             AND substr(filed, 1, 4) > ? AND NOT EXISTS (SELECT 1 FROM archive a WHERE
+             a.ticker=f.ticker AND a.accession=f.accession AND a.kind='exhibit99')"""
+    return d.conn.execute(sql, (d.ticker, str(d.cfg.history_start))).fetchone()[0]
+
+
 def _printed(v: float, figures: list[float], per_share: bool, worked_out: bool) -> bool:
     """Whether a release prints `v`, in units, thousands or millions, to its own rounding. A
     quarter worked out from the year and nine months may be two units off, or a cent."""
@@ -211,6 +220,16 @@ def _moved_in_the_quarter(d: Data, whole: Fact, part: Fact) -> bool:
     return False
 
 
+def _old_year_less_new_months(whole: Fact, part: Fact, value: float) -> bool:
+    """Whether the quarter is the year as first filed less nine months first filed under this tag
+    after the year, already restated (SPGI's operating cash flow of 2016, renamed in 2017)."""
+    return (
+        part.original_filed > whole.original_filed
+        and abs(whole.value - whole.original_value) > 0.01 * abs(value)
+        and _near(whole.original_value - part.value, value, 0)
+    )
+
+
 def _quarters_mixing_bases(d: Data) -> list[Finding]:
     """A quarter worked out as one year-to-date figure less an earlier one, where a later filing
     changed the longer only: the whole change lands in that quarter (META's 2022 capex, re-filed net
@@ -224,7 +243,14 @@ def _quarters_mixing_bases(d: Data) -> list[Finding]:
             continue
         a, b, c, e = map(date.fromisoformat, hit.groups())
         whole, part = (d.index.get(r["concept"], r["unit"], *span) for span in ((a, b), (c, e)))
-        if whole is None or part is None or not _near(whole.value - part.value, r["value"], 0):
+        if whole is None or part is None:
+            continue
+        if _old_year_less_new_months(whole, part, r["value"]):
+            why = "a year as first filed less nine months filed later, already restated: two bases"
+            source = f"both as last filed; {a} to {b} restated in {whole.accession}"
+            out.append(Finding("R2", m, (p,), why, r["value"], whole.value - part.value, source))
+            continue
+        if not _near(whole.value - part.value, r["value"], 0):
             continue  # built from other figures than the latest filed
         if {(f.concept, f.start, f.end) for f in (whole, part)} & settled:
             continue
@@ -268,6 +294,8 @@ def release_and_basis(d: Data) -> Outcome:
             hits.append(Finding("R2", f"{m} basis", (y,), why))
     hits += _quarters_mixing_bases(d)
     scope = f"{seen} fourth-quarter or latest figures against {len(rows_by_day)} releases"
+    if unsaved := _results_without_release(d):
+        scope += f"; {unsaved} results 8-Ks have no release on disk, read them on sec.gov"
     return Outcome(scope if seen else "not checked: no release on disk", grouped(hits))
 
 

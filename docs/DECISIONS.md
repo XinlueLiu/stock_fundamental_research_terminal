@@ -1948,7 +1948,7 @@ Each entry: the decision, why, and what would change it.
     whether the nine-month cash flow is on the same basis as H1 decides if Q3 = 9M less H1
     can be shown on the labelled mixed basis (decision 215).
 
-217. **SPGI 2026Q3 cash flows stay blank until the H1 2026 comparative is restated** (gap
+217. **SPGI 2026Q3 cash flows stay blank until the H1 2026 comparative is restated** (replaced by 322; gap
     report round twelve, Dec 14 2026). The Q3 2026 10-Q (0000064040-26-000058) gives the
     nine months on continuing operations only: it starts from income from continuing
     operations, then stock-based compensation $127M, capital expenditures $93M
@@ -3139,3 +3139,11 @@ Each entry: the decision, why, and what would change it.
     - A case that starts from the old figure is recomputed and reported old and new; a return that moves over 0.1 points goes to Lue first.
     - R2 (decision 320) no longer reports a fourth quarter when the whole change is a line now printed apart that was nil in the shorter period:
       both figures are then on one basis (SNPS building sales, CDNS's legal loss).
+
+322. **The filing that holds a figure must be saved and read** (SPGI's data review, 2026-12-25; rules R2 and R6 in 12; for Lue's review).
+    - R2 counts results 8-Ks with no press release on disk. An "earningsrelease" file named by ticker and quarter is one, with or without a hyphen or a cut-off end.
+    - After a sale or spin-off, read every 8-K up to the first 10-Q after it: old quarters without the sold business are often printed only there. Type them in
+      `filed_quarters.yaml`, and list the filing in `bases` as `recast_filings`, so that it counts as the new basis though it is dated before that 10-Q.
+    - A year as first filed never meets nine months first filed later under a renamed tag. R2 reports it; `last_filed: true` in `fact_exclusions` reads the year as last filed.
+    - This replaces decision 217: Mobility's own 10-Q gives the capital spending and stock pay that were missing, so SPGI's 2026Q3 cash flow is worked out for the whole company.
+    - What would change it: tagged data that carries such 8-Ks.

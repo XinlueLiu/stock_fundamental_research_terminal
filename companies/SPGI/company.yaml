@@ -107,6 +107,50 @@ fact_exclusions:
       months ended September 30, 2020". The Q3 2020 10-Q's 21.7% is used instead.
     decided: "Claude, 2026-12-12, fixing the Mac run's failed checks at Lue's ask; for Lue's review"
 
+  - concept: PaymentsToAcquireProductiveAssets
+    start: 2025-01-01
+    end: 2025-09-30
+    value: 133000000
+    accessions: ["0000064040-26-000058 (10-Q Q3 2026)"]
+    reason: >-
+      Without Mobility, while the half-year and the year 2025 are filed with it only ($149M for the nine
+      months in the Q3 2025 10-Q). Subtracting across the two would put Mobility's $16M in the
+      wrong quarters.
+    decided: "SPGI data review, 2026-12-25"
+  - concept: ShareBasedCompensation
+    start: 2025-01-01
+    end: 2025-09-30
+    value: 155000000
+    accessions: ["0000064040-26-000058 (10-Q Q3 2026)"]
+    reason: "Without Mobility, as capital spending above; $167M with it in the Q3 2025 10-Q."
+    decided: "SPGI data review, 2026-12-25"
+  - concept: PaymentsToAcquireProductiveAssets
+    start: 2026-01-01
+    end: 2026-09-30
+    value: 93000000
+    accessions: ["0000064040-26-000058 (10-Q Q3 2026)"]
+    reason: "Without Mobility; the half-year before it ($65M) includes it. filed_quarters.yaml works out the quarter."
+    decided: "SPGI data review, 2026-12-25"
+  - concept: ShareBasedCompensation
+    start: 2026-01-01
+    end: 2026-09-30
+    value: 127000000
+    accessions: ["0000064040-26-000058 (10-Q Q3 2026)"]
+    reason: "Without Mobility; the half-year before it ($95M) includes it. filed_quarters.yaml works out the quarter."
+    decided: "SPGI data review, 2026-12-25"
+
+  - concept: NetCashProvidedByUsedInOperatingActivities
+    start: 2016-01-01
+    end: 2016-12-31
+    value: 1464000000
+    last_filed: true
+    accessions: ["0000064040-17-000015 (10-K FY2016)"]
+    reason: >-
+      The year as first filed; the 2016 quarters under this tag were first filed a year later, already
+      restated for taxes on stock pay (nine months $1,257M, 10-Q 0000064040-17-000069; $1,171M before).
+      The year on their basis is $1,560M (10-K 0000064040-18-000061); 2016Q4 was $207M, is $303M.
+    decided: "SPGI data review, 2026-12-25"
+
 # SPGI files its statements in whole millions.
 rounding_tolerances:
   default:
@@ -118,14 +162,12 @@ rounding_tolerances:
 
 # Two changes of footprint (decision 99):
 # - IHS Markit merger closed Feb 28, 2022 (all-stock): revenue and costs step up from 2022Q1.
-# - Mobility spun off July 1, 2026 (Mobility Global, NYSE: MBGL; 8-K 0001104659-26-080005, Item 2.01). The Q3 2026 10-Q presents it
-#   as discontinued operations and restates the continuing figures for the comparatives, but
-#   only for the three and nine months (no restated Q1 or Q2), so the restated basis starts
-#   with 2026Q3 (quarters) and FY2026 (years, from the FY2026 10-K). Quarters before 2026Q3
-#   stay as first filed, Mobility included. Its income in 2026Q3 is an adjustment
-#   (adjustments.yaml), the SNPS precedent. The Q3 2026 10-Q also recast the segments (451
-#   Research and Maritime & Trade from Market Intelligence to Energy; some Credit Analytics
-#   costs to Ratings): see kpis.yaml and DATA_NOTES.
+# - Mobility spun off July 1, 2026 (Mobility Global, NYSE: MBGL; 8-K 0001104659-26-080005, Item 2.01).
+#   Quarters from 2025Q1 and the year 2025 are without it, 2024 and before with it. The Q3 2026 10-Q restates
+#   three and nine months; the 8-K/A of July 6, 2026 gives the other quarters (filed_quarters.yaml).
+#   Cash flow, net income and EPS cover the whole company as filed; Mobility's income after tax comes out of owner EPS as
+#   an adjustment (adjustments.yaml), the SNPS precedent. The FY2026 10-K will restate the
+#   years 2024 and 2025: then move `annual_from` to 2024 and check the typed year.
 # Smaller disposals stayed in continuing operations: J.D. Power (Sept 2016), the CUSIP, LCD
 # and Base Chemicals businesses (2022), Engineering Solutions (May 2023), OSTTRA (Oct 2025,
 # equity-method stake), Fincentric (Q3 2026); their gains are in adjustments.yaml.
@@ -134,16 +176,19 @@ bases:
     - id: continuing_ops
       label: "Continuing operations (Mobility spun off July 1, 2026)"
       first_filing: 2026-10-28
-      annual_from: 2026
-      quarterly_from: 2026Q3
-      reason: "Mobility spun off; Q3 2026 10-Q 0000064040-26-000058 presents it as discontinued operations and restates the three- and nine-month comparatives (discontinued operations note)"
-      # Lue, Dec 14 2026: restate the earlier quarters ex-Mobility if the releases allow it,
-      # else show a mixed basis, labelled. They do not allow it cleanly: each release gives
-      # Mobility's revenue and segment operating profit, but not its interest, tax, net
-      # income, shares-based EPS or cash flows, and the discontinued-operations note covers
-      # only the three and nine months to Sep 30 (2025 and 2026), not Q4 2025 or Q1/Q2
-      # alone. So TTM windows that span 2026Q3 add the first-filed quarters (Mobility in)
-      # to the continuing ones, marked mixed on the site (decision 215).
+      recast_filings: ["0001104659-26-080571"]   # 8-K/A, July 6, 2026
+      annual_from: 2025
+      quarterly_from: 2025Q1
+      reason: "Mobility spun off; Q3 2026 10-Q 0000064040-26-000058 (discontinued operations note) and the recast quarters of 8-K/A 0001104659-26-080571"
+      # The 2025 quarter-ends and the first two of 2026 were never filed again without Mobility.
+      balance_first_filed: true
+      # Whole-company lines: the spin-off leaves net income, EPS, shares, dividends and
+      # buybacks as they were, and cash flow is shown for the whole company. Figures filed both ways
+      # are equal: nine months of 2025 net income $3,337M, dividends $880M, buybacks $2,501M,
+      # total assets of December 2025 $61,200M.
+      unchanged_lines: [net_income, eps_diluted, diluted_shares, operating_cash_flow, capex, sbc, buybacks, buyback_shares, dividends, total_assets, current_assets, current_liabilities, stockholders_equity]
+      # A trailing year that holds quarters of 2024 and 2025 adds both, marked mixed (Lue, Dec 14 2026;
+      # decision 215).
       ttm_across: true
   acquisitions:
     - id: ihs_markit
@@ -151,7 +196,84 @@ bases:
       closed: 2022-02-28
       source: "[filed] 8-K 0001193125-22-056007 (Feb 28, 2022), Item 2.01: completion of the merger with IHS Markit Ltd."
 
+# The tax rate S&P Global applies to its bought-intangible amortization, per year [filed, calc]: 1 less the
+# after-tax amount over the pre-tax one, in the adjusted net income and adjusted operating profit
+# tables of the February release (decision 100). 2026 is its nine months.
+non_gaap_tax_rates:
+  2016: {rate: 0.3542, source: "8-K 0000064040-18-000055: $96M before tax, $62M after"}
+  2017: {rate: 0.3469, source: "8-K 0000064040-18-000055: $98M before tax, $64M after"}
+  2018: {rate: 0.2459, source: "8-K 0000064040-19-000054: $122M before tax, $92M after"}
+  2019: {rate: 0.2459, source: "8-K 0000064040-20-000052: $122M before tax, $92M after"}
+  2020: {rate: 0.2358, source: "8-K 0000064040-21-000059: $123M before tax, $94M after"}
+  2021: {rate: 0.2396, source: "8-K 0000064040-22-000051: $96M before tax, $73M after"}
+  2022: {rate: 0.2284, source: "8-K 0000064040-23-000055: $959M before tax, $740M after"}
+  2023: {rate: 0.2407, source: "8-K 0000064040-25-000046: $1,097M before tax, $833M after"}
+  2024: {rate: 0.2401, source: "8-K 0000064040-25-000046: $1,133M before tax, $861M after"}
+  2025: {rate: 0.2444, source: "8-K 0000064040-26-000007: $1,109M before tax, $838M after"}
+  2026: {rate: 0.2508, source: "8-K 0000064040-26-000053: nine months $598M before tax, $448M after"}
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
 profile: {}
+
+# The sentence each card carries (docs/project/12, SPGI, Dec 25, 2026).
+card_notes:
+  revenue: "2025 and later are without Mobility, spun off on July 1, 2026; 2024 and before include it. Growth in 2025 is therefore shown across a break: without Mobility in both years it was 7.9%. IHS Markit joined on February 28, 2022."
+  total_costs: "Other costs is depreciation and amortization, $228M in 2026Q3, less gains on businesses sold and S&P's share of the profit of OSTTRA, the venture it sold in 2025. In 2016Q3, 2016Q4, 2022Q1, 2022Q2 and 2025Q4 those were larger than the depreciation, so the costs drawn pass the total."
+  cash_debt: "Debt is notes and commercial paper, $700M of paper at September 30, 2026. It leaves out operating leases of $521M and the 27% of the index business that CME can make S&P buy, carried at $5.3B. Cash leaves out restricted cash: none at September 30, $7M at June 30, 2026. Mobility had no debt at S&P; its $38M of cash is out from December 2025."
+  fcf: "Before what the index business and Crisil pay their outside owners, $269M in the first nine months of 2026. S&P's own free cash flow takes that off: $3.30B for those months, where cash flow from the business it kept less capital spending is $3.57B. The card includes Mobility until July 1, 2026."
+  sbc: "2026Q3 is worked out: nine months without Mobility less the first half with Mobility's own $9M taken off. It can be up to $4M too high."
+  net_income: "The whole company, with Mobility until July 1, 2026, so it does not follow from the revenue and costs shown for 2025 and 2026. Owner EPS takes Mobility out."
+
+reviewed: 2026-12-25
+# `terminal consistency` findings read against the filings and explained (decision 315).
+accepted_findings:
+  - rule: R2
+    item: "revenue"
+    periods: [2025Q4]
+    reason: "without Mobility, from the recast quarters of 8-K/A 0001104659-26-080571, which the check does not read; the release of February 2026 prints $3,916M with it"
+  - rule: R5
+    item: "capex tags"
+    periods: ["2010-09-30"]
+    reason: "the two tags disagree in 2009 and 2010 only; the page starts in 2016, where capex is the printed line under one tag"
+  - rule: R5
+    item: "depreciation_amortization"
+    periods: [2016Q3, 2020Q3]
+    reason: "S&P's rounding: the printed quarters ($42M, $45M, $45M; $49M, $51M, $52M) add to $2M less than the printed nine months ($134M, $154M)"
+  - rule: R5
+    item: "operating_cash_flow"
+    periods: [2025Q3, 2026Q3]
+    reason: "ours is the whole company, the line it printed until 2026; the 10-Q 0000064040-26-000058 prints continuing and discontinued operations apart, and the two add to ours"
+  - rule: R5
+    item: "capex"
+    periods: [2025Q3, 2026Q3]
+    reason: "ours is the whole company; the 10-Q 0000064040-26-000058 prints it without Mobility, whose own accounts carry the difference (10-Q 0002090312-26-000014)"
+  - rule: R5
+    item: "sbc"
+    periods: [2025Q3, 2026Q3]
+    reason: "as capex: Mobility's stock pay is the difference, $12M in 2025 and $9M in the first half of 2026 (10-Q 0000064040-26-000058; Mobility's 10-Q 0002090312-26-000014)"
+  - rule: R7
+    item: "total_costs"
+    periods: [2016Q3, 2016Q4, 2016FY, 2022Q1, 2022Q2, 2022FY]
+    reason: "gains on businesses sold are inside total costs: $722M and $379M in 2016, $1,344M and $556M in 2022 (10-K 0000064040-19-000059; 10-Q 0000064040-23-000159); the card says so"
+  - rule: R9
+    item: "sale of a business"
+    periods: [2017Q4, 2019Q3, 2023Q1, 2023Q2, 2024Q4, 2025Q4, 2026Q1]
+    reason: "inside the combined rows of adjustments.yaml: every release's footnotes list the gain among the non-GAAP adjustments (read Dec 25, 2026); a row of its own would count it twice. The $379M tagged for 2017Q4 is 2016Q4's, dated a year late in the 10-K for 2017"
+  - rule: R9
+    item: "debt extinguishment"
+    periods: [2019Q4, 2020Q3]
+    reason: "inside the combined rows: $57M and $279M are in the footnotes of 8-Ks 0000064040-20-000052 and 0000064040-20-000180"
+  - rule: R10
+    item: "segment_margins: Market Intelligence"
+    periods: [2020Q2]
+    reason: "same definition: both quarters are the merged company's figures in 8-K 0000064040-22-000059, $206M on $878M, then $279M on $877M"
+  - rule: R10
+    item: "segment_sales: Market Intelligence"
+    periods: [2022Q2]
+    reason: "IHS Markit joined on February 28, 2022: one month in Q1, a full quarter in Q2; the chart says so"
+  - rule: R10
+    item: "segment_sales: Mobility"
+    periods: [2022Q2]
+    reason: "as Market Intelligence: one month of IHS Markit in Q1 2022, a full quarter in Q2"
