@@ -18,10 +18,13 @@ whether that helps the return or hurts it. The extra problems are now separate s
 
 | At December 21 closes [calc] | Exit, Bear / Base / Bull | Bear | **Base** | Bull | Base 2031 EPS | 15% price, Base |
 |---|---|---:|---:|---:|---:|---:|
-| Microsoft, $458.76 | 20× / 25× / 25× | −3.2% | **11.6%** | 18.7% | $30.72 | $395 |
+| Microsoft, $458.76 | 20× / 25× / 25× | −3.2% | **11.6%** | 18.7% | $30.71 | $395 |
 | Amazon, $269.62 | 20× / 25× / 25× | −15.0% | **7.1%** | 16.9% | $15.21 | $189 |
 | Alphabet, $290.16 | 20× / 22× / 25× | −3.9% | **5.5%** | 15.6% | $17.02 | $189 |
 | Meta, $722.49 | 20× / 22× / 25× | −19.5% | **−1.1%** | 17.4% | $30.66 | $342 |
+
+Corrected December 25, 2026: Microsoft's Base EPS was $30.72. Its starting EPS now leaves out gains on
+stakes in other companies ([its report](MSFT-Phases-1-4-Dec24-2026.md)). No return moved.
 
 | Bear, before and after [calc] | 2031 EPS | Return, December 21 close | Return, December 22 close |
 |---|---:|---:|---:|

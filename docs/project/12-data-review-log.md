@@ -82,7 +82,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | R6 | After a sale, every line added together leaves the sold business out. A change that did not touch a line does not blank it | J, N; 313 | SNPS, BN | Part: flags the periods; the note must be read |
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
-| R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in | | BAM, SNPS | Part: tagged items over 2% of pre-tax income |
+| R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in. Gains, losses and impairments on stakes in other companies are always taken out | 321 | BAM, SNPS, MSFT | Part: tagged items over 2% of pre-tax income |
 | R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one. A stacked chart shows every part, and its title says what the filing measures | I, J, O, Q, R, S; 319, 320 | BAM, BN, ROAD, MSFT, META | Part: sums, restated tags, steps in steady lines, fourth quarters on two bases, and parts missing from a stack. The title is read |
 | R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
 | R12 | Every filing used describes the same business | H | BAM, ROAD | Part: 6-K figures among 10-Q ones |
@@ -268,6 +268,11 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
   Left out: its "recurring revenue", which is in no filing or release read; use of AI agents, not disclosed.
 - **Not read directly:** fourth quarters of KPIs are worked out from the year; product groups from shares filed to 0.1 point.
 - **Readings:** `companies/SNPS/crosscheck/qualtrim-2026-12-25.yaml` (replaces December 7).
+- **Added later the same day (decision 321): five gains and losses on stakes,** 2017Q1 -$1.3M, 2024Q1 +$55.1M, 2025Q2 -$2.4M, 2025Q3 -$1.2M,
+  2026Q4 -$9.7M, at Synopsys's own rates. Owner EPS FY2017 $1.08 → $1.08, FY2024 10.19 → 9.89, FY2025 6.82 → 6.84, FY2026 $11.12 → $11.16 with
+  amortization added back. The case keeps $11.123 (05).
+- **Capital spending 2024Q4, $20.7M, is right.** Decision 320's check reported it as two bases. The 10-Q of September 2025 (0000883241-25-000024)
+  prints the nine months again, $118.8M, with no building sales, so the whole $16.3M sale was in the fourth quarter. All periods are before building sales.
 - **Added later the same day (Lue): the bridge loan for Ansys.** Its cost, spread over interest from 2024Q1 to 2025Q3 ($75.7M in all), is taken out,
   as Synopsys does. Owner EPS FY2024 $10.01 → $10.19, FY2025 $6.60 → $6.82. FY2026 has none, so the base ($11.123), the cases and the survival
   sum stay. ROAD's bridge fee was already out; its small losses on repaid debt of FY2017 to 2021 stay in by policy. BAM and GE have none in
@@ -435,8 +440,14 @@ quarter. **R:** a release repeats the year-ago quarter in the same words, and th
   2018Q4, 2019Q2), tax benefits (2019Q4 $2,567M, 2021Q3 $620M, 2022Q1 $3,291M) and the OpenAI marks of FY2025 (net $3,620M).
   Our yearly figures without them match Microsoft's non-GAAP EPS within $0.01.
 - **For Lue, not entered:** store closures $450M (2020Q4); Russia $126M and severance $113M (2022Q4); the Irish data fine (2023Q4, no amount);
-  the $3.2B gain on Anthropic (2026Q4), with costs in the same quarter that have no amount. No after-tax figure exists for any. Recommended:
-  leave the first three in, as costs of running the business; take Anthropic out only with an agreed tax rate.
+  Xbox severance and the retirement program (2026Q4, no amounts). No after-tax figure exists for any. Recommended: leave them in, as
+  costs of running the business.
+- **Added later the same day (Lue, decision 321): gains on stakes,** one row a quarter from 2017Q1, 41 in all, Anthropic's $3.2B inside 2026Q4's
+  $2,974M. Owner EPS: FY2017 $3.28 → $3.07, FY2018 3.89 → 3.57, FY2019 4.76 → 4.68, FY2020 5.75 → 5.75, FY2021 7.97 → 7.85, FY2022 9.21 → 9.15,
+  FY2023 9.82 → 9.78, FY2024 11.81 → 11.81, FY2025 14.12 → 14.16, FY2026 17.29 → 16.83. The fiscal 2017 quarters have bonds in them
+  ($2,583M against $2,651M for stakes alone), as no filing splits them. 2023Q3 is the printed $131M; nine months less six is $146M.
+- **The case start is now $17.99** (was $18.51); no return moved by 0.01 points. The figures in the next two points are from before that;
+  the median multiple is now 32.0x and the low 21.7x.
 - **Case input: both figures are right.** $18.51 = $19.1566 reported over the four quarters to September 2026, less $1.1069 OpenAI, plus $0.4637
   after-tax amortization of bought intangibles. $17.29 = fiscal 2026 without OpenAI and with that amortization still in. On the page's
   definition the case's four quarters give $18.05.

@@ -210,7 +210,8 @@ Next reading: Q1 fiscal 2027 results, late February 2027.
 * 2026 EPS of $11.12 leaves out one-offs in all four quarters. The returns do not depend on it.
   Corrected December 25: the first version gave $10.46, which still had Q4's $149.3M of restructuring
   and $5.5M of deal costs, and put the figure without them at about $11.17. That matches also leaving
-  out a $9.7M loss on strategic investments, which our policy keeps in [filed, calc].
+  out a $9.7M loss on strategic investments, which our policy kept in [filed, calc]. Later the same day that
+  loss came out too (decision 321): the page shows $11.16, and the case still starts from $11.12.
 * About $21 a share of net cash builds up by 2031 and is not credited.
 
 ## Sources

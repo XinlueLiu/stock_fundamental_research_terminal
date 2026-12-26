@@ -15,7 +15,7 @@ from pathlib import Path
 
 from terminal.checks.consistency import Data, Finding, Outcome, grouped
 from terminal.checks.rules import EPS_TOL, eps_numerators, ifrs_common_shares, rounding_tolerance
-from terminal.normalize.build import debt_concepts, split_factor
+from terminal.normalize.build import Fact, debt_concepts, split_factor
 from terminal.normalize.concepts import FILED_METRICS
 from terminal.sec.archive import docs_of, path_of
 from terminal.sec.statements import BALANCE, CASH_FLOW, Line, figure, text_of
@@ -194,6 +194,22 @@ def _has_10q(d: Data, period: str) -> bool:
 _YTD_DIFF = re.compile(r"YTD\((\S+)\.\.(\S+)\) - YTD\((\S+)\.\.(\S+)\)")
 
 
+def _moved_in_the_quarter(d: Data, whole: Fact, part: Fact) -> bool:
+    """Whether the restatement took out a line that is nil in the shorter span, so the shorter
+    figure is the same on both bases (SNPS fiscal 2024: $16.3M of building sales, now printed
+    apart, all after the nine months)."""
+    change = abs(whole.value - whole.original_value)
+    for concept, unit, value in d.conn.execute(
+        """SELECT concept, unit, value FROM facts
+           WHERE ticker = ? AND accession = ? AND start = ? AND "end" = ? AND concept != ?""",
+        (d.ticker, whole.accession, str(whole.start), str(whole.end), whole.concept),
+    ):
+        before = d.index.get(concept, unit, part.start, part.end)
+        if abs(value) == change and before is not None and before.value == 0:
+            return True
+    return False
+
+
 def _quarters_mixing_bases(d: Data) -> list[Finding]:
     """A quarter worked out as one year-to-date figure less an earlier one, where a later filing
     changed the longer only: the whole change lands in that quarter (META's 2022 capex, re-filed net
@@ -215,6 +231,8 @@ def _quarters_mixing_bases(d: Data) -> list[Finding]:
             continue  # first filed after the year, so already on its new basis (BAM's 2024)
         change = whole.value - whole.original_value
         if part.value == part.original_value and abs(change) > 0.01 * abs(r["value"]):
+            if _moved_in_the_quarter(d, whole, part):
+                continue
             why = "a restated year to date less an earlier one as first filed: two bases"
             source = f"both as first filed; {a} to {b} restated in {whole.accession}"
             out.append(Finding("R2", m, (p,), why, r["value"], r["value"] - change, source))

@@ -12,7 +12,7 @@ filed inputs; [model] an assumption, justified next to it.
 # --------------------------------------------------------------------------------------
 # 1. Filed inputs (USD billions unless noted)
 # --------------------------------------------------------------------------------------
-PRICE, TTM_OWNER = 422.28, 18.513445  # buyback-price basis used by the shared cases
+PRICE, TTM_OWNER = 422.28, 17.989053  # buyback-price basis used by the shared cases
 
 # Recast segment history, 8-K 0001193125-26-380280 Ex. 99.1 (Sep 2 2026) [filed]
 FY26_Q = {

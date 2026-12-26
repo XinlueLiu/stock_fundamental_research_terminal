@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: gains on stakes are one-time items (`v0.10`, decision 321)
+
+- Asked: apply Lue's rule to MSFT and SNPS, look at the other reviewed companies, write it down for all.
+- MSFT: 41 quarterly rows. The case starts from $17.99 (was $18.51): 2031 EPS Bear $18.549, Base $30.708 (30.715), Bull $42.081 (42.094);
+  no return moved by 0.01 points. scenarios.yaml, both scripts, the Dec 24 reports and the tests follow.
+- SNPS: five rows; capital spending 2024Q4 was right and the R2 check wrong. The case is unchanged.
+- Code: `_moved_in_the_quarter` in `checks/consistency_rules.py`; the gate passes without an accepted finding.
+- Left: BN, BAM, SNPS's starting figure and the list of 22 companies (05).
+
 ## 2026-12-25: META data check (`v0.10`, decision 320)
 
 - Asked: the full data review of META under rules R1 to R15; gains and losses on equity stakes out of owner EPS.

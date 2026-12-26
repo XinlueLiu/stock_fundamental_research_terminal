@@ -99,7 +99,7 @@ accepted_findings:
   - rule: R11
     item: "owner_eps"
     periods: [2026FY]
-    reason: "both right: $17.29 is fiscal 2026 without OpenAI; $18.51 is the four quarters to September 30, 2026, $18.05 on the page's definition, plus $0.46 of after-tax amortization of bought intangibles, which the Dec 22 report adds back"
+    reason: "both right: $16.83 is fiscal 2026 without OpenAI and gains on other stakes; $17.99 is the four quarters to September 30, 2026, $17.53 on the page's definition, plus $0.46 of after-tax amortization of bought intangibles, which the Dec 22 report adds back"
   - rule: R5
     item: "depreciation_amortization"
     periods: [2025Q1]
@@ -110,8 +110,8 @@ accepted_findings:
     reason: "fiscal 2016 is built for the year only and its one-offs are not entered; the cost card names the $1,110M line (10-K 0001564590-17-014900)"
   - rule: R9
     item: "investment gain or loss"
-    periods: all
-    reason: "gains and losses on Microsoft's investments come every quarter and stay in, as adjustments.yaml says; the $3.2B on Anthropic in 2026Q4 has no after-tax amount (8-K 0001193125-26-323632)"
+    periods: [2016FY]
+    reason: "fiscal 2016 is built for the year only and its one-offs are not entered: net recognized gains on investments of $668M (10-K 0001564590-17-014900); every quarter from 2017Q1 is entered"
 
 # Read against Microsoft's filings under every rule (docs/project/12).
 reviewed: 2026-12-25

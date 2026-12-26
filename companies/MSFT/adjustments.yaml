@@ -8,9 +8,19 @@
 # - 2020Q4: closing the Microsoft Store locations, $450M before tax (8-K 0001193125-20-197109).
 # - 2022Q4: Russia $126M and severance $113M, before tax (8-K 0001193125-22-202034).
 # - 2023Q4: the charge for the Irish data protection fine on LinkedIn; no amount is given.
-# - 2026Q4: a $3.2B gain on Anthropic, with XBOX severance and impairment and the Voluntary
-#   Retirement Program, whose amounts are not given (8-K 0001193125-26-323632).
-# Investment gains and losses recur every quarter and stay in.
+# - 2026Q4: XBOX severance and impairment and the Voluntary Retirement Program; no amounts are given
+#   (8-K 0001193125-26-323632).
+#
+# Gains, losses and impairments on stakes in other companies (Lue, December 25, 2026, decision 321:
+# an investment gain is a one-time item). One row a quarter from 2017Q1: the total of "Net recognized
+# gains (losses) on equity investments" in the investments note: stakes sold, stakes still held and
+# write-downs. The $3.2B on Anthropic (2026Q4) is inside that quarter's total, so it has no row of its own.
+# OpenAI is not in it: its result is in "Other, net", so nothing counts twice.
+# - Tax: 21% [est], 35% for quarters before 2018. Microsoft gives no after-tax amount.
+# - Fiscal 2017 is the wider line "Net recognized gains on investments": the 10-Qs of that year do not split
+#   stakes from bonds. The year is $2,583M, of which stakes were $2,651M (10-K 0001564590-19-027952).
+# - 2023Q3 is the printed $131M; nine months less six would be $146M (10-Q 0000950170-23-014423).
+# Left in: interest, dividends, bonds, derivatives, currency and the rest of "Other, net".
 #
 # OpenAI investment marks: the result of Microsoft's investment in OpenAI (equity-method
 # share of losses, gains on OpenAI's recapitalization and dilution), the item Microsoft's
@@ -213,3 +223,455 @@
   provenance: "[filed] 10-Q 0001193125-26-436133 XBRL; 8-K 0001193125-26-436122 Ex. 99.1 ('$207 million and $0.03')"
   decided: 2026-12-06
   tags: [filed]
+# ---- gains, losses and impairments on stakes in other companies (without OpenAI) ----
+- id: msft-2017q1-stakes
+  period: 2017Q1
+  item: "Net recognized gains on investments, mostly sales of listed stakes"
+  label: Gains on stakes
+  amount_pretax_musd: 405
+  tax_rate: 0.35           # [est] the US rate before 2018 (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-17-020171, other income note, prior-year column: 'Net recognized gains on investments' 405; debt securities are in it"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2017q2-stakes
+  period: 2017Q2
+  item: "Net recognized gains on investments, mostly sales of listed stakes"
+  label: Gains on stakes
+  amount_pretax_musd: 698
+  tax_rate: 0.35           # [est] the US rate before 2018 (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-18-001129, other income note, prior-year column: 'Net recognized gains on investments' 698; debt securities are in it"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2017q3-stakes
+  period: 2017Q3
+  item: "Net recognized gains on investments, mostly sales of listed stakes"
+  label: Gains on stakes
+  amount_pretax_musd: 790
+  tax_rate: 0.35           # [est] the US rate before 2018 (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-18-009307, other income note, prior-year column: 'Net recognized gains on investments' 790; debt securities are in it"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2017q4-stakes
+  period: 2017Q4
+  item: "Net recognized gains on investments, mostly sales of listed stakes"
+  label: Gains on stakes
+  amount_pretax_musd: 690
+  tax_rate: 0.35           # [est] the US rate before 2018 (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001564590-17-014900: 'Net recognized gains on investments' 2,583, less nine months 1,893 (10-Q 0001564590-18-009307, prior-year column); debt securities are in it"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2018q1-stakes
+  period: 2018Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 641
+  tax_rate: 0.35           # [est] the US rate before 2018 (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-18-024893, investments note, 'Net recognized gains (losses) on equity investments', total, prior-year column: 641"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2018q2-stakes
+  period: 2018Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 1026
+  tax_rate: 0.35           # [est] the US rate before 2018 (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-19-001392, investments note, 'Net recognized gains (losses) on equity investments', total, prior-year column: 1,026"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2018q3-stakes
+  period: 2018Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 841
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-19-012709, investments note, 'Net recognized gains (losses) on equity investments', total, prior-year column: 841"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2018q4-stakes
+  period: 2018Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 857
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001564590-19-027952, investments note, 'Net recognized gains (losses) on equity investments', total: 3,365, less nine months 2,508 (10-Q 0001564590-19-012709, prior-year column)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2019q1-stakes
+  period: 2019Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 321
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-18-024893, investments note, 'Net recognized gains (losses) on equity investments', total: 321"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2019q2-stakes
+  period: 2019Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 100
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-19-001392, investments note, 'Net recognized gains (losses) on equity investments', total: 100"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2019q3-stakes
+  period: 2019Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 48
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-19-012709, investments note, 'Net recognized gains (losses) on equity investments', total: 48"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2019q4-stakes
+  period: 2019Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 276
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001564590-19-027952, investments note, 'Net recognized gains (losses) on equity investments', total: 745, less nine months 469 (10-Q 0001564590-19-012709)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2020q1-stakes
+  period: 2020Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -56
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-19-037549, investments note, 'Net recognized gains (losses) on equity investments', total: -56"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2020q2-stakes
+  period: 2020Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 155
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-20-002450, investments note, 'Net recognized gains (losses) on equity investments', total: 155"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2020q3-stakes
+  period: 2020Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -96
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-20-019706, investments note, 'Net recognized gains (losses) on equity investments', total: -96"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2020q4-stakes
+  period: 2020Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 33
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001564590-20-034944, investments note, 'Net recognized gains (losses) on equity investments', total: 36, less nine months 3 (10-Q 0001564590-20-019706)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2021q1-stakes
+  period: 2021Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 108
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-20-047996, investments note, 'Net recognized gains (losses) on equity investments', total: 108"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2021q2-stakes
+  period: 2021Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 340
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-21-002316, investments note, 'Net recognized gains (losses) on equity investments', total: 340"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2021q3-stakes
+  period: 2021Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 342
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-21-020891, investments note, 'Net recognized gains (losses) on equity investments', total: 342"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2021q4-stakes
+  period: 2021Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 379
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001564590-21-039151, investments note, 'Net recognized gains (losses) on equity investments', total: 1,169, less nine months 790 (10-Q 0001564590-21-020891)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2022q1-stakes
+  period: 2022Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 362
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-21-051992, investments note, 'Net recognized gains (losses) on equity investments', total: 362"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2022q2-stakes
+  period: 2022Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 299
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-22-002324, investments note, 'Net recognized gains (losses) on equity investments', total: 299"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2022q3-stakes
+  period: 2022Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -61
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-22-015675, investments note, 'Net recognized gains (losses) on equity investments', total: -61"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2022q4-stakes
+  period: 2022Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -82
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001564590-22-026876, investments note, 'Net recognized gains (losses) on equity investments', total: 518, less nine months 600 (10-Q 0001564590-22-015675)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2023q1-stakes
+  period: 2023Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 48
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-22-035087, investments note, 'Net recognized gains (losses) on equity investments', total: 48"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2023q2-stakes
+  period: 2023Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -24
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001564590-23-000733, investments note, 'Net recognized gains (losses) on equity investments', total: -24"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2023q3-stakes
+  period: 2023Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 131
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-23-014423, investments note, 'Net recognized gains (losses) on equity investments', total: 131 (as printed; nine months less six is 146)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2023q4-stakes
+  period: 2023Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 188
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000950170-23-035122, investments note, 'Net recognized gains (losses) on equity investments', total: 358, less nine months 170 (10-Q 0000950170-23-014423)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2024q1-stakes
+  period: 2024Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -78
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-23-054855, investments note, 'Net recognized gains (losses) on equity investments', total: -78"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2024q2-stakes
+  period: 2024Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 76
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-24-008814, investments note, 'Net recognized gains (losses) on equity investments', total: 76"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2024q3-stakes
+  period: 2024Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -12
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-24-048288, investments note, 'Net recognized gains (losses) on equity investments', total: -12"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2024q4-stakes
+  period: 2024Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -51
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000950170-24-087843, investments note, 'Net recognized gains (losses) on equity investments', total: -65, less nine months -14 (10-Q 0000950170-24-048288)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2025q1-stakes
+  period: 2025Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 458
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-24-118967, investments note, 'Net recognized gains (losses) on equity investments', total: 458"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2025q2-stakes
+  period: 2025Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -836
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-25-010491, investments note, 'Net recognized gains (losses) on equity investments', total: -836"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2025q3-stakes
+  period: 2025Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 117
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0000950170-25-061046, investments note, 'Net recognized gains (losses) on equity investments', total: 117"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2025q4-stakes
+  period: 2025Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -71
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0000950170-25-100235, investments note, 'Net recognized gains (losses) on equity investments', total: -332, less nine months -261 (10-Q 0000950170-25-061046)"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2026q1-stakes
+  period: 2026Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -582
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-25-256321, investments note, 'Net recognized gains (losses) on equity investments', total: -582"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2026q2-stakes
+  period: 2026Q2
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 350
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-027207, investments note, 'Net recognized gains (losses) on equity investments', total: 350"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2026q3-stakes
+  period: 2026Q3
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: 1622
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-191507, investments note, 'Net recognized gains (losses) on equity investments', total: 1,622"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2026q4-stakes
+  period: 2026Q4
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI; a $3.2B gain on Anthropic is in it"
+  label: Gains on stakes
+  amount_pretax_musd: 2974
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001193125-26-323660, investments note, 'Net recognized gains (losses) on equity investments', total: 4,364, less nine months 1,390 (10-Q 0001193125-26-191507); 8-K 0001193125-26-323632 Ex. 99.1: 'a $3.2 billion gain from our investment in Anthropic'"
+  decided: 2026-12-25
+  tags: [filed, est]
+- id: msft-2027q1-stakes
+  period: 2027Q1
+  item: "Net gains, losses and impairments on stakes in other companies, without OpenAI"
+  label: Gains on stakes
+  amount_pretax_musd: -5
+  tax_rate: 0.21           # [est] Microsoft gives no after-tax amount (decision 321)
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001193125-26-436133, investments note, 'Net recognized gains (losses) on equity investments', total: -5"
+  decided: 2026-12-25
+  tags: [filed, est]

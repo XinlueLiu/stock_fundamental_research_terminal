@@ -2,12 +2,23 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
-**Consistency check (decision 315).** Nine of the ten reviewed companies are clean (12). Open:
-- **The gate fails on one figure, SNPS capex 2024Q4** (decision 320): $20.7M, of which $16.3M is not that quarter's. The 10-K for fiscal 2025 shows
-  $16.3M of property sales apart, so the year is before them ($139.5M) and the nine months after ($118.8M). As first filed: $123.2M and $4.4M.
-  Fix: a `fact_exclusions` row with `first_filed: true` for the year, or fiscal 2025 on the same basis. Free cash flow moves by $16.3M; no case uses it.
+**Consistency check (decision 315).** The ten reviewed companies are clean (12). Open:
+- **Gains on stakes still in owner EPS** (decision 321), the 22 companies not yet reviewed, by script only: tagged amounts in a period with no
+  entry in `adjustments.yaml`. Read each at its review. The largest amount found:
+  - Over 1% of pre-tax income: INTC (2016 and 2017,
+    $2,651M in 2017), CDNS ($34.7M, 2023), SPGI ($59M, 2022), GOOGL ($87M write-down, 2016Q1), QCOM ($21M, 2017Q2), ISRG ($20.4M, 2019; may be bonds).
+  - Under 1%: AVGO 2017, MA 2018 and 2019Q1, V 2016 to 2018, VMC 2019 to 2026.
+  - Already out under another name: CP (Panama Canal Railway) and CEG (fair-value marks and its nuclear funds; check the match).
+  - No such tag without an entry: AAPL, AMZN, ASML, AXON, BRK-B, MLM, WM. Untagged gains would not show. CNSWF, GFL and SAFRY file few or no tags: read them.
+- **Gains on stakes at reviewed companies, for Lue** (decision 321; nothing changed):
+  - **SNPS:** the case starts from $11.123; without the FY2026 loss on stakes it is $11.164 (+0.4%).
+  - **BN:** its insurer's gains on real assets are inside the distributable earnings the case starts from ($M: 2025Q4 147, 2026Q1 194, Q2 207, Q3 229).
+    Recommended: keep them; investing is that business.
+  - **BAM:** fair-value changes on its own shares and stakes are in the page's owner EPS (Level 3 shares, $M: 2024 68, 2025 132, 2026 so far 84), partly
+    offset by a liability. The case starts from distributable earnings, so it is not affected. Recommended: leave.
+  - **TSM:** the VIS gain is out. Its quarterly statements were not read for small fair-value gains; its site refuses scripts.
 - **A restated year to date less an older one** (R2, decision 320), for each company's review: AAPL dividends 2016Q3, operating cash flow 2016Q4 and
-  2017Q2; AMZN operating cash flow 2015Q4, D&A 2021Q4; AXON operating cash flow 2016Q4, SG&A 2022Q4, D&A 2023Q3; BRK-B D&A 2017, 2022, 2023; CDNS G&A 2024Q4;
+  2017Q2; AMZN operating cash flow 2015Q4, D&A 2021Q4; AXON operating cash flow 2016Q4, SG&A 2022Q4, D&A 2023Q3; BRK-B D&A 2017, 2022, 2023;
   CEG amortization 2023Q4, 2024Q4; GOOGL G&A 2017Q4, buybacks 2025Q2; INTC operating income and R&D 2016Q4, SG&A 2018Q4, operating cash flow 2020Q4; ISRG capex
   2021Q4; MA G&A 2016Q4, 2017Q4, buybacks 2024Q4; MLM dividends and stock pay 2022Q4; V operating cash flow 2017Q4; VMC SG&A 2016Q4, buybacks 2019Q4, 2020Q4.
 - **A stack drawn without a part** (R10): AMZN business lines (advertising), CDNS regions 2017, GOOGL segments 2016 to 2019 and revenue lines
@@ -180,12 +191,12 @@ Lue reopens them:
 
 - **MSFT charts**: Microsoft gives no server depreciation, so a four- against six-year life cannot be drawn. The margin before depreciation on
   new sales, a signal of all four hyperscaler cases, has no chart: it needs a change over a year of two sums.
-- **MSFT data** (checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue: four one-offs without an after-tax amount (stores 2020Q4,
-  Russia and severance 2022Q4, the Irish fine 2023Q4, Anthropic 2026Q4); whether the FY2025 OpenAI losses should stay excluded, as
+- **MSFT data** (checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue: three one-offs without an after-tax amount (stores 2020Q4,
+  Russia and severance 2022Q4, the Irish fine 2023Q4); whether the FY2025 OpenAI losses should stay excluded, as
   Microsoft's FY2026 releases do; and tripwires, still only in the report. At each results, type the OpenAI effect from
   the non-GAAP table (`openai_ni_impact` and `adjustments.yaml`).
-- **MSFT scenarios**: terminal uses the Dec 24 shared cases (decisions 284, 300: $18.51 trailing
-  owner EPS, $30.72 calendar-2031 Base, 25×). Recheck after FY27 Q2 results.
+- **MSFT scenarios**: terminal uses the Dec 24 shared cases (decisions 284, 300, 321: $17.99 trailing
+  owner EPS, $30.71 calendar-2031 Base, 25×). At $452.15 the gate's owner P/E is 25.1x, now past its 25x line (was 24.4x); the gate failed before too, on PEG. Recheck after FY27 Q2 results.
   Open: actual lease migration, capacity economics, gain treatment, PEG basis,
   management scores and the historical report's unresolved $17.06 bridge.
 - **Same caution across the portfolio** (Lue, Dec 22: a dollar of return is the same
@@ -1282,8 +1293,8 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   - Conditional caps to check by hand at the next print: BAM 20x (Feb 2: fee-related earnings
     growth below 14.6%).
     The engine's dead-anchor test reads the terminal tripwire, not these triggers.
-  - MSFT: the calculator and buy zone label calendar years "FY"; the Anthropic gain in the
-    base and the PEG growth basis are still open.
+  - MSFT: the calculator and buy zone label calendar years "FY"; the PEG growth basis is
+    still open.
   - CEG: replace FY26 $11.77 with the filed figure after the Feb 23 print. BRK-B: roll after
     the Q4 10-K. SAFRY: recheck at the Feb 9 FY26 results.
 - **TCEHY after the Dec 14 refresh**: the engine averages the four case IRRs (7.0458% at

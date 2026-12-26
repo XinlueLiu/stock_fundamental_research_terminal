@@ -40,6 +40,7 @@ blank_reasons:
   dividends: "None to show: Synopsys has not paid cash dividends on its common stock (10-K, Item 5). It buys back shares instead."
 
 card_notes:
+  capex: "Before sales of buildings, which the filings print apart: $16.3M in 2024Q4 and $74.3M in 2025Q2."
   buybacks: "Counts shares received. The last $150M of a $1.0B purchase in October 2026 was paid that month but arrived in November, so it is not in fiscal 2026."
   total_costs: "Other costs are amortization of bought intangibles (mostly Ansys) and, in fiscal 2026, restructuring."
 

@@ -143,6 +143,9 @@ target.
   after-tax amount the company states (`amount_after_tax_musd`), so no tax rate is
   assumed (decision 91). Check which lines the switch moves against the company's own
   non-GAAP figures.
+- **Gains, losses and impairments on stakes in other companies** are one-time items at every company (decision 321). Enter the
+  stated total of each quarter, once, at the filing's own after-tax amount or rate, else 21% [est] (35% before 2018). Interest,
+  bonds, derivatives, currency and operating associates' profits stay in. Where investing is the business (BN, BAM), ask first.
 - **Sparse disclosures.** A figure given once is one dot; say so in the subtitle. A
   figure management stopped giving: `mark_gaps: true`. A series with under four quarters:
   tiles (`tiles_until`, decision 96).

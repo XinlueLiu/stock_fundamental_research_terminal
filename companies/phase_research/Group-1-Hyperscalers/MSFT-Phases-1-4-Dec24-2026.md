@@ -7,6 +7,18 @@ earnings basis in the [December 22 report](MSFT-Phases-1-4-Dec22-2026.md) stand.
 US$ billions except per share; fiscal years end June 30. `[filed]` company filing; `[mgmt]` said
 on a call; `[cf]` carried from an older report; `[est]` assumption; `[calc]` arithmetic.
 
+**Corrected December 25, 2026: the starting EPS.** Gains and losses on stakes in other companies now come
+out, as one-time items (decision 321). That is $0.52 a share over the four quarters to September
+2026, mostly the $3.2B on Anthropic [filed], taxed at 21% [est]. Trailing owner EPS is $17.99 (was
+$18.51). It only sets the price paid for buybacks, so 2031 EPS moves by a cent or less and returns
+by less than 0.01 points. The tables below are the corrected ones; the older reports keep their figures.
+
+| First version → corrected, at $458.76 [calc] | 2031 EPS | Return a year | Price for 15% |
+|---|---:|---:|---:|
+| Bear | $18.549 → $18.549 | −3.23% → −3.23% | $197.59 → $197.58 |
+| Base | $30.715 → $30.708 | 11.56% → 11.55% | $394.91 → $394.83 |
+| Bull | $42.094 → $42.081 | 18.69% → 18.69% | $536.35 → $536.18 |
+
 **What changed on December 24, 2026.** Only Bear. Its 2031 EPS goes from $16.94 to $18.55, and its
 return at the December 22 close from −4.9% to −3.2% a year. The old one cut spending every year,
 took 5% off the margin for good and had OpenAI take half its business away. The new one is the
@@ -29,10 +41,10 @@ at 20×.
 | At the December 21 close, $458.76 [calc] | Exit | 2031 EPS | Return a year | At the December 22 close, $458.91 | Price for 15% | Return at 22× |
 |---|---:|---:|---:|---:|---:|---:|
 | Bear | 20× | $18.55 | −3.2% | −3.2% | $198 | −1.4% |
-| **Base** | **25×** | **$30.72** | **11.6%** | **11.5%** | **$395** | **8.8%** |
-| Bull | 25× | $42.09 | 18.7% | 18.7% | $536 | 15.7% |
+| **Base** | **25×** | **$30.71** | **11.6%** | **11.5%** | **$395** | **8.8%** |
+| Bull | 25× | $42.08 | 18.7% | 18.7% | $536 | 15.7% |
 
-Trailing owner EPS is $18.51. **Bear's EPS in 2031 is about today's: five years of growth go into
+Trailing owner EPS is $17.99. **Bear's EPS in 2031 is about today's: five years of growth go into
 depreciation.** Calendar 2031 is the average of FY31 and FY32.
 
 ## What the filings show

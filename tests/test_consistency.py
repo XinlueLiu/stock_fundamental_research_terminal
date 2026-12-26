@@ -325,6 +325,33 @@ def test_a_quarter_from_two_versions_of_a_line_is_found(make, nine_months_restat
     )
 
 
+@pytest.mark.parametrize(("sold_in_nine_months", "found"), [(0, False), (5, True), (None, True)])
+def test_a_line_moved_out_of_the_fourth_quarter_alone_is_quiet(make, sold_in_nine_months, found):
+    """SNPS: building sales, first netted in fiscal 2024's capex, are printed apart a year later.
+    All were in the fourth quarter, so the nine months are the same on both bases."""
+    year, nine = ("2025-01-01", "2025-12-31"), ("2025-01-01", "2025-09-30")
+    facts = [("Capex", *year, 100, "10-K", None), ("Capex", *nine, 95, "10-Q", None)]
+    if sold_in_nine_months is not None:
+        facts.append(("BuildingSales", *nine, sold_in_nine_months, "10-Q", None))
+    d = make({"2025Q4": {"capex": 21}}, facts=facts)
+    for concept, value, latest in (("Capex", 116, 1), ("BuildingSales", 16, 1)):
+        d.conn.execute(
+            """INSERT INTO facts (ticker, taxonomy, concept, unit, start, "end", value, form,
+               accession, filed, is_original, is_latest)
+               VALUES ('TST', 'us-gaap', ?, 'USD', ?, ?, ?, '10-K', 'b-1', '2027-01-30', ?, ?)""",
+            (concept, *year, value * M, int(concept != "Capex"), latest),
+        )
+    d.conn.execute(
+        """UPDATE facts SET is_latest=0 WHERE concept='Capex' AND "end"=? AND accession<>'b-1'""",
+        (year[1],),
+    )
+    d.conn.execute(
+        """UPDATE quarters SET concept='Capex', unit='USD',
+           formula='YTD(2025-01-01..2025-12-31) - YTD(2025-01-01..2025-09-30)'"""
+    )
+    assert bool(rules._quarters_mixing_bases(d)) is found
+
+
 def test_a_steady_line_that_steps_is_found_and_a_lumpy_one_is_not():
     """BAM: fee-bearing capital under a new definition, joined to the old."""
     quarters = [f"202{y}Q{q}" for y in range(3) for q in range(1, 5)]

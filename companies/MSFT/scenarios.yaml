@@ -11,9 +11,9 @@ treasury_10y: null
 base_year: 2026               # calendar: Dec 2026 -> Dec 2031
 horizon_years: 5
 base:
-  owner_eps: 18.513445
+  owner_eps: 17.989053
   dividend_per_share: 3.92    # declared $0.98 a quarter, held flat for every case
-  source: "[derived] Dec 22 MSFT report, earnings basis: TTM owner EPS FY26 Q2–FY27 Q1 = GAAP $19.156612 − after-tax OpenAI $1.106915 + after-tax acquired amortization $0.463748; GAAP already expenses SBC (decision 100)."
+  source: "[derived] Dec 22 MSFT report, earnings basis: TTM owner EPS FY26 Q2–FY27 Q1 = GAAP $19.156612 − after-tax OpenAI $1.106915 − after-tax gains on other stakes $0.524392 (Anthropic among them; Lue, Dec 25 2026, decision 321) + after-tax acquired amortization $0.463748; GAAP already expenses SBC (decision 100)."
 rules:
   exit_multiples: [20, 22, 25]  # terminal sensitivity grid only
   own_history_cap: null       # Base 25x (282; 24.8x on as_of, rounded), Bear 20x, Bull 25x
@@ -28,7 +28,7 @@ scenarios:
     label: "Cloud slows, data center costs stay"
     probability: null
     exit_multiple: 20
-    fy_end_owner_eps: 18.54932092655965
+    fy_end_owner_eps: 18.548892715372432
     source: >-
       [L, est] Dec 24 report, Bear: an ordinary downturn in 2029: Azure and software slow,
       the margin dips for a year and growth returns. The data centers already built keep
@@ -37,7 +37,7 @@ scenarios:
     label: "Azure grows, depreciation catches up"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 30.715276205228115
+    fy_end_owner_eps: 30.708468471205528
     source: >-
       [L, est] Dec 23 shared report, Base: calendar-2031 owner EPS. Azure slows from 32% to
       15%. New sales earn 68% before depreciation, halfway between the 59% average and the
@@ -46,7 +46,7 @@ scenarios:
     label: "AI stays scarce, agents sell"
     probability: null
     exit_multiple: 25
-    fy_end_owner_eps: 42.094066810809935
+    fy_end_owner_eps: 42.08077020122943
     source: >-
       [L, est] Dec 23 shared report, Bull: calendar-2031 owner EPS. New sales keep earning
       the recent 76% before depreciation. Spending reaches $320B by FY32.

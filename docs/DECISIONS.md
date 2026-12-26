@@ -3127,3 +3127,15 @@ Each entry: the decision, why, and what would change it.
     - R10 reports a stacked chart drawn without one of its parts in a period, when the parts usually add up to revenue or 100%.
     - A `ttm` trace is an amount, so its card shows growth rates, not points.
     - A finding at a finished company is fixed at that company, never accepted to make the gate pass.
+
+321. **An investment gain is a one-time item** (Lue, 2026-12-25; for every company). Extends the policy at AMZN, GOOGL and META.
+    - Gains, losses and impairments on stakes in other companies leave owner EPS in the quarter they are booked: stakes sold, stakes still
+      held and marked to a new price, and write-downs. Losses leave as gains do.
+    - One row a quarter in `adjustments.yaml`, for the total the filing states. An item inside that total gets no row of its own.
+    - Tax: the filing's own after-tax amount or tax rate where it gives one, else 21% [est], 35% before 2018.
+    - Stays in: interest and dividends on cash, bonds, derivatives, currency moves, and the share of profits of companies run together with
+      others, unless a company's approved policy says otherwise. BAM's unrealized carried interest stays in.
+    - Where investing is the business itself (BN, BAM), nothing is taken out without Lue.
+    - A case that starts from the old figure is recomputed and reported old and new; a return that moves over 0.1 points goes to Lue first.
+    - R2 (decision 320) no longer reports a fourth quarter when the whole change is a line now printed apart that was nil in the shorter period:
+      both figures are then on one basis (SNPS building sales, CDNS's legal loss).
