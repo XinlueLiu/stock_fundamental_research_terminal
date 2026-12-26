@@ -13,6 +13,7 @@ from terminal.judgment.adjustments import Adjustment
 from terminal.judgment.kpis import ManualKpi
 from terminal.metrics import valuation
 from terminal.metrics.kpis import load_config
+from terminal.sec.typed import rows_of
 from terminal.store import connect
 
 GE = Path(__file__).resolve().parents[1] / "companies" / "GE"
@@ -150,3 +151,17 @@ def test_no_multiple_before_the_first_filing_without_ge_vernova(tmp_path):
 @pytest.mark.parametrize("ticker", ["SNPS", "SPGI", "MLM"])
 def test_other_restated_companies_keep_their_multiples(ticker):
     assert load_company(GE.parent / ticker).config.multiples_start is None
+
+
+def test_march_2024_balance_sheet_comes_from_the_8k_without_ge_vernova():
+    """Typed under the tags the other quarters use, from a filing listed as on today's basis."""
+    doc = yaml.safe_load((GE / "filed_quarters.yaml").read_text(encoding="utf-8"))
+    cfg = load_company(GE).config
+    rows = rows_of(doc, "GE", cfg.currency, cfg.fiscal_year_end, cfg.taxonomy)
+    values = {concept: value for _, _, concept, _, _, _, value, *_ in rows}
+    tags = [cfg.concept_overrides[m][0] for m in ("cash", "short_term_debt", "long_term_debt")]
+    assert [values.pop(tag) for tag in tags] == [15.0e9, 1.0e9, 19.2e9]
+    assert values == {}  # nothing else is typed
+    assert {(r[5], r[8]) for r in rows} == {("2024-03-31", "0000040545-24-000166")}
+    (basis,) = cfg.bases.restatements
+    assert basis.recast_filings == ["0000040545-24-000166"]

@@ -108,7 +108,7 @@ n = nothing to check.
 | R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n | n | n | ✓ | n |
 | R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q1 | ✓ from 2016Q1 |
 | R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n | ✓; start 2.4% low, for Lue | n; start on another basis, for Lue | n; start 1.5% low by its own definition, for Lue |
+| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n | ✓ | n; start on another basis, for Lue | n; start 1.5% low by its own definition, for Lue |
 | R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened | ✓ by script, every typed figure | ✓ by script, every typed figure | ✓ by script, every typed figure | ✓ by script, every typed figure |
 | R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE | as GE | as GE | as GE | as GE |
@@ -129,6 +129,9 @@ GE, TSM and CNSWF (not on EDGAR). Not run: downloads, prices and publishing, whi
 
 - **Changed December 25 (R1, cause F):** net income is after preferred dividends. 2023 $9,188M (was $9,482M); quarters $7,363M,
   -$25M, $261M, $1,589M. Owner EPS is unchanged. The first quarter was filed as $7,360M, before a restatement.
+- **Added December 26 (cause U): cash and debt of 2024Q1,** blank → $15.0B and $20.2B, net debt $5.2B. The 8-K of June 21, 2024 (0000040545-24-000166) prints March 31, 2024 without GE Vernova, to $0.1B.
+  Same lines as the other quarters: its "As Reported" column is the 10-Q's $18,447M, $1,032M and $19,493M. The line includes restricted cash, as in every quarter. It has no other date, so
+  2023Q1 to Q3 stay blank. Our note said no filing restates it.
 - **Warning signs:** cash as a share of adjusted earnings has a chart (87% in 2026Q3; the sign is 90%). CFM56 retirements
   (sign: 3%) are only spoken on GE's calls, 1.5% to 2% for 2026, so they are read by hand in the transcripts.
 - **Our choice, worth knowing:** free cash flow starts from the continuing businesses' cash flow, as GE does.
@@ -549,11 +552,14 @@ Read: every release, 10-Q and 10-K from February 2017 on, by script and where a 
 - **Not a mistake:** the step in physical stores is Whole Foods (August 28, 2017); the step in subscriptions comes each holiday quarter.
 - **Outside debt, said on the card:** operating leases $100.3B, finance leases $14.5B, financing obligations $9.7B, and $164.9B of leases not started.
 - **One-offs entered, 21% tax [est]:** severance, impairments and settlements of $100M or more a quarter where Amazon gives the quarter's amount (2022Q1 to 2025Q4), the 2017 Tax Act
-  benefit ($789M) and the 2023Q2 research credit for 2022 ($805M). A civil penalty cannot be deducted, so the tax on the $2.5B Federal Trade Commission item may be too much.
-- **For Lue, left in (recommended):** about $1.3B added to insurance reserves (2022Q4) and $920M of extra depreciation on servers retired early (2024Q4). Both are costs of
+  benefit ($789M) and the 2023Q2 research credit for 2022 ($805M).
+- **Left in (Lue, 2026-12-26):** about $1.3B added to insurance reserves (2022Q4) and $920M of extra depreciation on servers retired early (2024Q4). Both are costs of
   running the business. Items without a quarter's amount are listed at the top of `adjustments.yaml`.
-- **Case input, for Lue.** The start of $7.232644 would become **$7.409** (+2.4%). 2031 EPS and every return stay as they are, because no case is built from it: Bear $5.98, −15.0% a year at
-  $269.62; Base $15.21, 7.1%; Bull $23.59, 16.9%. Growth a year would read Bear −4.2% (−3.7%), Base 15.5% (16.0%), Bull 26.1% (26.7%), and the P/E 36.4x (37.3x). Nothing was changed.
+- **Case start, changed December 26 (Lue): $7.23 → $7.41** ($7.232644 → $7.409248), the page's four quarters to 2026Q3, now without 2025Q4's severance, impairments and settlements. No return, 2031 EPS or exit
+  price moved: Bear $5.98, −15.0% a year at $269.62; Base $15.21, 7.1%; Bull $23.59, 16.9%. Growth a year: Bear −3.7% → −4.2%, Base 16.0% → 15.5%, Bull 26.7% → 26.1%. P/E 37.3x → 36.4x. The
+  growth grid and the stress rows start from it, so they moved (flat EPS at 22x: −9.7% → −9.2% a year at $264.38). The valuation gate still fails: PEG 2.28 → 2.31.
+- **FTC settlement, corrected December 26 (Lue).** The FTC's press release splits the $2.5B into "a $1 billion civil penalty" and "$1.5 billion in refunds back to consumers". The penalty cannot be deducted, so only the
+  refunds are taxed, at 21% [est]: $2,185M after tax (was $1,975M). Owner EPS 2025Q3 $1.52 → $1.54, FY2025 6.55 → 6.57. The four quarters to 2026Q3 and the cost lines do not change.
 - **No survival input moves.** It already used debt of $173.1B plus $6.8B from the debt note. Lowest cash $128.7B.
 - **Warning signs, on the report's own basis:** none past its line. AWS grew 39%; ads about 18% after moving Prime Day back (11% as reported; the line is 15%); North America's margin over four
   quarters is 8.2% (line 6%); AWS added $3.75B on the quarter, between the alarm ($3B) and the base ($4B). In the signals table, fulfillment and shipping read as Bear: 36.8% of store
@@ -587,8 +593,8 @@ downloaded; and S&P printed 2025 without Mobility in an 8-K/A, which our tagged 
 | Cash, December 2025 | $1,745M → $1,707M | Same basis as the rest of 2025 | Mobility's $38M | - | - | - |
 
 - **The new checks on the eleven finished companies.** R2 found no wrong figure. Results filings with no release saved: ROAD 8, BAM 6, NFLX 5, AMZN 4, META 4; some hold no
-  release at all. One real hit of cause U: **GE printed its balance sheet of March 31, 2024 without GE Vernova** in an 8-K of June 21, 2024 (0000040545-24-000166): cash $15.0B, debt
-  $20.2B, in billions only. Our note there says no filing restates it. Nothing was changed at GE.
+  release at all. One real hit of cause U, fixed December 26 (see GE): **GE printed its balance sheet of March 31, 2024 without GE Vernova** in an 8-K of June 21, 2024 (0000040545-24-000166): cash $15.0B, debt
+  $20.2B, in billions only. Our note there said no filing restates it.
 - **From 2023 on:** 285 figures were compared with the releases by script (708 from 2016Q4). What still differs is explained: Mobility, from 2025Q1; whole-company cash flow in 2026Q3;
   gains on businesses sold, which S&P prints below its expenses and we hold inside total costs; restricted cash; and $2M of amortization in 2024Q3 and Q4 (the 10-Q and 10-K figure). Not compared one
   by one: margins, trailing sums and other worked-out values. All 650 typed figures were checked against the document each cites: 416 are printed there, 221 are worked out from printed figures
@@ -609,10 +615,10 @@ downloaded; and S&P printed 2025 without Mobility in an 8-K/A, which our tagged 
 - **Case input, for Lue.** The start of $17.36 is the guide's $17.83 less $0.47 of yearly restructuring and legal costs; the page's owner EPS leaves those costs out, so its match is $17.83 (+2.7%).
   With it, no return moves by more than 0.01 points: Bear −1.8% a year at $461.33, Base 10.7%, Bull 14.2%. 2031 EPS stays $20.06, $29.43 and $34.28. Growth a year would read 2.4% (2.9%), 10.5% (11.1%) and
   14.0% (14.6%), and the P/E 25.9x (26.6x). Recommended: keep it, because the 2031 figures carry the same costs. Nothing was changed.
-- **Survival sum:** still $0.3B short before the credit line if CME sells. Cash, debt and the stake equal the filings. Its depreciation, $0.12B labelled "2025, filed", is printed as $0.110B; with that and
-  stock pay of $0.236B it is $0.4B short, and $1.0B is still left with the line.
-- **Report wording to correct (Lue):** index sales "grew 2% in 2022" is the growth of asset-linked fees only ($862M from $842M); index sales grew 17%, or 8% with IHS Markit in both years. New-debt
-  fees grew 1.3% in 2026Q3 ($677M from $668M), written as 2%.
+- **Survival sum, corrected December 26:** $0.4B short before the credit line if CME sells (was $0.3B), $0.9B ahead with it ($1.0B). It now takes 2025's printed depreciation, $0.110B, and stock pay, $0.236B
+  (10-K; were $0.12B and $0.24B). Left without a sale is still $5.0B and debt 2.2 times profit before depreciation. Both inputs hold Mobility; without it the shortfall is $0.45B [calc]. Cash, debt and the stake equal the filings.
+- **Report wording, corrected December 26:** index sales "grew 2% in 2022" was the growth of asset-linked fees only ($862M from $842M); index sales grew 17% ($1,339M from $1,149M), or 8% with IHS Markit in both
+  years ($1,356M from $1,253M). New-debt fees grew 1.3% in 2026Q3 ($677M from $668M), written as 2%; 13% in nine months ($2,135M from $1,885M) was right.
 - **Signals, on the report's basis:** Bear: new-debt fees, +1.3% (line 6%). Bull: Indices +19.9% (line 9%), Market Intelligence +6.8% (line 6.5%). The 2027 lines have no data yet. thesis.yaml has no
   tripwires; proposals are in 05.
 - **Stays blank:** 2026Q3 stock pay split, billed issuance before 2023Q1, division sales before 2018, growth without deals before 2025Q1: not printed on one basis.

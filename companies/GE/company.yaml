@@ -35,7 +35,7 @@ price_distributions:
 # Shown under the card's title. Cash: 10-Q 0000040545-26-000064, liquidity text ($1.5B) and cash flow
 # statement ($9,548M less the balance sheet's $8,764M; $735M discontinued).
 card_notes:
-  cash_debt: "Left out of cash at September 30, 2026: $1.5B of time deposits, $0.8B in the run-off insurance business and $0.7B at Bank BPH, a discontinued business."
+  cash_debt: "Left out of cash at September 30, 2026: $1.5B of time deposits, $0.8B in the run-off insurance business and $0.7B at Bank BPH, a discontinued business. March 31, 2024 was printed to the nearest $0.1B."
   total_costs: "Other costs are separation costs ($259M in Q1 2024, $74M in Q3 2024) and a $251M goodwill write-down in Q3 2024."
 
 concept_overrides:
@@ -117,11 +117,13 @@ bases:
     - id: continuing_ops
       label: "Continuing operations (GE HealthCare and GE Vernova spun off; earlier periods restated)"
       first_filing: 2024-07-23
+      recast_filings: ["0000040545-24-000166"]   # 8-K, June 21, 2024: balance sheet of March 31, 2024
       annual_from: 2022
       quarterly_from: 2023Q1
       reason: "10-Q 0000040545-24-000176 (Q2 2024), Note 2: the historical results of GE Vernova are reported in discontinued operations for all periods presented"
-      # Balance sheets of 2023Q1-Q3 and 2024Q1 exist only with GE Vernova's cash and debt inside,
-      # so they stay blank rather than being taken as first filed.
+      # Balance sheets of 2023Q1-Q3 exist only with GE Vernova's cash and debt inside, so they stay
+      # blank rather than being taken as first filed. 2024Q1 is printed without it in an 8-K, in
+      # billions: its cash and debt are typed in filed_quarters.yaml.
       balance_first_filed: false
       # Until Apr 2, 2024 the share price held GE Vernova, which these figures leave out.
       multiples_from_here: true
@@ -133,14 +135,6 @@ accepted_findings:
     item: "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations"
     periods: all
     reason: "the cash flow statement's total also holds the run-off insurance cash ($784M at Q3 2026) and Bank BPH's ($735M, discontinued); neither has borrowings in Note 10, so both stay out of cash and debt (10-Q 0000040545-26-000064); the card says so"
-  - rule: R8
-    item: "cash"
-    periods: [2024Q1]
-    reason: "the Q1 2024 10-Q (0000040545-24-000113) is the last with GE Vernova's cash inside, and no later filing restates that balance sheet"
-  - rule: R8
-    item: "total_debt"
-    periods: [2024Q1]
-    reason: "the Q1 2024 10-Q (0000040545-24-000113) is the last with GE Vernova's debt inside, and no later filing restates that balance sheet"
   - rule: R9
     item: "legal"
     periods: [2024Q3, 2024Q4]

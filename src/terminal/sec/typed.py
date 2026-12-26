@@ -119,6 +119,13 @@ CONCEPTS: dict[str, tuple[str, str]] = {
 # companyfacts, so typed quarters and filed years sit in the same candidate lists.
 US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
     "cash": ("CashAndCashEquivalentsAtCarryingValue", "money"),
+    # one balance sheet line for both, and the two borrowing lines beside it (GE)
+    "cash_and_restricted_cash": (
+        "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "money",
+    ),
+    "short_term_borrowings": ("DebtCurrent", "money"),
+    "long_term_borrowings": ("LongTermDebtAndCapitalLeaseObligations", "money"),
     "current_assets": ("AssetsCurrent", "money"),
     "total_assets": ("Assets", "money"),
     "current_liabilities": ("LiabilitiesCurrent", "money"),

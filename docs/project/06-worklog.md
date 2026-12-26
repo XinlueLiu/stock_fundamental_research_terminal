@@ -3,6 +3,18 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-26: AMZN case start and FTC tax, SPGI report corrections, GE 2024Q1, zero signs (`v0.10`)
+
+- Asked: four jobs from the data reviews; the three on AMZN approved by Lue.
+- AMZN: the cases start from $7.41 (was $7.23), the page's own owner EPS. No return, 2031 EPS or exit price moved; growth a year and P/E follow the start (12). The $1.0B civil penalty in the FTC
+  settlement is no longer taxed: owner EPS 2025Q3 $1.54 (was $1.52), FY2025 $6.57 (was $6.55). Insurance reserves and server depreciation stay in.
+- SPGI: three statements in the December 24 report corrected with a dated note: index sales in 2022, fees on new debt in 2026Q3, and the survival sum if CME sells ($0.4B short, was $0.3B;
+  `scripts/steady_survival_dec2026.py`). No return, EPS or case changed.
+- GE: cash and debt of 2024Q1 are filled from an 8-K, to $0.1B (new `filed_quarters.yaml`; three line names added in `sec/typed.py`). Two accepted findings are gone.
+- Site: a figure that rounds to zero has no sign (META's Base growth read "-0.0%"). `fixed()` and `fmtPts()` in `app.js`, used by `fmtPct`, the return grids and Operations; test `zero_sign.test.cjs`.
+- Other companies: the site data of the 29 others is identical, byte for byte. SPGI's differs in one chart text.
+- Left: 05 (SPGI's survival inputs hold Mobility).
+
 ## 2026-12-25: MA data check (`v0.10`)
 
 - Asked: the full data review of MA under rules R1 to R15.

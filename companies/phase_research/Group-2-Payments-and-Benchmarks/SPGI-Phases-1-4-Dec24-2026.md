@@ -7,6 +7,17 @@ report](SPGI-Phases-1-4-Q3-2026.md) stand. Price was visible. US$ billions in th
 per share; calendar years. `[filed]` company filing; `[mgmt]` said on a call; `[news]` press;
 `[cf]` carried from the older report; `[est]` assumption; `[calc]` arithmetic.
 
+**Corrected December 26, 2026: three statements.** No return, EPS or case changes.
+
+* Index sales did not grow 2% in 2022. That was only the fees tied to fund assets. Index sales grew
+  17%, or 8% with IHS Markit counted in both years [filed].
+* Fees on new debt grew 1.3% in the third quarter, not 2% [filed, calc].
+* If CME sells its stake in the slump, S&P Global is about $0.4B short before its credit line, not $0.3B,
+  and $0.9B ahead after it, not $1.0B. The first version rounded 2025's depreciation and stock pay up.
+  The sum now uses $0.110B and $0.236B, as the [2025
+  10-K](https://www.sec.gov/Archives/edgar/data/64040/000006404026000013/spgi-20251231.htm) prints
+  them, with Mobility. Without it the shortfall is about $0.45B [calc].
+
 **What changed on December 24, 2026.** One input of Bear: how much the four large cloud companies
 (Microsoft, Alphabet, Amazon and Meta) spend. Their own Bear now cuts 20% in 2029, holds in 2030 and
 adds 10% in 2031 (decisions 299 and 300). The old one kept falling. AI-related rating fees follow
@@ -58,8 +69,9 @@ Base of the three,** but its Bear is tied to the same AI spending as the cloud a
 
 * **AI-related rating fees follow the four's spending** in the same case of the cloud companies' reports. In Bear they are about $263M in 2029 and $289M in 2031,
   against $250M in 2026 [calc, est].
-* **Index sales have not had a down year since at least 2016.** They grew 2% in 2022 while the S&P
-  500 fell 19% [filed]. Bear's 8% fall in 2029 needs a longer market fall than that.
+* **Index sales have not had a down year since at least 2016.** They grew 17% in 2022, or 8%
+  with IHS Markit in both years, while the S&P 500 fell 19%; the fees tied to fund assets grew 2%
+  [filed]. Bear's 8% fall in 2029 needs a longer market fall than that.
 * **CME's 27% of the index business is already out** of EPS and cash [filed].
 * Cash after stock pay was about 96% of adjusted profit in 2024–25 [calc]. After a 22% payout, it
   buys shares. Tax is 22.5%.
@@ -102,7 +114,7 @@ already in the approved Bear and stays; alone it takes Base from 10.7% to 8.9% a
 | **Left, before $1.3B of unused credit [filed, calc]** | **5.0** |
 
 * **CME owns 27% of the index business and can make S&P Global buy it** at fair value. It is carried at
-  $5.3B [filed]. If CME sold in the slump, S&P Global would be **about $0.3B short, or $1.0B ahead
+  $5.3B [filed]. If CME sold in the slump, S&P Global would be **about $0.4B short, or $0.9B ahead
   after its credit line.** Fair value should fall with markets, which would lower the bill.
 * **The one loan limit holds.** Debt may be 4 times yearly cash flow; the slump takes it to about 2.2
   times profit before depreciation [filed, calc]. The two measures may differ in detail.
@@ -148,7 +160,7 @@ The price paid for buybacks on the way still moves towards each case's own exit.
 
 | Signal | Latest | Bear | Base | Bull |
 |---|---|---|---|---|
-| Growth in fees on new debt | +2% in Q3, +13% in nine months [filed] | Below 6% | 6–9% | Above 9% |
+| Growth in fees on new debt | +1.3% in Q3, +13% in nine months [filed, calc] | Below 6% | 6–9% | Above 9% |
 | Indices sales growth | +20% in Q3 [filed] | Below 6% | 6–9% | Above 9% |
 | Market Intelligence growth | +7% in Q3 [filed] | Below 5.5% | 5.5–6.5% | Above 6.5% |
 | Operating margin, 2027 | About 52% in 2026 [calc] | Below 52.4% | 52.4–53.2% | Above 53.2% |

@@ -116,7 +116,11 @@ function fmtMoney(v, short = false) {
   if (short) return `${s}$${a.toFixed(0)}`;
   return `${s}$${a.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
-const fmtPct = (v, d = 1, sign = true) => (isNum(v) ? `${sign && v > 0 ? "+" : ""}${(v * 100).toFixed(d)}%` : "—");
+// toFixed keeps the sign of what it rounds away ("-0.0"): a value that rounds to zero has none.
+const fixed = (v, d) => (+v.toFixed(d) || 0).toFixed(d);
+const plus = (v, d) => (+v.toFixed(d) > 0 ? "+" : "");
+const fmtPts = (v, d = 1, sign = true) => (isNum(v) ? `${sign ? plus(v, d) : ""}${fixed(v, d)}%` : "—"); // v in points
+const fmtPct = (v, d = 1, sign = true) => fmtPts(isNum(v) ? v * 100 : null, d, sign);
 const fmtX = (v) => (isNum(v) ? `${v.toFixed(1)}x` : "—");
 const fmtN = (v, d = 2) => (isNum(v) ? v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
 const cls = (v) => (isNum(v) ? (v >= 0 ? "up" : "down") : "");
@@ -766,14 +770,14 @@ function opOpacity(c, chips, focus) {
   return (c.traces || []).map((t) => (t.name === focus ? 1 : 0.3));
 }
 const opAxisVal = (v, ax = {}, signed = false) => {
-  const f = opFmt(ax), x = v / f.div, sign = signed && x > 0 ? "+" : x < 0 ? "-" : "";
+  const f = opFmt(ax), x = +(v / f.div).toFixed(f.d), sign = signed && x > 0 ? "+" : x < 0 ? "-" : "";
   return `${sign}${f.pre}${Math.abs(x).toFixed(f.d)}${f.suf}`;
 };
 function opChangeFmts(chip) {
   const f = opFmt(chip.axis), d = Math.max(1, f.d); // changes keep one decimal even on a whole-number axis
   const latest = (v) => opAxisVal(v, chip.axis);
-  if (chip.measure === "pct") return [latest, (v) => `${v > 0 ? "+" : ""}${v.toFixed(d)} pts`];
-  if (chip.measure === "multiple") return [latest, (v) => `${v > 0 ? "+" : ""}${v.toFixed(d)}x`];
+  if (chip.measure === "pct") return [latest, (v) => `${plus(v, d)}${fixed(v, d)} pts`];
+  if (chip.measure === "multiple") return [latest, (v) => `${plus(v, d)}${fixed(v, d)}x`];
   return [latest, (v) => opAxisVal(v, chip.axis, true)];
 }
 // Change from the same period 1, 3 and 5 years back; always three slots, as the CAGR band
@@ -1725,7 +1729,7 @@ function renderFramework() {
   const gateLine = [[count("fail"), "fail"], [count("report"), "no limit"], [count("n/a"), "n/a"]].filter(([k]) => k).map(([k, t]) => `${k} ${t}`).join(" · ");
   root.append(h("div", { class: "tiles" },
     stat(term("Quality gates", "quality_gates"), `${count("pass")} / ${F.gates.length} pass`, gateLine, count("fail") ? "down" : "up"),
-    stat(term("Growth trend", "growth_trend"), tr.decelerating ? "Slowing" : "Steady", rd.length ? `${tr.metric} YoY ${rd[0][1].toFixed(1)}% → ${rd[rd.length - 1][1].toFixed(1)}%` : "",
+    stat(term("Growth trend", "growth_trend"), tr.decelerating ? "Slowing" : "Steady", rd.length ? `${tr.metric} YoY ${fmtPts(rd[0][1], 1, false)} → ${fmtPts(rd[rd.length - 1][1], 1, false)}` : "",
       tr.status === "met" ? "down" : "", `Tripwire A: ${tr.quarters} straight decelerations totalling ≥ ${tr.threshold} points${isNum(tr.total_points) ? ` (here ${tr.total_points.toFixed(1)})` : ""}: ${tr.status}`),
     fy ? stat(term(`Owner EPS FY${fy.year}`, "owner_eps"), `$${fmtN(fy.owner_eps)}`, isNum(fy.owner_eps_full) ? `$${fmtN(fy.owner_eps_full)} + amortization` : "") : null,
     stat(term("Buybacks, last 4 quarters", "buybacks"), isNum(spent4) ? fmtMoney(spent4) : "—", isNum(sharesYoy) ? `diluted shares ${fmtPct(sharesYoy)} YoY` : "")));
@@ -2020,7 +2024,7 @@ function scenarioDetails(V, price, annual, pvAt, base, baseNc, hasStakes, growth
       const z = rows.map((s) => mults.map((m) => { const r = annual(price, m, s.fy_end_owner_eps, n, V.eps0, s.dividends, scenarioNC(V, s)); return isNum(r) ? r * 100 : null; }));
       plot(el, [{ type: "heatmap", x: mults.map((m) => `${m}x`), y: rows.map((s) => `${caseName(s)} (${fmtMoney(s.fy_end_owner_eps)})`), z,
         colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: tr * 100,
-        text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}",
+        text: z.map((r) => r.map((v) => fmtPts(v, 1, false))), texttemplate: "%{text}",
         hovertemplate: "%{y} at %{x}: %{text}<extra></extra>", showscale: false }],
       // automargin: case names longer than the 120px margin ("AI-lab stress ($11.03)") were cut at the card edge.
       { margin: { l: 120, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" }, yaxis: { automargin: true, gridcolor: css("line") } });
@@ -2033,7 +2037,7 @@ function scenarioDetails(V, price, annual, pvAt, base, baseNc, hasStakes, growth
       const z = SG.irr.map((r) => r.map((v) => (isNum(v) ? v * 100 : null)));
       plot(el, [{ type: "heatmap", x: SG.multiples.map((m) => `${m}x`), y: SG.growth.map((g) => `${(g * 100).toFixed(0)}% / yr`), z,
         colorscale: [[0, css("red")], [0.5, css("panel")], [1, css("green")]], zmid: SG.target * 100, showscale: false,
-        text: z.map((r) => r.map((v) => (isNum(v) ? `${v.toFixed(1)}%` : "—"))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
+        text: z.map((r) => r.map((v) => fmtPts(v, 1, false))), texttemplate: "%{text}", hovertemplate: "growth %{y}, exit %{x}: %{text}<extra></extra>" }],
       { margin: { l: 80, r: 16, t: 28, b: 8 }, hovermode: "closest", xaxis: { side: "top" } });
     },
   }));

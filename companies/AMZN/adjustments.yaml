@@ -15,8 +15,8 @@
 # Entered Dec 25 2026 (data review), from every release and 10-Q / 10-K since 2016:
 # 3. Severance, impairments of buildings and leases, and settlements of $100M or more in a quarter, where
 #    Amazon gives the quarter's amount. The releases name those of 2022Q4, 2023Q1, 2025Q3 and 2025Q4
-#    ("special charges" in 2025). No after-tax amount is given, so the 21% below is [est]; a civil penalty
-#    cannot be deducted, so the tax taken off the FTC settlement may be too much.
+#    ("special charges" in 2025). No after-tax amount is given, so the 21% below is [est]. The FTC settlement
+#    is a $1.0B civil penalty, which cannot be deducted, and $1.5B of refunds, taxed at 21% (Lue, 2026-12-26).
 # 4. Two tax items that belong to another year: the 2017 Tax Act (2017Q4) and the change in the 2022
 #    research credit (2023Q2).
 #
@@ -26,7 +26,7 @@
 # centers damaged in the Middle East (2026Q1); a lease impairment (2020Q2) and a gain on a vendor's warrants
 # (2020Q4). Under $100M: impairments in 2022Q2 ($70M), 2022Q3 ($90M) and 2023Q2 ($70M), severance in
 # 2023Q2 ($40M).
-# Left in as running costs, for Lue: about $1.3B added to insurance reserves in 2022Q4 and $920M of extra
+# Left in as running costs (Lue, 2026-12-26): about $1.3B added to insurance reserves in 2022Q4 and $920M of extra
 # depreciation on servers retired early in 2024Q4. Longer or shorter lives of servers (2020, 2022, 2024,
 # 2025) are named on the EBITDA card and the depreciation chart.
 #
@@ -745,13 +745,15 @@
   item: "Settlement of a lawsuit with the Federal Trade Commission"
   label: FTC settlement
   amount_pretax_musd: -2500
-  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  amount_after_tax_musd: -2185   # -1,000 - 1,500 x (1 - 21%)
   in_line_items: [operating_income, net_income]
   exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
   own_line_source: "10-Q 0001018724-25-000123: recorded in 'Other operating expense (income), net', drawn as Other costs"
-  provenance: "[filed] 10-Q 0001018724-25-000123: 'we recorded $2.5 billion of expense related to the settlement of a lawsuit with the Federal Trade Commission'"
-  decided: 2026-12-25
-  tags: [filed, est]
+  provenance: "[filed] 10-Q 0001018724-25-000123: 'we recorded $2.5 billion of expense related to the settlement of a lawsuit with the Federal Trade Commission'. The split: FTC press release, September 2025 (https://www.ftc.gov/news-events/news/press-releases/2025/09/ftc-secures-historic-25-billion-settlement-against-amazon): 'a $1 billion civil penalty' and '$1.5 billion in refunds back to consumers'"
+  notes: "After tax [est]: the penalty is not deductible, so all of it counts; the refunds are taken as deductible at the file's 21%. Amazon states no tax effect. Until 2026-12-26 the whole $2,500M was taxed at 21% ($1,975M)."
+  decided: 2026-12-26
+  tags: [filed, derived, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
 
 - id: amzn-2025q3-severance
   period: 2025Q3

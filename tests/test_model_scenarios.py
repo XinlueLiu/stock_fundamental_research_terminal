@@ -415,7 +415,7 @@ def test_steady_survival_sums():
         "V, 2019-20 for three years": 57.9,
         "V, and lawsuits on the scale of 2012": 39.8,
         "SPGI, 2007-09 for three years": 5.0,
-        "SPGI, and CME sells its 27%": -0.3,
+        "SPGI, and CME sells its 27%": -0.4,
         "CNSWF, first year": 0.9,
         "CNSWF, five years": 5.7,
         "CNSWF, five years, cash flow down as in 2020-22": 4.3,
@@ -427,7 +427,7 @@ def test_steady_survival_sums():
         "NFLX, 2011-12's lost margin for three years": 15.8,
         "NFLX, 2011-12's 87% fall for three years": -6.4,
     }
-    assert round(steady.SUMS["SPGI, and CME sells its 27%"].with_line, 1) == 1.0
+    assert round(steady.SUMS["SPGI, and CME sells its 27%"].with_line, 1) == 0.9
     assert steady.spgi_leverage() < steady.SPGI_LIMIT
 
 

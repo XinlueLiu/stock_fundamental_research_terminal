@@ -211,7 +211,7 @@ charts:
       - {series: kpi:outside_owners_redeemable, name: Profit to outside owners, kind: bar, color: accent}
       - {series: kpi:cme_stake, name: Value of the stake, kind: line, color: red, axis: y2}
     explain:
-      text: "The profit is already out of net income, EPS and owner EPS. The value is not in total debt. The report's worst-downturn sum turns on it: S&P would be about $0.3B short before its credit line if CME sold in a slump."
+      text: "The profit is already out of net income, EPS and owner EPS. The value is not in total debt. The report's worst-downturn sum turns on it: S&P would be about $0.4B short before its credit line if CME sold in a slump."
       how: ["Redeemable noncontrolling interest in each 10-Q and 10-K (XBRL), carried at an estimate of fair value."]
   - id: cash_conversion
     title: Cash conversion

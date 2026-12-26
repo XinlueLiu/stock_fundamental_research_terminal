@@ -28,8 +28,6 @@ What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it 
 - **Sales lines filed under the axis's older name** (R10, new; by script): CDNS 2017Q1 and Q2, ISRG 2017Q1 to 2018Q1. `axis_aliases` fills them.
 - **Results filings with no press release saved** (R2, new; decision 322): GOOGL 44, AAPL 41, QCOM 40, INTC 39, V 32, CEG 12, ROAD 8, BAM 6, NFLX 5, AMZN 4, META 4, CP 2, MLM 2, SPGI 2 (both
   read). Their file names are not known to `sec/archive.py`, or the filing holds no release. Add the name at each review.
-- **GE's balance sheet of March 31, 2024 without GE Vernova** is printed in the 8-K of June 21, 2024 (0000040545-24-000166): cash $15.0B, debt $20.2B, in billions. GE's company.yaml says no
-  filing restates it. For Lue: fill the quarter, or correct the reason. Not changed.
 - **AVGO's share count of buybacks, 2022Q4** (R2, the reverse case; by script): minus 3M, a year less nine months on two bases. Fix at its review.
 - The findings of the other 20 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
   counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
@@ -307,7 +305,7 @@ Lue reopens them:
 - **MA, V and SPGI scenarios** (decisions 292, 293, 300, 301): score the signals and add a log row after results:
   V about Jan 28, 2027, MA late January, SPGI Feb 9. Weakest input: AI's 5% part of
   SPGI's ratings sales. The routing law, rebates and AI agents are stress tests now, not Bear.
-  Survival: all three yes, but SPGI is $0.3B short before its credit line if CME sells its 27%. MA's cash was 81%
+  Survival: all three yes, but SPGI is $0.4B short before its credit line if CME sells its 27%. MA's cash was 81%
   of adjusted profit in nine months; if the full year stays below 88%, recheck Base's 95%. If the
   routing law passes either chamber, decide whether it enters the cases. If terms for Capital IQ are filed, model them.
 - **TSM scenarios** (decisions 289, 299): score the signals after Q4 results (about Jan 14, 2027).
@@ -349,9 +347,9 @@ Lue reopens them:
   ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table's NULL-start
   duplicates are fixed (Dec 12, `restatements_uniq`).
 - **AMZN** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
-  - **Starting owner EPS of the cases:** $7.232644 keeps the charges of 2025Q4 in; without them $7.409 (+2.4%). No return or 2031 EPS moves. Recommended: change it.
-  - **Left in, recommended:** about $1.3B of insurance reserves (2022Q4) and $920M of extra depreciation (2024Q4).
-  - **Tax on one-offs:** 21% from 2018, 35% before (decision 105). The $2.5B Federal Trade Commission item holds a civil penalty, which cannot be deducted.
+  - The cases start from $7.41, the page's four quarters to 2026Q3 (Lue, 2026-12-26). When the FY2026 10-K is out, start from the year.
+  - Settled (Lue, 2026-12-26): about $1.3B of insurance reserves (2022Q4) and $920M of extra depreciation (2024Q4) stay in owner EPS.
+  - **Tax on one-offs:** 21% from 2018, 35% before (decision 105); the $1.0B civil penalty in the $2.5B Federal Trade Commission item is not taxed (Lue, 2026-12-26).
   - **Tripwires**, proposed for thesis.yaml, now empty, from the reports of Dec 12 and 24: AWS growth under 25% two quarters running while capital spending rises; ads growth under
     15%, adjusted for Prime Day, two quarters running; North America's margin over four quarters under 6%; the backlog falls, or an AI lab cuts its commitment.
   - Owner EPS keeps Amazon's GAAP tax on the rest (decision 103), so 2026Q3 is $1.93 here against the October audit's $1.99.
@@ -618,7 +616,7 @@ Lue reopens them:
     (4) whether the report's tripwires (comments in thesis.yaml) go live.
   - Tier 2, the group `aerospace aftermarket` and the research folder come from the Dec 13 report.
   - Blank because GE does not file it: operating income (so EBITDA, operating margin and return
-    on capital; GE's own adjusted operating profit is a chart on Operations); balance sheets of 2023Q1-Q3 and 2024Q1 without GE Vernova; cash flows of 2023Q1 and
+    on capital; GE's own adjusted operating profit is a chart on Operations); balance sheets of 2023Q1-Q3 without GE Vernova (2024Q1 has cash and debt, to $0.1B, from an 8-K); cash flows of 2023Q1 and
     Q2 apart; diluted shares, so owner EPS, of 2023Q1 and the year 2023 (GE's own figures are on
     the Operations tab); shop visit revenue growth of 2023 and 2024Q4.
   - Prices are not adjusted for the two spin-offs (`price_distributions`), so the price chart
@@ -735,8 +733,8 @@ Lue reopens them:
 - **SPGI** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
   - **Starting owner EPS of the cases:** $17.36 takes off $0.47 of yearly restructuring and legal costs that the page's owner EPS leaves out ($17.83, +2.7%). No return moves by more than 0.01 points.
     Recommended: keep it, because the 2031 figures carry the same costs.
-  - **The Dec 24 report:** index sales "grew 2% in 2022" is asset-linked fees only; index sales grew 17% (8% with IHS Markit in both years). New-debt fees grew 1.3% in 2026Q3, not 2%. The survival
-    sum's depreciation of $0.12B is printed as $0.110B: $0.4B short before the credit line instead of $0.3B, if CME sells.
+  - **Survival sum, for Lue:** it adds 2025 depreciation ($0.110B) and stock pay ($0.236B) from the 10-K, which hold Mobility. Without it they are $0.096B and about $0.224B [calc]: the shortfall
+    if CME sells is then $0.45B, not $0.37B, and $0.85B is left with the credit line, not $0.93B. The answer is the same.
   - **Tripwires**, proposed for thesis.yaml, now empty: Ratings' yearly (non-transaction) fees fall two quarters running; index licence fees are cut (the chart to read is ETF assets against index fees);
     Market Intelligence grows under 5.5% two quarters running; debt over 3 times profit before depreciation; proceeds from selling Capital IQ go to a large purchase.
   - Correlation group is null.

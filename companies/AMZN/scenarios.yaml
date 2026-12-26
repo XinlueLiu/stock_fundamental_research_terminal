@@ -10,8 +10,11 @@ treasury_10y: null
 base_year: 2026               # Dec 2026 -> Dec 2031
 horizon_years: 5
 base:
-  owner_eps: 7.232644         # Amazon pays no dividend
-  source: "[derived] terminal owner_eps, four quarters to 2026Q3: energy-contract gains, the tariff refund and investment marks come out."
+  owner_eps: 7.409247605596288  # Amazon pays no dividend
+  source: >-
+    [derived] terminal owner_eps, four quarters to 2026Q3 (Lue, 2026-12-26): investment marks,
+    energy-contract gains, the tariff refund and 2025Q4's severance, impairments and settlements
+    come out. It was 7.232644, with 2025Q4's charges in. Amounts: adjustments.yaml.
 rules:
   exit_multiples: [20, 22, 25]  # terminal sensitivity grid only
   own_history_cap: null       # Base 25x (284), Bear 20x, Bull 25x

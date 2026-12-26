@@ -36,7 +36,7 @@ CASES = {
     "AMZN": (
         date(2026, 12, 21),
         269.62,
-        7.232644,
+        7.409247605596288,
         {"bear": -0.150, "base": 0.071, "bull": 0.169},
         None,
     ),
@@ -104,3 +104,27 @@ def test_hyperscalers_match_the_shared_model(
         assert case["exit_multiple"] == case["applied_multiple"] == exit_multiple
         assert sum(case["dividends"]) == pytest.approx(5 * dividend)
         assert case["irr"] == pytest.approx(shared.annual_return(ticker, eps, exit_multiple))
+
+
+def test_amzn_starts_from_the_pages_owner_eps():
+    """Filed EPS of the four quarters less every item in adjustments.yaml (Lue, 2026-12-26)."""
+    filed = {  # EPS, diluted shares in millions
+        "2025Q4": (1.95, 10863),
+        "2026Q1": (2.78, 10874),
+        "2026Q2": (5.75, 10903),
+        "2026Q3": (1.89, 10929),
+    }
+    start = sum(eps for eps, _ in filed.values())
+    for item in load_company(COMPANIES / "AMZN").adjustments:
+        if item.period in filed:
+            start -= item.owner_effect_usd() / 1e6 / filed[item.period][1]
+    assert load_scenarios(COMPANIES / "AMZN").base.owner_eps == pytest.approx(start, abs=1e-6)
+
+
+def test_amzn_ftc_penalty_is_not_taxed():
+    """$1.0B is a civil penalty, $1.5B refunds at 21%; the cost drawing still moves $2.5B."""
+    (ftc,) = (
+        a for a in load_company(COMPANIES / "AMZN").adjustments if a.id == "amzn-2025q3-ftc"
+    )
+    assert ftc.amount_pretax_musd == -2500 and ftc.own_line_source
+    assert ftc.owner_effect_usd() / 1e6 == pytest.approx(-(1000 + 1500 * 0.79))

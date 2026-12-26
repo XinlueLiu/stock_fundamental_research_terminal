@@ -8,6 +8,20 @@ the [December 12 report](AMZN-Phases-1-4-Q3-2026.md). Price was visible. US$ bil
 share. `[filed]` company filing; `[mgmt]` said on a call; `[cf]` carried from an older report;
 `[est]` assumption; `[calc]` arithmetic.
 
+**Corrected December 26, 2026: the starting EPS.** Owner EPS of the four quarters to September 2026 is
+$7.41 (was $7.23). The first version kept in the fourth quarter of 2025's one-time costs: severance,
+impairments, and the settlements of an Italian tax dispute and a lawsuit, $2.4B before tax [filed], at
+21% tax [est]. **No return, 2031 EPS or exit price moves,** because no case is built from this figure.
+Only what is measured against it does:
+
+| First version → corrected [calc] | EPS growth a year to 2031 |
+|---|---:|
+| Bear | −3.7% → −4.2% |
+| Base | 16.0% → 15.5% |
+| Bull | 26.7% → 26.1% |
+
+The price is 36.4× owner EPS at $269.62 (was 37.3×). The older reports keep their figures.
+
 **What changed on December 24, 2026.** Only Bear. Its 2031 EPS goes from $4.49 to $5.98, and its
 return at the December 22 close from −19.9% to −15.2% a year. The old one had the AI labs break
 their commitments, took 5% off every margin for good and cut spending every year. The new one is the
@@ -33,8 +47,8 @@ exit stays at 20×.
 | **Base** | **25×** | **$15.21** | **7.1%** | **6.9%** | **$189** | **4.4%** |
 | Bull | 25× | $23.59 | 16.9% | 16.7% | $293 | 14.0% |
 
-Trailing owner EPS is $7.23. Amazon pays no dividend. **AWS decides the return.** Bear's EPS ends
-below today's, and today's price already pays 37 times earnings.
+Trailing owner EPS is $7.41. Amazon pays no dividend. **AWS decides the return.** Bear's EPS ends
+below today's, and today's price already pays 36 times earnings.
 
 ## What the filings show
 

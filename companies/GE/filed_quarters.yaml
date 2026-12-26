@@ -1,0 +1,23 @@
+# Figures typed from GE's own filings (decision 249's file).
+#
+# The balance sheet of March 31, 2024 without GE Vernova, which left on April 2, 2024. The Q1 2024 10-Q
+# (0000040545-24-000113) still holds it, and no 10-Q or 10-K gives the date again. The 8-K of June 21, 2024
+# (0000040545-24-000166, EX-99.1 "Preliminary Unaudited Supplemental Consolidated Financial Information")
+# prints it in the "Revised" column:
+#   Cash, cash equivalents and restricted cash  $15.0B
+#   Short-term borrowings                       $1.0B
+#   Long-term borrowings                        $19.2B
+# These are the lines every other quarter uses: the exhibit's "As Reported" column ($18.4B, $1.0B, $19.5B) is
+# the 10-Q's own ($18,447M, $1,032M, $19,493M), the tags company.yaml reads. As there, the cash line holds
+# restricted cash and leaves out the run-off insurance business and Bank BPH.
+# Printed in billions with one decimal, so each figure is right to about $50M and the debt, a sum of two, to
+# about $100M. The exhibit gives no other balance sheet date: 2023Q1 to 2023Q3 stay blank.
+# Money in millions (`scale`). `form: QR` is a report that is no 10-Q (the fact store reads no 8-K).
+scale: 1000000
+form: QR
+reports:
+  - period: 2024Q1
+    end: 2024-03-31
+    accession: 0000040545-24-000166
+    filed: 2024-06-21
+    instant: {cash_and_restricted_cash: 15000, short_term_borrowings: 1000, long_term_borrowings: 19200}

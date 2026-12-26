@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 YEARS = tuple(range(2027, 2032))
 PRICE = 269.62  # Dec 21, 2026 Tiingo close on the hosted terminal
-TTM_OWNER = 7.232644  # terminal owner EPS, four quarters to 2026Q3
+TTM_OWNER = 7.409247605596288  # terminal owner EPS, four quarters to 2026Q3; in no case
 
 # FY26: nine months filed plus the Q4 guide midpoints (sales 243.5, operating income 31.0).
 SALES = 584.069 + 243.5

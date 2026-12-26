@@ -29,6 +29,9 @@ from mlm_dec2026 import fall
 MA_OPERATING = ma.SALES - sum(ma.costs_2026().values())
 V_OPERATING = v.SALES - v.ADJUSTED_COSTS
 SPGI_OPERATING = spgi.base_year()[1] / 1000
+# 2025, 10-K 0000064040-26-000013 [filed]; Mobility is in both. Without it depreciation is 0.096
+# (8-K/A 0001104659-26-080571) and stock pay about 0.224 [calc]: three years make under 0.1 less.
+SPGI_DEPRECIATION, SPGI_STOCK_PAY = 0.110, 0.236
 CNSWF_CASH = cnswf.OWNER_2026 * cnswf.SHARES / 1000  # free cash flow to shareholders instead
 ISRG_OPERATING = (isrg.NON_GAAP_OP_2026 - isrg.REFUNDS - isrg.STOCK_PAY_2026) / 1000
 AXON_OPERATING = axon.EBITDA_2026 - axon.DEP_2026 - axon.STOCK_PAY_2026 - axon.REFUND
@@ -95,7 +98,7 @@ def spgi_sum(cme_sells=False):
     year = year_of_cash(
         SPGI_OPERATING, drop=0.25,  # 2007-09 [filed]
         interest=spgi.INTEREST_2026 / 1000, tax=spgi.TAX,
-        stock_pay=0.24, depreciation=0.12,  # 2025 [filed]; 0.086 in nine months of 2026
+        stock_pay=SPGI_STOCK_PAY, depreciation=SPGI_DEPRECIATION,
         capex=0.13,  # 0.093 in nine months [filed]
         dividends=3.88 * spgi.SHARES / 1000,  # $3.88 a share [filed]
     ) - minority
@@ -111,7 +114,7 @@ SPGI_DEBT, SPGI_LIMIT = 13.062, 4.0  # total debt; most debt to cash flow allowe
 
 
 def spgi_leverage():
-    return SPGI_DEBT / (SPGI_OPERATING * (1 - 0.25) + 0.12)
+    return SPGI_DEBT / (SPGI_OPERATING * (1 - 0.25) + SPGI_DEPRECIATION)
 
 
 CNSWF_FALL = 1 - cnswf.FCFA2S[2022] / cnswf.FCFA2S[2020]  # its cash flow, 2020-22 [filed]
