@@ -94,6 +94,11 @@ non_gaap_tax_rates:
   2020: {rate: 0.186, source: "FY2020 10-K, non-GAAP reconciliation"}
   2026: {rate: 0.179, source: "8-K Ex. 99.1 0001403161-26-000126 (Oct 27, 2026): FY2026 non-GAAP effective income tax rate 17.9%"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "one line, \"Purchases of property, equipment and technology\"; technology includes \"purchased and internally developed software\" (10-K 0001403161-26-000134, Note 1)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

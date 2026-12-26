@@ -220,6 +220,11 @@ accepted_findings:
     periods: [2026Q2]
     reason: "the Just Group mandate arrived; $110B and $150B are the same footnote of the 10-Qs (0001628280-26-033010, 0001628280-26-054933)"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "property holds \"computer hardware and software\" (10-K 0001628280-26-013098, accounting policies); no amount for software is given"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

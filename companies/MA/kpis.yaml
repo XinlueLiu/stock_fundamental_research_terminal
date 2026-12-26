@@ -9,7 +9,7 @@
 #   the three-month tables, which come before the year-to-date ones.
 # - Network fees ("assessments", $M): the 10-Q's table of payment network key metrics. Fourth quarters,
 #   2021, 2022, the sums and the rebates are typed or worked out in manual_kpis.yaml. When a new 10-Q or 10-K
-#   is filed, add network_fees, network_rebates and capitalized_software there (and a 10-K's four *_fees).
+#   is filed, add network_fees and network_rebates there (and a 10-K's four *_fees).
 # - Every pattern below was compared with the tables of all 40 releases (2016Q4-2026Q3) and with the 10-Qs.
 # - Mastercard's releases give no guidance: it is given on the calls only, so there is no guide chart.
 ignore_dims:
@@ -246,16 +246,6 @@ charts:
     explain:
       text: "Whether earnings turn into cash. Nine months of 2026 fell short (operating cash flow $11.9B, net income $12.9B) on incentive payments, lawsuit settlements and settlement timing. The red line is the report's older warning line, 90% for a full year; single quarters swing."
       how: ["Net cash provided by operating activities and net income, as filed; fourth quarters = year − nine months.", "Cash conversion = operating cash flow ÷ net income."]
-  - id: fcf_software
-    title: Free cash flow with and without software
-    sub: "Operating cash flow less property and equipment, then also less capitalized software."
-    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
-    traces:
-      - {series: core:fcf, name: Free cash flow as on the card, kind: bar, color: accent}
-      - {diff: [core:fcf, manual:capitalized_software], name: After capitalized software, kind: bar, color: orange}
-    explain:
-      text: "Mastercard prints the software it builds and buys as its own line, $0.7B in 2025, and our free cash flow leaves it out. The Dec 24 report's cash figure (81% of adjusted profit in nine months of 2026) takes it off, and so does Visa's single line."
-      how: ["Free cash flow = operating cash flow − purchases of property and equipment.", "Capitalized software from the cash flow statement, from 2017; quarters = the difference between year-to-date figures."]
   - id: capital_return
     title: Buybacks, dividends and debt
     sub: "Buybacks and dividends paid (bars, stacked) and operating cash flow (line); total debt (line, right)."

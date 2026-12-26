@@ -124,6 +124,13 @@ fact_exclusions: []
 #     - {id: y, label: "Y acquired", closed: 2025-07-17, source: "8-K"}
 bases: {}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: mixed
+  reason: "capitalized software was \"not material\" (10-K 0001652044-26-000018, Note 1). Intangible assets are bought in one line with whole companies, $1.6B in 2025, with no split; mainly companies ($33.6B in 2026Q1)"
+  not_subtracted:
+    - "goog:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

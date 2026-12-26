@@ -123,6 +123,11 @@ bases:
       closed: 2026-06-30
       source: "[filed] 10-Q 0001628280-26-050486 (Q2 2026): 'In early June, we completed the previously announced divestiture of our ready-mixed concrete operations in California'; with the U.S. Virgin Islands, proceeds $722.1M; the day is not filed, so the month end is used"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "capitalized software in property, plant and equipment is \"immaterial for all years presented\" (10-K 0001628280-26-009546, Note 1)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

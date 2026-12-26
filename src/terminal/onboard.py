@@ -89,6 +89,10 @@ splits: []
 # (the onboarding report, `terminal onboard {d.ticker}`, shows what each metric used).
 concept_overrides: {{}}
 
+# Where the filings hold cash spent on software; free cash flow takes it off (decision 324).
+# Read the investing section and the property note, then fill in (docs/project/09):
+# software: {{where: in_capex, reason: "..."}}   # own_line | in_capex | no_line | mixed
+
 fact_exclusions: []
 
 # Optional: accounting-basis breaks (a disposal restated as continuing operations, a

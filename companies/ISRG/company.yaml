@@ -96,6 +96,11 @@ non_gaap_tax_rates:
   2025: {rate: 0.2760, source: "[derived] 8-K Ex. 99.1 reconciliations 2025Q1-Q4: other tax adjustments $224.1M / pre-tax adjustments $812.0M"}
   2026: {rate: 0.2419, source: "[derived] 8-K Ex. 99.1 reconciliations 2026Q1-Q3: other tax adjustments $276.5M / pre-tax adjustments $1,143.0M (nine months; replace with the full year after the Q4 release)"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "internal-use software is \"recorded as capitalized software within property, plant, and equipment\" (10-K 0001035267-26-000010, Note 2)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

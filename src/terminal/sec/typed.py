@@ -159,6 +159,7 @@ US_GAAP_CONCEPTS: dict[str, tuple[str, str]] = {
     "amortization": ("AmortizationOfIntangibleAssets", "money"),
     "sbc": ("ShareBasedCompensation", "money"),
     "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "money"),
+    "intangible_purchases": ("PaymentsToAcquireIntangibleAssets", "money"),
     "dividends_paid": ("PaymentsOfDividends", "money"),
     "treasury_purchase": ("PaymentsForRepurchaseOfCommonStock", "money"),
 }

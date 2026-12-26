@@ -78,7 +78,7 @@ clean run is therefore not a finished review: the part and read rules still need
 | R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release. Every results filing has its release on disk. A year restated twice is read as it stood beside its own nine months | L, Q, U; 309.4, 312, 320, 323, 322 | TSM, SNPS, BN, META, SPGI | Part: Q4 revenue, net income, EPS and share count where the release is on disk; a quarter that mixes a restated and a first-filed figure, either way round; counts results filings with no release saved |
 | R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan. Loans due within a year may be in the debt note alone: add up its parts | F, G | BAM, TSM, AMZN | Part: printed lines, and loans the debt note tags; for foreign filers, tags only |
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
-| R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
+| R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years. Free cash flow takes off software, also where it is a line of its own; `company.yaml` `software` says where it is | F, O; 310.3, 314, 324 | ROAD, SNPS, MA | Part: 10-K and 10-Q filers, against the printed statement; for the others only that `software` is filled in |
 | R6 | After a sale, every line added together leaves the sold business out. A change that did not touch a line does not blank it. Read every 8-K from the sale to the first 10-Q after it: old quarters are often printed there | J, N, U; 313, 322 | SNPS, BN, SPGI | Part: flags the periods; the note must be read |
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
@@ -117,6 +117,21 @@ n = nothing to check.
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
 GE, TSM and CNSWF (not on EDGAR). Not run: downloads, prices and publishing, which the tests cover with fake servers.
+
+## Software in free cash flow, all 32 companies (December 26, 2026; decision 324)
+
+| Where the filings hold it | Companies | Free cash flow |
+|---|---|---|
+| A line of its own | MA, SNPS (to fiscal 2023), ASML (intangible assets, mostly software) | Changed: now takes it off |
+| Inside the property line | AAPL, AMZN, AXON, BAM, CEG, GE, GFL, ISRG, MSFT, V, VMC, WM; SAFRY (three lines added up) | Already took it off |
+| No line or amount | AVGO, BN, BRK-B, CNSWF, CP, INTC, MLM, NFLX, QCOM, ROAD, SPGI | Nothing to take off |
+| A line that mixes it with something else | CDNS, GOOGL, META, TCEHY, TSM | Not changed; for Lue in 05 |
+
+- **Read:** the investing section of every saved 10-K and 10-Q since 2016 for the companies that file them; for the foreign ones the latest annual report, the latest quarter and an older year where it is on disk.
+- **ASML:** 2025 EUR57.6M and 2026Q3 EUR33.9M. In US$: 2025 $12,950M → $12,884M, 2026Q3 $13,103M → $13,064M. The quarters were typed from ASML's statements and add up to its years.
+- **SNPS:** $2M to $4M a year up to fiscal 2023 (FY2022 $1,602.3M → $1,599.8M). Nothing since, so 2025 and 2026 are the same.
+- **GE** printed software apart from 2019 to April 2023, before our first quarter. **SPGI** keeps its software in other non-current assets and does not say which cash flow line paid for it.
+- **Compared before and after by script:** all 32 companies, 5.4 million stored values. Only free cash flow and figures built on it moved, at these three companies.
 
 ## GE (December 24, 2026): done
 
@@ -650,15 +665,15 @@ quarter and "growth of 12%" for nine months; we showed 12%. U came back in anoth
   sums and other worked-out values. All typed figures were checked by script against the document each cites: 111 KPI figures, 20 fourth-quarter figures and the one-offs are printed there; 91 are worked
   out from printed figures. The 2019Q1 gain's tax ($1M) is an estimate.
 - **One-offs.** For 40 of 43 quarters owner EPS is Mastercard's adjusted EPS (net income within $1M). It differs in 2019Q1, 2022Q1 and 2023Q2, on purpose. Litigation, restructuring, Venezuela and the
-  2021 tax matter now sit in their cost line. No combined rows, no double count. For Lue: the $115M tax charge of 2023Q3, left in, because the same new rule brought credits of unknown size that quarter.
+  2021 tax matter now sit in their cost line. No combined rows, no double count. The $115M tax charge of 2023Q3 stays in owner EPS (Lue, 2026-12-26): the same new rule brought credits of unknown size that quarter.
 - **Left in, no amount given:** tax benefits in 2019Q3, 2021Q2, 2021Q3 and 2022Q3; small investment write-downs in 2016Q3 and 2017Q1 and a gain in 2017Q3; $12M of gains in 2018, given for the year only.
 - **Stays blank: amortization of bought intangibles.** It is filed for years only, with software in it ($760M in 2025). So owner EPS with amortization is blank too.
 - **Break at 2018Q1:** about $30M a quarter moves from marketing to general and administrative. 2016 and 2017 cannot be restated by quarter; the card says so.
 - **Cash and debt, said on the card:** cash $10,147M leaves out customer deposits of $2,231M, restricted cash of $564M, investments of $317M and stakes of $1,671M. Debt of $23,938M is all notes. Outside it: settlement
   obligations of $2,151M (assets $1,593M), $262M for lawsuits and operating leases of $833M (December 2025).
-- **Free cash flow and software, for Lue.** Ours leaves out capitalized software: 2025 $17,159M, or $16,433M with it. No rule settles it: Visa, SPGI and GE print one line that holds software, SNPS and CDNS leave it out.
-  Recommended: take it off, as the case does and as Visa's line does. Both are drawn; nothing was changed.
-- **KPIs:** 14 charts. New: growth without currency, card spending, fees by kind and their growth, payments to banks as a share of fees, adjusted margin, cards, free cash flow with software. Rebates: 2020Q1 (+24%) and 2022Q4 (+14%) are
+- **Free cash flow and software.** Since December 26, 2026 it takes off capitalized software (Lue, decision 324): 2025 $17,159M → $16,433M, 2026Q3 $4,865M → $4,759M. Every period from 2016 has the amount, so the line has
+  no break. The case and the survival sum already took it off. Buybacks over four quarters are now 100.1% of free cash flow (96.1% before), just past the quality gate of 100%.
+- **KPIs:** 13 charts. New: growth without currency, card spending, fees by kind and their growth, payments to banks as a share of fees, adjusted margin, cards. The chart of free cash flow with and without software is gone (decision 324). Rebates: 2020Q1 (+24%) and 2022Q4 (+14%) are
   filled. Every line of the Dec 24 report's signals has a chart. Not drawn: guidance (given on calls only), purchase transactions (the same story as switched ones), volume by five regions. Volume, cards and growth start in 2016Q4.
 - **Russia** left in March 2022 and stays in the year-ago figures until 2023Q1, so growth reads low; the charts give the figures without it. A European rule does the same to volume growth until 2017Q2.
 - **Case input, for Lue.** The start of $19.85 is adjusted EPS of $20.14 plus $0.31 of amortization less $0.60 of yearly legal and layoff costs. The page takes neither step, so its match is $20.14 (+1.5%). The 2031 figures carry

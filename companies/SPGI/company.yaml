@@ -212,6 +212,11 @@ non_gaap_tax_rates:
   2025: {rate: 0.2444, source: "8-K 0000064040-26-000007: $1,109M before tax, $838M after"}
   2026: {rate: 0.2508, source: "8-K 0000064040-26-000053: nine months $598M before tax, $448M after"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "capitalized technology ($419M before amortization at the end of 2025) sits in other non-current assets, and the filing does not say which cash flow line paid for it; investing prints one line, \"Capital expenditures\" (10-K 0000064040-26-000013, Note 1)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

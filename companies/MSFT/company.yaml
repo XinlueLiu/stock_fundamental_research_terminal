@@ -116,6 +116,13 @@ accepted_findings:
 # Read against Microsoft's filings under every rule (docs/project/12).
 reviewed: 2026-12-25
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "\"software developed or acquired for internal use\" is a class of property and equipment (10-K 0001193125-26-323660, Note 1). Intangible assets are bought in one line with whole companies, $1.7B in fiscal 2026, with no split"
+  not_subtracted:
+    - "msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

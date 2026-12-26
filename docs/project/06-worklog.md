@@ -3,6 +3,17 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-26: free cash flow takes off software at all 32 companies (`v0.10`)
+
+- Asked: make free cash flow subtract software everywhere, record every company's answer, and settle MA's $115M tax charge (Lue).
+- Changed: MA (2025 $17,159M → $16,433M), ASML (2025 $12,950M → $12,884M) and SNPS (up to fiscal 2023, $2M to $4M a year). The 29 others keep their figures. The list is in 12, the rule is decision 324.
+- Code: `software_spending` (`normalize/concepts.py`), `_free_cash_flow` (`normalize/build.py`), `software` in `company.yaml` (`company.py`), a second part of R5 (`checks/consistency_rules.py`), a column in `terminal show`
+  and a row in the research cash table where a company has the line.
+- MA: the chart of free cash flow with and without software is gone, with its 39 typed figures; the tag gives them. The 2023Q3 tax charge of $115M stays in owner EPS (Lue).
+- No case, return, price line or survival sum moved. One gate did: MA's buybacks are 100.1% of free cash flow (96.1% before; the limit is 100%).
+- Tests: `test_software_spending.py`, R5 in `test_consistency.py`.
+- Left: 05 (six mixed lines, for Lue).
+
 ## 2026-12-26: AMZN case start and FTC tax, SPGI report corrections, GE 2024Q1, zero signs (`v0.10`)
 
 - Asked: four jobs from the data reviews; the three on AMZN approved by Lue.

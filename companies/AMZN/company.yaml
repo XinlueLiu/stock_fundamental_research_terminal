@@ -180,6 +180,11 @@ card_notes:
 #     - {id: y, label: "Y acquired", closed: 2025-07-17, source: "8-K"}
 bases: {}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "the capex line was printed as \"Purchases of property and equipment, including internal-use software and website development\" until 2018; software capitalized is \"not significant\" (10-K 0001018724-26-000004, Note 1)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

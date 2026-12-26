@@ -53,6 +53,11 @@ market_cap_shares:
   basis: diluted
   reason: "no SEC cover page (decision 121); Safran's diluted weighted-average shares from its consolidated statements, e.g. 415,527,491 in H1 2026; 414,333,181 shares outstanding after the Dec 7 2026 cancellation (Safran release, Dec 9 2026)"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "our capex adds the three lines Safran takes off for its own free cash flow: property (EUR1,238M in 2025), intangible assets (EUR214M) and capitalised R&D (EUR348M); no line is software alone (2025 consolidated statements)"
+
 kpis: []
 
 profile:

@@ -140,6 +140,11 @@ accepted_findings:
     periods: [2024Q3, 2024Q4]
     reason: "the $328M shareholder lawsuit charge of Q3 2024 (release 0000040545-24-000199) is inside GE's restructuring and other line, already taken out; the $363M tagged is its payment in cash (release 0000040545-25-000009). That it is in that line is judged by size and wording: GE does not list the line's parts"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "one line since the July 2023 10-Q, \"Additions to property, plant and equipment and internal-use software\" (10-Q 0000040545-26-000064). It was a line of its own from 2019 to April 2023 ($113M in 2022), before the first quarter shown here (2023Q3)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

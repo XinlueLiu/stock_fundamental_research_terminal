@@ -103,6 +103,11 @@ fact_exclusions:
 # what makes GAAP EPS swing; the clean view removes it through adjustments.yaml.
 bases: null
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "one line, \"Purchases of property, plant and equipment\", and no amount for software (10-K 0001193125-26-083899)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

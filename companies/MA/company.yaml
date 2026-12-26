@@ -32,6 +32,7 @@ splits: []
 concept_overrides:
   intangible_amortization: []
   marketing: ["MarketingAndAdvertisingExpense"]
+  software_spending: ["PaymentsToAcquireSoftware"]   # "Capitalized software", its own line
   # Net income: companyfacts holds no undimensioned NetIncomeLoss for any of 53 periods (gap
   # report on Lue's Mac, Dec 13), so net income, Q4 EPS and the net-income charts were blank.
   # ProfitLoss (including the small noncontrolling interest) is the fallback, as for AVGO.
@@ -115,6 +116,11 @@ fact_exclusions:
 # 0001141391-18-000056): prior years were not restated, so no basis change is declared.
 bases: {}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: own_line
+  reason: "\"Capitalized software\", its own line in every filing since 2008: $726M in 2025 (10-K 0001141391-26-000013) and $474M in nine months of 2026 (10-Q 0001141391-26-000124)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].
@@ -124,8 +130,8 @@ profile: {}
 card_notes:
   total_costs: "Other costs is depreciation and amortization, $326M in 2026Q3, and the provision for litigation, $74M. From 2018, about $30M a quarter that used to be advertising and marketing is in general and administrative; 2016 and 2017 were never re-filed by quarter."
   cash_debt: "Cash leaves out $2.2B of deposits held for customers, $0.6B of restricted cash, $0.3B of short-term investments and $1.7B of stakes in other companies. Debt is all of Mastercard's notes; no commercial paper or bank loan is drawn. It leaves out what Mastercard owes banks in settlement ($2.2B, against $1.6B they owe it), $0.3B set aside for lawsuits and operating leases ($0.8B at December 31, 2025, the last figure given). Other amounts: September 30, 2026."
-  capex: "Property and equipment only. Capitalized software is its own line in the cash flow statement: $106M in 2026Q3, $726M in 2025."
-  fcf: "Before capitalized software. With it taken off, 2025 is $16.4B, not $17.2B, and 2026Q3 is $4.76B, not $4.87B. The Operations tab draws both."
+  capex: "Property and equipment only. Free cash flow also takes off capitalized software, a line of its own: $106M in 2026Q3, $726M in 2025."
+  fcf: "After property and equipment and after capitalized software: $222M and $106M in 2026Q3, $489M and $726M in 2025."
   buybacks: "2024 as first filed. The 10-K for 2025 moved $81M of it to another line."
   owner_eps: "Mastercard's adjusted EPS, less tax items and investment gains it kept in: 2019Q1 ($5M gain), 2022Q1 ($333M tax benefit) and 2023Q2 ($212M tax charge)."
 

@@ -289,6 +289,12 @@ class Builder:
         bases = self.cfg.bases
         self.restatement_list: list[Restatement] = bases.restatements if bases else []
         self.acquisitions: list[Acquisition] = bases.acquisitions if bases else []
+        # Only a company with a software line of its own has the metric (decision 324).
+        self.metrics = {
+            m: d
+            for m, d in FILED_METRICS.items()
+            if m != "software_spending" or m in self.cfg.concept_overrides
+        }
         # With no bases block the build is exactly as before: latest values everywhere.
         self.has_bases = bool(self.restatement_list)
 
@@ -619,7 +625,7 @@ class Builder:
                     [ytd.ref(), prev.ref()],
                 )
         if (
-            self._zero_words(mdef) is not None
+            self._zero_words(mdef, fy.start) is not None
             and (not basis_reason or unchanged)
             and self.cfg.taxonomy == "us-gaap"
             and not any(get(c, fy.start, q.end) or get(c, q.start, q.end) for c in cands)
@@ -647,9 +653,13 @@ class Builder:
             return None
         return V.null(f"FY{fy.label} is built from its annual figures only: {why}")
 
-    def _zero_words(self, mdef: MetricDef) -> re.Pattern[str] | None:
-        """What a concept of `mdef`'s kind is called, where a quarter with none tagged can be
-        zero (decision 210; stock pay only for a company that grants none, decision 212)."""
+    def _zero_words(self, mdef: MetricDef, start: date) -> re.Pattern[str] | None:
+        """What a concept of `mdef`'s kind is called, where a period from `start` with none tagged
+        can be zero (decision 210; stock pay only for a company that grants none, decision 212;
+        software only from the day a person says the line ended, decision 324)."""
+        if mdef.name == "software_spending":
+            ended = self.cfg.software.none_since if self.cfg.software else None
+            return _SOFTWARE_PAID if ended and start >= ended else None
         if mdef.name == "sbc" and self.cfg.no_stock_pay:
             return _STOCK_PAY
         return ZERO_FLOWS.get(mdef.name)
@@ -660,7 +670,7 @@ class Builder:
         and nothing else of this kind (a dividend declared, shares repurchased in the equity
         statement, a filer's own payment tag) has a value for the period. Wider than the cash
         flow statement on purpose: a blank is safer than a false zero."""
-        words = self._zero_words(mdef)
+        words = self._zero_words(mdef, start)
         facts = self.idx.durations_over(start, end)
         if not any(f.concept in OPERATING_CASH_FLOW for f in facts):
             return f"no cash flow statement tagged for {start}..{end}"
@@ -689,7 +699,7 @@ class Builder:
         """A quarter whose year-to-date has the flow and the earlier year-to-date has none
         (GOOGL's first dividend, Q2 2024): the quarter is the year-to-date (decision 210)."""
         if (
-            self._zero_words(mdef) is None
+            self._zero_words(mdef, fy.start) is None
             or self.cfg.taxonomy != "us-gaap"
             or ytd is None
             or q.q == 1
@@ -868,10 +878,11 @@ class Builder:
             f = self.idx.get(c, self.unit(mdef), fy.start, fy.end)
             if self._usable(f, restatement, mdef.name):
                 return self._filed(mdef, f, restatement)
-        if restatement:
+        can_be_zero = self._zero_words(mdef, fy.start) is not None
+        if restatement and not (can_be_zero and mdef.name in restatement.unchanged_lines):
             return V.null(f"no value on the {restatement.id} basis")
         missing = f"no 12-month value for {', '.join(cands)}"
-        if self._zero_words(mdef) is not None and self.cfg.taxonomy == "us-gaap":
+        if can_be_zero and self.cfg.taxonomy == "us-gaap":
             why = self._flow_not_none(mdef, fy.start, fy.end)
             if why is None:
                 return V(
@@ -908,7 +919,7 @@ class Builder:
                 filed = {
                     m: self._annual_only(fy, q, d)
                     or self.quarter_value(d, fy, q, prev_end, accn, rest, next_q)
-                    for m, d in FILED_METRICS.items()
+                    for m, d in self.metrics.items()
                 }
                 self._market_cap_shares(filed)
                 self._eps_to_common(filed, fy, q, prev_end, rest)
@@ -957,7 +968,7 @@ class Builder:
                     )
                     filed_fy = {
                         m: self.fy_value(d, fy, reported_q[qs[-1].label][m], fy_rest)
-                        for m, d in FILED_METRICS.items()
+                        for m, d in self.metrics.items()
                     }
                     self._operating_income_from_costs(
                         filed_fy, partial(self._year_line, fy, fy_rest)
@@ -1002,7 +1013,7 @@ class Builder:
             prev_end = hs[0].end if i else None
             accn = self.filing_for(fy, h)
             filed = {
-                m: self.quarter_value(d, fy, h, prev_end, accn) for m, d in FILED_METRICS.items()
+                m: self.quarter_value(d, fy, h, prev_end, accn) for m, d in self.metrics.items()
             }
             self._market_cap_shares(filed)
             self._eps_to_common(filed, fy, h, prev_end, None)
@@ -1039,7 +1050,7 @@ class Builder:
             return []
         first = years[0].start
         out = []
-        for m, d in FILED_METRICS.items():
+        for m, d in self.metrics.items():
             for c in self.cands(m):
                 for f in self.idx.of_concept(c):
                     if f.unit != self.unit(d) or f.end < first or f.value == f.original_value:
@@ -1098,6 +1109,9 @@ ZERO_FLOWS = {
 # Stock pay is zero only for a company that says it grants none (company.yaml no_stock_pay,
 # decision 212: Berkshire), and then not where any stock-pay concept has a value.
 _STOCK_PAY = re.compile(r"ShareBased|StockBased|EquityBased|StockOption|RestrictedStock")
+_SOFTWARE_PAID = re.compile(
+    r"(?:Payment|Capitaliz|Develop)\w*Software|Software\w*(?:Addition|Cost)"
+)
 # Money coming in, not paid out: dividend income, a dividend from an equity-method investee
 # (ROAD, BRK-B) or treasury shares reissued (ROAD) do not say a payment was made (decision 211).
 _RECEIVED = re.compile(r"Income|Receiv|Proceeds|Revenue|Investment|Reissued")
@@ -1166,6 +1180,31 @@ def _apply(v: V, metric: str, adjs: list[Adjustment], view: str) -> V:
     )
 
 
+def _free_cash_flow(out: dict[str, V]) -> V:
+    """Operating cash flow less capex, less software where the company prints it as a line of
+    its own (decision 324). A period with no software amount has no free cash flow either, so
+    one series never holds both kinds. A company without such a line has no entry in `out`."""
+    fcf = _op(
+        out["operating_cash_flow"],
+        out["capex"],
+        lambda x, y: x - y,
+        "operating_cash_flow - capex",
+        "operating_cash_flow",
+        "capex",
+    )
+    software = out.get("software_spending")
+    if software is None or fcf.value is None:
+        return fcf
+    return _op(
+        fcf,
+        software,
+        lambda x, y: x - y,
+        "operating_cash_flow - capex - software_spending",
+        "operating_cash_flow - capex",
+        "software_spending",
+    )
+
+
 def derive(
     filed: dict[str, V], adjs: list[Adjustment], view: str, amort_rate: V | None = None
 ) -> dict[str, V]:
@@ -1173,19 +1212,7 @@ def derive(
     sub = lambda x, y: x - y  # noqa: E731
     add = lambda x, y: x + y  # noqa: E731
     div = lambda x, y: x / y  # noqa: E731
-    out["fcf"] = _apply(
-        _op(
-            out["operating_cash_flow"],
-            out["capex"],
-            sub,
-            "operating_cash_flow - capex",
-            "operating_cash_flow",
-            "capex",
-        ),
-        "fcf",
-        adjs,
-        view,
-    )
+    out["fcf"] = _apply(_free_cash_flow(out), "fcf", adjs, view)
     out["fcf_ex_sbc"] = _apply(
         _op(out["fcf"], out["sbc"], sub, "fcf - sbc", "fcf", "sbc"), "fcf_ex_sbc", adjs, view
     )

@@ -78,6 +78,13 @@ non_gaap_tax_rates:
   2025: {rate: 0.12, source: "[filed] Q4 2025 8-K Ex. 99.1 0000050863-26-000009: 'For 2025 and 2024, we determined the projected non-GAAP tax rate to be 12% and 13%, respectively'"}
   2026: {rate: 0.11, source: "[filed] Q4 2025 8-K Ex. 99.1 0000050863-26-000009: 'For 2026, we determined the projected non-GAAP tax rate to be 11%'; repeated in the 2026 releases"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "internal-use software is amortized with the intangible assets (10-K 0000050863-26-000011, Note 1), and no cash amount is given. \"Purchases of licensed technology and patents\", printed once ($115M, 2017Q1, 10-Q 0000050863-17-000029), is licenses"
+  not_subtracted:
+    - "PaymentsToAcquireIntangibleAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

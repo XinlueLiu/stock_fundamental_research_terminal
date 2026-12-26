@@ -213,6 +213,13 @@ non_gaap_tax_rates:
   2025: {rate: 0.2444, source: "[derived] 8-K Ex. 99.1 0001628280-26-011106 (Q4 2025 release, twelve months): income tax effects $142.1M / pre-tax adjustments $581.4M"}
   2026: {rate: 0.2849, source: "[derived] 8-K Ex. 99.1 0001628280-26-071086 (Q3 2026 release, nine months): income tax effects $70.2M / pre-tax adjustments $246.4M (nine months; replace with the full year after the Q4 release)"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "\"Capitalized internal software development costs\" is a class of property and equipment (10-K 0001628280-26-011360). The line for intangible assets was under $1M a year and is not printed after 2024"
+  not_subtracted:
+    - "PaymentsToAcquireIntangibleAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

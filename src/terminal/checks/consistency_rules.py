@@ -589,7 +589,7 @@ def cash_flow_is_the_printed_line(d: Data) -> Outcome:
                     v = here[-1][0][1]
                     hits.append(Finding("R5", metric, (period,), why, None, v, _names(here[-1])))
     checked = f"{n} figures against {len(windows)} printed cash flow periods"
-    found = [h for h in hits if h] + _joined_tags(d)
+    found = [h for h in hits if h] + _joined_tags(d) + software_is_subtracted(d)
     return Outcome(checked if n else "not checked: no printed cash flow pages", grouped(found))
 
 
@@ -620,6 +620,60 @@ def _joined_tags(d: Data) -> list[Finding]:
                     Finding("R5", f"{m} tags", (str(f.end),), why, f.value, v, f"{b}; ours = {a}")
                 )
     return out
+
+
+# ---- R5, second part: software paid for on a line of its own (Mastercard; decision 324) ----------
+_SOFTWARE_LINE = re.compile(
+    r"software|intangible|licen[cs]ed technology|capitali[sz]ed (?:development|technology)", re.I
+)
+_PAID_FOR = re.compile(
+    r"^(?:cash paid|payments?|purchases?|additions?|acquisitions?|capitali[sz]\w+|investments?"
+    r"|expenditures?)\b",
+    re.I,
+)
+# A line that names property too is the capex line, which is subtracted (GE, Visa).
+_NOT_APART = re.compile(
+    r"property|proceeds|sales? of|amorti[sz]|impair|accrued|unpaid|payable|non-?cash|incurred", re.I
+)
+
+
+def _software_lines(d: Data) -> dict[str, tuple[str, float, str]]:
+    """tag -> (period, amount, label) of the last printed payment for software or intangible
+    assets, over the periods that have a free cash flow."""
+    ends = {(d.span(p)[1], n): p for ps, n in ((d.quarters, 3), (d.years, 12)) for p in ps}
+    out: dict[str, tuple[str, float, str]] = {}
+    for s in (s for s in d.statements if s.kind == CASH_FLOW):
+        for i, c in enumerate(s.columns):
+            end = c.end.isoformat()
+            p = ends.get((end, 12 if c.months == 12 else 3))
+            if p is None or d.blank(p, "fcf") or not d.on_basis(p, s.filed):
+                continue
+            for x in s.lines:
+                printed = _PAID_FOR.search(x.label) and _SOFTWARE_LINE.search(x.label)
+                if not printed or _NOT_APART.search(x.label) or not x.values[i]:
+                    continue
+                if x.concept not in out or p >= out[x.concept][0]:
+                    out[x.concept] = (p, x.values[i], x.label)
+    return out
+
+
+def software_is_subtracted(d: Data) -> list[Finding]:
+    """Free cash flow takes off software at every company, so each printed line for it is
+    subtracted, or company.yaml `software` says why not; and each company has an answer there."""
+    answer = d.cfg.software
+    if answer is None:
+        why = "company.yaml `software` does not say where the filings hold spending on software"
+        return [Finding("R5", "software", ("all",), why)]
+    ours = {r["concept"] for (_, m), r in d.rows.items() if m in ("capex", "software_spending")}
+    ours |= {*d.cfg.concept_overrides.get("software_spending", []), *answer.not_subtracted}
+    if "capex" in d.cfg.concept_sums:
+        ours |= {*d.cfg.concept_sums["capex"].concepts}
+    why = "is a printed line that free cash flow does not take off, with no reason given"
+    return [
+        Finding("R5", f"software: {tag}", (p,), why, None, v, label)
+        for tag, (p, v, label) in sorted(_software_lines(d).items())
+        if tag not in ours
+    ]
 
 
 # ---- R6: a sold business (SNPS: its depreciation was still in EBITDA) ---------------------------

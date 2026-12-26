@@ -265,6 +265,11 @@ non_gaap_tax_rates:
   2025: {rate: 0.14, source: "8-K 0001730168-25-000116 Ex. 99.1 (Dec 11, 2025), FY2025: $5,491M / $39,219M = 14.0%"}
   2026: {rate: 0.16, source: "8-K 0001730168-26-000089 Ex. 99.1 (Dec 9, 2026), FY2026: $11,029M / $68,932M = 16.0% (the Q1 FY2027 guide also says 16%)"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "no line and no amount for capitalized software in the 10-K 0001730168-26-000094 or earlier ones back to 2018"
+
 kpis: []
 
 profile: {}

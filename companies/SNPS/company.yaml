@@ -27,10 +27,14 @@ concept_overrides:
   # The cash flow statement's "Net cash provided by operating activities": tagged as continuing
   # operations up to the Q2 FY2019 10-Q, though nothing was discontinued then.
   operating_cash_flow: ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+  # "Capitalization of software development costs": the 10-Ks use the first tag, the 10-Qs of
+  # fiscal 2018 to 2023 the second.
+  software_spending: ["PaymentsToAcquireOtherProductiveAssets", "snps:Paymentsforcapitalizedsoftwaredevelopmentcosts"]
 
 # One line under two tags, so a quarter may be a year-to-date difference across them.
 same_line_concepts:
   operating_cash_flow: "the same line of the cash flow statement: nine months of FY2018 are $293.3M under the old tag (10-Q 0000883241-18-000008) and $293.5M under the new one (10-Q 0000883241-19-000015)"
+  software_spending: "the same line of the cash flow statement: nine months of FY2017 are $3,130k under both tags (10-Q 0000883241-17-000007 and 10-Q 0000883241-18-000008)"
   # Q4 FY2023: the year's total, $59,346k (FY2024 10-K), less nine months, $40,258k (Q3 FY2024
   # 10-Q), both tables of total amortization of the continuing business.
   intangible_amortization: "both are the 'Total' of the amortization table in the goodwill and intangibles note; the other meaning of the us-gaap tag is excluded below"
@@ -40,6 +44,7 @@ blank_reasons:
   dividends: "None to show: Synopsys has not paid cash dividends on its common stock (10-K, Item 5). It buys back shares instead."
 
 card_notes:
+  fcf: "After property and equipment and, up to fiscal 2023, after $2M to $4M a year of software Synopsys built to sell. None since."
   capex: "Before sales of buildings, which the filings print apart: $16.3M in 2024Q4 and $74.3M in 2025Q2."
   buybacks: "Counts shares received. The last $150M of a $1.0B purchase in October 2026 was paid that month but arrived in November, so it is not in fiscal 2026."
   total_costs: "Other costs are amortization of bought intangibles (mostly Ansys) and, in fiscal 2026, restructuring."
@@ -98,7 +103,7 @@ bases:
       # equity. Every such figure filed both ways is equal: six months, nine months and the year
       # FY2023 for the flows, EPS of Q2 FY2023 ($1.76) and FY2023 ($7.92), the October 2023
       # balance sheet.
-      unchanged_lines: [operating_cash_flow, capex, sbc, buybacks, depreciation_amortization, eps_diluted, diluted_shares, total_assets, stockholders_equity]
+      unchanged_lines: [operating_cash_flow, capex, software_spending, sbc, buybacks, depreciation_amortization, eps_diluted, diluted_shares, total_assets, stockholders_equity]
       # Software Integrity's own amortization and depreciation, from Note 3.
       discontinued_da:
         2022FY: {usd: 44173000, source: "FY2024 10-K 0000883241-24-000024, Note 3"}
@@ -155,6 +160,15 @@ accepted_findings:
     item: "types: Maintenance and service"
     periods: [2025Q4]
     reason: "the first full quarter with Ansys, bought in July 2025 (10-K 0000883241-25-000028)"
+
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: own_line
+  reason: "\"Capitalization of software development costs\", $2M to $4M a year up to fiscal 2023, zero in fiscal 2024 and 2025 (10-K 0000883241-25-000028); the 10-Qs since fiscal 2025 and the 10-K 0000883241-26-000027 no longer print it"
+  none_since: 2024-11-01
+  not_subtracted:
+    - "PaymentsToAcquireIntangibleAssets"
+    - "PaymentsToAcquireBusinessesNetOfCashAcquired"
 
 kpis: []
 

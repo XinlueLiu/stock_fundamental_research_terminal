@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field, model_validator
 
 # metric -> the metrics it is computed from (one level).
 DEPENDS_ON: dict[str, list[str]] = {
-    "fcf": ["operating_cash_flow", "capex"],
+    "fcf": ["operating_cash_flow", "capex", "software_spending"],
     "fcf_ex_sbc": ["fcf", "sbc"],
     "fcf_per_share": ["fcf", "diluted_shares"],
     "fcf_ex_sbc_per_share": ["fcf_ex_sbc", "diluted_shares"],

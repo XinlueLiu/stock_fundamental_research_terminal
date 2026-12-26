@@ -63,6 +63,11 @@ rounding_tolerances:
     unit_usd: 1000000
     reason: "diluted shares filed in whole millions (FY2024 315M; EPS $11.89 on $3,749M implies about 315.3M) [filed, derived]"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "software for operational use is \"capitalized in Property, plant and equipment\" (10-K 0001868275-26-000032, Note 1)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

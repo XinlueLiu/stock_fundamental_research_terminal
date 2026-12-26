@@ -456,7 +456,8 @@ def _research(evidence, series: dict) -> dict:
         }
 
     eps = ("eps_diluted", "owner_eps", "amortization_after_tax_per_share", "owner_eps_full")
-    cash = ("operating_cash_flow", "capex", "fcf", "sbc", "fcf_ex_sbc")
+    software = ("software_spending",) if "software_spending" in series else ()
+    cash = ("operating_cash_flow", "capex", *software, "fcf", "sbc", "fcf_ex_sbc")
     return {
         "research": {
             **plain_data(evidence),

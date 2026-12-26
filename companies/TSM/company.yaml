@@ -83,6 +83,11 @@ accepted_findings:
     periods: [2025Q4]
     reason: "TSMC prints whole percents: 3% became 4%, one step of rounding (management report cited in manual_kpis.yaml)"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: mixed
+  reason: "\"Intangible assets\", NT$10.1B in 2025 and NT$9.1B in nine months of 2026, holds software and design costs, technology licence fees and patents. Software was 79% of what was added in 2025 (20-F 0001628280-26-025362, Note 17) and 35% in nine months of 2026, when licence fees were 60% (Q3 2026 report 0001046179-26-000801, Note 16)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

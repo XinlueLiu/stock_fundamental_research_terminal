@@ -159,6 +159,11 @@ accepted_findings:
     periods: [2026FY]
     reason: "the case adds back $6.3M of amortization after tax, a figure ROAD files for the year only; the page's owner EPS leaves it out. Same net income and shares"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "one line, \"Purchases of property, plant and equipment\", and no amount for software (10-K 0001628280-26-075744)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

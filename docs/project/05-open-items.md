@@ -422,15 +422,23 @@ Lue reopens them:
   - The case starts from $30.70 (FY2026E). When the FY2026 10-K is out, replace its fourth-quarter estimate, and the after-tax estimates of the
     legal items if a filing gives them.
   - At each results, type the equity-stake amounts from the 10-Q's notes (`adjustments.yaml`), the guides and the promised spending (`manual_kpis.yaml`).
+- **Software in free cash flow** (decision 324; Dec 26, 2026). For Lue, lines that hold software and something else. Nothing was changed:
+  - **TSM**, "Intangible assets": software was 82%, 73% and 79% of what was added in 2023 to 2025, but 35% in nine months of 2026, when technology licenses were 60%. 2025: $31.97B, or $31.65B with the line off. 2026Q3:
+    $14.89B, or $14.73B (NT$9.1B in nine months less NT$3.9B in six). Recommended: take it off. It is under 1.5% of free cash flow, software in most years, and spent every year. The quarters would have to be typed.
+  - **TCEHY**, media content: games, video and music, not software. 2025: $29.9B, or about $26.4B with it off; 2026Q3 -$9.3B, or about -$9.9B. Recommended: leave it; the card says so.
+  - **SAFRY**: 2025 EUR3,921M, Safran's own figure, takes off intangible assets (EUR214M) and capitalised R&D (EUR348M). Without those two it is EUR4,483M. Recommended: keep Safran's definition.
+  - **CDNS**, "Purchases of intangible assets": $0 in 2025, $7.0M in 2026Q2 ($582.3M, or $575.3M). The filing does not say what was bought. Recommended: leave it until it is a yearly cost.
+  - **META**: $2.40B of software licenses bought in 2025 sits in one line with whole companies, and the cash paid is not given. 2025: $46.1B, or $43.7B if all was paid. Recommended: leave it; ask again if 2026's 10-K shows another.
+  - **GOOGL**: one line with whole companies, $1.6B in 2025, no split. Recommended: leave it.
 - **MA** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
-  - **Free cash flow and capitalized software:** ours leaves software out: 2025 $17,159M, or $16,433M with it; 2026Q3 $4,865M or $4,759M. Recommended: take it off. Both are drawn on Operations.
   - **Starting owner EPS of the cases:** $19.85 is adjusted EPS of $20.14, plus $0.31 of amortization, less $0.60 of legal and layoff costs. The page takes neither step ($20.14, +1.5%). Recommended: keep it,
     because the 2031 figures carry the same steps. On the page's basis: Bear 1.9% a year (1.4%), Base 9.0% (8.5%), Bull 11.3% (11.0%).
-  - **2023Q3 tax charge of $115M** stays in owner EPS: the credits that came with it have no filed amount. Recommended: leave it.
+  - **2023Q3 tax charge of $115M:** settled, it stays in owner EPS (Lue, 2026-12-26).
+  - **Quality gate:** buybacks over four quarters are 100.1% of free cash flow now that software comes off (96.1% before), just past the gate of 100%. Nothing to decide; watch it at the next results.
   - **Tripwires**, proposed for thesis.yaml, now empty: sales growth before currency under 7% or services under 12%, two quarters running; card spending growth under 4.5%; cross-border under 5%; payments to banks
     up over 2.2 points in a year, or above 55% of fees in 2027; the card-routing law passes either chamber. These are the report's own lines.
   - Correlation group is null.
-  - **At each results:** type `network_fees`, `network_rebates` and `capitalized_software` from the 10-Q (`manual_kpis.yaml`); in January also the fourth quarter's EPS and shares (`filed_quarters.yaml`), and with the
+  - **At each results:** type `network_fees` and `network_rebates` from the 10-Q (`manual_kpis.yaml`); in January also the fourth quarter's EPS and shares (`filed_quarters.yaml`), and with the
     10-K the four kinds of fees. Read tax notes for one-offs that Mastercard's adjusted EPS keeps.
   - After the late January results: replace Q4 consensus ($5.11) in Base's FY2026 owner EPS with the reported figure.
   - Stays blank: amortization of bought intangibles (filed by year, with software in it).
@@ -770,8 +778,8 @@ Lue reopens them:
     stock pay once. Check the equity gain's assumed zero tax, acquired-only amortization
     and restructuring costs against Q4 and the FY2026 20-F. Q3 current debt is not
     separately disclosed; the engine's zero default cannot establish net cash.
-  - **FCF:** The terminal deducts PP&E only. ASML also deducts intangible purchases
-    (€33.9m Q3, €162.9m TTM). Keep the definitions distinct when comparing USD and EUR.
+  - **FCF:** Since Dec 26 the terminal takes off intangible purchases too, as ASML does (decision 324). At each results,
+    type `intangible_purchases` with the quarter (`filed_quarters.yaml`); without it free cash flow is blank.
   - **Coverage:** Resolve the incomplete FY2023–25 sums. Done Dec 21 (decision 262
     proposed): fiscal years from FY2016 (20-F only, FY2016-17 as restated for ASC 606) and
     dividends from FY2019 (`PaymentsOfOrdinaryDividends`). Still open: pre-2023 quarters

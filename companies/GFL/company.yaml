@@ -52,6 +52,11 @@ bases:
       closed: 2026-09-01
       source: "[filed] 6-K 0001104659-26-104147 (Ex. 99.1 tm2624383d1): completion of the SECURE acquisition, Sep 1, 2026; paid partly in new shares (basic shares 360.9M at Jun 30 to 436.0M at Sep 30, Q3 2026 release)"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "one line, \"Purchase of property and equipment\", tagged as property and intangible assets (40-F 0001104659-26-016748) and printed that way until 2021; \"Computer software and equipment\" is a class of property (2020 interim statements 0001104659-20-091103)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

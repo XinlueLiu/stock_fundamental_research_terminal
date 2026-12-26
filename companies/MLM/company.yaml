@@ -100,6 +100,11 @@ bases:
       closed: 2026-08-21
       source: "[filed] 8-K 0000950157-26-000946 (filed Aug 24, 2026), Items 2.01 and 3.02: closed Aug 21, 2026 for about $7 billion in cash and 10,953,543 new shares (valued at $6.5 billion)"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "one line, \"Additions to property, plant and equipment\", and no amount for software (10-K 0001193125-26-059193)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

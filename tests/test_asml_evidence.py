@@ -37,8 +37,7 @@ def test_public_review_scope_and_provenance(review):
     assert "not new orders" in review.business.peer_scope
     assert "nil tax assumed" in review.clean_label
     assert "EUR" in review.definitions and "USD" in review.definitions
-    assert "PP&E purchases only" in review.definitions
-    assert "ASML also deducts intangible purchases" in review.definitions
+    assert "and of intangible assets, as ASML does" in review.definitions
     assert "current debt" in review.definitions and "cash advances" in review.definitions
     assert "neither attributes" in review.scenario_warning
     assert "September 27, 2026" in review.scenario_warning

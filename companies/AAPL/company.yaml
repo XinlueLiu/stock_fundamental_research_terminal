@@ -83,6 +83,13 @@ fact_exclusions:
 
 bases: {}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "internal-use software is in \"Machinery, equipment and internal-use software\" (10-K 0000320193-26-000026, property note). The line for intangible assets, last printed in the quarter to December 2017 ($154M; $344M in fiscal 2017), bought patents and licenses (10-K 0000320193-17-000070, Note 4)"
+  not_subtracted:
+    - "PaymentsToAcquireIntangibleAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

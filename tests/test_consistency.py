@@ -64,7 +64,8 @@ def make(tmp_path):
                 (concept, start, end, v * M, form, accession, frame),
             )
         base = {"cik": "1", "fiscal_year_end": "12-31", "coverage_start": "2025Q1"}
-        cfg = CompanyConfig(ticker="TST", name="Test", history_start=2025, **base, **config)
+        base["software"] = {"where": "no_line", "reason": "made up"}
+        cfg = CompanyConfig(ticker="TST", name="Test", history_start=2025, **(base | config))
         company = Company(
             config=cfg, adjustments=list(adjustments), manual_kpis=[], thesis=ThesisFile()
         )
@@ -214,6 +215,36 @@ def test_a_depreciation_line_left_out_is_named(make):
     )
     (got,) = rules.cash_flow_is_the_printed_line(d).findings
     assert (got.other, got.detail) == (100 * M, "leaves out a printed line")
+
+
+SOFTWARE_LINE = ("PaymentsToAcquireSoftware", "Capitalized software", -7)
+INSIDE = {"where": "in_capex", "reason": "the property note"}
+OWN = {"where": "own_line", "reason": "10-K"}
+
+
+@pytest.mark.parametrize(
+    ("config", "found"),
+    [
+        ({"software": None}, ["software"]),  # nobody has read the filings yet
+        ({"software": INSIDE}, [f"software: {SOFTWARE_LINE[0]}"]),
+        ({"software": INSIDE | {"not_subtracted": [SOFTWARE_LINE[0]]}}, []),
+        ({"software": OWN, "concept_overrides": {"software_spending": [SOFTWARE_LINE[0]]}}, []),
+    ],
+)
+def test_software_on_its_own_line_is_subtracted_or_explained(make, config, found):
+    """Mastercard: $726M a year on a line of its own that free cash flow left out."""
+    figures, printed = (
+        {"2025FY": {"fcf": 88}},
+        page(CASH_FLOW, date(2025, 12, 31), 12, SOFTWARE_LINE),
+    )
+    d = make(figures, [printed], **config)
+    assert [f.item for f in rules.software_is_subtracted(d)] == found
+
+
+def test_a_line_that_names_property_is_the_capex_line(make):
+    line = ("Capex", "Additions to property, plant and equipment and internal-use software", -7)
+    d = make({"2025FY": {"fcf": 88}}, [page(CASH_FLOW, date(2025, 12, 31), 12, line)])
+    assert rules._software_lines(d) == {}
 
 
 # ---- R6 -----------------------------------------------------------------------------------------

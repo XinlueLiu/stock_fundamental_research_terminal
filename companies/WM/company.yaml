@@ -131,6 +131,11 @@ bases:
 # after-tax amortization uses the build's default (05).
 non_gaap_tax_rates: {}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: in_capex
+  reason: "internal-use software is among the assets under construction in property and equipment (10-K 0001104659-26-012049, Note 2)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

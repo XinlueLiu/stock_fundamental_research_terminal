@@ -46,6 +46,7 @@ reports:
     depreciation_amortization: 170.3
     sbc: 18.3
     capex: 532.0
+    intangible_purchases: 7.4
     dividends_paid: 541.1
     treasury_purchase: 396.2
 - period: 2023Q2
@@ -74,6 +75,7 @@ reports:
     depreciation_amortization: 181.2
     sbc: 33.4
     capex: 537.8
+    intangible_purchases: 6.6
     dividends_paid: 666.1
     treasury_purchase: 492.6
 - period: 2023Q3
@@ -102,6 +104,7 @@ reports:
     depreciation_amortization: 176.2
     sbc: 41.5
     capex: 501.8
+    intangible_purchases: 8.3
     dividends_paid: 570.4
     treasury_purchase: 111.1
 - period: 2023Q4
@@ -123,6 +126,7 @@ reports:
     depreciation_amortization: 212.1
     sbc: 41.6
     capex: 584.0
+    intangible_purchases: 18.3
     dividends_paid: 570.8
     treasury_purchase: 0
 - period: 2024Q1
@@ -151,6 +155,7 @@ reports:
     depreciation_amortization: 214.4
     sbc: 19.8
     capex: 417.3
+    intangible_purchases: 6.5
     dividends_paid: 571.0
     treasury_purchase: 385.1
 - period: 2024Q2
@@ -179,6 +184,7 @@ reports:
     depreciation_amortization: 227.5
     sbc: 46.5
     capex: 531.0
+    intangible_purchases: 7.0
     dividends_paid: 688.3
     treasury_purchase: 114.9
 - period: 2024Q3
@@ -207,6 +213,7 @@ reports:
     depreciation_amortization: 235.7
     sbc: 53.3
     capex: 414.9
+    intangible_purchases: 0.9
     dividends_paid: 595.8
     treasury_purchase: 0
 - period: 2024Q4
@@ -229,6 +236,7 @@ reports:
     depreciation_amortization: 241.0
     sbc: 53.0
     capex: 704.0
+    intangible_purchases: 1.5
     dividends_paid: 597.8
     treasury_purchase: 0
 - period: 2025Q1
@@ -258,6 +266,7 @@ reports:
     depreciation_amortization: 241.3
     sbc: 40.0
     capex: 415.0
+    intangible_purchases: 1.5
     dividends_paid: 597.2
     treasury_purchase: 2592.6
 - period: 2025Q2
@@ -287,6 +296,7 @@ reports:
     depreciation_amortization: 254.9
     sbc: 49.0
     capex: 414.8
+    intangible_purchases: 14.1
     dividends_paid: 714.4
     treasury_purchase: 1485.2
 - period: 2025Q3
@@ -316,6 +326,7 @@ reports:
     depreciation_amortization: 274.6
     sbc: 57.7
     capex: 295.9
+    intangible_purchases: 19.5
     dividends_paid: 619.6
     treasury_purchase: 172.2
 - period: 2025Q4
@@ -338,6 +349,7 @@ reports:
     depreciation_amortization: 255.2
     sbc: 55.6
     capex: 447.9
+    intangible_purchases: 22.5
     dividends_paid: 619.2
     treasury_purchase: 1700.0
 - period: 2026Q1
@@ -368,6 +380,7 @@ reports:
     depreciation_amortization: 259.4
     sbc: 31.1
     capex: 402.4
+    intangible_purchases: 19.9
     dividends_paid: 617.0
     treasury_purchase: 1000.0
 - period: 2026Q2
@@ -398,6 +411,7 @@ reports:
     depreciation_amortization: 246.9
     sbc: 58.5
     capex: 299.4
+    intangible_purchases: 86.6
     dividends_paid: 1038.5
     treasury_purchase: 1077.5
 - period: 2026Q3
@@ -428,5 +442,6 @@ reports:
     depreciation_amortization: 262.9
     sbc: 73.2
     capex: 413.3
+    intangible_purchases: 33.9
     dividends_paid: 721.3
     treasury_purchase: 4071.0

@@ -42,6 +42,7 @@ splits: []
 # filed_quarters.yaml (checked Dec 12 through companyconcept, stored copies), with two
 # second candidates for the older 20-F years:
 concept_overrides:
+  software_spending: ["PaymentsToAcquireIntangibleAssets"]   # mostly software for its own use
   # The 2016-2018 20-Fs tag "Net cash provided by operating activities" as
   # ...ContinuingOperations (FY2016 EUR 1,665.9M; 2018 20-F cash flow statement:
   # "Net cash provided by operating activities 1,665.9 1,818.3 3,072.7"); from FY2017 the
@@ -102,6 +103,14 @@ concept_sums: {}
 market_cap_shares:
   basis: diluted
   reason: "ASML's quarterly 6-Ks carry no cover-page share count; diluted weighted-average shares from ASML's US GAAP statements, e.g. 383.5M in Q3 2026"
+
+card_notes:
+  fcf: "After property and equipment and after purchases of intangible assets, mostly software for ASML's own use: EUR413M and EUR34M in 2026Q3, EUR1,574M and EUR58M in 2025. ASML counts it the same way."
+
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: own_line
+  reason: "\"Purchase of intangible assets\", EUR57.6M in 2025 (20-F 0001628280-26-011378). All of 2024 and 2025 is capitalized cost of internal-use software (Note 12); 2019 also holds the patents bought from Mapper. ASML takes the line off in its own free cash flow"
 
 kpis: []
 

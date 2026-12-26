@@ -57,6 +57,11 @@ card_notes:
 # Read against Tencent's documents under every rule (docs/project/12).
 reviewed: 2026-12-25
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: mixed
+  reason: "software and intellectual property are inside the capital expenditures taken off (2025 annual report, page 17, note d). Cash paid for media content is apart, RMB24.6B in 2025: game licences, video and music, not software"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

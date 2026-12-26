@@ -61,6 +61,11 @@ market_cap_shares:
   basis: diluted
   reason: "21,191,530 shares outstanding and weighted (Constellation Q3 2021 financial statements, notes 12 and 14); every release since says there was no change in the number of shares outstanding"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "\"To date, no material development expenditures have been capitalized\" (annual statements 2025 and 2018, research and development policy); investing prints \"Property and equipment purchased\" alone"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

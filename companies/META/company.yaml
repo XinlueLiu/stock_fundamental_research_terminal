@@ -165,6 +165,15 @@ accepted_findings:
 # Read against Meta's filings under every rule (docs/project/12).
 reviewed: 2026-12-25
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: mixed
+  reason: "its own software development was \"not material to date\" (10-K 0001628280-26-003942, Note 1). Intangible assets are bought in one line with whole companies, $4.2B in 2025. The note says $2.40B of software licenses was bought that year, without the cash paid"
+  not_subtracted:
+    - "fb:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets"
+    - "meta:PaymentsToAcquireBusinessesAndIntangibleAssets"
+    - "meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

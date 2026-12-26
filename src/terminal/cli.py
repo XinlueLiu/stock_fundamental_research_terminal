@@ -42,6 +42,7 @@ class Convention(StrEnum):
 TABLE = [
     "operating_cash_flow",
     "capex",
+    "software_spending",
     "fcf",
     "sbc",
     "fcf_ex_sbc",
@@ -51,6 +52,7 @@ TABLE = [
 HEADERS = {
     "operating_cash_flow": "OCF",
     "capex": "Capex",
+    "software_spending": "Software",
     "fcf": "FCF",
     "sbc": "SBC",
     "fcf_ex_sbc": "FCF ex-SBC",
@@ -316,6 +318,7 @@ def show(
                 for p in view_series(store, m, view.value, clean, convention.value)
             }
             for m in TABLE
+            if m != "software_spending" or m in ctx.company.config.concept_overrides
         }
         periods = [
             p.fiscal_period
@@ -327,11 +330,11 @@ def show(
             f"{ctx.ticker} {view.value}, {name}; $ millions, shares millions, "
             f"per-share convention ({convention.value})"
         )
-        hdr = ["Period"] + [HEADERS[m] for m in TABLE]
+        hdr = ["Period"] + [HEADERS[m] for m in cols]
         typer.echo(" | ".join(f"{h:>15}" for h in hdr))
         for fp in periods:
             cells = [fp]
-            for m in TABLE:
+            for m in cols:
                 p = cols[m].get(fp)
                 if (fp, m) in held:
                     cells.append("HELD")

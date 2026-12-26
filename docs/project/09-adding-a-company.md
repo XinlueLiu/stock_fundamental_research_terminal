@@ -59,6 +59,10 @@ While Lue still has it, cross-check against a third party (Qualtrim, read-only, 
 readings as `companies/TICKER/crosscheck/<source>-<date>.yaml` and run `terminal verify
 TICKER`. A difference is explained by a definition (DATA_NOTES), never tuned away.
 
+**Software (decision 324).** Free cash flow takes off cash spent on software at every company. Read the investing section and the property note of the latest 10-K, the latest 10-Q and one old year, then fill in
+`software` in `company.yaml`: `in_capex`, `own_line`, `no_line` or `mixed`, with the filing in `reason`. For `own_line`, name the tag in `concept_overrides` under `software_spending`. List a printed line you leave alone in
+`not_subtracted`. A line that mixes software with something else goes to Lue in 05. `terminal consistency` (R5) reports a missing answer.
+
 ### 1b. Basis breaks: a restatement or a large acquisition
 
 A later 10-K/10-Q can restate earlier years (a divestiture, a segment recast) and a large

@@ -3153,3 +3153,14 @@ Each entry: the decision, why, and what would change it.
     - A year restated twice, its nine months once, is on two bases. R2 reports it; `as_filed_in` in `fact_exclusions` names the filing whose year stands beside those nine months.
     - After a change of presentation, look for an 8-K under Item 7.01 with old quarters on the new basis. We save results 8-Ks (Item 2.02) only.
     - What would change it: tagged data that carries these figures by quarter.
+324. **Free cash flow takes off software at every company** (Lue, 2026-12-26). It subtracts cash spent on software a company builds for itself or to sell, whether the cash flow statement prints it inside
+    the property line or on a line of its own.
+    - Why: it is spent every year, and Visa, GE and others already print one line that holds it. Leaving out Mastercard's own line made its free cash flow $726M too high in 2025.
+    - Not covered: buying a company, and a one-time purchase of patents, licenses or customer lists (SNPS's $16.7B for Ansys).
+    - How: `capex` stays the printed line. The metric `software_spending` holds software printed apart, and free cash flow is operating cash flow less both. No amount means no free cash flow, never the figure
+      before software. A line that ended counts as zero only from the date in `none_since`.
+    - Every company has an answer in `company.yaml` `software`: `own_line`, `in_capex`, `no_line` or `mixed`, with the filing. R5 reports a company without one, and a printed software or intangibles line that is
+      neither subtracted nor explained.
+    - On a line of its own: MA (every period from 2016), SNPS (up to fiscal 2023), ASML (its intangible assets line, mostly software it uses, as in ASML's own free cash flow).
+    - Left as it was, for Lue: lines that mix software with something else (TSM, TCEHY, CDNS, META, GOOGL) and SAFRY, where Safran's three lines were already taken off. Both figures are in 05.
+    - What would change it: a filing that splits a mixed line.

@@ -89,6 +89,13 @@ non_gaap_tax_rates:
   2025: {rate: 0.165, source: "CFO commentary 0000813672-25-000016 (Feb 18, 2025), outlook: 'Non-GAAP Tax Rate 16.5%' for 2025"}
   2026: {rate: 0.165, source: "CFO commentary 0000813672-26-000013 (Feb 17, 2026), outlook: 'Non-GAAP Tax Rate 16.5%' for 2026"}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: mixed
+  reason: "internal-use software is in the property line (\"Equipment and internal-use software\", 10-K 0000813672-26-000016). \"Purchases of intangible assets\", $0 in 2025 and $7.0M in 2026Q2 (10-Q 0000813672-26-000121), does not say what was bought: Cadence buys technology and patents directly as well as software"
+  not_subtracted:
+    - "PaymentsToAcquireIntangibleAssets"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

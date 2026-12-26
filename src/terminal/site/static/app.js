@@ -1539,7 +1539,7 @@ const pill = (s) => h("span", { class: `pill ${String(s).split(" ")[0]}` }, s);
 const RESEARCH_EPS_NOTE = "GAAP already expenses SBC. Full owner EPS adds back after-tax amortization without deducting SBC again.";
 function researchCashTable(r) {
   const rows = [["Operating cash flow", "operating_cash_flow"], ["Cash PP&E additions", "capex"],
-    ["Free cash flow", "fcf"], ["Stock-based compensation", "sbc"], ["FCF less SBC", "fcf_ex_sbc"]];
+    ...(isNum(r.quarterly.software_spending) ? [["Spending on software", "software_spending"]] : []), ["Free cash flow", "fcf"], ["Stock-based compensation", "sbc"], ["FCF less SBC", "fcf_ex_sbc"]];
   return table(["Quarter", "USD millions"], rows.map(([label, key]) => {
     const v = r.quarterly[key];
     return [label, isNum(v) ? fmtN(v / 1e6, 0) : "—"];

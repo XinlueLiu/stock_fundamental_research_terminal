@@ -270,6 +270,11 @@ accepted_findings:
     periods: [2026Q2]
     reason: "the Just Group purchase closed and added $45B (6-K 0001001085-26-000021)"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "the investing section prints property, investment properties, financial assets and businesses, and no software (Q4 2025 annual report 0001001085-26-000008; Q3 2026 interim report 0001001085-26-000030)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

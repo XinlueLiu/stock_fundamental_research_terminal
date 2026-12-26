@@ -144,6 +144,11 @@ fact_exclusions:
 # Read against the filings under every rule (docs/project/12).
 reviewed: 2026-12-25
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "one line, \"Purchases of property and equipment\", and no amount for software (10-K 0001065280-26-000034)"
+
 kpis:
   - id: company_reported_fcf
     label: Free cash flow as reported by Netflix

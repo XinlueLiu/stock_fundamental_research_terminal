@@ -59,6 +59,11 @@ bases:
       date: 2021-12-14
       source: "[filed] 10-K 0000016875-22-000010: 'On December 14, 2021, the Company issued 262.6 million Common Shares to KCS common stockholders'; the first full quarter of the new count is 2022Q1"
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "one line, \"Additions to properties\", and no amount for software (10-K 0000016875-26-000008)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

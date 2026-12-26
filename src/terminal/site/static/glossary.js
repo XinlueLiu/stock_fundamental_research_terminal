@@ -64,8 +64,8 @@ window.GLOSSARY = {
   owner_eps: { term: "Owner EPS", text: "Earnings per share with one-off items taken out: what a shareholder earns from the ongoing business.",
     how: ["Owner EPS = diluted EPS − one-off items (after tax), e.g. a termination fee received. Stock pay is already expensed in diluted EPS, so it is not taken off again; the SBC bars (after tax, per share) are shown alongside for scale.",
       "+ amortization = owner EPS plus acquired-intangible amortization after tax (framework Nov 14 definition, in full)."] },
-  fcf: { term: "Free cash flow", text: "Cash the business brings in after paying for equipment: what is left for buybacks, debt and dividends.",
-    how: ["FCF = operating cash flow − capital expenditures (both as filed).",
+  fcf: { term: "Free cash flow", text: "Cash the business brings in after paying for equipment and software: what is left for buybacks, debt and dividends.",
+    how: ["FCF = operating cash flow − capital expenditures (both as filed). Software built or bought for use is inside capital expenditures at most companies; where the filing prints it as a line of its own, that line comes off too.",
       "SBC adj. FCF = FCF − stock-based compensation, counting stock pay as a cost.",
       "Per share = the amount ÷ diluted shares."] },
   sbc: { term: "Stock-based compensation", text: "Pay to employees in shares instead of cash. It costs no cash, but new shares dilute owners.",
@@ -88,7 +88,7 @@ window.GLOSSARY = {
     how: ["Gross margin: what is left after the direct cost of what it sells (cost of revenue). (Revenue − cost of revenue) ÷ revenue.",
       "Operating margin: what is left after all operating costs (also marketing, technology, admin), before interest and tax. Operating income ÷ revenue.",
       "Net margin: what is left after everything, including interest and income tax. Net income ÷ revenue.",
-      "FCF margin: the cash left after running the business and paying for equipment. Free cash flow ÷ revenue."] },
+      "FCF margin: the cash left after running the business and paying for equipment and software. Free cash flow ÷ revenue."] },
 
   // ---- Framework ----
   quality_gates: { term: "Quality gates", text: "Rules a business has to pass on quality, each with a limit and a pass or fail.",

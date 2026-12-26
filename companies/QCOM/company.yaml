@@ -90,6 +90,11 @@ rounding_tolerances:
 # year); before FY2026 it taxed each reconciling item on its own.
 non_gaap_tax_rates: {}
 
+# Where the filings hold cash spent on software (decision 324).
+software:
+  where: no_line
+  reason: "one line, \"Capital expenditures\", and no amount for software (10-K 0000804328-26-000128)"
+
 kpis: []
 
 # Shown on the Company tab, entered by hand [L].

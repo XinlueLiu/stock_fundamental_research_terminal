@@ -24,8 +24,8 @@ research:
     quarter's flows and EPS by the average daily EUR per USD rate, then sums
     translated quarters for TTM. Sales mix and down payments stay in EUR.
     Changes in operating assets and liabilities lifted Q3 cash flow but do
-    not isolate cash advances. Terminal FCF deducts cash PP&E purchases only;
-    ASML also deducts intangible purchases. FCF less SBC charges stock pay,
+    not isolate cash advances. Terminal FCF deducts cash purchases of PP&E
+    and of intangible assets, as ASML does. FCF less SBC charges stock pay,
     already expensed in GAAP earnings. Q3 does not break out current debt,
     so net cash based on long-term debt alone is incomplete.
   clean_label: Clean EPS excluding equity investment gain (nil tax assumed)

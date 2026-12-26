@@ -86,6 +86,10 @@ FILED_METRICS: dict[str, MetricDef] = {
             "cashflow",
             ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
         ),
+        # Software a company builds or buys for its own use or to sell, where the cash flow
+        # statement prints it apart from property (decision 324). Free cash flow subtracts it.
+        # Opt-in: elsewhere it is inside the property line and would count twice.
+        MetricDef("software_spending", "Spending on software", "duration", "USD", "cashflow", ()),
         MetricDef(
             "sbc",
             "Stock-based compensation",
@@ -272,7 +276,7 @@ FILED_METRICS: dict[str, MetricDef] = {
 
 # Metrics only some companies' files name a concept for (concept_overrides); the site leaves
 # them out for everyone else, because a blank there is not a gap.
-OPT_IN = frozenset({"personnel", "fulfillment"})
+OPT_IN = frozenset({"personnel", "fulfillment", "software_spending"})
 
 # Metrics computed from filed metrics.
 DERIVED_LABELS = {

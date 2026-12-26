@@ -297,6 +297,31 @@ class AcceptedFinding(BaseModel):
     reason: str = Field(min_length=1)  # with the filing that shows it
 
 
+class SoftwareSpending(BaseModel):
+    """Where the cash flow statement holds cash spent on software the company builds or buys for
+    its own use or to sell (decision 324). Free cash flow subtracts it at every company."""
+
+    model_config = ConfigDict(extra="forbid")
+    # own_line: a line of its own; concept_overrides names its tag and free cash flow takes it off.
+    # in_capex: inside the capex we already subtract.
+    # no_line: the filings show no separate cash amount.
+    # mixed: a line that holds software and something else; left out of free cash flow.
+    where: Literal["own_line", "in_capex", "no_line", "mixed"]
+    reason: str = Field(min_length=1)  # what the filing says, with the filing
+    # Printed investing lines for software or intangible assets that free cash flow does not
+    # subtract, by tag, each explained by `reason`.
+    not_subtracted: list[str] = Field(default_factory=list)
+    # The first day of the fiscal year from which the statement no longer prints the line because
+    # nothing is spent: a year with no tag then counts as zero (own_line only).
+    none_since: date | None = None
+
+    @model_validator(mode="after")
+    def _own_line_only(self) -> SoftwareSpending:
+        if self.none_since and self.where != "own_line":
+            raise ValueError("software: none_since needs where: own_line")
+        return self
+
+
 class ManualProfile(BaseModel):
     """company.yaml `profile`, entered by you [L]. Website and description are only here;
     the cited facts are a fallback the Company tab shows when EDGAR (submissions, Form 4,
@@ -380,6 +405,9 @@ class CompanyConfig(BaseModel):
     # metric -> {concepts, reason}: the metric is the sum of lines tagged separately (CDNS
     # amortization: operating expenses + cost of revenue); blank when a part is missing.
     concept_sums: dict[str, ConceptSum] = Field(default_factory=dict)
+    # Where spending on software sits in the cash flow statement (decision 324). None: nobody has
+    # read it yet, which `terminal consistency` reports.
+    software: SoftwareSpending | None = None
     # Why a figure typed in filed_quarters.yaml wins over the SEC data for the same line and
     # period (decision 312): the two follow different accounting rules, and a fourth quarter
     # is the year less nine months. None: the figure filed last wins.
@@ -448,6 +476,15 @@ class CompanyConfig(BaseModel):
         if empty := sorted(m for m, text in v.items() if not text.strip()):
             raise ValueError(f"card_notes: no text for {', '.join(empty)}")
         return v
+
+    @model_validator(mode="after")
+    def _software_line(self) -> CompanyConfig:
+        own = self.software is not None and self.software.where == "own_line"
+        if own != ("software_spending" in self.concept_overrides):
+            raise ValueError(
+                "software: where: own_line goes with concept_overrides.software_spending"
+            )
+        return self
 
     @model_validator(mode="after")
     def _foreign_filer(self) -> CompanyConfig:
