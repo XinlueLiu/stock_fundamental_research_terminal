@@ -169,6 +169,16 @@ def test_long_term_line_with_a_current_part_from_a_note_is_quiet(make):
     assert not rules.debt_is_every_borrowing_line(make({"2025Q3": figures}, [sheet])).findings
 
 
+@pytest.mark.parametrize(("short", "found"), [(380, True), (7_207, False)])
+def test_a_loan_due_within_a_year_that_only_the_note_gives_is_found(make, short, found):
+    """AMZN: the first tag found, $380M, stood for all; commercial paper is part of the loans."""
+    figures = {"total_debt": 173_125 + short, "long_term_debt": 173_125, "short_term_debt": short}
+    note = {"LongTermDebtCurrent": 6_827, "ShortTermBorrowings": 380, "CommercialPaper": 100}
+    facts = [(c, None, "2025-09-30", v, "10-Q", None) for c, v in note.items()]
+    got = list(rules._due_within_a_year(make({"2025Q3": figures}, facts=facts)))
+    assert [f.other for f in got] == ([7_207 * M] if found else [])
+
+
 def test_debt_of_consolidated_funds_is_put_to_a_person(make):
     d = make({"2025Q3": {"cash": 657, "total_debt": 1_696}}, [SHEET])
     assert [f.item for f in rules.cash_and_debt_scope(d).findings] == ["x:FundBorrowings"]
@@ -382,6 +392,31 @@ def test_a_restated_year_less_nine_old_months_is_found(make, nine_months_restate
 
 
 # ---- R12 ----------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("lines", "found"), [(("a", "b"), 2), (("a",), 0)])
+def test_a_split_filed_under_the_older_axis_is_found(make, tmp_path, monkeypatch, lines, found):
+    """AMZN: sales lines read on srt: alone began in 2017Q3. One line of two is an older split."""
+    from terminal.metrics.kpis import KpiConfig
+    from terminal.sec.xbrl import Fact
+
+    (tmp_path / "x.xml").write_bytes(b"x")
+    span = (date(2025, 7, 1), date(2025, 9, 30))
+    facts = [
+        Fact("us-gaap:Revenues", 5.0, "USD", *span, (("us-gaap:ProductOrServiceAxis", x),))
+        for x in lines
+    ]
+    monkeypatch.setattr(rules, "docs_of", lambda *_: [dict(accession="a", doc="x", filed="2017")])
+    monkeypatch.setattr(rules, "path_of", lambda *_: tmp_path / "x.xml")
+    monkeypatch.setattr(rules, "parse_instance", lambda _b: facts)
+    spec = {"concepts": ["us-gaap:Revenues"], "kind": "flow"}
+    metrics = {x: spec | {"dims": {"srt:ProductOrServiceAxis": x}} for x in ("a", "b")}
+    d = make({"2025Q3": {"revenue": 10}})
+    cfg = KpiConfig(metrics=metrics)
+    assert len(rules._older_axis_unread(d, cfg, {"a", "b"})) == found
+    named = {"us-gaap:ProductOrServiceAxis": "srt:ProductOrServiceAxis"}
+    cfg = KpiConfig(metrics=metrics, axis_aliases=named)
+    assert not rules._older_axis_unread(d, cfg, {"a", "b"})
+
+
 def test_a_6k_figure_among_10q_figures_is_found(make):
     """BAM: June 2024 came from the 6-K of the company that held 25% of the business."""
     facts = [

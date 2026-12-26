@@ -109,6 +109,9 @@ class KpiConfig(BaseModel):
     # (axis, member) pairs that do not split a figure; member "*" is any member of the axis
     ignore_dims: list[tuple[str, str]] = Field(default_factory=list)
     member_aliases: dict[str, str] = Field(default_factory=dict)
+    # An axis the taxonomy renamed: us-gaap:ProductOrServiceAxis is srt: from the summer of 2018,
+    # so a split of sales read on the new name alone starts a year or two late (AMZN).
+    axis_aliases: dict[str, str] = Field(default_factory=dict)
     metrics: dict[str, Spec] = Field(default_factory=dict)
     derived: dict[str, list[tuple[int, str]]] = Field(default_factory=dict)
     text_metrics: list[TextMetric] = Field(default_factory=list)  # metrics/textkpis.py
@@ -140,7 +143,7 @@ def _dims(f: Fact, cfg: KpiConfig) -> tuple[tuple[str, str], ...]:
     ignore = {tuple(x) for x in cfg.ignore_dims}
     return tuple(
         sorted(
-            (a, cfg.member_aliases.get(m, m))
+            (cfg.axis_aliases.get(a, a), cfg.member_aliases.get(m, m))
             for a, m in f.dims
             if (a, m) not in ignore and (a, "*") not in ignore
         )

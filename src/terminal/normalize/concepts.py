@@ -212,6 +212,9 @@ FILED_METRICS: dict[str, MetricDef] = {
         # elsewhere pay sits inside cost of revenue, marketing and G&A and would count twice.
         # A company whose statement lists it names the tag in concept_overrides.
         MetricDef("personnel", "Compensation", "duration", "USD", "income", ()),
+        # Warehouse and delivery costs printed as a line of their own (AMZN). Opt-in for the same
+        # reason: elsewhere they sit inside cost of revenue.
+        MetricDef("fulfillment", "Fulfillment", "duration", "USD", "income", ()),
         MetricDef(
             "depreciation_amortization",
             "Depreciation and amortization",
@@ -269,7 +272,7 @@ FILED_METRICS: dict[str, MetricDef] = {
 
 # Metrics only some companies' files name a concept for (concept_overrides); the site leaves
 # them out for everyone else, because a blank there is not a gap.
-OPT_IN = frozenset({"personnel"})
+OPT_IN = frozenset({"personnel", "fulfillment"})
 
 # Metrics computed from filed metrics.
 DERIVED_LABELS = {

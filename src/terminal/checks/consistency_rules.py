@@ -8,6 +8,7 @@ what is wrong.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterator
 from datetime import date, timedelta
 from itertools import combinations
@@ -280,6 +281,9 @@ _NOT_BORROWING = re.compile(
     r"interest|issuance cost|securit|receivable|preferred|stock|deferred|accrued|shares", re.I
 )
 
+SHORT_LOANS = {"ShortTermBorrowings", "CommercialPaper", "OtherShortTermBorrowings"}
+SHORT_GAP = 0.01  # of all debt
+
 
 def _borrowing_lines(lines: tuple[Line, ...], col: int) -> list[tuple[Line, float]]:
     """The borrowing lines on the liabilities side of a printed balance sheet."""
@@ -320,10 +324,26 @@ def _debt_on_page(d: Data) -> Iterator[Finding | None]:
         yield Finding("R3", "total_debt", (p,), why, ours, printed, names)
 
 
+def _due_within_a_year(d: Data) -> Iterator[Finding]:
+    """Loans due within a year that only the debt note prints, because the balance sheet holds them
+    in accrued expenses (AMZN): the first tag found took $0.4B of $7.2B. Commercial paper can be
+    part of short-term borrowings, so of those two only the larger counts."""
+    for p in d.quarters:
+        ours, whole = d.value(p, "short_term_debt"), d.value(p, "total_debt")
+        end = date.fromisoformat(d.span(p)[1])
+        tags = {f.concept: f.value for f in d.index.instants_at(end) if f.value}
+        parts = ["LongTermDebtCurrent"] if "LongTermDebtCurrent" in tags else []
+        parts += sorted(SHORT_LOANS & set(tags), key=tags.get)[-1:]
+        noted = sum(tags[c] for c in parts)
+        if whole and noted - (ours or 0) > SHORT_GAP * whole:
+            why = "leaves out a loan due within a year that the debt note tags"
+            yield Finding("R3", "short_term_debt", (p,), why, ours, noted, " + ".join(parts))
+
+
 def debt_is_every_borrowing_line(d: Data) -> Outcome:
     hits = list(_debt_on_page(d))
     if hits:
-        found = grouped(h for h in hits if h)
+        found = grouped([h for h in hits if h] + list(_due_within_a_year(d)))
         return Outcome(f"{len(hits)} printed balance sheets", found)
     # No printed pages: fall back on borrowing-type tags, which also catches a note's total.
     n = 0
@@ -608,7 +628,7 @@ def sold_business_is_out(d: Data) -> Outcome:
 
 
 # ---- R7: the costs chart (GE and 13 others: SG&A read by nothing) -------------------------------
-COST_PARTS = ("cost_of_revenue", "marketing", "g_and_a", "tech_dev", "personnel")
+COST_PARTS = ("cost_of_revenue", "marketing", "g_and_a", "tech_dev", "personnel", "fulfillment")
 COST_GAP = 0.03
 COST_YEAR_END = 0.01  # a fourth quarter this far off after three that add up (NFLX)
 
@@ -897,6 +917,51 @@ def _year_end_mixes_bases(d: Data, drawn: set[str]) -> list[Finding]:
     return out
 
 
+# Two axes the taxonomy moved from us-gaap: to srt: in 2018.
+_MOVED_AXES = {
+    f"us-gaap:{a}": f"srt:{a}" for a in ("ProductOrServiceAxis", "StatementGeographicalAxis")
+}
+
+
+def _older_axis_unread(d: Data, cfg, drawn: set[str]) -> list[Finding]:
+    """A split of sales read on the axis's new name only, so it starts a year or two after the
+    filings do (AMZN: the lines began in 2017Q3). A metric with a start of its own is meant to."""
+    from terminal.metrics.kpis import _match
+
+    names = {
+        m: s for m, s in cfg.metrics.items() if m in drawn and any("srt:" in a for a in s.dims)
+    }
+    names = {m: s for m, s in names.items() if not (s.first or s.filed_from) and s.kind == "flow"}
+    if not names or cfg.axis_aliases:
+        return []
+    old = cfg.model_copy(update={"axis_aliases": _MOVED_AXES})
+    ends = {d.span(p)[1]: p for p in d.quarters}
+    sql = "SELECT metric, fiscal_period FROM filing_kpis WHERE ticker=?"
+    have = {tuple(r) for r in d.conn.execute(sql, (d.ticker,))}
+    unread: dict[str, dict[str, float]] = {}
+    for r in docs_of(d.conn, d.ticker, "xbrl"):
+        path = path_of(d.paths.sec_cache, d.cfg.cik, r["accession"], r["doc"])
+        if r["filed"] > "2019" or not path.is_file():
+            continue
+        for f in parse_instance(path.read_bytes()):
+            p = ends.get(f.end.isoformat())
+            if not f.start or not p or (f.end - f.start).days > 100:
+                continue
+            for m, spec in names.items():
+                if (m, p) not in have and _match(f, spec, old) is not None:
+                    unread.setdefault(m, {})[p] = f.value
+    # One member of an older, coarser split is another definition (META's rest of the world in
+    # 2016), so only quarters where most of the lines are there count.
+    found = Counter(p for by in unread.values() for p in by)
+    full = {p for p, n in found.items() if n > len(names) / 2}
+    why = "is filed under the axis's older name, which kpis.yaml does not read (axis_aliases)"
+    return [
+        Finding("R10", m, tuple(ps), why, None, by[ps[-1]])
+        for m, by in unread.items()
+        if (ps := sorted(full & set(by)))
+    ]
+
+
 def _typed_twice(d: Data) -> list[Finding]:
     """A KPI typed at two dates with two values: the later release changed the year-ago figure."""
     sql = """SELECT metric, fiscal_period, MIN(value), MAX(value) FROM manual_inputs
@@ -950,6 +1015,7 @@ def kpis_keep_one_definition(d: Data) -> Outcome:
     known = {p for p in d.quarters for a in deals if d.span(p)[0] <= str(a.closed) <= d.span(p)[1]}
     refs = {r.partition(":")[2] for c in cfg.charts for r in chart_refs(c)}
     hits = _restated_kpis(d, refs) + _year_end_mixes_bases(d, refs) + _typed_twice(d)
+    hits += _older_axis_unread(d, cfg, refs)
     for c in cfg.charts:
         plain = [t for t in c.get("traces", []) if "transform" not in t and "company" not in t]
         points = {t["name"]: {p: x.value for p, x in pool.trace_points(t).items()} for t in plain}

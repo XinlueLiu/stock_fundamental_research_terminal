@@ -58,6 +58,7 @@ FIN_OPTIONAL = (
     "g_and_a",
     "sga",
     "personnel",
+    "fulfillment",
     "total_costs",
     "owner_eps_full",
     "sbc_after_tax_per_share",

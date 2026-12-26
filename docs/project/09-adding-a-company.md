@@ -176,6 +176,11 @@ target.
 - **One line, two tags** (10-K vs 10-Q concept): `same_line_concepts`, with the caption
   from both filings. **One metric, two lines** (amortization in opex and in cost of
   revenue): `concept_sums`; compare with the release's reconciliation total.
+- **Debt due within a year that only the debt note gives** (Amazon): the balance sheet holds it in accrued
+  expenses, so no printed line warns. Add the note's parts in `concept_sums`; `terminal consistency` (R3) finds a missing one.
+- **A sales axis renamed in 2018** (`us-gaap:ProductOrServiceAxis` became `srt:`): kpis.yaml `axis_aliases` joins them, as
+  `member_aliases` does for a member with two names. Without it the lines start in 2017 or 2018 (R10 finds it).
+- **Warehouse costs printed apart** (Amazon): name the tag under `fulfillment` in `concept_overrides`; no default reads it.
 - **Debt tagged only by segment or entity** (Berkshire, decision 210): decision 203 would
   read the missing undimensioned tag as zero debt. Set `debt_tagged_by_dimension` to the
   reason and the lines stay blank until an override names the parts.

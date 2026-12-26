@@ -138,3 +138,10 @@ def test_compensation_has_no_default_concept():
     """Elsewhere pay sits inside other cost lines, so a default tag would count it twice."""
     assert "personnel" in OPT_IN and FILED_METRICS["personnel"].candidates == ()
     assert "personnel" in CO.config.concept_overrides
+
+
+def test_fulfillment_has_no_default_concept():
+    """Amazon prints it as a line of its own; elsewhere it is inside cost of revenue."""
+    assert "fulfillment" in OPT_IN and FILED_METRICS["fulfillment"].candidates == ()
+    config = load_company(ROOT / "companies" / "AMZN").config
+    assert config.concept_overrides["fulfillment"] == ["amzn:FulfillmentExpense"]

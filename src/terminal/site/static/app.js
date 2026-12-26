@@ -1392,10 +1392,12 @@ const unplacedCosts = (tot, partRows) => {
 function costsCard() {
   // SG&A is the one combined line some companies file instead of marketing and G&A; the export
   // blanks it where either of those has a value, so no cost is stacked twice (decision 310).
-  const parts = [["cost_of_revenue", "Cost of revenue"], ["sga", "SG&A"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"], ["personnel", "Compensation"]];
+  const parts = [["cost_of_revenue", "Cost of revenue"], ["sga", "SG&A"], ["marketing", "Marketing"], ["tech_dev", "Tech & development"], ["g_and_a", "General & admin"], ["personnel", "Compensation"],
+    ["fulfillment", "Fulfillment"]];
   // Compensation takes cost of revenue's color: a statement lists it apart only where it has no
-  // cost of revenue (concept_overrides `personnel`, BAM).
-  const palette = ["accent", "orange", "teal", "green", "violet", "accent"];
+  // cost of revenue (concept_overrides `personnel`, BAM). Fulfillment takes SG&A's: Amazon prints
+  // marketing and G&A apart, so it has no SG&A line.
+  const palette = ["accent", "orange", "teal", "green", "violet", "accent", "orange"];
   return chartCard({
     id: "fin:costs", title: "Costs and expenses", term: "total_costs", sub: finSub("total_costs"),
     draw: (el, rng) => {

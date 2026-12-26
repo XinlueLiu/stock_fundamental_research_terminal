@@ -2,14 +2,14 @@
 
 What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it is done.
 
-**Consistency check (decision 315).** The ten reviewed companies are clean (12). Open:
-- **Gains on stakes still in owner EPS** (decision 321), the 22 companies not yet reviewed, by script only: tagged amounts in a period with no
+**Consistency check (decision 315).** The eleven reviewed companies are clean (12). Open:
+- **Gains on stakes still in owner EPS** (decision 321), the 21 companies not yet reviewed, by script only: tagged amounts in a period with no
   entry in `adjustments.yaml`. Read each at its review. The largest amount found:
   - Over 1% of pre-tax income: INTC (2016 and 2017,
     $2,651M in 2017), CDNS ($34.7M, 2023), SPGI ($59M, 2022), GOOGL ($87M write-down, 2016Q1), QCOM ($21M, 2017Q2), ISRG ($20.4M, 2019; may be bonds).
   - Under 1%: AVGO 2017, MA 2018 and 2019Q1, V 2016 to 2018, VMC 2019 to 2026.
   - Already out under another name: CP (Panama Canal Railway) and CEG (fair-value marks and its nuclear funds; check the match).
-  - No such tag without an entry: AAPL, AMZN, ASML, AXON, BRK-B, MLM, WM. Untagged gains would not show. CNSWF, GFL and SAFRY file few or no tags: read them.
+  - No such tag without an entry: AAPL, ASML, AXON, BRK-B, MLM, WM. Untagged gains would not show. CNSWF, GFL and SAFRY file few or no tags: read them.
 - **Gains on stakes at reviewed companies, for Lue** (decision 321; nothing changed):
   - **SNPS:** the case starts from $11.123; without the FY2026 loss on stakes it is $11.164 (+0.4%).
   - **BN:** its insurer's gains on real assets are inside the distributable earnings the case starts from ($M: 2025Q4 147, 2026Q1 194, Q2 207, Q3 229).
@@ -18,14 +18,16 @@ What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it 
     offset by a liability. The case starts from distributable earnings, so it is not affected. Recommended: leave.
   - **TSM:** the VIS gain is out. Its quarterly statements were not read for small fair-value gains; its site refuses scripts.
 - **A restated year to date less an older one** (R2, decision 320), for each company's review: AAPL dividends 2016Q3, operating cash flow 2016Q4 and
-  2017Q2; AMZN operating cash flow 2015Q4, D&A 2021Q4; AXON operating cash flow 2016Q4, SG&A 2022Q4, D&A 2023Q3; BRK-B D&A 2017, 2022, 2023;
+  2017Q2; AXON operating cash flow 2016Q4, SG&A 2022Q4, D&A 2023Q3; BRK-B D&A 2017, 2022, 2023;
   CEG amortization 2023Q4, 2024Q4; GOOGL G&A 2017Q4, buybacks 2025Q2; INTC operating income and R&D 2016Q4, SG&A 2018Q4, operating cash flow 2020Q4; ISRG capex
   2021Q4; MA G&A 2016Q4, 2017Q4, buybacks 2024Q4; MLM dividends and stock pay 2022Q4; V operating cash flow 2017Q4; VMC SG&A 2016Q4, buybacks 2019Q4, 2020Q4.
-- **A stack drawn without a part** (R10): AMZN business lines (advertising), CDNS regions 2017, GOOGL segments 2016 to 2019 and revenue lines
+- **A stack drawn without a part** (R10): CDNS regions 2017, GOOGL segments 2016 to 2019 and revenue lines
   2017Q2 to 2019Q4, ISRG revenue mix (services, four fourth quarters), MLM segments 2025Q4.
 - **A restated year less nine old months** (decision 319), a wrong fourth quarter on a chart: AAPL products 2018, AVGO 2018, 2019, 2023, 2024,
   AXON 2024, GOOGL 2016 and 2021, INTC 2016 to 2024, QCOM and SPGI. Fix each at its review.
-- The findings of the other 22 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
+- **Loans due within a year that only the debt note gives** (R3, new; by script, filings not read): AAPL (44 periods), VMC (11), INTC (7), CEG and GOOGL (5 each).
+- **Sales lines filed under the axis's older name** (R10, new; by script): CDNS 2017Q1 and Q2, ISRG 2017Q1 to 2018Q1. `axis_aliases` fills them.
+- The findings of the other 21 are for their own reviews; INTC, AAPL, CEG and CDNS debt look wrong first. Q4 share
   counts over 1% from the release: AXON 2020, CDNS 2017, ISRG 2017 (read); AXON 2017, CDNS 2016 and 2018, CP 2017, GFL 2024,
   ISRG 2018, MLM 2016, WM 2016 (script only).
 - The gate test reads the stored figures, so a new filing with an unexplained finding fails it until somebody reads it.
@@ -344,33 +346,14 @@ Lue reopens them:
   the acquisition until the 10-K says); Q3 FY2026 buyback price (~$735) reflects the $1B
   ASR's partial delivery until it settles Jan 5, 2027; the `restatements` table's NULL-start
   duplicates are fixed (Dec 12, `restatements_uniq`).
-- **AMZN** (added Dec 11, from Lue's Oct 29 valuation audit):
-  - Entry price re-based to the Dec 11 close, $252.39 (Lue, Dec 11: the audit's numbers are
-    often stale; prices are checked). The audit's $227.80 was not a traded price near its
-    date (Oct 29 closed $243.79). Base at 25x is now 12.4% (audit 14.7%). The FY2031 owner
-    EPS paths are the audit's, not yet re-checked against the newest guide.
-  - The audit's "5% cost of new debt": Amazon issued $13B of 0.75% convertible notes due
-    2030 on Dec 4 (8-K; conversion $341.23, capped call to $524.96). Inputs left as written.
-  - Tax on one-offs (decision 105): 21% from 2018 is the audit's rate; 35% for 2015-2017 is
-    the statutory rate then, chosen by the session. Lue may change either.
-  - Owner EPS keeps Amazon's GAAP tax on the rest (decision 103), so Q3 2026 is $1.93 here
-    against the audit's $1.99 ((operating income + net interest) x 79%); the TTM base is
-    $7.23 against the audit's FY26 $7.82 (Q4 at the guide midpoint).
-  - Scenarios: no probabilities (null, no weighted IRR); the audit names no bear / bull.
-  - Operating charts (Lue OK'd seven on Dec 11): `companies/AMZN/kpis.yaml`, written in
-    the cloud without the filing archive. To confirm locally: the member names
-    (`terminal survey AMZN --match Segment`, `--match Member`), that the backlog is tagged
-    as plain `RevenueRemainingPerformanceObligation` (no text fallback written: no archive
-    to test a pattern on), then `terminal run AMZN` and a look at the Operations tab.
-  - Net sales by country (Lue, Dec 11: "Add both"): dropped Dec 14 (decision 230). Amazon
-    tags the countries in the 10-K only, full years, and has no rest-of-world member, so the
-    quarterly chart was empty. A yearly version would need annual-only KPI series.
-  - Qualtrim readings stored (`crosscheck/qualtrim-2026-12-11.yaml`, 19 series, 2020Q3 to
-    2026Q3, read from the page's chart data in Lue's Chrome). Run `terminal verify AMZN`
-    locally; explain any difference by a definition (DATA_NOTES), never tune. Qualtrim's
-    "Revenue by Geography" turned out to be the North America / International segments.
-  - Not done yet: tier (null), thesis and tripwires, the local verify run, site tour of the
-    AMZN tabs.
+- **AMZN** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
+  - **Starting owner EPS of the cases:** $7.232644 keeps the charges of 2025Q4 in; without them $7.409 (+2.4%). No return or 2031 EPS moves. Recommended: change it.
+  - **Left in, recommended:** about $1.3B of insurance reserves (2022Q4) and $920M of extra depreciation (2024Q4).
+  - **Tax on one-offs:** 21% from 2018, 35% before (decision 105). The $2.5B Federal Trade Commission item holds a civil penalty, which cannot be deducted.
+  - **Tripwires**, proposed for thesis.yaml, now empty, from the reports of Dec 12 and 24: AWS growth under 25% two quarters running while capital spending rises; ads growth under
+    15%, adjusted for Prime Day, two quarters running; North America's margin over four quarters under 6%; the backlog falls, or an AI lab cuts its commitment.
+  - Owner EPS keeps Amazon's GAAP tax on the rest (decision 103), so 2026Q3 is $1.93 here against the October audit's $1.99.
+  - Tier is null. At each results, type the guide (`manual_kpis.yaml`), fourth-quarter EPS and shares (`filed_quarters.yaml`) and one-offs.
 - **GOOGL** (from Lue's Nov 22 Phases 1-4 report):
   - Data refresh 2026-12-16: latest filed quarter 2026Q3 (10-Q 0001652044-26-000084,
     2026-10-29); check 661 pass / 0 fail / 38 flag; verify 9 pass / 6 flag / 0 fail.
@@ -1281,8 +1264,6 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
 
 - **December refresh done** (decision 274): BRK-B, SAFRY, GFL, BN, BAM, CEG, QCOM, MA, V,
   SPGI and SNPS now use the Dec 12-15 research; MSFT moved to Dec 22 (279). Left from it:
-  - AMZN's bear and bull mapping comes from decision 248's weight order; the report never
-    says "bear" or "bull".
   - WM's null probabilities are Lue's choice.
   - Dividend method: the engine pays a pre-tax payout of each year's EPS. Reports that tax
     dividends and grow them separately read lower: QCOM Bull 15.6% vs 14.8%, SAFRY
@@ -1318,6 +1299,6 @@ Fill from the research; never invented. The Scenarios tab shows each missing cas
   Technicals buy zone uses the same Base stakes as the Scenarios entry line.
 - **Price of record differs from the yaml `as_of` close** (report, not changed):
   SAFRY (report's derived ADR $86.28 vs the $84.42 Dec 10 close), SNPS ($435.00 Dec 11;
-  yaml as of Dec 17, decision 248), AMZN ($249.72 Dec 10), GOOGL ($273.47 Dec 10),
+  yaml as of Dec 17, decision 248), GOOGL ($273.47 Dec 10),
   CDNS ($300.29 Dec 11; yaml Dec 7). None of the Tiingo closes on the yaml dates is more than
   5% from the old hand quote.

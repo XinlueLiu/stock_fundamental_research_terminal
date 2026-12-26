@@ -3,6 +3,19 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: AMZN data check (`v0.10`)
+
+- Asked: the full data review of AMZN under rules R1 to R15.
+- Wrong: debt in every quarter from 2020Q2, EPS and share count of 2022Q4, operating cash flow 2015Q4, depreciation 2020Q4 and 2021Q4, capital spending of 2016 on another
+  definition, and the business lines, which missed advertising each fourth quarter. Old and new figures, causes and what stays blank: 12.
+- Entered: 13 one-offs. No case was changed; the effect on the starting owner EPS is for Lue (05).
+- Operations: 16 charts (were seven). New file `filed_quarters.yaml`; `manual_kpis.yaml` has 176 values.
+- Code: `fulfillment`, a cost line only a company that names it gets (`normalize/concepts.py`, `site/gaps.py`, the costs chart in `app.js`); `axis_aliases` in kpis.yaml (`metrics/kpis.py`);
+  R3 finds loans only the debt note gives, R10 a split under an axis's older name (`checks/consistency_rules.py`).
+- Other companies: all 31 rebuilt, no quarterly figure changed. CDNS gained seven KPI points and ISRG two, all 2016: their stored rows were older than their own files, and the
+  code before this work writes the same.
+- Left for Lue: 05.
+
 ## 2026-12-25: gains on stakes are one-time items (`v0.10`, decision 321)
 
 - Asked: apply Lue's rule to MSFT and SNPS, look at the other reviewed companies, write it down for all.

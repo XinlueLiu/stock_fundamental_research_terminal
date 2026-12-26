@@ -76,14 +76,14 @@ clean run is therefore not a finished review: the part and read rules still need
 |---|---|---|---|---|
 | R1 | Net income on the card is after preferred dividends and outside owners' share, and over diluted shares gives the EPS shown. The share count is the printed one, not net income over EPS | F, P; 316 | BAM, BN, GE, TCEHY | Automatic |
 | R2 | The year and its quarters follow one accounting basis, and the fourth quarter equals the company's own release. Check the latest quarter and year in both the filing and the release | L, Q; 309.4, 312, 320 | TSM, SNPS, BN, META | Part: Q4 revenue, net income, EPS and share count where the release is on disk; a quarter that mixes a restated and a first-filed figure |
-| R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan | F, G | BAM, TSM | Part: printed lines; for foreign filers, tags only |
+| R3 | Debt is every borrowing line on the balance sheet. A missing tag is zero only when no such line is printed and the notes name no loan. Loans due within a year may be in the debt note alone: add up its parts | F, G | BAM, TSM, AMZN | Part: printed lines, and loans the debt note tags; for foreign filers, tags only |
 | R4 | Cash and debt cover the same entities; the card says what is left out | K; 311 | BN, BAM | Part: lists the lines, a person decides |
 | R5 | A cash flow figure is the printed line, whichever tag carries it, and one line through all years | F, O; 310.3, 314 | ROAD, SNPS | Part: 10-K and 10-Q filers, against the printed statement |
 | R6 | After a sale, every line added together leaves the sold business out. A change that did not touch a line does not blank it | J, N; 313 | SNPS, BN | Part: flags the periods; the note must be read |
 | R7 | The costs drawn reach the total. "Other costs" over 3% is named on the card. A fourth quarter over 1% off, after three that add up, means the year was read from another figure | A, F; 310.1, 310.5 | GE and 13 others, NFLX | Automatic |
 | R8 | Every blank card and every hole in a line is filled from a printed line or a yearly note, or says why it is blank. Before a figure is worked out or called not printed, read the fullest document of that period, not the press release | B, C, D, P; 309.5, 310.2 to 310.4, 316 | GE, ROAD, SNPS, TCEHY | Part: finds the blanks; whether the reason is true needs the filing |
 | R9 | Each write-down, sale gain, restructuring, deal cost or settlement is in `adjustments.yaml` or named there as left in. Gains, losses and impairments on stakes in other companies are always taken out | 321 | BAM, SNPS, MSFT | Part: tagged items over 2% of pre-tax income |
-| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one. A stacked chart shows every part, and its title says what the filing measures | I, J, O, Q, R, S; 319, 320 | BAM, BN, ROAD, MSFT, META | Part: sums, restated tags, steps in steady lines, fourth quarters on two bases, and parts missing from a stack. The title is read |
+| R10 | A KPI keeps one definition: at each release, compare its year-ago figure with ours. Drop only what the change touched. No part is negative or larger than its whole. A fourth quarter never takes a restated year less nine months as first filed. A figure read from a sentence is this quarter's, not the year-ago one. A stacked chart shows every part, and its title says what the filing measures | I, J, O, Q, R, S, T; 319, 320 | BAM, BN, ROAD, MSFT, META, AMZN | Part: sums, restated tags, steps in steady lines, fourth quarters on two bases, parts missing from a stack, and a split filed under the axis's older name. The title is read |
 | R11 | A filed figure quoted by a case still equals the current one, or the case says why not | | SNPS, ROAD | Part: the base year's owner EPS |
 | R12 | Every filing used describes the same business | H | BAM, ROAD | Part: 6-K figures among 10-Q ones |
 | R13 | Every page cited was opened in that review; the report lists what was not | M | TSM | Read |
@@ -95,24 +95,24 @@ filing. It covers those periods only, and one that no longer matches is itself r
 read under every rule; `terminal consistency --gate` fails while such a company has an unexplained finding.
 Never accept a finding to make the gate pass.
 
-**Status of the ten reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
+**Status of the eleven reviewed companies, December 25, 2026.** ✓ = read in the filing; s = by the script, nothing found;
 n = nothing to check.
 
-| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT | META |
-|---|---|---|---|---|---|---|---|---|---|---|
-| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 | ✓ every quarter from 2016Q4 |
-| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period | ✓ every note, latest quarter |
-| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ | ✓ |
-| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period | ✓ from 2016Q4 |
-| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n | n |
-| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 |
-| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n |
-| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened | ✓ by script, every typed figure |
-| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE | as GE |
-| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rule | GE | BAM | BN | TSM | SNPS | ROAD | TCEHY | NFLX | MSFT | META | AMZN |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1, R7, R8 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R2 one basis, Q4 = release | s | s | ✓ | ✓ | ✓ | s | ✓ | ✓ every quarter | ✓ every Q4 | ✓ every quarter from 2016Q4 | ✓ every quarter from 2016Q4 |
+| R3 debt lines | ✓ | ✓ | ✓ | ✓ | s | s | ✓ | ✓ | ✓ every period | ✓ every note, latest quarter | ✓ every period |
+| R4 same entities | ✓ | ✓ | ✓ | ✓ | ✓ | s | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R5 printed cash flow line | ✓ | ✓ | ✓ latest nine months, 2025 | ✓ latest nine months, 2025 | s | ✓ | ✓ every period | ✓ every period | ✓ every period | ✓ from 2016Q4 | ✓ from 2016Q4 |
+| R6 sold business | ✓ | n | ✓ none | ✓ none | ✓ | n | ✓ none | n | n | n | n |
+| R9 one-offs, every quarter's results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 | ✓ from 2016Q4 |
+| R10 KPI definitions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R11 case inputs | n | n | n | n | s | ✓ | n | n | ✓ | n | ✓; start 2.4% low, for Lue |
+| R12 same business | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| R13 cited pages | ✓ by script, all figures | ✓ | ✓ | ✓ | part | part | ✓ by script, all figures | ✓ by script; 50 older figures by hand | ✓ by script; 28 call figures not reopened | ✓ by script, every typed figure | ✓ by script, every typed figure |
+| R14 nightly steps | ✓ 10-Q | as GE | as TSM | ✓ foreign | as GE | as GE | as CNSWF | as GE | as GE | as GE | as GE |
+| R15 KPIs against warning signs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 R11 is n where fiscal 2026 is not fully filed. R13 at SNPS and ROAD: fourth quarters and some older KPI rows were worked out or
 read by script, not opened one by one. R14 ran fetch, archive, build, filings and check on a small copy with no network, for
@@ -517,3 +517,48 @@ Read: every release, 10-Q and 10-K from February 2017 on, by script and where a 
   spending for 2020Q4 to 2023; EPS of 2021Q4 ($3.68) and 2025Q4 ($8.87) against $3.67 and $8.88 released; buybacks of $3,857M in 2024Q4, where the filing has none.
 - **Not read directly:** the releases and 10-Qs of 2016Q1 to Q3 (only as year-ago columns), and earnings calls.
 - **Readings:** `companies/META/crosscheck/qualtrim-2026-12-25.yaml` (December 11 stays).
+
+## AMZN (December 25, 2026): done
+
+Read: every release, 10-Q and 10-K from February 2017 on, by script and where a figure differed by eye. Calendar quarters.
+
+**Root causes.** One new one. **T:** a split of sales begins a year or two late because the axis, not the line, changed its name in 2018
+(`us-gaap:ProductOrServiceAxis` became `srt:`). Every part is missing at once, so the check for a stack without a part (S) sees nothing.
+
+| What | Old and new | Kind | Where it went wrong | Why no check caught it | Others at risk | What catches it now |
+|---|---|---|---|---|---|---|
+| Debt, every quarter from 2020Q2 on | $M, the largest: 2023Q1 68,184 → 85,984. Year ends: 2025 66,103 → 68,851. 2026: 119,226 → 122,058; 129,219 → 132,549; 173,505 → 180,332 | **Wrong number** (F) | Loans due within a year have several tags, and the build took the first. Commercial paper, the 2023 term loan and the current part of notes were left out | The balance sheet holds them in accrued expenses, so R3 had no printed line to compare | By script: AAPL (44 periods), VMC (11), INTC (7), CEG and GOOGL (5 each) | R3, new: loans tagged in the debt note |
+| Diluted shares and EPS, 2022Q4 | 10,222M → 10,308M; $0.0272 → $0.03 | **Wrong number** (L) | The year less nine months; a loss for the year counts no dilution | R2 allowed 1% | Any company with a loss year | Typed from the release |
+| Fourth-quarter EPS and shares, 2021 and 2023 to 2025 | $: 2023 1.001 → 1.00, 2024 1.858 → 1.86, 2025 1.951 → 1.95; shares by 3M or less | Rounding (L) | The same | The same | The same | The same |
+| Capital spending 2016; free cash flow moves by the same amounts | $M: the year 6,737 → 7,804; quarters 1,179, 1,711, 1,841, 2,006 → 1,413, 1,889, 2,088, 2,414. Free cash flow of the year 10,466 → 9,399 | **Two definitions** (O) | 2016 was after incentives, every later year before them (decision 228) | R5 compared each year with its own page | Any filer that changed the line | `filed_quarters.yaml`, R5 |
+| Operating cash flow, 2015Q4 | $8,931M → $8,812M; the year 12,039 → 11,920, both as first filed | **Wrong number** (Q) | The 10-K for 2017 restated the year, never its nine months | None before decision 320 | List in 05 | R2 |
+| Depreciation, fourth quarters of 2020 and 2021; EBITDA the same | $M: 7,547 → 7,618; 9,939 → 9,802 | **Wrong number** (Q) | Later 10-Ks changed the years, never their nine months | The same | List in 05 | R2 |
+| Net sales by business line | Advertising had no fourth quarter; the lines began in 2017Q3 → every quarter from 2016Q1 adds up to net sales | **Wrong chart** (S, T) | The 10-K and the 10-Qs name advertising differently; the axis was renamed; "Other" had the wrong name | No check knew an axis can be renamed | By script: CDNS and ISRG | R10, new; `axis_aliases` |
+| 13 one-offs | Owner EPS: FY2017 $0.285 → $0.205, FY2022 1.03 → 1.15, FY2023 2.83 → 2.82, FY2025 6.06 → 6.55; four quarters to 2026Q3 7.23 → **7.41** | **Missing entries**; filed EPS was right | Only investment gains, energy contracts and the tariff refund were entered | R9 reads tagged items over 2% of pre-tax income | Any company | Step 4 |
+| Fulfillment costs | Inside "Other costs" → a line of its own | Definition | No cost line for it existed | R7 only asks for a card note | None: only Amazon prints it | - |
+
+- **From 2023 on:** 350 figures were compared with the releases by script (929 from 2016Q4). What still differs: depreciation of 2022Q1 to Q3, where ours is
+  Amazon's later figure, and shares by rounding. Before 2018: cash flow lines Amazon restated, and capital spending before incentives. Not compared one by one: margins, trailing
+  sums and other worked-out values. Buybacks are on the release's cash flow page only in some quarters.
+- **Known limits:** operating cash flow of 2016 is on its latest basis, 2016Q4 $10,919M against $10,988M re-filed (0.6%). The 2020Q4 business lines are the
+  10-K year less nine months: online stores $66,447M against $66,451M released, physical stores 4,026 against 4,022, other sellers 27,340 against 27,327. Together they pass net sales by $13M.
+- **Not a mistake:** the step in physical stores is Whole Foods (August 28, 2017); the step in subscriptions comes each holiday quarter.
+- **Outside debt, said on the card:** operating leases $100.3B, finance leases $14.5B, financing obligations $9.7B, and $164.9B of leases not started.
+- **One-offs entered, 21% tax [est]:** severance, impairments and settlements of $100M or more a quarter where Amazon gives the quarter's amount (2022Q1 to 2025Q4), the 2017 Tax Act
+  benefit ($789M) and the 2023Q2 research credit for 2022 ($805M). A civil penalty cannot be deducted, so the tax on the $2.5B Federal Trade Commission item may be too much.
+- **For Lue, left in (recommended):** about $1.3B added to insurance reserves (2022Q4) and $920M of extra depreciation on servers retired early (2024Q4). Both are costs of
+  running the business. Items without a quarter's amount are listed at the top of `adjustments.yaml`.
+- **Case input, for Lue.** The start of $7.232644 would become **$7.409** (+2.4%). 2031 EPS and every return stay as they are, because no case is built from it: Bear $5.98, −15.0% a year at
+  $269.62; Base $15.21, 7.1%; Bull $23.59, 16.9%. Growth a year would read Bear −4.2% (−3.7%), Base 15.5% (16.0%), Bull 26.1% (26.7%), and the P/E 36.4x (37.3x). Nothing was changed.
+- **No survival input moves.** It already used debt of $173.1B plus $6.8B from the debt note. Lowest cash $128.7B.
+- **Warning signs, on the report's own basis:** none past its line. AWS grew 39%; ads about 18% after moving Prime Day back (11% as reported; the line is 15%); North America's margin over four
+  quarters is 8.2% (line 6%); AWS added $3.75B on the quarter, between the alarm ($3B) and the base ($4B). In the signals table, fulfillment and shipping read as Bear: 36.8% of store
+  sales in nine months, from 36.4%. thesis.yaml has no tripwires; proposals are in 05.
+- **KPIs:** 16 charts (were seven). New: AWS margin before depreciation, fulfillment and shipping, units sold, employees and stock pay, spending against depreciation, Amazon's own free cash flow,
+  promised spending, and sales and operating income against the guide. Every Qualtrim KPI is on the page. Not drawn: AI and chip sales (yearly floors on changing definitions)
+  and the part of the backlog that is OpenAI's and Anthropic's (not given).
+- **Stays blank:** fulfillment and technology by quarter in 2015, advertising before 2020Q3, segment depreciation before 2024, leases not started before 2020Q4.
+- **Differences that are Qualtrim's:** cash adds securities; debt is long-term only, and zero for 2019Q1 to 2023Q4; EBITDA adds other income ($102.2B in 2026Q2, ours $47.4B); free cash flow
+  of 2016 is after incentives and 2017Q4 is $1.3B too low; technology costs of 2016Q1 and Q2 ($161M, $160M) are not the printed line.
+- **Not read directly:** the releases and 10-Qs of 2016Q1 to Q3 (only as year-ago columns), and earnings calls.
+- **Readings:** `companies/AMZN/crosscheck/qualtrim-2026-12-25.yaml` (December 11 stays).

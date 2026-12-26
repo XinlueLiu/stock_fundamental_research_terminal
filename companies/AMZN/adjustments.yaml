@@ -12,6 +12,24 @@
 # 2. Operating one-offs the 10-Qs state: energy-contract fair value gains (within
 #    "Technology and infrastructure") and the Q2 2026 IEEPA tariff refunds (cost of sales).
 #
+# Entered Dec 25 2026 (data review), from every release and 10-Q / 10-K since 2016:
+# 3. Severance, impairments of buildings and leases, and settlements of $100M or more in a quarter, where
+#    Amazon gives the quarter's amount. The releases name those of 2022Q4, 2023Q1, 2025Q3 and 2025Q4
+#    ("special charges" in 2025). No after-tax amount is given, so the 21% below is [est]; a civil penalty
+#    cannot be deducted, so the tax taken off the FTC settlement may be too much.
+# 4. Two tax items that belong to another year: the 2017 Tax Act (2017Q4) and the change in the 2022
+#    research credit (2023Q2).
+#
+# Not entered, because no quarter's amount is given: impairments of $690M and severance of $200M in the
+# first half or nine months of 2025; $480M for ended leases and orders and $80M of severance in 2022;
+# the $655M tax benefit of 2022 for earlier years; the end of the Tax Act count in 2018 ($157M); the data
+# centers damaged in the Middle East (2026Q1); a lease impairment (2020Q2) and a gain on a vendor's warrants
+# (2020Q4). Under $100M: impairments in 2022Q2 ($70M), 2022Q3 ($90M) and 2023Q2 ($70M), severance in
+# 2023Q2 ($40M).
+# Left in as running costs, for Lue: about $1.3B added to insurance reserves in 2022Q4 and $920M of extra
+# depreciation on servers retired early in 2024Q4. Longer or shorter lives of servers (2020, 2022, 2024,
+# 2025) are named on the EBITDA card and the depreciation chart.
+#
 # Tax: Amazon files no non-GAAP tax rate; 21% is the rate in Lue's audit (05: Lue may
 # change it), used from 2018; 2015-2017 use the 35% federal rate in force then. Amazon's own effective rate swings with these marks (Q2 2026 22.5%).
 - id: amzn-2015q1-other-income
@@ -621,3 +639,165 @@
   provenance: "[filed] 10-Q 0001018724-26-000040 ('net unrealized gains of $91 million in Q3 2026 and $690 million for the nine months')"
   decided: 2026-12-11
   tags: [filed]
+
+- id: amzn-2017q4-tax-act
+  period: 2017Q4
+  item: "2017 Tax Act, provisional benefit"
+  label: Tax Act benefit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 789
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001018724-18-000005: 'a provisional tax benefit for the impact of the 2017 Tax Act of approximately $789 million'"
+  decided: 2026-12-25
+  tags: [filed]
+
+- id: amzn-2022q1-impairment
+  period: 2022Q1
+  item: "Impairments of property and leases, mostly physical stores"
+  label: Impairments
+  amount_pretax_musd: -190
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-Q 0001018724-23-000008: recorded in 'Other operating expense (income), net', drawn as Other costs"
+  provenance: "[filed] 10-Q 0001018724-23-000008, year-ago quarter: 'approximately $190 million'"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2022q4-impairment
+  period: 2022Q4
+  item: "Impairments of property and leases, mostly physical stores"
+  label: Impairments
+  amount_pretax_musd: -720
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-K 0001018724-23-000004: recorded in 'Other operating expense (income), net', drawn as Other costs"
+  provenance: "[filed] 10-K 0001018724-23-000004: '$1.1 billion, of which $720 million was recorded in the fourth quarter'"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2022q4-severance
+  period: 2022Q4
+  item: "Severance for planned role eliminations"
+  label: Severance
+  amount_pretax_musd: -640
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001018724-23-000004: '$720 million, of which $640 million was recorded in the fourth quarter'; the lines are named, not their amounts"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2023q1-severance
+  period: 2023Q1
+  item: "Severance for planned role eliminations"
+  label: Severance
+  amount_pretax_musd: -470
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001018724-23-000008: 'approximately $470 million of estimated severance costs'; the lines are named, not their amounts"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2023q1-impairment
+  period: 2023Q1
+  item: "Impairments of property and leases, mostly fulfillment facilities"
+  label: Impairments
+  amount_pretax_musd: -180
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-Q 0001018724-23-000008: recorded in 'Other operating expense (income), net', drawn as Other costs"
+  provenance: "[filed] 10-Q 0001018724-23-000008: 'approximately ... $180 million'"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2023q2-tax-credit
+  period: 2023Q2
+  item: "Tax benefit from a new estimate of the 2022 research credit"
+  label: 2022 tax credit
+  amount_pretax_musd: 0
+  amount_after_tax_musd: 805
+  in_line_items: [net_income]
+  exclude_from: [owner_eps, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001018724-23-000012: '$805 million resulting from a change in the estimated qualifying expenditures associated with our 2022 U.S. federal R&D credit and a related increase in our foreign income deduction tax benefit'"
+  decided: 2026-12-25
+  tags: [filed]
+
+- id: amzn-2023q3-impairment
+  period: 2023Q3
+  item: "Impairments of property and leases, fulfillment facilities and stores"
+  label: Impairments
+  amount_pretax_musd: -170
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-Q 0001018724-23-000018: recorded in 'Other operating expense (income), net', drawn as Other costs"
+  provenance: "[filed] 10-Q 0001018724-23-000018: nine months $420 million, less the six months' $250 million (10-Q 0001018724-23-000012)"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2025q3-ftc
+  period: 2025Q3
+  item: "Settlement of a lawsuit with the Federal Trade Commission"
+  label: FTC settlement
+  amount_pretax_musd: -2500
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-Q 0001018724-25-000123: recorded in 'Other operating expense (income), net', drawn as Other costs"
+  provenance: "[filed] 10-Q 0001018724-25-000123: 'we recorded $2.5 billion of expense related to the settlement of a lawsuit with the Federal Trade Commission'"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2025q3-severance
+  period: 2025Q3
+  item: "Severance for planned role eliminations"
+  label: Severance
+  amount_pretax_musd: -1800
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-Q 0001018724-25-000123: 'approximately $1.8 billion'; the lines are named, not their amounts"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2025q4-settlements
+  period: 2025Q4
+  item: "Italian tax disputes and the settlement of a lawsuit"
+  label: Italy tax and lawsuit
+  amount_pretax_musd: -1100
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001018724-26-000004: '$1.1 billion related to the resolution of tax disputes associated with our stores business in Italy, and the settlement of a lawsuit', in two lines without amounts"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2025q4-severance
+  period: 2025Q4
+  item: "Severance for planned role eliminations"
+  label: Severance
+  amount_pretax_musd: -730
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  provenance: "[filed] 10-K 0001018724-26-000004: '$730 million was recorded in the fourth quarter'; the lines are named, not their amounts"
+  decided: 2026-12-25
+  tags: [filed, est]
+
+- id: amzn-2025q4-impairment
+  period: 2025Q4
+  item: "Impairments of property and leases, mostly physical stores"
+  label: Impairments
+  amount_pretax_musd: -610
+  tax_rate: 0.21           # [est] the file's rate; Amazon gives no after-tax amount
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  own_line_source: "10-K 0001018724-26-000004: recorded in 'Other operating expense (income), net', drawn as Other costs"
+  provenance: "[filed] 10-K 0001018724-26-000004: '$610 million was recorded in the fourth quarter'"
+  decided: 2026-12-25
+  tags: [filed, est]

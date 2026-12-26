@@ -1,19 +1,25 @@
 # Operating metrics read from Amazon's own 10-Q / 10-K XBRL (the filing archive), as
 # `terminal archive AMZN` builds them. Fields as in docs/examples/kpis.yaml.
 #
-# The seven charts Lue approved on Dec 11, 2026, plus net sales by country (Lue, Dec 11). Written in the cloud, where the filing
-# archive cannot be fetched (data.sec.gov refuses the proxy), so the member names below are
-# Amazon's usual ones and still to confirm: run `uv run terminal survey AMZN --match Segment`
-# and `--match Member` locally, fix any name that differs, then `uv run terminal run AMZN`.
-# A chart whose series find no facts is simply left off the Operations tab.
-#
-# No tripwire lines (`refs`): the audit's tripwires are not in the repo, and a line goes in
-# only when Lue sets it.
+# The seven charts Lue approved on Dec 11, 2026, and nine from the data review of Dec 25. No tripwire
+# lines (`refs`): a line goes in only when Lue sets it.
 ignore_dims:
   # older filings tag segment figures with both the segment and "operating segments"
   - ["us-gaap:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"]
 
-member_aliases: {}
+# The same lines under other names: the 10-K names advertising differently from the 10-Qs, and the first
+# reports of 2017 name the store lines "retail" (each equals the later name's figure for the same quarter).
+# Without them advertising had no fourth quarter, and the store lines nothing before 2017Q3.
+member_aliases:
+  "us-gaap:AdvertisingMember": "amzn:AdvertisingServicesMember"
+  "amzn:RetailProductsMember": "amzn:OnlineStoresMember"
+  "amzn:RetailThirdPartySellerServicesMember": "amzn:ThirdPartySellerServicesMember"
+  "amzn:RetailSubscriptionServicesMember": "amzn:SubscriptionServicesMember"
+  "amzn:RetailthirdpartysellerservicesMember": "amzn:ThirdPartySellerServicesMember"
+  "amzn:RetailsubscriptionservicesMember": "amzn:SubscriptionServicesMember"
+
+# The product axis changed its prefix in the filings of October 2018.
+axis_aliases: {"us-gaap:ProductOrServiceAxis": "srt:ProductOrServiceAxis"}
 
 metrics:
   # ---- segments: North America, International, AWS ----
@@ -62,10 +68,32 @@ metrics:
     concepts: *rev
     kind: flow
     dims: {"srt:ProductOrServiceAxis": "amzn:SubscriptionServicesMember"}
+  # Until the February 2022 filings "Other" held advertising. The filings before and after carry one
+  # member for two things, so each side is read apart.
+  ads_and_other_revenue:       # the old line, to 2020Q2; 2020Q3 and Q4 are split in manual_kpis.yaml
+    concepts: *rev
+    kind: flow
+    filed_before: 2020-10-01
+    dims: {"srt:ProductOrServiceAxis": "amzn:OtherServicesMember"}
   other_revenue:
     concepts: *rev
     kind: flow
-    dims: {"srt:ProductOrServiceAxis": "amzn:OtherProductsAndServicesMember"}
+    first: 2021Q1
+    filed_from: 2022-02-01
+    dims: {"srt:ProductOrServiceAxis": "amzn:OtherServicesMember"}
+  # ---- depreciation of property and equipment by segment (the segment note, by quarter from 2024) ----
+  aws_depreciation:
+    concepts: &dep ["us-gaap:Depreciation"]
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:AmazonWebServicesSegmentMember"}
+  na_depreciation:
+    concepts: *dep
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:NorthAmericaSegmentMember"}
+  intl_depreciation:
+    concepts: *dep
+    kind: flow
+    dims: {"us-gaap:StatementBusinessSegmentsAxis": "amzn:InternationalSegmentMember"}
   # ---- backlog and the investment marks ----
   rpo_total:                   # remaining performance obligations, mostly AWS contracts
     concepts: ["us-gaap:RevenueRemainingPerformanceObligation"]
@@ -86,6 +114,48 @@ text_metrics:
     instant: true
     patterns:
       - 'commitments not yet recognized were (?:estimated to be )?(?:approximately )?\$ ?(?P<rpo_text>\d[\d,]*(?:\.\d+)?) (?P<rpo_text_unit>billion)'
+  # The last pages of each release print six quarters a line; the sixth is the release's own quarter.
+  - id: shipping_costs             # "(in millions, except employee data)" gives the unit
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q4
+    patterns: ['\(in (?P<shipping_costs_unit>million)s, except employee data\).{0,9000}?WW shipping costs[\s|$]*(?:[\d,]+[\s|$]+){5}(?P<shipping_costs>[\d,]+)']
+  - id: paid_units
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q4
+    patterns: ['WW paid units -- Y/Y growth(?: \(\d\))?[\s|]*(?:\(?\d+\)?[\s|%]+){5}(?P<units_yoy>\(?\d+\)?)']
+  - id: seller_mix
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q4
+    patterns: ['WW seller unit mix -- % of WW paid units(?: \(\d\))?[\s|]*(?:\d+[\s|%]+){5}(?P<seller_mix>\d+)']
+  - id: headcount
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q4
+    patterns: ['excludes contractors & temporary personnel\)[\s|]*(?:[\d,]+[\s|]+){5}(?P<headcount>[\d,]+)']
+  - id: fcf_ttm                    # Amazon's own free cash flow, last four quarters
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2016Q4
+    patterns: ['\(in (?P<fcf_ttm_unit>million)s, except per share data\).{0,9000}?Free cash flow -- TTM(?: \(\d\))*[\s|$]*(?:\(?[\d,]+\)?[\s|$]+){5}(?P<fcf_ttm>\(?[\d,]+\)?)']
+  - id: aws_growth_fx
+    docs: exhibit99
+    forms: ["8-K"]
+    first: 2017Q2
+    patterns: ['AWS -+ Y/Y growth, excluding F/X[\s|]*(?:\d+[\s|%]+){5}(?P<aws_growth_fx>\d+)']
+  - id: commitments                # the commitments note's table, "Total commitments"
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true
+    patterns: ['summarizes our principal contractual commitments.{0,300}?\(in (?P<commitments_unit>million)s\).{0,2500}?Total commitments(?:[\s|$]*[\d,]{3,}){6}[\s|$]*(?P<commitments>[\d,]{5,})']
+  - id: leases_not_started
+    docs: primary
+    forms: ["10-Q", "10-K"]
+    instant: true
+    first: 2020Q4
+    patterns: ['summarizes our principal contractual commitments.{0,300}?\(in (?P<leases_not_started_unit>million)s\).{0,2500}?Leases not yet commenced(?: \(\d\))?(?:[\s|$]*[\d,]{2,}){6}[\s|$]*(?P<leases_not_started>[\d,]{4,})']
 
 # ---- the Operations tab ---------------------------------------------------------------
 charts:
@@ -107,15 +177,16 @@ charts:
       how: ["Net sales and operating income by segment as filed (10-Q / 10-K XBRL); fourth quarters = year − nine months.", "Operating margin = segment operating income ÷ segment net sales."]
   - id: aws
     title: AWS revenue and growth
-    sub: "AWS net sales (bars) and growth vs the same quarter a year earlier (line, right)."
+    sub: "AWS net sales (bars) and growth on a year earlier, in dollars and without currency (lines, right)."
     y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
     y2: {suffix: "%", decimals: 0}
     traces:
       - {series: kpi:aws_revenue, name: AWS net sales, kind: bar, color: orange}
       - {series: kpi:aws_revenue, transform: yoy, name: AWS growth, kind: line, color: accent, axis: y2}
+      - {series: text:aws_growth_fx, name: Growth without currency, kind: line, color: grey, dash: dot, axis: y2}
     explain:
       text: "The earnings engine: is AWS growth speeding up or slowing as the AI capacity comes online?"
-      how: ["AWS segment net sales as filed.", "Growth = this quarter ÷ the same quarter a year earlier − 1, as reported (Amazon's growth ex currency is not used here)."]
+      how: ["AWS segment net sales as filed.", "Growth = this quarter ÷ the same quarter a year earlier − 1, as reported. Growth without currency is Amazon's own whole number, from the last pages of each release, from Q2 2017.", "Amazon gives chip and AI sales only as yearly floors, on changing definitions, so they are not drawn: chips over $10B (February 2026, without Nitro), over $20B (April, with it) and over $25B (July); AI in AWS over $25B (July)."]
   - id: business_lines
     title: Net sales by business line
     sub: "Online stores, physical stores, third-party seller services, advertising, subscriptions, AWS and other, stacked."
@@ -125,23 +196,24 @@ charts:
       - {series: kpi:online_stores_revenue, name: Online stores, kind: bar, color: accent}
       - {series: kpi:physical_stores_revenue, name: Physical stores, kind: bar, color: teal}
       - {series: kpi:seller_services_revenue, name: Third-party seller services, kind: bar, color: green}
-      - {series: kpi:advertising_revenue, name: Advertising, kind: bar, color: red}
+      - {series: [kpi:advertising_revenue, manual:advertising_2020], name: Advertising, kind: bar, color: red}
       - {series: kpi:subscription_revenue, name: Subscriptions, kind: bar, color: violet}
       - {series: kpi:aws_revenue, name: AWS, kind: bar, color: orange}
-      - {series: kpi:other_revenue, name: Other, kind: bar, color: grey}
+      - {series: [kpi:other_revenue, manual:other_2020], name: Other, kind: bar, color: grey}
+      - {series: kpi:ads_and_other_revenue, name: "Other, with advertising (to 2020Q2)", kind: bar, color: ink}
     explain:
       text: "Where the sales come from. Seller services, advertising, subscriptions and AWS are the higher-margin lines; online and physical stores are first-party retail."
-      how: "Net sales by groups of similar products and services, the revenue note of each 10-Q / 10-K (XBRL); AWS is the segment figure."
+      how: ["Net sales by groups of similar products and services, the revenue note of each 10-Q / 10-K (XBRL); AWS is the segment figure.", "Advertising has its own line from Q3 2020, first printed in the February 2022 release. Before that it sat in Other, with credit cards and small services; Amazon never split those quarters.", "Physical stores begin with Whole Foods, bought on August 28, 2017: one month in Q3 2017, a full quarter from Q4."]
   - id: ads_vs_stores
     title: "Advertising vs online stores: growth"
     sub: "Growth vs a year earlier: online stores (grey) and advertising (red); the shaded gap is how much faster ads grow than the retail they ride on."
     y: {suffix: "%", decimals: 0}
     traces:
       - {series: kpi:online_stores_revenue, transform: yoy, name: Online stores growth, kind: line, color: grey}
-      - {series: kpi:advertising_revenue, transform: yoy, name: Advertising growth, kind: line, color: red, fill: true}
+      - {series: [kpi:advertising_revenue, manual:advertising_2020], transform: yoy, name: Advertising growth, kind: line, color: red, fill: true}
     explain:
       text: "Advertising is the high-return layer on the store. A gap that stays wide means each shopping visit is monetized more; a closing gap means ads are maturing toward retail's pace."
-      how: "Growth = the quarter's net sales ÷ the same quarter a year earlier − 1, as reported, for each business line (10-Q / 10-K XBRL)."
+      how: "Growth = the quarter's net sales ÷ the same quarter a year earlier − 1, as reported, for each business line (10-Q / 10-K XBRL). Advertising from Q3 2021: it has no line of its own before Q3 2020."
   - id: capex_vs_aws_margin
     title: Capex intensity vs AWS margin
     sub: "Cash capex ÷ total net sales (orange) against the AWS operating margin (red): does the build-out keep its margin?"
@@ -159,7 +231,7 @@ charts:
     traces:
       - {series: [kpi:rpo_total, text:rpo_text], name: Remaining performance obligations, kind: bar, color: accent}
     explain:
-      text: "AWS customer commitments: what customers have signed for and not yet used. The bull case leans on it; it does not show what the capacity behind it will earn."
+      text: "AWS customer commitments: what customers have signed for and not yet used. The bull case leans on it; it does not show what the capacity behind it will earn. OpenAI added $100B to a $38B contract in Q1 2026 and Anthropic committed over $100B in Q2; Amazon does not say how much of either is in the total."
       how: ["Remaining performance obligations as Amazon states them in the revenue note of each 10-Q / 10-K: XBRL to Q2 2020, the note's text after (tagged no longer).", "From Q3 2024 Amazon gives the figure as approximately, in whole billions."]
   - id: investment_marks
     title: "Net income: reported vs owner net income"
@@ -171,6 +243,115 @@ charts:
       - {series: core:owner_net_income, name: Owner net income, kind: line, color: accent}
     explain:
       text: "The bars are not cash the business earns: they are mostly accounting gains and losses on Amazon's investments, which swing net income from quarter to quarter. Owner net income takes them out (decision 105)."
-      how: ["Other income (expense), net: the income statement line, as filed (before tax).", "Owner net income = net income − the after-tax one-offs in adjustments.yaml: all of other income (21% tax from 2018, 35% before), plus the 2026 energy-contract gains and the Q2 2026 tariff refund."]
+      how: ["Other income (expense), net: the income statement line, as filed (before tax).", "Owner net income = net income − the after-tax one-offs in adjustments.yaml: all of other income (21% tax from 2018, 35% before), plus severance, impairments and settlements of $100M or more a quarter, two tax items, the 2026 energy-contract gains and the Q2 2026 tariff refund."]
+  - id: aws_before_depreciation
+    title: AWS margin before depreciation
+    sub: "AWS depreciation (bars); AWS operating margin as reported, and before depreciation of property and equipment (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    focus: Margin before depreciation
+    traces:
+      - {series: kpi:aws_depreciation, name: AWS depreciation, kind: bar, color: grey}
+      - {ratio: [{sum: [kpi:aws_operating_income, kpi:aws_depreciation]}, kpi:aws_revenue], scale: 100, name: Margin before depreciation, kind: line, color: accent, axis: y2}
+      - {ratio: [kpi:aws_operating_income, kpi:aws_revenue], scale: 100, name: Operating margin, kind: line, color: red, axis: y2}
+    explain:
+      text: "The Dec 24 cases rest on what new AWS sales earn before depreciation. When the two lines move apart, data centers cost more to own per dollar sold."
+      how: ["Segment note of each 10-Q and 10-K (XBRL); by quarter from Q1 2024, when Amazon began giving depreciation by segment each quarter.", "Q3 2025 holds AWS's part of $1.8B of severance, which Amazon does not split by segment."]
+  - id: delivery_costs
+    title: Fulfillment and shipping costs
+    sub: "Fulfillment and shipping costs (bars, stacked) and their share of North America and International sales (line, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    stack: true
+    traces:
+      - {series: core:fulfillment, name: Fulfillment, kind: bar, color: accent}
+      - {series: [text:shipping_costs, manual:shipping_2016], name: Shipping, kind: bar, color: teal}
+      - {ratio: [{sum: [core:fulfillment, [text:shipping_costs, manual:shipping_2016]]}, {sum: [kpi:na_revenue, kpi:intl_revenue]}], scale: 100, name: Share of store sales, kind: line, color: orange, axis: y2}
+    explain:
+      text: "A warning sign in the Dec 24 report, and the first place savings from robots should show. Compare a quarter with the same quarter a year earlier: holiday sales make Q4's fulfillment share the lowest of most years."
+      how: ["Fulfillment: a line of the income statement (warehouses, stores, customer service, payment fees).", "Shipping: the last pages of each release. It is part of cost of sales, so the two do not overlap.", "Share = both ÷ net sales of the North America and International segments. A small part of fulfillment is AWS payment fees."]
+  - id: units
+    title: Units sold
+    sub: "Growth in paid units on a year earlier (bars) and the share sold by other sellers (line, right)."
+    y: {suffix: "%", decimals: 0}
+    y2: {suffix: "%", decimals: 1}
+    traces:
+      - {series: [text:units_yoy, manual:units_yoy_2016], name: Paid units growth, kind: bar, color: accent}
+      - {series: [text:seller_mix, manual:seller_mix_2016], name: Share sold by other sellers, kind: line, color: orange, axis: y2}
+    explain:
+      text: "Volume without price or currency. Prime Day moved from Q3 in 2025 to Q2 in 2026, so Q2 2026 is flattered and Q3 2026 held back."
+      how: "Amazon's whole numbers, from the last pages of each release. Whole Foods is not counted."
+  - id: headcount
+    title: Employees and stock pay
+    sub: "Employees at the quarter end (line, right) and stock-based compensation (bars)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    y2: {div: 1.0e+6, suffix: "M", decimals: 2}
+    traces:
+      - {series: core:sbc, name: Stock-based compensation, kind: bar, color: red}
+      - {series: [text:headcount, manual:headcount_2016], name: Employees, kind: line, color: grey, axis: y2}
+    explain:
+      text: "Most employees work in warehouses and delivery. The steps up are Whole Foods (Q3 2017) and the pandemic (2020 and 2021). Stock pay jumps each Q2, when yearly awards are granted."
+      how: ["Full-time and part-time employees, without contractors and temporary staff, from the last pages of each release.", "Stock-based compensation from the cash flow statement (XBRL)."]
+  - id: capex_vs_da
+    title: Capex vs depreciation
+    sub: "Capex (bars) and depreciation and amortization (line); each as a share of net sales (lines, right)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    y2: {suffix: "%", decimals: 0}
+    focus: Capex
+    traces:
+      - {series: core:capex, name: Capex, kind: bar, color: orange}
+      - {series: core:depreciation_amortization, name: Depreciation and amortization, kind: line, color: grey}
+      - {ratio: [core:capex, core:revenue], scale: 100, name: Capex / net sales, kind: line, color: red, axis: y2}
+      - {ratio: [core:depreciation_amortization, core:revenue], scale: 100, name: Depreciation / net sales, kind: line, color: teal, axis: y2}
+    explain:
+      text: "Depreciation follows spending with a lag. Amazon guided cash capex of about $200B for 2026 in February and about $220B in October; the first nine months came to $175.7B before incentives."
+      how: ["Cash flow statement (XBRL). Capex is before sales and incentives. Amazon's guide does not say on which side of them it stands.", "Depreciation includes video and music and lease assets.", "Servers were given longer lives in 2020 (four years), 2022 (five) and 2024 (six), which cut depreciation by $2.7B in 2020 and $3.1B expected in 2024. Some went back to five years in 2025, adding $1.4B that year. Servers retired early added $920M in Q4 2024."]
+  - id: fcf_amazon
+    title: "Free cash flow, last four quarters"
+    sub: "Amazon's own free cash flow (bars) and ours, before sales and incentives (line)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    refs: [{y: 0, color: grey}]
+    focus: Amazon's figure
+    traces:
+      - {series: text:fcf_ttm, name: Amazon's figure, kind: bar, color: accent}
+      - {series: core:fcf, transform: ttm, name: Before incentives, kind: line, color: orange}
+    explain:
+      text: "Spending on AI passed the cash the business makes in 2026. Lease payments are taken off in neither line."
+      how: ["Amazon: operating cash flow less purchases of property and equipment, net of sales and incentives, as each release printed it.", "Ours: the same without sales and incentives, as on the Financials tab.", "Through Q4 2024 the releases also gave free cash flow after lease payments; Amazon no longer prints it."]
+  - id: promised_spending
+    title: Promised spending
+    sub: "Amazon's table of commitments at each quarter end: leases that have not started, and everything else (bars)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    stack: true
+    traces:
+      - {diff: [text:commitments, text:leases_not_started], name: "Debt, leases, contracts", kind: bar, color: accent}
+      - {series: text:leases_not_started, name: Leases not started, kind: bar, color: orange}
+    explain:
+      text: "Most of it is not on the balance sheet. The total rose from $439.7B at the end of 2025 to $883.6B in September 2026: $294.3B is debt with interest, $164.9B leases not started, $159.6B buildings and equipment on order and $94.8B energy and other purchases."
+      how: ["Commitments note of each 10-Q and 10-K, 'Total commitments': debt and leases with interest, leases not started, property and equipment, purchase contracts, other.", "Orders Amazon can cancel are not in it. Drawn from Q4 2020, when the table first gives leases not started a line."]
+  - id: sales_guide
+    title: "Net sales: guided vs actual"
+    sub: "The range Amazon gave a quarter earlier (dotted) and net sales as reported (dots)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 0}
+    focus: Actual   # the guide runs a quarter ahead
+    traces:
+      - {series: manual:sales_guide_low, name: Guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:sales_guide_high, name: Guide high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: core:revenue, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Does Amazon sell what it said?"
+      how: "Guide: the guidance section of each earnings release [mgmt], from Q1 2017. Actual: net sales as filed."
+  - id: operating_income_guide
+    title: "Operating income: guided vs actual"
+    sub: "The range Amazon gave a quarter earlier (dotted) and operating income as reported (dots)."
+    y: {div: 1.0e+9, prefix: "$", suffix: "B", decimals: 1}
+    focus: Actual
+    traces:
+      - {series: manual:oi_guide_low, name: Guide low, kind: line, color: grey, dash: dot}
+      - {series: manual:oi_guide_high, name: Guide high, kind: line, color: grey, dash: dot, fill: true}
+      - {series: core:operating_income, name: Actual, kind: dots, color: accent}
+    explain:
+      text: "Amazon guides low: operating income passed the top of the range in 29 of 39 quarters, so read that as normal. Q3 2025 fell short only because of $4.3B of settlement and severance."
+      how: "Guide: the guidance section of each earnings release [mgmt], from Q1 2017; it assumes no legal settlements and, from Q3 2026, no gains on energy contracts. Actual: operating income as filed, one-offs in."
 
 glossary: {}
