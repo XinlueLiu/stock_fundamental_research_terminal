@@ -11,7 +11,6 @@ What is left, as of 2026-12-20 (v0.10). Move an item to `06-worklog.md` when it 
   - Already out under another name: CP (Panama Canal Railway) and CEG (fair-value marks and its nuclear funds; check the match).
   - No such tag without an entry: AAPL, ASML, AXON, BRK-B, MLM, WM. Untagged gains would not show. CNSWF, GFL and SAFRY file few or no tags: read them.
 - **Gains on stakes at reviewed companies, for Lue** (decision 321; nothing changed):
-  - **SNPS:** the case starts from $11.123; without the FY2026 loss on stakes it is $11.164 (+0.4%).
   - **BN:** its insurer's gains on real assets are inside the distributable earnings the case starts from ($M: 2025Q4 147, 2026Q1 194, Q2 207, Q3 229).
     Recommended: keep them; investing is that business.
   - **BAM:** fair-value changes on its own shares and stakes are in the page's owner EPS (Level 3 shares, $M: 2024 68, 2025 132, 2026 so far 84), partly
@@ -277,7 +276,7 @@ Lue reopens them:
   SNPS late February. If the China export bill (S. 6088) is signed, decide whether it enters the
   cases: ASML's Base falls to 5.5% if €7B a year is lost; the bill is unsigned and in no case.
   Weakest inputs: what AI does to design software, ASML's memory sales after 2028, QCOM's
-  data-centre margin, INTC's 2027 spending. SNPS's 2026 EPS is $11.12 without
+  data-centre margin, INTC's 2027 spending. SNPS's 2026 EPS is $11.16 without
   one-offs; returns do not use it. Bear exits keep ASML 20×, QCOM 12× and INTC $20
   a share; SNPS and CDNS move to 18×, with AI taking engineers' work or licences as separate
   stress tests at 15×. China falls are their own tests. Approved exceptions: QCOM's Bear falls
@@ -338,8 +337,8 @@ Lue reopens them:
 - **SNPS Operations review**: the charts start at FY2023 Q1; earlier product mix and revenue by type
   would need a separate series. Open: markers for the businesses sold; whether the buybacks
   chart should show cash paid ($1,300M in FY2026) or shares received ($1,150M, shown, with a note).
-- **SNPS**: `scenarios.yaml` FY0 is the filed FY2026 owner EPS $11.123, without one-offs since
-  Dec 25 (was $10.464), 43.2x at the Dec 18 close $480.88; the Dec 7 report's FY2031 cases are unchanged (Lue,
+- **SNPS**: `scenarios.yaml` FY0 is the filed FY2026 owner EPS $11.164, without one-offs since
+  Dec 25 (was $10.464), 43.1x at the Dec 18 close $480.88; the Dec 7 report's FY2031 cases are unchanged (Lue,
   Dec 20; decision 248). The gate and owner P/E use that FY2026 base where the report uses
   FY2027 owner EPS $14.92 (31.8x at $474.32): the engine has one FY0 for both the IRR and
   the gate; a forward base for the gate would be a new field (Lue's call). Whether time-based revenue holds any Ansys (its growth stays blocked across
@@ -416,11 +415,11 @@ Lue reopens them:
     is two quarters below $3B. No line is drawn on the chart yet.
   - The exclusion of direct costs before 2020 (company.yaml) is for Lue's review.
 - **META** (data checked Dec 25, 2026; [12](12-data-review-log.md)). For Lue:
-  - **Starting owner EPS of the cases:** $28.74 keeps 2026's losses on equity stakes in; without them about $29.52 [est]. Change it, or keep it?
-  - **Two legal items not entered:** $1.87B in 2023Q2 (mostly the Irish data fine) and the $1.55B release in 2024Q4. Recommended: take both out.
   - **Tripwires**, proposed for thesis.yaml, now empty: ad growth under 15% at constant rates two quarters running while capital spending rises;
     a 2027 spending guide over $210B with no new revenue line; share sales over $25B in 12 months beyond those announced.
   - **Not modelled in the share count:** Class C shares from January 19, 2027, the $25B forward sale and the 6.50% convertible preferred.
+  - The case starts from $30.70 (FY2026E). When the FY2026 10-K is out, replace its fourth-quarter estimate, and the after-tax estimates of the
+    legal items if a filing gives them.
   - At each results, type the equity-stake amounts from the 10-Q's notes (`adjustments.yaml`), the guides and the promised spending (`manual_kpis.yaml`).
 - **MA** (added Dec 12, cloud, from Lue's Nov 2026 Phases 1-4 report; nothing run yet):
   - Run on Lue's Mac (Dec 12): run 398 pass / 0 fail / 106 flags, verify against Qualtrim

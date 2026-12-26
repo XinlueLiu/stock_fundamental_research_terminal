@@ -7,11 +7,13 @@ treasury_10y: null
 base_year: 2026
 horizon_years: 5
 base:
-  owner_eps: 28.741702243548175
+  owner_eps: 30.697425236674878
   source: >-
-    [L, derived, est] Dec 22 owner bridge retained in r2 Phase 2: FY26E common
-    EPS after preferred accrual, retaining Q2 legal and severance charges and SBC.
-    The terminal gate uses FY26E and Base FY26–31 growth, not r2's case-specific
+    [L, derived, est] FY26E on the page's basis (Lue, Dec 25): the Dec 22 owner bridge, $28.74,
+    which already left out Q1's $8.03B tax benefit and Q3's settlement, plus $1.96 for Q2's legal
+    and severance charges ($3,025M after tax) and nine months of losses on equity stakes ($2,534M
+    before tax, 21% [est]), on the bridge's 2.570B shares. Amounts: adjustments.yaml. After the
+    preferred accrual and SBC; Q4 is the bridge's estimate, unchanged. The terminal gate uses FY26E and Base FY26–31 growth, not r2's case-specific
     FY27 EPS and FY27–31 growth.
   dividend_per_share: 2.10    # r2 Phase 3: five fixed year-end payments
 rules:

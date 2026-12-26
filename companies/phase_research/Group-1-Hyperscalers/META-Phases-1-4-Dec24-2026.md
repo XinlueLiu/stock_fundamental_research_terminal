@@ -7,6 +7,21 @@ companies](Hyperscalers-Shared-Cases-Dec24-2026.md). **Base and Bull are the sam
 per share. `[filed]` company filing; `[mgmt]` said on a call; `[cf]` carried from an older report;
 `[est]` assumption; `[calc]` arithmetic.
 
+**Corrected December 25, 2026: the starting EPS.** 2026 EPS is $30.70 (was $28.74). The first version
+kept in Q2's legal and severance charges, $3.0B after tax [est], and nine months of losses on stakes
+in other companies, $2.5B before tax at 21% tax [est]. Both are one-time items (decision 321). Q1's
+tax benefit and Q3's $9.9B settlement were out already, and Q4 is the same estimate. **No return,
+2031 EPS or exit price moves,** because no case is built from this figure. Only what is measured
+against it does:
+
+| First version → corrected [calc] | EPS growth a year to 2031 |
+|---|---:|
+| Bear | −16.3% → −17.4% |
+| Base | 1.3% → 0.0% |
+| Bull | 17.3% → 15.8% |
+
+The price is 23.5× 2026 EPS at $722.49 (was 25.1×). The older reports keep their figures.
+
 **What changed on December 24, 2026.** Only Bear, and it got worse. Its 2031 EPS goes from $17.34 to
 $11.84, and its return at the December 22 close from −13.5% to −19.7% a year. The old one had ads
 fade slowly, 5% off the margin for good and a $25B penalty. The new one is the downturn all four
@@ -32,7 +47,7 @@ because its loss grew in Meta's last slump. Notes that fall due cost more. The e
 | **Base** | **22×** | **$30.66** | **−1.1%** | **−1.3%** | **$342** | **−1.1%** |
 | Bull | 25× | $63.91 | 17.4% | 17.1% | $801 | 14.5% |
 
-EPS is $28.74 in 2026. **Two choices matter most:**
+EPS is $30.70 in 2026 [est]. **Two choices matter most:**
 
 * **How fast ads rebound.** Bear uses the same share of earlier growth as in 2023–24, which gives
   7.8% and 10.5%. At the filed rates, 16.1% and 21.7%, 2031 EPS is $23.74 and the return −8.0%, not
@@ -86,7 +101,8 @@ EPS is $28.74 in 2026. **Two choices matter most:**
 | EPS, Base | – | 32.66 | 30.45 | 29.17 | 30.92 | 30.66 |
 | EPS, Bull | – | 37.03 | 41.05 | 47.02 | 56.35 | 63.91 |
 
-2026 profit leaves out $13.5B of legal and severance charges; EPS of $28.74 keeps them.
+2026 profit leaves out $13.5B of legal and severance charges, and so does EPS of $30.70. (Corrected
+December 25: this line said EPS of $28.74 kept them all; it kept only Q2's $3.6B.)
 
 ## Why this Bear is ordinary
 

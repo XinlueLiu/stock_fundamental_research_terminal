@@ -3,6 +3,15 @@
 Newest first. One entry per piece of work: date, what was asked, what was done, where it
 lives, what is left.
 
+## 2026-12-25: META and SNPS case starts, two META legal items (`v0.10`)
+
+- Asked: three jobs approved by Lue.
+- META's cases start from $30.70 (was $28.74), on the page's basis; SNPS's from $11.164 (was $11.123). No return, 2031 EPS, exit or 15% price
+  moved: every case script prints the same output as before. Growth a year and P/E follow the start (12).
+- META: the $1.87B of legal charges of 2023Q2 and the $1.55B release of 2024Q4 are out of owner EPS. FY2023 $16.82 (was $16.10), FY2024 $23.51 (was $24.03).
+- The December 24 reports have a dated correction. META's said EPS of $28.74 kept $13.5B of charges; it kept only Q2's $3.58B.
+- `scripts/hyperscalers_dec2026.py` adds the difference, so the December 22 scripts still reproduce their own reports. A test ties it to `adjustments.yaml`.
+
 ## 2026-12-25: AMZN data check (`v0.10`)
 
 - Asked: the full data review of AMZN under rules R1 to R15.

@@ -270,11 +270,11 @@ Synopsys sold Software Integrity in 2024 and restated its income statement witho
 - **Readings:** `companies/SNPS/crosscheck/qualtrim-2026-12-25.yaml` (replaces December 7).
 - **Added later the same day (decision 321): five gains and losses on stakes,** 2017Q1 -$1.3M, 2024Q1 +$55.1M, 2025Q2 -$2.4M, 2025Q3 -$1.2M,
   2026Q4 -$9.7M, at Synopsys's own rates. Owner EPS FY2017 $1.08 → $1.08, FY2024 10.19 → 9.89, FY2025 6.82 → 6.84, FY2026 $11.12 → $11.16 with
-  amortization added back. The case keeps $11.123 (05).
+  amortization added back. The case now starts from that figure, $11.164 (was $11.123; Lue): no return, 2031 EPS or 15% price moved.
 - **Capital spending 2024Q4, $20.7M, is right.** Decision 320's check reported it as two bases. The 10-Q of September 2025 (0000883241-25-000024)
   prints the nine months again, $118.8M, with no building sales, so the whole $16.3M sale was in the fourth quarter. All periods are before building sales.
 - **Added later the same day (Lue): the bridge loan for Ansys.** Its cost, spread over interest from 2024Q1 to 2025Q3 ($75.7M in all), is taken out,
-  as Synopsys does. Owner EPS FY2024 $10.01 → $10.19, FY2025 $6.60 → $6.82. FY2026 has none, so the base ($11.123), the cases and the survival
+  as Synopsys does. Owner EPS FY2024 $10.01 → $10.19, FY2025 $6.60 → $6.82. FY2026 has none, so the base ($11.123 then), the cases and the survival
   sum stay. ROAD's bridge fee was already out; its small losses on repaid debt of FY2017 to 2021 stay in by policy. BAM and GE have none in
   the years shown.
 
@@ -500,11 +500,15 @@ Read: every release, 10-Q and 10-K from February 2017 on, by script and where a 
 - **Equity stakes, what Meta states:** listed stakes from 2025Q1, and running totals of write-ups and write-downs on unlisted ones, from which each
   quarter is the change. "Gain (loss) on equity investments and other, net" also holds Meta's share of other companies' earnings and "other",
   without amounts, so that rest stays in owner EPS: 2026 so far −$879M in the line, −$2,534M taken out. Not entered: the second half of 2021 and 2024Q3.
-- **For Lue, not entered:** legal charges of $1.87B (2023Q2, mostly the Irish data fine) and the $1.55B release of 2024Q4. Recommended: take both out, as the FTC
-  and attorneys general items are (about +$0.60 and −$0.52 a share). The Texas settlement of $1.4B (2024): leave in, no amount per quarter is given.
-- **Case input, for Lue.** The start of $28.74 (FY2026E) keeps the losses on equity stakes in. Without the $2,534M of the first nine months it is about **$29.52**
-  (+2.7%) [est]. With 2031 EPS as it is, growth a year would read: Bear −16.7% (−16.3%), Base 0.8% (1.3%), Bull 16.7% (17.3%). 2031 EPS and exit values
-  do not start from it line by line; nothing was changed. The median multiple since February 2016 is 26.2x (26.3x before this review, 26.4x in the report).
+- **Legal items, entered later the same day (Lue):** $1.87B of charges in 2023Q2, mostly the Irish data fine, and the $1.55B release of 2024Q4, both in general
+  and administrative costs. The 10-Q calls a legal accrual of that quarter not tax-deductible, without an amount, so all $1,870M comes out; the release is taxed at
+  the quarter's 11.5%, $1,371M [est]. Owner EPS: 2023Q2 $3.23 → $3.95 ($3.83 with a tax benefit at 16.2%), FY2023 16.10 → 16.82 (16.70); 2024Q4 $8.05 → $7.52
+  ($7.46 without tax), FY2024 24.03 → 23.51 (23.44). The Texas settlement of $1.4B (2024): leave in, no amount per quarter is given.
+- **Case start, changed later the same day (Lue): $28.74 → $30.70** (FY2026E, $30.697425). It now leaves out Q2's legal and severance charges ($3,025M after tax)
+  and the stake losses of nine months ($2,534M before tax, 21% [est]); Q1's tax benefit and Q3's settlement were out already, and Q4 is the same estimate. No return,
+  2031 EPS or exit price moved. Growth a year: Bear −16.3% → −17.4%, Base 1.3% → 0.0%, Bull 17.3% → 15.8%. P/E at $722.49: 25.1x → 23.5x. The valuation gate still
+  fails on PEG, now because Base EPS no longer grows (−0.03% a year). The mechanical stress rows start
+  from it, so they moved (flat EPS at 22x: −2.0% → −0.8% a year at $712.46). The median multiple since February 2016 is 26.2x (26.4x in the report).
 - **No survival input moves.** It uses 2026 cash flow, cash and commitments, all unchanged.
 - **Warning signs, on the report's own basis:** none past its line. Ads grew 26% at constant rates, against 15%. The 2027 spending guide comes about January 27.
   In the signals table the margin on new sales reads as Bear (35% against 49%). thesis.yaml has no tripwires; proposals are in 05.

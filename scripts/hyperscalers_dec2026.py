@@ -113,6 +113,10 @@ META_AI_SALES = (5, 12, 22, 35, 50)
 META_RL_LOSS = {"Old Bear": (15,) * 5, "Bear": (18.5,) * 5, "Base": (15,) * 5,
                 "Bull": (15, 13, 11, 9, 8)}
 META_PENALTY = 25.0  # New Mexico, under appeal; a stress test, paid in 2028
+# Billions after tax that 2026 owner EPS leaves out besides Q1's tax benefit and Q3's settlement,
+# which anchor() takes out already: Q2's legal and severance charges, and nine months of losses on
+# equity stakes at 21% tax [est]. Amounts as in companies/META/adjustments.yaml.
+META_LEFT_OUT = 3.025 + (1.441 + 0.732 + 0.361) * (1 - 0.21)
 META_OLD_SPEND = (230, 230, 184, 147.2, 117.8)
 META_OLD_COST = 4 * 0.977 / 84  # its notes today [filed, Q3 interest and face]
 
@@ -218,8 +222,10 @@ def meta_rows(name, penalty=0.0, cut=1.0, rl_loss=None, rebound=None):
     assets, orders = meta_r2.schedule(
         spend, meta.STOCK_MIX, meta_r2.Economics(), fixed_budget=bear
     )
-    rows = [meta.finish(meta.anchor())]
-    start = rows[0]
+    start = meta.anchor()
+    # Here, not in anchor(): the December 22 scripts reproduce their own dated reports.
+    start["adjustment"] += META_LEFT_OUT
+    rows = [meta.finish(start)]
     average = EVIDENCE["Meta apps"][0]
     new = {"Base": halfway("Meta apps"), "Bull": META_BULL_MARGIN}
     growth = meta_growth(rebound) if bear else meta.CASES["Bear" if old else name]

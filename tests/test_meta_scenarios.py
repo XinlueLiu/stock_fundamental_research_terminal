@@ -34,7 +34,7 @@ def valuation(tmp_path, monkeypatch):
 
 def test_meta_unweighted_five_year_basis(valuation):
     assert (valuation["base_year"], valuation["end_year"]) == (2026, 2031)
-    assert round(valuation["eps0"], 2) == 28.74
+    assert round(valuation["eps0"], 2) == 30.70
     assert (valuation["entry_price"], valuation["entry_source"]) == (722.49, "close 2026-12-21")
     assert valuation["non_core_per_share"] == 0
     assert valuation["missing_cases"] == []
@@ -48,6 +48,26 @@ def test_meta_unweighted_five_year_basis(valuation):
     gate = valuation["today"]["gate"]
     assert gate["owner_pe"] == pytest.approx(722.49 / valuation["eps0"])
     assert gate["growth_pct"] == pytest.approx(cases[1]["eps_cagr"] * 100)
+
+
+def test_start_leaves_out_what_the_page_leaves_out(monkeypatch):
+    """The Dec 22 bridge plus the page's own amounts, and nothing it had taken out already."""
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    model = import_module("hyperscalers_dec2026")
+    added = 0
+    for item in load_company(META).adjustments:
+        if item.id == "meta-2026q2-legal-severance" or (
+            item.period.startswith("2026") and item.id.endswith("equity-stakes")
+        ):
+            after_tax = item.amount_after_tax_musd
+            if after_tax is None:
+                after_tax = item.amount_pretax_musd * (1 - item.tax_rate)
+            added -= after_tax / 1000
+    assert pytest.approx(added) == model.META_LEFT_OUT
+    bridge = model.meta.finish(model.meta.anchor())
+    start = model.meta_rows("Base")[0]
+    assert bridge["adjustment"] == pytest.approx(-8.03 + 3.57 * 2.573)
+    assert start["owner"] == pytest.approx(bridge["owner"] + added / bridge["shares"])
 
 
 def test_meta_shared_comparison(valuation, monkeypatch):

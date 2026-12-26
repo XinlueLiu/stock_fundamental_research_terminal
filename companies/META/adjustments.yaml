@@ -42,9 +42,13 @@
 # The impairments of office leases tagged from 2022Q3 to 2024Q4 are inside items 7 and 10 ("as a part
 # of our facilities consolidation restructuring efforts"), so they have no row of their own.
 #
-# Left in, for Lue: legal charges of $1.87B in Q2 2023 (mostly the Irish data fine) and the $1.55B
-# legal accrual released in Q4 2024; neither release gives an after-tax amount. The $1.4B Texas
-# settlement of 2024 (accrued by June 30, 2024; the amount per quarter is not given).
+# 12. Q2 2023 legal charges, $1.87B, mostly the Irish data fine, and the $1.55B of legal accruals
+#    released in Q4 2024, both in G&A (Lue, Dec 25 2026: out, as items 3, 4 and 6). Neither release
+#    gives an after-tax amount. 2023: the 10-Q calls a legal accrual of the quarter not
+#    tax-deductible, so after tax = before tax. 2024: at the quarter's effective rate [est].
+#
+# Left in: the $1.4B Texas settlement of 2024 (accrued by June 30, 2024; the amount per quarter is
+# not given).
 #
 # 11. Gains, losses and impairments on equity stakes, each quarter Meta states an amount (Lue, Dec 25
 #    2026: an investment gain is a one-time item; as at AMZN, decision 105, and GOOGL, 106). Listed
@@ -202,6 +206,21 @@
   provenance: "[filed] Q2 2023 10-Q (0001326801-23-000093): restructuring $780M, 'lowered ... our diluted EPS by $0.25'; after tax $0.25 x 2,612M diluted shares"
   decided: 2026-12-14
   tags: [filed, derived]
+- id: meta-2023q2-legal
+  period: 2023Q2
+  item: Accrued legal expenses, mostly the Irish Data Protection Commission's fine over data transfers
+  label: Legal charges
+  amount_pretax_musd: -1870
+  amount_after_tax_musd: -1870
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: -1870}
+  cost_lines_source: "8-K Ex. 99.1 0001326801-23-000089, note 1 to the income statement: 'general and administrative expenses include accrued legal expenses of $1.87 billion'"
+  provenance: "[filed] Q2 2023 8-K Ex. 99.1 (0001326801-23-000089, Jul 26 2023): $1.87B, 'which mostly relate to the fine imposed by the Irish Data Protection Commission'; Q2 2023 10-Q (0001326801-23-000093), income taxes: 'a legal accrual that is not expected to be tax-deductible'"
+  notes: "The 10-Q gives no amount for the accrual that is not deductible; all $1,870M is taken as such [est]. With tax at the quarter's 16.2% effective rate it would be $1,567M, $0.12 a share less."
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
 - id: meta-2023q3-restructuring
   period: 2023Q3
   item: Restructuring (facilities consolidation, severance, data center assets)
@@ -305,6 +324,21 @@
   cost_lines: {cost_of_revenue: -7, tech_dev: -63, marketing: -12, g_and_a: -12}
   cost_lines_source: "10-K 0001326801-25-000017, 2022 Restructuring table by cost line (31, 254, 54, 50), less the three 10-Qs"
   provenance: "[filed] 10-K 0001326801-25-000017: 2022 Restructuring pre-tax charges $94M; after tax [est] at the quarter's 11.5% effective rate"
+  decided: 2026-12-25
+  tags: [filed, est]
+  settle: "Replace the after-tax amount if a filing states the tax effect."
+- id: meta-2024q4-legal-release
+  period: 2024Q4
+  item: Decrease in accrued losses for certain legal proceedings
+  label: Legal accrual released
+  amount_pretax_musd: 1550
+  amount_after_tax_musd: 1371
+  in_line_items: [operating_income, net_income]
+  exclude_from: [owner_eps, operating_income, net_income, eps_diluted, ttm]
+  cost_lines: {g_and_a: 1550}
+  cost_lines_source: "8-K Ex. 99.1 0001326801-25-000014, note 1 to the income statement: 'general and administrative expenses include a favorable impact of $1.55 billion due to a decrease in the accrued losses for certain legal proceedings'"
+  provenance: "[filed] Q4 2024 8-K Ex. 99.1 (0001326801-25-000014, Jan 29 2025): $1.55B, a credit; after tax [est] at the quarter's 11.5% effective rate ($2,715M / $23,553M)"
+  notes: "Neither the release nor the FY2024 10-K (0001326801-25-000017) names the proceedings or a tax effect. If the accrual was never deductible, the whole $1,550M comes out, $0.07 a share more."
   decided: 2026-12-25
   tags: [filed, est]
   settle: "Replace the after-tax amount if a filing states the tax effect."
